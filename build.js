@@ -1,6 +1,7 @@
 // Baut die Website aus src/ nach docs/
 //   src/start/index.html                      ->  docs/index.html                     (Startseite)
 //   src/themen/<slug>/app.html + gen.js       ->  docs/<klasse>/<slug>/index.html     (jedes fertige Thema)
+//   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden: Animationen, lädt die Seite erst auf Klick nach)
 //   src/vorschau/<name>.html                   ->  docs/vorschau/<name>.html          (nur lokal, nicht im Git: Bausteine ansehen)
 // Platzhalter: /*@include pfad*/ (Datei aus src/ einsetzen), /*GEN*/ (gen.js des Themas),
 //              %BASE% (relativer Weg zur Wurzel von docs/), %PDF% (true = echtes PDF)
@@ -30,6 +31,8 @@ for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;
   const dir = path.join(src, 'themen', t.slug);
   page(path.join(dir, 'app.html'), path.join(docs, String(t.klasse), t.slug, 'index.html'), '../../', path.join(dir, 'gen.js'));
+  const anim = path.join(dir, 'anim.js');
+  if (fs.existsSync(anim)) { fs.copyFileSync(anim, path.join(docs, String(t.klasse), t.slug, 'anim.js')); console.log(`docs/${t.klasse}/${t.slug}/anim.js kopiert (${Math.round(fs.statSync(anim).size / 1024)} KB, nur auf Klick)`); }
 }
 
 /* Vorschauseiten für gemeinsame Bausteine (docs/vorschau/ steht in .gitignore und wird nicht veröffentlicht) */

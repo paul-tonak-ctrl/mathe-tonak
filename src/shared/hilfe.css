@@ -10,6 +10,7 @@
 .help h2:focus{outline:none}.hopen .help h2{font-size:20px}.hopen .hint .low{visibility:hidden}
 .hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
 .hint a{color:var(--ak);font-weight:600}
+.hint.ani{margin-top:-6px}.hint.ani button{padding:4px 2px;border:0;background:none;color:var(--ak);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hint.ani button:focus-visible{outline:3px solid var(--ak);outline-offset:1px;border-radius:4px}
 .hint svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px;margin-right:2px}
 
 @media(max-width:900px){
@@ -51,7 +52,8 @@
 @media(hover:hover){#pages [data-l]:hover{outline-color:#c9dcf1}}
 #pages [data-l].on{outline-color:#2d69af}
 
-/* Karte: vier Wege zur Hilfe */
+/* Karte: Wege zur Hilfe */
+.card .pick .btn[data-m=a]{grid-column:1/-1}
 .card .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .card .pick .btn{padding:8px 6px;font-size:15px;line-height:1.2}
 .card .pick .btn[aria-pressed=true]{background:var(--ak);color:#fff}
@@ -71,10 +73,17 @@
 .out .fig .wt .lv.v{visibility:visible}
 .out .cap{min-height:3em;font-size:15px}
 
+/* Animation im großen Fenster, immer hell wie das Blatt; der Platz für die Bildlaufleiste bleibt frei, damit nichts wackelt */
+.film{--ak:#2d69af;box-sizing:border-box;width:min(1320px,96vw);max-width:none;max-height:calc(100dvh - 24px);margin:12px auto auto;padding:0;border:0;border-radius:12px;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+.film::backdrop{background:rgba(10,14,22,.65)}
+.film .fi{padding:14px 18px 16px}.film .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}
+.film .fh h4{font-size:20px;margin:0 0 2px}.film .fa{font-size:15px}.film .fx{flex:none;min-height:40px;padding:4px 14px}
+@media(max-width:900px){.film{width:100vw;max-height:100dvh;height:100dvh;margin:0;border-radius:0}.film .fi{padding:10px 12px}.film .fh{margin-bottom:4px}.film .fh h4{font-size:17px}.film .fa{font-size:13px}}
+
 /* Anklickbare Bilder (Punkte, Wertetabelle, Steigungsdreieck): Farbe nur am Bildschirm, deutlich anders als Tinte und Lösungsblau */
 .act td:not(:first-child),.act svg.ks,#pages.show-lsg .wt td:not(:first-child){cursor:pointer}
 td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
-@media print{.qs,.hint,.hopen .help{display:none!important}}
+@media print{.film,.qs,.hint,.hopen .help{display:none!important}}

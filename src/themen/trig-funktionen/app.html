@@ -67,6 +67,7 @@
 </div>
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
+<p class="hint ani" id="ani"><b>Animationen:</b> <button type="button" data-a="form">Was machen a, b, c und d?</button> · <button type="button" data-a="gleich">Vom Einheitskreis zu den Lösungen</button></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -323,6 +324,9 @@ const last=el=>[...el.querySelectorAll('.fig')].pop();
 const bildHTML=b=>b?'<h4>Im Bild</h4>'+MTH.figHTML(MTK.draw(b.spec).svg,b.f):'';
 const bindBild=(b,el)=>{if(b)MTH.bind(last(el),b.f,b.start,b.hint)};
 const TIPP='Tippe auf einen Punkt des Graphen.';
+/* Animationen (anim.js): erst beim ersten Klick laden, damit die Seite schnell bleibt */
+let animJS=null;
+const loadAnim=()=>animJS||(animJS=new Promise((ok,err)=>{const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{animJS=null;s.remove();err()};document.head.appendChild(s)}));
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
   const t=x.t,id=t.typ,p=x.p,kind=TY(id).kind,E=EXPL[id];
@@ -333,6 +337,8 @@ function helpView(x){
     return Object.assign(v,{n:p.ks?1:rows.length,step:(k,done)=>p.ks?svg(done?p.ks.l:p.ks.a):sol(rows.slice(0,k)),
       tip:p.ks?'Höchsten und tiefsten Wert als waagerechte Linien einzeichnen, genau dazwischen die Mittellinie. Danach auf der Zeitachse die Dauer einer Wiederholung abtragen.':/gleichung/i.test(p.txt)?E.s[0]:E.s[3],
       ex:e=>`<p>${KM(e.q)}</p>`+e.parts.map((q,i)=>`<p><b>${ABC[i]})</b> ${KM(q.txt)}</p>`+(q.ks?svg(q.ks.l):sol(fein(q.sol)))).join('')})}
+  v.animT=kind==='calc'?'Vom Einheitskreis zu den Lösungen':'Was machen a, b, c und d?';
+  v.anim=el=>loadAnim().then(()=>{if(el.isConnected)MTA.mount(el,t,KM)});
   const kopf=e=>`<p>${KM(txt(id))}<br>${KM(e.q)}</p>`;
   if(kind==='read'){const rows=fein(t.sol).concat(resRows(t));
     return Object.assign(v,{n:rows.length,step:(k,done)=>svg(done?t.ks.l:t.ks.a)+sol(rows.slice(0,k)),ex:e=>kopf(e)+svg(e.ks.l)+sol(fein(e.sol).concat(resRows(e)))})}
@@ -350,6 +356,7 @@ function helpView(x){
 MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.flatMap(t=>t.parts?t.parts.map((p,i)=>({l:t.label+ABC[i],t,p})):[{l:t.label,t}])).concat(sheet.grund.map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
+$('ani').onclick=e=>{const b=e.target.closest('button');if(b)MTH.film({title:b.textContent,anim:el=>loadAnim().then(()=>{if(el.isConnected)MTA.mount(el,MTA.frei[b.dataset.a],KM)})})};
 $('neu').onclick=()=>regen(true);
 $('anl').onchange=e=>{anl=e.target.checked;save();build()};
 /* Blatt öffnen: "5-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */

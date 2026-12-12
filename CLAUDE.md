@@ -27,6 +27,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
+| `src/themen/<slug>/anim.js` | Animationen für die Hilfe (bisher Trigonometrische Funktionen, `MTA`): eigene Datei, wird erst beim Klick geladen; geprüft von `test/shared/anim.js` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
 | `build.js` | Baut `docs/index.html` und `docs/<klasse>/<slug>/index.html` für jedes fertige Thema; setzt `/*@include …*/`, `/*GEN*/`, `%BASE%`, `%PDF%` ein |
 | `docs/` | Fertige Website, dazu gemeinsam `katex/` (KaTeX 0.16.47 + Schriften) und `lib/` (pdf-lib, nur noch für die lokalen Umfrage-Skripte in `material/`, die Website lädt es nicht) |
@@ -102,6 +103,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 - Klick auf die Aufgabe oder das „?“ öffnet die Hilfe, ein zweiter Klick (oder Esc) schließt sie wieder: ab 1640 px Breite steht sie immer rechts neben dem Blatt, am Laptop (über 900 px) öffnet sie sich links genau am Platz der Einstellungen (die sind solange ausgeblendet), darunter schiebt sie sich von unten hoch. Über dem Blatt steht ein Hinweis darauf. **Das Arbeitsblatt darf sich beim Öffnen und Schließen nicht verschieben.**
 - Vier Wege: Erklären lassen · Lösung in Schritten (Tipp, dann Zeile für Zeile bzw. Punkt für Punkt) · Zweites Beispiel · Ganzes Arbeitsblatt.
+- Fünfter Weg, wo es passt: **Animation ansehen** (`anim`/`animT` in `view`). Sie öffnet sich in einem **großen eigenen Fenster** über der Seite (Paul: in der Hilfespalte zu klein); Texte haben feste Höhen, damit beim Verstellen nichts wackelt, und der Graph der Aufgabe ist beschriftet. Sie startet bei sin(x) bzw. nennt Lösungen nur als x₁, x₂ und verrät keine Zahlenergebnisse. Zweiter Weg: die Zeile „Animationen“ über dem Blatt öffnet sie **ohne Aufgabe** (`MTH.film`, `MTA.frei`), mit Rätsel zum Nachstellen. Bei „Bewegung reduzieren“ springt sie von Schritt zu Schritt.
 - „Verfahren“ bei Gleichungen nennt die Hilfe erst beim Erklären oder im ersten Lösungsschritt, nicht schon beim Öffnen.
 - Grundlagen-Training: eine Hilfe je Aufgabe (a bis d zusammen) mit Erklärung und Rechnung Zeile für Zeile; Texte in `GEXPL` der Themenseite.
 - Anklickbar in der Hilfe: Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.

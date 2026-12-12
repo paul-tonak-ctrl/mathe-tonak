@@ -1,4 +1,4 @@
-/* mathe-tonak · Hilfe direkt am Blatt: „?“ neben den Aufgaben, Hilfefenster mit vier Wegen, anklickbare Bilder.
+/* mathe-tonak · Hilfe direkt am Blatt: „?“ neben den Aufgaben, Hilfefenster mit vier bis fünf Wegen, anklickbare Bilder.
    Aussehen in shared/hilfe.css. Braucht auf der Seite #pgwrap, #pages (Aufgaben tragen data-l="2a"), #hilfe, #hT, #hX, #chips, #card.
 
    MTH.init({
@@ -9,9 +9,11 @@
        expl: { e, s: […], a }, eh, note,     // Erklären lassen: Text, Überschrift, Zusatz (HTML)
        tip, n, step(k, done), shown(k, done, el),      // Lösung in Schritten: k von n Schritten zeigen; danach aufrufen
        fresh(), ex(e), exShown(e, el),       // Zweites Beispiel: neue Aufgabe, HTML, danach aufrufen
-       whole() },                            // Ganzes Arbeitsblatt
+       whole(),                              // Ganzes Arbeitsblatt
+       anim(el), animT },                    // Animation ansehen: im großen Fenster in el aufbauen (darf nachladen, gibt dann ein Promise zurück), Überschrift
      sheetClick(ereignis, x)                 // true = Klick auf dem Blatt ist schon verarbeitet
    });  MTH.reset() nach jedem neuen Blatt.
+   MTH.film({ title, head, anim(el) })       Animation im großen Fenster auch ohne Aufgabe öffnen
 
    Anklickbares Bild: f = { x, y,            // Achsen wie in MTK.draw
      xs, ys, say(i), names: […], noX,        // Punkte, Satz dazu, Knöpfe; noX = keine Zahl an der x-Achse (π-Achse)
@@ -86,7 +88,7 @@ function reset() {
 function card(mode) {
   const btn = (m, n) => `<button type="button" class="btn o" data-m="${m}" aria-pressed="${m === mode}">${n}</button>`, E = v.expl, done = step > v.n;
   let h = `<div class="card"><div><b>Aufgabe ${cur}:</b> ${v.head}</div><span class="typ">${v.typ}</span><div class="pick">`
-    + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + '</div>';
+    + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + (v.anim ? btn('a', 'Animation ansehen') : '') + '</div>';
   if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${o.KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + o.KM(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${o.KM(E.a)}</p>` : ''}${v.note || ''}</div>`;
   if (mode === 's') h += `<div class="out"><div class="tip"><b>So fängst du an:</b> ${o.KM(v.tip || E.s[0])}</div>${v.step(step - 1, done)}</div>`
     + (done ? '' : '<div class="pick"><button type="button" class="btn" data-m="next">Nächster Schritt</button><button type="button" class="btn o" data-m="all">Ganze Lösung zeigen</button></div>');
@@ -97,7 +99,21 @@ function card(mode) {
   if (mode === 's' && v.shown) v.shown(step - 1, done, c);
   if (mode === 'b' && v.exShown) v.exShown(ex, c);
 }
+/* Animation in einem eigenen großen Fenster über der Seite (Esc, Schließen oder Klick daneben beendet sie); das Blatt bleibt, wie es ist */
+let dlg = null;
+function film(f) {
+  if (!dlg) {
+    dlg = document.createElement('dialog'); dlg.className = 'film out'; dlg.setAttribute('aria-labelledby', 'fiT'); document.body.appendChild(dlg);
+    dlg.onclose = () => { dlg.innerHTML = ''; };                                       // beendet auch laufende Bewegungen
+    dlg.onclick = e => { if (e.target === dlg || e.target.closest('.fx')) dlg.close(); };
+  }
+  dlg.innerHTML = `<div class="fi"><div class="fh"><div><h4 id="fiT">${f.title || 'Animation'}</h4>${f.head ? `<div class="fa">${f.head}</div>` : ''}</div><button type="button" class="btn o fx">Schließen</button></div><div class="anim"><p>Wird geladen …</p></div></div>`;
+  dlg.showModal();
+  const e = dlg.querySelector('.anim');
+  Promise.resolve().then(() => f.anim(e)).catch(() => { e.innerHTML = '<p>Die Animation konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.</p>'; });
+}
 function choose(m) {
+  if (m === 'a') { film({ title: v.animT, head: `<b>Aufgabe ${cur}:</b> ${v.head}`, anim: v.anim }); return; }
   if (m === 'w') { v.whole(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (m === 'b') ex = v.fresh();
   if (m === 's') step = 1;
@@ -126,7 +142,7 @@ function init(opt) {
   });
   $('card').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) choose(b.dataset.m); };
   $('hX').onclick = () => close(true);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur !== null) close(true); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur !== null && !(dlg && dlg.open)) close(true); });
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(place))); ob.observe($('pgwrap')); ob.observe($('pages'));
   if (document.fonts) document.fonts.addEventListener('loadingdone', place);
 }
@@ -221,5 +237,5 @@ function bind(el, f, start, hint) {
   if (start) go(start); else cap.textContent = hint || '';
 }
 
-return { init, reset, place, open, close, scale, grund, mark, unmark, hit, show, inside, places, figHTML, bind, num };
+return { init, film, reset, place, open, close, scale, grund, mark, unmark, hit, show, inside, places, figHTML, bind, num };
 })();
