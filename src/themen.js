@@ -1,4 +1,4 @@
-/* mathe-to · Themenverzeichnis (Startseite, Blattnummern, Build)
+/* mathe-tonak · Themenverzeichnis (Startseite, Blattnummern, Build)
    Aufbau: Klasse → Bereiche (Überschriften auf der Startseite) → Themen (Kacheln, je eine Seite).
    Die Adresse enthält nur Klasse und slug (…/10/gleichungen/), nicht den Bereich: Themen dürfen also
    später in einen anderen Bereich wandern, ohne dass Links und QR-Codes kaputtgehen.
@@ -13,7 +13,7 @@ var MT_THEMEN = {
       { titel: 'Themen der Klasse 10', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution', fertig: true, version: 1, eingefroren: false },
         { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Rechtwinklige und allgemeine Dreiecke, Sinus- und Kosinussatz', fertig: false },
-        { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: false },
+        { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
         { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Zerfall, Gleichungen, Anwendungen', fertig: false }
       ] },
       { titel: 'Grundlagen', text: 'Wiederholung aus den Klassen 7 bis 9 – das brauchst du in jedem Thema', themen: [

@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigonometrische Funktionen · Klasse 10 · mathe-tonak</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zur Sinusfunktion: Funktionsgleichung ablesen, Graph zeichnen, Gleichungen mit Sinus lösen, Modellieren mit Riesenrad, Ebbe und Flut, Temperatur und Tageslänge. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
+<link rel="stylesheet" href="../../katex/katex.min.css">
+<style>
+/* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
+/* VOICE: ruhig, sachlich, wie ein gutes Schulheft – das Blatt ist der Star.
+   IDEA: ein Arbeitsblatt-Stapel auf dem Schreibtisch; links die Einstellungen wie ein Karteikarten-Reiter.
+   PICTURE: das echte A4-Blatt, live erzeugt, groß in der Mitte.
+   COLOUR and TYPE: Papierweiß, Tinte, ein Akzentblau (#2d69af) wie auf den Blättern; Lösungen Dunkelblau. Source Sans 3 für die Bedienung, KaTeX/Computer Modern auf dem Blatt.
+   LAYOUT: Einstellungen links (unter 900px oben), Blattvorschau rechts, Hilfe unter dem Blatt. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#14171d);--panel:light-dark(#ffffff,#1d2129);--ink:light-dark(#14171f,#e9ecf2);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#d8dde6,#323846);--ak:#2d69af;--ak2:light-dark(#e8f0fa,#1f2d42);--lsg:#14328c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px max(4vw,16px) 6px}
+.top .lg{font-weight:700;font-size:26px;letter-spacing:-.01em}.top .lg span{color:var(--ak)}
+.top .sub{color:var(--mut);font-size:16px}
+.top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
+@media(max-width:900px){.pan{position:static}}
+.pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.pan h3:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:6px 11px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:600}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ak);background:var(--ak);color:#fff;font-weight:600;cursor:pointer;font-size:15px}
+.btn.o{background:transparent;color:var(--ak)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.code{display:flex;gap:6px;margin-top:4px}
+.code input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:18px;letter-spacing:.08em;background:transparent}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px}.chk input{width:20px;height:20px;accent-color:var(--ak)}
+.msg{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.2em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar .nr{font-size:20px;font-weight:700}.bar .nr span{color:var(--mut);font-weight:400;font-size:15px;margin-left:6px}
+.view{display:flex;gap:6px;flex-wrap:wrap}
+.bar .nrw{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}.bar .nrw .btn span{font-size:18px;line-height:1}
+.pages{display:flex;flex-direction:column;align-items:center;gap:18px;transform-origin:0 0}
+.pages .pg{box-shadow:0 1px 3px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.08);flex:none}
+.pgwrap{width:100%;overflow:hidden;overflow:clip}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0}
+.help{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:22px}
+.help h2{margin:0 0 4px;font-size:22px}
+.help p{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:4px 10px;cursor:pointer;font-size:15px}
+.chips button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2);font-weight:600}
+.card{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.card .typ{display:inline-block;background:var(--ak2);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:14px;margin:4px 0 8px}
+.out{margin-top:12px;background:#fff;color:#111;border-radius:8px;padding:12px 14px;border:1px solid var(--line);overflow-x:auto}
+.out .sol{color:var(--lsg)}.out .sol>div{margin:4px 0}
+.out h4{margin:10px 0 4px;font-size:16px}.out h4:first-child{margin-top:0}
+.out ol{margin:4px 0;padding-left:22px}
+/* Kopfzeile: Logo führt zur Startseite, Brotkrume zum Thema */
+.top a{color:inherit;text-decoration:none}
+.top a.lg:hover span,.top a.lg:focus-visible span{text-decoration:underline}
+.top .sub a{color:var(--ak);font-weight:600}
+.top .sub a:hover{text-decoration:underline}
+.top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
+/* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
+   #pages, .qs, .help und .out und kommen deshalb weder in das PDF noch in den Ausdruck.
+   Breit (ab 1640px): Hilfe immer rechts neben dem Blatt. Laptop (über 900px): Hilfe unter dem Blatt, offen links
+   genau am Platz der Einstellungen. Das Blatt darf sich beim Öffnen und Schließen nie bewegen. Schmal: Hilfe unter dem Blatt, offen von unten eingeschoben. */
+.wrap>.pan{grid-column:1;grid-row:1/span 2}.wrap>main{grid-column:2;grid-row:1}.wrap>.help{grid-column:2;grid-row:2;margin-top:0}
+.help{scroll-margin-top:12px}
+.help .hh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.help .x{display:none;flex:none;min-height:40px;padding:4px 12px;font-size:15px}
+.hopen .help .x{display:inline-flex}
+.help h2:focus{outline:none}.hopen .help h2{font-size:20px}.hopen .hint .low{visibility:hidden}
+.hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
+.hint a{color:var(--ak);font-weight:600}
+.hint svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px;margin-right:2px}
+
+@media(max-width:900px){
+  .wrap>.pan,.wrap>main,.wrap>.help{grid-column:1;grid-row:auto}
+}
+@media(min-width:1640px){
+  .wrap{grid-template-columns:330px minmax(0,1fr) 360px}
+  .wrap>.pan{grid-row:1}
+  .wrap>.help{grid-column:3;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain}
+  .hopen .help .x,.hint .low{display:none}
+}
+@media(min-width:900.02px) and (max-width:1639.98px){
+  .wrap{grid-template-columns:clamp(330px,28vw,360px) minmax(0,1fr)}
+  .hopen .wrap{grid-template-rows:auto var(--hh,0)}   /* Platz der Hilfe unter dem Blatt bleibt frei, sonst springt die Seite am Ende */
+  .hopen .wrap>.pan{display:none}
+  .hopen .wrap>.help{grid-column:1;grid-row:1;animation:hin .15s ease-out;position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:900px){
+  .hopen .help{position:fixed;z-index:50;left:0;right:0;bottom:0;max-height:68vh;overflow:auto;overscroll-behavior:contain;border-radius:14px 14px 0 0;border-width:1px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding:0 16px 20px;animation:hup .22s ease-out}
+  .hopen .help .hh{position:sticky;top:0;z-index:1;background:var(--panel);padding:10px 0 8px;align-items:center}
+  .hopen .help .intro,.hopen .help .chips{display:none}
+  .hopen .card{margin-top:0}
+  .hopen body{padding-bottom:68vh}
+}
+@keyframes hin{from{opacity:0}}
+@keyframes hup{from{transform:translateY(40%);opacity:0}}
+
+/* „?“ neben jeder Aufgabe: eigene Ebene über den Blättern, wird nicht mitverkleinert */
+.pgwrap{position:relative}
+.qs{position:absolute;inset:0;pointer-events:none}
+.qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
+.qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
+.qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
+.qs button::after{content:"";position:absolute;inset:-8px}.qs button.sm::after{inset:0 -8px}
+.qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
+.qs button:hover svg,.qs button[aria-pressed=true] svg{stroke:#fff}
+.qs button:focus-visible{outline:2px solid #2d69af;outline-offset:2px}
+#pages [data-l]{cursor:pointer;border-radius:1mm;outline:2px solid transparent;outline-offset:1mm;transition:outline-color .15s}#pages tr[data-l]{outline-offset:-1px}
+@media(hover:hover){#pages [data-l]:hover{outline-color:#c9dcf1}}
+#pages [data-l].on{outline-color:#2d69af}
+
+/* Karte: vier Wege zur Hilfe */
+.card .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.card .pick .btn{padding:8px 6px;font-size:15px;line-height:1.2}
+.card .pick .btn[aria-pressed=true]{background:var(--ak);color:#fff}
+.out .fin{margin:6px 0}
+.out .sol{overflow-x:auto;overflow-y:hidden}
+.out .gq{color:#111;margin-top:10px!important}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.marks button{min-height:36px;padding:4px 11px;border:1px solid #d8dde6;border-radius:18px;background:#fff;color:#14171f;font-size:14px;cursor:pointer}
+.marks button[aria-pressed=true]{border-color:#c8430a;background:#fff1ea;color:#a83505}
+.marks button:focus-visible{outline:3px solid #2d69af;outline-offset:2px}
+.out .tip{border-left:3px solid #2d69af;background:#f4f7fc;padding:6px 10px;margin:0 0 10px}
+.out .btn{--ak:#2d69af}
+.out .fig{max-width:440px}
+.out .fig .pg{width:auto;height:auto;background:none;overflow:visible}
+.out .fig table.wt{width:100%!important}
+.out .fig svg.ks{width:100%!important;height:auto!important}
+.out .fig .wt .lv.v{visibility:visible}
+.out .cap{min-height:3em;font-size:15px}
+
+/* Anklickbare Bilder (Punkte, Wertetabelle, Steigungsdreieck): Farbe nur am Bildschirm, deutlich anders als Tinte und Lösungsblau */
+.act td:not(:first-child),.act svg.ks,#pages.show-lsg .wt td:not(:first-child){cursor:pointer}
+td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
+.act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
+.mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
+@keyframes mkin{from{opacity:0}}
+@media print{.qs,.hint,.hopen .help{display:none!important}}
+.out p{overflow-x:auto;overflow-y:hidden}
+</style>
+<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt */try{var t=localStorage.getItem('mathe-tonak-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style id="sheetcss">
+.pg{width:210mm;height:297mm;background:#fff;color:#111;position:relative;overflow:hidden;font-family:KaTeX_Main,"Latin Modern Roman","Times New Roman",serif;font-size:11pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg .hd{position:absolute;left:20mm;right:20mm;top:11mm;display:grid;grid-template-columns:1fr auto 1fr;border-bottom:.6pt solid #111;padding-bottom:1.2mm;font-size:10.5pt}
+.pg .hd span:nth-child(2){text-align:center}.pg .hd span:last-child{text-align:right}
+.pg .ct{position:absolute;left:20mm;right:20mm;top:20mm;height:262mm}
+.pg h1{font-size:20pt;margin:0 0 1mm;font-weight:700;line-height:1.1}
+.pg .info{font-size:9.5pt;margin-bottom:3mm}.pg .info span{margin-right:8mm}
+.pg .box{border:.8pt solid #2d69af;border-radius:1mm;background:#f4f7fc;margin-bottom:3mm}
+.pg .box b.t{display:block;background:#2d69af;color:#fff;padding:.6mm 2.5mm;font-size:10.5pt}
+.pg .box div{padding:1.5mm 2.5mm;font-size:10.5pt}
+.pg .auf{margin:2mm 0 2mm}.pg .auf b{margin-right:3mm}
+.pg .rw{display:flex;justify-content:space-between;margin-bottom:5mm}
+.pg .tk{width:80mm}
+.pg .tq{height:7mm;display:flex;align-items:center}
+.pg .vf{height:9mm;display:flex;align-items:center;gap:2mm}
+.pg .vf i{font-style:normal;display:inline-block;width:56mm;border-bottom:.5pt solid #111;height:5mm;color:#14328c;font-weight:700}
+.pg .fd{position:relative;border:.6pt solid #9a9a9a;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 270'><path d='M0 0V270M0 0H270M5 0V270M0 5H270M10 0V270M0 10H270M15 0V270M0 15H270M20 0V270M0 20H270M25 0V270M0 25H270M30 0V270M0 30H270M35 0V270M0 35H270M40 0V270M0 40H270M45 0V270M0 45H270M50 0V270M0 50H270M55 0V270M0 55H270M60 0V270M0 60H270M65 0V270M0 65H270M70 0V270M0 70H270M75 0V270M0 75H270M80 0V270M0 80H270M85 0V270M0 85H270M90 0V270M0 90H270M95 0V270M0 95H270M100 0V270M0 100H270M105 0V270M0 105H270M110 0V270M0 110H270M115 0V270M0 115H270M120 0V270M0 120H270M125 0V270M0 125H270M130 0V270M0 130H270M135 0V270M0 135H270M140 0V270M0 140H270M145 0V270M0 145H270M150 0V270M0 150H270M155 0V270M0 155H270M160 0V270M0 160H270M165 0V270M0 165H270M170 0V270M0 170H270M175 0V270M0 175H270M180 0V270M0 180H270M185 0V270M0 185H270M190 0V270M0 190H270M195 0V270M0 195H270M200 0V270M0 200H270M205 0V270M0 205H270M210 0V270M0 210H270M215 0V270M0 215H270M220 0V270M0 220H270M225 0V270M0 225H270M230 0V270M0 230H270M235 0V270M0 235H270M240 0V270M0 240H270M245 0V270M0 245H270M250 0V270M0 250H270M255 0V270M0 255H270M260 0V270M0 260H270M265 0V270M0 265H270M270 0V270M0 270H270' stroke='%23d9d9d9' stroke-width='.25' fill='none'/></svg>") 0 0/270mm 270mm no-repeat border-box}
+/* Karo als EIN Vektorbild (270 mm, Linien alle 5 mm ab der Außenkante), nicht gekachelt: keine Rundung der Kachelgröße, auf jedem Bildschirm und im PDF nur ganze Kästchen (Feldmaße sind Vielfache von 5 mm) */
+.pg .ls{position:absolute;left:3mm;top:2.2mm;right:2mm;color:#0f2a78;font-size:calc(10.5pt*var(--ls,1));display:none}
+.show-lsg .pg .ls{display:block}
+/* Lösung: weißer Schleier über dem ganzen Karo, die Linien bleiben nur ganz fein sichtbar */
+.show-lsg .pg .fd::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6)}
+/* --ls Schriftgröße, --lg Zeilenabstand: setzt MTS.fillSol nach dem freien Platz im Rechenfeld */
+.pg .ls>div{display:table;padding:0 .8mm;margin:0 0 var(--lg,.8mm) -.8mm}
+.pg .ls>div.zw{display:flex;align-items:center;width:100%}.pg .ls>div.zw>span{flex:0 0 auto;white-space:nowrap}
+.pg .ls>div.zl{display:grid;grid-template-columns:38mm 1fr;align-items:center;width:100%}
+.pg .ls .katex{font-size:1.05em}
+.pg .gf .ls{font-size:calc(9.5pt*var(--ls,1))}
+.pg .gr{margin-top:3mm}
+.pg .gr h2{font-size:13pt;color:#2d69af;margin:0;padding-bottom:1mm;border-bottom:.8pt solid #2d69af}
+.pg .g4{display:flex;justify-content:space-between;margin-bottom:3mm}
+.pg .g4>div{width:40mm}
+.pg .g4 .tq{height:10mm}
+.pg table{border-collapse:collapse;margin:2mm auto 3mm}
+.pg td,.pg th{border:.6pt solid #111;height:9.6mm;padding:0 1.2mm;font-size:10.5pt}
+.pg th{font-size:8pt;line-height:1.15;text-align:center;font-weight:700}
+.pg td.nr{width:8mm;text-align:center;font-weight:700}.pg td.eq{width:52mm;line-height:1.1;white-space:nowrap;font-size:10pt}
+.pg td.ck{width:15mm;text-align:center}
+.pg .sq{display:inline-block;width:4.4mm;height:4.4mm;border:.7pt solid #222;position:relative;vertical-align:middle}
+.show-lsg .pg .sq.x::before,.show-lsg .pg .sq.x::after{content:"";position:absolute;left:-.3mm;right:-.3mm;top:50%;height:.45mm;background:#14328c;transform:rotate(45deg)}
+.show-lsg .pg .sq.x::after{transform:rotate(-45deg)}
+.pg .sq.bsp::before,.pg .sq.bsp::after{content:"";position:absolute;left:-.3mm;right:-.3mm;top:50%;height:.45mm;background:#111;transform:rotate(45deg)}.pg .sq.bsp::after{transform:rotate(-45deg)}
+.pg .hn{display:block;font-size:8pt;color:#14328c;visibility:hidden}.show-lsg .pg .hn{visibility:visible}.pg .hn.bsp{visibility:visible;color:#333;font-style:italic}
+.pg .it{display:flow-root}
+.pg svg.ks{display:block}
+.pg .ft{position:absolute;left:20mm;right:20mm;bottom:7mm;font-size:8pt;color:#777;text-align:center}
+@media print{@page{size:A4;margin:0}body{margin:0;background:#fff}.pg{page-break-after:always;break-after:page}}
+.pg .rw{align-items:stretch}
+.pg .tk{display:flex;flex-direction:column}
+.pg .tq.tx{height:auto;min-height:7mm;display:block;flex:1 0 auto;padding:.8mm 0 1.6mm;line-height:1.35}
+/* Breite Aufgaben (Ablesen, Zeichnen, Modellieren): links das Koordinatensystem, rechts eine schlichte Tabelle für d, a, p, b … (ohne Kopfzeile und Farbe), oben und unten bündig */
+.pg .rw.w1 .tk{width:170mm}
+.pg .kg{display:flex;gap:4mm;align-items:stretch;margin-bottom:2mm}
+.pg .kg .ks2{margin:0}
+.pg .gp{flex:1;display:grid;grid-template-columns:auto 1fr;grid-auto-rows:minmax(7.2mm,1fr);border:.6pt solid #9a9a9a}
+.pg .gp>span,.pg .rs>div>span{display:flex;align-items:center;border-top:.4pt solid #cfcfcf;padding:0 2.5mm}
+.pg .gp>span.lb{border-right:.4pt solid #cfcfcf}
+.pg .gp>span.lk{justify-content:center}
+.pg .gp>span:nth-child(-n+2){border-top:0}
+/* Kasten für die Gleichung */
+.pg .rs{display:flex;gap:4mm;margin:0 0 2mm}.pg .rs>div{flex:1;display:flex;height:10mm;border:.6pt solid #9a9a9a}.pg .rs>div>span{border-top:0}.pg .rs>div>span.lb{padding-right:0}.pg .rs .lk{flex:1;white-space:nowrap}
+.pg .rs>div+div{flex:0 0 92mm}                /* zweite Gleichung mit a < 0: längere Beschriftung */
+.pg .fd+.rs{margin:2mm 0 0}
+.pg .lk i{font-style:normal;visibility:hidden;color:#0f2a78}.show-lsg .pg .lk i{visibility:visible}
+.pg .ks2 .kl{display:none}.show-lsg .pg .ks2 .kl{display:block}.show-lsg .pg .ks2 .ka{display:none}
+.pg .ks2{margin-bottom:2mm}
+.pg .st{margin:0 0 1.5mm}.pg .st .katex,.pg .auf .katex{font-size:1.08em}
+.pg .lk i .katex{font-size:1.05em}
+.pg .g4>div{display:flex;flex-direction:column}
+.pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
+</style>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 10</a> · Trigonometrische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+
+<div class="wrap">
+<aside class="pan" aria-label="Einstellungen">
+  <h3>Schwerpunkt</h3><div class="seg" id="sSp"></div>
+  <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <h3>Hilfsmittel</h3><p class="msg" style="margin:0">Taschenrechner, auf RAD gestellt</p>
+  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
+  <h3>Blatt öffnen</h3>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#5-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <div class="msg" id="mOpen"></div>
+</aside>
+
+<main>
+<div class="bar">
+  <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
+  <div class="view">
+    <div class="seg" id="sA"></div>
+    <button class="btn o" id="dlA">Aufgabenblatt als PDF</button>
+    <button class="btn o" id="dlL">Lösungsblatt als PDF</button>
+  </div>
+</div>
+<p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
+<div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
+  <div class="chips" id="chips"></div>
+  <div id="card"></div>
+</section>
+</div>
+
+<script src="../../katex/katex.min.js"></script>
+<script>
+/* mathe-tonak · Themenverzeichnis (Startseite, Blattnummern, Build)
+   Aufbau: Klasse → Bereiche (Überschriften auf der Startseite) → Themen (Kacheln, je eine Seite).
+   Die Adresse enthält nur Klasse und slug (…/10/gleichungen/), nicht den Bereich: Themen dürfen also
+   später in einen anderen Bereich wandern, ohne dass Links und QR-Codes kaputtgehen.
+   id: Themen-Kennung in der Blattnummer (vor dem Bindestrich), nie ändern oder neu vergeben. Wird erst
+       vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
+   fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
+   version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
+   eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
+var MT_THEMEN = {
+  klassen: [
+    { k: 10, titel: 'Klasse 10', bereiche: [
+      { titel: 'Themen der Klasse 10', text: 'Der Stoff dieses Schuljahres', themen: [
+        { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution', fertig: true, version: 1, eingefroren: false },
+        { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Rechtwinklige und allgemeine Dreiecke, Sinus- und Kosinussatz', fertig: false },
+        { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
+        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Zerfall, Gleichungen, Anwendungen', fertig: false }
+      ] },
+      { titel: 'Grundlagen', text: 'Wiederholung aus den Klassen 7 bis 9 – das brauchst du in jedem Thema', themen: [
+        { id: 2, slug: 'terme',      titel: 'Terme und Rechenregeln',              text: 'Bruchterme, Klammern, binomische Formeln, Potenzgesetze, Terme zusammenfassen', fertig: false },
+        { id: 3, slug: 'funktionen', titel: 'Lineare und quadratische Funktionen', text: 'Steigung, Scheitelpunkt, Nullstellen, Funktionsgleichungen aufstellen', fertig: true, version: 1, eingefroren: false }
+      ] },
+      { titel: 'Fit für die Oberstufe', text: 'Gezielt vorbereiten auf Klasse 11', themen: [
+        { slug: 'oberstufe', titel: 'Oberstufen-Check', text: 'Gemischte Blätter zu dem, was in der Oberstufe am häufigsten fehlt (nach einer Umfrage unter Oberstufen-Lehrkräften)', fertig: false }
+      ] }
+    ] },
+    { k: 11, titel: 'Klasse 11', bereiche: [
+      { titel: 'Analysis', text: 'Funktionen und Ableitungen', themen: [
+        { slug: 'ableitungen',  titel: 'Ableitungen',           text: 'Änderungsrate, Ableitungsregeln, Tangenten', fertig: false },
+        { slug: 'kurven',       titel: 'Funktionsuntersuchung', text: 'Ganzrationale Funktionen, Extrem- und Wendepunkte, Monotonie', fertig: false }
+      ] },
+      { titel: 'Analytische Geometrie', text: 'Rechnen im Raum', themen: [
+        { slug: 'vektoren',     titel: 'Vektoren',              text: 'Punkte im Raum, Rechnen mit Vektoren, Länge', fertig: false },
+        { slug: 'geraden',      titel: 'Geraden',               text: 'Geradengleichungen, Punktprobe, Lagebeziehungen', fertig: false }
+      ] },
+      { titel: 'Stochastik', text: 'Wahrscheinlichkeiten', themen: [
+        { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeiten', text: 'Baumdiagramme, Pfadregeln, Vierfeldertafel', fertig: false },
+        { slug: 'bedingt',      titel: 'Bedingte Wahrscheinlichkeit', text: 'Abhängigkeit, Unabhängigkeit, umgekehrte Baumdiagramme', fertig: false }
+      ] }
+    ] },
+    { k: 12, titel: 'Klasse 12', bereiche: [
+      { titel: 'Analysis', text: 'Integrale und Exponentialfunktionen', themen: [
+        { slug: 'integrale',    titel: 'Integralrechnung',      text: 'Stammfunktionen, Flächen, Hauptsatz', fertig: false },
+        { slug: 'e-funktion',   titel: 'e-Funktion',            text: 'Ableiten, Untersuchen, Wachstumsmodelle', fertig: false }
+      ] },
+      { titel: 'Analytische Geometrie', text: 'Ebenen, Abstände, Winkel', themen: [
+        { slug: 'ebenen',       titel: 'Ebenen',                text: 'Parameter- und Koordinatenform, Lagebeziehungen', fertig: false },
+        { slug: 'abstaende',    titel: 'Abstände und Winkel',   text: 'Punkt–Ebene, Gerade–Gerade, Schnittwinkel', fertig: false }
+      ] },
+      { titel: 'Stochastik', text: 'Verteilungen und Tests', themen: [
+        { slug: 'binomial',     titel: 'Binomialverteilung',    text: 'Bernoulli-Ketten, Erwartungswert, Sigma-Regeln', fertig: false },
+        { slug: 'tests',        titel: 'Hypothesentests',       text: 'Ein- und zweiseitige Tests, Fehler 1. und 2. Art', fertig: false }
+      ] }
+    ] }
+  ]
+};
+/* Alle Themen als flache Liste, jeweils mit klasse und bereich */
+MT_THEMEN.alle = function () {
+  var out = [];
+  MT_THEMEN.klassen.forEach(function (k) { k.bereiche.forEach(function (b) { b.themen.forEach(function (t) { out.push(Object.assign({ klasse: k.k, bereich: b.titel }, t)); }); }); });
+  return out;
+};
+if (typeof module !== 'undefined') module.exports = MT_THEMEN;
+/* mathe-tonak · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
+var MTC = (function () {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
+function seg(id, opts, get, set, dis) {
+  const el = $(id);
+  el.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${get() === i}" ${dis && dis(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; set(+b.dataset.i); };
+}
+
+/* Hell/Dunkel: ohne gespeicherte Wahl gilt die Einstellung des Geräts */
+const darkMQ = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null;   // null in Node (Tests)
+function themeNow() { return document.documentElement.dataset.theme || (darkMQ && darkMQ.matches ? 'dark' : 'light'); }
+function themeCtl() {
+  if (!$('sTheme')) return;
+  seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
+    const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('mathe-tonak-theme', t); } catch (e) {}
+    themeCtl();
+  });
+}
+if (darkMQ) darkMQ.addEventListener('change', themeCtl);
+
+/* Blattnummer mit Themen-Kennung: "1-482193" = Thema 1, Blatt 482193 (Generator-Version 1).
+   Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
+   Version 1 hat keinen Buchstaben, damit schon gedruckte Nummern gültig bleiben.
+   Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema). */
+const verChar = v => v > 1 ? String.fromCharCode(96 + v) : '';
+function fmtNr(themaId, code, ver) { return themaId + verChar(ver || 1) + '-' + code; }
+function parseNr(s) {
+  s = String(s || '').trim().replace(/^#/, '');
+  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{6})$/i.exec(s);
+  if (m && (m[2] || /[-–]/.test(s))) return { id: +m[1], ver: m[2] ? Math.max(1, m[2].toLowerCase().charCodeAt(0) - 96) : 1, code: m[3] };
+  if (/[a-z]/i.test(s)) return null;
+  const d = s.replace(/\D/g, '');
+  if (d.length === 6) return { id: null, ver: 1, code: d };
+  if (d.length === 7 || d.length === 8) return { id: +d.slice(0, d.length - 6), ver: 1, code: d.slice(-6) };
+  return null;
+}
+/* Thema zu einer Kennung aus dem Themenverzeichnis */
+function thema(id) {
+  return MT_THEMEN.alle().find(t => t.id === id) || null;
+}
+function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (nr ? '?nr=' + encodeURIComponent(nr) : ''); }
+
+return { $, esc, seg, themeCtl, fmtNr, parseNr, thema, themaUrl };
+})();
+if (typeof module !== 'undefined') module.exports = MTC;
+/* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
+var MTS = (function () {
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* Schmale Bildschirme: Blatt in voller Größe setzen und nur optisch verkleinern (transform statt zoom).
+   So bleibt das Layout identisch mit Desktop und PDF; Handy-Browser vergrößern keine winzigen Schriften
+   (Mindestschriftgröße) und runden Karos/Bruchstriche nicht auf halbe Pixel. */
+function fitPages(wrapId, pagesId) {
+  const wrap = $(wrapId), pg = $(pagesId);
+  function fit() {
+    const w = wrap.clientWidth, pw = 210 * 96 / 25.4, z = Math.min(1, (w - 4) / pw);
+    if (z < 1) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
+    else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }
+  }
+  const obs = new ResizeObserver(() => requestAnimationFrame(fit)); obs.observe(wrap); obs.observe(pg);
+  return fit;
+}
+
+/* Musterlösung an das Rechenfeld anpassen: Ist im Feld viel frei, wird die Schrift größer (bis 1,25-fach) und der
+   Zeilenabstand weiter. Felder nebeneinander bekommen dieselbe Größe, und keine Rechnung darf neu umbrechen (Sätze schon). */
+const SIZES = [1.25, 1.12];
+let filled = null;                                          // je Blatt nur einmal rechnen, und erst wenn die Lösung gezeigt oder als PDF gebraucht wird
+function fillSol(pagesId) {
+  const root = $(pagesId); if (!root.firstElementChild || filled === root.firstElementChild) return; filled = root.firstElementChild;
+  const rows = [...root.querySelectorAll('.rw,.g4')].map(r => [...r.querySelectorAll('.fd>.ls')].filter(l => l.children.length)).filter(r => r.length);
+  const all = rows.flat(), kids = new Map();
+  const breit = k => k.scrollWidth <= k.parentNode.clientWidth + 4 && (!k.classList.contains('zw') || [...k.children].every(s => s.firstElementChild.offsetWidth <= s.clientWidth - 12));
+  const satz = k => [...k.childNodes].some(n => n.nodeType === 3);
+  const set = (l, v) => v === 1 ? l.style.removeProperty('--ls') : l.style.setProperty('--ls', v);
+  all.forEach(l => { l.removeAttribute('style'); });
+  /* Formeln in Sätzen bleiben zusammen („n = −2“ nie auf zwei Zeilen), nur lange Aufzählungen dürfen umbrechen */
+  const inl = all.flatMap(l => [...l.children].filter(satz).flatMap(k => [...k.children].filter(x => x.classList.contains('katex')).map(x => ({ x, w: l.clientWidth }))));
+  inl.forEach(o => { o.x.style.whiteSpace = 'nowrap'; });
+  inl.filter(o => o.x.offsetWidth > o.w * .6).forEach(o => { o.x.style.whiteSpace = ''; });
+  all.forEach(l => kids.set(l, [...l.children].map(k => k.offsetHeight)));
+  let open = rows;
+  SIZES.forEach(v => {                                      // erst alle setzen, dann alle messen: nur ein Layout je Stufe
+    open.forEach(r => r.forEach(l => set(l, v)));
+    const bad = open.filter(r => !r.every(l => l.offsetHeight <= l.parentNode.clientHeight * .8 && l.scrollWidth <= l.clientWidth + 1
+      && [...l.children].every((k, i) => breit(k) && (satz(k) || k.offsetHeight <= kids.get(l)[i] * v * 1.1 + 1))));
+    open = bad;
+  });
+  open.forEach(r => r.forEach(l => set(l, 1)));
+  const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / l.children.length)));
+  rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
+}
+
+/* PDF ohne Bibliotheken: Jede Seite wird als SVG mit eingebettetem HTML gezeichnet, als JPEG gespeichert und in ein
+   einfaches PDF gesetzt. Das Stylesheet der Seite wird als Ganzes mitgegeben – nicht die berechneten Stile jedes
+   einzelnen Elements (das waren 18 MB je Seite und dauerte Sekunden). */
+const PW = 794, PH = 1123, SCALE = 3;                       // A4 in CSS-Pixeln; 3 = 288 dpi
+const fontData = {};                                        // schon eingebettete Schriften (Adresse -> data:-URL)
+const dataURL = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+/* alle Regeln der Seite, dazu nur die Schriften, die auf dem Blatt wirklich vorkommen */
+async function pageCSS() {
+  const clean = s => s.replace(/["']/g, '').toLowerCase(), weight = w => w === 'bold' ? '700' : w === 'normal' ? '400' : w;
+  const key = f => [clean(f.family), weight(f.weight), f.style].join('|');
+  const used = new Set([...document.fonts].filter(f => f.status === 'loaded').map(key));
+  const css = [], faces = [];
+  for (const sh of document.styleSheets) for (const r of sh.cssRules) {
+    if (r.type !== CSSRule.FONT_FACE_RULE) { css.push(r.cssText); continue; }
+    const g = n => r.style.getPropertyValue(n), m = /url\(["']?([^"')]+\.woff2)["']?\)/.exec(g('src'));
+    if (m && used.has(key({ family: g('font-family'), weight: g('font-weight') || '400', style: g('font-style') || 'normal' })))
+      faces.push({ url: new URL(m[1], sh.href || location.href).href, head: 'font-family:' + g('font-family') + ';font-weight:' + (g('font-weight') || 400) + ';font-style:' + (g('font-style') || 'normal') });
+  }
+  const ff = await Promise.all(faces.map(async f => {
+    if (!fontData[f.url]) { const res = await fetch(f.url); if (!res.ok) throw new Error(f.url); fontData[f.url] = await dataURL(await res.blob()); }
+    return '@font-face{' + f.head + ';src:url(' + fontData[f.url] + ') format("woff2")}';
+  }));
+  return ff.join('\n') + '\n' + css.join('\n');
+}
+async function pageJPEG(pg, css, cls) {
+  const box = document.createElement('div'); box.className = cls;
+  const st = document.createElement('style'); st.textContent = css; box.append(st, pg.cloneNode(true));
+  /* Das SVG bleibt in Originalgröße (viewBox = width × height) und wird erst von drawImage vergrößert: Safari ignoriert eine
+     Vergrößerung im SVG selbst bei HTML mit position/overflow – die Seite käme dann nur 1/9 so groß oben links an. */
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW + '" height="' + PH + '" viewBox="0 0 ' + PW + ' ' + PH + '"><foreignObject width="100%" height="100%">' + new XMLSerializer().serializeToString(box) + '</foreignObject></svg>';
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+  const c = document.createElement('canvas'); c.width = PW * SCALE; c.height = PH * SCALE;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  if (/apple/i.test(navigator.vendor)) {                    // Safari lädt Schriften und Karo im SVG erst beim ersten Zeichnen: Probe zeichnen, kurz warten
+    const t = document.createElement('canvas'); t.width = t.height = 8; t.getContext('2d').drawImage(img, 0, 0, 8, 8);
+    await new Promise(ok => setTimeout(ok, 120));
+  }
+  x.drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)); if (!blob) throw new Error('JPEG');
+  const out = { w: c.width, h: c.height, data: new Uint8Array(await blob.arrayBuffer()) };
+  c.width = c.height = 0;                                   // Speicher sofort freigeben (iPhone)
+  return out;
+}
+/* PDF nur aus ganzseitigen JPEG-Bildern (A4) */
+function pdfFile(imgs, title) {
+  const enc = new TextEncoder(), parts = [], pos = []; let len = 0;
+  const put = d => { const u = typeof d === 'string' ? enc.encode(d) : d; parts.push(u); len += u.length; };
+  const obj = (n, body, data) => { pos[n] = len; put(n + ' 0 obj\n' + body); if (data) { put('\nstream\n'); put(data); put('\nendstream'); } put('\nendobj\n'); };
+  const hex = t => '<FEFF' + [...Array(t.length).keys()].map(i => t.charCodeAt(i).toString(16).padStart(4, '0')).join('').toUpperCase() + '>';
+  put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, '<</Type/Pages/Count ' + imgs.length + '/Kids[' + imgs.map((_, i) => 4 + 3 * i + ' 0 R').join(' ') + ']>>');
+  obj(3, '<</Title' + hex(title) + '/Author' + hex('mathe-tonak') + '>>');
+  imgs.forEach((im, i) => {
+    const n = 4 + 3 * i, draw = enc.encode('q 595.28 0 0 841.89 0 0 cm /B Do Q');
+    obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</B ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>');
+    obj(n + 1, '<</Length ' + draw.length + '>>', draw);
+    obj(n + 2, '<</Type/XObject/Subtype/Image/Width ' + im.w + '/Height ' + im.h + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + im.data.length + '>>', im.data);
+  });
+  const x = len, size = 4 + 3 * imgs.length;
+  put('xref\n0 ' + size + '\n0000000000 65535 f \n'); for (let n = 1; n < size; n++) put(String(pos[n]).padStart(10, '0') + ' 00000 n \n');
+  put('trailer\n<</Size ' + size + '/Root 1 0 R/Info 3 0 R>>\nstartxref\n' + x + '\n%%EOF\n');
+  const out = new Uint8Array(len); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+/* html: innerHTML der Blätter; mode 'A' Aufgaben / 'L' Lösung; progress(i, n) für die Anzeige */
+async function makePDF(html, mode, title, progress) {
+  const cls = mode === 'L' ? 'show-lsg' : '', stage = document.createElement('div');
+  stage.className = cls; stage.style.cssText = 'position:fixed;left:-12000px;top:0'; stage.innerHTML = html; document.body.appendChild(stage);
+  try {
+    stage.getBoundingClientRect(); await document.fonts.ready;       // Schriften anfordern, die nur auf diesem Blatt vorkommen
+    const css = await pageCSS(), pgs = [...stage.querySelectorAll('.pg')], imgs = [];
+    for (let i = 0; i < pgs.length; i++) { if (progress) progress(i, pgs.length); imgs.push(await pageJPEG(pgs[i], css, cls)); }
+    return pdfFile(imgs, title);
+  } finally { stage.remove(); }
+}
+/* Druckdatei (nur für die claude.ai-Vorschau ohne echtes PDF) */
+function sheetDoc(base, html, mode, title) {
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${base}katex/katex.min.css"><style>${$('sheetcss').textContent} body{margin:0;background:#888}@media screen{.pg{margin:10px auto}}</style></head><body><div class="${mode === 'L' ? 'show-lsg' : ''}">${html}</div><script>addEventListener('load',function(){setTimeout(function(){print()},600)})<\/script></body></html>`;
+}
+
+return { fitPages, fillSol, makePDF, sheetDoc };
+})();
+/* mathe-tonak · Koordinatensystem als SVG (Funktionen, trigonometrische Funktionen, Exponentialfunktionen)
+   Läuft im Browser und in Node (liefert nur Text, braucht kein KaTeX).
+   Maße im SVG in 0,1 mm (ein Kästchen = 5 mm = 50). Das Bild ist immer ganze Kästchen groß und der
+   Ursprung liegt auf einer Karolinie; Ränder wachsen von selbst, wenn Beschriftungen Platz brauchen.
+
+   MTK.draw({
+     x: { min: 0, max: 2*Math.PI, pi: 2, box: 3 },      // Schritt π/2, ein Schritt = 3 Kästchen, Beschriftung π/2, π, 3π/2 … (π im Zähler)
+     y: { min: -1.5, max: 1.5, step: .5, box: 1, every: 2 },   // Schritt 0,5 = 1 Kästchen, nur jede 2. Marke beschriften
+     graphs: [{ f: Math.sin, label: 'f', at: [2, 1.1] }],
+     points: [{ x: Math.PI/2, y: 1, label: 'H' }],
+     lines:  [{ y: -1, dash: true }],                   // auch { x: … } oder { x1, y1, x2, y2 }
+     lsg: true                                          // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
+   })  ->  { svg, w, h }   (w, h in mm)
+
+   Achse: min, max, step (Abstand der Marken), box (Kästchen je Schritt), every (jede n-te Marke beschriften),
+          pi (Schritt = π/pi, Beschriftung in Vielfachen von π), deg (Beschriftung mit °), labels (false = keine Zahlen),
+          name ('x', 'y', 't' …).
+   Weitere: pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
+            zero (true/false: „0“ am Ursprung; Standard: nur wenn beschriftete Marken auf beiden Achsen mind. 1 cm auseinander),
+            texts: [{ x, y, t, anchor, it }] */
+var MTK = (function () {
+'use strict';
+const B = 50, INK = '#111', LSG = '#0f2a78', GRID = '#d9d9d9', FRAME = '#9a9a9a';
+const FS = 32, FF = 25;                                   // Schrift der Beschriftung bzw. der Bruchteile (0,1 mm ≈ 9 pt / 7 pt)
+const MAIN = 'KaTeX_Main,"Times New Roman",serif', MATH = 'KaTeX_Math,"Times New Roman",serif';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const r1 = v => Math.round(v * 10) / 10;
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const dflt = (v, d) => v === undefined || v === null ? d : v;
+
+/* Zahl mit Dezimalkomma, höchstens 4 Nachkommastellen (ohne Vorzeichen, das setzt lab()) */
+function num(v) { return String(+Math.abs(v).toFixed(4)).replace('.', ','); }
+
+/* Beschriftung der k-ten Marke: { neg, n, d } – d > 0 heißt Bruch n/d */
+function tick(a, k) {
+  if (a.pi) {
+    const g = gcd(k, a.pi), n = k / g, d = a.pi / g;
+    return { neg: n < 0, n: (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π', d: d === 1 ? 0 : d };   // π/2, 3π/2: π im Zähler
+  }
+  const v = k * a.step;
+  return { neg: v < 0 && Math.abs(v) > 1e-9, n: num(v) + (a.deg ? '°' : ''), d: 0 };
+}
+
+/* Breite eines Textes (Schätzung nach den KaTeX-Zeichenbreiten), für Ränder und Bruchstriche */
+const CW = { '−': .778, ',': .278, '°': .5, 'π': .57, ' ': .25, '1': .5 };
+const tw = (s, fs) => [...String(s)].reduce((w, c) => w + (CW[c] || .5), 0) * fs;
+
+function axis(a, name) {
+  a = Object.assign({ min: -1, max: 1, step: 1, box: 1, every: 1, pi: 0, deg: false, labels: true, name: name }, a);
+  if (a.pi) a.step = Math.PI / a.pi;
+  if (!(a.max > a.min) || !(a.step > 0) || !(a.box > 0)) throw new Error('Achse ' + name + ': min < max, step > 0, box > 0');
+  return a;
+}
+
+function draw(spec) {
+  const ax = axis(spec.x, 'x'), ay = axis(spec.y, 'y'), col = spec.lsg ? LSG : INK;
+  const sx = ax.box * B / ax.step, sy = ay.box * B / ay.step;           // SVG-Einheiten je Einheit
+  const X = v => r1(v * sx), Y = v => r1(-v * sy);
+  const x0 = X(ax.min), x1 = X(ax.max), y0 = Y(ay.max), y1 = Y(ay.min);  // Datenbereich, y0 oben
+  const ox = clamp(0, ax.min, ax.max), oy = clamp(0, ay.min, ay.max);   // dort kreuzen sich die Achsen
+  const cx = X(ox), cy = Y(oy);
+  const bb = [x0, x1, y0, y1];
+  const ext = (a, b, c, d) => { bb[0] = Math.min(bb[0], a); bb[1] = Math.max(bb[1], b); bb[2] = Math.min(bb[2], c); bb[3] = Math.max(bb[3], d); };
+
+  /* Text; π immer kursiv wie in LaTeX. Weißer Rand, damit Zahlen auf dem Karo lesbar bleiben */
+  function T(x, y, s, anchor, o) {
+    o = o || {};
+    const fs = o.fs || FS, w = tw(s, fs), l = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+    ext(l, l + w, y - .72 * fs, y + .22 * fs);
+    const body = esc(s).replace(/π/g, `<tspan font-family='${MATH}' font-style="italic">π</tspan>`).replace(/°/g, '<tspan dx="-3">°</tspan>');
+    return `<text x="${r1(x)}" y="${r1(y)}"${anchor ? ` text-anchor="${anchor}"` : ''}${fs !== FS ? ` font-size="${fs}"` : ''}${o.it ? ` font-family='${MATH}' font-style="italic"` : ''}${o.col ? ` fill="${o.col}"` : ''}>${body}</text>`;
+  }
+  const fw = l => Math.max(tw(l.n, FF), tw(l.d, FF)) + 6;                                     // Breite des Bruchs
+  const lw = l => l.d ? fw(l) : tw(l.n, FS);                  // Breite ohne Minus
+  /* Marken-Beschriftung, ym = senkrechte Mitte; 'middle': Zahl mittig (Minus hängt links davor), 'end': rechtsbündig */
+  function lab(l, x, ym, anchor) {
+    const bw = lw(l);
+    const left = anchor === 'end' ? x - bw : x - bw / 2, c = left + bw / 2;
+    let o = l.neg ? T(left - 1, ym + (l.d ? 8 : 11), '−', 'end') : '';
+    if (!l.d) return o + T(c, ym + 11, l.n, 'middle');
+    const w = fw(l), fc = left + w / 2, ml = l.neg ? 27 : 0;                    // weiße Fläche: Linien (z. B. Polstellen) laufen nicht durch den Bruch
+    return `<rect x="${r1(left - ml - 1)}" y="${r1(ym - 23)}" width="${r1(bw + ml + 2)}" height="50" fill="#fff"/>` + o + T(fc, ym - 5, l.n, 'middle', { fs: FF }) + `<path d="M${r1(left + 1)} ${r1(ym)}H${r1(left + w - 1)}" stroke="${INK}" stroke-width="2"/>` + T(fc, ym + 22, l.d, 'middle', { fs: FF });
+  }
+  const marks = a => { const k = []; for (let i = Math.ceil(a.min / a.step - 1e-9); i <= Math.floor(a.max / a.step + 1e-9); i++) k.push(i); return k; };
+
+  /* Achsen mit Pfeil, Marken und Beschriftung */
+  let labs = '', axes = '';
+  const km = Math.floor(ax.max / ax.step + 1e-9), lm = ax.labels && km % ax.every === 0 && Math.abs(km * ax.step - ax.max) < 1e-9 && Math.abs(ax.max - ox) > 1e-9;
+  const xs = cx === x0 ? x0 : x0 - 20, xt = x1 + (lm ? Math.max(40, Math.ceil(lw(tick(ax, km)) / 2) + 30) : 40), ys = cy === y1 ? y1 : y1 + 20, yt = y0 - 40;
+  axes += `<path d="M${xs} ${cy}H${xt - 20}M${cx} ${ys}V${yt + 20}"/>`;
+  axes += `<path d="M${xt} ${cy}l-24 -8v16zM${cx} ${yt}l-8 24h16z" fill="${INK}" stroke="none"/>`;
+  let tk = '';
+  for (const k of marks(ax)) {
+    const v = k * ax.step; if (Math.abs(v - ox) < 1e-9) continue;
+    const px = X(v); tk += `M${px} ${cy - 10}v20`;
+    if (ax.labels && k % ax.every === 0) { const l = tick(ax, k); labs += lab(l, px, cy + (l.d ? 34 : 25), 'middle'); }
+  }
+  for (const k of marks(ay)) {
+    const v = k * ay.step; if (Math.abs(v - oy) < 1e-9) continue;
+    const py = Y(v); tk += `M${cx - 10} ${py}h20`;
+    if (ay.labels && k % ay.every === 0) labs += lab(tick(ay, k), cx - 13, py, 'end');
+  }
+  if (tk) axes += `<path d="${tk}"/>`;
+  const roomy = ax.box * ax.every >= 2 && ay.box * ay.every >= 2;                    // bei 5 mm je Einheit wird es am Ursprung zu eng
+  if (dflt(spec.zero, roomy) && ax.labels && ay.labels && ox === 0 && oy === 0) labs += T(cx - 8, cy + 36, '0', 'end');
+  labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
+
+  /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
+  let clip = '', top = '';
+  for (const g of spec.graphs || []) {
+    const a = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max);
+    const n = Math.max(2, Math.ceil((b - a) * sx / 5)), far = (y1 - y0) * 3;
+    let d = '', prev = null;
+    for (let i = 0; i <= n; i++) {
+      const xv = a + (b - a) * i / n, yv = g.f(xv), py = -yv * sy;
+      if (!isFinite(py)) { prev = null; continue; }
+      const jump = prev !== null && Math.abs(py - prev) > y1 - y0;            // Polstelle (z. B. tan): nicht verbinden
+      d += (prev === null || jump ? 'M' : 'L') + r1(xv * sx) + ' ' + r1(clamp(py, y0 - far, y1 + far));
+      prev = py;
+    }
+    const c = g.col || col;
+    if (d) clip += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${g.w || 4}"${g.dash ? ' stroke-dasharray="14 9"' : ''}/>`;
+    if (g.label) top += T(X(g.at[0]), Y(g.at[1]), g.label, g.anchor || 'start', { it: /^[a-zA-Z]$/.test(g.label), col: c });
+  }
+  for (const l of spec.lines || []) {
+    const p = l.x !== undefined ? [l.x, ay.min, l.x, ay.max] : l.y !== undefined ? [ax.min, l.y, ax.max, l.y] : [l.x1, l.y1, l.x2, l.y2];
+    clip += `<path d="M${X(p[0])} ${Y(p[1])}L${X(p[2])} ${Y(p[3])}" stroke="${l.col || col}" stroke-width="${l.w || 3}"${l.dash ? ' stroke-dasharray="12 8"' : ''}/>`;
+  }
+  const OFF = { r: [14, 11, 'start'], l: [-14, 11, 'end'], o: [0, -14, 'middle'], u: [0, 36, 'middle'],
+    ro: [12, -10, 'start'], lo: [-12, -10, 'end'], ru: [12, 32, 'start'], lu: [-12, 32, 'end'] };
+  for (const p of spec.points || []) {
+    const px = X(p.x), py = Y(p.y), c = p.col || col;
+    top += p.mark === 'x' ? `<path d="M${px - 9} ${py - 9}l18 18m0 -18l-18 18" stroke="${c}" stroke-width="4"/>` : `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    if (p.label) { const o = OFF[p.pos || 'ro']; top += T(px + o[0], py + o[1], p.label, o[2], { col: c }); }
+  }
+  for (const t of spec.texts || []) top += T(X(t.x), Y(t.y), t.t, t.anchor || 'start', { it: t.it, col: t.col || col });
+
+  /* Größe in ganzen Kästchen: Datenbereich + Rand, mindestens so groß, dass alle Beschriftungen hineinpassen */
+  const pad = dflt(spec.pad, 1), m = 4;
+  const L = Math.min(Math.floor(x0 / B + 1e-9) - pad, Math.floor((bb[0] - m) / B));
+  const R = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B));
+  const U = Math.min(Math.floor(y0 / B + 1e-9) - pad, Math.floor((bb[2] - m) / B));
+  const D = Math.max(Math.ceil(y1 / B - 1e-9) + pad, Math.ceil((bb[3] + m) / B));
+  const w = (R - L) * B, h = (D - U) * B;
+
+  let grid = '';
+  if (spec.grid !== false) {
+    let g = ''; for (let i = L; i <= R; i++) g += `M${i * B} ${U * B}V${D * B}`; for (let j = U; j <= D; j++) g += `M${L * B} ${j * B}H${R * B}`;
+    grid = `<path d="${g}" stroke="${GRID}" stroke-width="2.5"/><rect x="${L * B}" y="${U * B}" width="${w}" height="${h}" fill="none" stroke="${FRAME}" stroke-width="4.2"/>`;
+  }
+  const cw = x1 - x0 + 8, ch = y1 - y0 + 8;
+  const svg = `<svg class="ks" xmlns="http://www.w3.org/2000/svg" viewBox="${L * B} ${U * B} ${w} ${h}" style="width:${w / 10}mm;height:${h / 10}mm" role="img" aria-label="Koordinatensystem">`
+    + grid
+    + `<svg x="${x0 - 4}" y="${y0 - 4}" width="${cw}" height="${ch}" viewBox="${x0 - 4} ${y0 - 4} ${cw} ${ch}" stroke-linecap="round" stroke-linejoin="round">${clip}</svg>`
+    + `<g stroke="${INK}" stroke-width="3" fill="none">${axes}</g>`
+    + `<g font-family='${MAIN}' font-size="${FS}" fill="${INK}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${labs}</g>`
+    + (top ? `<g font-family='${MAIN}' font-size="${FS}" stroke-linejoin="round" paint-order="stroke">${top.replace(/<text /g, '<text stroke="#fff" stroke-width="6" ')}</g>` : '')
+    + '</svg>';
+  return { svg, w: w / 10, h: h / 10, L, R, U, D };
+}
+
+return { draw, svg: spec => draw(spec).svg, tick, num };
+})();
+if (typeof module !== 'undefined') module.exports = MTK;
+/* mathe-tonak · Hilfe direkt am Blatt: „?“ neben den Aufgaben, Hilfefenster mit vier Wegen, anklickbare Bilder.
+   Aussehen in shared/hilfe.css. Braucht auf der Seite #pgwrap, #pages (Aufgaben tragen data-l="2a"), #hilfe, #hT, #hX, #chips, #card.
+
+   MTH.init({
+     fit, KM,                                // Blatt einpassen; Text mit $Formeln$ setzen
+     items(): [{ l, … }],                    // Aufgaben des Blatts, l = Kennung wie in data-l
+     view(x): {                              // was die Hilfe zu einer Aufgabe zeigt; fehlt ein Teil, fehlt auch sein Knopf
+       head, typ,                            // Aufgabe (HTML), Zeile darunter
+       expl: { e, s: […], a }, eh, note,     // Erklären lassen: Text, Überschrift, Zusatz (HTML)
+       tip, n, step(k, done), shown(k, done, el),      // Lösung in Schritten: k von n Schritten zeigen; danach aufrufen
+       fresh(), ex(e), exShown(e, el),       // Zweites Beispiel: neue Aufgabe, HTML, danach aufrufen
+       whole() },                            // Ganzes Arbeitsblatt
+     sheetClick(ereignis, x)                 // true = Klick auf dem Blatt ist schon verarbeitet
+   });  MTH.reset() nach jedem neuen Blatt.
+
+   Anklickbares Bild: f = { x, y,            // Achsen wie in MTK.draw
+     xs, ys, say(i), names: […], noX,        // Punkte, Satz dazu, Knöpfe; noX = keine Zahl an der x-Achse (π-Achse)
+     lines: [{ m, n, name }] }               // Geraden mit verschiebbarem Steigungsdreieck */
+var MTH = (function () {
+'use strict';
+const $ = id => document.getElementById(id), root = document.documentElement;
+const COL = '#c8430a';                                      // nur am Bildschirm, nie im PDF
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg>';
+let o = null, cur = null, layer = null, list = [], v = null, step = 0, ex = null;
+
+const tasks = () => [...$('pages').querySelectorAll('[data-l]')];
+const taskEl = l => tasks().find(e => e.dataset.l === l);
+const scale = () => { const p = $('pages').querySelector('.pg'); return p ? p.getBoundingClientRect().width / p.offsetWidth : 1; };
+
+/* ---------- „?“ neben jeder Aufgabe ---------- */
+/* Eigene Ebene über den Blättern. a) links neben der Aufgabe, b) in der Lücke zwischen den Spalten;
+   auf dem Handy ist die Lücke zu eng, dann rechts. Tabellenzeilen bekommen dort ein kleineres Zeichen. */
+function place() {
+  if (!layer || !layer.children.length) return;
+  const z = layer.getBoundingClientRect(), sc = scale(), small = sc < .9, els = tasks();
+  [...layer.children].forEach((b, i) => {
+    const e = els[i]; if (!e) return;
+    const r = e.getBoundingClientRect(), tr = e.tagName === 'TR', first = e.querySelector('.tq,.st'), s = tr && sc < .7 ? 15 : 24;
+    const right = small && e.classList.contains('tk') && e.previousElementSibling;
+    const mid = tr ? r.height / 2 : first.matches('.tx,.st') ? 13 * sc : first.getBoundingClientRect().height / 2;   // Mitte der ersten Zeile
+    b.classList.toggle('sm', s < 24);
+    b.style.left = (right ? r.right - z.left + 5 : r.left - z.left - s - (small ? 5 : 7)) + 'px';
+    b.style.top = (r.top - z.top + mid - s / 2) + 'px';
+  });
+}
+
+/* ---------- Hilfefenster ---------- */
+function select(l) {
+  cur = l; v = l === null ? null : o.view(list.find(x => x.l === l)); step = 0; ex = null;
+  tasks().forEach(e => e.classList.toggle('on', e.dataset.l === l));
+  [...layer.children, ...$('chips').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  if (v) card(null); else $('card').innerHTML = '';
+}
+/* Aufgabe öffnen; ein zweiter Klick auf dieselbe Aufgabe schließt die Hilfe wieder */
+function open(l) {
+  const e = taskEl(l); if (!e) return;
+  if (cur === l) { close(true); return; }
+  const before = e.getBoundingClientRect().top;
+  if (cur === null) $('hilfe').parentNode.style.setProperty('--hh', $('hilfe').offsetHeight + 'px');
+  root.classList.add('hopen'); select(l);
+  o.fit(); place();
+  /* Das Blatt bleibt stehen. Nur wenn die Aufgabe nicht zu sehen ist oder unter dem Fenster liegt (schmal), rückt sie nach oben */
+  const h = $('hilfe'), low = getComputedStyle(h).position === 'fixed', r = e.getBoundingClientRect();
+  const bottom = low ? .32 * innerHeight : innerHeight;       // das Fenster wächst mit dem Inhalt bis 68vh (hilfe.css)
+  const ok = (low ? before >= 0 : before + r.height >= 60) && before + Math.min(r.height, low ? 120 : 24) <= bottom;
+  scrollBy({ top: r.top - (ok ? before : low ? 24 : 60), behavior: 'instant' });
+  h.scrollTop = 0; $('hT').focus({ preventScroll: true });
+}
+function close(back) {
+  const l = cur, e = l !== null && taskEl(l), before = e && e.getBoundingClientRect().top;
+  root.classList.remove('hopen'); select(null);
+  if (!back) return;
+  o.fit(); place();
+  if (e) scrollBy({ top: e.getBoundingClientRect().top - before, behavior: 'instant' });
+  const b = [...layer.children].find(x => x.dataset.l === l); if (b) b.focus({ preventScroll: true });
+}
+/* nach jedem neuen Blatt */
+function reset() {
+  close(false); const all = o.items(); list = tasks().map(e => all.find(x => x.l === e.dataset.l)).filter(Boolean);   // Reihenfolge wie auf dem Blatt
+  layer.innerHTML = tasks().map(e => `<button type="button" data-l="${e.dataset.l}" aria-pressed="false" aria-label="Hilfe zu Aufgabe ${e.dataset.l}">${ICON}</button>`).join('');
+  $('chips').innerHTML = list.map(x => `<button type="button" data-l="${x.l}" aria-pressed="false">${x.l}</button>`).join('');
+  place();
+}
+
+/* ---------- Karte: vier Wege zur Hilfe ---------- */
+function card(mode) {
+  const btn = (m, n) => `<button type="button" class="btn o" data-m="${m}" aria-pressed="${m === mode}">${n}</button>`, E = v.expl, done = step > v.n;
+  let h = `<div class="card"><div><b>Aufgabe ${cur}:</b> ${v.head}</div><span class="typ">${v.typ}</span><div class="pick">`
+    + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + '</div>';
+  if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${o.KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + o.KM(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${o.KM(E.a)}</p>` : ''}${v.note || ''}</div>`;
+  if (mode === 's') h += `<div class="out"><div class="tip"><b>So fängst du an:</b> ${o.KM(v.tip || E.s[0])}</div>${v.step(step - 1, done)}</div>`
+    + (done ? '' : '<div class="pick"><button type="button" class="btn" data-m="next">Nächster Schritt</button><button type="button" class="btn o" data-m="all">Ganze Lösung zeigen</button></div>');
+  if (mode === 'b') h += `<div class="out"><h4>Neues Beispiel</h4>${v.ex(ex)}<div class="row"><button type="button" class="btn o" data-m="b">Noch ein Beispiel</button></div></div>`;
+  const c = $('card'); c.innerHTML = h + '</div>';
+  // breite Rechnungen etwas kleiner setzen statt seitlich scrollen
+  c.querySelectorAll('.sol').forEach(e => { if (e.scrollWidth > e.clientWidth) e.style.fontSize = Math.max(.7, .98 * e.clientWidth / e.scrollWidth) + 'em'; });
+  if (mode === 's' && v.shown) v.shown(step - 1, done, c);
+  if (mode === 'b' && v.exShown) v.exShown(ex, c);
+}
+function choose(m) {
+  if (m === 'w') { v.whole(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (m === 'b') ex = v.fresh();
+  if (m === 's') step = 1;
+  if (m === 'next') step++;
+  if (m === 'all') step = v.n + 1;
+  const on = m === 'next' || m === 'all', c = $('card');
+  card(on ? 's' : m);
+  // nach dem Neuzeichnen: Tastatur bleibt am selben Knopf, der neue Schritt ist zu sehen
+  (c.querySelector(`button[data-m="${m}"]`) || c.querySelector('button[data-m="s"]')).focus({ preventScroll: true });
+  if (on) { const e = c.firstElementChild.lastElementChild; reveal(step > v.n ? e.lastElementChild : e); }
+}
+/* nur im Hilfefenster rollen, das Blatt bleibt stehen */
+function reveal(e) {
+  const h = $('hilfe'), a = h.getBoundingClientRect(), r = e.getBoundingClientRect(), d = r.bottom + 12 - Math.min(a.bottom, innerHeight);
+  if (d > 0) h.scrollTop += Math.min(d, Math.max(0, r.top - a.top - 60));
+}
+
+function init(opt) {
+  o = opt;
+  layer = document.createElement('div'); layer.className = 'qs'; $('pgwrap').appendChild(layer);
+  const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
+  layer.onclick = go; $('chips').onclick = go;
+  $('pages').addEventListener('click', e => {
+    const t = e.target.closest('[data-l]'); if (!t || String(getSelection())) return;
+    if (!o.sheetClick || !o.sheetClick(e, list.find(x => x.l === t.dataset.l))) open(t.dataset.l);
+  });
+  $('card').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) choose(b.dataset.m); };
+  $('hX').onclick = () => close(true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur !== null) close(true); });
+  const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(place))); ob.observe($('pgwrap')); ob.observe($('pages'));
+  if (document.fonts) document.fonts.addEventListener('loadingdone', place);
+}
+
+/* Grundlagen-Training: eine Hilfe für alle Teilaufgaben a) bis d), Rechnung Zeile für Zeile */
+function grund(g, K, expl) {
+  const lines = g.items.flatMap((x, i) => x.s.map(s => ({ i, s })));
+  return { head: o.KM(g.title), typ: 'Grundlagen-Training', expl, n: lines.length,
+    step: k => { let h = '', last = -1; lines.slice(0, k).forEach(l => { if (l.i !== last) h += `<div class="gq">${'abcd'[l.i]})&nbsp;${K(g.items[l.i].q)}</div>`; last = l.i; h += '<div>' + K(l.s) + '</div>'; }); return k ? `<div class="sol">${h}</div>` : ''; } };
+}
+
+/* ---------- Anklickbare Bilder ---------- */
+/* Maße wie in koord.js: 1 Kästchen = 50 */
+const un = a => (a.box || 1) * 50 / (a.pi ? Math.PI / a.pi : a.step || 1);
+const num = x => (x < 0 ? '−' : '') + String(+Math.abs(x).toFixed(2)).replace('.', ',');
+const inY = (f, y) => y >= f.y.min - 1e-9 && y <= f.y.max + 1e-9;
+const inside = (f, i) => inY(f, f.ys[i]) && f.xs[i] >= f.x.min - 1e-9 && f.xs[i] <= f.x.max + 1e-9;
+function unmark(el) { el.querySelectorAll('.mk').forEach(e => e.remove()); el.querySelectorAll('td.hi').forEach(e => e.classList.remove('hi')); el.querySelectorAll('.marks button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+const dash = (c, d) => `<path class="${c}" d="${d}" stroke="${COL}" stroke-width="7" stroke-dasharray="17 11" fill="none"/>`;
+const txt = (c, x, y, t, a) => `<text class="${c}" x="${x}" y="${y}" text-anchor="${a}" fill="${COL}" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke" font-weight="700" font-size="34" font-family='KaTeX_Main,"Times New Roman",serif'>${t}</text>`;
+const dot = (c, x, y) => `<circle class="${c}" cx="${x}" cy="${y}" r="15" fill="${COL}" stroke="#fff" stroke-width="4"/>`;
+function put(el, html) {
+  const svg = [...el.querySelectorAll('svg.ks')].find(s => s.getClientRects().length); if (!svg) return;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'mk'); g.innerHTML = html; svg.appendChild(g);
+}
+const press = (el, k, i) => { const b = el.querySelector(`.marks button[data-${k}="${i}"]`); if (b) b.setAttribute('aria-pressed', 'true'); };
+
+/* Punkt: gestrichelt von der x-Achse senkrecht zum Punkt und waagerecht zur y-Achse, dazu die Spalte der Wertetabelle */
+function mark(el, f, i) {
+  unmark(el); press(el, 'p', i);
+  el.querySelectorAll('table.wt tr').forEach(r => r.cells[i + 1].classList.add('hi'));
+  if (!inside(f, i)) return;
+  // y-Wert links der Achse, bei Punkten knapp links davon rechts, sonst verdeckt ihn der Punkt
+  const X = f.xs[i] * un(f.x), Y = -f.ys[i] * un(f.y), n = num(f.xs[i]).replace('−', '');
+  put(el, (X && Y ? dash('s1', `M${X} 0V${Y}`) + dash('s3', `M${X} ${Y}H0`) : '')
+    + (X && !f.noX ? txt('s1', X + 8.5 * n.replace(',', '').length + (n.includes(',') ? 5 : 0), 37, num(f.xs[i]), 'end') : '') + (Y ? txt('s3', X < 0 && X > -120 ? 15 : -13, Y + 11, num(f.ys[i]), X < 0 && X > -120 ? 'start' : 'end') : '') + dot('s2', X, Y));
+}
+/* Steigung als Bruch [Zähler, Nenner]; null, wenn der Nenner zu groß ist */
+function frac(m) { for (let d = 1; d <= 12; d++) if (Math.abs(m * d - Math.round(m * d)) < 1e-7) return [Math.round(m * d), d]; return null; }
+/* alle Plätze für das Steigungsdreieck: [x0, Δx, Δy, y0], möglichst an Gitterpunkten und groß genug zum Erkennen */
+function places(f, l) {
+  const q = frac(l.m), sx = f.x.step || 1, sy = f.y.step || 1; if (!q || !q[0]) return [];
+  const k = Math.max(1, Math.ceil(.8 * sx / q[1]), Math.ceil(.8 * sy / Math.abs(q[0]))), dx = q[1] * k, dy = q[0] * k, all = [];
+  for (let x = Math.ceil(f.x.min); x + dx <= f.x.max + 1e-9; x++) { const y = l.m * x + l.n; if (inY(f, y) && inY(f, y + dy)) all.push([x, dx, dy, y]); }
+  const grid = all.filter(p => Math.abs(p[3] - Math.round(p[3])) < 1e-7);
+  return grid.length ? grid : all;
+}
+/* Steigungsdreieck an der Geraden j: at = angeklickte x-Stelle; ohne at wandert es bei jedem Klick einen Platz weiter */
+function tri(el, f, j, at) {
+  const l = f.lines[j], P = places(f, l); if (!P.length) return '';
+  const was = el.dataset.tri === undefined || +el.dataset.line !== j ? -1 : +el.dataset.tri;
+  const near = x => P.reduce((b, p, i) => Math.abs(p[0] + p[1] / 2 - x) < Math.abs(P[b][0] + P[b][1] / 2 - x) ? i : b, 0);
+  const i = at !== undefined ? near(at) : was < 0 ? near(P[0][1] / 2) : (was + 1) % P.length;
+  el.dataset.tri = i; el.dataset.line = j;
+  unmark(el); press(el, 's', j);
+  const [x, dx, dy, y] = P[i], X = x * un(f.x), X2 = (x + dx) * un(f.x), Y = -y * un(f.y), Y2 = -(y + dy) * un(f.y), up = dy > 0;
+  put(el, `<path class="s2" d="M${X} ${Y}H${X2}V${Y2}z" fill="${COL}" fill-opacity=".13"/>`
+    + `<path class="s1" d="M${X} ${Y}H${X2}" stroke="${COL}" stroke-width="7" fill="none"/><path class="s3" d="M${X2} ${Y}V${Y2}" stroke="${COL}" stroke-width="7" fill="none"/>`
+    + txt('s1', (X + X2) / 2, Y + (up ? 38 : -13), num(dx), 'middle') + txt('s3', X2 + 13, (Y + Y2) / 2 + 11, num(dy), 'start') + dot('s1', X, Y) + dot('s3', X2, Y2));
+  const q = frac(l.m), z = q[1] === 1 ? String(q[0]) : `${q[0] < 0 ? '-' : ''}\\frac{${Math.abs(q[0])}}{${q[1]}}`, roh = `\\frac{${dy}}{${dx}}`;
+  return o.KM(`${l.name ? `$${l.name}$: ` : ''}${num(dx)} nach rechts, ${num(Math.abs(dy))} nach ${up ? 'oben' : 'unten'}, also $m = \\frac{\\Delta y}{\\Delta x} = ${roh}${roh === z ? '' : ' = ' + z}$.${P.length > 1 ? ' Egal, wo du das Steigungsdreieck anlegst: Die Steigung bleibt gleich.' : ''}`);
+}
+/* Was liegt unter dem Klick? { p: Nr. } Spalte oder Punkt, { s: Gerade, x } oder null. near: Umkreis eines Punkts (50 = 5 mm) */
+function hit(e, f, near) {
+  const td = e.target.closest('table.wt td'); if (td) return td.cellIndex ? { p: td.cellIndex - 1 } : null;
+  const svg = e.target.closest('svg.ks'); if (!svg) return null;
+  const r = svg.getBoundingClientRect(), b = svg.viewBox.baseVal, k = b.width / r.width, ux = un(f.x), uy = un(f.y);
+  const X = b.x + (e.clientX - r.left) * k, Y = b.y + (e.clientY - r.top) * k;
+  let best = null, d = near;
+  f.xs.forEach((a, i) => { if (!inside(f, i)) return; const q = Math.hypot(a * ux - X, -f.ys[i] * uy - Y); if (q < d) { d = q; best = { p: i }; } });
+  if (best) return best;
+  d = 45;
+  (f.lines || []).forEach((l, j) => { const q = Math.abs(-(l.m * X / ux + l.n) * uy - Y) / Math.hypot(1, l.m * uy / ux); if (q < d && places(f, l).length) { d = q; best = { s: j, x: X / ux }; } });
+  return best;
+}
+/* Treffer zeigen; gibt den Satz dazu zurück */
+function show(el, f, w) { if (w.p !== undefined) { mark(el, f, w.p); return o.KM(f.say(w.p)); } return tri(el, f, w.s, w.x); }
+
+/* Bild in der Hilfe: svg (HTML davor, z. B. Wertetabelle, in pre), Knöpfe, Satz */
+function figHTML(svg, f, pre) {
+  const b = !f ? '' : (f.names || []).map((n, i) => n ? `<button type="button" data-p="${i}" aria-pressed="false">${o.KM(n)}</button>` : '').join('')
+    + (f.lines || []).map((l, j) => places(f, l).length ? `<button type="button" data-s="${j}" aria-pressed="false">Steigungsdreieck${f.lines.length > 1 ? ' ' + o.KM(`$${l.name}$`) : ''}</button>` : '').join('');
+  return `<div class="fig"><div class="pg">${pre || ''}${svg}</div>${b ? `<div class="marks">${b}</div>` : ''}${f ? '<p class="cap" aria-live="polite"></p>' : ''}</div>`;
+}
+/* Bild verknüpfen (Maus, Finger, Tastatur); start = was zuerst gezeigt wird, sonst steht hint da */
+function bind(el, f, start, hint) {
+  const cap = el.querySelector('.cap'), go = w => { if (w) cap.innerHTML = show(el, f, w); };
+  el.classList.add('act');
+  el.querySelectorAll('table.wt tr:first-child td').forEach((td, i) => { if (i) { td.tabIndex = 0; td.setAttribute('role', 'button'); td.setAttribute('aria-label', 'x = ' + num(f.xs[i - 1]) + ' im Bild zeigen'); } });
+  el.onclick = e => { const b = e.target.closest('.marks button'); go(b ? (b.dataset.p !== undefined ? { p: +b.dataset.p } : { s: +b.dataset.s }) : hit(e, f, 80)); };
+  el.onkeydown = e => { const td = e.target.closest('td'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go({ p: td.cellIndex - 1 }); } };
+  if (start) go(start); else cap.textContent = hint || '';
+}
+
+return { init, reset, place, open, close, scale, grund, mark, unmark, hit, show, inside, places, figHTML, bind, num };
+})();
+/* mathe-tonak · Trigonometrische Funktionen: Bilder für die Hilfe.
+   MTB.bild(Aufgabe)   Sinusgleichung: Sinuskurve, waagerechte Gerade und die Lösungen als anklickbare Punkte (sonst null)
+   MTB.punkte(Aufgabe) Graph zeichnen: die markanten Punkte in der Reihenfolge, in der man sie einträgt
+   Läuft auch in Node (Test). */
+var MTB = (function () {
+'use strict';
+const dez = v => String(+v.toFixed(2)).replace('.', '{,}');
+const eq = (l, v) => `${l} ${Math.abs(v - +v.toFixed(2)) < 1e-9 ? '=' : '\\approx'} ${dez(v)}`;
+/* x-Wert als Vielfaches von π, sonst gerundet: [Zeichen, Wert] */
+function xt(v, pi) {
+  if (Math.abs(v) < 1e-9) return '= 0';
+  if (pi) for (let d = 1; d <= 24; d++) { const n = v / Math.PI * d, r = Math.round(n);
+    if (Math.abs(n - r) < 1e-7) { const z = (Math.abs(r) === 1 ? '' : Math.abs(r)) + '\\pi'; return '= ' + (r < 0 ? '-' : '') + (d === 1 ? z : `\\frac{${z}}{${d}}`); } }
+  return eq('', v).trim();
+}
+
+function bild(t) {
+  if (t.typ !== 'S3' && t.typ !== 'S4') return null;
+  const g = t.giv, a = t.ans, b = g.b || 1, s = t.typ === 'S3' ? g.s : (g.c - g.d) / g.a, big = Math.min(3, Math.max(1, Math.ceil(Math.abs(s) * 2) / 2));
+  const lo = g.iv ? g.iv[0] * Math.PI : -Math.PI, hi = g.iv ? g.iv[1] * Math.PI : 2 * Math.PI, P = [];
+  if (a.xs) a.xs.forEach((x, i) => P.push({ x, i }));
+  else if (a.base) a.base.forEach((x0, i) => { for (let k = -6; k <= 6; k++) { const x = x0 + k * a.per; if (x >= lo - 1e-9 && x <= hi + 1e-9) P.push({ x, i, k }); } });
+  P.sort((p, q) => (p.k || 0) ** 2 - (q.k || 0) ** 2 || p.x - q.x);                       // erst x₁ und x₂, dann die anderen
+  const lang = hi - lo > 3.5 * Math.PI, x = { min: lo, max: hi, pi: 2, box: lang ? 2 : 3 }, y = { min: -big, max: big, step: .5, box: 2, every: 2 };
+  const nr = i => a.xs && a.xs.length > 2 ? 'x' : `x_${i + 1}`;
+  const f = { x, y, noX: true, xs: P.map(p => p.x), ys: P.map(() => s), names: P.map((p, j) => j < 2 && !p.k ? `$${nr(p.i)}$` : ''), lines: [],
+    say: j => P[j].k ? `${Math.abs(P[j].k) === 1 && Math.abs(a.per * b - 2 * Math.PI) < 1e-9 ? `Eine Periode weiter ${P[j].k > 0 ? 'rechts' : 'links'} liegt die nächste Lösung` : 'Auch hier liegt eine Lösung'}: $x ${xt(P[j].x, true)}$.` : `Bei $${nr(P[j].i)} ${xt(P[j].x, true)}$ hat die Sinuskurve den Wert $${dez(s)}$.` };
+  if (f.names.length && f.names[0] === '$x$') f.names = f.names.map(() => '');
+  const rand = Math.abs(s) > big ? Math.sign(s) * big : s;
+  return { f, start: P.length ? { p: 0 } : null, hint: P.length ? '' : 'Die gestrichelte Gerade trifft die Sinuskurve nie. Es gibt keine Lösung.',
+    spec: { x, y, lsg: true, graphs: [{ f: v => Math.sin(b * v) }], lines: [{ y: rand, dash: true, col: '#5b6475' }], points: P.map(p => ({ x: p.x, y: s })) } };
+}
+
+function punkte(t) {
+  const a = t.ans, d = t.giv.d, L = t.ks.l, x = L.x, all = L.points.map(p => ({ x: p.x, y: p.y })), on = (u, v) => Math.abs(u - v) < 1e-6;
+  const st = all.some(p => on(p.x, a.x0)), P = st ? all.filter(p => p.x > a.x0 - 1e-6).concat(all.filter(p => p.x < a.x0 - 1e-6).reverse()) : all;
+  return { x, y: L.y, noX: !!x.pi, xs: P.map(p => p.x), ys: P.map(p => p.y), lines: [],
+    say: i => { const p = P[i], w = `$x ${xt(p.x, x.pi)}$ und $${eq('y', p.y)}$`;
+      return on(p.x, a.x0) ? `Startpunkt auf der Mittellinie: ${w}.` : `${on(p.y, a.max) ? 'Hochpunkt' : on(p.y, a.min) ? 'Tiefpunkt' : 'Punkt auf der Mittellinie'} bei ${w}. Von Punkt zu Punkt ist es immer $\\frac{p}{4}$.`; } };
+}
+return { bild, punkte };
+})();
+if (typeof module !== 'undefined') module.exports = MTB;
+</script>
+<script>
+/* mathe-tonak · Trigonometrische Funktionen · Aufgabengeneratoren mit Lösungswegen
+   Typen S1–S5: Ablesen, Zeichnen, sin(x) = c, a·sin(x) + d = c, Modellieren.
+   Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert. Notation: f(x) = a·sin(b·(x + c)) + d mit b > 0,
+   Startpunkt x₀ = −c (dort geht der Graph durch die Mittellinie), π im Zähler, Dezimalkomma.
+   Der Taschenrechner (RAD) ist immer erlaubt, deshalb gibt es keine Einstellung dafür.
+   Vielfache von π werden als Bruch F gespeichert: F(5, 6) steht für 5π/6. */
+var MT = (function () {
+'use strict';
+var PI = Math.PI;
+
+/* ---------- Zufall (reproduzierbar über die Blattnummer, wie bei den anderen Themen) ---------- */
+function makeRng(seed) {
+  var a = (Math.imul(seed + 1, 2654435761) ^ 0x5bd1e995) >>> 0;
+  function f() {
+    a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  var R = {
+    f: f,
+    int: function (lo, hi) { return lo + Math.floor(f() * (hi - lo + 1)); },
+    pick: function (arr) { return arr[Math.floor(f() * arr.length)]; },
+    sign: function () { return f() < 0.5 ? -1 : 1; },
+    nz: function (lo, hi) { var v; do { v = R.int(lo, hi); } while (v === 0); return v; },
+    shuffle: function (arr) { var b = arr.slice(); for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(f() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+  };
+  return R;
+}
+
+/* ---------- Brüche ---------- */
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+function F(n, d) {
+  if (!(this instanceof F)) return new F(n, d);
+  if (d === undefined) d = 1;
+  if (d < 0) { n = -n; d = -d; }
+  var g = gcd(n, d); this.n = n / g || 0; this.d = d / g;
+}
+F.of = function (x) { return x instanceof F ? x : new F(x, 1); };
+F.prototype.add = function (o) { o = F.of(o); return new F(this.n * o.d + o.n * this.d, this.d * o.d); };
+F.prototype.sub = function (o) { return this.add(F.of(o).neg()); };
+F.prototype.mul = function (o) { o = F.of(o); return new F(this.n * o.n, this.d * o.d); };
+F.prototype.div = function (o) { o = F.of(o); return new F(this.n * o.d, this.d * o.n); };
+F.prototype.neg = function () { return new F(-this.n, this.d); };
+F.prototype.abs = function () { return new F(Math.abs(this.n), this.d); };
+F.prototype.v = function () { return this.n / this.d; };
+F.prototype.isInt = function () { return this.d === 1; };
+F.prototype.isZero = function () { return this.n === 0; };
+F.prototype.sgn = function () { return Math.sign(this.n); };
+F.prototype.eq = function (o) { o = F.of(o); return this.n === o.n && this.d === o.d; };
+
+/* ---------- Zahlen als LaTeX ---------- */
+function terminating(f) { var d = f.d; while (d % 2 === 0) d /= 2; while (d % 5 === 0) d /= 5; return d === 1 && f.d <= 1000; }
+function r2(x) { return Math.round(x * 100) / 100; }
+function decStr(x, places) {
+  var s = places === undefined ? String(Math.round(x * 1e6) / 1e6) : x.toFixed(places);
+  if (/^-0(\.0*)?$/.test(s)) s = s.slice(1);
+  return s.replace('.', '{,}');
+}
+function dec2(x) { return decStr(r2(x), 2); }
+/* st 'f': Bruch · sonst Dezimalzahl, wenn sie abbricht */
+function T(f, st) {
+  f = F.of(f);
+  if (f.isInt()) return String(f.n);
+  if (st !== 'f' && terminating(f)) return decStr(f.v());
+  return (f.n < 0 ? '-' : '') + '\\frac{' + Math.abs(f.n) + '}{' + f.d + '}';
+}
+function par(t) { return t.charAt(0) !== '-' ? t : t.indexOf('frac') >= 0 ? '\\left(' + t + '\\right)' : '(' + t + ')'; }
+/* Vielfaches von π, π immer im Zähler */
+function piT(f) {
+  f = F.of(f); if (f.isZero()) return '0';
+  var top = (Math.abs(f.n) === 1 ? '' : Math.abs(f.n)) + '\\pi';
+  return (f.n < 0 ? '-' : '') + (f.d === 1 ? top : '\\frac{' + top + '}{' + f.d + '}');
+}
+function brk(inner) { return inner.indexOf('frac') >= 0 ? '\\left(' + inner + '\\right)' : '(' + inner + ')'; }
+function plus(f, tex) { f = F.of(f); return f.isZero() ? '' : (f.sgn() > 0 ? ' + ' : ' - ') + (tex || T)(f.abs()); }
+function opSub(v, st) { v = F.of(v); return v.sgn() > 0 ? '-' + T(v, st) : '+' + T(v.neg(), st); }
+function divOp(a) {
+  a = F.of(a);
+  if (a.isInt()) return a.n < 0 ? '{:}\\,(' + a.n + ')' : '{:}\\,' + a.n;
+  var k = F(1).div(a); return '\\cdot ' + par(T(k, 'f'));
+}
+
+/* a · sin(b(x + c)) + d; c in Vielfachen von π. out: b ausmultipliziert, z. B. sin(2x + π/2) */
+function sinTex(a, b, c, d, out) {
+  a = F.of(a); b = F.of(b); c = F.of(c); d = F.of(d);
+  var bx = b.eq(1) ? 'x' : T(b) + 'x', s;
+  if (c.isZero()) s = '(' + bx + ')';
+  else if (b.eq(1) || out) s = brk(bx + plus(c.mul(b), piT));
+  else s = brk(T(b) + brk('x' + plus(c, piT)));
+  return (a.eq(1) ? '' : a.eq(-1) ? '-' : T(a) + ' \\cdot ') + '\\sin' + s + plus(d);
+}
+function sinFn(a, b, c, d) { a = F.of(a).v(); b = F.of(b).v(); c = F.of(c).v() * PI; d = F.of(d).v(); return function (x) { return a * Math.sin(b * (x + c)) + d; }; }
+
+/* ---------- Lösungsweg: Zeilen wie bei den anderen Themen ---------- */
+// {t:'row', l, r, op, rel} untereinander am = ausgerichtet · {t:'line', parts:[['m', tex] | ['t', text]]}
+function Ctx() { this.rows = []; }
+Ctx.prototype.row = function (l, r, op, rl) { this.rows.push({ t: 'row', l: l, r: r, op: op || '', rel: rl || '=' }); };
+Ctx.prototype.line = function () { this.rows.push({ t: 'line', parts: Array.prototype.slice.call(arguments) }); };
+
+/* ---------- Aufgabentypen ---------- */
+// kind: read = Koordinatensystem mit Graph · draw = leeres Koordinatensystem · calc = Rechenfeld · model = Sachaufgabe mit Teilaufgaben
+var TYPES = [
+  { id: 'S1', name: 'Funktionsgleichung ablesen', kind: 'read' },
+  { id: 'S2', name: 'Graph zeichnen', kind: 'draw' },
+  { id: 'S3', name: 'Gleichung sin(x) = c', kind: 'calc' },
+  { id: 'S4', name: 'Gleichung a·sin(x) + d = c', kind: 'calc' },
+  { id: 'S5', name: 'Modellieren', kind: 'model' }
+];
+var TIDX = {}; TYPES.forEach(function (t, i) { TIDX[t.id] = i; });
+function taskText(id, d) {
+  if (id === 'S1') return 'Bestimme die Funktionsgleichung.' + (d ? ' Wähle den Startpunkt $x_0$ möglichst nah an $0$.' : '');
+  if (id === 'S2') return 'Zeichne den Graphen für $0 \\le x \\le 2\\pi$.';
+  if (id === 'S5') return 'Modelliere mit einer Sinusfunktion.';
+  return (d === 0 ? 'Löse die Gleichung für $0 \\le x \\le 2\\pi$.' : 'Löse die Gleichung. Gib alle Lösungen an' + (d === 2 ? ' oder, wenn ein Bereich dabeisteht, alle Lösungen in diesem Bereich.' : '.')) +
+    ' Runde auf zwei Nachkommastellen, wenn kein Vielfaches von $\\pi$ herauskommt.';
+}
+var GEN = {}, INK = '#111', HILF = '#8497c9';
+
+/* Auswahl der Zahlen: Nicht jede Kombination wird gezogen, geprüft wird das mit einem Skript in material/ (nicht im Git). */
+function mod(x, m) { return ((x % m) + m) % m; }
+function okF(a, b, k, d) {                                                  // k: Startpunkt in Vielfachen von π/4; gleichwertige Formen werden gleich behandelt
+  var P = b === 1 ? 8 : 4; if (a < 0) { a = -a; k += P / 2; }
+  return [-2, -1, 1, 2].every(function (m) { return mod(m - k, P) !== 0 || [0, 1, 5].indexOf(mod(2 * a + 2 * b + 4 * m + 5 * d, 6)) < 0; });
+}
+function ok4(a, c) { var h = mod(a + 2 * c, 7); return h !== 0 && h !== 3 && h !== 6; }
+
+/* ---------- S1, S2: Zahlen und Koordinatensystem ---------- */
+function pickD(R, a) { var m = Math.min(2, Math.floor(4 - Math.abs(F.of(a).v()))); return R.int(-m, m); }
+function half(b) { return F(1).div(b); }                                   // halbe Periode in Vielfachen von π
+function xAxis(b, from, to) {                                              // markante Punkte immer auf Karolinien
+  b = F.of(b);
+  if (b.eq(F(1, 2))) return { min: 0, max: 4 * PI, pi: 2, box: 2 };
+  if (b.eq(1) || b.eq(2)) return { min: from * PI, max: to * PI, pi: 4, box: 2, every: 2 };
+  return { min: from * PI, max: to * PI, pi: 6, box: 1, every: 3 };
+}
+
+GEN.S1 = function (R, d) {
+  var a, b, x0 = F(0), dd, k, full = false;
+  if (d === 0) { a = F(R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); }
+  else if (d === 1 && R.f() < 0.3) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd)); }
+  else if (d === 1) {
+    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = b.eq(1) ? R.pick([-2, -1, 1, 2]) : R.pick([-1, 1]); dd = pickD(R, a); } while (!okF(a.n, b.n, k, dd));
+    x0 = F(k, 4); full = true;
+  } else {
+    a = R.pick([F(1), F(3, 2), F(3, 2), F(2), F(3)]); b = R.pick([F(3), F(3), F(3, 2), F(3, 2), F(1, 2)]); dd = pickD(R, a);
+    if (!b.eq(F(1, 2))) { x0 = F(R.sign(), b.eq(3) ? 6 : 3); full = true; }
+  }
+  dd = F(dd);
+  var c = x0.neg(), p = F(2).div(b), amp = a.abs(), mx = dd.add(amp), mn = dd.sub(amp), fn = sinFn(a, b, c, dd);
+  var base = { x: xAxis(b, -1, 2), y: { min: Math.min(-1, Math.floor(mn.v())), max: Math.max(1, Math.ceil(mx.v())), box: 2 } };
+  var ka = Object.assign({}, base, { graphs: [{ f: fn }] });
+  var kl = Object.assign({}, base, { lsg: true, graphs: [{ f: fn, col: INK }], lines: [{ y: dd.v(), dash: true }], points: [{ x: x0.v() * PI, y: dd.v(), label: 'Start', pos: a.sgn() > 0 ? 'ru' : 'ro' }] });
+  var s = new Ctx();
+  s.line(['m', 'd = \\dfrac{\\text{Max} + \\text{Min}}{2} = \\dfrac{' + T(mx) + ' + ' + par(T(mn)) + '}{2} = ' + T(dd) + ', \\qquad ' + (a.sgn() > 0 ? 'a' : '|a|') + ' = \\dfrac{\\text{Max} - \\text{Min}}{2} = \\dfrac{' + T(mx) + ' - ' + par(T(mn)) + '}{2} = ' + T(amp)]);
+  if (a.sgn() < 0) s.line(['t', 'Bei '], ['m', 'x = 0'], ['t', ' geht der Graph nach unten, also '], ['m', 'a = ' + T(a) + '.']);
+  s.line(['m', D('p = ' + piT(p) + ' \\;\\Rightarrow\\; b = 2\\pi : ' + piT(p) + ' = ' + T(b) + (full ? ', \\qquad x_0 = ' + piT(x0) + ' \\;\\Rightarrow\\; c = ' + piT(c) : ''))]);
+  if (a.sgn() < 0) s.line(['t', 'Auch richtig: '], ['m', 'f(x) = ' + sinTex(amp, b, half(b), dd)]);
+  var gaps = [['d', T(dd)], ['a', T(a)], ['p', piT(p)], ['b', T(b)]], res = [['f(x)', sinTex(a, b, c, dd)]], q2 = null;
+  if (full) gaps.push(['x_0', piT(x0)], ['c', piT(c)]);
+  if (d === 2) {                                                            // zweite Gleichung mit a < 0: Startpunkt, an dem der Graph fällt
+    var u = x0.add(half(b)), w = x0.sub(half(b)), x1 = Math.abs(u.v()) <= Math.abs(w.v()) ? u : w;
+    q2 = { a: amp.neg(), c: x1.neg() };
+    s.line(['t', 'Mit '], ['m', 'a < 0'], ['t', ': Bei '], ['m', 'x = ' + piT(x1)], ['t', ' geht der Graph fallend durch die Mittellinie.']);
+    res.push(['\\text{mit } a < 0\\text{: } f(x)', sinTex(q2.a, b, q2.c, dd)]);
+  }
+  return { q: '$f(x) = a \\cdot \\sin(b \\cdot ' + (full ? '(x + c)' : 'x') + ') + d$' + (q2 ? '. Gib auch eine Gleichung mit $a < 0$ an.' : ''), sol: s.rows, ks: { a: ka, l: kl }, gaps: gaps, res: res,
+    giv: { a: a.v(), b: b.v(), c: c.v() * PI, d: dd.v() }, ans: { a: a.v(), b: b.v(), c: c.v() * PI, d: dd.v(), p: p.v() * PI, max: mx.v(), min: mn.v(), c2: q2 ? q2.c.v() * PI : null } };
+};
+
+GEN.S2 = function (R, d) {
+  var a, b, k, x0 = F(0), dd, out = false;
+  if (d === 0) { a = F(R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); }
+  else if (d === 1 && R.f() < 0.25) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd)); }
+  else if (d === 1) {
+    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = R.pick([-2, -1, 1, 2]); dd = pickD(R, a); } while (!okF(a.n, b.n, k, dd));
+    x0 = F(k, 4); out = b.eq(2);
+  } else {
+    b = R.pick([F(3), F(3), F(3, 2), F(3, 2), F(2)]); out = true;
+    do { a = F((b.eq(2) || R.f() < 0.7 ? -1 : 1) * R.int(1, 3)); dd = pickD(R, a); k = R.pick([-2, -1, 1, 2]); } while (b.eq(2) && !okF(a.n, 2, k, dd));
+    x0 = b.eq(2) ? F(k, 4) : F(R.sign(), b.eq(3) ? 6 : 3);
+  }
+  dd = F(dd);
+  var c = x0.neg(), p = F(2).div(b), q = p.div(4), amp = a.abs(), mx = dd.add(amp), mn = dd.sub(amp), fn = sinFn(a, b, c, dd);
+  var lo = Math.min(-1, mn.v()), hi = Math.max(1, mx.v());            // die Seite vergrößert den Bereich bis ±4, wenn Platz ist
+  var base = { x: xAxis(b, 0, 2), y: { min: lo, max: hi, box: 2 } };
+  var kl = Object.assign({}, base, { lsg: true, graphs: [{ f: fn }], points: [],
+    lines: [{ y: dd.v(), dash: true }, { y: mx.v(), dash: true, col: HILF, w: 2.5 }, { y: mn.v(), dash: true, col: HILF, w: 2.5 }] });
+  for (var i = -12; i <= 24; i++) {
+    var xq = x0.add(q.mul(i)).v() * PI; if (xq < -1e-9 || xq > 2 * PI + 1e-9) continue;
+    if (xq > 1e-9) kl.lines.push({ x1: xq, y1: mn.v(), x2: xq, y2: mx.v(), dash: true, col: HILF, w: 2.5 });
+    kl.points.push({ x: xq, y: [dd.v(), dd.add(a).v(), dd.v(), dd.sub(a).v()][mod(i, 4)] });
+  }
+  var s = new Ctx();
+  s.line(['m', D('p = 2\\pi : ' + T(b) + ' = ' + piT(p) + ', \\qquad \\frac{p}{4} = ' + piT(q) + (c.isZero() ? '' : ', \\qquad x' + plus(c, piT) + ' = 0 \\;\\Rightarrow\\; x_0 = ' + piT(x0)))]);
+  s.line(['m', '\\text{Max} = ' + T(dd) + ' + ' + T(amp) + ' = ' + T(mx) + ', \\qquad \\text{Min} = ' + T(dd) + ' - ' + T(amp) + ' = ' + T(mn)]);
+  if (a.sgn() < 0) s.line(['m', 'a < 0'], ['t', ': Nach dem Startpunkt kommt zuerst der Tiefpunkt.']);
+  var gaps = [['p', piT(p)], ['\\frac{p}{4}', piT(q)]];
+  if (d > 0) gaps.push(['x_0', piT(x0)]);
+  gaps.push(['\\text{Mittellinie } y', T(dd)], ['\\text{Max}', T(mx)], ['\\text{Min}', T(mn)]);
+  return { q: '$f(x) = ' + sinTex(a, b, c, dd, out) + '$', sol: s.rows, ks: { a: base, l: kl }, gaps: gaps, res: out ? [['\\text{Ausklammern: } f(x)', sinTex(a, b, c, dd)]] : [],
+    giv: { a: a.v(), b: b.v(), c: c.v() * PI, d: dd.v() }, ans: { p: p.v() * PI, x0: x0.v() * PI, max: mx.v(), min: mn.v() } };
+};
+
+/* ---------- S3, S4: sin(x) = s lösen ---------- */
+/* Faire Rundung: Wer mit dem gerundeten x₁ weiterrechnet, bekommt dieselben Ergebnisse wie mit dem genauen Wert.
+   Mit Bereich iv = [lo, hi] (Vielfache von π) gilt das auch für alle Lösungen, die durch ± 2π dazukommen. */
+function fair(s, iv) {
+  var a = Math.asin(s), y = PI - a;
+  if (r2(y) !== r2(PI - r2(a))) return false;
+  return !iv || [-2, -1, 1, 2].every(function (k) {
+    return [a, y].every(function (g) { var x = g + 2 * PI * k; return x < iv[0] * PI || x > iv[1] * PI || r2(x) === r2(r2(g) + 2 * PI * k); });
+  });
+}
+var DEZ = [2, 3, 4, 5, 7, 9, 11, 12, 13, 15, 16, 19].map(function (n) { return F(n, 20); });      // 0,1 … 0,95
+var POS = DEZ.filter(function (s) { return fair(s.v()); }), NEG = DEZ.map(function (s) { return s.neg(); }).filter(function (s) { return fair(s.v()); });
+function fairOnly(list, iv) { return list.filter(function (s) { return fair(s.v(), iv); }); }
+
+/* Wert: Vielfaches von π (genau) oder Zahl (gerundet gedruckt) */
+function Val(pi, v) { this.pi = pi; this.v = pi ? pi.v() * PI : v; }
+Val.prototype.add = function (k) { return this.pi ? new Val(this.pi.add(k)) : new Val(null, this.v + F.of(k).v() * PI); };
+Val.prototype.tex = function () { return this.pi ? piT(this.pi) : dec2(this.v); };
+function exactS(s) { return s.isZero() || s.abs().eq(F(1, 2)) || s.abs().eq(1); }
+
+/* Grundlösungen mit Lösungsweg; v: Name der Variablen (x oder z). Rückgabe: { base: [Val …], per: Periode / π } */
+function solveSin(c, s, v) {
+  var rl = '=', x1, x2;
+  if (s.abs().eq(1)) {
+    x1 = new Val(s.sgn() > 0 ? F(1, 2) : F(3, 2));
+    c.line(['t', s.sgn() > 0 ? 'Nur im Hochpunkt: ' : 'Nur im Tiefpunkt: '], ['m', v + ' = ' + D(x1.tex())]);
+    return { base: [x1], per: F(2) };
+  }
+  if (s.isZero()) {
+    c.line(['t', 'Nullstellen: '], ['m', v + '_1 = 0, \\; ' + v + '_2 = \\pi']);
+    return { base: [new Val(F(0))], per: F(1) };
+  }
+  if (s.abs().eq(F(1, 2))) x1 = new Val(F(s.sgn(), 6)); else { x1 = new Val(null, Math.asin(s.v())); rl = '\\approx'; }
+  x2 = x1.pi ? new Val(F(1).sub(x1.pi)) : new Val(null, PI - x1.v);
+  c.row(v + '_1', '\\sin^{-1}' + brk(T(s)) + ' ' + rl + ' ' + x1.tex());
+  c.row(v + '_2', '\\pi - ' + par(x1.tex()) + ' ' + rl + ' ' + x2.tex());
+  return { base: [x1, x2], per: F(2) };
+}
+function perTex(p) { return 'k \\cdot ' + piT(p); }
+function allRows(c, v, S) {                                                  // "x = π/6 + k·2π oder x = …"
+  S.base.forEach(function (b, i) {
+    var z = b.pi && b.pi.isZero(); c.row(v, (z ? '' : b.tex() + ' + ') + perTex(S.per) + (i < S.base.length - 1 ? ' \\;\\text{ oder}' : ''), '', b.pi ? '=' : '\\approx');
+  });
+}
+function inRange(S, lo, hi) {
+  var out = [];
+  S.base.forEach(function (b) { for (var k = -12; k <= 12; k++) { var x = b.add(S.per.mul(k)); if (x.v >= lo * PI - 1e-9 && x.v <= hi * PI + 1e-9) out.push(x); } });
+  return out.sort(function (a, b) { return a.v - b.v; });
+}
+function listTex(v, xs) { return v + ' ' + (xs[0].pi ? '=' : '\\approx') + ' ' + xs.map(function (x) { return D(x.tex()); }).join(';\\; '); }
+/* Schluss je nach Frage: iv = [lo, hi] in Vielfachen von π oder null = alle Lösungen */
+function finish(c, S, iv, basis) {
+  if (!iv) { c.line(['t', 'Alle Lösungen:']); allRows(c, 'x', S); return { base: S.base.map(function (b) { return b.v; }), per: S.per.v() * PI }; }
+  var xs = inRange(S, iv[0], iv[1]);
+  if (!basis) c.line(['t', 'Periode '], ['m', piT(S.per)], ['t', ' addieren oder abziehen. Im Bereich:']);
+  if (!basis || S.per.eq(1)) c.line(['m', listTex('x', xs)]);
+  return { xs: xs.map(function (x) { return x.v; }) };
+}
+function ivTex(iv) { return iv ? ', \\quad ' + piT(iv[0]) + ' \\le x \\le ' + piT(iv[1]) : ''; }
+
+GEN.S3 = function (R, d) {
+  var s, iv = null, b = 1, c = new Ctx(), H = F(1, 2), S;
+  if (d === 0) { iv = [0, 2]; s = R.pick(POS.concat([H, H, F(0), F(1)])); }
+  else if (d === 1) {
+    if (R.f() < 0.25) { b = 2; s = F(R.int(-1, 1)); }
+    else s = R.f() < 0.7 ? R.pick(R.f() < 0.4 ? POS : NEG) : R.pick([H, H.neg(), H, H.neg(), F(0), F(1), F(-1)]);
+  } else if (R.f() < 0.35) { b = 2; s = H.mul(R.sign()); iv = R.pick([[0, 2], [-1, 1]]); }
+  else { 
+    iv = R.pick([[-2, 2], [-2, 2], [0, 4], [0, 2]]); var neg = iv[0] === 0 && iv[1] === 2;        // 0 bis 2π nur mit negativem c (x₁ liegt außerhalb)
+    s = R.f() < 0.65 ? R.pick(fairOnly(neg || R.f() < 0.5 ? NEG : POS, iv)) : R.pick(neg ? [H.neg()] : [H, H.neg(), H, H.neg(), F(0), F(1), F(-1)]);
+  }
+  if (b === 2) {
+    c.line(['t', 'Ersetzen: '], ['m', 'z = 2x \\;\\Rightarrow\\; \\sin(z) = ' + T(s)]);
+    var Z = solveSin(c, s, 'z');
+    allRows(c, 'z', Z);
+    S = { base: Z.base.map(function (x) { return new Val(x.pi.div(2)); }), per: Z.per.div(2) };
+    c.line(['t', 'Zurückrechnen ('], ['m', '{:}\\,2'], ['t', '):']);
+    allRows(c, 'x', S);
+  } else S = solveSin(c, s, 'x');
+  var ans;
+  if (b === 2) {
+    if (iv) { var xs = inRange(S, iv[0], iv[1]); c.line(['t', 'Im Bereich: '], ['m', listTex('x', xs)]); ans = { xs: xs.map(function (x) { return x.v; }) }; }
+    else ans = { base: S.base.map(function (x) { return x.v; }), per: S.per.v() * PI };
+  } else ans = finish(c, S, iv, d === 0);
+  return { q: '$\\sin(' + (b === 2 ? '2x' : 'x') + ') = ' + T(s) + (d === 2 ? ivTex(iv) : '') + '$', sol: c.rows, giv: { b: b, s: s.v(), iv: iv }, ans: ans };
+};
+
+GEN.S4 = function (R, d) {
+  var a, dd, s, cc, st = 'd', front = false, H = F(1, 2), iv = d === 0 ? [0, 2] : null, w;
+  for (;;) {
+    w = R.f(); dd = F(R.nz(-9, 9)); st = 'd'; front = false;
+    if (d === 0) { s = w < 0.7 ? H : F(w < 0.85 ? 1 : 0); a = F(s.eq(H) ? 2 * R.int(1, 5) : R.int(2, 9)); }
+    else if (d === 1) {
+      a = F(R.pick([2, 3, 4, 5, 6, 8, 10]));
+      s = w < 0.15 ? F(R.pick([-8, -6, -5, 5, 6, 8]), 4) : w < 0.27 ? F(R.int(-1, 1)) : w < 0.7 ? R.pick(POS.concat(NEG, NEG)) : H.mul(R.sign());
+      if (s.abs().v() > 1 ? !a.mul(s).isInt() : !a.mul(s).mul(10).isInt()) continue;
+    } else if (w < 0.3) { a = F(R.pick([-3, -1, 1, 3]), 2); st = 'f'; s = R.pick([H, H.neg(), H, H.neg(), F(1), F(-1), F(0)]); }
+    else {
+      a = F(-R.int(2, 9)); front = R.f() < 0.6; w = R.f();
+      s = w < 0.2 ? F(R.pick([-8, -6, -5, 5, 6, 8]), 4) : w < 0.3 ? F(R.int(-1, 1)) : w < 0.55 ? H.mul(R.sign()) : w < 0.75 ? F(R.pick([-2, -1, 1, 2]), 3) : R.pick(POS.concat(NEG));
+      if (s.abs().v() > 1 || s.d === 3 ? !a.mul(s).isInt() : !a.mul(s).mul(10).isInt()) continue;
+      if (!exactS(s) && s.abs().v() < 1 && !fair(s.v())) continue;
+    }
+    cc = a.mul(s).add(dd);
+    if (a.isInt() && cc.isInt() && !ok4(a.n, cc.n)) continue;
+    break;
+  }
+  var as = function (x) { return (x.eq(1) ? '' : x.eq(-1) ? '-' : T(x, st) + ' \\cdot ') + '\\sin(x)'; }, c = new Ctx(), rhs = cc.sub(dd);
+  var left = front ? T(dd) + ' - ' + as(a.neg()) : as(a) + (dd.sgn() > 0 ? ' + ' : ' - ') + T(dd.abs(), st);
+  c.row(left, T(cc, st), opSub(dd, st));
+  c.row(as(a), T(rhs, st), divOp(a));
+  c.row('\\sin(x)', T(s));
+  var ans;
+  if (s.abs().v() > 1) { c.line(['t', 'Keine Lösung, denn '], ['m', '\\sin(x)'], ['t', ' liegt immer zwischen '], ['m', '-1'], ['t', ' und '], ['m', '1'], ['t', '.']); ans = { none: true }; }
+  else ans = finish(c, solveSin(c, s, 'x'), iv, d === 0);
+  return { q: '$' + left + ' = ' + T(cc, st) + '$', sol: c.rows, giv: { a: a.v(), d: dd.v(), c: cc.v(), iv: iv }, ans: ans };
+};
+
+/* ---------- S5: Modellieren ---------- */
+/* m: { name, v (Variable), max, min, p, x0 (alles F), start: Begründung für x₀ } */
+function mFn(m) { var a = m.max.sub(m.min).div(2).v(), d = m.max.add(m.min).div(2).v(); return function (t) { return a * Math.sin(2 * PI / m.p.v() * (t - m.x0.v())) + d; }; }
+function bTex(m) { return m.p.eq(365) ? '\\frac{2\\pi}{365}' : piT(F(2).div(m.p)); }
+function argTex(m, t) {                                                     // Klammer b · (t − x₀), t: Variable oder Zahl
+  var x0 = m.x0;
+  return bTex(m) + ' \\cdot ' + (x0.isZero() ? t : '(' + t + ' - ' + T(x0) + ')');
+}
+function mTex(m, t) { var a = m.max.sub(m.min).div(2), d = m.max.add(m.min).div(2); return (a.eq(1) ? '' : T(a) + ' \\cdot ') + '\\sin\\left(' + argTex(m, t) + '\\right) + ' + T(d); }
+function clock(t) { var min = Math.round(t * 60), h = Math.floor(min / 60), r = min % 60; return r ? h + ':' + String(r).padStart(2, '0') : String(h); }
+function de(f) { return T(f).replace('{,}', ','); }
+
+function partSketch(m, span, yAx) {
+  var fn = mFn(m), d = m.max.add(m.min).div(2).v(), len = m.p.v() * span;
+  var x = len === 24 ? { min: 0, max: 24, step: 2, box: 2, name: 't' } : { min: 0, max: len, step: m.p.v() / 6, box: 2, name: 't' };
+  var base = { x: x, y: Object.assign({ min: 0, name: m.name }, yAx) };
+  return { txt: 'Skizziere den Verlauf.', ks: { a: base, l: Object.assign({}, base, { lsg: true, graphs: [{ f: fn }], lines: [{ y: d, dash: true }] }) }, sol: [] };
+}
+function partEq(m) {
+  var c = new Ctx(), a = m.max.sub(m.min).div(2), d = m.max.add(m.min).div(2);
+  c.line(['m', 'd = \\dfrac{' + T(m.max) + ' + ' + T(m.min) + '}{2} = ' + T(d) + ', \\qquad a = \\dfrac{' + T(m.max) + ' - ' + T(m.min) + '}{2} = ' + T(a) + ', \\qquad b = \\dfrac{2\\pi}{' + T(m.p) + '}' + (m.p.eq(365) ? '' : ' = ' + D(bTex(m)))]);
+  c.line(['t', m.start + ' '], ['m', m.startTex + (m.x0.isZero() ? '' : ' \\;\\Rightarrow\\; c = -' + T(m.x0))]);
+  c.line(['m', m.name + '(t) = ' + mTex(m, 't')]);
+  return { txt: 'Stelle die Funktionsgleichung $' + m.name + '(t)$ auf.', sol: c.rows };
+}
+function sinVal(x) { var s = Math.round(x * 2) / 2; return Math.abs(x - s) < 1e-9 ? F(Math.round(s * 2), 2) : null; }
+function partVal(m, t, ask, reply) {
+  var y = mFn(m)(t.v()), sv = sinVal(Math.sin(2 * PI / m.p.v() * (t.v() - m.x0.v()))), a = m.max.sub(m.min).div(2), d = m.max.add(m.min).div(2), c = new Ctx();
+  var ex = sv ? a.mul(sv).add(d) : null, yt = ex ? T(ex) : decStr(Math.round(y * 10) / 10, 1);
+  c.line(['m', m.name + '(' + T(t) + ') = ' + mTex(m, T(t)) + (ex ? ' = ' + (a.eq(1) ? '' : T(a) + ' \\cdot ') + par(T(sv)) + ' + ' + T(d) + ' = ' : ' \\approx ') + yt]);
+  c.line(['t', reply((ex ? '' : 'etwa ') + yt.replace('{,}', ','))]);
+  return { txt: ask, sol: c.rows, t: t.v(), y: ex ? ex.v() : Math.round(y * 10) / 10 };
+}
+/* Wann liegt der Wert über S? Schnittstellen t₁ < t₂ rund um den Hochpunkt */
+function partSpan(m, S, ask, reply) {
+  var a = m.max.sub(m.min).div(2), d = m.max.add(m.min).div(2), s = S.sub(d).div(a), b = 2 * PI / m.p.v(), c = new Ctx();
+  var ex = exactS(s), z1 = ex ? new Val(F(s.sgn(), 6)) : new Val(null, Math.asin(s.v())), z2 = ex ? new Val(F(1).sub(z1.pi)) : new Val(null, PI - z1.v);
+  var sv = ' = ' + (terminating(s) && s.d <= 100 ? T(s) : T(s, 'f')), rl = ex ? ' = ' : ' \\approx ', ts = [];
+  c.line(['m', mTex(m, 't') + ' = ' + T(S) + ' \\;\\Rightarrow\\; \\sin\\left(' + argTex(m, 't') + '\\right)' + sv]);
+  [z1, z2].forEach(function (z) {
+    var u = ex ? z.pi.mul(m.p).div(2) : null, t = ex ? u.add(m.x0) : null, uv = z.v / b, tv = uv + m.x0.v(); ts.push(tv);
+    var f = function (F1, v) { return ex ? T(F1) : dec2(v); };
+    c.line(['m', argTex(m, 't') + rl + z.tex() + ' \\;\\Rightarrow\\; ' + (m.x0.isZero() ? '' : 't - ' + T(m.x0) + rl + f(u, uv) + ' \\;\\Rightarrow\\; ') + 't' + rl + f(t, tv)]);
+  });
+  if (!ex) c.line(['t', '(mit ungerundeten Zwischenwerten gerechnet)']);
+  c.line(['t', reply(ts[0], ts[1])]);
+  return { txt: ask, sol: c.rows, S: S.v(), ts: ts };
+}
+
+var RAD = { 6: [12, 14, 16, 18], 12: [16, 18, 22, 24], 18: [24, 26, 28, 32], 24: [30, 32, 36, 40], 30: [44, 50, 56, 60] };   // Umdrehung in min: halber Durchmesser in m
+var CTX = {
+  rad: function (R, d) {
+    var p = R.pick([6, 12, 18, 24, 30]), a = R.pick(RAD[p]), min = R.pick([2, 3, 5]), P = F(p), m = { name: 'h', p: P, min: F(min), max: F(min + 2 * a) }, t, S, parts = [];
+    var ort = R.pick(['Ein Riesenrad', 'Das Riesenrad im Stadtpark', 'Ein Riesenrad am See']);
+    var q = ort + ' ist am höchsten Punkt $' + T(m.max) + '$ m und am tiefsten Punkt $' + min + '$ m hoch. Eine Umdrehung dauert $' + p + '$ Minuten. ';
+    var hoch = function (y) { return 'Nach ' + de(t) + (t.eq(1) ? ' Minute' : ' Minuten') + ' bist du ' + y + ' m hoch.'; };
+    if (d === 0) { m.x0 = F(0); m.start = 'Zur Zeit 0 steigend auf mittlerer Höhe:'; m.startTex = 'x_0 = 0, \\; c = 0'; q += 'Zur Zeit $t = 0$ ist deine Gondel auf mittlerer Höhe und fährt nach oben.'; t = P.mul(F(R.pick([1, 3, 5, 7, 9, 11]), 12)); }
+    else { m.x0 = P.div(4); m.start = 'Start ganz unten, der Startpunkt liegt eine Viertelperiode später:'; m.startTex = 'x_0 = \\frac{' + p + '}{4} = ' + T(m.x0); q += 'Du steigst zur Zeit $t = 0$ ganz unten ein.';
+      do { t = R.f() < 0.5 ? F(R.int(1, p - 1)) : P.mul(F(R.pick([1, 2, 4, 5, 7, 8, 10, 11]), 6)); } while (t.v() > p); }
+    q += ' ($t$ in Minuten, $h$ in Metern)';
+    if (d > 0) { var big = m.max.v() > 60; parts.push(partSketch(m, 2, big ? { max: Math.ceil(m.max.v() / 20) * 20, step: 20, box: 2 } : { max: Math.ceil(m.max.v() / 10) * 10, step: 10, box: 2 })); }
+    parts.push(partEq(m));
+    parts.push(partVal(m, t, 'Wie hoch bist du nach $' + T(t) + '$ ' + (t.eq(1) ? 'Minute' : 'Minuten') + '?', hoch));
+    if (d === 1) { S = m.max.add(min).div(2).add(F(a, 2).mul(R.f() < 0.7 ? 1 : -1));
+      parts.push(partSpan(m, S, 'Wie lange bist du in der ersten Runde höher als $' + T(S) + '$ m?', function (u, v) { return 'Von Minute ' + de(F(Math.round(u * 2), 2)) + ' bis ' + de(F(Math.round(v * 2), 2)) + ', also ' + de(F(Math.round((v - u) * 2), 2)) + ' Minuten.'; })); }
+    if (d === 2) { do { S = F(5 * Math.round((min + a + R.int(1, a - 2)) / 5)); } while (S.v() <= min + a || S.v() >= m.max.v() - 1 || exactS(S.sub(min + a).div(a)));
+      parts.push(partSpan(m, S, 'Wie lange bist du in der ersten Runde höher als $' + T(S) + '$ m? Gib das Ergebnis in Minuten und Sekunden an.', function (u, v) { var s = Math.round((v - u) * 60); return 'Etwa ' + Math.floor(s / 60) + ' min ' + s % 60 + ' s.'; })); }
+    return { m: m, q: q, parts: parts };
+  },
+  flut: function (R, d) {
+    var a = d === 2 ? R.int(2, 3) : R.int(1, 3), min = R.int(1, 4), m = { name: 'W', p: F(12), min: F(min), max: F(min + 2 * a) }, t, S, parts = [], mid = min + a;
+    var q = 'In einem Hafen schwankt der Wasserstand regelmäßig zwischen $' + min + '$ m und $' + T(m.max) + '$ m. Vereinfacht wiederholt sich das alle $12$ Stunden. ';
+    if (d === 0) { m.x0 = F(0); m.start = 'Um 0 Uhr steigend auf mittlerer Höhe:'; m.startTex = 'x_0 = 0, \\; c = 0'; q += 'Um $0$ Uhr steht das Wasser auf mittlerer Höhe und steigt.'; t = F(R.pick([1, 3, 5, 7, 9, 11])); }
+    else if (d === 1) { m.x0 = F(3); m.start = 'Um 0 Uhr ganz unten, der Startpunkt liegt eine Viertelperiode später:'; m.startTex = 'x_0 = \\frac{12}{4} = 3'; q += 'Um $0$ Uhr ist Niedrigwasser.'; t = F(R.pick([1, 2, 4, 5, 7, 8, 10, 11])); }
+    else { var x0 = R.int(1, 5); m.x0 = F(x0); m.start = 'Startpunkt: eine Viertelperiode vor dem Hochwasser:'; m.startTex = 'x_0 = ' + (x0 + 3) + ' - 3 = ' + x0; q += 'An einem Tag ist um $' + (x0 + 3) + '$ Uhr Hochwasser und um $' + (x0 + 9) + '$ Uhr Niedrigwasser.'; do { t = F(R.int(1, 23)); } while (mod(t.n - x0, 3) === 0); }
+    q += ' ($t$ in Stunden nach Mitternacht, $W$ in Metern)';
+    if (d > 0) parts.push(partSketch(m, 2, { max: m.max.v() + 1, step: 1, box: m.max.v() > 6 ? 1 : 2 }));
+    parts.push(partEq(m));
+    parts.push(partVal(m, t, 'Wie tief ist das Wasser um $' + T(t) + '$ Uhr?', function (y) { return 'Um ' + t.n + ' Uhr ist das Wasser ' + y + ' m tief.'; }));
+    if (d === 1) { S = F(mid).add(F(a, 2).mul(R.f() < 0.7 ? 1 : -1));
+      parts.push(partSpan(m, S, 'Ein Schiff braucht mindestens $' + T(S) + '$ m Wassertiefe. Wann kann es zwischen $0$ und $12$ Uhr in den Hafen fahren?', function (u, v) { return 'Von ' + clock(u) + ' bis ' + clock(v) + ' Uhr.'; })); }
+    if (d === 2) { do { S = F(mid).add(F(R.int(1, 2 * a - 1), 2)); } while (exactS(S.sub(mid).div(a)));
+      parts.push(partSpan(m, S, 'Ein Schiff braucht mindestens $' + T(S) + '$ m Wassertiefe. In welchen Zeiträumen kann es an diesem Tag in den Hafen fahren?', function (u, v) { return 'Etwa von ' + clock(u) + ' bis ' + clock(v) + ' Uhr und von ' + clock(u + 12) + ' bis ' + clock(v + 12) + ' Uhr.'; })); }
+    return { m: m, q: q, parts: parts };
+  },
+  temp: function (R) {                                                       // nur Experte
+    var a = R.int(4, 8), min = R.int(2, 9), tm = R.int(3, 6), m = { name: 'T', p: F(24), min: F(min), max: F(min + 2 * a), x0: F(tm + 6) }, mid = min + a, t, S;
+    m.start = 'Tiefstwert um ' + tm + ' Uhr, der Startpunkt liegt eine Viertelperiode später:'; m.startTex = 'x_0 = ' + tm + ' + 6 = ' + (tm + 6);
+    var q = 'An einem Tag ist es um $' + tm + '$ Uhr mit $' + min + '$ °C am kältesten und um $' + (tm + 12) + '$ Uhr mit $' + T(m.max) + '$ °C am wärmsten. Der Verlauf wiederholt sich alle $24$ Stunden. ($t$ in Stunden nach Mitternacht, $T$ in °C)';
+    do { t = F(R.int(7, 23)); } while (mod(t.n - tm, 6) === 0);
+    do { S = F(mid + R.int(1, a - 1)); } while (exactS(S.sub(mid).div(a)));
+    return { m: m, q: q, parts: [partSketch(m, 1, { max: Math.ceil((m.max.v() + 1) / 5) * 5, step: 5, box: 2 }), partEq(m),
+      partVal(m, t, 'Wie warm ist es um $' + T(t) + '$ Uhr?', function (y) { return 'Um ' + t.n + ' Uhr sind es ' + y + ' °C.'; }),
+      partSpan(m, S, 'Wann ist es wärmer als $' + T(S) + '$ °C?', function (u, v) { return 'Etwa von ' + clock(u) + ' bis ' + clock(v) + ' Uhr.'; })] };
+  },
+  tag: function (R) {                                                        // nur Experte; Tageslängen gerundet
+    var o = R.pick([['Berlin', 168, 76], ['Hamburg', 170, 74], ['München', 160, 84]]), m = { name: 'L', p: F(365), min: F(o[2], 10), max: F(o[1], 10), x0: F(79) };
+    var tg = R.pick([['1. Mai', 121], ['1. Juni', 152], ['1. August', 213], ['1. September', 244], ['1. Oktober', 274], ['1. November', 305]]), S = F(R.int(13, 15));
+    m.start = 'Am Tag 79 mittellang, danach länger:'; m.startTex = 'x_0 = 79';
+    var q = 'In ' + o[0] + ' ist der längste Tag des Jahres etwa $' + T(m.max) + '$ Stunden lang, der kürzeste etwa $' + T(m.min) + '$ Stunden. Am $20$. März (Tag $79$) ist der Tag mittellang und die Tage werden länger. Ein Jahr hat $365$ Tage. ($t$: Nummer des Tages im Jahr, $L$ in Stunden)';
+    return { m: m, q: q, parts: [partEq(m), partVal(m, F(tg[1]), 'Wie lang ist der Tag nach diesem Modell am ' + tg[0] + ' (Tag $' + tg[1] + '$)?', function (y) { return 'Am ' + tg[0] + ' ist der Tag ' + y + ' Stunden lang.'; }),
+      partSpan(m, S, 'An welchen Tagen ist der Tag länger als $' + T(S) + '$ Stunden?', function (u, v) { return 'Etwa von Tag ' + Math.round(u) + ' bis Tag ' + Math.round(v) + '.'; })] };
+  }
+};
+GEN.S5 = function (R, d, kind) {
+  var k = kind || R.pick(d === 2 ? ['rad', 'flut', 'temp', 'tag'] : ['rad', 'flut']), r = CTX[k](R, d), m = r.m;
+  return { q: r.q, parts: r.parts.map(function (p) { return { txt: p.txt, ks: p.ks, sol: p.sol }; }), sol: [], ctx: k,
+    giv: { max: m.max.v(), min: m.min.v(), p: m.p.v(), x0: m.x0.v() }, ans: { val: r.parts.filter(function (p) { return p.y !== undefined; }).map(function (p) { return [p.t, p.y]; })[0], span: r.parts.filter(function (p) { return p.ts; }).map(function (p) { return [p.S, p.ts[0], p.ts[1]]; })[0] || null } };
+};
+
+/* ---------- Grundlagen-Training (passend zur Sinusfunktion) ---------- */
+function D(t) { return t.replace(/\\frac/g, '\\dfrac'); }   // große Brüche
+var GRAD = [[30, 45, 60, 90, 120, 135, 150, 180, 270, 360], [15, 18, 36, 72, 75, 108, 144, 210, 300], [10, 12, 20, 24, 50, 54, 80, 100, 126, 160, 195, 285]];
+var BOG = [[[1, 6], [1, 4], [1, 3], [1, 2], [2, 3], [3, 4], [5, 6], [1, 1], [3, 2], [2, 1]], [[1, 5], [1, 10], [2, 5], [5, 12], [7, 6], [5, 3], [5, 2]], [[1, 9], [1, 15], [5, 9], [7, 10], [17, 12], [7, 18], [8, 5]]];
+function bogenItem(R, d, i) {
+  var f;
+  if (i % 2 === 0) { var g = R.pick(GRAD[d]); f = F(g, 180); return { q: g + '^\\circ', s: ['= \\dfrac{' + g + '}{180} \\cdot \\pi', '= ' + D(piT(f))] }; }
+  f = F.apply(null, R.pick(BOG[d])); var one = f.d === 1;
+  return { q: D(piT(f)), s: (one ? ['= ' + f.n + ' \\cdot 180^\\circ'] : ['= \\dfrac{' + (f.n === 1 ? '' : f.n + ' \\cdot ') + '180^\\circ}{' + f.d + '}']).concat(['= ' + f.mul(180).n + '^\\circ']) };
+}
+function piItem(R, d) {
+  var n = R.pick(d === 0 ? [3, 4, 6, 8, 5] : [3, 4, 6, 8, 5, 12]), a, b, q;
+  if (d === 0) { a = F(R.pick([1, 2])); b = F(-1, n); }
+  else if (d === 1) { if (R.f() < 0.5) { a = F(-R.pick([1, 2, 3]), n); b = F(2); } else { a = F(1); b = F(1, n); } }
+  else { if (R.f() < 0.4) { a = F(R.pick([1, 3, 5, 7]), R.pick([3, 4, 6])); return { q: D(piT(a)) + ' : 2', s: ['= ' + D(piT(a.div(2)))] }; } a = F(R.pick([1, 3, 5]), R.pick([2, 4])); b = F(R.sign(), R.pick([3, 6, 8, 12])); }
+  var r = a.add(b), m = a.d * b.d / gcd(a.d, b.d), t = function (x) { var k = Math.abs(x.n * m / x.d); return (k === 1 ? '' : k) + '\\pi'; };
+  if (a.isInt() && b.isInt() || r.isZero()) return null;
+  q = D(piT(a)) + plus(b, function (x) { return D(piT(x)); });
+  var s = ['= \\dfrac{' + (a.sgn() < 0 ? '-' : '') + t(a) + '}{' + m + '}' + (b.sgn() < 0 ? ' - ' : ' + ') + '\\dfrac{' + t(b) + '}{' + m + '}', '= ' + D(piT(r))];
+  return { q: q, s: s };
+}
+function klammerItem(R, d) {
+  var b, c, one = function (x) { return D(piT(x)); };
+  if (d === 0) { b = R.int(2, 6); c = R.nz(-6, 6); return { q: b + 'x' + plus(b * c), s: ['= ' + b + ' \\cdot (x' + plus(c) + ')'] }; }
+  b = R.int(2, d === 1 ? 4 : 6); c = F(R.sign() * R.pick(d === 1 ? [1, 1, 2] : [1, 3]), d === 1 ? 1 : R.pick([2, 4]));
+  return { q: b + 'x' + plus(c, one), s: ['= ' + b + ' \\cdot \\left(x' + plus(c.div(b), one) + '\\right)'] };
+}
+function gleichungItem(R, d) {
+  var x = F(R.nz(-9, 9)), a, b, c, ax = function (m) { return m === 1 ? 'x' : m === -1 ? '-x' : m + 'x'; };
+  if (d === 0) { a = R.int(2, 9); b = R.nz(-9, 9); } else if (d === 1) { a = R.pick([-1, 1]) * R.int(2, 9); b = R.nz(-9, 9); x = F(R.nz(-11, 11), 2); }
+  else { a = -R.int(2, 8); b = R.nz(-9, 9); x = F(R.pick([-3, -2, -1, 1, 2, 3]), 4); if (a % 2) a *= 2; }
+  c = x.mul(a).add(b);
+  if (d === 2) return { q: b + ' - ' + (-a) + 'x = ' + T(c), s: [ax(a) + ' = ' + T(c.sub(b)), 'x = ' + T(x)] };
+  return { q: ax(a) + plus(b) + ' = ' + T(c), s: [ax(a) + ' = ' + T(c.sub(b)), 'x = ' + T(x)] };
+}
+var GRUND = {
+  bogen: { title: 'Rechne um: Gradmaß in Bogenmaß, Bogenmaß in Gradmaß.', f: bogenItem, min: 25 },
+  pi: { title: 'Fasse zusammen.', f: piItem, min: 25 },
+  klammer: { title: 'Klammere den Faktor vor $x$ aus.', f: klammerItem, min: 15 },
+  gleichung: { title: 'Löse die Gleichung.', f: gleichungItem, min: 20 }
+};
+function makeGrund(R, type, d) {
+  var items = [], seen = {}, G = GRUND[type];
+  for (var i = 0; items.length < 4 && i < 80; i++) { var it = G.f(R, d, items.length); if (it && !seen[it.q]) { seen[it.q] = 1; items.push(it); } }
+  return { type: type, title: G.title, wide: false, min: G.min, items: items };
+}
+
+/* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ----------
+   sp: 0 Alles, 1 Graphen, 2 Gleichungen, 3 Modellieren · d: Stufe · c: Index in CNT (bei Modellieren in CNTM)
+   ty: 0 = nach Einstellungen, 1 … 15 = nur ein Aufgabentyp (Hilfe: „Ganzes Arbeitsblatt“; bisher 1 … 5 vergeben)
+   cfg = ty ? 48 + ((ty-1)*3 + d)*4 + c : (sp*3 + d)*4 + c   →   228 Einstellungen
+   code = cfg * VAR + seed (sechsstellig) */
+var CNT = [4, 6, 8, 12], CNTM = [1, 2, 3, 4], MAXTY = 15, NCFG = 48 + MAXTY * 12, VAR = Math.floor(1000000 / NCFG);
+function isModel(s) { return s.ty ? s.ty === 5 : s.sp === 3; }
+function count(s) { return (isModel(s) ? CNTM : CNT)[s.c]; }
+function encode(s) {
+  var cfg = s.ty ? 48 + ((s.ty - 1) * 3 + s.d) * 4 + s.c : (s.sp * 3 + s.d) * 4 + s.c;
+  return String(cfg * VAR + s.seed).padStart(6, '0');
+}
+function decode(code) {
+  var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
+  var r = Math.floor(n / VAR), s = { sp: 0, d: 0, c: 0, ty: 0, seed: n % VAR }; if (r >= NCFG) return null;
+  var one = r >= 48; if (one) r -= 48;
+  s.c = r % 4; r = Math.floor(r / 4); s.d = r % 3; r = Math.floor(r / 3);
+  if (one) { s.ty = r + 1; if (s.ty > TYPES.length) return null; } else s.sp = r;
+  return s;
+}
+
+/* ---------- Ein ganzes Blatt ---------- */
+var MIX = [[1, 1, 1, 1, 0], [2, 1, 1, 1, 1], [2, 1, 2, 2, 1], [3, 2, 3, 3, 1]];      // Anzahl S1 … S5 bei „Alles“
+function plan(s) {
+  var n = count(s), q = [0, 0, 0, 0, 0];
+  if (s.ty) q[s.ty - 1] = n;
+  else if (s.sp === 0) q = MIX[s.c].slice();
+  else if (s.sp === 1) q[0] = q[1] = n / 2;
+  else if (s.sp === 2) q[2] = q[3] = n / 2;
+  else q[4] = n;
+  return q;
+}
+function makeTask(R, id, d, kind) { var t = GEN[id](R, d, kind); t.typ = id; t.d = d; return t; }
+function makeSheet(s) {
+  var code = encode(s), R = makeRng(s.seed * 7919 + parseInt(code, 10)), q = plan(s), sheet = { code: code, s: s, groups: [], grund: [] }, seen = {}, i;
+  var ctx = []; while (ctx.length < q[4]) ctx = ctx.concat(R.shuffle(s.d === 2 ? ['rad', 'flut', 'temp', 'tag'] : ['rad', 'flut']));
+  TYPES.forEach(function (ty, ti) {
+    for (var k = 0; k < q[ti]; k++) {
+      var t, key, tries = 0;
+      do { t = makeTask(R, ty.id, s.d, ctx[k]); key = ty.id + (ty.id === 'S3' ? t.giv.b + '|' + t.giv.s : ty.id === 'S1' ? JSON.stringify(t.giv) : t.q); tries++; } while (seen[key] && tries < 200);
+      seen[key] = 1;
+      var gk = ty.kind, L = sheet.groups[sheet.groups.length - 1];
+      if (!L || L.kind !== gk) { L = { kind: gk, txt: taskText(ty.id, s.d), items: [] }; sheet.groups.push(L); }
+      L.items.push(t);
+    }
+  });
+  var gn = isModel(s) ? [1, 1, 2, 2][s.c] : [1, 2, 2, 3][s.c], types = R.shuffle(['bogen', 'pi', 'klammer', 'gleichung']);
+  for (i = 0; i < gn; i++) sheet.grund.push(makeGrund(R, types[i], s.d));
+  return sheet;
+}
+/* Ein einzelnes Beispiel desselben Typs (Hilfe) */
+function oneTask(id, d, seed) { return makeTask(makeRng(seed), id, d); }
+
+return { makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, taskText: taskText, isModel: isModel, count: count, plan: plan,
+  TYPES: TYPES, TIDX: TIDX, CNT: CNT, CNTM: CNTM, VAR: VAR, NCFG: NCFG, POS: POS, NEG: NEG, F: F, makeRng: makeRng };
+})();
+if (typeof module !== 'undefined') module.exports = MT;
+
+</script>
+<script>
+{
+const {$,esc,seg}=MTC;
+const THEMA=5, BASE='../../';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 5-482193
+const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
+const ZAHL=/^\d+(\{,\}\d+)?$/;                   // einzelne Zahlen im Fließtext als Text setzen (gleiche Schrift, gleiche Größe)
+const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2&&!ZAHL.test(p)?K(p):esc(p.replace('{,}',','))).join('');
+const TY=id=>MT.TYPES[MT.TIDX[id]];
+const DIFF=['Basis','Standard','Experte'], SP=['Alles','Graphen','Gleichungen','Modellieren'];
+const ABC='abcdefghijklmnop';
+
+let st={sp:0,d:1,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
+let anl=true, view='A', sheet=null;
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-tf')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+
+/* ---------- Bedienelemente ---------- */
+function controls(){
+  seg('sSp',SP,()=>st.ty?-1:st.sp,i=>{st.sp=i;st.ty=0;regen()});
+  seg('sD',DIFF,()=>st.d,i=>{st.d=i;st.ty=0;regen()});
+  seg('sC',(MT.isModel(st)?MT.CNTM:MT.CNT).map(String),()=>st.c,i=>{st.c=i;regen()});
+  seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
+  $('anl').checked=anl;
+}
+function save(){try{localStorage.setItem('mathe-tonak-tf',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
+function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
+
+/* ---------- Lösungsweg als HTML ---------- */
+/* breit: breites Rechenfeld in zwei oder drei Spalten, jede Rechnung (durch \qquad getrennt) bekommt ihren eigenen Platz */
+const teile=r=>r.parts&&r.parts.length===1?r.parts[0][1].replace(/^\\displaystyle\s*/,'').split(', \\qquad '):[];
+function solHTML(rows,breit){
+  const sp=Math.max(2,...rows.map(r=>teile(r).length)),out=[];let grp=[];
+  const flush=()=>{if(!grp.length)return;
+    const body=grp.map(r=>`${r.l} &${r.rel} ${r.r}`+(r.op?` &\\quad& \\mid ${r.op}`:' &&')).join(' \\\\ ');
+    out.push('<div>'+K('\\begin{alignedat}{2}'+body+'\\end{alignedat}')+'</div>');grp=[]};
+  rows.forEach(r=>{ if(r.t==='row'){if(/^[xz]_1$/.test(r.l))flush();grp.push(r)} else if(breit&&teile(r).length>1){flush();out.push('<div class="zw">'+teile(r).map(x=>`<span style="flex-basis:${100/sp}%">${K(x)}</span>`).join('')+'</div>')}
+    else {flush();out.push('<div>'+r.parts.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('')+'</div>')} });
+  flush();return out.join('');
+}
+/* Ausführlich, wenn das Rechenfeld genug Platz hat: jede Rechnung in einer eigenen Zeile, links steht, was berechnet wird */
+const WAS=[[/^d =/,'Mittellinie'],[/^\|?a\|? =/,'Amplitude'],[/^p =.*b =/,'Periode und b'],[/^p =/,'Periode'],[/^\\dfrac\{p\}/,'Viertelperiode'],[/^x_0 =/,'Startpunkt und c'],[/^x /,'Startpunkt'],[/^\\text\{Max/,'Höchster Wert'],[/^\\text\{Min/,'Tiefster Wert']];
+function solLang(rows){
+  const z=(a,b)=>`<div class="zl"><span>${a}</span><span>${b}</span></div>`,H=ps=>ps.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('');
+  return rows.map(r=>{
+    if(r.parts.length===1)return teile(r).map(x=>z((WAS.find(w=>w[0].test(x))||[0,''])[1],K(x))).join('');
+    const i=r.parts.findIndex(p=>p[0]==='t'&&p[1].includes(':'));if(i<0)return z('',H(r.parts));
+    const [a,b]=r.parts[i][1].split(/:\s*/);return z(H(r.parts.slice(0,i).concat([['t',a]])),H([['t',b]].concat(r.parts.slice(i+1))));
+  }).join('');
+}
+/* Koordinatensystem; yr: y-Bereich, der mit dem freien Platz der Seite wachsen kann (null = wie in der Aufgabe) */
+const ksHTML=(k,yr)=>{const D=s=>MTK.draw(yr?Object.assign({},s,{y:Object.assign({},s.y,{min:yr[0],max:yr[1]})}):s).svg;return `<div class="ks2"><div class="ka">${D(k.a)}</div><div class="kl">${D(k.l)}</div></div>`};
+/* Anfangshöhe so, dass die Tabelle daneben hineinpasst: mindestens 4 Einheiten (je 1 cm), ab 5 Kennwerten 5 */
+const yStart=t=>{const y=[Math.min(-2,t.ks.l.y.min),Math.max(2,t.ks.l.y.max)];if(t.gaps.length>4&&y[1]-y[0]<5){if(-y[0]<=y[1])y[0]--;else y[1]++}return y};
+/* Lücken zum Ausfüllen, Lösung nur auf dem Lösungsblatt sichtbar */
+const lk=(l,v,eq)=>`<span class="lb">${K(l+(eq?' =':''))}</span><span class="lk"><i>${K(v.indexOf('(')<0?v.replace(/\\frac/g,'\\dfrac'):v)}</i></span>`;
+const gapsHTML=t=>`<div class="gp">${t.gaps.map(g=>lk(g[0],g[1])).join('')}</div>`;
+const resHTML=t=>t.res&&t.res.length?`<div class="rs">${t.res.map(g=>`<div>${lk(g[0],g[1],true)}</div>`).join('')}</div>`:'';
+
+/* ---------- Blatt bauen ---------- */
+const PXMM=96/25.4, CAP=258;
+const meas=document.createElement('div');meas.className='show-lsg';meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
+meas.innerHTML='<div class="pg" style="height:auto"><div class="fd" id="mF" style="height:auto"><div class="ls" id="mL" style="position:static;padding:2.2mm 2mm 2mm 3mm"></div></div><div class="ct" id="mC" style="position:static;width:170mm;height:auto"></div></div>';
+document.body.appendChild(meas);
+function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f.classList.toggle('gf',!!gl);l.innerHTML=html;return {h:l.offsetHeight/PXMM,w:l.scrollWidth/PXMM}}
+const c5=x=>Math.ceil(x/5)*5;
+function build(){
+  sheet=MT.makeSheet(st);
+  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):SP[st.sp]} · ${DIFF[st.d]}</span>`;
+  $('iCode').value='';
+  const items=[];let an=1;
+  sheet.groups.forEach(g=>{
+    const kind=g.kind;
+    if(kind==='model'){g.items.forEach(t=>{const n=an++;t.label=String(n);                       // jede Sachaufgabe hat ihre eigene Nummer, jede Teilaufgabe kann auf die nächste Seite
+      t.parts.forEach((p,i)=>{p.html=solHTML(p.sol);const need=p.ks?0:c5(measure(p.html,170).h+3);items.push({k:'row',kind,g,n,t,p,pi:i,first:i===0,need,fh:p.ks?0:Math.max(20,need)})})});return}
+    const n=an++,wide=kind!=='calc';
+    g.items.forEach((t,i)=>{t.label=n+ABC[i];t.html=solHTML(t.sol,wide);if(wide){t.lang=solLang(t.sol);t.needL=measure(t.lang,170).h+4}t.need=Math.max(10,c5(measure(t.html,wide?170:80).h+(wide?0:3)))});
+    for(let i=0;i<g.items.length;i+=wide?1:2){const r=g.items.slice(i,i+(wide?1:2)),need=Math.max(...r.map(t=>t.need));
+      items.push({k:'row',g,n,r,kind,first:i===0,need,fh:Math.max(wide?15:35,need),yr:wide?yStart(r[0]):null})}
+  });
+  const gb=sheet.grund.map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
+    const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5);const w=wide?80:40;
+    const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
+    return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
+  const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
+  const head=headHTML();
+  // echte Höhen messen
+  const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it)+'</div>').join('');
+  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);mc.innerHTML='';
+  const headH=hs[0];items.concat(gItems).forEach((it,i)=>it.h=hs[i+1]);
+  function paginate(gis){
+    const pages=[{items:[],used:headH}];
+    items.concat(gis).forEach(it=>{let cur=pages[pages.length-1];if(cur.used+it.h>CAP&&cur.items.length){cur={items:[],used:0};pages.push(cur)}
+      cur.items.push(it);cur.used+=it.h+(cur.items.length===1&&it.k==='row'&&!it.first?CONT:0)});
+    return pages;
+  }
+  let gis=gItems.slice(),pages=paginate(gis);
+  while(gis.length>1){const L=pages[pages.length-1];if(pages.length>1&&L.items.every(i=>i.k==='gr')&&L.used<0.5*CAP){gis.pop();pages=paginate(gis)}else break}
+  pages=balance(items.concat(gis),pages.length,headH);
+  const render=()=>$('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Trigonometrische Funktionen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
+  render();
+  // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
+  [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
+  render();applyView();fit();MTH.reset();
+}
+function headHTML(){
+  const has=(...ids)=>sheet.groups.some(g=>g.items.some(t=>ids.includes(t.typ)));
+  let h=`<h1>${st.ty?'Übung: '+esc(MT.TYPES[st.ty-1].name):'Trigonometrische Funktionen'}</h1>`;
+  h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: Taschenrechner (auf RAD stellen)</span></div>`;
+  if(anl){const L=[];
+    if(has('S1','S2','S5'))L.push(K('f(x) = a \\cdot \\sin(b \\cdot (x + c)) + d')+' hat die Mittellinie '+K('y = d')+', die Periode '+K('p = \\frac{2\\pi}{b}')+' und den Startpunkt '+K('x_0 = -c')+'.');
+    if(has('S1','S5'))L.push((has('S1')?'Ablesen: ':'Gleichung aufstellen: ')+K('d = \\frac{\\text{Max} + \\text{Min}}{2}')+', '+K('a = \\frac{\\text{Max} - \\text{Min}}{2}')+', '+K('b = \\frac{2\\pi}{p}')+'. Am Startpunkt geht der Graph steigend durch die Mittellinie.');
+    if(has('S2'))L.push('Zeichnen: Mittellinie, Max und Min eintragen. Vom Startpunkt aus kommt alle '+K('\\frac{p}{4}')+' ein markanter Punkt: Mittellinie, Max, Mittellinie, Min.');
+    if(has('S5')&&!has('S1'))L.push('Sachaufgaben: Der Startpunkt '+K('x_0')+' liegt eine Viertelperiode nach dem tiefsten und vor dem höchsten Wert.');
+    if(has('S3','S4'))L.push('Gleichung: nach '+K('\\sin(x)')+' umstellen, '+K('x_1 = \\sin^{-1}(\\ldots)')+', '+K('x_2 = \\pi - x_1')+(st.d?', dann '+K('+\\, k \\cdot 2\\pi')+' für alle Lösungen':'')+'.');
+    h+=`<div class="box"><b class="t">So gehst du vor</b><div>${L.map((l,i)=>'<b>'+(i+1)+'.</b> '+l).join('<br>')}</div></div>`}
+  return h;
+}
+function itemHTML(it){
+  let h='';
+  if(it.k==='row'){
+    if(it.first||it.cont)h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${it.cont?'(Fortsetzung)':KM(it.kind==='model'?it.t.q:it.g.txt)}</div>`;
+    if(it.kind==='model')return h+`<div class="rw w1"${gap(it,true)}><div class="tk" data-l="${it.n}${ABC[it.pi]}"><div class="st">${ABC[it.pi]})&nbsp;${KM(it.p.txt)}</div>`+(it.p.ks?ksHTML(it.p.ks):`<div class="fd" style="width:170mm;height:${it.fh}mm"><div class="ls">${it.p.html}</div></div>`)+'</div></div>';
+    if(it.kind!=='calc'){const t=it.r[0];
+      return h+`<div class="rw w1"${gap(it)}><div class="tk" data-l="${t.label}"><div class="tq tx">${t.label.slice(-1)})&nbsp;${KM(t.q)}</div>${it.kind==='draw'?resHTML(t):''}<div class="kg">${ksHTML(t.ks,it.yr)}${gapsHTML(t)}</div><div class="fd" style="width:170mm;height:${it.fh}mm"><div class="ls">${it.fh>=t.needL?t.lang:t.html}</div></div>${it.kind==='read'?resHTML(t):''}</div></div>`}   // Zeichnen: erst ausklammern · Ablesen: Gleichung am Schluss
+    return h+`<div class="rw"${gap(it)}>`+it.r.map(t=>`<div class="tk" data-l="${t.label}"><div class="tq">${t.label.slice(-1)})&nbsp;${KM(t.q)}</div><div class="fd" style="width:80mm;height:${it.fh}mm"><div class="ls">${t.html}</div></div></div>`).join('')+'</div>';
+  }
+  const {g,w,fh}=it;
+  if(it.first)h+='<div class="gr"><h2>Grundlagen-Training</h2></div>';
+  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${KM(g.title)}</div><div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm${it.gap?`;margin-bottom:${3+it.gap}mm`:''}">`;
+  h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" style="width:${w}mm;height:${fh}mm"><div class="ls">${x.html}</div></div></div>`).join('');
+  return h+'</div>';
+}
+const gap=(it,eng)=>it.gap||eng?` style="margin-bottom:${(eng&&it.pi<it.t.parts.length-1?3:5)+(it.gap||0)}mm"`:'';
+/* Aufgaben so auf die Seiten verteilen, dass keine Seite halb leer bleibt (Reihenfolge bleibt): vor allem zählt der Platz,
+   den die Aufgaben einer Seite auch mit Wachsen nicht füllen können, danach gleichmäßig viel freier Platz */
+const CONT=7;                                            // Höhe der Zeile „Aufgabe n (Fortsetzung)“
+function balance(its,np,headH){
+  const N=its.length,memo={};
+  const used=(a,b)=>{let u=a===0?headH:0;for(let i=a;i<b;i++)u+=its[i].h;return u+(a&&its[a].k==='row'&&!its[a].first?CONT:0)};
+  const cost=(a,b)=>{const f=CAP-used(a,b);let r=0;for(let i=a;i<b;i++)r+=room(its[i]);return 20*Math.max(0,f-r)**2+f*f};
+  const best=(a,p)=>{const key=a+'|'+p;if(memo[key])return memo[key];let res={c:Infinity};
+    if(p===1){const u=used(a,N);if(u<=CAP||N-a===1)res={c:cost(a,N),cut:N}}
+    else for(let b=a+1;b<=N-p+1;b++){const u=used(a,b);if(u>CAP&&b>a+1)break;const r=best(b,p-1),c=cost(a,b)+r.c;if(c<res.c)res={c,cut:b}}
+    return memo[key]=res};
+  const pages=[];for(let a=0,p=np;p>0;p--){const b=best(a,p).cut;const its2=its.slice(a,b);if(a&&its2[0].k==='row'&&!its2[0].first)its2[0].cont=true;pages.push({items:its2});a=b}
+  return pages;
+}
+/* freier Platz unter dem letzten Element einer Seite in mm */
+function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect();return (r.bottom-Math.max(...[...ct.children].map(k=>k.getBoundingClientRect().bottom)))*262/r.height-3}
+/* Was an einer Aufgabe wachsen kann: Rechenfelder bis gut doppelt so hoch wie die Musterlösung, Koordinatensysteme bis ±4.
+   lv = Höhe im Verhältnis zum Wunsch, mm = Schritt (ganze Kästchen). extra: zweiter Durchgang mit höheren Grenzen,
+   nur wenn sonst viel Platz leer bliebe. */
+function growers(it,extra){
+  const c=[];
+  if(it.fh){const w=it.k==='row'&&it.kind!=='calc',want=w?it.need+15:2*it.need+5,cap=it.k==='gr'?(extra?2:1.4):(extra?3:w?1.4:2.2);
+    c.push({mm:5*(it.lines||1),lv:()=>it.fh/want,room:()=>Math.ceil((cap*want-it.fh)/5),go:()=>it.fh+=5})}
+  if(it.yr){const side=v=>Math.max(0,4-v);
+    c.push({mm:10,lv:()=>(it.yr[1]-it.yr[0])/8,room:()=>side(-it.yr[0])+side(it.yr[1]),go:()=>{if(side(-it.yr[0])>=side(it.yr[1]))it.yr[0]--;else it.yr[1]++}})}
+  return c;
+}
+const room=it=>growers(it,true).reduce((s,x)=>s+Math.max(0,x.room())*x.mm,0);
+/* Freien Platz einer Seite nach Bedarf verteilen: Es wächst immer das, was am weitesten unter seinem Wunsch liegt.
+   Ein Rest wird als Abstand zwischen die Aufgaben gelegt. */
+function grow(page,free){
+  for(const extra of [false,true]){
+    const c=page.items.flatMap(it=>growers(it,extra));
+    for(;;){const o=c.filter(x=>x.mm<=free&&x.room()>0).sort((a,b)=>a.lv()-b.lv())[0];if(!o)break;free-=o.mm;o.go()}
+  }
+  const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
+}
+function applyView(){
+  MTH.unmark($('pages'));
+  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
+  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
+}
+const fit=MTS.fitPages('pgwrap','pages');
+
+/* ---------- PDF erzeugen ---------- */
+let dl=null;
+const pdfTitle=mode=>`mathe-tonak #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
+function sheetHTML(mode){const prev=view;view=mode;applyView();const html=$('pages').innerHTML;view=prev;applyView();return html}
+const makePDF=mode=>MTS.makePDF(sheetHTML(mode),mode,pdfTitle(mode),(i,n)=>$('dlNote').textContent=`PDF wird erstellt … Seite ${i+1} von ${n}`);
+const PDF_MODE=true;   // eigene Website: echtes PDF · claude.ai-Vorschau: Druckdatei
+const sheetDoc=mode=>MTS.sheetDoc(BASE,sheetHTML(mode),mode,pdfTitle(mode));
+async function doPDF(mode,btn){
+  if(!PDF_MODE){const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
+    if(!dl){$('dlNote').textContent='In dieser Vorschau ist Speichern nicht möglich.';return}
+    try{await dl.save({filename:name,data:sheetDoc(mode)});$('dlNote').textContent='Vorschau-Version: Die Datei öffnet beim Öffnen den Druckdialog. Auf der eigenen Website gibt es stattdessen direkt ein PDF.'}
+    catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Speichern ging hier nicht.'}return}
+  const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
+  btn.disabled=true;
+  try{
+    const bytes=await makePDF(mode);
+    if(dl){await dl.save({filename:name,data:bytes});$('dlNote').textContent='PDF gespeichert: '+name;}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('dlNote').textContent='PDF erstellt: '+name;}
+  }catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Das PDF konnte nicht erstellt werden.';}
+  finally{btn.disabled=false}
+}
+$('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.currentTarget);
+
+/* ---------- Hilfe ---------- */
+const EXPL={
+ S1:{e:'Der Graph ist gezeichnet. Gesucht sind $a$, $b$, $c$ und $d$ in $f(x) = a \\cdot \\sin(b \\cdot (x + c)) + d$.',s:['Höchsten und tiefsten Wert ablesen: $d = \\frac{\\text{Max} + \\text{Min}}{2}$ und $a = \\frac{\\text{Max} - \\text{Min}}{2}$.','Periode $p$ von Hochpunkt zu Hochpunkt ablesen: $b = \\frac{2\\pi}{p}$.','Startpunkt $x_0$ suchen: Dort geht der Graph steigend durch die Mittellinie. Dann ist $c = -x_0$.','Alles in die Gleichung einsetzen.'],a:'Das Vorzeichen dreht sich um: Startpunkt $x_0 = \\frac{\\pi}{4}$ heißt $x - \\frac{\\pi}{4}$ in der Klammer. Es gibt mehrere richtige Gleichungen, nimm den Startpunkt, der am nächsten an $0$ liegt.'},
+ S2:{e:'Du sollst den Graphen mit fünf markanten Punkten je Periode zeichnen, ohne Wertetabelle.',s:['Steht vor dem $x$ eine Zahl und dahinter noch ein Summand, zuerst $b$ ausklammern.','Periode $p = \\frac{2\\pi}{b}$ und Viertelperiode $\\frac{p}{4}$ berechnen, Startpunkt $x_0 = -c$ bestimmen.','Mittellinie $y = d$ einzeichnen, dazu Max $= d + |a|$ und Min $= d - |a|$.','Vom Startpunkt aus alle $\\frac{p}{4}$ einen Punkt: Mittellinie, Max, Mittellinie, Min, Mittellinie. Rund verbinden.'],a:'Bei $a < 0$ kommt nach dem Startpunkt zuerst das Min. Den Graphen im ganzen Bereich zeichnen, auch links vom Startpunkt.'},
+ S3:{e:'Gesucht sind alle Stellen, an denen die Sinusfunktion den Wert $c$ hat.',s:['Erste Lösung: $x_1 = \\sin^{-1}(c)$. Der Taschenrechner steht auf RAD.','Zweite Lösung über die Symmetrie: $x_2 = \\pi - x_1$.','Alle Lösungen: zu beiden $k \\cdot 2\\pi$ addieren ($k$ ist eine ganze Zahl).','Ist ein Bereich angegeben, nur die Lösungen in diesem Bereich aufschreiben.'],a:'Bei $\\sin(2x) = c$ zuerst $z = 2x$ ersetzen und am Ende alles durch $2$ teilen, auch die Periode. Aus $k \\cdot 2\\pi$ wird $k \\cdot \\pi$.'},
+ S4:{e:'Die Gleichung muss zuerst nach $\\sin(x)$ umgestellt werden.',s:['Die Zahl ohne $\\sin(x)$ auf die andere Seite bringen.','Durch die Zahl vor $\\sin(x)$ teilen.','Prüfen: Liegt der Wert zwischen $-1$ und $1$? Sonst gibt es keine Lösung.','$x_1 = \\sin^{-1}(\\ldots)$ und $x_2 = \\pi - x_1$, dann $k \\cdot 2\\pi$ addieren.'],a:'$5 - 2 \\cdot \\sin(x)$ ist nicht $3 \\cdot \\sin(x)$. Das Minus gehört zur Zahl vor $\\sin(x)$.'},
+ S5:{e:'Ein Vorgang wiederholt sich regelmäßig. Du beschreibst ihn mit $f(t) = a \\cdot \\sin(b \\cdot (t - x_0)) + d$.',s:['Höchsten und tiefsten Wert heraussuchen: $d$ ist die Mitte, $a$ der halbe Abstand.','Dauer $p$ einer Wiederholung: $b = \\frac{2\\pi}{p}$.','Startpunkt $x_0$: mittlerer Wert, danach steigend. Er liegt eine Viertelperiode nach dem tiefsten Wert.','Wert gesucht: Zeit einsetzen. Zeit gesucht: gleichsetzen und wie eine Sinusgleichung lösen.'],a:'Der Taschenrechner steht auf RAD. Am Ende reicht ein ganz kurzer Antwortsatz mit Einheit.'}
+};
+const GEXPL={
+ bogen:{e:'Winkel lassen sich in Grad oder im Bogenmaß angeben. Es gilt $180^\\circ = \\pi$.',s:['Grad in Bogenmaß: durch $180$ teilen und mit $\\pi$ malnehmen.','Bogenmaß in Grad: für $\\pi$ einfach $180^\\circ$ einsetzen.','Kürzen bzw. ausrechnen.'],a:'$\\pi$ stehen lassen, nicht $3{,}14$ einsetzen.'},
+ pi:{e:'Mit $\\pi$ rechnest du wie mit $x$.',s:['Auf denselben Nenner bringen: $\\pi = \\frac{2\\pi}{2} = \\frac{3\\pi}{3}$ und so weiter.','Die Zähler zusammenrechnen, der Nenner bleibt.','Kürzen.'],a:'Durch $2$ teilen heißt: den Nenner verdoppeln.'},
+ klammer:{e:'So machst du die Klammer im Sinus fertig zum Ablesen.',s:['Die Zahl vor dem $x$ vor die Klammer schreiben.','In der Klammer steht $x$ und der andere Summand geteilt durch diese Zahl.','Probe: wieder ausmultiplizieren.'],a:'Beide Summanden teilen, nicht nur den ersten.'},
+ gleichung:{e:'Gesucht ist die Zahl $x$, für die beide Seiten gleich sind.',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor dem $x$ teilen.'],a:'Beim Teilen gehört das Minus zur Zahl vor dem $x$.'}
+};
+const txt=id=>MT.taskText(id,st.d);
+/* In der schmalen Hilfe bekommt jede Rechnung ihre eigene Zeile (auf dem Blatt stehen mehrere nebeneinander) */
+function fein(rows){
+  return rows.flatMap(r=>r.t==='row'||r.parts.length>1||r.parts[0][0]!=='m'?[r]
+    :r.parts[0][1].split(/,?\s*\\qquad\s*/).flatMap(s=>s.split(/\s*\;\\Rightarrow\;\s*/).map((q,i)=>({t:'line',parts:[['m',(i?'\\Rightarrow\; ':'')+q]]}))));
+}
+const sol=rows=>rows.length?`<div class="sol">${solHTML(rows)}</div>`:'';
+const resRows=t=>(t.res||[]).map(r=>({t:'line',parts:[['m',r[0]+' = '+r[1]]]}));
+const svg=k=>MTH.figHTML(MTK.draw(k).svg);
+/* Zeichnen: erst rechnen, dann Mittellinie, Max und Min, dann Punkt für Punkt, zuletzt die Kurve. m = Zahl der Punkte, -1 = leer */
+function drawHTML(t,m,all){
+  const f=MTB.punkte(t),l=t.ks.l,spec=m<0?t.ks.a:Object.assign({},l,{lines:l.lines.filter(x=>x.y!==undefined),graphs:all?l.graphs:[],points:f.xs.map((x,i)=>({x,y:f.ys[i]})).slice(0,m)});
+  return MTH.figHTML(MTK.draw(spec).svg,m<0?null:f);
+}
+const last=el=>[...el.querySelectorAll('.fig')].pop();
+const bildHTML=b=>b?'<h4>Im Bild</h4>'+MTH.figHTML(MTK.draw(b.spec).svg,b.f):'';
+const bindBild=(b,el)=>{if(b)MTH.bind(last(el),b.f,b.start,b.hint)};
+const TIPP='Tippe auf einen Punkt des Graphen.';
+function helpView(x){
+  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
+  const t=x.t,id=t.typ,p=x.p,kind=TY(id).kind,E=EXPL[id];
+  const v={head:p?KM(t.q)+'<br>'+KM(p.txt):KM(txt(id))+'<br>'+KM(t.q),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:E,
+    fresh:()=>MT.oneTask(id,st.d,Math.floor(Math.random()*1e6)),
+    whole:()=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
+  if(kind==='model'){const rows=p.ks?[]:fein(p.sol);
+    return Object.assign(v,{n:p.ks?1:rows.length,step:(k,done)=>p.ks?svg(done?p.ks.l:p.ks.a):sol(rows.slice(0,k)),
+      tip:p.ks?'Höchsten und tiefsten Wert als waagerechte Linien einzeichnen, genau dazwischen die Mittellinie. Danach auf der Zeitachse die Dauer einer Wiederholung abtragen.':/gleichung/i.test(p.txt)?E.s[0]:E.s[3],
+      ex:e=>`<p>${KM(e.q)}</p>`+e.parts.map((q,i)=>`<p><b>${ABC[i]})</b> ${KM(q.txt)}</p>`+(q.ks?svg(q.ks.l):sol(fein(q.sol)))).join('')})}
+  const kopf=e=>`<p>${KM(txt(id))}<br>${KM(e.q)}</p>`;
+  if(kind==='read'){const rows=fein(t.sol).concat(resRows(t));
+    return Object.assign(v,{n:rows.length,step:(k,done)=>svg(done?t.ks.l:t.ks.a)+sol(rows.slice(0,k)),ex:e=>kopf(e)+svg(e.ks.l)+sol(fein(e.sol).concat(resRows(e)))})}
+  if(kind==='draw'){const rows=resRows(t).concat(fein(t.sol)),f=MTB.punkte(t),u=rows.length;
+    return Object.assign(v,{n:u+f.xs.length+1,
+      step:(k,done)=>sol(rows.slice(0,k))+drawHTML(t,k<u?-1:done?99:k-u,done)+(done?'<p class="fin">Verbinde die Punkte rund, ohne Ecken.</p>':''),
+      shown:(k,done,el)=>{const fig=last(el);if(done)MTH.bind(fig,f,null,TIPP);
+        else if(k===u)fig.querySelector('.cap').innerHTML=KM('Zuerst Mittellinie, Max und Min als gestrichelte Linien einzeichnen.');
+        else if(k>u)fig.querySelector('.cap').innerHTML=MTH.show(fig,f,{p:k-u-1})},
+      ex:e=>kopf(e)+sol(resRows(e).concat(fein(e.sol)))+drawHTML(e,99,true),exShown:(e,el)=>MTH.bind(last(el),MTB.punkte(e),{p:0})})}
+  const rows=fein(t.sol),b=MTB.bild(t);
+  return Object.assign(v,{n:rows.length,step:(k,done)=>sol(rows.slice(0,k))+(done?bildHTML(b):''),shown:(k,done,el)=>{if(done)bindBild(b,el)},
+    ex:e=>kopf(e)+sol(fein(e.sol))+bildHTML(MTB.bild(e)),exShown:(e,el)=>bindBild(MTB.bild(e),el)});
+}
+MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.flatMap(t=>t.parts?t.parts.map((p,i)=>({l:t.label+ABC[i],t,p})):[{l:t.label,t}])).concat(sheet.grund.map(g=>({l:g.l,g})))});
+
+/* ---------- Ereignisse ---------- */
+$('neu').onclick=()=>regen(true);
+$('anl').onchange=e=>{anl=e.target.checked;save();build()};
+/* Blatt öffnen: "5-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
+function openNr(raw){
+  const p=MTC.parseNr(raw);
+  if(!p)return 'Bitte die Blattnummer eingeben, z. B. 5-482193.';
+  if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
+    if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
+    return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}
+  if(p.ver!==VER)return 'Diese Blattnummer gibt es nicht.';   // ältere Versionen: alten Generator nachladen (CLAUDE.md, Versionen)
+  const s=MT.decode(p.code);if(!s)return 'Diese Blattnummer gibt es nicht.';
+  st=s;controls();build();return 'Blatt #'+NR()+' geöffnet.';
+}
+$('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};
+window.__mt={pdf:async m=>{const b=await makePDF(m);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)},set:o=>{st=Object.assign(st,o);controls();build()},view:m=>{view=m;controls();applyView()},st:()=>st};
+MTC.themeCtl();controls();
+/* Link mit Blattnummer (z. B. aus der Startseite oder einem QR-Code): ?nr=5-482193 öffnet genau dieses Blatt */
+{const q=new URLSearchParams(location.search).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
+if(!sheet)build();
+(async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
+})();
+}
+</script>
+</body>
+</html>

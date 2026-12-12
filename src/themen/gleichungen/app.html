@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
+/*@include shared/hilfe.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -42,15 +43,16 @@
   </div>
 </div>
 <p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
-<section class="help" aria-labelledby="hT">
-  <h2 id="hT">Hilfe zu einer Aufgabe</h2>
-  <p>Du kommst bei einer Aufgabe nicht weiter? Wähle sie aus. Mit der Blattnummer oben kannst du auch ein älteres Blatt öffnen.</p>
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
   <div id="card"></div>
 </section>
-</main>
 </div>
 
 <script src="%BASE%katex/katex.min.js"></script>
@@ -58,6 +60,7 @@
 /*@include themen.js*/
 /*@include shared/core.js*/
 /*@include shared/sheet.js*/
+/*@include shared/hilfe.js*/
 </script>
 <script>
 /*GEN*/
@@ -76,7 +79,7 @@ const DIFF=['Basis','Standard','Experte'];
 const ABC='abcdefghijklmnop';
 
 let st={v:0,d:1,tr:false,c:1,fmt:0,seed:Math.floor(Math.random()*MT.VAR)};
-let anl=true, view='A', sheet=null, tasksIdx=[], sel=null;
+let anl=true, view='A', sheet=null;
 try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-gl')||'null');if(sv&&typeof sv.v==='number'){st=Object.assign(st,sv,{seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
@@ -117,6 +120,7 @@ function build(){
   $('nr').innerHTML=`#${NR()}<span>${esc(LAB[VERF[st.v]])} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
   $('iCode').value='';
   const blocks=[];let an=1;
+  sheet.recog.forEach((r,i)=>r.l=an+'.'+(i+1));                // Zeile 3 der Ankreuz-Tabelle in Aufgabe 1 = 1.3
   if(sheet.recog.length)blocks.push({k:'rec',n:an++,rows:sheet.recog});
   const fT=sheet.tasks.filter(t=>t.kind==='f'), eT=sheet.tasks.filter(t=>t.kind!=='f');
   const grp=[[fT,'Berechne die Nullstellen der Funktion.'],[eT,'Löse die Gleichung.']].filter(x=>x[0].length);
@@ -134,7 +138,7 @@ function build(){
     if(b.k==='rec'){items.push({k:'rec',b});return}
     b.rows.forEach((r,ri)=>items.push({k:'row',b,r,first:ri===0,min:Math.max(40,...r.map(t=>t.need))}));
   });
-  const gItems=gb.map((x,i)=>({k:'gr',x,first:i===0,n:an+i}));
+  const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return {k:'gr',x,first:i===0,n:an+i}});
   const head=headHTML();
   // echte Höhen messen
   const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it,false)+'</div>').join('');
@@ -154,7 +158,7 @@ function build(){
   let gis=gItems.slice(),pages=paginate(gis);
   while(gis.length>1){const L=pages[pages.length-1];if(pages.length>1&&L.items.every(i=>i.k==='gr')&&L.used<0.5*CAP){gis.pop();pages=paginate(gis)}else break}
   $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Gleichungen lösen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(it=>itemHTML(it,true)).join('')}</div></div>`).join('');
-  applyView();fit();fill();chips();
+  fill();applyView();fit();MTH.reset();
 }
 function headHTML(){
   let h=`<h1>${sheet.recog.length&&!sheet.tasks.length?'Welches Verfahren passt?':sheet.recog.length?'Gleichungen lösen':st.v>0?'Übung: '+esc(NAMES[VERF[st.v]]):'Nullstellen und Gleichungen'}</h1>`;
@@ -172,16 +176,16 @@ function itemHTML(it){
     const cols=['N','U','A','P','S','I'],heads=['Null-<br>produkt','Um-<br>stellen','Aus-<br>klammern','pq-<br>Formel','Substi-<br>tution','Indirekt'];
     h+=`<table><tr><th>Nr.</th><th style="text-align:left">Gleichung</th>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>`;
     h+=`<tr><td class="nr"><i>Bsp.</i></td><td class="eq">${K('0 = x^2 - 49')}<span class="hn bsp">Frage 2: nur ein Summand mit x</span></td>${cols.map(c=>`<td class="ck"><span class="sq ${c==='U'?'bsp':''}"></span></td>`).join('')}</tr>`;
-    it.b.rows.forEach((r,i)=>{h+=`<tr><td class="nr">${i+1}</td><td class="eq">${K(r.tex)}<span class="hn">${hintHTML(r.hint)}</span></td>${cols.map(c=>`<td class="ck"><span class="sq ${c===r.verf?'x':''}"></span></td>`).join('')}</tr>`});
+    it.b.rows.forEach((r,i)=>{h+=`<tr data-l="${r.l}"><td class="nr">${i+1}</td><td class="eq">${K(r.tex)}<span class="hn">${hintHTML(r.hint)}</span></td>${cols.map(c=>`<td class="ck"><span class="sq ${c===r.verf?'x':''}"></span></td>`).join('')}</tr>`});
     return h+'</table>';
   }
   if(it.k==='row'){
     if(it.first)h+=`<div class="auf"><b>Aufgabe ${it.b.n}</b>${it.cont?'(Fortsetzung)':esc(it.b.txt)}</div>`;
-    return h+'<div class="rw">'+it.r.map(t=>`<div class="tk"><div class="tq">${t.label.slice(-1)})&nbsp;${K(t.tex)}</div><div class="vf">Verfahren: <i data-v="${esc(NAMES[t.verf])}"></i></div><div class="fd" data-min="${it.min}" style="width:80mm;height:${it.min}mm"><div class="ls">${t.html}</div></div></div>`).join('')+'</div>';
+    return h+'<div class="rw">'+it.r.map(t=>`<div class="tk" data-l="${t.label}"><div class="tq">${t.label.slice(-1)})&nbsp;${K(t.tex)}</div><div class="vf">Verfahren: <i data-v="${esc(NAMES[t.verf])}"></i></div><div class="fd" data-min="${it.min}" style="width:80mm;height:${it.min}mm"><div class="ls">${t.html}</div></div></div>`).join('')+'</div>';
   }
   const {g,w,need}=it.x;
   if(it.first)h+='<div class="gr"><h2>Grundlagen-Training</h2></div>';
-  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(g.title)}</div><div class="g4" style="flex-wrap:wrap;row-gap:3mm">`;
+  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(g.title)}</div><div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm">`;
   h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" data-min="${need}" style="width:${w}mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
   return h+'</div>';
 }
@@ -200,7 +204,8 @@ function fill(){
   });
 }
 function applyView(){
-  $('pages').classList.toggle('show-lsg',view==='L');
+  MTH.unmark($('pages'));
+  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.vf i').forEach(el=>el.textContent=view==='L'?'\u2002'+el.dataset.v:'');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }
@@ -238,30 +243,29 @@ const EXPL={
  S:{e:'Es gibt nur $x^4$, $x^2$ und eine Zahl (Frage 5).',s:['Durch die Zahl vor $x^4$ teilen.','$u = x^2$ einsetzen und die pq-Formel für $u$ lösen.','Zurück: $x^2 = u_1$ und $x^2 = u_2$ lösen.'],a:'Ist ein $u$ negativ, gibt es dafür keine Lösung.'},
  I:{e:'Die Fragen 1 bis 5 sind alle mit nein beantwortet.',s:['Eine Lösung raten (Teiler der Zahl ohne $x$).','Polynomdivision oder Horner-Schema.','Die kleinere Gleichung mit dem Ablaufplan lösen.'],a:'Siehe Extra-Blatt „Indirekte Verfahren“.'}
 };
-function chips(){
-  const items=[];
-  sheet.recog.forEach((r,i)=>items.push({lab:'Erkennen '+(i+1),r}));
-  const ord=sheet.tasks.filter(t=>t.kind==='f').concat(sheet.tasks.filter(t=>t.kind!=='f'));
-  ord.slice().sort((a,b)=>a.label<b.label?-1:1).forEach(t=>items.push({lab:t.label,t}));
-  tasksIdx=items;sel=null;
-  $('chips').innerHTML=items.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(x.lab)}</button>`).join('');
-  $('card').innerHTML='';
+const GEXPL={
+ bruch:{e:'Brüche mit $x$ zusammenfassen.',s:['Alle Brüche auf denselben Nenner bringen (erweitern).','Die Zähler zusammenrechnen, der Nenner bleibt.','Wenn möglich kürzen. Das $x$ bleibt stehen.'],a:'Nenner werden nicht addiert: $\\frac{1}{2}x + \\frac{1}{3}x = \\frac{3}{6}x + \\frac{2}{6}x = \\frac{5}{6}x$.'},
+ klammer:{e:'Ein Produkt mit einer Klammer wird zu einer Summe.',s:['Den Faktor vor der Klammer mit jedem Summanden in der Klammer malnehmen. Bei zwei Klammern: jeden Summanden mit jedem.','Auf die Vorzeichen achten.','Gleiche Sorten zusammenfassen.'],a:'Steht ein Minus vor der Klammer, dreht sich jedes Vorzeichen in der Klammer um.'},
+ binom:{e:'Die binomischen Formeln sparen das Ausmultiplizieren.',s:['Passende Formel suchen: $(a + b)^2 = a^2 + 2ab + b^2$, $(a - b)^2 = a^2 - 2ab + b^2$, $(a + b)(a - b) = a^2 - b^2$.','$a$ und $b$ bestimmen.','In die Formel einsetzen und ausrechnen.'],a:'Den mittleren Summanden $2ab$ nicht vergessen.'},
+ binom2:{e:'Hier geht die binomische Formel rückwärts.',s:['$a$ ist die Wurzel aus dem Summanden mit $x^2$, $b$ die Wurzel aus der Zahl.','Mit dem mittleren Summanden prüfen: Er muss $2ab$ sein.','Als Klammer hoch 2 schreiben. Das Vorzeichen in der Klammer ist das des mittleren Summanden.'],a:'Passt $2ab$ nicht, ist es kein Quadrat einer Klammer.'},
+ potenz:{e:'Potenzen mit derselben Basis $x$.',s:['Mal: Hochzahlen addieren, $x^a \\cdot x^b = x^{a+b}$.','Geteilt: Hochzahlen subtrahieren, $\\frac{x^a}{x^b} = x^{a-b}$.','Potenz einer Potenz: Hochzahlen malnehmen, $(x^a)^b = x^{a \\cdot b}$.'],a:'Eine Zahl in der Klammer wird mit potenziert: $(2x^3)^2 = 4x^6$.'},
+ terme:{e:'Nur gleiche Sorten lassen sich zusammenfassen.',s:['Klammern auflösen, falls es welche gibt.','Gleiche Sorten suchen: $x^2$ zu $x^2$, $x$ zu $x$, Zahl zu Zahl.','Die Zahlen davor zusammenrechnen, das Vorzeichen gehört dazu.'],a:'$x^2$ und $x$ sind verschiedene Sorten: $3x^2 + 2x$ bleibt so stehen.'}
+};
+const PLAN='Steht auf einer Seite $0$? Sonst zuerst alles auf eine Seite bringen. Danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach beantworten.';
+/* Das Verfahren soll man selbst finden: Die Hilfe nennt es erst beim Erklären oder im ersten Lösungsschritt */
+function helpView(x){
+  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type+(x.g.type==='binom'&&st.d===2?'2':'')]);
+  const t=x.t||x.r,verf=t.verf,E=EXPL[verf],V='<p class="fin">Verfahren: <b>'+esc(NAMES[verf])+'</b></p>',kann=verf!=='I';
+  const weg=e=>solHTML(MT.solveTask(e,st.tr));
+  return {head:K(t.tex),typ:(x.t?'Gleichung lösen':'Verfahren erkennen')+' · '+DIFF[st.d],expl:E,eh:'So erkennst du es',tip:PLAN,
+    note:x.r?'<p><b>Hinweis zu dieser Aufgabe:</b> '+hintHTML(t.hint)+'</p>':'',
+    n:x.r?2:1+t.sol.rows.length,
+    step:k=>x.r?(k?'<p class="fin">'+hintHTML(t.hint)+'</p>':'')+(k>1?V:''):(k?V+'<p class="fin">'+KM(E.e)+'</p>':'')+(k>1?`<div class="sol">${solHTML({rows:t.sol.rows.slice(0,k-1)})}</div>`:''),
+    fresh:kann&&(()=>MT.oneTask(verf,st.d,st.tr,Math.floor(Math.random()*1e6))),
+    ex:e=>`<p>${K(e.tex)}</p>${V}<div class="sol">${weg(e)}</div>`,
+    whole:kann&&(()=>{st.v=VERF.indexOf(verf);st.fmt=0;st.c=1;regen(true)})};
 }
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=tasksIdx[+b.dataset.i];
-  $('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));card(null)};
-function card(mode){
-  const x=sel;if(!x)return;const verf=x.t?x.t.verf:x.r.verf;
-  let h=`<div class="card"><div><b>Aufgabe ${esc(x.t?x.t.label:x.lab)}:</b> ${K(x.t?x.t.tex:x.r.tex)}</div>`;
-  h+=`<span class="typ">${x.t?'Gleichung lösen':'Verfahren erkennen'} · ${esc(NAMES[verf])} · ${DIFF[st.d]}</span>`;
-  h+=`<div class="row"><button class="btn o" data-m="e">Erklären lassen</button>${verf!=='I'?'<button class="btn o" data-m="b">Zweites Beispiel</button><button class="btn o" data-m="w">Ganzes Arbeitsblatt</button>':''}</div>`;
-  if(mode==='e'){const E=EXPL[verf];h+=`<div class="out"><h4>So erkennst du es</h4><p>${KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s=>'<li>'+KM(s)+'</li>').join('')}</ol><h4>Achtung</h4><p>${KM(E.a)}</p>${x.r?'<p><b>Hinweis zu dieser Aufgabe:</b> '+esc(x.r.hint)+'</p>':''}</div>`}
-  if(mode==='b'){const t=MT.oneTask(verf,st.d,st.tr,Math.floor(Math.random()*1e6));const c=MT.solveTask(t,st.tr);
-    h+=`<div class="out"><h4>Neues Beispiel: ${K(t.tex)}</h4><p>Verfahren: <b>${esc(NAMES[verf])}</b></p><div class="sol">${solHTML(c)}</div><div class="row"><button class="btn o" data-m="b">Noch ein Beispiel</button></div></div>`}
-  h+='</div>';$('card').innerHTML=h;
-}
-$('card').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='w'){const verf=sel.t?sel.t.verf:sel.r.verf;st.v=VERF.indexOf(verf);st.fmt=0;st.c=1;regen(true);window.scrollTo({top:0,behavior:'smooth'});return}
-  card(m)};
+MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(sheet.tasks.map(t=>({l:t.label,t})),sheet.grund.map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>regen(true);

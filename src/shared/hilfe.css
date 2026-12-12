@@ -1,0 +1,80 @@
+/* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
+   #pages, .qs, .help und .out und kommen deshalb weder in das PDF noch in den Ausdruck.
+   Breit (ab 1640px): Hilfe immer rechts neben dem Blatt. Laptop (über 900px): Hilfe unter dem Blatt, offen links
+   genau am Platz der Einstellungen. Das Blatt darf sich beim Öffnen und Schließen nie bewegen. Schmal: Hilfe unter dem Blatt, offen von unten eingeschoben. */
+.wrap>.pan{grid-column:1;grid-row:1/span 2}.wrap>main{grid-column:2;grid-row:1}.wrap>.help{grid-column:2;grid-row:2;margin-top:0}
+.help{scroll-margin-top:12px}
+.help .hh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.help .x{display:none;flex:none;min-height:40px;padding:4px 12px;font-size:15px}
+.hopen .help .x{display:inline-flex}
+.help h2:focus{outline:none}.hopen .help h2{font-size:20px}.hopen .hint .low{visibility:hidden}
+.hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
+.hint a{color:var(--ak);font-weight:600}
+.hint svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px;margin-right:2px}
+
+@media(max-width:900px){
+  .wrap>.pan,.wrap>main,.wrap>.help{grid-column:1;grid-row:auto}
+}
+@media(min-width:1640px){
+  .wrap{grid-template-columns:330px minmax(0,1fr) 360px}
+  .wrap>.pan{grid-row:1}
+  .wrap>.help{grid-column:3;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain}
+  .hopen .help .x,.hint .low{display:none}
+}
+@media(min-width:900.02px) and (max-width:1639.98px){
+  .wrap{grid-template-columns:clamp(330px,28vw,360px) minmax(0,1fr)}
+  .hopen .wrap{grid-template-rows:auto var(--hh,0)}   /* Platz der Hilfe unter dem Blatt bleibt frei, sonst springt die Seite am Ende */
+  .hopen .wrap>.pan{display:none}
+  .hopen .wrap>.help{grid-column:1;grid-row:1;animation:hin .15s ease-out;position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:900px){
+  .hopen .help{position:fixed;z-index:50;left:0;right:0;bottom:0;max-height:68vh;overflow:auto;overscroll-behavior:contain;border-radius:14px 14px 0 0;border-width:1px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding:0 16px 20px;animation:hup .22s ease-out}
+  .hopen .help .hh{position:sticky;top:0;z-index:1;background:var(--panel);padding:10px 0 8px;align-items:center}
+  .hopen .help .intro,.hopen .help .chips{display:none}
+  .hopen .card{margin-top:0}
+  .hopen body{padding-bottom:68vh}
+}
+@keyframes hin{from{opacity:0}}
+@keyframes hup{from{transform:translateY(40%);opacity:0}}
+
+/* „?“ neben jeder Aufgabe: eigene Ebene über den Blättern, wird nicht mitverkleinert */
+.pgwrap{position:relative}
+.qs{position:absolute;inset:0;pointer-events:none}
+.qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
+.qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
+.qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
+.qs button::after{content:"";position:absolute;inset:-8px}.qs button.sm::after{inset:0 -8px}
+.qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
+.qs button:hover svg,.qs button[aria-pressed=true] svg{stroke:#fff}
+.qs button:focus-visible{outline:2px solid #2d69af;outline-offset:2px}
+#pages [data-l]{cursor:pointer;border-radius:1mm;outline:2px solid transparent;outline-offset:1mm;transition:outline-color .15s}#pages tr[data-l]{outline-offset:-1px}
+@media(hover:hover){#pages [data-l]:hover{outline-color:#c9dcf1}}
+#pages [data-l].on{outline-color:#2d69af}
+
+/* Karte: vier Wege zur Hilfe */
+.card .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.card .pick .btn{padding:8px 6px;font-size:15px;line-height:1.2}
+.card .pick .btn[aria-pressed=true]{background:var(--ak);color:#fff}
+.out .fin{margin:6px 0}
+.out .sol{overflow-x:auto;overflow-y:hidden}
+.out .gq{color:#111;margin-top:10px!important}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.marks button{min-height:36px;padding:4px 11px;border:1px solid #d8dde6;border-radius:18px;background:#fff;color:#14171f;font-size:14px;cursor:pointer}
+.marks button[aria-pressed=true]{border-color:#c8430a;background:#fff1ea;color:#a83505}
+.marks button:focus-visible{outline:3px solid #2d69af;outline-offset:2px}
+.out .tip{border-left:3px solid #2d69af;background:#f4f7fc;padding:6px 10px;margin:0 0 10px}
+.out .btn{--ak:#2d69af}
+.out .fig{max-width:440px}
+.out .fig .pg{width:auto;height:auto;background:none;overflow:visible}
+.out .fig table.wt{width:100%!important}
+.out .fig svg.ks{width:100%!important;height:auto!important}
+.out .fig .wt .lv.v{visibility:visible}
+.out .cap{min-height:3em;font-size:15px}
+
+/* Anklickbare Bilder (Punkte, Wertetabelle, Steigungsdreieck): Farbe nur am Bildschirm, deutlich anders als Tinte und Lösungsblau */
+.act td:not(:first-child),.act svg.ks,#pages.show-lsg .wt td:not(:first-child){cursor:pointer}
+td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
+.act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
+.mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
+@keyframes mkin{from{opacity:0}}
+@media print{.qs,.hint,.hopen .help{display:none!important}}

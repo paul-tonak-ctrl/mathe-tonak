@@ -1,4 +1,4 @@
-# mathe-to – Arbeitsliste
+# mathe-tonak – Arbeitsliste
 
 Stand: 11.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
 Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss entscheiden oder etwas liefern
@@ -6,7 +6,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 ## 1. Themen und Material
 
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
-- [ ] **Trigonometrische Funktionen** (Kennung 5): **(P)** Material in `material/trig-funktionen/` legen → Steckbrief → Generatoren
+- [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
 - [ ] **Trigonometrie** (Kennung 4): Material teilweise vorhanden **(P)**; braucht Dreiecksskizzen
 - [ ] **Terme und Rechenregeln** (Kennung 2, Bereich Grundlagen): ganze Blätter aus den Generatoren des Grundlagen-Trainings
 - [ ] **Exponentialfunktionen** (Kennung 6): **(P)** Material
@@ -27,7 +27,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] Startseite gegliedert in Bereiche; Klassen 11 und 12 mit Analysis, Analytische Geometrie, Stochastik als Platzhalter
 - [ ] **(P)** Gliederung und Platzhalter-Themen für 11/12 prüfen (welche Themen in welcher Klasse, Lehrplan der Schule)
 - [ ] Kleines **Logo/Favicon** (Tab-Symbol fehlt bisher), auch für den Startbildschirm des Handys
-- [x] Gemeinsamer **Koordinatensystem-Baustein** `src/shared/koord.js` (`MTK.draw`): SVG auf dem 5-mm-Karo, ganze Kästchen, π-Achse mit Brüchen, Gradmaß, Polstellen, Asymptoten, Punkte, Lösungsfarbe; Vorschau lokal unter `/vorschau/koord.html`. Feinschliff (Achsenlängen, Beschriftung) nach Pauls Trig-Material
+- [x] Gemeinsamer **Koordinatensystem-Baustein** `src/shared/koord.js` (`MTK.draw`): SVG auf dem 5-mm-Karo, ganze Kästchen, π-Achse mit Brüchen (π im Zähler), Gradmaß, Polstellen, Asymptoten, Punkte, Lösungsfarbe; Vorschau lokal unter `/vorschau/koord.html`. Feinschliff (Achsenlängen, Beschriftung) nach Pauls Trig-Material
 - [ ] Gemeinsamer **Skizzen-Baustein** für Dreiecke (Trigonometrie)
 - [ ] Kleine **Animationen** dort, wo sie beim Verstehen helfen (z. B. Einheitskreis → Sinuskurve); eigener Code, wenige KB, bei „Bewegung reduzieren“ aus
 - [ ] Gleichungen: in 3 von 600 Blättern (Experte, pq-Formel, mit TR) ragt eine Lösungszeile bis 3 mm über das Feld
@@ -51,6 +51,8 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 
 - [ ] **Selbstkontrolle**: Ergebnis eintippen → richtig/falsch, erst danach den Lösungsweg zeigen
 - [ ] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
+- [x] **Hilfe direkt am Blatt** in allen drei Themen: „?“ an jeder Aufgabe (auch Grundlagen-Training), Lösung in Schritten, Wertetabelle ↔ Punkt
+- [x] Steigungsdreieck, Nullstelle, Schnittpunkt und Lösungen der Sinusgleichungen in der Hilfe anklickbar
 - [ ] „Zuletzt geöffnete Blätter“ (nur auf dem Gerät gespeichert)
 
 ## 5. Funktionen für Lehrkräfte

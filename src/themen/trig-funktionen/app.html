@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigonometrische Funktionen · Klasse 10 · mathe-tonak</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zur Sinusfunktion: Funktionsgleichung ablesen, Graph zeichnen, Gleichungen mit Sinus lösen, Modellieren mit Riesenrad, Ebbe und Flut, Temperatur und Tageslänge. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
+<link rel="stylesheet" href="%BASE%katex/katex.min.css">
+<style>
+/*@include shared/ui.css*/
+/*@include shared/hilfe.css*/
+.out p{overflow-x:auto;overflow-y:hidden}
+</style>
+<script>/*@include shared/theme-head.js*/</script>
+<style id="sheetcss">
+/*@include shared/sheet.css*/
+.pg .rw{align-items:stretch}
+.pg .tk{display:flex;flex-direction:column}
+.pg .tq.tx{height:auto;min-height:7mm;display:block;flex:1 0 auto;padding:.8mm 0 1.6mm;line-height:1.35}
+/* Breite Aufgaben (Ablesen, Zeichnen, Modellieren): links das Koordinatensystem, rechts eine schlichte Tabelle für d, a, p, b … (ohne Kopfzeile und Farbe), oben und unten bündig */
+.pg .rw.w1 .tk{width:170mm}
+.pg .kg{display:flex;gap:4mm;align-items:stretch;margin-bottom:2mm}
+.pg .kg .ks2{margin:0}
+.pg .gp{flex:1;display:grid;grid-template-columns:auto 1fr;grid-auto-rows:minmax(7.2mm,1fr);border:.6pt solid #9a9a9a}
+.pg .gp>span,.pg .rs>div>span{display:flex;align-items:center;border-top:.4pt solid #cfcfcf;padding:0 2.5mm}
+.pg .gp>span.lb{border-right:.4pt solid #cfcfcf}
+.pg .gp>span.lk{justify-content:center}
+.pg .gp>span:nth-child(-n+2){border-top:0}
+/* Kasten für die Gleichung */
+.pg .rs{display:flex;gap:4mm;margin:0 0 2mm}.pg .rs>div{flex:1;display:flex;height:10mm;border:.6pt solid #9a9a9a}.pg .rs>div>span{border-top:0}.pg .rs>div>span.lb{padding-right:0}.pg .rs .lk{flex:1;white-space:nowrap}
+.pg .rs>div+div{flex:0 0 92mm}                /* zweite Gleichung mit a < 0: längere Beschriftung */
+.pg .fd+.rs{margin:2mm 0 0}
+.pg .lk i{font-style:normal;visibility:hidden;color:#0f2a78}.show-lsg .pg .lk i{visibility:visible}
+.pg .ks2 .kl{display:none}.show-lsg .pg .ks2 .kl{display:block}.show-lsg .pg .ks2 .ka{display:none}
+.pg .ks2{margin-bottom:2mm}
+.pg .st{margin:0 0 1.5mm}.pg .st .katex,.pg .auf .katex{font-size:1.08em}
+.pg .lk i .katex{font-size:1.05em}
+.pg .g4>div{display:flex;flex-direction:column}
+.pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
+</style>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Trigonometrische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+
+<div class="wrap">
+<aside class="pan" aria-label="Einstellungen">
+  <h3>Schwerpunkt</h3><div class="seg" id="sSp"></div>
+  <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <h3>Hilfsmittel</h3><p class="msg" style="margin:0">Taschenrechner, auf RAD gestellt</p>
+  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
+  <h3>Blatt öffnen</h3>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#5-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <div class="msg" id="mOpen"></div>
+</aside>
+
+<main>
+<div class="bar">
+  <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
+  <div class="view">
+    <div class="seg" id="sA"></div>
+    <button class="btn o" id="dlA">Aufgabenblatt als PDF</button>
+    <button class="btn o" id="dlL">Lösungsblatt als PDF</button>
+  </div>
+</div>
+<p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
+<div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
+  <div class="chips" id="chips"></div>
+  <div id="card"></div>
+</section>
+</div>
+
+<script src="%BASE%katex/katex.min.js"></script>
+<script>
+/*@include themen.js*/
+/*@include shared/core.js*/
+/*@include shared/sheet.js*/
+/*@include shared/koord.js*/
+/*@include shared/hilfe.js*/
+/*@include themen/trig-funktionen/bild.js*/
+</script>
+<script>
+/*GEN*/
+</script>
+<script>
+{
+const {$,esc,seg}=MTC;
+const THEMA=5, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 5-482193
+const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
+const ZAHL=/^\d+(\{,\}\d+)?$/;                   // einzelne Zahlen im Fließtext als Text setzen (gleiche Schrift, gleiche Größe)
+const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2&&!ZAHL.test(p)?K(p):esc(p.replace('{,}',','))).join('');
+const TY=id=>MT.TYPES[MT.TIDX[id]];
+const DIFF=['Basis','Standard','Experte'], SP=['Alles','Graphen','Gleichungen','Modellieren'];
+const ABC='abcdefghijklmnop';
+
+let st={sp:0,d:1,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
+let anl=true, view='A', sheet=null;
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-tf')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+
+/* ---------- Bedienelemente ---------- */
+function controls(){
+  seg('sSp',SP,()=>st.ty?-1:st.sp,i=>{st.sp=i;st.ty=0;regen()});
+  seg('sD',DIFF,()=>st.d,i=>{st.d=i;st.ty=0;regen()});
+  seg('sC',(MT.isModel(st)?MT.CNTM:MT.CNT).map(String),()=>st.c,i=>{st.c=i;regen()});
+  seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
+  $('anl').checked=anl;
+}
+function save(){try{localStorage.setItem('mathe-tonak-tf',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
+function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
+
+/* ---------- Lösungsweg als HTML ---------- */
+/* breit: breites Rechenfeld in zwei oder drei Spalten, jede Rechnung (durch \qquad getrennt) bekommt ihren eigenen Platz */
+const teile=r=>r.parts&&r.parts.length===1?r.parts[0][1].replace(/^\\displaystyle\s*/,'').split(', \\qquad '):[];
+function solHTML(rows,breit){
+  const sp=Math.max(2,...rows.map(r=>teile(r).length)),out=[];let grp=[];
+  const flush=()=>{if(!grp.length)return;
+    const body=grp.map(r=>`${r.l} &${r.rel} ${r.r}`+(r.op?` &\\quad& \\mid ${r.op}`:' &&')).join(' \\\\ ');
+    out.push('<div>'+K('\\begin{alignedat}{2}'+body+'\\end{alignedat}')+'</div>');grp=[]};
+  rows.forEach(r=>{ if(r.t==='row'){if(/^[xz]_1$/.test(r.l))flush();grp.push(r)} else if(breit&&teile(r).length>1){flush();out.push('<div class="zw">'+teile(r).map(x=>`<span style="flex-basis:${100/sp}%">${K(x)}</span>`).join('')+'</div>')}
+    else {flush();out.push('<div>'+r.parts.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('')+'</div>')} });
+  flush();return out.join('');
+}
+/* Ausführlich, wenn das Rechenfeld genug Platz hat: jede Rechnung in einer eigenen Zeile, links steht, was berechnet wird */
+const WAS=[[/^d =/,'Mittellinie'],[/^\|?a\|? =/,'Amplitude'],[/^p =.*b =/,'Periode und b'],[/^p =/,'Periode'],[/^\\dfrac\{p\}/,'Viertelperiode'],[/^x_0 =/,'Startpunkt und c'],[/^x /,'Startpunkt'],[/^\\text\{Max/,'Höchster Wert'],[/^\\text\{Min/,'Tiefster Wert']];
+function solLang(rows){
+  const z=(a,b)=>`<div class="zl"><span>${a}</span><span>${b}</span></div>`,H=ps=>ps.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('');
+  return rows.map(r=>{
+    if(r.parts.length===1)return teile(r).map(x=>z((WAS.find(w=>w[0].test(x))||[0,''])[1],K(x))).join('');
+    const i=r.parts.findIndex(p=>p[0]==='t'&&p[1].includes(':'));if(i<0)return z('',H(r.parts));
+    const [a,b]=r.parts[i][1].split(/:\s*/);return z(H(r.parts.slice(0,i).concat([['t',a]])),H([['t',b]].concat(r.parts.slice(i+1))));
+  }).join('');
+}
+/* Koordinatensystem; yr: y-Bereich, der mit dem freien Platz der Seite wachsen kann (null = wie in der Aufgabe) */
+const ksHTML=(k,yr)=>{const D=s=>MTK.draw(yr?Object.assign({},s,{y:Object.assign({},s.y,{min:yr[0],max:yr[1]})}):s).svg;return `<div class="ks2"><div class="ka">${D(k.a)}</div><div class="kl">${D(k.l)}</div></div>`};
+/* Anfangshöhe so, dass die Tabelle daneben hineinpasst: mindestens 4 Einheiten (je 1 cm), ab 5 Kennwerten 5 */
+const yStart=t=>{const y=[Math.min(-2,t.ks.l.y.min),Math.max(2,t.ks.l.y.max)];if(t.gaps.length>4&&y[1]-y[0]<5){if(-y[0]<=y[1])y[0]--;else y[1]++}return y};
+/* Lücken zum Ausfüllen, Lösung nur auf dem Lösungsblatt sichtbar */
+const lk=(l,v,eq)=>`<span class="lb">${K(l+(eq?' =':''))}</span><span class="lk"><i>${K(v.indexOf('(')<0?v.replace(/\\frac/g,'\\dfrac'):v)}</i></span>`;
+const gapsHTML=t=>`<div class="gp">${t.gaps.map(g=>lk(g[0],g[1])).join('')}</div>`;
+const resHTML=t=>t.res&&t.res.length?`<div class="rs">${t.res.map(g=>`<div>${lk(g[0],g[1],true)}</div>`).join('')}</div>`:'';
+
+/* ---------- Blatt bauen ---------- */
+const PXMM=96/25.4, CAP=258;
+const meas=document.createElement('div');meas.className='show-lsg';meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
+meas.innerHTML='<div class="pg" style="height:auto"><div class="fd" id="mF" style="height:auto"><div class="ls" id="mL" style="position:static;padding:2.2mm 2mm 2mm 3mm"></div></div><div class="ct" id="mC" style="position:static;width:170mm;height:auto"></div></div>';
+document.body.appendChild(meas);
+function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f.classList.toggle('gf',!!gl);l.innerHTML=html;return {h:l.offsetHeight/PXMM,w:l.scrollWidth/PXMM}}
+const c5=x=>Math.ceil(x/5)*5;
+function build(){
+  sheet=MT.makeSheet(st);
+  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):SP[st.sp]} · ${DIFF[st.d]}</span>`;
+  $('iCode').value='';
+  const items=[];let an=1;
+  sheet.groups.forEach(g=>{
+    const kind=g.kind;
+    if(kind==='model'){g.items.forEach(t=>{const n=an++;t.label=String(n);                       // jede Sachaufgabe hat ihre eigene Nummer, jede Teilaufgabe kann auf die nächste Seite
+      t.parts.forEach((p,i)=>{p.html=solHTML(p.sol);const need=p.ks?0:c5(measure(p.html,170).h+3);items.push({k:'row',kind,g,n,t,p,pi:i,first:i===0,need,fh:p.ks?0:Math.max(20,need)})})});return}
+    const n=an++,wide=kind!=='calc';
+    g.items.forEach((t,i)=>{t.label=n+ABC[i];t.html=solHTML(t.sol,wide);if(wide){t.lang=solLang(t.sol);t.needL=measure(t.lang,170).h+4}t.need=Math.max(10,c5(measure(t.html,wide?170:80).h+(wide?0:3)))});
+    for(let i=0;i<g.items.length;i+=wide?1:2){const r=g.items.slice(i,i+(wide?1:2)),need=Math.max(...r.map(t=>t.need));
+      items.push({k:'row',g,n,r,kind,first:i===0,need,fh:Math.max(wide?15:35,need),yr:wide?yStart(r[0]):null})}
+  });
+  const gb=sheet.grund.map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
+    const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5);const w=wide?80:40;
+    const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
+    return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
+  const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
+  const head=headHTML();
+  // echte Höhen messen
+  const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it)+'</div>').join('');
+  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);mc.innerHTML='';
+  const headH=hs[0];items.concat(gItems).forEach((it,i)=>it.h=hs[i+1]);
+  function paginate(gis){
+    const pages=[{items:[],used:headH}];
+    items.concat(gis).forEach(it=>{let cur=pages[pages.length-1];if(cur.used+it.h>CAP&&cur.items.length){cur={items:[],used:0};pages.push(cur)}
+      cur.items.push(it);cur.used+=it.h+(cur.items.length===1&&it.k==='row'&&!it.first?CONT:0)});
+    return pages;
+  }
+  let gis=gItems.slice(),pages=paginate(gis);
+  while(gis.length>1){const L=pages[pages.length-1];if(pages.length>1&&L.items.every(i=>i.k==='gr')&&L.used<0.5*CAP){gis.pop();pages=paginate(gis)}else break}
+  pages=balance(items.concat(gis),pages.length,headH);
+  const render=()=>$('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Trigonometrische Funktionen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
+  render();
+  // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
+  [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
+  render();applyView();fit();MTH.reset();
+}
+function headHTML(){
+  const has=(...ids)=>sheet.groups.some(g=>g.items.some(t=>ids.includes(t.typ)));
+  let h=`<h1>${st.ty?'Übung: '+esc(MT.TYPES[st.ty-1].name):'Trigonometrische Funktionen'}</h1>`;
+  h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: Taschenrechner (auf RAD stellen)</span></div>`;
+  if(anl){const L=[];
+    if(has('S1','S2','S5'))L.push(K('f(x) = a \\cdot \\sin(b \\cdot (x + c)) + d')+' hat die Mittellinie '+K('y = d')+', die Periode '+K('p = \\frac{2\\pi}{b}')+' und den Startpunkt '+K('x_0 = -c')+'.');
+    if(has('S1','S5'))L.push((has('S1')?'Ablesen: ':'Gleichung aufstellen: ')+K('d = \\frac{\\text{Max} + \\text{Min}}{2}')+', '+K('a = \\frac{\\text{Max} - \\text{Min}}{2}')+', '+K('b = \\frac{2\\pi}{p}')+'. Am Startpunkt geht der Graph steigend durch die Mittellinie.');
+    if(has('S2'))L.push('Zeichnen: Mittellinie, Max und Min eintragen. Vom Startpunkt aus kommt alle '+K('\\frac{p}{4}')+' ein markanter Punkt: Mittellinie, Max, Mittellinie, Min.');
+    if(has('S5')&&!has('S1'))L.push('Sachaufgaben: Der Startpunkt '+K('x_0')+' liegt eine Viertelperiode nach dem tiefsten und vor dem höchsten Wert.');
+    if(has('S3','S4'))L.push('Gleichung: nach '+K('\\sin(x)')+' umstellen, '+K('x_1 = \\sin^{-1}(\\ldots)')+', '+K('x_2 = \\pi - x_1')+(st.d?', dann '+K('+\\, k \\cdot 2\\pi')+' für alle Lösungen':'')+'.');
+    h+=`<div class="box"><b class="t">So gehst du vor</b><div>${L.map((l,i)=>'<b>'+(i+1)+'.</b> '+l).join('<br>')}</div></div>`}
+  return h;
+}
+function itemHTML(it){
+  let h='';
+  if(it.k==='row'){
+    if(it.first||it.cont)h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${it.cont?'(Fortsetzung)':KM(it.kind==='model'?it.t.q:it.g.txt)}</div>`;
+    if(it.kind==='model')return h+`<div class="rw w1"${gap(it,true)}><div class="tk" data-l="${it.n}${ABC[it.pi]}"><div class="st">${ABC[it.pi]})&nbsp;${KM(it.p.txt)}</div>`+(it.p.ks?ksHTML(it.p.ks):`<div class="fd" style="width:170mm;height:${it.fh}mm"><div class="ls">${it.p.html}</div></div>`)+'</div></div>';
+    if(it.kind!=='calc'){const t=it.r[0];
+      return h+`<div class="rw w1"${gap(it)}><div class="tk" data-l="${t.label}"><div class="tq tx">${t.label.slice(-1)})&nbsp;${KM(t.q)}</div>${it.kind==='draw'?resHTML(t):''}<div class="kg">${ksHTML(t.ks,it.yr)}${gapsHTML(t)}</div><div class="fd" style="width:170mm;height:${it.fh}mm"><div class="ls">${it.fh>=t.needL?t.lang:t.html}</div></div>${it.kind==='read'?resHTML(t):''}</div></div>`}   // Zeichnen: erst ausklammern · Ablesen: Gleichung am Schluss
+    return h+`<div class="rw"${gap(it)}>`+it.r.map(t=>`<div class="tk" data-l="${t.label}"><div class="tq">${t.label.slice(-1)})&nbsp;${KM(t.q)}</div><div class="fd" style="width:80mm;height:${it.fh}mm"><div class="ls">${t.html}</div></div></div>`).join('')+'</div>';
+  }
+  const {g,w,fh}=it;
+  if(it.first)h+='<div class="gr"><h2>Grundlagen-Training</h2></div>';
+  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${KM(g.title)}</div><div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm${it.gap?`;margin-bottom:${3+it.gap}mm`:''}">`;
+  h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" style="width:${w}mm;height:${fh}mm"><div class="ls">${x.html}</div></div></div>`).join('');
+  return h+'</div>';
+}
+const gap=(it,eng)=>it.gap||eng?` style="margin-bottom:${(eng&&it.pi<it.t.parts.length-1?3:5)+(it.gap||0)}mm"`:'';
+/* Aufgaben so auf die Seiten verteilen, dass keine Seite halb leer bleibt (Reihenfolge bleibt): vor allem zählt der Platz,
+   den die Aufgaben einer Seite auch mit Wachsen nicht füllen können, danach gleichmäßig viel freier Platz */
+const CONT=7;                                            // Höhe der Zeile „Aufgabe n (Fortsetzung)“
+function balance(its,np,headH){
+  const N=its.length,memo={};
+  const used=(a,b)=>{let u=a===0?headH:0;for(let i=a;i<b;i++)u+=its[i].h;return u+(a&&its[a].k==='row'&&!its[a].first?CONT:0)};
+  const cost=(a,b)=>{const f=CAP-used(a,b);let r=0;for(let i=a;i<b;i++)r+=room(its[i]);return 20*Math.max(0,f-r)**2+f*f};
+  const best=(a,p)=>{const key=a+'|'+p;if(memo[key])return memo[key];let res={c:Infinity};
+    if(p===1){const u=used(a,N);if(u<=CAP||N-a===1)res={c:cost(a,N),cut:N}}
+    else for(let b=a+1;b<=N-p+1;b++){const u=used(a,b);if(u>CAP&&b>a+1)break;const r=best(b,p-1),c=cost(a,b)+r.c;if(c<res.c)res={c,cut:b}}
+    return memo[key]=res};
+  const pages=[];for(let a=0,p=np;p>0;p--){const b=best(a,p).cut;const its2=its.slice(a,b);if(a&&its2[0].k==='row'&&!its2[0].first)its2[0].cont=true;pages.push({items:its2});a=b}
+  return pages;
+}
+/* freier Platz unter dem letzten Element einer Seite in mm */
+function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect();return (r.bottom-Math.max(...[...ct.children].map(k=>k.getBoundingClientRect().bottom)))*262/r.height-3}
+/* Was an einer Aufgabe wachsen kann: Rechenfelder bis gut doppelt so hoch wie die Musterlösung, Koordinatensysteme bis ±4.
+   lv = Höhe im Verhältnis zum Wunsch, mm = Schritt (ganze Kästchen). extra: zweiter Durchgang mit höheren Grenzen,
+   nur wenn sonst viel Platz leer bliebe. */
+function growers(it,extra){
+  const c=[];
+  if(it.fh){const w=it.k==='row'&&it.kind!=='calc',want=w?it.need+15:2*it.need+5,cap=it.k==='gr'?(extra?2:1.4):(extra?3:w?1.4:2.2);
+    c.push({mm:5*(it.lines||1),lv:()=>it.fh/want,room:()=>Math.ceil((cap*want-it.fh)/5),go:()=>it.fh+=5})}
+  if(it.yr){const side=v=>Math.max(0,4-v);
+    c.push({mm:10,lv:()=>(it.yr[1]-it.yr[0])/8,room:()=>side(-it.yr[0])+side(it.yr[1]),go:()=>{if(side(-it.yr[0])>=side(it.yr[1]))it.yr[0]--;else it.yr[1]++}})}
+  return c;
+}
+const room=it=>growers(it,true).reduce((s,x)=>s+Math.max(0,x.room())*x.mm,0);
+/* Freien Platz einer Seite nach Bedarf verteilen: Es wächst immer das, was am weitesten unter seinem Wunsch liegt.
+   Ein Rest wird als Abstand zwischen die Aufgaben gelegt. */
+function grow(page,free){
+  for(const extra of [false,true]){
+    const c=page.items.flatMap(it=>growers(it,extra));
+    for(;;){const o=c.filter(x=>x.mm<=free&&x.room()>0).sort((a,b)=>a.lv()-b.lv())[0];if(!o)break;free-=o.mm;o.go()}
+  }
+  const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
+}
+function applyView(){
+  MTH.unmark($('pages'));
+  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
+  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
+}
+const fit=MTS.fitPages('pgwrap','pages');
+
+/* ---------- PDF erzeugen ---------- */
+let dl=null;
+const pdfTitle=mode=>`mathe-tonak #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
+function sheetHTML(mode){const prev=view;view=mode;applyView();const html=$('pages').innerHTML;view=prev;applyView();return html}
+const makePDF=mode=>MTS.makePDF(sheetHTML(mode),mode,pdfTitle(mode),(i,n)=>$('dlNote').textContent=`PDF wird erstellt … Seite ${i+1} von ${n}`);
+const PDF_MODE=%PDF%;   // eigene Website: echtes PDF · claude.ai-Vorschau: Druckdatei
+const sheetDoc=mode=>MTS.sheetDoc(BASE,sheetHTML(mode),mode,pdfTitle(mode));
+async function doPDF(mode,btn){
+  if(!PDF_MODE){const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
+    if(!dl){$('dlNote').textContent='In dieser Vorschau ist Speichern nicht möglich.';return}
+    try{await dl.save({filename:name,data:sheetDoc(mode)});$('dlNote').textContent='Vorschau-Version: Die Datei öffnet beim Öffnen den Druckdialog. Auf der eigenen Website gibt es stattdessen direkt ein PDF.'}
+    catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Speichern ging hier nicht.'}return}
+  const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
+  btn.disabled=true;
+  try{
+    const bytes=await makePDF(mode);
+    if(dl){await dl.save({filename:name,data:bytes});$('dlNote').textContent='PDF gespeichert: '+name;}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('dlNote').textContent='PDF erstellt: '+name;}
+  }catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Das PDF konnte nicht erstellt werden.';}
+  finally{btn.disabled=false}
+}
+$('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.currentTarget);
+
+/* ---------- Hilfe ---------- */
+const EXPL={
+ S1:{e:'Der Graph ist gezeichnet. Gesucht sind $a$, $b$, $c$ und $d$ in $f(x) = a \\cdot \\sin(b \\cdot (x + c)) + d$.',s:['Höchsten und tiefsten Wert ablesen: $d = \\frac{\\text{Max} + \\text{Min}}{2}$ und $a = \\frac{\\text{Max} - \\text{Min}}{2}$.','Periode $p$ von Hochpunkt zu Hochpunkt ablesen: $b = \\frac{2\\pi}{p}$.','Startpunkt $x_0$ suchen: Dort geht der Graph steigend durch die Mittellinie. Dann ist $c = -x_0$.','Alles in die Gleichung einsetzen.'],a:'Das Vorzeichen dreht sich um: Startpunkt $x_0 = \\frac{\\pi}{4}$ heißt $x - \\frac{\\pi}{4}$ in der Klammer. Es gibt mehrere richtige Gleichungen, nimm den Startpunkt, der am nächsten an $0$ liegt.'},
+ S2:{e:'Du sollst den Graphen mit fünf markanten Punkten je Periode zeichnen, ohne Wertetabelle.',s:['Steht vor dem $x$ eine Zahl und dahinter noch ein Summand, zuerst $b$ ausklammern.','Periode $p = \\frac{2\\pi}{b}$ und Viertelperiode $\\frac{p}{4}$ berechnen, Startpunkt $x_0 = -c$ bestimmen.','Mittellinie $y = d$ einzeichnen, dazu Max $= d + |a|$ und Min $= d - |a|$.','Vom Startpunkt aus alle $\\frac{p}{4}$ einen Punkt: Mittellinie, Max, Mittellinie, Min, Mittellinie. Rund verbinden.'],a:'Bei $a < 0$ kommt nach dem Startpunkt zuerst das Min. Den Graphen im ganzen Bereich zeichnen, auch links vom Startpunkt.'},
+ S3:{e:'Gesucht sind alle Stellen, an denen die Sinusfunktion den Wert $c$ hat.',s:['Erste Lösung: $x_1 = \\sin^{-1}(c)$. Der Taschenrechner steht auf RAD.','Zweite Lösung über die Symmetrie: $x_2 = \\pi - x_1$.','Alle Lösungen: zu beiden $k \\cdot 2\\pi$ addieren ($k$ ist eine ganze Zahl).','Ist ein Bereich angegeben, nur die Lösungen in diesem Bereich aufschreiben.'],a:'Bei $\\sin(2x) = c$ zuerst $z = 2x$ ersetzen und am Ende alles durch $2$ teilen, auch die Periode. Aus $k \\cdot 2\\pi$ wird $k \\cdot \\pi$.'},
+ S4:{e:'Die Gleichung muss zuerst nach $\\sin(x)$ umgestellt werden.',s:['Die Zahl ohne $\\sin(x)$ auf die andere Seite bringen.','Durch die Zahl vor $\\sin(x)$ teilen.','Prüfen: Liegt der Wert zwischen $-1$ und $1$? Sonst gibt es keine Lösung.','$x_1 = \\sin^{-1}(\\ldots)$ und $x_2 = \\pi - x_1$, dann $k \\cdot 2\\pi$ addieren.'],a:'$5 - 2 \\cdot \\sin(x)$ ist nicht $3 \\cdot \\sin(x)$. Das Minus gehört zur Zahl vor $\\sin(x)$.'},
+ S5:{e:'Ein Vorgang wiederholt sich regelmäßig. Du beschreibst ihn mit $f(t) = a \\cdot \\sin(b \\cdot (t - x_0)) + d$.',s:['Höchsten und tiefsten Wert heraussuchen: $d$ ist die Mitte, $a$ der halbe Abstand.','Dauer $p$ einer Wiederholung: $b = \\frac{2\\pi}{p}$.','Startpunkt $x_0$: mittlerer Wert, danach steigend. Er liegt eine Viertelperiode nach dem tiefsten Wert.','Wert gesucht: Zeit einsetzen. Zeit gesucht: gleichsetzen und wie eine Sinusgleichung lösen.'],a:'Der Taschenrechner steht auf RAD. Am Ende reicht ein ganz kurzer Antwortsatz mit Einheit.'}
+};
+const GEXPL={
+ bogen:{e:'Winkel lassen sich in Grad oder im Bogenmaß angeben. Es gilt $180^\\circ = \\pi$.',s:['Grad in Bogenmaß: durch $180$ teilen und mit $\\pi$ malnehmen.','Bogenmaß in Grad: für $\\pi$ einfach $180^\\circ$ einsetzen.','Kürzen bzw. ausrechnen.'],a:'$\\pi$ stehen lassen, nicht $3{,}14$ einsetzen.'},
+ pi:{e:'Mit $\\pi$ rechnest du wie mit $x$.',s:['Auf denselben Nenner bringen: $\\pi = \\frac{2\\pi}{2} = \\frac{3\\pi}{3}$ und so weiter.','Die Zähler zusammenrechnen, der Nenner bleibt.','Kürzen.'],a:'Durch $2$ teilen heißt: den Nenner verdoppeln.'},
+ klammer:{e:'So machst du die Klammer im Sinus fertig zum Ablesen.',s:['Die Zahl vor dem $x$ vor die Klammer schreiben.','In der Klammer steht $x$ und der andere Summand geteilt durch diese Zahl.','Probe: wieder ausmultiplizieren.'],a:'Beide Summanden teilen, nicht nur den ersten.'},
+ gleichung:{e:'Gesucht ist die Zahl $x$, für die beide Seiten gleich sind.',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor dem $x$ teilen.'],a:'Beim Teilen gehört das Minus zur Zahl vor dem $x$.'}
+};
+const txt=id=>MT.taskText(id,st.d);
+/* In der schmalen Hilfe bekommt jede Rechnung ihre eigene Zeile (auf dem Blatt stehen mehrere nebeneinander) */
+function fein(rows){
+  return rows.flatMap(r=>r.t==='row'||r.parts.length>1||r.parts[0][0]!=='m'?[r]
+    :r.parts[0][1].split(/,?\s*\\qquad\s*/).flatMap(s=>s.split(/\s*\;\\Rightarrow\;\s*/).map((q,i)=>({t:'line',parts:[['m',(i?'\\Rightarrow\; ':'')+q]]}))));
+}
+const sol=rows=>rows.length?`<div class="sol">${solHTML(rows)}</div>`:'';
+const resRows=t=>(t.res||[]).map(r=>({t:'line',parts:[['m',r[0]+' = '+r[1]]]}));
+const svg=k=>MTH.figHTML(MTK.draw(k).svg);
+/* Zeichnen: erst rechnen, dann Mittellinie, Max und Min, dann Punkt für Punkt, zuletzt die Kurve. m = Zahl der Punkte, -1 = leer */
+function drawHTML(t,m,all){
+  const f=MTB.punkte(t),l=t.ks.l,spec=m<0?t.ks.a:Object.assign({},l,{lines:l.lines.filter(x=>x.y!==undefined),graphs:all?l.graphs:[],points:f.xs.map((x,i)=>({x,y:f.ys[i]})).slice(0,m)});
+  return MTH.figHTML(MTK.draw(spec).svg,m<0?null:f);
+}
+const last=el=>[...el.querySelectorAll('.fig')].pop();
+const bildHTML=b=>b?'<h4>Im Bild</h4>'+MTH.figHTML(MTK.draw(b.spec).svg,b.f):'';
+const bindBild=(b,el)=>{if(b)MTH.bind(last(el),b.f,b.start,b.hint)};
+const TIPP='Tippe auf einen Punkt des Graphen.';
+function helpView(x){
+  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
+  const t=x.t,id=t.typ,p=x.p,kind=TY(id).kind,E=EXPL[id];
+  const v={head:p?KM(t.q)+'<br>'+KM(p.txt):KM(txt(id))+'<br>'+KM(t.q),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:E,
+    fresh:()=>MT.oneTask(id,st.d,Math.floor(Math.random()*1e6)),
+    whole:()=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
+  if(kind==='model'){const rows=p.ks?[]:fein(p.sol);
+    return Object.assign(v,{n:p.ks?1:rows.length,step:(k,done)=>p.ks?svg(done?p.ks.l:p.ks.a):sol(rows.slice(0,k)),
+      tip:p.ks?'Höchsten und tiefsten Wert als waagerechte Linien einzeichnen, genau dazwischen die Mittellinie. Danach auf der Zeitachse die Dauer einer Wiederholung abtragen.':/gleichung/i.test(p.txt)?E.s[0]:E.s[3],
+      ex:e=>`<p>${KM(e.q)}</p>`+e.parts.map((q,i)=>`<p><b>${ABC[i]})</b> ${KM(q.txt)}</p>`+(q.ks?svg(q.ks.l):sol(fein(q.sol)))).join('')})}
+  const kopf=e=>`<p>${KM(txt(id))}<br>${KM(e.q)}</p>`;
+  if(kind==='read'){const rows=fein(t.sol).concat(resRows(t));
+    return Object.assign(v,{n:rows.length,step:(k,done)=>svg(done?t.ks.l:t.ks.a)+sol(rows.slice(0,k)),ex:e=>kopf(e)+svg(e.ks.l)+sol(fein(e.sol).concat(resRows(e)))})}
+  if(kind==='draw'){const rows=resRows(t).concat(fein(t.sol)),f=MTB.punkte(t),u=rows.length;
+    return Object.assign(v,{n:u+f.xs.length+1,
+      step:(k,done)=>sol(rows.slice(0,k))+drawHTML(t,k<u?-1:done?99:k-u,done)+(done?'<p class="fin">Verbinde die Punkte rund, ohne Ecken.</p>':''),
+      shown:(k,done,el)=>{const fig=last(el);if(done)MTH.bind(fig,f,null,TIPP);
+        else if(k===u)fig.querySelector('.cap').innerHTML=KM('Zuerst Mittellinie, Max und Min als gestrichelte Linien einzeichnen.');
+        else if(k>u)fig.querySelector('.cap').innerHTML=MTH.show(fig,f,{p:k-u-1})},
+      ex:e=>kopf(e)+sol(resRows(e).concat(fein(e.sol)))+drawHTML(e,99,true),exShown:(e,el)=>MTH.bind(last(el),MTB.punkte(e),{p:0})})}
+  const rows=fein(t.sol),b=MTB.bild(t);
+  return Object.assign(v,{n:rows.length,step:(k,done)=>sol(rows.slice(0,k))+(done?bildHTML(b):''),shown:(k,done,el)=>{if(done)bindBild(b,el)},
+    ex:e=>kopf(e)+sol(fein(e.sol))+bildHTML(MTB.bild(e)),exShown:(e,el)=>bindBild(MTB.bild(e),el)});
+}
+MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.flatMap(t=>t.parts?t.parts.map((p,i)=>({l:t.label+ABC[i],t,p})):[{l:t.label,t}])).concat(sheet.grund.map(g=>({l:g.l,g})))});
+
+/* ---------- Ereignisse ---------- */
+$('neu').onclick=()=>regen(true);
+$('anl').onchange=e=>{anl=e.target.checked;save();build()};
+/* Blatt öffnen: "5-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
+function openNr(raw){
+  const p=MTC.parseNr(raw);
+  if(!p)return 'Bitte die Blattnummer eingeben, z. B. 5-482193.';
+  if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
+    if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
+    return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}
+  if(p.ver!==VER)return 'Diese Blattnummer gibt es nicht.';   // ältere Versionen: alten Generator nachladen (CLAUDE.md, Versionen)
+  const s=MT.decode(p.code);if(!s)return 'Diese Blattnummer gibt es nicht.';
+  st=s;controls();build();return 'Blatt #'+NR()+' geöffnet.';
+}
+$('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};
+window.__mt={pdf:async m=>{const b=await makePDF(m);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)},set:o=>{st=Object.assign(st,o);controls();build()},view:m=>{view=m;controls();applyView()},st:()=>st};
+MTC.themeCtl();controls();
+/* Link mit Blattnummer (z. B. aus der Startseite oder einem QR-Code): ?nr=5-482193 öffnet genau dieses Blatt */
+{const q=new URLSearchParams(location.search).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
+if(!sheet)build();
+(async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
+})();
+}
+</script>
+</body>
+</html>

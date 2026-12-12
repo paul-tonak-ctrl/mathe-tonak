@@ -9,8 +9,7 @@
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
-/* Hilfe: Tabelle und Koordinatensystem auf dem Handy nicht breiter als die Karte */
-.out svg.ks{max-width:100%;height:auto!important}.out .pg table.wt{max-width:100%}
+/*@include shared/hilfe.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -59,15 +58,16 @@
   </div>
 </div>
 <p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle, auf die Punkte und auf die Geraden klicken.</span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
-<section class="help" aria-labelledby="hT">
-  <h2 id="hT">Hilfe zu einer Aufgabe</h2>
-  <p>Du kommst bei einer Aufgabe nicht weiter? Wähle sie aus. Mit der Blattnummer oben kannst du auch ein älteres Blatt öffnen.</p>
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
   <div id="card"></div>
 </section>
-</main>
 </div>
 
 <script src="%BASE%katex/katex.min.js"></script>
@@ -76,6 +76,8 @@
 /*@include shared/core.js*/
 /*@include shared/sheet.js*/
 /*@include shared/koord.js*/
+/*@include shared/hilfe.js*/
+/*@include themen/funktionen/bild.js*/
 </script>
 <script>
 /*GEN*/
@@ -93,7 +95,7 @@ const DIFF=['Basis','Standard','Experte'], SP=['Alles','Zeichnen und Ablesen','R
 const ABC='abcdefghijklmnop';
 
 let st={art:1,sp:0,d:1,tr:false,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
-let anl=true, view='A', sheet=null, tasksIdx=[], sel=null;
+let anl=true, view='A', sheet=null;
 try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
@@ -119,7 +121,7 @@ function solHTML(rows){
   flush();return out.join('');
 }
 /* Wertetabelle (y-Zeile nur auf dem Lösungsblatt ausgefüllt) und Koordinatensysteme */
-const tabHTML=t=>`<table class="wt"><tr><td>${K('x')}</td>${t.tab.xs.map(x=>`<td>${K(x)}</td>`).join('')}</tr><tr><td>${K('y')}</td>${t.tab.ys.map(y=>`<td><span class="lv">${K(y)}</span></td>`).join('')}</tr></table>`;
+const tabHTML=(t,upto)=>`<table class="wt"><tr><td>${K('x')}</td>${t.tab.xs.map(x=>`<td>${K(x)}</td>`).join('')}</tr><tr><td>${K('y')}</td>${t.tab.ys.map((y,i)=>`<td><span class="lv${i<upto?' v':''}">${K(y)}</span></td>`).join('')}</tr></table>`;
 /* yr: gemeinsamer y-Bereich der Zeile, damit die Bilder von a) und b) gleich groß sind und die x-Achsen auf einer Höhe liegen */
 const ksHTML=(t,yr)=>{const D=s=>MTK.draw(Object.assign({},s,{y:Object.assign({},s.y,{min:yr[0],max:yr[1]})})).svg;return `<div class="ks2"><div class="ka">${D(t.ks.a)}</div><div class="kl">${D(t.ks.l)}</div></div>`};
 const yRow=(r,kind)=>{const m=kind==='draw'?3:2;return [Math.min(-m,...r.map(t=>t.ks.l.y.min)),Math.max(m,...r.map(t=>t.ks.l.y.max))]};
@@ -148,7 +150,7 @@ function build(){
     const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5);const w=wide?80:40;
     const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
     return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
-  const gItems=gb.map((x,i)=>Object.assign(x,{first:i===0,n:an+i}));
+  const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
   const head=headHTML();
   // echte Höhen messen
   const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it)+'</div>').join('');
@@ -167,7 +169,7 @@ function build(){
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();chips();
+  render();applyView();fit();MTH.reset();
 }
 function headHTML(){
   const has=id=>sheet.groups.some(g=>g.typ===id);
@@ -188,14 +190,14 @@ function itemHTML(it){
     if(it.first||it.cont)h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${it.cont?'(Fortsetzung)':KM(it.g.txt)}</div>`;
     return h+`<div class="rw"${gap(it)}>`+it.r.map(t=>{
       const tx=TY(t.typ).tx;
-      let c=`<div class="tk"><div class="tq${tx?' tx':''}">${t.label.slice(-1)})&nbsp;${qHTML(t)}</div>`;
+      let c=`<div class="tk" data-l="${t.label}"><div class="tq${tx?' tx':''}">${t.label.slice(-1)})&nbsp;${qHTML(t)}</div>`;
       if(t.kind==='draw')c+=tabHTML(t)+ksHTML(t,it.yr)+(it.nb?`<div class="nb">Nebenrechnung</div><div class="fd" style="width:80mm;height:${it.nb}mm"><div class="ls">${solHTML(t.nb)}</div></div>`:'');
       else{if(t.kind==='read')c+=ksHTML(t,it.yr);c+=`<div class="fd" style="width:80mm;height:${it.fh}mm"><div class="ls">${t.html}</div></div>`}
       return c+'</div>'}).join('')+'</div>';
   }
   const {g,w,fh}=it;
   if(it.first)h+='<div class="gr"><h2>Grundlagen-Training</h2></div>';
-  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(g.title)}</div><div class="g4" style="flex-wrap:wrap;row-gap:3mm${it.gap?`;margin-bottom:${3+it.gap}mm`:''}">`;
+  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(g.title)}</div><div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm${it.gap?`;margin-bottom:${3+it.gap}mm`:''}">`;
   h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" style="width:${w}mm;height:${fh}mm"><div class="ls">${x.html}</div></div></div>`).join('');
   return h+'</div>';
 }
@@ -240,7 +242,8 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function applyView(){
-  $('pages').classList.toggle('show-lsg',view==='L');
+  MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.typ==='L2'||g.typ==='L3'));
+  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }
 const fit=MTS.fitPages('pgwrap','pages');
@@ -284,33 +287,56 @@ const EXPL={
  L11:{e:'Der Steigungswinkel ist der Winkel zwischen Gerade und x-Achse.',s:['Es gilt $\\tan \\alpha = m$.','Winkel gesucht: $\\alpha = \\tan^{-1}(m)$ (Taschenrechner: SHIFT tan).','Steigung gesucht: $m = \\tan \\alpha$.'],a:'Der Taschenrechner muss auf Grad (DEG) stehen.'},
  L12:{e:'Eine Sachaufgabe mit einem festen Betrag und einem Betrag pro Einheit.',s:['Fester Betrag (Grundpreis, Anfangshöhe) $= n$.','Betrag pro Einheit $= m$. Nimmt etwas ab, ist $m$ negativ.','Gleichung aufstellen, dann einsetzen oder nach $x$ umstellen.'],a:'Im Ergebnis die Einheit angeben.'}
 };
-function chips(){
-  const items=[];sheet.groups.forEach(g=>g.items.forEach(t=>items.push({lab:t.label,t})));
-  tasksIdx=items;sel=null;
-  $('chips').innerHTML=items.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(x.lab)}</button>`).join('');
-  $('card').innerHTML='';
+const GEXPL={
+ bruch:{e:'So rechnest du auch die Steigung aus zwei Punkten aus.',s:['Zähler und Nenner einzeln ausrechnen.','Kürzen: beide durch dieselbe Zahl teilen.','Das Vorzeichen vor den Bruch schreiben.'],a:'Minus minus ergibt plus: $3 - (-2) = 5$. Minus geteilt durch minus ergibt plus.'},
+ gleichung:{e:'Gesucht ist die Zahl $x$, für die beide Seiten gleich sind.',s:['Alle Summanden mit $x$ auf eine Seite bringen, alle Zahlen auf die andere.','Zusammenfassen.','Durch die Zahl vor dem $x$ teilen.'],a:'Auf beiden Seiten immer dasselbe rechnen. Beim Wechsel der Seite dreht sich das Vorzeichen um.'},
+ einsetzen:{e:'Gesucht ist der Wert der Funktion an einer Stelle.',s:['Die Zahl in der Klammer für $x$ einsetzen. Negative Zahlen in Klammern.','Zuerst malnehmen, dann plus und minus.'],a:'Minus mal minus ergibt plus.'}
+};
+
+/* Zeichenaufgabe: Wertetabelle und Bild. upto: so viele y-Werte und Punkte sind schon zu sehen, all: auch die Gerade */
+const figOf=(t,all)=>({xs:t.giv.xs,ys:t.ans.ys,x:t.ks.l.x,y:t.ks.l.y,say:i=>said(t,i),lines:all?[{m:t.giv.m,n:t.giv.n,name:''}]:[]});
+function drawHTML(t,upto,all){
+  const f=figOf(t,all),l=t.ks.l;
+  const spec=all?Object.assign({},l,{lines:[],texts:[]}):Object.assign({},t.ks.a,{lsg:true,points:f.xs.map((x,i)=>({x,y:f.ys[i]})).filter((p,i)=>i<upto&&MTH.inside(f,i))});
+  return MTH.figHTML(MTK.draw(spec).svg,f,tabHTML(t,upto));
 }
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=tasksIdx[+b.dataset.i];
-  $('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));card(null)};
-function exampleHTML(t){
-  let h=`<h4>Neues Beispiel</h4><p>${KM(TY(t.typ).txt)}</p>${t.q?'<p>'+qHTML(t)+'</p>':''}`;
-  if(t.tab)h+=`<div class="show-lsg"><div class="pg" style="width:auto;height:auto;background:none">${tabHTML(t)}</div></div>`;
-  if(t.ks)h+=`<div>${MTK.draw(t.ks.l).svg}</div>`;
-  return h+(t.sol.length?`<div class="sol">${solHTML(t.sol)}</div>`:'');
+/* Satz zum markierten Punkt */
+function said(t,i){
+  const x=t.tab.xs[i],y=t.tab.ys[i].replace('\\approx ',''),rel=y===t.tab.ys[i]?'=':'\\approx',vx=t.giv.xs[i],vy=t.ans.ys[i];
+  if(vy<t.ks.l.y.min||vy>t.ks.l.y.max)return (`$x = ${x}$: Der Wert $y ${rel} ${y}$ liegt außerhalb des Bildes.`);
+  const weg=vx===0?(vy===0?'Der Punkt liegt genau im Ursprung.':'Bei $x = 0$ liegt der Punkt direkt auf der y-Achse.')
+    :vy===0?'Bei $y = 0$ liegt der Punkt direkt auf der x-Achse.':`Von $x = ${x}$ senkrecht zum Punkt, dann waagerecht zur y-Achse: $y ${rel} ${y}$.`;
+  return (weg+` Das ist der Punkt $(${x}|{${y}})$ aus der Wertetabelle.`);
 }
-function card(mode){
-  const x=sel;if(!x)return;const t=x.t,id=t.typ;
-  let h=`<div class="card"><div><b>Aufgabe ${esc(t.label)}:</b> ${KM(TY(id).txt)}${t.q?'<br>'+qHTML(t):''}</div>`;
-  h+=`<span class="typ">${esc(TY(id).name)} · ${DIFF[st.d]}</span>`;
-  h+=`<div class="row"><button class="btn o" data-m="e">Erklären lassen</button><button class="btn o" data-m="b">Zweites Beispiel</button><button class="btn o" data-m="w">Ganzes Arbeitsblatt</button></div>`;
-  if(mode==='e'){const E=EXPL[id];h+=`<div class="out"><h4>Worum geht es?</h4><p>${KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s=>'<li>'+KM(s)+'</li>').join('')}</ol><h4>Achtung</h4><p>${KM(E.a)}</p></div>`}
-  if(mode==='b'){const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6));
-    h+=`<div class="out">${exampleHTML(e)}<div class="row"><button class="btn o" data-m="b">Noch ein Beispiel</button></div></div>`}
-  h+='</div>';$('card').innerHTML=h;
+/* Bild zur Rechnung (Nullstelle, Schnittpunkt, Punkte, Steigungsdreieck) */
+const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
+const bindBild=(b,el)=>{if(b)MTH.bind([...el.querySelectorAll('.fig')].pop(),b.f,b.start)};
+
+function helpView(x){
+  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
+  const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t);
+  return {head:KM(TY(id).txt)+(t.q?'<br>'+qHTML(t):''),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id],
+    n:draw?t.tab.xs.length+1:t.sol.length,
+    step:(k,done)=>draw?drawHTML(t,k,done)+(done?'<p class="fin">Alle Punkte liegen auf einer Geraden. Verbinde sie mit dem Lineal.</p>':'')
+      :(t.kind==='read'&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t):''),
+    shown:(k,done,el)=>{const fig=el.querySelector('.fig');
+      if(!draw){if(done)bindBild(bl,el)}
+      else if(done)MTH.bind(fig,figOf(t,true),null,'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.');
+      else if(k)fig.querySelector('.cap').innerHTML=MTH.show(fig,figOf(t),{p:k-1})},
+    fresh:()=>{const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6));e.kind=t.kind;return e},
+    ex:e=>`<p>${KM(TY(id).txt)}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)),
+    exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
+      const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.')},
+    whole:()=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
 }
-$('card').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='w'){st.ty=MT.TIDX[sel.t.typ]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build();window.scrollTo({top:0,behavior:'smooth'});return}
-  card(m)};
+/* Klick auf dem Lösungsblatt in Wertetabelle, auf einen Punkt oder die Gerade: direkt dort zeigen (auf dem Handy zu klein, dort öffnet sich die Hilfe) */
+function sheetClick(e,x){
+  const t=x&&x.t;if(view!=='L'||!t||!t.ks||MTH.scale()<.7)return false;
+  const f=t.kind==='draw'?figOf(t,true):{xs:[],ys:[],x:t.ks.l.x,y:t.ks.l.y,lines:[{m:t.ans.m,n:t.ans.n,name:''}]};
+  const w=MTH.hit(e,f,50);if(!w)return false;
+  MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),f,w);return true;
+}
+MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>regen(true);

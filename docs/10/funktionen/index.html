@@ -68,8 +68,86 @@ button,input{font:inherit;color:inherit}
 .top .sub a{color:var(--ak);font-weight:600}
 .top .sub a:hover{text-decoration:underline}
 .top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
-/* Hilfe: Tabelle und Koordinatensystem auf dem Handy nicht breiter als die Karte */
-.out svg.ks{max-width:100%;height:auto!important}.out .pg table.wt{max-width:100%}
+/* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
+   #pages, .qs, .help und .out und kommen deshalb weder in das PDF noch in den Ausdruck.
+   Breit (ab 1640px): Hilfe immer rechts neben dem Blatt. Laptop (über 900px): Hilfe unter dem Blatt, offen links
+   genau am Platz der Einstellungen. Das Blatt darf sich beim Öffnen und Schließen nie bewegen. Schmal: Hilfe unter dem Blatt, offen von unten eingeschoben. */
+.wrap>.pan{grid-column:1;grid-row:1/span 2}.wrap>main{grid-column:2;grid-row:1}.wrap>.help{grid-column:2;grid-row:2;margin-top:0}
+.help{scroll-margin-top:12px}
+.help .hh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.help .x{display:none;flex:none;min-height:40px;padding:4px 12px;font-size:15px}
+.hopen .help .x{display:inline-flex}
+.help h2:focus{outline:none}.hopen .help h2{font-size:20px}.hopen .hint .low{visibility:hidden}
+.hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
+.hint a{color:var(--ak);font-weight:600}
+.hint svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px;margin-right:2px}
+
+@media(max-width:900px){
+  .wrap>.pan,.wrap>main,.wrap>.help{grid-column:1;grid-row:auto}
+}
+@media(min-width:1640px){
+  .wrap{grid-template-columns:330px minmax(0,1fr) 360px}
+  .wrap>.pan{grid-row:1}
+  .wrap>.help{grid-column:3;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain}
+  .hopen .help .x,.hint .low{display:none}
+}
+@media(min-width:900.02px) and (max-width:1639.98px){
+  .wrap{grid-template-columns:clamp(330px,28vw,360px) minmax(0,1fr)}
+  .hopen .wrap{grid-template-rows:auto var(--hh,0)}   /* Platz der Hilfe unter dem Blatt bleibt frei, sonst springt die Seite am Ende */
+  .hopen .wrap>.pan{display:none}
+  .hopen .wrap>.help{grid-column:1;grid-row:1;animation:hin .15s ease-out;position:sticky;top:12px;max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:900px){
+  .hopen .help{position:fixed;z-index:50;left:0;right:0;bottom:0;max-height:68vh;overflow:auto;overscroll-behavior:contain;border-radius:14px 14px 0 0;border-width:1px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.28);padding:0 16px 20px;animation:hup .22s ease-out}
+  .hopen .help .hh{position:sticky;top:0;z-index:1;background:var(--panel);padding:10px 0 8px;align-items:center}
+  .hopen .help .intro,.hopen .help .chips{display:none}
+  .hopen .card{margin-top:0}
+  .hopen body{padding-bottom:68vh}
+}
+@keyframes hin{from{opacity:0}}
+@keyframes hup{from{transform:translateY(40%);opacity:0}}
+
+/* „?“ neben jeder Aufgabe: eigene Ebene über den Blättern, wird nicht mitverkleinert */
+.pgwrap{position:relative}
+.qs{position:absolute;inset:0;pointer-events:none}
+.qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
+.qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
+.qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
+.qs button::after{content:"";position:absolute;inset:-8px}.qs button.sm::after{inset:0 -8px}
+.qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
+.qs button:hover svg,.qs button[aria-pressed=true] svg{stroke:#fff}
+.qs button:focus-visible{outline:2px solid #2d69af;outline-offset:2px}
+#pages [data-l]{cursor:pointer;border-radius:1mm;outline:2px solid transparent;outline-offset:1mm;transition:outline-color .15s}#pages tr[data-l]{outline-offset:-1px}
+@media(hover:hover){#pages [data-l]:hover{outline-color:#c9dcf1}}
+#pages [data-l].on{outline-color:#2d69af}
+
+/* Karte: vier Wege zur Hilfe */
+.card .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.card .pick .btn{padding:8px 6px;font-size:15px;line-height:1.2}
+.card .pick .btn[aria-pressed=true]{background:var(--ak);color:#fff}
+.out .fin{margin:6px 0}
+.out .sol{overflow-x:auto;overflow-y:hidden}
+.out .gq{color:#111;margin-top:10px!important}
+.marks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.marks button{min-height:36px;padding:4px 11px;border:1px solid #d8dde6;border-radius:18px;background:#fff;color:#14171f;font-size:14px;cursor:pointer}
+.marks button[aria-pressed=true]{border-color:#c8430a;background:#fff1ea;color:#a83505}
+.marks button:focus-visible{outline:3px solid #2d69af;outline-offset:2px}
+.out .tip{border-left:3px solid #2d69af;background:#f4f7fc;padding:6px 10px;margin:0 0 10px}
+.out .btn{--ak:#2d69af}
+.out .fig{max-width:440px}
+.out .fig .pg{width:auto;height:auto;background:none;overflow:visible}
+.out .fig table.wt{width:100%!important}
+.out .fig svg.ks{width:100%!important;height:auto!important}
+.out .fig .wt .lv.v{visibility:visible}
+.out .cap{min-height:3em;font-size:15px}
+
+/* Anklickbare Bilder (Punkte, Wertetabelle, Steigungsdreieck): Farbe nur am Bildschirm, deutlich anders als Tinte und Lösungsblau */
+.act td:not(:first-child),.act svg.ks,#pages.show-lsg .wt td:not(:first-child){cursor:pointer}
+td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
+.act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
+.mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
+@keyframes mkin{from{opacity:0}}
+@media print{.qs,.hint,.hopen .help{display:none!important}}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt */try{var t=localStorage.getItem('mathe-tonak-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style id="sheetcss">
@@ -90,13 +168,16 @@ button,input{font:inherit;color:inherit}
 .pg .vf i{font-style:normal;display:inline-block;width:56mm;border-bottom:.5pt solid #111;height:5mm;color:#14328c;font-weight:700}
 .pg .fd{position:relative;border:.6pt solid #9a9a9a;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 270 270'><path d='M0 0V270M0 0H270M5 0V270M0 5H270M10 0V270M0 10H270M15 0V270M0 15H270M20 0V270M0 20H270M25 0V270M0 25H270M30 0V270M0 30H270M35 0V270M0 35H270M40 0V270M0 40H270M45 0V270M0 45H270M50 0V270M0 50H270M55 0V270M0 55H270M60 0V270M0 60H270M65 0V270M0 65H270M70 0V270M0 70H270M75 0V270M0 75H270M80 0V270M0 80H270M85 0V270M0 85H270M90 0V270M0 90H270M95 0V270M0 95H270M100 0V270M0 100H270M105 0V270M0 105H270M110 0V270M0 110H270M115 0V270M0 115H270M120 0V270M0 120H270M125 0V270M0 125H270M130 0V270M0 130H270M135 0V270M0 135H270M140 0V270M0 140H270M145 0V270M0 145H270M150 0V270M0 150H270M155 0V270M0 155H270M160 0V270M0 160H270M165 0V270M0 165H270M170 0V270M0 170H270M175 0V270M0 175H270M180 0V270M0 180H270M185 0V270M0 185H270M190 0V270M0 190H270M195 0V270M0 195H270M200 0V270M0 200H270M205 0V270M0 205H270M210 0V270M0 210H270M215 0V270M0 215H270M220 0V270M0 220H270M225 0V270M0 225H270M230 0V270M0 230H270M235 0V270M0 235H270M240 0V270M0 240H270M245 0V270M0 245H270M250 0V270M0 250H270M255 0V270M0 255H270M260 0V270M0 260H270M265 0V270M0 265H270M270 0V270M0 270H270' stroke='%23d9d9d9' stroke-width='.25' fill='none'/></svg>") 0 0/270mm 270mm no-repeat border-box}
 /* Karo als EIN Vektorbild (270 mm, Linien alle 5 mm ab der Außenkante), nicht gekachelt: keine Rundung der Kachelgröße, auf jedem Bildschirm und im PDF nur ganze Kästchen (Feldmaße sind Vielfache von 5 mm) */
-.pg .ls{position:absolute;left:3mm;top:2.2mm;right:2mm;color:#0f2a78;font-size:10.5pt;display:none}
+.pg .ls{position:absolute;left:3mm;top:2.2mm;right:2mm;color:#0f2a78;font-size:calc(10.5pt*var(--ls,1));display:none}
 .show-lsg .pg .ls{display:block}
 /* Lösung: weißer Schleier über dem ganzen Karo, die Linien bleiben nur ganz fein sichtbar */
 .show-lsg .pg .fd::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6)}
-.pg .ls>div{display:table;padding:0 .8mm;margin:0 0 .8mm -.8mm}
+/* --ls Schriftgröße, --lg Zeilenabstand: setzt MTS.fillSol nach dem freien Platz im Rechenfeld */
+.pg .ls>div{display:table;padding:0 .8mm;margin:0 0 var(--lg,.8mm) -.8mm}
+.pg .ls>div.zw{display:flex;align-items:center;width:100%}.pg .ls>div.zw>span{flex:0 0 auto;white-space:nowrap}
+.pg .ls>div.zl{display:grid;grid-template-columns:38mm 1fr;align-items:center;width:100%}
 .pg .ls .katex{font-size:1.05em}
-.pg .gf .ls{font-size:9.5pt}
+.pg .gf .ls{font-size:calc(9.5pt*var(--ls,1))}
 .pg .gr{margin-top:3mm}
 .pg .gr h2{font-size:13pt;color:#2d69af;margin:0;padding-bottom:1mm;border-bottom:.8pt solid #2d69af}
 .pg .g4{display:flex;justify-content:space-between;margin-bottom:3mm}
@@ -160,20 +241,21 @@ button,input{font:inherit;color:inherit}
   </div>
 </div>
 <p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle, auf die Punkte und auf die Geraden klicken.</span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
-<section class="help" aria-labelledby="hT">
-  <h2 id="hT">Hilfe zu einer Aufgabe</h2>
-  <p>Du kommst bei einer Aufgabe nicht weiter? Wähle sie aus. Mit der Blattnummer oben kannst du auch ein älteres Blatt öffnen.</p>
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
   <div id="card"></div>
 </section>
-</main>
 </div>
 
 <script src="../../katex/katex.min.js"></script>
 <script>
-/* mathe-to · Themenverzeichnis (Startseite, Blattnummern, Build)
+/* mathe-tonak · Themenverzeichnis (Startseite, Blattnummern, Build)
    Aufbau: Klasse → Bereiche (Überschriften auf der Startseite) → Themen (Kacheln, je eine Seite).
    Die Adresse enthält nur Klasse und slug (…/10/gleichungen/), nicht den Bereich: Themen dürfen also
    später in einen anderen Bereich wandern, ohne dass Links und QR-Codes kaputtgehen.
@@ -188,7 +270,7 @@ var MT_THEMEN = {
       { titel: 'Themen der Klasse 10', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution', fertig: true, version: 1, eingefroren: false },
         { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Rechtwinklige und allgemeine Dreiecke, Sinus- und Kosinussatz', fertig: false },
-        { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: false },
+        { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
         { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Zerfall, Gleichungen, Anwendungen', fertig: false }
       ] },
       { titel: 'Grundlagen', text: 'Wiederholung aus den Klassen 7 bis 9 – das brauchst du in jedem Thema', themen: [
@@ -306,6 +388,35 @@ function fitPages(wrapId, pagesId) {
   return fit;
 }
 
+/* Musterlösung an das Rechenfeld anpassen: Ist im Feld viel frei, wird die Schrift größer (bis 1,25-fach) und der
+   Zeilenabstand weiter. Felder nebeneinander bekommen dieselbe Größe, und keine Rechnung darf neu umbrechen (Sätze schon). */
+const SIZES = [1.25, 1.12];
+let filled = null;                                          // je Blatt nur einmal rechnen, und erst wenn die Lösung gezeigt oder als PDF gebraucht wird
+function fillSol(pagesId) {
+  const root = $(pagesId); if (!root.firstElementChild || filled === root.firstElementChild) return; filled = root.firstElementChild;
+  const rows = [...root.querySelectorAll('.rw,.g4')].map(r => [...r.querySelectorAll('.fd>.ls')].filter(l => l.children.length)).filter(r => r.length);
+  const all = rows.flat(), kids = new Map();
+  const breit = k => k.scrollWidth <= k.parentNode.clientWidth + 4 && (!k.classList.contains('zw') || [...k.children].every(s => s.firstElementChild.offsetWidth <= s.clientWidth - 12));
+  const satz = k => [...k.childNodes].some(n => n.nodeType === 3);
+  const set = (l, v) => v === 1 ? l.style.removeProperty('--ls') : l.style.setProperty('--ls', v);
+  all.forEach(l => { l.removeAttribute('style'); });
+  /* Formeln in Sätzen bleiben zusammen („n = −2“ nie auf zwei Zeilen), nur lange Aufzählungen dürfen umbrechen */
+  const inl = all.flatMap(l => [...l.children].filter(satz).flatMap(k => [...k.children].filter(x => x.classList.contains('katex')).map(x => ({ x, w: l.clientWidth }))));
+  inl.forEach(o => { o.x.style.whiteSpace = 'nowrap'; });
+  inl.filter(o => o.x.offsetWidth > o.w * .6).forEach(o => { o.x.style.whiteSpace = ''; });
+  all.forEach(l => kids.set(l, [...l.children].map(k => k.offsetHeight)));
+  let open = rows;
+  SIZES.forEach(v => {                                      // erst alle setzen, dann alle messen: nur ein Layout je Stufe
+    open.forEach(r => r.forEach(l => set(l, v)));
+    const bad = open.filter(r => !r.every(l => l.offsetHeight <= l.parentNode.clientHeight * .8 && l.scrollWidth <= l.clientWidth + 1
+      && [...l.children].every((k, i) => breit(k) && (satz(k) || k.offsetHeight <= kids.get(l)[i] * v * 1.1 + 1))));
+    open = bad;
+  });
+  open.forEach(r => r.forEach(l => set(l, 1)));
+  const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / l.children.length)));
+  rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
+}
+
 /* PDF ohne Bibliotheken: Jede Seite wird als SVG mit eingebettetem HTML gezeichnet, als JPEG gespeichert und in ein
    einfaches PDF gesetzt. Das Stylesheet der Seite wird als Ganzes mitgegeben – nicht die berechneten Stile jedes
    einzelnen Elements (das waren 18 MB je Seite und dauerte Sekunden). */
@@ -387,15 +498,15 @@ function sheetDoc(base, html, mode, title) {
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${base}katex/katex.min.css"><style>${$('sheetcss').textContent} body{margin:0;background:#888}@media screen{.pg{margin:10px auto}}</style></head><body><div class="${mode === 'L' ? 'show-lsg' : ''}">${html}</div><script>addEventListener('load',function(){setTimeout(function(){print()},600)})<\/script></body></html>`;
 }
 
-return { fitPages, makePDF, sheetDoc };
+return { fitPages, fillSol, makePDF, sheetDoc };
 })();
-/* mathe-to · Koordinatensystem als SVG (Funktionen, trigonometrische Funktionen, Exponentialfunktionen)
+/* mathe-tonak · Koordinatensystem als SVG (Funktionen, trigonometrische Funktionen, Exponentialfunktionen)
    Läuft im Browser und in Node (liefert nur Text, braucht kein KaTeX).
    Maße im SVG in 0,1 mm (ein Kästchen = 5 mm = 50). Das Bild ist immer ganze Kästchen groß und der
    Ursprung liegt auf einer Karolinie; Ränder wachsen von selbst, wenn Beschriftungen Platz brauchen.
 
    MTK.draw({
-     x: { min: 0, max: 2*Math.PI, pi: 2, box: 3 },      // Schritt π/2, ein Schritt = 3 Kästchen, Beschriftung ½π, π, 3/2π … (π hinter dem Bruch)
+     x: { min: 0, max: 2*Math.PI, pi: 2, box: 3 },      // Schritt π/2, ein Schritt = 3 Kästchen, Beschriftung π/2, π, 3π/2 … (π im Zähler)
      y: { min: -1.5, max: 1.5, step: .5, box: 1, every: 2 },   // Schritt 0,5 = 1 Kästchen, nur jede 2. Marke beschriften
      graphs: [{ f: Math.sin, label: 'f', at: [2, 1.1] }],
      points: [{ x: Math.PI/2, y: 1, label: 'H' }],
@@ -423,12 +534,11 @@ const dflt = (v, d) => v === undefined || v === null ? d : v;
 /* Zahl mit Dezimalkomma, höchstens 4 Nachkommastellen (ohne Vorzeichen, das setzt lab()) */
 function num(v) { return String(+Math.abs(v).toFixed(4)).replace('.', ','); }
 
-/* Beschriftung der k-ten Marke: { neg, n, d, s } – d > 0 heißt Bruch n/d, s steht dahinter (π) */
+/* Beschriftung der k-ten Marke: { neg, n, d } – d > 0 heißt Bruch n/d */
 function tick(a, k) {
   if (a.pi) {
     const g = gcd(k, a.pi), n = k / g, d = a.pi / g;
-    if (d === 1) return { neg: n < 0, n: (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π', d: 0 };
-    return { neg: n < 0, n: String(Math.abs(n)), d: d, s: 'π' };                  // ½π, 3/2π: π hinter dem Bruch
+    return { neg: n < 0, n: (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π', d: d === 1 ? 0 : d };   // π/2, 3π/2: π im Zähler
   }
   const v = k * a.step;
   return { neg: v < 0 && Math.abs(v) > 1e-9, n: num(v) + (a.deg ? '°' : ''), d: 0 };
@@ -464,7 +574,7 @@ function draw(spec) {
     return `<text x="${r1(x)}" y="${r1(y)}"${anchor ? ` text-anchor="${anchor}"` : ''}${fs !== FS ? ` font-size="${fs}"` : ''}${o.it ? ` font-family='${MATH}' font-style="italic"` : ''}${o.col ? ` fill="${o.col}"` : ''}>${body}</text>`;
   }
   const fw = l => Math.max(tw(l.n, FF), tw(l.d, FF)) + 6;                                     // Breite des Bruchs
-  const lw = l => l.d ? fw(l) + (l.s ? tw(l.s, FS) + 2 : 0) : tw(l.n, FS);                  // Breite ohne Minus
+  const lw = l => l.d ? fw(l) : tw(l.n, FS);                  // Breite ohne Minus
   /* Marken-Beschriftung, ym = senkrechte Mitte; 'middle': Zahl mittig (Minus hängt links davor), 'end': rechtsbündig */
   function lab(l, x, ym, anchor) {
     const bw = lw(l);
@@ -472,8 +582,7 @@ function draw(spec) {
     let o = l.neg ? T(left - 1, ym + (l.d ? 8 : 11), '−', 'end') : '';
     if (!l.d) return o + T(c, ym + 11, l.n, 'middle');
     const w = fw(l), fc = left + w / 2, ml = l.neg ? 27 : 0;                    // weiße Fläche: Linien (z. B. Polstellen) laufen nicht durch den Bruch
-    return `<rect x="${r1(left - ml - 1)}" y="${r1(ym - 23)}" width="${r1(bw + ml + 2)}" height="50" fill="#fff"/>` + o + T(fc, ym - 5, l.n, 'middle', { fs: FF }) + `<path d="M${r1(left + 1)} ${r1(ym)}H${r1(left + w - 1)}" stroke="${INK}" stroke-width="2"/>` + T(fc, ym + 22, l.d, 'middle', { fs: FF })
-      + (l.s ? T(left + w + 2, ym + 8, l.s, 'start') : '');
+    return `<rect x="${r1(left - ml - 1)}" y="${r1(ym - 23)}" width="${r1(bw + ml + 2)}" height="50" fill="#fff"/>` + o + T(fc, ym - 5, l.n, 'middle', { fs: FF }) + `<path d="M${r1(left + 1)} ${r1(ym)}H${r1(left + w - 1)}" stroke="${INK}" stroke-width="2"/>` + T(fc, ym + 22, l.d, 'middle', { fs: FF });
   }
   const marks = a => { const k = []; for (let i = Math.ceil(a.min / a.step - 1e-9); i <= Math.floor(a.max / a.step + 1e-9); i++) k.push(i); return k; };
 
@@ -556,6 +665,290 @@ function draw(spec) {
 return { draw, svg: spec => draw(spec).svg, tick, num };
 })();
 if (typeof module !== 'undefined') module.exports = MTK;
+/* mathe-tonak · Hilfe direkt am Blatt: „?“ neben den Aufgaben, Hilfefenster mit vier Wegen, anklickbare Bilder.
+   Aussehen in shared/hilfe.css. Braucht auf der Seite #pgwrap, #pages (Aufgaben tragen data-l="2a"), #hilfe, #hT, #hX, #chips, #card.
+
+   MTH.init({
+     fit, KM,                                // Blatt einpassen; Text mit $Formeln$ setzen
+     items(): [{ l, … }],                    // Aufgaben des Blatts, l = Kennung wie in data-l
+     view(x): {                              // was die Hilfe zu einer Aufgabe zeigt; fehlt ein Teil, fehlt auch sein Knopf
+       head, typ,                            // Aufgabe (HTML), Zeile darunter
+       expl: { e, s: […], a }, eh, note,     // Erklären lassen: Text, Überschrift, Zusatz (HTML)
+       tip, n, step(k, done), shown(k, done, el),      // Lösung in Schritten: k von n Schritten zeigen; danach aufrufen
+       fresh(), ex(e), exShown(e, el),       // Zweites Beispiel: neue Aufgabe, HTML, danach aufrufen
+       whole() },                            // Ganzes Arbeitsblatt
+     sheetClick(ereignis, x)                 // true = Klick auf dem Blatt ist schon verarbeitet
+   });  MTH.reset() nach jedem neuen Blatt.
+
+   Anklickbares Bild: f = { x, y,            // Achsen wie in MTK.draw
+     xs, ys, say(i), names: […], noX,        // Punkte, Satz dazu, Knöpfe; noX = keine Zahl an der x-Achse (π-Achse)
+     lines: [{ m, n, name }] }               // Geraden mit verschiebbarem Steigungsdreieck */
+var MTH = (function () {
+'use strict';
+const $ = id => document.getElementById(id), root = document.documentElement;
+const COL = '#c8430a';                                      // nur am Bildschirm, nie im PDF
+const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg>';
+let o = null, cur = null, layer = null, list = [], v = null, step = 0, ex = null;
+
+const tasks = () => [...$('pages').querySelectorAll('[data-l]')];
+const taskEl = l => tasks().find(e => e.dataset.l === l);
+const scale = () => { const p = $('pages').querySelector('.pg'); return p ? p.getBoundingClientRect().width / p.offsetWidth : 1; };
+
+/* ---------- „?“ neben jeder Aufgabe ---------- */
+/* Eigene Ebene über den Blättern. a) links neben der Aufgabe, b) in der Lücke zwischen den Spalten;
+   auf dem Handy ist die Lücke zu eng, dann rechts. Tabellenzeilen bekommen dort ein kleineres Zeichen. */
+function place() {
+  if (!layer || !layer.children.length) return;
+  const z = layer.getBoundingClientRect(), sc = scale(), small = sc < .9, els = tasks();
+  [...layer.children].forEach((b, i) => {
+    const e = els[i]; if (!e) return;
+    const r = e.getBoundingClientRect(), tr = e.tagName === 'TR', first = e.querySelector('.tq,.st'), s = tr && sc < .7 ? 15 : 24;
+    const right = small && e.classList.contains('tk') && e.previousElementSibling;
+    const mid = tr ? r.height / 2 : first.matches('.tx,.st') ? 13 * sc : first.getBoundingClientRect().height / 2;   // Mitte der ersten Zeile
+    b.classList.toggle('sm', s < 24);
+    b.style.left = (right ? r.right - z.left + 5 : r.left - z.left - s - (small ? 5 : 7)) + 'px';
+    b.style.top = (r.top - z.top + mid - s / 2) + 'px';
+  });
+}
+
+/* ---------- Hilfefenster ---------- */
+function select(l) {
+  cur = l; v = l === null ? null : o.view(list.find(x => x.l === l)); step = 0; ex = null;
+  tasks().forEach(e => e.classList.toggle('on', e.dataset.l === l));
+  [...layer.children, ...$('chips').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  if (v) card(null); else $('card').innerHTML = '';
+}
+/* Aufgabe öffnen; ein zweiter Klick auf dieselbe Aufgabe schließt die Hilfe wieder */
+function open(l) {
+  const e = taskEl(l); if (!e) return;
+  if (cur === l) { close(true); return; }
+  const before = e.getBoundingClientRect().top;
+  if (cur === null) $('hilfe').parentNode.style.setProperty('--hh', $('hilfe').offsetHeight + 'px');
+  root.classList.add('hopen'); select(l);
+  o.fit(); place();
+  /* Das Blatt bleibt stehen. Nur wenn die Aufgabe nicht zu sehen ist oder unter dem Fenster liegt (schmal), rückt sie nach oben */
+  const h = $('hilfe'), low = getComputedStyle(h).position === 'fixed', r = e.getBoundingClientRect();
+  const bottom = low ? .32 * innerHeight : innerHeight;       // das Fenster wächst mit dem Inhalt bis 68vh (hilfe.css)
+  const ok = (low ? before >= 0 : before + r.height >= 60) && before + Math.min(r.height, low ? 120 : 24) <= bottom;
+  scrollBy({ top: r.top - (ok ? before : low ? 24 : 60), behavior: 'instant' });
+  h.scrollTop = 0; $('hT').focus({ preventScroll: true });
+}
+function close(back) {
+  const l = cur, e = l !== null && taskEl(l), before = e && e.getBoundingClientRect().top;
+  root.classList.remove('hopen'); select(null);
+  if (!back) return;
+  o.fit(); place();
+  if (e) scrollBy({ top: e.getBoundingClientRect().top - before, behavior: 'instant' });
+  const b = [...layer.children].find(x => x.dataset.l === l); if (b) b.focus({ preventScroll: true });
+}
+/* nach jedem neuen Blatt */
+function reset() {
+  close(false); const all = o.items(); list = tasks().map(e => all.find(x => x.l === e.dataset.l)).filter(Boolean);   // Reihenfolge wie auf dem Blatt
+  layer.innerHTML = tasks().map(e => `<button type="button" data-l="${e.dataset.l}" aria-pressed="false" aria-label="Hilfe zu Aufgabe ${e.dataset.l}">${ICON}</button>`).join('');
+  $('chips').innerHTML = list.map(x => `<button type="button" data-l="${x.l}" aria-pressed="false">${x.l}</button>`).join('');
+  place();
+}
+
+/* ---------- Karte: vier Wege zur Hilfe ---------- */
+function card(mode) {
+  const btn = (m, n) => `<button type="button" class="btn o" data-m="${m}" aria-pressed="${m === mode}">${n}</button>`, E = v.expl, done = step > v.n;
+  let h = `<div class="card"><div><b>Aufgabe ${cur}:</b> ${v.head}</div><span class="typ">${v.typ}</span><div class="pick">`
+    + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + '</div>';
+  if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${o.KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + o.KM(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${o.KM(E.a)}</p>` : ''}${v.note || ''}</div>`;
+  if (mode === 's') h += `<div class="out"><div class="tip"><b>So fängst du an:</b> ${o.KM(v.tip || E.s[0])}</div>${v.step(step - 1, done)}</div>`
+    + (done ? '' : '<div class="pick"><button type="button" class="btn" data-m="next">Nächster Schritt</button><button type="button" class="btn o" data-m="all">Ganze Lösung zeigen</button></div>');
+  if (mode === 'b') h += `<div class="out"><h4>Neues Beispiel</h4>${v.ex(ex)}<div class="row"><button type="button" class="btn o" data-m="b">Noch ein Beispiel</button></div></div>`;
+  const c = $('card'); c.innerHTML = h + '</div>';
+  // breite Rechnungen etwas kleiner setzen statt seitlich scrollen
+  c.querySelectorAll('.sol').forEach(e => { if (e.scrollWidth > e.clientWidth) e.style.fontSize = Math.max(.7, .98 * e.clientWidth / e.scrollWidth) + 'em'; });
+  if (mode === 's' && v.shown) v.shown(step - 1, done, c);
+  if (mode === 'b' && v.exShown) v.exShown(ex, c);
+}
+function choose(m) {
+  if (m === 'w') { v.whole(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (m === 'b') ex = v.fresh();
+  if (m === 's') step = 1;
+  if (m === 'next') step++;
+  if (m === 'all') step = v.n + 1;
+  const on = m === 'next' || m === 'all', c = $('card');
+  card(on ? 's' : m);
+  // nach dem Neuzeichnen: Tastatur bleibt am selben Knopf, der neue Schritt ist zu sehen
+  (c.querySelector(`button[data-m="${m}"]`) || c.querySelector('button[data-m="s"]')).focus({ preventScroll: true });
+  if (on) { const e = c.firstElementChild.lastElementChild; reveal(step > v.n ? e.lastElementChild : e); }
+}
+/* nur im Hilfefenster rollen, das Blatt bleibt stehen */
+function reveal(e) {
+  const h = $('hilfe'), a = h.getBoundingClientRect(), r = e.getBoundingClientRect(), d = r.bottom + 12 - Math.min(a.bottom, innerHeight);
+  if (d > 0) h.scrollTop += Math.min(d, Math.max(0, r.top - a.top - 60));
+}
+
+function init(opt) {
+  o = opt;
+  layer = document.createElement('div'); layer.className = 'qs'; $('pgwrap').appendChild(layer);
+  const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
+  layer.onclick = go; $('chips').onclick = go;
+  $('pages').addEventListener('click', e => {
+    const t = e.target.closest('[data-l]'); if (!t || String(getSelection())) return;
+    if (!o.sheetClick || !o.sheetClick(e, list.find(x => x.l === t.dataset.l))) open(t.dataset.l);
+  });
+  $('card').onclick = e => { const b = e.target.closest('button[data-m]'); if (b) choose(b.dataset.m); };
+  $('hX').onclick = () => close(true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur !== null) close(true); });
+  const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(place))); ob.observe($('pgwrap')); ob.observe($('pages'));
+  if (document.fonts) document.fonts.addEventListener('loadingdone', place);
+}
+
+/* Grundlagen-Training: eine Hilfe für alle Teilaufgaben a) bis d), Rechnung Zeile für Zeile */
+function grund(g, K, expl) {
+  const lines = g.items.flatMap((x, i) => x.s.map(s => ({ i, s })));
+  return { head: o.KM(g.title), typ: 'Grundlagen-Training', expl, n: lines.length,
+    step: k => { let h = '', last = -1; lines.slice(0, k).forEach(l => { if (l.i !== last) h += `<div class="gq">${'abcd'[l.i]})&nbsp;${K(g.items[l.i].q)}</div>`; last = l.i; h += '<div>' + K(l.s) + '</div>'; }); return k ? `<div class="sol">${h}</div>` : ''; } };
+}
+
+/* ---------- Anklickbare Bilder ---------- */
+/* Maße wie in koord.js: 1 Kästchen = 50 */
+const un = a => (a.box || 1) * 50 / (a.pi ? Math.PI / a.pi : a.step || 1);
+const num = x => (x < 0 ? '−' : '') + String(+Math.abs(x).toFixed(2)).replace('.', ',');
+const inY = (f, y) => y >= f.y.min - 1e-9 && y <= f.y.max + 1e-9;
+const inside = (f, i) => inY(f, f.ys[i]) && f.xs[i] >= f.x.min - 1e-9 && f.xs[i] <= f.x.max + 1e-9;
+function unmark(el) { el.querySelectorAll('.mk').forEach(e => e.remove()); el.querySelectorAll('td.hi').forEach(e => e.classList.remove('hi')); el.querySelectorAll('.marks button').forEach(b => b.setAttribute('aria-pressed', 'false')); }
+const dash = (c, d) => `<path class="${c}" d="${d}" stroke="${COL}" stroke-width="7" stroke-dasharray="17 11" fill="none"/>`;
+const txt = (c, x, y, t, a) => `<text class="${c}" x="${x}" y="${y}" text-anchor="${a}" fill="${COL}" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke" font-weight="700" font-size="34" font-family='KaTeX_Main,"Times New Roman",serif'>${t}</text>`;
+const dot = (c, x, y) => `<circle class="${c}" cx="${x}" cy="${y}" r="15" fill="${COL}" stroke="#fff" stroke-width="4"/>`;
+function put(el, html) {
+  const svg = [...el.querySelectorAll('svg.ks')].find(s => s.getClientRects().length); if (!svg) return;
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'mk'); g.innerHTML = html; svg.appendChild(g);
+}
+const press = (el, k, i) => { const b = el.querySelector(`.marks button[data-${k}="${i}"]`); if (b) b.setAttribute('aria-pressed', 'true'); };
+
+/* Punkt: gestrichelt von der x-Achse senkrecht zum Punkt und waagerecht zur y-Achse, dazu die Spalte der Wertetabelle */
+function mark(el, f, i) {
+  unmark(el); press(el, 'p', i);
+  el.querySelectorAll('table.wt tr').forEach(r => r.cells[i + 1].classList.add('hi'));
+  if (!inside(f, i)) return;
+  // y-Wert links der Achse, bei Punkten knapp links davon rechts, sonst verdeckt ihn der Punkt
+  const X = f.xs[i] * un(f.x), Y = -f.ys[i] * un(f.y), n = num(f.xs[i]).replace('−', '');
+  put(el, (X && Y ? dash('s1', `M${X} 0V${Y}`) + dash('s3', `M${X} ${Y}H0`) : '')
+    + (X && !f.noX ? txt('s1', X + 8.5 * n.replace(',', '').length + (n.includes(',') ? 5 : 0), 37, num(f.xs[i]), 'end') : '') + (Y ? txt('s3', X < 0 && X > -120 ? 15 : -13, Y + 11, num(f.ys[i]), X < 0 && X > -120 ? 'start' : 'end') : '') + dot('s2', X, Y));
+}
+/* Steigung als Bruch [Zähler, Nenner]; null, wenn der Nenner zu groß ist */
+function frac(m) { for (let d = 1; d <= 12; d++) if (Math.abs(m * d - Math.round(m * d)) < 1e-7) return [Math.round(m * d), d]; return null; }
+/* alle Plätze für das Steigungsdreieck: [x0, Δx, Δy, y0], möglichst an Gitterpunkten und groß genug zum Erkennen */
+function places(f, l) {
+  const q = frac(l.m), sx = f.x.step || 1, sy = f.y.step || 1; if (!q || !q[0]) return [];
+  const k = Math.max(1, Math.ceil(.8 * sx / q[1]), Math.ceil(.8 * sy / Math.abs(q[0]))), dx = q[1] * k, dy = q[0] * k, all = [];
+  for (let x = Math.ceil(f.x.min); x + dx <= f.x.max + 1e-9; x++) { const y = l.m * x + l.n; if (inY(f, y) && inY(f, y + dy)) all.push([x, dx, dy, y]); }
+  const grid = all.filter(p => Math.abs(p[3] - Math.round(p[3])) < 1e-7);
+  return grid.length ? grid : all;
+}
+/* Steigungsdreieck an der Geraden j: at = angeklickte x-Stelle; ohne at wandert es bei jedem Klick einen Platz weiter */
+function tri(el, f, j, at) {
+  const l = f.lines[j], P = places(f, l); if (!P.length) return '';
+  const was = el.dataset.tri === undefined || +el.dataset.line !== j ? -1 : +el.dataset.tri;
+  const near = x => P.reduce((b, p, i) => Math.abs(p[0] + p[1] / 2 - x) < Math.abs(P[b][0] + P[b][1] / 2 - x) ? i : b, 0);
+  const i = at !== undefined ? near(at) : was < 0 ? near(P[0][1] / 2) : (was + 1) % P.length;
+  el.dataset.tri = i; el.dataset.line = j;
+  unmark(el); press(el, 's', j);
+  const [x, dx, dy, y] = P[i], X = x * un(f.x), X2 = (x + dx) * un(f.x), Y = -y * un(f.y), Y2 = -(y + dy) * un(f.y), up = dy > 0;
+  put(el, `<path class="s2" d="M${X} ${Y}H${X2}V${Y2}z" fill="${COL}" fill-opacity=".13"/>`
+    + `<path class="s1" d="M${X} ${Y}H${X2}" stroke="${COL}" stroke-width="7" fill="none"/><path class="s3" d="M${X2} ${Y}V${Y2}" stroke="${COL}" stroke-width="7" fill="none"/>`
+    + txt('s1', (X + X2) / 2, Y + (up ? 38 : -13), num(dx), 'middle') + txt('s3', X2 + 13, (Y + Y2) / 2 + 11, num(dy), 'start') + dot('s1', X, Y) + dot('s3', X2, Y2));
+  const q = frac(l.m), z = q[1] === 1 ? String(q[0]) : `${q[0] < 0 ? '-' : ''}\\frac{${Math.abs(q[0])}}{${q[1]}}`, roh = `\\frac{${dy}}{${dx}}`;
+  return o.KM(`${l.name ? `$${l.name}$: ` : ''}${num(dx)} nach rechts, ${num(Math.abs(dy))} nach ${up ? 'oben' : 'unten'}, also $m = \\frac{\\Delta y}{\\Delta x} = ${roh}${roh === z ? '' : ' = ' + z}$.${P.length > 1 ? ' Egal, wo du das Steigungsdreieck anlegst: Die Steigung bleibt gleich.' : ''}`);
+}
+/* Was liegt unter dem Klick? { p: Nr. } Spalte oder Punkt, { s: Gerade, x } oder null. near: Umkreis eines Punkts (50 = 5 mm) */
+function hit(e, f, near) {
+  const td = e.target.closest('table.wt td'); if (td) return td.cellIndex ? { p: td.cellIndex - 1 } : null;
+  const svg = e.target.closest('svg.ks'); if (!svg) return null;
+  const r = svg.getBoundingClientRect(), b = svg.viewBox.baseVal, k = b.width / r.width, ux = un(f.x), uy = un(f.y);
+  const X = b.x + (e.clientX - r.left) * k, Y = b.y + (e.clientY - r.top) * k;
+  let best = null, d = near;
+  f.xs.forEach((a, i) => { if (!inside(f, i)) return; const q = Math.hypot(a * ux - X, -f.ys[i] * uy - Y); if (q < d) { d = q; best = { p: i }; } });
+  if (best) return best;
+  d = 45;
+  (f.lines || []).forEach((l, j) => { const q = Math.abs(-(l.m * X / ux + l.n) * uy - Y) / Math.hypot(1, l.m * uy / ux); if (q < d && places(f, l).length) { d = q; best = { s: j, x: X / ux }; } });
+  return best;
+}
+/* Treffer zeigen; gibt den Satz dazu zurück */
+function show(el, f, w) { if (w.p !== undefined) { mark(el, f, w.p); return o.KM(f.say(w.p)); } return tri(el, f, w.s, w.x); }
+
+/* Bild in der Hilfe: svg (HTML davor, z. B. Wertetabelle, in pre), Knöpfe, Satz */
+function figHTML(svg, f, pre) {
+  const b = !f ? '' : (f.names || []).map((n, i) => n ? `<button type="button" data-p="${i}" aria-pressed="false">${o.KM(n)}</button>` : '').join('')
+    + (f.lines || []).map((l, j) => places(f, l).length ? `<button type="button" data-s="${j}" aria-pressed="false">Steigungsdreieck${f.lines.length > 1 ? ' ' + o.KM(`$${l.name}$`) : ''}</button>` : '').join('');
+  return `<div class="fig"><div class="pg">${pre || ''}${svg}</div>${b ? `<div class="marks">${b}</div>` : ''}${f ? '<p class="cap" aria-live="polite"></p>' : ''}</div>`;
+}
+/* Bild verknüpfen (Maus, Finger, Tastatur); start = was zuerst gezeigt wird, sonst steht hint da */
+function bind(el, f, start, hint) {
+  const cap = el.querySelector('.cap'), go = w => { if (w) cap.innerHTML = show(el, f, w); };
+  el.classList.add('act');
+  el.querySelectorAll('table.wt tr:first-child td').forEach((td, i) => { if (i) { td.tabIndex = 0; td.setAttribute('role', 'button'); td.setAttribute('aria-label', 'x = ' + num(f.xs[i - 1]) + ' im Bild zeigen'); } });
+  el.onclick = e => { const b = e.target.closest('.marks button'); go(b ? (b.dataset.p !== undefined ? { p: +b.dataset.p } : { s: +b.dataset.s }) : hit(e, f, 80)); };
+  el.onkeydown = e => { const td = e.target.closest('td'); if (td && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go({ p: td.cellIndex - 1 }); } };
+  if (start) go(start); else cap.textContent = hint || '';
+}
+
+return { init, reset, place, open, close, scale, grund, mark, unmark, hit, show, inside, places, figHTML, bind, num };
+})();
+/* mathe-tonak · Lineare Funktionen: Bilder zu den Rechenaufgaben in der Hilfe (Nullstelle, Schnittpunkt, Punkte, Steigungsdreieck).
+   MTB.bild(Aufgabe) -> { spec für MTK.draw, f für MTH.bind, start } oder null, wenn es zur Aufgabe kein Bild gibt.
+   Läuft auch in Node (Test). */
+var MTB = (function () {
+'use strict';
+const dez = v => String(+v.toFixed(2)).replace('.', '{,}');
+const rel = v => Math.abs(v - +v.toFixed(2)) < 1e-9 ? '=' : '\\approx';
+const eq = (l, v) => `$${l} ${rel(v)} ${dez(v)}$`;
+
+/* Achse: ganze Schritte (1, 2, 5, 10 …), höchstens 8, die 0 ist immer dabei, außen bleibt etwas Luft */
+function axis(vals, st) {
+  let lo = Math.min(-1, ...vals), hi = Math.max(1, ...vals); while (hi - lo < 4) { hi++; if (hi - lo < 4) lo--; }
+  const s = Math.max(st || 1, [1, 2, 5, 10, 20, 50, 100].find(s => (hi - lo) / s <= 6) || 200);
+  return { min: Math.floor(lo / s - .2) * s, max: Math.ceil(hi / s + .2) * s, step: s, box: 2 };
+}
+
+function bild(t) {
+  const g = t.giv, a = t.ans, L = [], P = [];
+  const line = (m, n, name) => L.push({ m, n, name }), pt = (x, y, name, btn, say) => P.push({ x, y, name, btn, say });
+  const sy = n => pt(0, n, '', 'y-Achsenabschnitt', `Bei $x = 0$ schneidet der Graph die y-Achse. Dort liest du ${eq('n', n)} ab.`);
+  const auf = (p, nm) => pt(p[0], p[1], nm, `Punkt $${nm}$`, `Für ${eq('x', p[0])} ist ${eq('y', p[1])}. Der Punkt $${nm}$ liegt auf der Geraden.`);
+  let start = { p: 0 }, same = false;
+  switch (t.typ) {
+    case 'L1': case 'L3': line(a.m, a.n, ''); if (t.typ === 'L1' || a.n >= t.ks.l.y.min && a.n <= t.ks.l.y.max) sy(a.n); start = { s: 0 }; break;
+    case 'L4': line(a.m, a.n, ''); auf(g.P, 'P'); sy(a.n); break;
+    case 'L5': line(a.m, a.n, ''); auf(g.A, 'A'); auf(g.B, 'B'); sy(a.n); start = { s: 0 }; break;
+    case 'L6': line(g.m, g.n, ''); pt(a.x0, 0, 'N', 'Nullstelle $N$', `An der Nullstelle ist $y = 0$. Der Graph schneidet die x-Achse bei ${eq('x', a.x0)}.`); sy(g.n); break;
+    case 'L7': { line(g.m, g.n, ''); const y = g.m * g.P[0] + g.n;
+      if (a.on) auf(g.P, 'P');
+      else { pt(g.P[0], g.P[1], 'P', 'Punkt $P$', `$P$ hat die y-Koordinate $${dez(g.P[1])}$, der Graph aber bei ${eq('x', g.P[0])} den Wert $${dez(y)}$. $P$ liegt nicht auf dem Graphen.`);
+        pt(g.P[0], y, '', 'Wert des Graphen', `Bei ${eq('x', g.P[0])} hat der Graph den Wert ${eq('y', y)}. Das ist nicht die y-Koordinate von $P$.`); }
+      break; }
+    case 'L8': line(g.m1, g.n1, 'f'); line(g.m2, g.n2, 'g');
+      if (a.par) start = { s: 0 };
+      else pt(a.S[0], a.S[1], 'S', 'Schnittpunkt $S$', `Im Schnittpunkt haben beide Geraden denselben Wert: Bei ${eq('x', a.S[0])} ist ${eq('f(x) = g(x)', a.S[1])}.`);
+      break;
+    case 'L9p': case 'L9n': same = true; line(g.mf, g.nf, 'f'); line(a.m, a.n, 'g');
+      pt(g.P[0], g.P[1], 'P', 'Punkt $P$', `Die Gerade $g$ geht durch $P$: Für ${eq('x', g.P[0])} ist ${eq('y', g.P[1])}.`); break;
+    default: return null;
+  }
+  const say = i => P[i].say, pack = (x, y) => ({ x, y, xs: P.map(p => p.x), ys: P.map(p => p.y), names: P.map(p => p.btn), say, lines: L });
+  if (t.typ === 'L3') {                                       // Bild der Aufgabe behalten, das gedruckte Dreieck durch das bewegliche ersetzen
+    const spec = Object.assign({}, t.ks.l, { points: [], lines: [], texts: [] });
+    return { spec, f: pack(spec.x, spec.y), start };
+  }
+  const xs = P.map(p => p.x), ys = P.map(p => p.y).concat(same ? [g.nf] : []), big = Math.max(4, ...ys.map(Math.abs));
+  L.forEach(l => { for (const x of [-2, 0, 1, 2, 3]) if (Math.abs(l.m * x + l.n) <= 1.3 * big) { xs.push(x); ys.push(l.m * x + l.n); } });   // Stück der Geraden, an dem das Steigungsdreieck Platz hat
+  let x = axis(xs), y = axis(ys);
+  if (same && x.step !== y.step) { const s = Math.max(x.step, y.step); x = axis(xs, s); y = axis(ys, s); }    // gleiche Teilung, damit die Normale senkrecht aussieht
+  const pos = L.every(l => l.m > 0) ? 'ru' : L.every(l => l.m < 0) ? 'ro' : 'r';
+  const graphs = L.map((l, j) => {                            // Name der Geraden am Rand: f rechts, g links, immer über der Linie
+    const e = [(y.min - l.n) / l.m, (y.max - l.n) / l.m].sort((p, q) => p - q), xa = Math.max(x.min, e[0]), xb = Math.min(x.max, e[1]), at = j ? xa + .1 * (xb - xa) : xb - .1 * (xb - xa);
+    return Object.assign({ f: v => l.m * v + l.n }, j ? { col: '#5b6475' } : {}, l.name ? { label: l.name, at: [at, l.m * at + l.n + .3 * y.step], anchor: l.m > 0 ? 'end' : 'start' } : {});
+  });
+  return { spec: { x, y, lsg: true, graphs, points: P.map(p => ({ x: p.x, y: p.y, label: p.name, pos })) }, f: pack(x, y), start };
+}
+return { bild };
+})();
+if (typeof module !== 'undefined') module.exports = MTB;
 </script>
 <script>
 /* mathe-tonak · Lineare und quadratische Funktionen · Aufgabengeneratoren mit Lösungswegen
@@ -1117,7 +1510,7 @@ const DIFF=['Basis','Standard','Experte'], SP=['Alles','Zeichnen und Ablesen','R
 const ABC='abcdefghijklmnop';
 
 let st={art:1,sp:0,d:1,tr:false,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
-let anl=true, view='A', sheet=null, tasksIdx=[], sel=null;
+let anl=true, view='A', sheet=null;
 try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
@@ -1143,7 +1536,7 @@ function solHTML(rows){
   flush();return out.join('');
 }
 /* Wertetabelle (y-Zeile nur auf dem Lösungsblatt ausgefüllt) und Koordinatensysteme */
-const tabHTML=t=>`<table class="wt"><tr><td>${K('x')}</td>${t.tab.xs.map(x=>`<td>${K(x)}</td>`).join('')}</tr><tr><td>${K('y')}</td>${t.tab.ys.map(y=>`<td><span class="lv">${K(y)}</span></td>`).join('')}</tr></table>`;
+const tabHTML=(t,upto)=>`<table class="wt"><tr><td>${K('x')}</td>${t.tab.xs.map(x=>`<td>${K(x)}</td>`).join('')}</tr><tr><td>${K('y')}</td>${t.tab.ys.map((y,i)=>`<td><span class="lv${i<upto?' v':''}">${K(y)}</span></td>`).join('')}</tr></table>`;
 /* yr: gemeinsamer y-Bereich der Zeile, damit die Bilder von a) und b) gleich groß sind und die x-Achsen auf einer Höhe liegen */
 const ksHTML=(t,yr)=>{const D=s=>MTK.draw(Object.assign({},s,{y:Object.assign({},s.y,{min:yr[0],max:yr[1]})})).svg;return `<div class="ks2"><div class="ka">${D(t.ks.a)}</div><div class="kl">${D(t.ks.l)}</div></div>`};
 const yRow=(r,kind)=>{const m=kind==='draw'?3:2;return [Math.min(-m,...r.map(t=>t.ks.l.y.min)),Math.max(m,...r.map(t=>t.ks.l.y.max))]};
@@ -1172,7 +1565,7 @@ function build(){
     const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5);const w=wide?80:40;
     const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
     return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
-  const gItems=gb.map((x,i)=>Object.assign(x,{first:i===0,n:an+i}));
+  const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
   const head=headHTML();
   // echte Höhen messen
   const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it)+'</div>').join('');
@@ -1191,7 +1584,7 @@ function build(){
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();chips();
+  render();applyView();fit();MTH.reset();
 }
 function headHTML(){
   const has=id=>sheet.groups.some(g=>g.typ===id);
@@ -1212,14 +1605,14 @@ function itemHTML(it){
     if(it.first||it.cont)h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${it.cont?'(Fortsetzung)':KM(it.g.txt)}</div>`;
     return h+`<div class="rw"${gap(it)}>`+it.r.map(t=>{
       const tx=TY(t.typ).tx;
-      let c=`<div class="tk"><div class="tq${tx?' tx':''}">${t.label.slice(-1)})&nbsp;${qHTML(t)}</div>`;
+      let c=`<div class="tk" data-l="${t.label}"><div class="tq${tx?' tx':''}">${t.label.slice(-1)})&nbsp;${qHTML(t)}</div>`;
       if(t.kind==='draw')c+=tabHTML(t)+ksHTML(t,it.yr)+(it.nb?`<div class="nb">Nebenrechnung</div><div class="fd" style="width:80mm;height:${it.nb}mm"><div class="ls">${solHTML(t.nb)}</div></div>`:'');
       else{if(t.kind==='read')c+=ksHTML(t,it.yr);c+=`<div class="fd" style="width:80mm;height:${it.fh}mm"><div class="ls">${t.html}</div></div>`}
       return c+'</div>'}).join('')+'</div>';
   }
   const {g,w,fh}=it;
   if(it.first)h+='<div class="gr"><h2>Grundlagen-Training</h2></div>';
-  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(g.title)}</div><div class="g4" style="flex-wrap:wrap;row-gap:3mm${it.gap?`;margin-bottom:${3+it.gap}mm`:''}">`;
+  h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(g.title)}</div><div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm${it.gap?`;margin-bottom:${3+it.gap}mm`:''}">`;
   h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" style="width:${w}mm;height:${fh}mm"><div class="ls">${x.html}</div></div></div>`).join('');
   return h+'</div>';
 }
@@ -1264,7 +1657,8 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function applyView(){
-  $('pages').classList.toggle('show-lsg',view==='L');
+  MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.typ==='L2'||g.typ==='L3'));
+  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }
 const fit=MTS.fitPages('pgwrap','pages');
@@ -1308,33 +1702,56 @@ const EXPL={
  L11:{e:'Der Steigungswinkel ist der Winkel zwischen Gerade und x-Achse.',s:['Es gilt $\\tan \\alpha = m$.','Winkel gesucht: $\\alpha = \\tan^{-1}(m)$ (Taschenrechner: SHIFT tan).','Steigung gesucht: $m = \\tan \\alpha$.'],a:'Der Taschenrechner muss auf Grad (DEG) stehen.'},
  L12:{e:'Eine Sachaufgabe mit einem festen Betrag und einem Betrag pro Einheit.',s:['Fester Betrag (Grundpreis, Anfangshöhe) $= n$.','Betrag pro Einheit $= m$. Nimmt etwas ab, ist $m$ negativ.','Gleichung aufstellen, dann einsetzen oder nach $x$ umstellen.'],a:'Im Ergebnis die Einheit angeben.'}
 };
-function chips(){
-  const items=[];sheet.groups.forEach(g=>g.items.forEach(t=>items.push({lab:t.label,t})));
-  tasksIdx=items;sel=null;
-  $('chips').innerHTML=items.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${esc(x.lab)}</button>`).join('');
-  $('card').innerHTML='';
+const GEXPL={
+ bruch:{e:'So rechnest du auch die Steigung aus zwei Punkten aus.',s:['Zähler und Nenner einzeln ausrechnen.','Kürzen: beide durch dieselbe Zahl teilen.','Das Vorzeichen vor den Bruch schreiben.'],a:'Minus minus ergibt plus: $3 - (-2) = 5$. Minus geteilt durch minus ergibt plus.'},
+ gleichung:{e:'Gesucht ist die Zahl $x$, für die beide Seiten gleich sind.',s:['Alle Summanden mit $x$ auf eine Seite bringen, alle Zahlen auf die andere.','Zusammenfassen.','Durch die Zahl vor dem $x$ teilen.'],a:'Auf beiden Seiten immer dasselbe rechnen. Beim Wechsel der Seite dreht sich das Vorzeichen um.'},
+ einsetzen:{e:'Gesucht ist der Wert der Funktion an einer Stelle.',s:['Die Zahl in der Klammer für $x$ einsetzen. Negative Zahlen in Klammern.','Zuerst malnehmen, dann plus und minus.'],a:'Minus mal minus ergibt plus.'}
+};
+
+/* Zeichenaufgabe: Wertetabelle und Bild. upto: so viele y-Werte und Punkte sind schon zu sehen, all: auch die Gerade */
+const figOf=(t,all)=>({xs:t.giv.xs,ys:t.ans.ys,x:t.ks.l.x,y:t.ks.l.y,say:i=>said(t,i),lines:all?[{m:t.giv.m,n:t.giv.n,name:''}]:[]});
+function drawHTML(t,upto,all){
+  const f=figOf(t,all),l=t.ks.l;
+  const spec=all?Object.assign({},l,{lines:[],texts:[]}):Object.assign({},t.ks.a,{lsg:true,points:f.xs.map((x,i)=>({x,y:f.ys[i]})).filter((p,i)=>i<upto&&MTH.inside(f,i))});
+  return MTH.figHTML(MTK.draw(spec).svg,f,tabHTML(t,upto));
 }
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=tasksIdx[+b.dataset.i];
-  $('chips').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));card(null)};
-function exampleHTML(t){
-  let h=`<h4>Neues Beispiel</h4><p>${KM(TY(t.typ).txt)}</p>${t.q?'<p>'+qHTML(t)+'</p>':''}`;
-  if(t.tab)h+=`<div class="show-lsg"><div class="pg" style="width:auto;height:auto;background:none">${tabHTML(t)}</div></div>`;
-  if(t.ks)h+=`<div>${MTK.draw(t.ks.l).svg}</div>`;
-  return h+(t.sol.length?`<div class="sol">${solHTML(t.sol)}</div>`:'');
+/* Satz zum markierten Punkt */
+function said(t,i){
+  const x=t.tab.xs[i],y=t.tab.ys[i].replace('\\approx ',''),rel=y===t.tab.ys[i]?'=':'\\approx',vx=t.giv.xs[i],vy=t.ans.ys[i];
+  if(vy<t.ks.l.y.min||vy>t.ks.l.y.max)return (`$x = ${x}$: Der Wert $y ${rel} ${y}$ liegt außerhalb des Bildes.`);
+  const weg=vx===0?(vy===0?'Der Punkt liegt genau im Ursprung.':'Bei $x = 0$ liegt der Punkt direkt auf der y-Achse.')
+    :vy===0?'Bei $y = 0$ liegt der Punkt direkt auf der x-Achse.':`Von $x = ${x}$ senkrecht zum Punkt, dann waagerecht zur y-Achse: $y ${rel} ${y}$.`;
+  return (weg+` Das ist der Punkt $(${x}|{${y}})$ aus der Wertetabelle.`);
 }
-function card(mode){
-  const x=sel;if(!x)return;const t=x.t,id=t.typ;
-  let h=`<div class="card"><div><b>Aufgabe ${esc(t.label)}:</b> ${KM(TY(id).txt)}${t.q?'<br>'+qHTML(t):''}</div>`;
-  h+=`<span class="typ">${esc(TY(id).name)} · ${DIFF[st.d]}</span>`;
-  h+=`<div class="row"><button class="btn o" data-m="e">Erklären lassen</button><button class="btn o" data-m="b">Zweites Beispiel</button><button class="btn o" data-m="w">Ganzes Arbeitsblatt</button></div>`;
-  if(mode==='e'){const E=EXPL[id];h+=`<div class="out"><h4>Worum geht es?</h4><p>${KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s=>'<li>'+KM(s)+'</li>').join('')}</ol><h4>Achtung</h4><p>${KM(E.a)}</p></div>`}
-  if(mode==='b'){const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6));
-    h+=`<div class="out">${exampleHTML(e)}<div class="row"><button class="btn o" data-m="b">Noch ein Beispiel</button></div></div>`}
-  h+='</div>';$('card').innerHTML=h;
+/* Bild zur Rechnung (Nullstelle, Schnittpunkt, Punkte, Steigungsdreieck) */
+const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
+const bindBild=(b,el)=>{if(b)MTH.bind([...el.querySelectorAll('.fig')].pop(),b.f,b.start)};
+
+function helpView(x){
+  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
+  const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t);
+  return {head:KM(TY(id).txt)+(t.q?'<br>'+qHTML(t):''),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id],
+    n:draw?t.tab.xs.length+1:t.sol.length,
+    step:(k,done)=>draw?drawHTML(t,k,done)+(done?'<p class="fin">Alle Punkte liegen auf einer Geraden. Verbinde sie mit dem Lineal.</p>':'')
+      :(t.kind==='read'&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t):''),
+    shown:(k,done,el)=>{const fig=el.querySelector('.fig');
+      if(!draw){if(done)bindBild(bl,el)}
+      else if(done)MTH.bind(fig,figOf(t,true),null,'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.');
+      else if(k)fig.querySelector('.cap').innerHTML=MTH.show(fig,figOf(t),{p:k-1})},
+    fresh:()=>{const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6));e.kind=t.kind;return e},
+    ex:e=>`<p>${KM(TY(id).txt)}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)),
+    exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
+      const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.')},
+    whole:()=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
 }
-$('card').onclick=e=>{const b=e.target.closest('button[data-m]');if(!b)return;const m=b.dataset.m;
-  if(m==='w'){st.ty=MT.TIDX[sel.t.typ]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build();window.scrollTo({top:0,behavior:'smooth'});return}
-  card(m)};
+/* Klick auf dem Lösungsblatt in Wertetabelle, auf einen Punkt oder die Gerade: direkt dort zeigen (auf dem Handy zu klein, dort öffnet sich die Hilfe) */
+function sheetClick(e,x){
+  const t=x&&x.t;if(view!=='L'||!t||!t.ks||MTH.scale()<.7)return false;
+  const f=t.kind==='draw'?figOf(t,true):{xs:[],ys:[],x:t.ks.l.x,y:t.ks.l.y,lines:[{m:t.ans.m,n:t.ans.n,name:''}]};
+  const w=MTH.hit(e,f,50);if(!w)return false;
+  MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),f,w);return true;
+}
+MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>regen(true);

@@ -10,10 +10,10 @@ const fail = msg => { console.log('FEHLER Koordinatensystem:', msg); bad++; };
 const B = 50;
 
 /* Beschriftung der Marken */
-const lab = l => (l.neg ? '−' : '') + l.n + (l.d ? '/' + l.d : '') + (l.s || '');
+const lab = l => (l.neg ? '−' : '') + l.n + (l.d ? '/' + l.d : '');
 const pi2 = { pi: 2, step: Math.PI / 2 }, pi4 = { pi: 4, step: Math.PI / 4 };
-for (const [a, k, want] of [[pi2, 1, '1/2π'], [pi2, 2, 'π'], [pi2, 3, '3/2π'], [pi2, 4, '2π'], [pi2, -1, '−1/2π'], [pi2, -2, '−π'],
-  [pi2, -3, '−3/2π'], [pi4, 2, '1/2π'], [pi4, 6, '3/2π'], [pi4, 5, '5/4π'], [{ pi: 3 }, 4, '4/3π'],
+for (const [a, k, want] of [[pi2, 1, 'π/2'], [pi2, 2, 'π'], [pi2, 3, '3π/2'], [pi2, 4, '2π'], [pi2, -1, '−π/2'], [pi2, -2, '−π'],
+  [pi2, -3, '−3π/2'], [pi4, 2, 'π/2'], [pi4, 6, '3π/2'], [pi4, 5, '5π/4'], [{ pi: 3 }, 4, '4π/3'],
   [{ step: .5 }, 3, '1,5'], [{ step: .5 }, -1, '−0,5'], [{ step: .1 }, 3, '0,3'], [{ step: 100 }, -2, '−200'], [{ step: 90, deg: true }, 3, '270°']]) {
   count++; const got = lab(MTK.tick(a, k)); if (got !== want) fail(`Marke ${k} (${JSON.stringify(a)}): „${got}“ statt „${want}“`);
 }

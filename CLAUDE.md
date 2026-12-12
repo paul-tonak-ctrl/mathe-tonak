@@ -1,8 +1,8 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Lineare Funktionen** (Teil von „Lineare und quadratische Funktionen“, die quadratischen folgen). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**.
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Trigonometrische Funktionen**, **Lineare Funktionen** (Teil von „Lineare und quadratische Funktionen“, die quadratischen folgen). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**.
 
-**Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). Ordner, GitHub-Repository und Internetadresse heißen hier noch `mathe-to`, bis Paul sie umbenennt; Adressen deshalb erst dann ändern.
+**Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
 
 ## Grundsätze (nicht verhandelbar)
 
@@ -25,6 +25,8 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/core.js` | Gemeinsame Helfer (`MTC`): Knopfgruppen, Hell/Dunkel, Blattnummer mit Themen-Kennung |
 | `src/shared/sheet.js` | Gemeinsame Blatt-Werkzeuge (`MTS`): Verkleinern auf dem Handy (transform), PDF |
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
+| `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
+| `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
 | `build.js` | Baut `docs/index.html` und `docs/<klasse>/<slug>/index.html` für jedes fertige Thema; setzt `/*@include …*/`, `/*GEN*/`, `%BASE%`, `%PDF%` ein |
 | `docs/` | Fertige Website, dazu gemeinsam `katex/` (KaTeX 0.16.47 + Schriften) und `lib/` (pdf-lib, nur noch für die lokalen Umfrage-Skripte in `material/`, die Website lädt es nicht) |
@@ -33,7 +35,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `latex/` | Pauls LaTeX-Vorlagen (Merkblatt, Extra-Blatt, Übungsblätter) im mathe-tonak-Design |
 | `material/` | Pauls Arbeitsblätter je Thema als Vorlage für neue Generatoren – **nicht im Git** (`.gitignore`, Repository ist öffentlich) |
 
-Adressen: Startseite `…/mathe-to/`, Themen `…/mathe-to/10/gleichungen/`. Die Klasse steht in der Adresse, damit Links und QR-Codes gültig bleiben, wenn weitere Klassen dazukommen. Der Bereich steht **nicht** in der Adresse, Themen können also den Bereich wechseln.
+Adressen: Startseite `…/mathe-tonak/`, Themen `…/mathe-tonak/10/gleichungen/`. Die Klasse steht in der Adresse, damit Links und QR-Codes gültig bleiben, wenn weitere Klassen dazukommen. Der Bereich steht **nicht** in der Adresse, Themen können also den Bereich wechseln.
 
 Gliederung der Startseite (Entwurf, Paul prüft): Klasse 10 mit den Bereichen „Themen der Klasse 10“, „Grundlagen“ (Wiederholung Kl. 7–9: Terme und Rechenregeln, lineare und quadratische Funktionen) und „Fit für die Oberstufe“; Klasse 11 und 12 mit Analysis, Analytische Geometrie, Stochastik (bisher nur Platzhalter).
 
@@ -72,7 +74,7 @@ cfg  = ((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)      // 0 … 431
 code = cfg * 2314 + seed                          // seed 0 … 2313, sechsstellig mit führenden Nullen
 ```
 
-Jedes Thema hat seine eigene 6-stellige Kodierung (Lineare und quadratische Funktionen: siehe Kopf von `encode` in `src/themen/funktionen/gen.js`; dort gibt es zusätzlich Blätter mit nur einem Aufgabentyp für die Hilfe „Ganzes Arbeitsblatt“).
+Jedes Thema hat seine eigene 6-stellige Kodierung (siehe Kopf von `encode` in `src/themen/<slug>/gen.js`; dort gibt es zusätzlich Blätter mit nur einem Aufgabentyp für die Hilfe „Ganzes Arbeitsblatt“).
 
 ### Versionen (alte Nummern liefern immer dasselbe Blatt)
 
@@ -96,6 +98,16 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Grundlagen-Spirale:** jedes Blatt endet mit „Grundlagen-Training“ (20–30 %): Bruchterme, Klammern auflösen, binomische Formeln, Potenzgesetze, Terme zusammenfassen; je Aufgabe 4 Teilaufgaben a)–d).
 - **Hilfe zu einer Aufgabe:** Aufgabe wählen → Typ anzeigen → „Erklären lassen“, „Zweites Beispiel“ (mit Lösungsweg), „Ganzes Arbeitsblatt“ (nur dieser Typ).
 
+## Hilfe am Blatt (alle Themen, Paul 12.12.2026)
+
+- Klick auf die Aufgabe oder das „?“ öffnet die Hilfe, ein zweiter Klick (oder Esc) schließt sie wieder: ab 1640 px Breite steht sie immer rechts neben dem Blatt, am Laptop (über 900 px) öffnet sie sich links genau am Platz der Einstellungen (die sind solange ausgeblendet), darunter schiebt sie sich von unten hoch. Über dem Blatt steht ein Hinweis darauf. **Das Arbeitsblatt darf sich beim Öffnen und Schließen nicht verschieben.**
+- Vier Wege: Erklären lassen · Lösung in Schritten (Tipp, dann Zeile für Zeile bzw. Punkt für Punkt) · Zweites Beispiel · Ganzes Arbeitsblatt.
+- „Verfahren“ bei Gleichungen nennt die Hilfe erst beim Erklären oder im ersten Lösungsschritt, nicht schon beim Öffnen.
+- Grundlagen-Training: eine Hilfe je Aufgabe (a bis d zusammen) mit Erklärung und Rechnung Zeile für Zeile; Texte in `GEXPL` der Themenseite.
+- Anklickbar in der Hilfe: Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.
+- Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
+- „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
+
 ## Didaktische Regeln (Lineare und quadratische Funktionen; linear fertig, quadratisch in Arbeit)
 
 Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“ (https://claude.ai/artifact/AudaC35XrYRrYyhgCpGrfL). Pauls Festlegungen vom 11.12.2026:
@@ -109,6 +121,19 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 - **Layout (Paul, 12.12.2026):** Wertetabelle, Koordinatensystem und Rechenfeld immer genau **80 mm** breit; a) und b) gleich groß, x-Achsen auf einer Höhe (gemeinsamer y-Bereich je Zeile). Wertetabelle mit 11 mm hoher y-Zeile. Freier Platz geht **nach Bedarf** an die Aufgaben (`growers`/`grow` in `app.html`): „m und n angeben“ höchstens 25 mm, Koordinatensysteme bis ±4 (sonst ±5), bei viel Platz unter der Wertetabelle ein Feld „Nebenrechnung“. `balance` verteilt die Aufgaben so auf die Seiten, dass keine halb leer bleibt.
 - Einstellungen: Funktionsart (gemischt/linear/quadratisch), Schwerpunkt (alles/Zeichnen und Ablesen/Rechnen), Schwierigkeit, TR, Anzahl.
 
+## Didaktische Regeln (Trigonometrische Funktionen)
+
+Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“ (https://claude.ai/artifact/ALhk5Bb6joCjcFzr5U6zuP). Pauls Festlegungen vom 12.12.2026:
+
+- Typen: S1 Ablesen, S2 Zeichnen, S3 sin(x) = c (ab Standard auch sin(2x) = c), S4 a·sin(x) + d = c, S5 Modellieren (in jeder Stufe). **Standard = Testniveau.**
+- Immer **f(x) = a·sin(b·(x + c)) + d** mit b > 0, Startpunkt x₀ = −c (steigend durch die Mittellinie), beim Ablesen möglichst nah an 0. Zeichnen mit fünf markanten Punkten (p/4), **ohne** Wertetabelle.
+- Gleichungen: x₁ = sin⁻¹(…), x₂ = π − x₁, dann + k·2π. Vielfache von π exakt, sonst 2 Nachkommastellen. √2 und √3 kommen nicht vor.
+- **Faire Rundung:** Es werden nur c-Werte gezogen, bei denen Weiterrechnen mit dem gerundeten x₁ dasselbe Ergebnis gibt.
+- **Antwortsatz nur beim Modellieren und ganz kurz**, auch in der Lösung.
+- **Taschenrechner immer erlaubt** (Paul, 12.12.2026), keine Einstellung dafür. Auf dem Blatt steht „Taschenrechner (auf RAD stellen)“.
+- Ablesen und Zeichnen: rechts neben dem Koordinatensystem eine **schlichte Tabelle** für d, a, p, b … (oben und unten bündig, dünne graue Linien, ohne Kopfzeile und ohne Farbe), die Gleichung in einem eigenen Kasten. Keine frei stehenden Lücken.
+- Nach Änderungen an den Zahlenbereichen das lokale Prüfskript in `material/trig-funktionen/` ausführen (Erklärung steht dort).
+
 ## Design der Blätter
 
 - A4, Ränder oben 20 mm, unten 15 mm, links/rechts 20 mm. Kopfzeile: links „Mathematik Klasse 10“, Mitte Thema, rechts „**mathe-tonak**: #1-482193“ (auf der Lösung „Lösung · mathe-tonak: #…“), Linie 0,6 pt.
@@ -117,8 +142,9 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 - Rechenfelder: 5-mm-Karos, **nur ganze Kästchen**, 80 mm breit (zwei nebeneinander) bzw. 40 mm (Grundlagen, vier nebeneinander). „Verfahren: ____“ unter der Aufgabe.
 - **Jede Seite füllen:** freier Platz geht in die Rechenfelder. Keine halbleeren Seiten.
 - Aufgabenblätter schwarz-weiß mit wenig Blau als Akzent; Lösungen dunkelblau (#0f2a78). Auf dem Lösungsblatt liegt ein weißer Schleier über dem **ganzen** Karofeld (60 %), die Linien sind nur ganz fein zu sehen; kein weißer Hintergrund je Zeile. Koordinatensysteme behalten ihr normales Karo.
+- **Lösungen nutzen den Platz (Paul, 12.12.2026):** `MTS.fillSol` macht die Musterlösung in allen Themen bis 1,25-fach größer und die Zeilen luftiger, wenn im Rechenfeld viel frei ist (Felder nebeneinander gleich groß). Breite Rechenfelder: knappe Felder in zwei oder drei Spalten, große Felder eine beschriftete Zeile je Rechnung (Mittellinie, Amplitude, Periode …). Neue Themen rufen `MTS.fillSol('pages')` in `applyView` auf.
 - Schrift auf dem Blatt: KaTeX_Main (Computer-Modern-Optik wie LaTeX).
-- Koordinatensysteme (`MTK`): π-Achse als ½π, π, 3/2π, 2π (π steht **hinter** dem Bruch, nicht im Zähler). Bei 1 Einheit = 5 mm keine „0“ am Ursprung (zu eng), ab 1 cm schon.
+- Koordinatensysteme (`MTK`): π-Achse als π/2, π, 3π/2, 2π (π steht **im Zähler**, ebenso in allen Aufgaben und Lösungen). Bei 1 Einheit = 5 mm keine „0“ am Ursprung (zu eng), ab 1 cm schon.
 
 ## LaTeX-Vorgaben (Ordner `latex/`)
 

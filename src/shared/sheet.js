@@ -17,6 +17,35 @@ function fitPages(wrapId, pagesId) {
   return fit;
 }
 
+/* Musterlösung an das Rechenfeld anpassen: Ist im Feld viel frei, wird die Schrift größer (bis 1,25-fach) und der
+   Zeilenabstand weiter. Felder nebeneinander bekommen dieselbe Größe, und keine Rechnung darf neu umbrechen (Sätze schon). */
+const SIZES = [1.25, 1.12];
+let filled = null;                                          // je Blatt nur einmal rechnen, und erst wenn die Lösung gezeigt oder als PDF gebraucht wird
+function fillSol(pagesId) {
+  const root = $(pagesId); if (!root.firstElementChild || filled === root.firstElementChild) return; filled = root.firstElementChild;
+  const rows = [...root.querySelectorAll('.rw,.g4')].map(r => [...r.querySelectorAll('.fd>.ls')].filter(l => l.children.length)).filter(r => r.length);
+  const all = rows.flat(), kids = new Map();
+  const breit = k => k.scrollWidth <= k.parentNode.clientWidth + 4 && (!k.classList.contains('zw') || [...k.children].every(s => s.firstElementChild.offsetWidth <= s.clientWidth - 12));
+  const satz = k => [...k.childNodes].some(n => n.nodeType === 3);
+  const set = (l, v) => v === 1 ? l.style.removeProperty('--ls') : l.style.setProperty('--ls', v);
+  all.forEach(l => { l.removeAttribute('style'); });
+  /* Formeln in Sätzen bleiben zusammen („n = −2“ nie auf zwei Zeilen), nur lange Aufzählungen dürfen umbrechen */
+  const inl = all.flatMap(l => [...l.children].filter(satz).flatMap(k => [...k.children].filter(x => x.classList.contains('katex')).map(x => ({ x, w: l.clientWidth }))));
+  inl.forEach(o => { o.x.style.whiteSpace = 'nowrap'; });
+  inl.filter(o => o.x.offsetWidth > o.w * .6).forEach(o => { o.x.style.whiteSpace = ''; });
+  all.forEach(l => kids.set(l, [...l.children].map(k => k.offsetHeight)));
+  let open = rows;
+  SIZES.forEach(v => {                                      // erst alle setzen, dann alle messen: nur ein Layout je Stufe
+    open.forEach(r => r.forEach(l => set(l, v)));
+    const bad = open.filter(r => !r.every(l => l.offsetHeight <= l.parentNode.clientHeight * .8 && l.scrollWidth <= l.clientWidth + 1
+      && [...l.children].every((k, i) => breit(k) && (satz(k) || k.offsetHeight <= kids.get(l)[i] * v * 1.1 + 1))));
+    open = bad;
+  });
+  open.forEach(r => r.forEach(l => set(l, 1)));
+  const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / l.children.length)));
+  rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
+}
+
 /* PDF ohne Bibliotheken: Jede Seite wird als SVG mit eingebettetem HTML gezeichnet, als JPEG gespeichert und in ein
    einfaches PDF gesetzt. Das Stylesheet der Seite wird als Ganzes mitgegeben – nicht die berechneten Stile jedes
    einzelnen Elements (das waren 18 MB je Seite und dauerte Sekunden). */
@@ -98,5 +127,5 @@ function sheetDoc(base, html, mode, title) {
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${base}katex/katex.min.css"><style>${$('sheetcss').textContent} body{margin:0;background:#888}@media screen{.pg{margin:10px auto}}</style></head><body><div class="${mode === 'L' ? 'show-lsg' : ''}">${html}</div><script>addEventListener('load',function(){setTimeout(function(){print()},600)})<\/script></body></html>`;
 }
 
-return { fitPages, makePDF, sheetDoc };
+return { fitPages, fillSol, makePDF, sheetDoc };
 })();
