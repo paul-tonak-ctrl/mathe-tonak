@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lineare und quadratische Funktionen · Klasse 10 · mathe-to</title>
+<title>Lineare und quadratische Funktionen · Klasse 10 · mathe-tonak</title>
 <link rel="icon" href="data:,">
 <meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zu linearen Funktionen: Steigung und y-Achsenabschnitt, Graph zeichnen mit Wertetabelle, Funktionsgleichung ablesen und aufstellen, Nullstelle, Punktprobe, Schnittpunkt, Parallele und Normale, Steigung in Prozent, Steigungswinkel. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
 <link rel="stylesheet" href="../../katex/katex.min.css">
 <style>
-/* mathe-to · gemeinsame Oberfläche (alle Seiten) */
+/* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
 /* VOICE: ruhig, sachlich, wie ein gutes Schulheft – das Blatt ist der Star.
    IDEA: ein Arbeitsblatt-Stapel auf dem Schreibtisch; links die Einstellungen wie ein Karteikarten-Reiter.
    PICTURE: das echte A4-Blatt, live erzeugt, groß in der Mitte.
@@ -71,7 +71,7 @@ button,input{font:inherit;color:inherit}
 /* Hilfe: Tabelle und Koordinatensystem auf dem Handy nicht breiter als die Karte */
 .out svg.ks{max-width:100%;height:auto!important}.out .pg table.wt{max-width:100%}
 </style>
-<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt */try{var t=localStorage.getItem('mathe-to-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt */try{var t=localStorage.getItem('mathe-tonak-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style id="sheetcss">
 .pg{width:210mm;height:297mm;background:#fff;color:#111;position:relative;overflow:hidden;font-family:KaTeX_Main,"Latin Modern Roman","Times New Roman",serif;font-size:11pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg .hd{position:absolute;left:20mm;right:20mm;top:11mm;display:grid;grid-template-columns:1fr auto 1fr;border-bottom:.6pt solid #111;padding-bottom:1.2mm;font-size:10.5pt}
@@ -134,7 +134,7 @@ button,input{font:inherit;color:inherit}
 </head>
 <body>
 
-<header class="top"><a class="lg" href="../../" aria-label="mathe-to Startseite">mathe<span>-to</span></a><div class="sub"><a href="../../">Klasse 10</a> · Lineare und quadratische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 10</a> · Lineare und quadratische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
@@ -236,7 +236,7 @@ MT_THEMEN.alle = function () {
   return out;
 };
 if (typeof module !== 'undefined') module.exports = MT_THEMEN;
-/* mathe-to · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
+/* mathe-tonak · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
 var MTC = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -256,7 +256,7 @@ function themeCtl() {
   if (!$('sTheme')) return;
   seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
     const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('mathe-to-theme', t); } catch (e) {}
+    try { localStorage.setItem('mathe-tonak-theme', t); } catch (e) {}
     themeCtl();
   });
 }
@@ -287,7 +287,7 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
 return { $, esc, seg, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
-/* mathe-to · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
+/* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
 var MTS = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -333,10 +333,17 @@ async function pageCSS() {
 async function pageJPEG(pg, css, cls) {
   const box = document.createElement('div'); box.className = cls;
   const st = document.createElement('style'); st.textContent = css; box.append(st, pg.cloneNode(true));
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW * SCALE + '" height="' + PH * SCALE + '" viewBox="0 0 ' + PW + ' ' + PH + '"><foreignObject width="100%" height="100%">' + new XMLSerializer().serializeToString(box) + '</foreignObject></svg>';
+  /* Das SVG bleibt in Originalgröße (viewBox = width × height) und wird erst von drawImage vergrößert: Safari ignoriert eine
+     Vergrößerung im SVG selbst bei HTML mit position/overflow – die Seite käme dann nur 1/9 so groß oben links an. */
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW + '" height="' + PH + '" viewBox="0 0 ' + PW + ' ' + PH + '"><foreignObject width="100%" height="100%">' + new XMLSerializer().serializeToString(box) + '</foreignObject></svg>';
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
   const c = document.createElement('canvas'); c.width = PW * SCALE; c.height = PH * SCALE;
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  if (/apple/i.test(navigator.vendor)) {                    // Safari lädt Schriften und Karo im SVG erst beim ersten Zeichnen: Probe zeichnen, kurz warten
+    const t = document.createElement('canvas'); t.width = t.height = 8; t.getContext('2d').drawImage(img, 0, 0, 8, 8);
+    await new Promise(ok => setTimeout(ok, 120));
+  }
+  x.drawImage(img, 0, 0, c.width, c.height);
   const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)); if (!blob) throw new Error('JPEG');
   const out = { w: c.width, h: c.height, data: new Uint8Array(await blob.arrayBuffer()) };
   c.width = c.height = 0;                                   // Speicher sofort freigeben (iPhone)
@@ -351,7 +358,7 @@ function pdfFile(imgs, title) {
   put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
   obj(1, '<</Type/Catalog/Pages 2 0 R>>');
   obj(2, '<</Type/Pages/Count ' + imgs.length + '/Kids[' + imgs.map((_, i) => 4 + 3 * i + ' 0 R').join(' ') + ']>>');
-  obj(3, '<</Title' + hex(title) + '/Author' + hex('mathe-to') + '>>');
+  obj(3, '<</Title' + hex(title) + '/Author' + hex('mathe-tonak') + '>>');
   imgs.forEach((im, i) => {
     const n = 4 + 3 * i, draw = enc.encode('q 595.28 0 0 841.89 0 0 cm /B Do Q');
     obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</B ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>');
@@ -551,7 +558,7 @@ return { draw, svg: spec => draw(spec).svg, tick, num };
 if (typeof module !== 'undefined') module.exports = MTK;
 </script>
 <script>
-/* mathe-to · Lineare und quadratische Funktionen · Aufgabengeneratoren mit Lösungswegen
+/* mathe-tonak · Lineare und quadratische Funktionen · Aufgabengeneratoren mit Lösungswegen
    Stand: lineare Funktionen L1–L12 (Steckbrief, Festlegungen vom 11.12.2026); die quadratischen Q1–Q10 folgen.
    Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert: erst Steigung, Achsenabschnitt,
    Punkte wählen, dann die Aufgabe bauen. Notation: y = f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */
@@ -1111,7 +1118,7 @@ const ABC='abcdefghijklmnop';
 
 let st={art:1,sp:0,d:1,tr:false,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=true, view='A', sheet=null, tasksIdx=[], sel=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-to-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
@@ -1123,7 +1130,7 @@ function controls(){
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
   $('anl').checked=anl;
 }
-function save(){try{localStorage.setItem('mathe-to-fu',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
+function save(){try{localStorage.setItem('mathe-tonak-fu',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
 function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
@@ -1258,23 +1265,23 @@ function grow(page,free){
 }
 function applyView(){
   $('pages').classList.toggle('show-lsg',view==='L');
-  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-to</b>: #'+NR());
+  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }
 const fit=MTS.fitPages('pgwrap','pages');
 
 /* ---------- PDF erzeugen ---------- */
 let dl=null;
-const pdfTitle=mode=>`mathe-to #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
+const pdfTitle=mode=>`mathe-tonak #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
 function sheetHTML(mode){const prev=view;view=mode;applyView();const html=$('pages').innerHTML;view=prev;applyView();return html}
 const makePDF=mode=>MTS.makePDF(sheetHTML(mode),mode,pdfTitle(mode),(i,n)=>$('dlNote').textContent=`PDF wird erstellt … Seite ${i+1} von ${n}`);
 const PDF_MODE=true;   // eigene Website: echtes PDF · claude.ai-Vorschau: Druckdatei
 const sheetDoc=mode=>MTS.sheetDoc(BASE,sheetHTML(mode),mode,pdfTitle(mode));
 async function doPDF(mode,btn){
-  if(!PDF_MODE){const name=`mathe-to_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
+  if(!PDF_MODE){const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
     if(!dl){$('dlNote').textContent='In dieser Vorschau ist Speichern nicht möglich.';return}
     try{await dl.save({filename:name,data:sheetDoc(mode)});$('dlNote').textContent='Vorschau-Version: Die Datei öffnet beim Öffnen den Druckdialog. Auf der eigenen Website gibt es stattdessen direkt ein PDF.'}
     catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Speichern ging hier nicht.'}return}
-  const name=`mathe-to_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
+  const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
   btn.disabled=true;
   try{
     const bytes=await makePDF(mode);

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mathe-to · Übungsblätter Mathematik</title>
+<title>mathe-tonak · Übungsblätter Mathematik</title>
 <link rel="icon" href="data:,">
 <meta name="description" content="Übungsblätter für Mathematik mit Lösungsblatt, als PDF und mit Blattnummer. Ohne Anmeldung, ohne Tracking.">
 <style>
-/* mathe-to · gemeinsame Oberfläche (alle Seiten) */
+/* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
 /* VOICE: ruhig, sachlich, wie ein gutes Schulheft – das Blatt ist der Star.
    IDEA: ein Arbeitsblatt-Stapel auf dem Schreibtisch; links die Einstellungen wie ein Karteikarten-Reiter.
    PICTURE: das echte A4-Blatt, live erzeugt, groß in der Mitte.
@@ -91,11 +91,11 @@ a.tile .st{background:var(--ak);color:#fff}
 .openbox p{margin:0 0 6px;color:var(--mut);font-size:15px}
 .foot{color:var(--mut);font-size:14px;margin-top:30px}
 </style>
-<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt */try{var t=localStorage.getItem('mathe-to-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt */try{var t=localStorage.getItem('mathe-tonak-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
-<header class="top"><a class="lg" href="./" aria-label="mathe-to Startseite">mathe<span>-to</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
 <main class="home">
   <h1>Übungsblätter mit Lösung</h1>
@@ -180,7 +180,7 @@ MT_THEMEN.alle = function () {
   return out;
 };
 if (typeof module !== 'undefined') module.exports = MT_THEMEN;
-/* mathe-to · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
+/* mathe-tonak · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
 var MTC = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -200,7 +200,7 @@ function themeCtl() {
   if (!$('sTheme')) return;
   seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
     const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('mathe-to-theme', t); } catch (e) {}
+    try { localStorage.setItem('mathe-tonak-theme', t); } catch (e) {}
     themeCtl();
   });
 }
@@ -237,10 +237,10 @@ if (typeof module !== 'undefined') module.exports = MTC;
 const {$,esc,seg}=MTC, BASE='';
 const KL=MT_THEMEN.klassen;
 let ki=0;
-try{const k=+localStorage.getItem('mathe-to-klasse');const i=KL.findIndex(x=>x.k===k);if(i>=0)ki=i}catch(e){}
+try{const k=+localStorage.getItem('mathe-tonak-klasse');const i=KL.findIndex(x=>x.k===k);if(i>=0)ki=i}catch(e){}
 
 function render(){
-  seg('sK',KL.map(k=>k.titel),()=>ki,i=>{ki=i;try{localStorage.setItem('mathe-to-klasse',KL[i].k)}catch(e){}render()});
+  seg('sK',KL.map(k=>k.titel),()=>ki,i=>{ki=i;try{localStorage.setItem('mathe-tonak-klasse',KL[i].k)}catch(e){}render()});
   const kl=KL[ki];
   const tile=t=>t.fertig
     ?`<li><a class="tile" href="${MTC.themaUrl(BASE,Object.assign({klasse:kl.k},t))}"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">Übungsblätter</span></a></li>`

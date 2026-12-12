@@ -44,10 +44,17 @@ async function pageCSS() {
 async function pageJPEG(pg, css, cls) {
   const box = document.createElement('div'); box.className = cls;
   const st = document.createElement('style'); st.textContent = css; box.append(st, pg.cloneNode(true));
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW * SCALE + '" height="' + PH * SCALE + '" viewBox="0 0 ' + PW + ' ' + PH + '"><foreignObject width="100%" height="100%">' + new XMLSerializer().serializeToString(box) + '</foreignObject></svg>';
+  /* Das SVG bleibt in Originalgröße (viewBox = width × height) und wird erst von drawImage vergrößert: Safari ignoriert eine
+     Vergrößerung im SVG selbst bei HTML mit position/overflow – die Seite käme dann nur 1/9 so groß oben links an. */
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + PW + '" height="' + PH + '" viewBox="0 0 ' + PW + ' ' + PH + '"><foreignObject width="100%" height="100%">' + new XMLSerializer().serializeToString(box) + '</foreignObject></svg>';
   const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
   const c = document.createElement('canvas'); c.width = PW * SCALE; c.height = PH * SCALE;
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  if (/apple/i.test(navigator.vendor)) {                    // Safari lädt Schriften und Karo im SVG erst beim ersten Zeichnen: Probe zeichnen, kurz warten
+    const t = document.createElement('canvas'); t.width = t.height = 8; t.getContext('2d').drawImage(img, 0, 0, 8, 8);
+    await new Promise(ok => setTimeout(ok, 120));
+  }
+  x.drawImage(img, 0, 0, c.width, c.height);
   const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .9)); if (!blob) throw new Error('JPEG');
   const out = { w: c.width, h: c.height, data: new Uint8Array(await blob.arrayBuffer()) };
   c.width = c.height = 0;                                   // Speicher sofort freigeben (iPhone)
