@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Vorschau: Koordinatensystem · mathe-to</title>
+<title>Vorschau: Koordinatensystem · mathe-tonak</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
@@ -18,7 +18,7 @@
 </style>
 </head>
 <body>
-<header class="top"><a class="lg" href="%BASE%">mathe<span>-to</span></a><div class="sub">Vorschau (nur lokal) · Baustein Koordinatensystem</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="%BASE%">mathe<span>-tonak</span></a><div class="sub">Vorschau (nur lokal) · Baustein Koordinatensystem</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 <div class="wrap" style="grid-template-columns:minmax(0,1fr)">
 <main>
 <div class="bar"><div class="nr">Koordinatensystem</div><div class="view"><button class="btn o" id="pdf">Als PDF</button></div></div>
@@ -48,7 +48,7 @@ const EX = [
   ['g) Parabel und Gerade, 1 Einheit = 1 cm', { x: { min: -3, max: 3, box: 2 }, y: { min: -2, max: 5, box: 2 }, graphs: [{ f: x => x * x - 2 }, { f: x => .5 * x + 1 }] }],
 ];
 const fig = ([t, s]) => { const r = MTK.draw(s); return `<figure><figcaption>${MTC.esc(t)} · ${r.w} × ${r.h} mm</figcaption>${r.svg}</figure>`; };
-const page = (n, items) => `<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Koordinatensystem</span><span><b>mathe-to</b>: Vorschau ${n}</span></div><div class="ct">${n === 1 ? '<h1>Baustein Koordinatensystem</h1><div class="info">5-mm-Karo · ganze Kästchen · Ursprung auf einer Karolinie</div>' : ''}<div class="ex">${items.map(fig).join('')}</div></div></div>`;
+const page = (n, items) => `<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Koordinatensystem</span><span><b>mathe-tonak</b>: Vorschau ${n}</span></div><div class="ct">${n === 1 ? '<h1>Baustein Koordinatensystem</h1><div class="info">5-mm-Karo · ganze Kästchen · Ursprung auf einer Karolinie</div>' : ''}<div class="ex">${items.map(fig).join('')}</div></div></div>`;
 MTC.$('pages').innerHTML = page(1, EX.slice(0, 4)) + page(2, EX.slice(4));
 MTC.themeCtl();
 MTS.fitPages('pgwrap', 'pages')();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lineare und quadratische Funktionen · Klasse 10 · mathe-to</title>
+<title>Lineare und quadratische Funktionen · Klasse 10 · mathe-tonak</title>
 <link rel="icon" href="data:,">
 <meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zu linearen Funktionen: Steigung und y-Achsenabschnitt, Graph zeichnen mit Wertetabelle, Funktionsgleichung ablesen und aufstellen, Nullstelle, Punktprobe, Schnittpunkt, Parallele und Normale, Steigung in Prozent, Steigungswinkel. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
@@ -33,7 +33,7 @@
 </head>
 <body>
 
-<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-to Startseite">mathe<span>-to</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Lineare und quadratische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Lineare und quadratische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
@@ -94,7 +94,7 @@ const ABC='abcdefghijklmnop';
 
 let st={art:1,sp:0,d:1,tr:false,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=true, view='A', sheet=null, tasksIdx=[], sel=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-to-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
@@ -106,7 +106,7 @@ function controls(){
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
   $('anl').checked=anl;
 }
-function save(){try{localStorage.setItem('mathe-to-fu',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
+function save(){try{localStorage.setItem('mathe-tonak-fu',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
 function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
@@ -241,23 +241,23 @@ function grow(page,free){
 }
 function applyView(){
   $('pages').classList.toggle('show-lsg',view==='L');
-  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-to</b>: #'+NR());
+  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }
 const fit=MTS.fitPages('pgwrap','pages');
 
 /* ---------- PDF erzeugen ---------- */
 let dl=null;
-const pdfTitle=mode=>`mathe-to #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
+const pdfTitle=mode=>`mathe-tonak #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
 function sheetHTML(mode){const prev=view;view=mode;applyView();const html=$('pages').innerHTML;view=prev;applyView();return html}
 const makePDF=mode=>MTS.makePDF(sheetHTML(mode),mode,pdfTitle(mode),(i,n)=>$('dlNote').textContent=`PDF wird erstellt … Seite ${i+1} von ${n}`);
 const PDF_MODE=%PDF%;   // eigene Website: echtes PDF · claude.ai-Vorschau: Druckdatei
 const sheetDoc=mode=>MTS.sheetDoc(BASE,sheetHTML(mode),mode,pdfTitle(mode));
 async function doPDF(mode,btn){
-  if(!PDF_MODE){const name=`mathe-to_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
+  if(!PDF_MODE){const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
     if(!dl){$('dlNote').textContent='In dieser Vorschau ist Speichern nicht möglich.';return}
     try{await dl.save({filename:name,data:sheetDoc(mode)});$('dlNote').textContent='Vorschau-Version: Die Datei öffnet beim Öffnen den Druckdialog. Auf der eigenen Website gibt es stattdessen direkt ein PDF.'}
     catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Speichern ging hier nicht.'}return}
-  const name=`mathe-to_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
+  const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
   btn.disabled=true;
   try{
     const bytes=await makePDF(mode);

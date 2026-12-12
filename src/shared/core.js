@@ -1,4 +1,4 @@
-/* mathe-to · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
+/* mathe-tonak · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
 var MTC = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -18,7 +18,7 @@ function themeCtl() {
   if (!$('sTheme')) return;
   seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
     const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('mathe-to-theme', t); } catch (e) {}
+    try { localStorage.setItem('mathe-tonak-theme', t); } catch (e) {}
     themeCtl();
   });
 }

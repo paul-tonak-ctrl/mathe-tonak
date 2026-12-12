@@ -1,4 +1,4 @@
-/* mathe-to · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
+/* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
 var MTS = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@ function pdfFile(imgs, title) {
   put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
   obj(1, '<</Type/Catalog/Pages 2 0 R>>');
   obj(2, '<</Type/Pages/Count ' + imgs.length + '/Kids[' + imgs.map((_, i) => 4 + 3 * i + ' 0 R').join(' ') + ']>>');
-  obj(3, '<</Title' + hex(title) + '/Author' + hex('mathe-to') + '>>');
+  obj(3, '<</Title' + hex(title) + '/Author' + hex('mathe-tonak') + '>>');
   imgs.forEach((im, i) => {
     const n = 4 + 3 * i, draw = enc.encode('q 595.28 0 0 841.89 0 0 cm /B Do Q');
     obj(n, '<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</B ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>');

@@ -1,4 +1,4 @@
-/* mathe-to · Lineare und quadratische Funktionen · Aufgabengeneratoren mit Lösungswegen
+/* mathe-tonak · Lineare und quadratische Funktionen · Aufgabengeneratoren mit Lösungswegen
    Stand: lineare Funktionen L1–L12 (Steckbrief, Festlegungen vom 11.12.2026); die quadratischen Q1–Q10 folgen.
    Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert: erst Steigung, Achsenabschnitt,
    Punkte wählen, dann die Aufgabe bauen. Notation: y = f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */

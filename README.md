@@ -1,4 +1,4 @@
-# mathe-to
+# mathe-tonak
 
 Übungsblätter für Mathematik – mit Lösungsblatt, PDF, Blattnummer (z. B. `#1-482193`) und Hilfe zu jeder Aufgabe. Startseite mit Klassenauswahl und Themenkacheln; fertig ist bisher **Gleichungen lösen** (Klasse 10), weitere Themen folgen.
 

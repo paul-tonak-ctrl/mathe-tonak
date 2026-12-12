@@ -1,4 +1,4 @@
-/* mathe-to · Gleichungen lösen · Aufgabengeneratoren mit Lösungswegen */
+/* mathe-tonak · Gleichungen lösen · Aufgabengeneratoren mit Lösungswegen */
 var MT = (function () {
 'use strict';
 

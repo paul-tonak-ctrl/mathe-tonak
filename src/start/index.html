@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>mathe-to · Übungsblätter Mathematik</title>
+<title>mathe-tonak · Übungsblätter Mathematik</title>
 <link rel="icon" href="data:,">
 <meta name="description" content="Übungsblätter für Mathematik mit Lösungsblatt, als PDF und mit Blattnummer. Ohne Anmeldung, ohne Tracking.">
 <style>
@@ -36,7 +36,7 @@ a.tile .st{background:var(--ak);color:#fff}
 </head>
 <body>
 
-<header class="top"><a class="lg" href="./" aria-label="mathe-to Startseite">mathe<span>-to</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
 <main class="home">
   <h1>Übungsblätter mit Lösung</h1>
@@ -66,10 +66,10 @@ a.tile .st{background:var(--ak);color:#fff}
 const {$,esc,seg}=MTC, BASE='%BASE%';
 const KL=MT_THEMEN.klassen;
 let ki=0;
-try{const k=+localStorage.getItem('mathe-to-klasse');const i=KL.findIndex(x=>x.k===k);if(i>=0)ki=i}catch(e){}
+try{const k=+localStorage.getItem('mathe-tonak-klasse');const i=KL.findIndex(x=>x.k===k);if(i>=0)ki=i}catch(e){}
 
 function render(){
-  seg('sK',KL.map(k=>k.titel),()=>ki,i=>{ki=i;try{localStorage.setItem('mathe-to-klasse',KL[i].k)}catch(e){}render()});
+  seg('sK',KL.map(k=>k.titel),()=>ki,i=>{ki=i;try{localStorage.setItem('mathe-tonak-klasse',KL[i].k)}catch(e){}render()});
   const kl=KL[ki];
   const tile=t=>t.fertig
     ?`<li><a class="tile" href="${MTC.themaUrl(BASE,Object.assign({klasse:kl.k},t))}"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">Übungsblätter</span></a></li>`
