@@ -166,13 +166,15 @@ function mountGleich(el, t, KM) {
   }
 
   const farbe = i => i ? BLUE : COL;
+  /* Nummer der Lösung: x₁, x₂, dann eine Umdrehung später x₃, x₄ …; früher liegende (k < 0) bekommen keine Nummer */
+  const nr = p => !p.k ? p.i + 1 : p.k < 0 ? 0 : near(Math.abs(s), 1) ? p.k + 1 : 2 * p.k + p.i + 1;
   function pic() {
     const z = b * x, px = cx + R * Math.cos(z), py = -R * Math.sin(z), da = S.filter(p => p.x <= reached + 1e-9), seen = [0, 1].map(i => da.find(p => p.i === i));
     let h = fest + ln(8, -R * s, gx + gw + 14, -R * s, '#5b6475', 4, [14, 12]);
     if (x > G.lo) h += `<path d="${kurve(G.lo, x)}" fill="none" stroke="${INK}" stroke-width="${r1(7 * m)}"/>`;
     h += zahlen + T(gx + gw + 22, -R * s + 11 * m, 'c', '#333', 'start', 38);
     seen.forEach((p, i) => { if (p) h += ln(cx, 0, cx + R * Math.cos(b * p.x), -R * s, farbe(i), 5) + `<circle cx="${r1(cx + R * Math.cos(b * p.x))}" cy="${r1(-R * s)}" r="${r1(12 * m)}" fill="${farbe(i)}"/>`; });
-    da.forEach(p => { h += ln(vx(p.x), -R * s, vx(p.x), 0, farbe(p.i), 4, [8, 9]) + `<circle cx="${r1(vx(p.x))}" cy="${r1(-R * s)}" r="${r1((p.k ? 11 : 14) * m)}" fill="${farbe(p.i)}" stroke="#fff" stroke-width="${r1(4 * m)}"/>` + (p.k ? '' : T(vx(p.x) + (!p.i === s < 0 ? 16 : -16) * m, -R * s + (s < 0 ? 46 : -20) * m, tief(p.i + 1, 44 * m), farbe(p.i), !p.i === s < 0 ? 'start' : 'end', 44)); });
+    da.forEach(p => { h += ln(vx(p.x), -R * s, vx(p.x), 0, farbe(p.i), 4, [8, 9]) + `<circle cx="${r1(vx(p.x))}" cy="${r1(-R * s)}" r="${r1((p.k ? 11 : 14) * m)}" fill="${farbe(p.i)}" stroke="#fff" stroke-width="${r1(4 * m)}"/>` + (!nr(p) ? '' : T(vx(p.x) + (!p.i === s < 0 ? 16 : -16) * m, -R * s + (s < 0 ? 46 : -20) * m, tief(nr(p), 44 * m), farbe(p.i), !p.i === s < 0 ? 'start' : 'end', 44)); });
     h += ln(cx, 0, px, py, INK, 5) + ln(px, py, vx(x), py, INK, 3, [4, 10]) + `<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(15 * m)}" fill="${INK}" stroke="#fff" stroke-width="${r1(4 * m)}"/><circle cx="${r1(vx(x))}" cy="${r1(py)}" r="${r1(13 * m)}" fill="${INK}" stroke="#fff" stroke-width="${r1(4 * m)}"/>`;
     svg.innerHTML = h; rx.value = Math.round((x - G.lo) / (G.hi - G.lo) * 1000); weg();
   }
@@ -182,7 +184,7 @@ function mountGleich(el, t, KM) {
   const wert = v => { const p = piT(v); return p.includes('\\pi') || p === '0' ? ' = ' + p : ' \\approx ' + v.toFixed(2).replace('.', '{,}'); };
   function zeile(p) {
     const zeig = b === 1 && (t === frei.gleich || !near(s, G.s)), w = v => zeig ? wert(v) : '';
-    if (p.k) return `x = x_${p.i + 1} ${p.k > 0 ? '+' : '-'} ${piT(Math.abs(p.k) * G.per)}${w(p.x)}`;
+    if (p.k) return `${nr(p) ? `x_{${nr(p)}}` : 'x'} = x_${p.i + 1} ${p.k > 0 ? '+' : '-'} ${piT(Math.abs(p.k) * G.per)}${w(p.x)}`;
     if (one()) return `${bx(1)} = \\sin^{-1}${brk(zahl(s))}${w(p.x)}`;
     return p.i ? `${bx(2)} = \\pi - ${b === 1 ? 'x_1' : bx(1)}${w(p.x)}` : `${bx(1)} = \\sin^{-1}${brk(zahl(s))}${w(p.x)}`;
   }
@@ -206,7 +208,7 @@ function mountGleich(el, t, KM) {
   function satz(p) {
     const P = piT(G.per), n = `$x_${p.i + 1}$`, da = S.some(q => q.i === p.i && !q.k);
     if (p.k) { const m = Math.abs(p.k), r = m === 1 ? 'Eine Umdrehung' : `${m} Umdrehungen`;
-      return `${r} ${p.k > 0 ? 'später' : 'früher'}: Auch $x_${p.i + 1} ${p.k > 0 ? '+' : '-'} ${m === 1 ? '' : m + ' \\cdot '}${P}$ ist eine Lösung.` + (da ? '' : ` ${n} selbst liegt ${p.k > 0 ? 'links' : 'rechts'} vom Bereich.`); }
+      return `${r} ${p.k > 0 ? 'später' : 'früher'}: Auch $${nr(p) ? `x_{${nr(p)}} = ` : ''}x_${p.i + 1} ${p.k > 0 ? '+' : '-'} ${m === 1 ? '' : m + ' \\cdot '}${P}$ ist eine Lösung.` + (da ? '' : ` ${n} selbst liegt ${p.k > 0 ? 'links' : 'rechts'} vom Bereich.`); }
     if (one()) return `${s > 0 ? 'Ganz oben' : 'Ganz unten'}: Hier ist $\\sin(${arg}) = ${zahl(s)}$. Das passiert nur einmal je Umdrehung, also gibt es nur $x_1$.`;
     return p.i ? `Auf der anderen Seite ist der Punkt genauso hoch: $${bx(2)} = \\pi - ${b === 1 ? 'x_1' : bx(1)}$.` : `Der Punkt ist auf der Höhe $c$. Das ist die erste Lösung: $${bx(1)} = \\sin^{-1}${brk(zahl(s))}$.`;
   }
