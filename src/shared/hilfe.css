@@ -10,7 +10,12 @@
 .help h2:focus{outline:none}.hopen .help h2{font-size:20px}.hopen .hint .low{visibility:hidden}
 .hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
 .hint a{color:var(--ak);font-weight:600}
-.hint.ani{margin-top:-6px}.hint.ani button{padding:4px 2px;border:0;background:none;color:var(--ak);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hint.ani button:focus-visible{outline:3px solid var(--ak);outline-offset:1px;border-radius:4px}
+.ani{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-2px 0 14px;padding:10px 12px;background:var(--ak2);border:1px solid color-mix(in srgb,var(--ak) 35%,transparent);border-left:4px solid var(--ak);border-radius:10px}
+.ani .t{font-size:17px;margin-right:4px}
+.ani button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--ak);border-radius:999px;background:var(--panel);color:light-dark(var(--ak),#a9c9f2);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.ani button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
+.ani button:hover{background:var(--ak);color:#fff}.ani button:hover::before{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%232d69af'/%3E%3C/svg%3E")}
+.ani button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .hint svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px;margin-right:2px}
 
 @media(max-width:900px){
@@ -86,4 +91,4 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
-@media print{.film,.qs,.hint,.hopen .help{display:none!important}}
+@media print{.film,.qs,.hint,.ani,.hopen .help{display:none!important}}

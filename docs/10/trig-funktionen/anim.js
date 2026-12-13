@@ -73,7 +73,9 @@ const CSS = `.an{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px
 .an .eq{font-size:1.1em;height:3em;display:flex;align-items:center;margin:0;white-space:nowrap;overflow:hidden}
 .an .cap{height:9.2em;margin:4px 0;line-height:1.5;font-size:16px;overflow:hidden auto}.an svg.ek{display:block;width:100%;height:auto;cursor:ew-resize;touch-action:pan-y}
 .an .leg{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0 0 6px;font-size:16px}.an .leg [hidden]{display:none!important}.an .leg span{display:inline-flex;align-items:center;gap:8px}.an .leg svg{width:34px;height:14px}
-@media(max-width:900px){.an{grid-template-columns:minmax(0,1fr);gap:4px}.an .ctl input{height:33px}.an .cap{height:6.2em;font-size:15px}.an .eq{height:2.6em}.an .leg{font-size:14px;gap:2px 14px}}`;
+.an .weg{margin:4px 0 6px;padding:8px 12px;border:1px solid var(--line,#d8dde6);border-left:4px solid ${INK};border-radius:8px;font-size:16px}.an .weg>b{display:block;font-size:14px;color:var(--mut,#5b6475);margin-bottom:2px}
+.an .cap:has(+.weg){height:6.4em}.an .wz{height:13.5em;overflow:hidden auto}.an .wz p{margin:0;white-space:nowrap}.an .wz .katex{display:inline-block;padding:.3em 0}.an .wz .leer{color:var(--mut,#5b6475);font-size:15px;white-space:normal;line-height:1.5}.an .wz .neu{color:${COL}}
+@media(max-width:900px){.an{grid-template-columns:minmax(0,1fr);gap:4px}.an .ctl input{height:33px}.an .cap{height:6.2em;font-size:15px}.an .wz{height:9.5em;font-size:15px}.an .eq{height:2.6em}.an .leg{font-size:14px;gap:2px 14px}}`;
 function style() { if (document.getElementById('anCss')) return; const s = document.createElement('style'); s.id = 'anCss'; s.textContent = CSS; document.head.appendChild(s); }
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FONT = `font-family='KaTeX_Main,"Times New Roman",serif' stroke="#fff" stroke-linejoin="round" paint-order="stroke"`;
@@ -89,16 +91,17 @@ function mountForm(el, t, KM) {
   const pic = () => {
     /* viel Platz: doppelt so viele Kästchen, dann ist die Schrift im Verhältnis kleiner und das Bild übersichtlicher */
     const n = gross ? 2 : 1, ax = Object.assign({}, F.x, { box: F.x.box * n, every: gross && F.x.box > 1 ? 1 : F.x.every }), ay = Object.assign({}, F.y, { box: n });
-    const ux = ax.box * 50 / (PI / ax.pi), uy = 50 * n, x0 = -q.c, p = 2 * PI / q.b, X = v => v * ux, Y = v => -v * uy, L = (x1, y1, x2, y2) => `<path d="M${X(x1)} ${Y(y1)}L${X(x2)} ${Y(y2)}" stroke="${COL}" stroke-width="8" stroke-linecap="round"/>`;
-    let m = '';
-    if (last === 'a') { let h = x0 + p / 4; while (h > F.x.max) h -= p; while (h < F.x.min) h += p; m = L(h, q.d, h, q.d + q.a); }
-    if (last === 'b') { const l = x0 + p <= F.x.max + 1e-9 ? x0 : x0 - p >= F.x.min - 1e-9 ? x0 - p : null; if (l !== null) m = L(l, q.d, l + p, q.d); }
-    if (last === 'c' && !near(x0, 0)) m = L(0, q.d, x0, q.d);
-    if (last === 'd' && !near(q.d, 0)) m = L(0, 0, 0, q.d);
-    m += `<circle cx="${X(x0)}" cy="${Y(q.d)}" r="13" fill="${COL}" stroke="#fff" stroke-width="4"/><text x="${X(x0) + 14}" y="${Y(q.d) + (q.a > 0 ? 40 : -18)}" fill="${COL}" font-size="36" stroke-width="10" ${FONT}>${tief(0, 36)}</text>`;
+    const ux = ax.box * 50 / (PI / ax.pi), uy = 50 * n, x0 = -q.c, p = 2 * PI / q.b, X = v => v * ux, Y = v => -v * uy;
+    /* rote Markierung als Linie des Koordinatensystems: liegt unter Achsen und Beschriftung (weißer Rand), verdeckt also z. B. π/2 nicht */
+    const lines = near(q.d, 0) ? [] : [{ y: q.d, dash: true, col: BLUE }], L = (x1, y1, x2, y2) => lines.push({ x1, y1, x2, y2, col: COL, w: 8 });
+    if (last === 'a') { let h = x0 + p / 4; while (h > F.x.max) h -= p; while (h < F.x.min) h += p; L(h, q.d, h, q.d + q.a); }
+    if (last === 'b') { const l = x0 + p <= F.x.max + 1e-9 ? x0 : x0 - p >= F.x.min - 1e-9 ? x0 - p : null; if (l !== null) L(l, q.d, l + p, q.d); }
+    if (last === 'c' && !near(x0, 0)) L(0, q.d, x0, q.d);
+    if (last === 'd' && !near(q.d, 0)) L(0, 0, 0, q.d);
+    const m = `<circle cx="${X(x0)}" cy="${Y(q.d)}" r="13" fill="${COL}" stroke="#fff" stroke-width="4"/><text x="${X(x0) + 14}" y="${Y(q.d) + (q.a > 0 ? 40 : -18)}" fill="${COL}" font-size="36" stroke-width="10" ${FONT}>${tief(0, 36)}</text>`;
     const g = [{ f: Math.sin, col: GREY, w: 4, dash: true }, { f: x => val(q, x), col: INK, w: gross ? 8 : 6 }];
     if (F.zeigen) g.unshift({ f: x => val(F.ziel, x), col: ZIEL, w: gross ? 20 : 15 });
-    $('.pg').innerHTML = MTK.draw({ x: ax, y: ay, graphs: g, lines: near(q.d, 0) ? [] : [{ y: q.d, dash: true, col: BLUE }] }).svg.replace(/<\/svg>$/, m + '</svg>');
+    $('.pg').innerHTML = MTK.draw({ x: ax, y: ay, graphs: g, lines }).svg.replace(/<\/svg>$/, m + '</svg>');
   };
   const idx = (k, v) => F.R[k].reduce((b, w, i) => Math.abs(w - v) < Math.abs(F.R[k][b] - v) ? i : b, 0);
   const regler = () => { el.querySelectorAll('input').forEach(i => { const k = i.dataset.k, s = KM(`$${k === 'c' ? piT(q.c) : zahl(q[k])}$`); i.value = idx(k, q[k]); i.nextElementSibling.innerHTML = s; i.setAttribute('aria-valuetext', k === 'c' ? (q.c / PI).toFixed(2).replace('.', ',') + ' π' : String(q[k]).replace('.', ',')); });
@@ -142,7 +145,8 @@ function mountGleich(el, t, KM) {
   const R = 170, W = 920, cx = 198, gx = 405, gw = 470, H = Math.round((lim + .3) * R), vx = x => gx + (x - G.lo) / (G.hi - G.lo) * gw, r1 = v => Math.round(v * 10) / 10;
   let s = G.s, x = G.lo, reached = -Infinity, S = sols(s, b, G.lo, G.hi), run = 0, on = false, m = 1;                // m: Schrift, Linien und Punkte im großen Bild kleiner zeichnen
   el.innerHTML = `<div class="fig"><svg class="ek" viewBox="0 ${-H} ${W} ${2 * H}" role="img" aria-label="Einheitskreis mit laufendem Punkt, rechts daneben die Sinuskurve und die Gerade auf der Höhe c"></svg></div><div class="side"><div class="eq" aria-live="polite"></div>
-    <div class="btns"><button type="button" class="btn" data-b="play">Start</button><button type="button" class="btn o" data-b="reset">Von vorn</button></div><p class="cap" aria-live="polite"></p>
+    <div class="btns"><button type="button" class="btn" data-b="step">Nächster Schritt</button><button type="button" class="btn o" data-b="play">Automatisch</button><button type="button" class="btn o" data-b="reset">Von vorn</button></div><p class="cap" aria-live="polite"></p>
+    <div class="weg"><b>Rechenweg</b><div class="wz"></div></div>
     <div class="ctl"><label><span>Punkt</span><input type="range" data-k="x" min="0" max="1000" step="1" value="0" aria-label="Punkt von Hand bewegen"><output></output></label>
     <label><span>${KM('$c$')}</span><input type="range" data-k="s" min="${-lim}" max="${lim}" step="0.05" aria-label="Wert c"><output></output></label></div></div>`;
   const $ = q => el.querySelector(q), cap = h => { $('.cap').innerHTML = KM(h); }, rx = $('input[data-k=x]'), rs = $('input[data-k=s]'), svg = $('svg');
@@ -170,7 +174,33 @@ function mountGleich(el, t, KM) {
     seen.forEach((p, i) => { if (p) h += ln(cx, 0, cx + R * Math.cos(b * p.x), -R * s, farbe(i), 5) + `<circle cx="${r1(cx + R * Math.cos(b * p.x))}" cy="${r1(-R * s)}" r="${r1(12 * m)}" fill="${farbe(i)}"/>`; });
     da.forEach(p => { h += ln(vx(p.x), -R * s, vx(p.x), 0, farbe(p.i), 4, [8, 9]) + `<circle cx="${r1(vx(p.x))}" cy="${r1(-R * s)}" r="${r1((p.k ? 11 : 14) * m)}" fill="${farbe(p.i)}" stroke="#fff" stroke-width="${r1(4 * m)}"/>` + (p.k ? '' : T(vx(p.x) + (!p.i === s < 0 ? 16 : -16) * m, -R * s + (s < 0 ? 46 : -20) * m, tief(p.i + 1, 44 * m), farbe(p.i), !p.i === s < 0 ? 'start' : 'end', 44)); });
     h += ln(cx, 0, px, py, INK, 5) + ln(px, py, vx(x), py, INK, 3, [4, 10]) + `<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(15 * m)}" fill="${INK}" stroke="#fff" stroke-width="${r1(4 * m)}"/><circle cx="${r1(vx(x))}" cy="${r1(py)}" r="${r1(13 * m)}" fill="${INK}" stroke="#fff" stroke-width="${r1(4 * m)}"/>`;
-    svg.innerHTML = h; rx.value = Math.round((x - G.lo) / (G.hi - G.lo) * 1000);
+    svg.innerHTML = h; rx.value = Math.round((x - G.lo) / (G.hi - G.lo) * 1000); weg();
+  }
+  /* Rechenweg: jede erreichte Lösung als eigene Zeile, so wie sie aufs Blatt gehört. Zahlen nur ohne Aufgabe
+     (oder wenn c verstellt ist), sonst wäre das Ergebnis verraten. */
+  let wegKey = '';
+  const wert = v => { const p = piT(v); return p.includes('\\pi') || p === '0' ? ' = ' + p : ' \\approx ' + v.toFixed(2).replace('.', '{,}'); };
+  function zeile(p) {
+    const zeig = b === 1 && (t === frei.gleich || !near(s, G.s)), w = v => zeig ? wert(v) : '';
+    if (p.k) return `x = x_${p.i + 1} ${p.k > 0 ? '+' : '-'} ${piT(Math.abs(p.k) * G.per)}${w(p.x)}`;
+    if (one()) return `${bx(1)} = \\sin^{-1}${brk(zahl(s))}${w(p.x)}`;
+    return p.i ? `${bx(2)} = \\pi - ${b === 1 ? 'x_1' : bx(1)}${w(p.x)}` : `${bx(1)} = \\sin^{-1}${brk(zahl(s))}${w(p.x)}`;
+  }
+  const wegHTML = (da, fertig) => {
+    const z = da.map(zeile);
+    if (fertig) (one() ? [1] : [1, 2]).forEach(i => z.push(`${i === 1 ? '\\text{Alle Lösungen: }' : '\\text{oder }'}x = x_${i} + k \\cdot ${piT(G.per)}`));
+    return z.length ? z.map((l, i) => `<p${i === z.length - 1 || fertig && i >= da.length ? ' class="neu"' : ''}>${KM('$\\displaystyle ' + l + '$')}</p>`).join('') : `<p class="leer">${Math.abs(s) > 1 + 1e-9 ? 'Keine Lösung, also gibt es hier nichts zu rechnen.' : 'Mit jedem Schritt kommt hier eine Zeile dazu, so wie du sie aufschreibst.'}</p>`;
+  };
+  /* Höhe des Kastens = ganzer Rechenweg, damit nichts gescrollt werden muss und beim Weiterklicken nichts springt */
+  let hoch = 0;
+  function weg() {
+    const wz = $('.wz'), fertig = x >= G.hi - 1e-9 && S.length && !t.giv.iv, da = S.filter(p => p.x <= reached + 1e-9), key = s + '|' + da.length + '|' + fertig + '|' + m;
+    if (key === wegKey) return;
+    if (wegKey.split('|')[3] !== String(m)) hoch = 0;
+    if (wegKey.split('|')[0] !== String(s) || wegKey.split('|')[3] !== String(m)) {
+      wz.style.height = 'auto'; wz.innerHTML = wegHTML(S, S.length && !t.giv.iv); hoch = Math.max(hoch, wz.scrollHeight); wz.style.height = hoch + 'px';
+    }
+    wegKey = key; wz.innerHTML = wegHTML(da, fertig);
   }
   const one = () => near(Math.abs(s), 1), bx = i => `${b === 1 ? '' : zahl(b)}x_${i}`;
   function satz(p) {
@@ -184,21 +214,33 @@ function mountGleich(el, t, KM) {
   const lage = () => Math.abs(s) > 1 + 1e-9 ? `Die Gerade liegt ${s > 0 ? 'über' : 'unter'} dem Kreis. Der Punkt kommt nie auf diese Höhe, es gibt keine Lösung.` : one() ? 'Die Gerade berührt den Kreis nur einmal: eine Lösung je Umdrehung.' : 'Die Gerade schneidet den Kreis zweimal: zwei Lösungen je Umdrehung.';
   function kopf() { const orig = near(s, G.s);
     $('.eq').innerHTML = KM(`${t.typ === 'S4' && orig ? 'Umgestellt: ' : ''}$\\sin(${arg}) = ${zahl(s)}$`); rs.nextElementSibling.innerHTML = KM(`$${zahl(s)}$`); rs.setAttribute('aria-valuetext', zahl(s).replace('{,}', ',').replace(/\\frac\{(\d+)\}\{(\d+)\}/, '$1/$2')); }
-  const taste = () => { $('[data-b=play]').textContent = on ? 'Pause' : x >= G.hi - 1e-9 ? 'Noch einmal' : reached > -Infinity ? 'Weiter' : 'Start'; };
+  let auto = false;                                                               // läuft automatisch durch (sonst bis zur nächsten Lösung)
+  const taste = () => { const fertig = x >= G.hi - 1e-9; $('[data-b=play]').textContent = on && auto ? 'Pause' : 'Automatisch'; $('[data-b=step]').textContent = fertig && !on ? 'Noch einmal' : 'Nächster Schritt'; };
   const stop = () => { run++; on = false; taste(); };
   function reset() { stop(); x = G.lo; reached = -Infinity; taste(); pic(); cap(`Der Punkt läuft auf dem Einheitskreis. Seine Höhe ist $\\sin(${arg})$, rechts entsteht daraus die Kurve. Gesucht sind alle Stellen auf der Höhe $c$.${b === 1 ? '' : ` Bei $${arg}$ läuft er doppelt so schnell.`}`); }
   const ende = () => { stop(); cap(S.length ? 'Das sind alle Lösungen in diesem Bereich.' + (t.giv.iv ? '' : ` Danach geht es immer so weiter, deshalb $+\\, k \\cdot ${piT(G.per)}$.`) : lage()); };
+  const weiter = () => S.find(p => p.x > reached + 1e-9);                       // nächste Lösung
+  const sprung = () => { const p = weiter(); x = p ? p.x : G.hi; reached = Math.max(reached, x); pic(); if (p) { stop(); cap(satz(p)); } else ende(); };
+  /* Nächster Schritt: Punkt läuft bis zur nächsten Lösung und hält an; läuft er noch, springt er gleich dorthin */
+  function step() {
+    if (on) { stop(); sprung(); return; }
+    if (x >= G.hi - 1e-9) { reset(); return; }
+    lauf(false);
+  }
   function play() {
-    if (on) { stop(); return; }
+    if (on && auto) { stop(); return; }
+    if (on) stop();
     if (x >= G.hi - 1e-9) reset();
-    const weiter = () => S.find(p => p.x > reached + 1e-9);                     // nächste Lösung
-    const me = ++run; on = true; let t0 = 0; taste();
-    if (ruhig()) { const p = weiter(); x = p ? p.x : G.hi; reached = x; pic(); if (p) { stop(); cap(satz(p)); } else ende(); return; }
+    lauf(true);
+  }
+  function lauf(a) {
+    const me = ++run; on = true; auto = a; let t0 = 0; taste();
+    if (ruhig()) { sprung(); return; }
     const tick = z => {
       if (me !== run || !el.isConnected) return;
       const dt = t0 ? Math.min(50, z - t0) / 1000 : 0; t0 = z;
       const p = weiter(), nx = Math.min(G.hi, x + 1.5 * dt / b);
-      if (p && nx >= p.x - 1e-9) { x = reached = p.x; pic(); cap(satz(p)); setTimeout(() => { t0 = 0; if (me === run) requestAnimationFrame(tick); }, 2600); return; }
+      if (p && nx >= p.x - 1e-9) { x = reached = p.x; pic(); cap(satz(p)); if (!auto) { stop(); return; } setTimeout(() => { t0 = 0; if (me === run) requestAnimationFrame(tick); }, 2600); return; }
       x = nx; reached = Math.max(reached, x); pic();
       if (x >= G.hi - 1e-9) ende(); else requestAnimationFrame(tick);
     };
@@ -213,7 +255,7 @@ function mountGleich(el, t, KM) {
   rs.oninput = () => { if (on) stop(); s = Math.abs(+rs.value - G.s) < .026 ? G.s : +(+rs.value).toFixed(2); S = sols(s, b, G.lo, G.hi); kopf(); pic(); cap(lage()); };
   const zieh = e => { const r = svg.getBoundingClientRect(), X = (e.clientX - r.left) * W / r.width; if (X > gx - 40) hand(G.lo + (X - gx) / gw * (G.hi - G.lo)); };
   svg.onpointerdown = e => { svg.setPointerCapture(e.pointerId); zieh(e); }; svg.onpointermove = e => { if (e.buttons) zieh(e); };
-  $('.btns').onclick = e => { const k = e.target.closest('button'); if (k) (k.dataset.b === 'play' ? play : reset)(); };
+  $('.btns').onclick = e => { const k = e.target.closest('button'); if (k) ({ step, play, reset })[k.dataset.b](); };
   const breit = () => { const n = Math.min(1, Math.max(.6, 480 / (svg.clientWidth || 480))); if (Math.abs(n - m) > .02 || !fest) { m = n; grundbild(); pic(); } };
   breit(); kopf(); reset(); new ResizeObserver(breit).observe(svg);
 }
