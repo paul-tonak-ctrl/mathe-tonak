@@ -5,6 +5,7 @@
 // Wird von test/test.js aufgerufen.
 const MT = require('../../src/themen/funktionen/gen.js');
 const katex = require('../../docs/katex/katex.min.js');
+const MTT = require('../../src/shared/terme.js');
 
 module.exports = function () {
 
@@ -269,7 +270,7 @@ for (const art of [0, 1, 2]) for (let d = 0; d < 3; d++) for (let k = 0; k < 300
       let ok;
       if (gr.type === 'bruch') ok = near(ev(it.q), ev(lastVal(it)));
       else if (gr.type === 'gleichung') { const [l, r] = it.q.split(' = '), x = ev(lastVal(it)); ok = near(ev(l, x), ev(r, x)); }
-      else if (gr.type === 'binom') ok = same(quad(it.q), quad(it.s[0].replace('= ', '')));
+      else if (/^T\d+$/.test(gr.type)) { const e = MTT.check(it); ok = !e; if (e) console.log(e); }
       else if (gr.type === 'quadwert') { const m = /^f\(x\) = (.*);.. f\((.*)\)$/.exec(it.q), y = evq(m[1], ev(m[2])); ok = it.s.every(z => near(evq(z.replace('= ', ''), 0), y)); }
       else if (gr.type === 'wurzel') ok = it.s.every(l => l.replace('= ', '').split(' = ').every(z => near(evq(z, 0), evq(it.q, 0))));
       else { const m = /^f\(x\) = (.*);\\; f\((.*)\)$/.exec(it.q); ok = near(ev(m[1], ev(m[2])), ev(lastVal(it))); }

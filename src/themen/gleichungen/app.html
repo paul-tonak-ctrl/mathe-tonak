@@ -61,6 +61,7 @@
 /*@include shared/core.js*/
 /*@include shared/sheet.js*/
 /*@include shared/hilfe.js*/
+/*@include shared/terme.js*/
 </script>
 <script>
 /*GEN*/
@@ -113,6 +114,8 @@ const AVAIL=258, PXMM=96/25.4;
 const meas=document.createElement('div');meas.className='show-lsg';meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
 meas.innerHTML='<div class="pg" style="height:auto"><div class="fd" id="mF" style="height:auto"><div class="ls" id="mL" style="position:static;padding:2.2mm 2mm 2mm 3mm"></div></div><div class="ct" id="mC" style="position:static;width:170mm;height:auto"></div></div>';
 document.body.appendChild(meas);
+/* Breite einer Aufgabenzeile (Grundlagen): passt sie nicht in 40 mm, steht die Gruppe in zwei Spalten */
+function qwid(html){const c=$('mC');c.innerHTML='<div class="g4"><div><div class="tq" style="display:inline-flex;white-space:nowrap">'+html+'</div></div></div>';const w=c.querySelector('.tq').getBoundingClientRect().width/PXMM;c.innerHTML='';return w}
 function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f.classList.toggle('gf',!!gl);l.innerHTML=html;return {h:l.offsetHeight/PXMM,w:l.scrollWidth/PXMM}}
 const c5=x=>Math.ceil(x/5)*5;
 function build(){
@@ -131,7 +134,7 @@ function build(){
     blocks.push({k:'tk',n,txt,rows});
   });
   let gb=sheet.grund.map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
-    const wide=g.items.some(x=>measure(x.html,40,1).w>39.5);const w=wide?80:40;
+    const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5||qwid(`a)&nbsp;${K(x.q)}`)>39.5);const w=wide?80:40;   // Aufgabe oder Lösung passt nicht in 40 mm: zwei Spalten
     return {g,w,need:Math.max(20,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2))}});
   const items=[];
   blocks.forEach(b=>{
@@ -243,18 +246,10 @@ const EXPL={
  S:{e:'Es gibt nur $x^4$, $x^2$ und eine Zahl (Frage 5).',s:['Durch die Zahl vor $x^4$ teilen.','$u = x^2$ einsetzen und die pq-Formel für $u$ lösen.','Zurück: $x^2 = u_1$ und $x^2 = u_2$ lösen.'],a:'Ist ein $u$ negativ, gibt es dafür keine Lösung.'},
  I:{e:'Die Fragen 1 bis 5 sind alle mit nein beantwortet.',s:['Eine Lösung raten (Teiler der Zahl ohne $x$).','Polynomdivision oder Horner-Schema.','Die kleinere Gleichung mit dem Ablaufplan lösen.'],a:'Siehe Extra-Blatt „Indirekte Verfahren“.'}
 };
-const GEXPL={
- bruch:{e:'Brüche mit $x$ zusammenfassen.',s:['Alle Brüche auf denselben Nenner bringen (erweitern).','Die Zähler zusammenrechnen, der Nenner bleibt.','Wenn möglich kürzen. Das $x$ bleibt stehen.'],a:'Nenner werden nicht addiert: $\\frac{1}{2}x + \\frac{1}{3}x = \\frac{3}{6}x + \\frac{2}{6}x = \\frac{5}{6}x$.'},
- klammer:{e:'Ein Produkt mit einer Klammer wird zu einer Summe.',s:['Den Faktor vor der Klammer mit jedem Summanden in der Klammer malnehmen. Bei zwei Klammern: jeden Summanden mit jedem.','Auf die Vorzeichen achten.','Gleiche Sorten zusammenfassen.'],a:'Steht ein Minus vor der Klammer, dreht sich jedes Vorzeichen in der Klammer um.'},
- binom:{e:'Die binomischen Formeln sparen das Ausmultiplizieren.',s:['Passende Formel suchen: $(a + b)^2 = a^2 + 2ab + b^2$, $(a - b)^2 = a^2 - 2ab + b^2$, $(a + b)(a - b) = a^2 - b^2$.','$a$ und $b$ bestimmen.','In die Formel einsetzen und ausrechnen.'],a:'Den mittleren Summanden $2ab$ nicht vergessen.'},
- binom2:{e:'Hier geht die binomische Formel rückwärts.',s:['$a$ ist die Wurzel aus dem Summanden mit $x^2$, $b$ die Wurzel aus der Zahl.','Mit dem mittleren Summanden prüfen: Er muss $2ab$ sein.','Als Klammer hoch 2 schreiben. Das Vorzeichen in der Klammer ist das des mittleren Summanden.'],a:'Passt $2ab$ nicht, ist es kein Quadrat einer Klammer.'},
- potenz:{e:'Potenzen mit derselben Basis $x$.',s:['Mal: Hochzahlen addieren, $x^a \\cdot x^b = x^{a+b}$.','Geteilt: Hochzahlen subtrahieren, $\\frac{x^a}{x^b} = x^{a-b}$.','Potenz einer Potenz: Hochzahlen malnehmen, $(x^a)^b = x^{a \\cdot b}$.'],a:'Eine Zahl in der Klammer wird mit potenziert: $(2x^3)^2 = 4x^6$.'},
- terme:{e:'Nur gleiche Sorten lassen sich zusammenfassen.',s:['Klammern auflösen, falls es welche gibt.','Gleiche Sorten suchen: $x^2$ zu $x^2$, $x$ zu $x$, Zahl zu Zahl.','Die Zahlen davor zusammenrechnen, das Vorzeichen gehört dazu.'],a:'$x^2$ und $x$ sind verschiedene Sorten: $3x^2 + 2x$ bleibt so stehen.'}
-};
 const PLAN='Steht auf einer Seite $0$? Sonst zuerst alles auf eine Seite bringen. Danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach beantworten.';
 /* Das Verfahren soll man selbst finden: Die Hilfe nennt es erst beim Erklären oder im ersten Lösungsschritt */
 function helpView(x){
-  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type+(x.g.type==='binom'&&st.d===2?'2':'')]);
+  if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t||x.r,verf=t.verf,E=EXPL[verf],V='<p class="fin">Verfahren: <b>'+esc(NAMES[verf])+'</b></p>',kann=verf!=='I';
   const weg=e=>solHTML(MT.solveTask(e,st.tr));
   return {head:K(t.tex),typ:(x.t?'Gleichung lösen':'Verfahren erkennen')+' · '+DIFF[st.d],expl:E,eh:'So erkennst du es',tip:PLAN,

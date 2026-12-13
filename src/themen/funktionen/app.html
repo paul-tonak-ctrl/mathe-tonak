@@ -79,6 +79,7 @@
 /*@include shared/sheet.js*/
 /*@include shared/koord.js*/
 /*@include shared/hilfe.js*/
+/*@include shared/terme.js*/
 /*@include themen/funktionen/bild.js*/
 </script>
 <script>
@@ -138,6 +139,8 @@ const PXMM=96/25.4, CAP=258;
 const meas=document.createElement('div');meas.className='show-lsg';meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
 meas.innerHTML='<div class="pg" style="height:auto"><div class="fd" id="mF" style="height:auto"><div class="ls" id="mL" style="position:static;padding:2.2mm 2mm 2mm 3mm"></div></div><div class="ct" id="mC" style="position:static;width:170mm;height:auto"></div></div>';
 document.body.appendChild(meas);
+/* Breite einer Aufgabenzeile (Grundlagen): passt sie nicht in 40 mm, steht die Gruppe in zwei Spalten */
+function qwid(html){const c=$('mC');c.innerHTML='<div class="g4"><div><div class="tq" style="display:inline-flex;white-space:nowrap">'+html+'</div></div></div>';const w=c.querySelector('.tq').getBoundingClientRect().width/PXMM;c.innerHTML='';return w}
 function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f.classList.toggle('gf',!!gl);l.innerHTML=html;return {h:l.offsetHeight/PXMM,w:l.scrollWidth/PXMM}}
 const c5=x=>Math.ceil(x/5)*5;
 function build(){
@@ -153,7 +156,7 @@ function build(){
       items.push({k:'row',g,n,r,kind,first:i===0,need,fh,yr:kind==='calc'?null:yRow(r,kind)})}
   });
   const gb=sheet.grund.concat(sheet.mehr).map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
-    const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5);const w=wide?80:40;
+    const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5||qwid(`a)&nbsp;${K(x.q)}`)>39.5);const w=wide?80:40;   // Aufgabe oder Lösung passt nicht in 40 mm: zwei Spalten
     const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
     return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
   const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
@@ -318,7 +321,6 @@ const EXPL={
  L12:{e:'Eine Sachaufgabe mit einem festen Betrag und einem Betrag pro Einheit.',s:['Fester Betrag (Grundpreis, Anfangshöhe) $= n$.','Betrag pro Einheit $= m$. Nimmt etwas ab, ist $m$ negativ.','Gleichung aufstellen, dann einsetzen oder nach $x$ umstellen.'],a:'Im Ergebnis die Einheit angeben.'}
 };
 const GEXPL={
- binom:{e:'Die drei binomischen Formeln kürzen das Ausmultiplizieren ab.',s:['$(a + b)^2 = a^2 + 2ab + b^2$','$(a - b)^2 = a^2 - 2ab + b^2$','$(a + b)(a - b) = a^2 - b^2$'],a:'Den mittleren Summanden $2ab$ nicht vergessen. Rückwärts: Die Hälfte der Zahl vor $x$ steht in der Klammer.'},
  quadwert:{e:'Gesucht ist der Wert der Funktion an einer Stelle.',s:['Die Zahl für jedes $x$ einsetzen, negative Zahlen in Klammern.','Zuerst quadrieren, dann malnehmen, dann plus und minus.'],a:'$(-3)^2 = 9$, aber $-3^2 = -9$. Ein Quadrat mit Klammer ist nie negativ.'},
  wurzel:{e:'Diese Wurzel steht in jeder pq-Formel.',s:['Den Bruch ausrechnen und quadrieren.','Minus $q$ rechnen. Ist $q$ negativ, wird daraus plus.','Die Wurzel ziehen.'],a:'Minus minus ergibt plus: $4 - (-5) = 9$.'},
  bruch:{e:'So rechnest du auch die Steigung aus zwei Punkten aus.',s:['Zähler und Nenner einzeln ausrechnen.','Kürzen: beide durch dieselbe Zahl teilen.','Das Vorzeichen vor den Bruch schreiben.'],a:'Minus minus ergibt plus: $3 - (-2) = 5$. Minus geteilt durch minus ergibt plus.'},
@@ -352,7 +354,7 @@ const FIN={L2:'Alle Punkte liegen auf einer Geraden. Verbinde sie mit dem Lineal
 const TIP=t=>t.typ==='Q2'?(t.giv.v?'Suche im Text $d$ (rechts oder links), $e$ (oben oder unten) und $a$.':'Lies $d$, $e$ und $a$ ab. Achte auf das Vorzeichen in der Klammer.'):t.typ==='Q8'?(t.giv.v?'Nullstellen in $y = a(x - x_1)(x - x_2)$ einsetzen.':'Scheitelpunkt in $y = a(x - d)^2 + e$ einsetzen.')
   :t.typ==='Q10'?['Höchster Punkt heißt: Scheitelpunkt berechnen.','Auf dem Boden ist die Höhe $0$: Setze $h(t) = 0$.','Wo endet der Bogen? Er ist rechts und links von der Mitte gleich breit.','Stelle die Fläche als Länge mal Breite auf. Wie lang ist die dritte Seite?'][t.giv.v]:undefined;
 function helpView(x){
-  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
+  if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]||MTT.EXPL[x.g.type]);
   const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t);
   return {head:KM(TY(id).txt)+(t.q?'<br>'+qHTML(t):''),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id],tip:TIP(t),
     n:draw?t.tab.xs.length+1:t.sol.length,

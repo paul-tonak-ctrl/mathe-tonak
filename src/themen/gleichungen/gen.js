@@ -461,68 +461,10 @@ function makeRecog(R, verf, d) {
   return { tex: taskTex(t), verf: verf, hint: hint };
 }
 
-/* ---------- Grundlagen-Training ---------- */
-function bruchItem(R, d) {
-  var dens = [2, 3, 4, 5, 6, 8], terms = d === 2 ? 3 : 2, fs = [], sg = [1], q;
-  for (var i = 0; i < terms; i++) { var den = R.pick(dens), num = d === 0 ? 1 : R.int(1, den - 1); fs.push(F(num, den)); if (i) sg.push(R.sign()); }
-  var sum = F(0); fs.forEach(function (f, i) { sum = sum.add(f.mul(sg[i])); });
-  if (sum.isZero() || fs.some(function (f, i) { return i && f.eq(fs[i - 1]); })) return null;
-  var L = fs.reduce(function (a, f) { return a * f.d / gcd(a, f.d); }, 1);
-  q = fs.map(function (f, i) { return (i ? (sg[i] > 0 ? ' + ' : ' - ') : '') + '\\frac{' + f.n + '}{' + f.d + '}x'; }).join('');
-  var mid = fs.map(function (f, i) { return (i ? (sg[i] > 0 ? ' + ' : ' - ') : '') + '\\frac{' + f.n * L / f.d + '}{' + L + '}x'; }).join('');
-  var res = sum.isInt() ? (sum.eq(1) ? 'x' : sum.eq(-1) ? '-x' : sum.n + 'x') : fracTex(sum) + 'x';
-  return { q: q, s: (mid.replace(/\s/g, '') === q.replace(/\s/g, '') ? [] : ['= ' + mid]).concat(['= ' + res]) };
-}
-function klammerItem(R, d) {
-  var a, b, c, e;
-  if (d === 0) { a = R.int(2, 9); b = R.nz(-9, 9); return { q: a + '(x ' + (b > 0 ? '+ ' : '- ') + Math.abs(b) + ')', s: ['= ' + ptex(P([[1, a], [0, a * b]]))] }; }
-  if (d === 1) { a = R.int(2, 6); b = R.int(2, 5); c = R.nz(-9, 9); return { q: '-' + a + '(' + b + 'x ' + (c > 0 ? '+ ' : '- ') + Math.abs(c) + ')', s: ['= ' + ptex(P([[1, -a * b], [0, -a * c]]))] }; }
-  a = R.int(1, 3); b = R.nz(-5, 5); c = R.int(1, 3); e = R.nz(-5, 5);
-  var p1 = P([[1, a], [0, b]]), p2 = P([[1, c], [0, e]]);
-  return { q: '(' + ptex(p1) + ')(' + ptex(p2) + ')', s: ['= ' + ptex(P([[2, a * c]])) + (a * e >= 0 ? ' + ' : ' - ') + coefTex(F(a * e), 1) + 'x' + (b * c >= 0 ? ' + ' : ' - ') + coefTex(F(b * c), 1) + 'x' + (b * e >= 0 ? ' + ' : ' - ') + Math.abs(b * e), '= ' + ptex(pmul(p1, p2))] };
-}
-function binomItem(R, d) {
-  var a, b, sg = R.sign(), p;
-  if (d === 0) { b = R.int(1, 9); p = P([[1, 1], [0, sg * b]]); return { q: '(' + ptex(p) + ')^{2}', s: ['= ' + ptex(pmul(p, p))] }; }
-  if (d === 1) {
-    a = R.int(2, 5); b = R.int(1, 7);
-    if (R.f() < 0.6) { p = P([[1, a], [0, sg * b]]); return { q: '(' + ptex(p) + ')^{2}', s: ['= ' + ptex(pmul(p, p))] }; }
-    var p1 = P([[1, a], [0, b]]), p2 = P([[1, a], [0, -b]]); return { q: '(' + ptex(p1) + ')(' + ptex(p2) + ')', s: ['= ' + ptex(pmul(p1, p2))] };
-  }
-  a = R.int(1, 4); b = R.int(1, 7); p = P([[1, a], [0, sg * b]]);
-  return { q: ptex(pmul(p, p)), s: ['= (' + ptex(p) + ')^{2}'] };
-}
-function potenzItem(R, d) {
-  var a = R.int(2, 6), b = R.int(2, 5), k;
-  if (d === 0) return R.f() < 0.5 ? { q: 'x^{' + a + '} \\cdot x^{' + b + '}', s: ['= x^{' + (a + b) + '}'] } : { q: '(x^{' + a + '})^{' + b + '}', s: ['= x^{' + a * b + '}'] };
-  if (d === 1) {
-    if (R.f() < 0.5) { var big = a + b; return { q: '\\frac{x^{' + big + '}}{x^{' + b + '}}', s: ['= x^{' + a + '}'] }; }
-    k = R.int(2, 4); b = R.int(2, 3); return { q: '(' + k + 'x^{' + a + '})^{' + b + '}', s: ['= ' + Math.pow(k, b) + 'x^{' + a * b + '}'] };
-  }
-  k = R.int(2, 3); var c = R.int(1, 4);
-  return { q: '(' + k + 'x^{' + a + '})^{2} \\cdot x^{' + c + '}', s: ['= ' + k * k + 'x^{' + 2 * a + '} \\cdot x^{' + c + '}', '= ' + k * k + 'x^{' + (2 * a + c) + '}'] };
-}
-function termeItem(R, d) {
-  var a = R.nz(-9, 9), b = R.nz(-9, 9), c = R.nz(-9, 9), e = R.nz(-9, 9), q, p;
-  if (d === 0) { q = ptex(P([[1, a]])) + (b > 0 ? ' + ' : ' - ') + Math.abs(b) + (c > 0 ? ' + ' : ' - ') + coefTex(F(c), 1) + 'x' + (e > 0 ? ' + ' : ' - ') + Math.abs(e); p = P([[1, a + c], [0, b + e]]); }
-  else if (d === 1) { q = ptex(P([[2, a]])) + (b > 0 ? ' + ' : ' - ') + coefTex(F(b), 1) + 'x' + (c > 0 ? ' + ' : ' - ') + coefTex(F(c), 2) + 'x^{2}' + (e > 0 ? ' + ' : ' - ') + coefTex(F(e), 1) + 'x'; p = P([[2, a + c], [1, b + e]]); }
-  else { var k = R.int(2, 5); q = k + '(x ' + (b > 0 ? '+ ' : '- ') + Math.abs(b) + ')' + (c > 0 ? ' + ' : ' - ') + coefTex(F(c), 1) + 'x' + (e > 0 ? ' + ' : ' - ') + Math.abs(e); p = P([[1, k + c], [0, k * b + e]]); return { q: q, s: ['= ' + ptex(P([[1, k], [0, k * b]])) + (c > 0 ? ' + ' : ' - ') + coefTex(F(c), 1) + 'x' + (e > 0 ? ' + ' : ' - ') + Math.abs(e), '= ' + ptex(p)] }; }
-  if (exps(p).length === 0) return null;
-  return { q: q, s: ['= ' + ptex(p)] };
-}
-var GRUND = {
-  bruch: { title: 'Fasse zusammen.', f: bruchItem },
-  klammer: { title: 'Löse die Klammern auf.', f: klammerItem },
-  binom: { title: 'Wende die binomischen Formeln an.', f: binomItem },
-  potenz: { title: 'Vereinfache mit den Potenzgesetzen.', f: potenzItem },
-  terme: { title: 'Fasse zusammen.', f: termeItem }
-};
-function makeGrund(R, type, d) {
-  var items = [], seen = {};
-  for (var i = 0; items.length < 4 && i < 80; i++) { var it = GRUND[type].f(R, d); if (it && !seen[it.q]) { seen[it.q] = 1; items.push(it); } }
-  if (type === 'binom' && d === 2) { /* Rückwärts: Aufgabenstellung anders */ }
-  return { type: type, title: type === 'binom' && d === 2 ? 'Schreibe als Quadrat einer Klammer.' : GRUND[type].title, items: items };
-}
+/* ---------- Grundlagen-Training: Typen aus dem gemeinsamen Baustein Terme (shared/terme.js) ---------- */
+var TT = typeof MTT !== 'undefined' ? MTT : require('../../shared/terme.js');
+var GTYPES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'T11'];
+function makeGrund(R, type, d) { return TT.grund(R, type, d, { v: 'x', noGap: true }); }
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ---------- */
 var VERF = ['mix', 'N', 'U', 'A', 'P', 'S'], CNT = [4, 6, 8, 12], VAR = 2314;
@@ -563,8 +505,7 @@ function makeSheet(s) {
   }
   var g = fmt === 1 ? 1 : { 4: 1, 6: 2, 8: 2, 12: 3 }[n];
   if (fmt === 2) g = 1;
-  var types = R.shuffle(['bruch', 'klammer', 'binom', 'potenz', 'terme']);
-  if (types.indexOf('bruch') > 0 && R.f() < 0.5) { types.splice(types.indexOf('bruch'), 1); types.unshift('bruch'); }
+  var types = R.shuffle(GTYPES);
   for (i = 0; i < g; i++) sheet.grund.push(makeGrund(R, types[i], s.d));
   return sheet;
 }

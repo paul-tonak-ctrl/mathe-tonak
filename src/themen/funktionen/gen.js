@@ -791,13 +791,6 @@ function einsetzenItem(R, d) {
   var x0 = d === 1 ? F(m.d * R.nz(-3, 3)) : F(R.nz(-6, 6)), y = m.mul(x0).add(n);
   return { q: 'f(x) = ' + linTex(m, n, st) + ';\\; f(' + T(x0) + ')', s: ['= ' + substTex(m, n, x0, st), '= ' + T(y, st)] };
 }
-/* Binomische Formeln; Experte rückwärts: als Quadrat einer Klammer schreiben (quadratische Ergänzung) */
-function binomItem(R, d) {
-  var k = d === 1 ? F(R.int(1, 4)) : F(1), n = d === 2 && R.f() < 0.4 ? F(R.pick([1, 3, 5, 7, 9]), 2) : F(R.int(1, 9)), s = R.sign(), kx = preTex(k) + 'x';
-  if (d === 2) return { q: nfTex(1, n.mul(2 * s), sq(n), 'd'), s: ['= (x' + addTex(n.mul(s), 'd') + ')^2'] };
-  if (R.f() < 0.25) return { q: '(' + kx + ' + ' + T(n) + ')(' + kx + ' - ' + T(n) + ')', s: ['= ' + nfTex(sq(k), 0, sq(n).neg())] };
-  return { q: '(' + kx + addTex(n.mul(s)) + ')^2', s: ['= ' + nfTex(sq(k), k.mul(n).mul(2 * s), sq(n))] };
-}
 /* Funktionswert einer quadratischen Funktion, negative Zahlen in Klammern */
 function quadwertItem(R, d) {
   var a = d === 0 ? F(R.pick([1, 1, 2, -1])) : d === 1 ? F(R.pick([2, -2, 3, -1, -3])) : R.pick([F(1, 2), F(-1, 2), F(3, 2), F(1, 4)]), b = F(d === 0 && R.f() < 0.4 ? 0 : R.nz(-5, 5)), c = F(R.nz(-9, 9)), x = F(a.d > 1 ? 2 * R.nz(-3, 3) : R.nz(-5, 5));
@@ -809,14 +802,16 @@ function wurzelItem(R, d) {
   return { q: '\\sqrt{\\left(\\frac{' + T(h.mul(2)) + '}{2}\\right)^2 - ' + PT(q) + '}', s: ['= \\sqrt{' + T(sq(h), 'd') + addTex(q.neg()) + '}', '= \\sqrt{' + T(sq(r), 'd') + '} = ' + T(r, 'd')] };
 }
 var GRUND = {
-  binom: { title: 'Wende die binomischen Formeln an.', title2: 'Schreibe als Quadrat einer Klammer.', f: binomItem },
+  binom: {},                                   // kommt aus shared/terme.js (T6, Experte T7)
   quadwert: { title: 'Berechne den Funktionswert.', f: quadwertItem, wide: true },
   wurzel: { title: 'Berechne die Wurzel (wie in der pq-Formel).', f: wurzelItem },
   bruch: { title: 'Berechne und kürze.', f: bruchItem },
   gleichung: { title: 'Löse die Gleichung.', f: gleichungItem, wide: true, min: 35 },   // breit, damit die Gleichung in eine Zeile passt und Platz zum Rechnen bleibt
   einsetzen: { title: 'Berechne den Funktionswert.', f: einsetzenItem, wide: true }   // Aufgabe ist breit: zwei nebeneinander
 };
+var TT = typeof MTT !== 'undefined' ? MTT : require('../../shared/terme.js');
 function makeGrund(R, type, d) {
+  if (type === 'binom') { var g = TT.grund(R, d === 2 ? 'T7' : 'T6', d, { v: 'x', noGap: true }); g.min = 20; return g; }   // gemeinsamer Baustein Terme
   var items = [], seen = {};
   for (var i = 0; items.length < 4 && i < 80; i++) { var it = GRUND[type].f(R, d); if (it && !seen[it.q]) { seen[it.q] = 1; items.push(it); } }
   return { type: type, title: d === 2 && GRUND[type].title2 || GRUND[type].title, wide: !!GRUND[type].wide, min: GRUND[type].min || 20, items: items };

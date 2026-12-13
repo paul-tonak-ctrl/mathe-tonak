@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terme und Rechenregeln · Klasse 10 · mathe-tonak</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Übungsblatt-Generator für Mathematik zum Thema Terme und Rechenregeln: Brüche, Terme zusammenfassen, Klammern auflösen, Ausklammern, binomische Formeln, Bruchterme, Potenzgesetze, negative und gebrochene Hochzahlen, Wurzelgesetze, Termwerte. Druckbare A4-Arbeitsblätter mit Lösungsblatt, Aufgabenart „Fehler finden“ und Hilfe zu jeder Aufgabe.">
+<link rel="stylesheet" href="%BASE%katex/katex.min.css">
+<style>
+/*@include shared/ui.css*/
+/*@include shared/hilfe.css*/
+</style>
+<script>/*@include shared/theme-head.js*/</script>
+<style id="sheetcss">
+/*@include shared/sheet.css*/
+/* Terme: Lücken, „Fehler finden“ */
+.pg .g4 .tq{white-space:nowrap}
+.pg .g4.w2{flex-wrap:wrap;row-gap:3mm}
+.pg .ff .tq{height:auto;min-height:7mm;align-items:flex-start;padding-top:1mm}
+.pg .ff>div{display:flex;flex-direction:column}
+.pg .ff .fz{display:flex;align-items:center;min-height:7mm;padding:.6mm 0;white-space:nowrap}
+.pg .ff .sp{flex:1}
+.pg .ff .fz .zn{display:inline-block;width:7mm;font-size:9pt;color:#555}
+.pg .ff .fz .katex{position:relative}
+.show-lsg .pg .ff .fz.bad .katex::after{content:"";position:absolute;left:-1mm;right:-1mm;top:52%;border-top:.5mm solid #0f2a78}
+.show-lsg .pg .ff .fz.bad .zn{color:#0f2a78;font-weight:700}
+.pg .ff .fl{height:8mm;display:flex;align-items:center;gap:2mm;font-size:10pt}
+.pg .ff .fl i{font-style:normal;display:inline-block;width:12mm;border-bottom:.5pt solid #111;height:5mm;color:#0f2a78;font-weight:700;text-align:center}
+.pg .box ul{margin:0;padding-left:5mm}.pg .box li{margin:.4mm 0}
+.pg .info.def{margin-top:-2mm;font-style:italic}
+</style>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Terme und Rechenregeln · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+
+<div class="wrap">
+<aside class="pan" aria-label="Einstellungen">
+  <h3>Bereich</h3><div class="seg" id="sB"></div>
+  <h3>Aufgabenart</h3><div class="seg" id="sF"></div>
+  <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“ mit den Regeln</label>
+  <h3>Blatt öffnen</h3>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#2-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <div class="msg" id="mOpen"></div>
+</aside>
+
+<main>
+<div class="bar">
+  <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
+  <div class="view">
+    <div class="seg" id="sA"></div>
+    <button class="btn o" id="dlA">Aufgabenblatt als PDF</button>
+    <button class="btn o" id="dlL">Lösungsblatt als PDF</button>
+  </div>
+</div>
+<p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
+<div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
+  <div class="chips" id="chips"></div>
+  <div id="card"></div>
+</section>
+</div>
+
+<script src="%BASE%katex/katex.min.js"></script>
+<script>
+/*@include themen.js*/
+/*@include shared/core.js*/
+/*@include shared/sheet.js*/
+/*@include shared/hilfe.js*/
+/*@include shared/terme.js*/
+</script>
+<script>
+/*GEN*/
+</script>
+<script>
+{
+const {$,esc,seg}=MTC;
+const THEMA=2, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 2-482193
+const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
+const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2?K(p):esc(p)).join('');
+const TT=MT.TT, DIFF=['Basis','Standard','Experte'], ABC='abcdefgh';
+const BLAB=['Gemischt','Terme','Binomische Formeln','Brüche','Potenzen und Wurzeln','Einsetzen'];
+const TNAME=id=>id==='FF'?'Fehler finden':TT.TYPES[TT.TIDX[id]].name;
+
+let st={b:0,d:1,c:0,fmt:0,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
+let anl=true, view='A', sheet=null;
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-te')||'null');if(sv&&typeof sv.b==='number'){st=Object.assign(st,sv,{ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+
+/* ---------- Bedienelemente ---------- */
+function controls(){
+  const one=st.ty>0;
+  seg('sB',BLAB,()=>one?-1:st.b,i=>{st.b=i;st.ty=0;regen()});
+  seg('sF',['Rechnen','Fehler finden','Beides'],()=>one?0:st.fmt,i=>{st.fmt=i;st.ty=0;regen()});
+  seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
+  seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
+  seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
+  $('anl').checked=anl;$('anl').disabled=!one&&st.b===0;
+}
+function save(){try{localStorage.setItem('mathe-tonak-te',JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
+function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
+
+/* ---------- Blatt bauen ---------- */
+const PXMM=96/25.4, CAP=258, c5=x=>Math.ceil(x/5)*5;
+const meas=document.createElement('div');meas.className='show-lsg';meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
+meas.innerHTML='<div class="pg" style="height:auto"><div class="fd gf" id="mF" style="height:auto"><div class="ls" id="mL" style="position:static;padding:2.2mm 2mm 2mm 3mm"></div></div><div class="ct" id="mC" style="position:static;width:170mm;height:auto"></div><span id="mQ" style="white-space:nowrap;display:inline-block"></span></div>';
+document.body.appendChild(meas);
+function measure(html,wmm){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';l.innerHTML=html;return {h:l.offsetHeight/PXMM,w:l.scrollWidth/PXMM}}
+const qw=html=>{const q=$('mQ');q.innerHTML=html;return q.offsetWidth/PXMM};
+const qh=html=>{const q=$('mQ');q.innerHTML=html;return q.offsetHeight/PXMM};   // hohe Terme (Doppelbrüche) brauchen eine höhere Aufgabenzeile
+const lines=ls=>ls.map(l=>'<div>'+K(l)+'</div>').join('');
+const ffSol=x=>`<div>Falsch ist Zeile ${x.bad+1}.</div><div>${KM(x.why)}</div><div>Richtig:</div>`+lines(x.right);
+const hasDef=()=>sheet.tasks.some(g=>/^T(8|10|11|12)$/.test(g.type));
+function build(){
+  sheet=MT.makeSheet(st);
+  const B=st.ty?TT.TYPES[st.ty-1].b:st.b;
+  $('nr').innerHTML=`#${NR()}<span>${st.ty?'Übung: '+esc(TNAME(TT.TYPES[st.ty-1].id)):esc(BLAB[st.b])+(st.fmt===1?' · Fehler finden':st.fmt===2?' · mit Fehler finden':'')} · ${DIFF[st.d]}</span>`;
+  $('iCode').value='';
+  /* Feldgrößen: so groß wie die längste Musterlösung, mindestens 25 mm zum Rechnen */
+  const blocks=sheet.tasks.map((g,i)=>{
+    g.l=String(i+1);g.th=Math.max(10,Math.ceil(Math.max(...g.items.map(x=>qh(K(x.q))))+2));
+    if(g.fehler){g.items.forEach(x=>{x.html=ffSol(x)});return {g,w:80,need:Math.max(35,c5(Math.max(...g.items.map(x=>measure(x.html,80).h))+2))}}
+    g.items.forEach(x=>{x.html=lines(x.s)});
+    const wide=g.wide||g.items.some(x=>qw(K(x.q))>33||measure(x.html,40).w>38.5);const w=wide?80:40;
+    return {g,w,need:Math.max(g.title.startsWith('Fülle')?15:25,c5(Math.max(...g.items.map(x=>measure(x.html,w).h))+2))};
+  });
+  const head=headHTML(B);
+  const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+blocks.map(b=>'<div class="it">'+blockHTML(b)+'</div>').join('');
+  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);mc.innerHTML='';
+  const headH=hs[0];blocks.forEach((b,i)=>b.h=hs[i+1]);
+  /* auf die Seiten verteilen: so wenige Seiten wie nötig, darauf möglichst gleich voll (keine halb leere letzte Seite) */
+  const pack=cap=>{const pages=[{items:[],used:headH}];blocks.forEach(b=>{let cur=pages[pages.length-1];if(cur.used+b.h>cap&&cur.items.length){cur={items:[],used:0};pages.push(cur)}cur.items.push(b);cur.used+=b.h});return pages};
+  let pages=pack(CAP);const P=pages.length,total=headH+blocks.reduce((s,b)=>s+b.h,0);
+  for(let cap=Math.max(total/P,...blocks.map(b=>b.h));cap<CAP;cap+=2){const t=pack(cap);if(t.length<=P){pages=t;break}}
+  $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Terme und Rechenregeln</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(blockHTML).join('')}</div></div>`).join('');
+  fill();applyView();fit();MTH.reset();
+}
+function headHTML(B){
+  const title=st.ty?'Übung: '+esc(TNAME(TT.TYPES[st.ty-1].id)):st.fmt===1?'Fehler finden':st.b?esc(BLAB[st.b]):'Terme und Rechenregeln';
+  let h=`<h1>${title}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ohne Taschenrechner</span></div>`;
+  if(hasDef())h+='<div class="info def">Alle Variablen sind so gewählt, dass die Terme definiert sind (unter Wurzeln positiv).</div>';
+  if(anl&&B&&TT.BOX[B])h+=`<div class="box"><b class="t">So gehst du vor</b><div><ul>${TT.BOX[B].map(s=>'<li>'+KM(s)+'</li>').join('')}</ul></div></div>`;
+  return h;
+}
+function blockHTML(b){
+  const {g,w,need}=b;
+  let h=`<div class="auf"><b>Aufgabe ${g.l}</b>${KM(g.title)}</div>`;
+  if(g.fehler){
+    h+=`<div class="g4 ff" data-l="${g.l}">`;
+    h+=g.items.map((x,i)=>`<div style="width:80mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${x.wrong.map((l,k)=>`<div class="fz${k===x.bad?' bad':''}"><span class="zn">(${k+1})</span>${K(l)}</div>`).join('')}<div class="sp"></div><div class="fl">Falsch ist Zeile <i data-v="${x.bad+1}"></i></div><div class="fd gf" data-min="${need}" style="width:80mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
+    return h+'</div>';
+  }
+  h+=`<div class="g4${w>40?' w2':''}" data-l="${g.l}">`;
+  h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq" style="height:${g.th}mm">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" data-min="${need}" style="width:${w}mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
+  return h+'</div>';
+}
+/* freien Platz jeder Seite auf die Rechenfelder verteilen (nur ganze Kästchen, höchstens 160 mm mehr je Feld) */
+function fill(){
+  $('pages').querySelectorAll('.pg').forEach(pg=>{
+    const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect(),kids=[...ct.children];if(!kids.length)return;
+    const bottom=Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)),k=262/r.height;
+    const free=(r.bottom-bottom)*k-3,fds=[...ct.querySelectorAll('.fd.gf')];
+    const n=new Set(fds.map(f=>Math.round(f.parentElement.getBoundingClientRect().top))).size;   // Zeilen zählen (bei „Fehler finden“ beginnen die Felder nebeneinander verschieden hoch)
+    if(!fds.length||free<5)return;
+    const unit=Math.min(160,Math.floor(free/n/5)*5);if(unit<5)return;
+    fds.forEach(f=>f.style.height=(+f.dataset.min+unit)+'mm');
+  });
+}
+function applyView(){
+  MTH.unmark($('pages'));
+  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
+  $('pages').querySelectorAll('.fl i').forEach(el=>el.textContent=view==='L'?el.dataset.v:'');
+  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
+}
+const fit=MTS.fitPages('pgwrap','pages');
+
+/* ---------- PDF erzeugen ---------- */
+let dl=null;
+const pdfTitle=mode=>`mathe-tonak #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
+function sheetHTML(mode){const prev=view;view=mode;applyView();const html=$('pages').innerHTML;view=prev;applyView();return html}
+const makePDF=mode=>MTS.makePDF(sheetHTML(mode),mode,pdfTitle(mode),(i,n)=>$('dlNote').textContent=`PDF wird erstellt … Seite ${i+1} von ${n}`);
+const PDF_MODE=%PDF%;   // eigene Website: echtes PDF · claude.ai-Vorschau: Druckdatei
+const sheetDoc=mode=>MTS.sheetDoc(BASE,sheetHTML(mode),mode,pdfTitle(mode));
+async function doPDF(mode,btn){
+  if(!PDF_MODE){const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
+    if(!dl){$('dlNote').textContent='In dieser Vorschau ist Speichern nicht möglich.';return}
+    try{await dl.save({filename:name,data:sheetDoc(mode)});$('dlNote').textContent='Vorschau-Version: Die Datei öffnet beim Öffnen den Druckdialog. Auf der eigenen Website gibt es stattdessen direkt ein PDF.'}
+    catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Speichern ging hier nicht.'}return}
+  const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
+  btn.disabled=true;
+  try{
+    const bytes=await makePDF(mode);
+    if(dl){await dl.save({filename:name,data:bytes});$('dlNote').textContent='PDF gespeichert: '+name;}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('dlNote').textContent='PDF erstellt: '+name;}
+  }catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Das PDF konnte nicht erstellt werden.';}
+  finally{btn.disabled=false}
+}
+$('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.currentTarget);
+
+/* ---------- Hilfe ---------- */
+/* Flächenmodell zu (a + b)²: Quadrat aus a², zweimal ab und b² (nur in der Hilfe, kein Bild auf dem Blatt) */
+const FLAECHE='<svg viewBox="0 0 150 150" width="150" height="150" role="img" aria-label="Quadrat mit Seite a plus b, geteilt in a², ab, ab und b²" style="display:block;margin:2mm 0"><g font-family="KaTeX_Main,serif" font-size="13" text-anchor="middle"><rect x="20" y="20" width="80" height="80" fill="#dbe6f5" stroke="#2d69af"/><rect x="100" y="20" width="30" height="80" fill="#fbe3d4" stroke="#c8430a"/><rect x="20" y="100" width="80" height="30" fill="#fbe3d4" stroke="#c8430a"/><rect x="100" y="100" width="30" height="30" fill="#e3f0dc" stroke="#3a7a2a"/><text x="60" y="64" font-style="italic">a²</text><text x="115" y="64" font-style="italic">ab</text><text x="60" y="119" font-style="italic">ab</text><text x="115" y="119" font-style="italic">b²</text><text x="60" y="14" font-style="italic">a</text><text x="115" y="14" font-style="italic">b</text><text x="10" y="64" font-style="italic">a</text><text x="10" y="119" font-style="italic">b</text></g></svg>';
+function helpView(x){
+  const g=x.g,typ=TNAME(g.type)+' · '+DIFF[st.d];
+  if(g.fehler){
+    const steps=g.items.flatMap((it,i)=>[{i,h:`<p class="fin">Falsch ist Zeile ${it.bad+1}: ${KM(it.why)}</p>`},{i,h:`<div class="sol">${lines(it.right)}</div>`}]);
+    return {head:KM(g.title),typ,expl:TT.EXPL.FF,tip:TT.EXPL.FF.s[0],n:steps.length,
+      step:k=>{let h='',last=-1;steps.slice(0,k).forEach(s=>{if(s.i!==last)h+=`<div class="gq">${ABC[s.i]})&nbsp;${K(g.items[s.i].q)}</div>`;last=s.i;h+=s.h});return h},
+      fresh:()=>MT.oneFehler(st.ty?TT.TYPES[st.ty-1].b:st.b||1+Math.floor(Math.random()*5),st.d,Math.floor(Math.random()*1e6)),
+      ex:e=>`<p>${K(e.q)}</p><div class="sol">${lines(e.wrong)}</div><p class="fin">Falsch ist Zeile ${e.bad+1}: ${KM(e.why)}</p><div class="sol">${lines(e.right)}</div>`,
+      whole:()=>{st.fmt=1;st.ty=0;regen(true)}};
+  }
+  const v=MTH.grund(g,K,TT.EXPL[g.type]);
+  v.typ=typ;
+  if(g.type==='T4'||g.type==='T6')v.note='<h4>Bild dazu</h4><p>So sieht man, warum '+K('(a + b)^2 = a^2 + 2ab + b^2')+' gilt:</p>'+FLAECHE;
+  const gap=g.title.startsWith('Fülle');
+  v.fresh=()=>MT.oneItem(g.type,st.d,Math.floor(Math.random()*1e6),gap);
+  v.ex=e=>`<p>${K(e.q)}</p><div class="sol">${lines(e.s)}</div>`;
+  v.whole=()=>{st.ty=TT.TIDX[g.type]+1;st.fmt=0;regen(true)};
+  return v;
+}
+MTH.init({fit,KM,view:helpView,items:()=>sheet.tasks.map(g=>({l:g.l,g}))});
+
+/* ---------- Ereignisse ---------- */
+$('neu').onclick=()=>regen(true);
+$('anl').onchange=e=>{anl=e.target.checked;save();build()};
+/* Blatt öffnen: "2-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
+function openNr(raw){
+  const p=MTC.parseNr(raw);
+  if(!p)return 'Bitte die Blattnummer eingeben, z. B. 2-482193.';
+  if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
+    if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
+    return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}
+  if(p.ver!==VER)return 'Diese Blattnummer gibt es nicht.';   // ältere Versionen: alten Generator nachladen (CLAUDE.md, Versionen)
+  const s=MT.decode(p.code);if(!s)return 'Diese Blattnummer gibt es nicht.';
+  st=s;controls();build();return 'Blatt #'+NR()+' geöffnet.';
+}
+$('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};
+window.__mt={pdf:async m=>{const b=await makePDF(m);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)},set:o=>{st=Object.assign(st,o);controls();build()},view:m=>{view=m;controls();applyView()}};
+MTC.themeCtl();controls();
+/* Link mit Blattnummer (z. B. aus der Startseite oder einem QR-Code): ?nr=2-482193 öffnet genau dieses Blatt */
+{const q=new URLSearchParams(location.search).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
+if(!sheet)build();
+(async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
+})();
+}
+</script>
+</body>
+</html>

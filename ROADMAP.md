@@ -1,6 +1,6 @@
 # mathe-tonak – Arbeitsliste
 
-Stand: 12.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
+Stand: 13.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
 Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss entscheiden oder etwas liefern
 
 ## 1. Themen und Material
@@ -8,7 +8,9 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
 - [ ] **Trigonometrie** (Kennung 4): Material teilweise vorhanden **(P)**; braucht Dreiecksskizzen
-- [ ] **Terme und Rechenregeln** (Kennung 2, Bereich Grundlagen): ganze Blätter aus den Generatoren des Grundlagen-Trainings
+- [x] **Terme und Rechenregeln** (Kennung 2, Bereich Grundlagen): Typen T1–T13 und „Fehler finden“ im gemeinsamen Baustein `src/shared/terme.js` (Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“, https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT)
+- [x] Grundlagen-Training in Gleichungen ganz, in Funktionen die binomischen Formeln aus dem Baustein Terme (Trigonometrie behält ihre eigenen Aufgaben mit π und Bogenmaß)
+- [ ] **(P)** Terme und Rechenregeln ansehen: Aufgaben je Stufe, Fehlermuster, Kasten-Regeln, Bild zur binomischen Formel in der Hilfe
 - [ ] **Exponentialfunktionen** (Kennung 6): **(P)** Material
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben

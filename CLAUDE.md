@@ -1,6 +1,6 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**. Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**.
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**. Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**.
 
 **Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
 
@@ -24,6 +24,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/sheet.css` | Gemeinsames Blattlayout (wird als `<style id="sheetcss">` eingesetzt): A4, Kopfzeile, Karofelder, Lösungen |
 | `src/shared/core.js` | Gemeinsame Helfer (`MTC`): Knopfgruppen, Hell/Dunkel, Blattnummer mit Themen-Kennung |
 | `src/shared/sheet.js` | Gemeinsame Blatt-Werkzeuge (`MTS`): Verkleinern auf dem Handy (transform), PDF |
+| `src/shared/terme.js` | Baustein Terme (`MTT`): kleine Termsprache (→ TeX und Zahlenwert), Generatoren T1–T13 und „Fehler finden“, Erklärungen (`EXPL`), Kasten-Regeln (`BOX`), `check` rechnet jede Zeile an Zufallsstellen nach. Liefert das Thema Terme und das Grundlagen-Training der anderen Themen; geprüft von `test/shared/terme.js` |
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
@@ -109,6 +110,17 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Anklickbar in der Hilfe: Scheitelpunkt, Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.
 - Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
 - „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
+
+## Didaktische Regeln (Terme und Rechenregeln)
+
+Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“ (https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT). Pauls Festlegungen vom 13.12.2026:
+
+- Typen T1 Brüche · T2 Zusammenfassen · T3 Klammern auflösen · T4 Klammer mal Klammer · T5 Ausklammern (wichtig) · T6/T7 binomische Formeln vorwärts/rückwärts · T8 Bruchterme (ab Experte mit Definitionsmenge) · T9 Potenzgesetze · T10 negative · T11 Wurzelgesetze · T12 gebrochene Hochzahlen · T13 Termwerte (Einsetzen). Kein „Nenner wurzelfrei machen“.
+- Bereiche: Gemischt, Terme (T2–T5), Binomische Formeln (T6, T7), Brüche (T1, T8), Potenzen und Wurzeln (T9–T12), Einsetzen (T13). Auf Bereichs-Blättern kommt die letzte Aufgabe aus einem anderen Bereich (Wiederholung).
+- Aufgabenart Rechnen / **Fehler finden** (Rechnung mit nummerierten Zeilen, genau eine falsch, danach folgerichtig weitergerechnet; Lösung: Zeile, Grund, richtige Rechnung) / Beides (2 Fehler-Aufgaben).
+- Anzahl 4 · 6 · 8 (Standard 4), je Aufgabe vier Teilaufgaben a)–d) (Fehler finden: zwei). Variablen x, y, z, a, b, c gemischt. Ohne Taschenrechner.
+- Kasten „So gehst du vor“ mit den Regeln des Bereichs ist eine Einstellung (nicht in der Blattnummer, nur im `localStorage`). Die Blattnummer enthält zusätzlich Blätter mit nur einem Typ für die Hilfe „Ganzes Arbeitsblatt“.
+- **Gemeinsamer Baustein (Paul, 13.12.2026):** Das Grundlagen-Training der anderen Themen kommt aus `MTT` (`MTT.grund(R, typ, d, {v:'x', noGap:true})`). Gleichungen nutzt T1–T7, T9, T11; Funktionen die binomischen Formeln (T6, Experte T7) und behält Steigung, Funktionswert, pq-Wurzel, Gleichung; Trigonometrie behält Bogenmaß, π und Klammern mit π. Eine Änderung am Baustein ändert also auch Blätter dieser Themen (Schnappschüsse!).
 
 ## Didaktische Regeln (Lineare und quadratische Funktionen)
 
