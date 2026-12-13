@@ -11,19 +11,20 @@ var PARTNER = { T6: 'T7', T7: 'T6', T1: 'T8', T8: 'T1' };          // Gegenstüc
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ----------
    b: Bereich 0 gemischt, 1 … 5 · d: Stufe · c: Index in CNT · fmt: 0 Rechnen, 1 Fehler finden, 2 beides
-   ty: 0 = nach Einstellungen, 1 … 20 = nur ein Aufgabentyp (Hilfe: „Ganzes Arbeitsblatt“; bisher 1 … 13 vergeben)
-   cfg = ty ? 162 + ((ty-1)*3 + d)*3 + c : ((b*3 + d)*3 + c)*3 + fmt   →   342 Einstellungen
+   tp: Teilaufgaben je Aufgabe, 0 = zwei (a, b), 1 = vier (a–d); „Fehler finden“ hat immer zwei
+   ty: 0 = nach Einstellungen, 1 … 16 = nur ein Aufgabentyp (Hilfe: „Ganzes Arbeitsblatt“; bisher 1 … 13 vergeben)
+   cfg = ty ? 432 + (((ty-1)*3 + d)*4 + c)*2 + tp : ((((b*3 + d)*4 + c)*3 + fmt)*2 + tp   →   816 Einstellungen
    code = cfg * VAR + seed (sechsstellig) */
-var CNT = [4, 6, 8], MAXTY = 20, NCFG = 162 + MAXTY * 9, VAR = Math.floor(1000000 / NCFG);
+var CNT = [4, 6, 8, 12], MAXTY = 16, NSET = 432, NCFG = NSET + MAXTY * 24, VAR = Math.floor(1000000 / NCFG);
 function encode(s) {
-  var cfg = s.ty ? 162 + ((s.ty - 1) * 3 + s.d) * 3 + s.c : ((s.b * 3 + s.d) * 3 + s.c) * 3 + s.fmt;
+  var cfg = s.ty ? NSET + (((s.ty - 1) * 3 + s.d) * 4 + s.c) * 2 + s.tp : (((s.b * 3 + s.d) * 4 + s.c) * 3 + s.fmt) * 2 + s.tp;
   return String(cfg * VAR + s.seed).padStart(6, '0');
 }
 function decode(code) {
   var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
-  var r = Math.floor(n / VAR), s = { b: 0, d: 0, c: 0, fmt: 0, ty: 0, seed: n % VAR }; if (r >= NCFG) return null;
-  if (r >= 162) { r -= 162; s.c = r % 3; r = Math.floor(r / 3); s.d = r % 3; s.ty = Math.floor(r / 3) + 1; if (s.ty > TT.TYPES.length) return null; s.b = TT.TYPES[s.ty - 1].b; }
-  else { s.fmt = r % 3; r = Math.floor(r / 3); s.c = r % 3; r = Math.floor(r / 3); s.d = r % 3; s.b = Math.floor(r / 3); }
+  var r = Math.floor(n / VAR), s = { b: 0, d: 0, c: 0, fmt: 0, tp: 0, ty: 0, seed: n % VAR }; if (r >= NCFG) return null;
+  if (r >= NSET) { r -= NSET; s.tp = r % 2; r = Math.floor(r / 2); s.c = r % 4; r = Math.floor(r / 4); s.d = r % 3; s.ty = Math.floor(r / 3) + 1; if (s.ty > TT.TYPES.length) return null; s.b = TT.TYPES[s.ty - 1].b; }
+  else { s.tp = r % 2; r = Math.floor(r / 2); s.fmt = r % 3; r = Math.floor(r / 3); s.c = r % 4; r = Math.floor(r / 4); s.d = r % 3; s.b = Math.floor(r / 3); }
   return s;
 }
 
@@ -55,7 +56,7 @@ function plan(R, s, m) {
 function makeSheet(s) {
   var code = encode(s), R = TT.makeRng(s.seed * 7919 + parseInt(code, 10)), n = CNT[s.c];
   var nf = s.ty ? 0 : s.fmt === 1 ? n : s.fmt === 2 ? 2 : 0, list = plan(R, s, n - nf), sheet = { code: code, s: s, tasks: [] };
-  list.forEach(function (id) { sheet.tasks.push(TT.grund(R, id, s.d)); });
+  list.forEach(function (id) { var g = TT.grund(R, id, s.d); if (!s.tp) g.items = g.items.slice(0, 2); sheet.tasks.push(g); });   // zwei Teilaufgaben: a) und b)
   for (var i = 0; i < nf; i++) sheet.tasks.push(TT.fehler(R, s.b || 1 + ((R.int(0, 4) + i) % 5), s.d, { mix: s.b && i % 2 ? i : 0 }));   // Bereichs-Blatt: jede zweite Fehler-Aufgabe gemischt
   return sheet;
 }

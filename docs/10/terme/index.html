@@ -238,6 +238,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
   <h3>Aufgabenart</h3><div class="seg" id="sF"></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <h3>Teilaufgaben je Aufgabe</h3><div class="seg" id="sT"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“ mit den Regeln</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#2-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
@@ -1653,19 +1654,20 @@ var PARTNER = { T6: 'T7', T7: 'T6', T1: 'T8', T8: 'T1' };          // Gegenstüc
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ----------
    b: Bereich 0 gemischt, 1 … 5 · d: Stufe · c: Index in CNT · fmt: 0 Rechnen, 1 Fehler finden, 2 beides
-   ty: 0 = nach Einstellungen, 1 … 20 = nur ein Aufgabentyp (Hilfe: „Ganzes Arbeitsblatt“; bisher 1 … 13 vergeben)
-   cfg = ty ? 162 + ((ty-1)*3 + d)*3 + c : ((b*3 + d)*3 + c)*3 + fmt   →   342 Einstellungen
+   tp: Teilaufgaben je Aufgabe, 0 = zwei (a, b), 1 = vier (a–d); „Fehler finden“ hat immer zwei
+   ty: 0 = nach Einstellungen, 1 … 16 = nur ein Aufgabentyp (Hilfe: „Ganzes Arbeitsblatt“; bisher 1 … 13 vergeben)
+   cfg = ty ? 432 + (((ty-1)*3 + d)*4 + c)*2 + tp : ((((b*3 + d)*4 + c)*3 + fmt)*2 + tp   →   816 Einstellungen
    code = cfg * VAR + seed (sechsstellig) */
-var CNT = [4, 6, 8], MAXTY = 20, NCFG = 162 + MAXTY * 9, VAR = Math.floor(1000000 / NCFG);
+var CNT = [4, 6, 8, 12], MAXTY = 16, NSET = 432, NCFG = NSET + MAXTY * 24, VAR = Math.floor(1000000 / NCFG);
 function encode(s) {
-  var cfg = s.ty ? 162 + ((s.ty - 1) * 3 + s.d) * 3 + s.c : ((s.b * 3 + s.d) * 3 + s.c) * 3 + s.fmt;
+  var cfg = s.ty ? NSET + (((s.ty - 1) * 3 + s.d) * 4 + s.c) * 2 + s.tp : (((s.b * 3 + s.d) * 4 + s.c) * 3 + s.fmt) * 2 + s.tp;
   return String(cfg * VAR + s.seed).padStart(6, '0');
 }
 function decode(code) {
   var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
-  var r = Math.floor(n / VAR), s = { b: 0, d: 0, c: 0, fmt: 0, ty: 0, seed: n % VAR }; if (r >= NCFG) return null;
-  if (r >= 162) { r -= 162; s.c = r % 3; r = Math.floor(r / 3); s.d = r % 3; s.ty = Math.floor(r / 3) + 1; if (s.ty > TT.TYPES.length) return null; s.b = TT.TYPES[s.ty - 1].b; }
-  else { s.fmt = r % 3; r = Math.floor(r / 3); s.c = r % 3; r = Math.floor(r / 3); s.d = r % 3; s.b = Math.floor(r / 3); }
+  var r = Math.floor(n / VAR), s = { b: 0, d: 0, c: 0, fmt: 0, tp: 0, ty: 0, seed: n % VAR }; if (r >= NCFG) return null;
+  if (r >= NSET) { r -= NSET; s.tp = r % 2; r = Math.floor(r / 2); s.c = r % 4; r = Math.floor(r / 4); s.d = r % 3; s.ty = Math.floor(r / 3) + 1; if (s.ty > TT.TYPES.length) return null; s.b = TT.TYPES[s.ty - 1].b; }
+  else { s.tp = r % 2; r = Math.floor(r / 2); s.fmt = r % 3; r = Math.floor(r / 3); s.c = r % 4; r = Math.floor(r / 4); s.d = r % 3; s.b = Math.floor(r / 3); }
   return s;
 }
 
@@ -1697,7 +1699,7 @@ function plan(R, s, m) {
 function makeSheet(s) {
   var code = encode(s), R = TT.makeRng(s.seed * 7919 + parseInt(code, 10)), n = CNT[s.c];
   var nf = s.ty ? 0 : s.fmt === 1 ? n : s.fmt === 2 ? 2 : 0, list = plan(R, s, n - nf), sheet = { code: code, s: s, tasks: [] };
-  list.forEach(function (id) { sheet.tasks.push(TT.grund(R, id, s.d)); });
+  list.forEach(function (id) { var g = TT.grund(R, id, s.d); if (!s.tp) g.items = g.items.slice(0, 2); sheet.tasks.push(g); });   // zwei Teilaufgaben: a) und b)
   for (var i = 0; i < nf; i++) sheet.tasks.push(TT.fehler(R, s.b || 1 + ((R.int(0, 4) + i) % 5), s.d, { mix: s.b && i % 2 ? i : 0 }));   // Bereichs-Blatt: jede zweite Fehler-Aufgabe gemischt
   return sheet;
 }
@@ -1728,17 +1730,18 @@ const TT=MT.TT, DIFF=['Basis','Standard','Experte'], ABC='abcdefgh';
 const BLAB=['Gemischt','Terme','Binomische Formeln','Brüche','Potenzen und Wurzeln','Einsetzen'];
 const TNAME=id=>id==='FF'?'Fehler finden':TT.TYPES[TT.TIDX[id]].name;
 
-let st={b:0,d:1,c:0,fmt:0,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
+let st={b:0,d:1,c:0,fmt:0,tp:0,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=true, view='A', sheet=null;
 try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-te')||'null');if(sv&&typeof sv.b==='number'){st=Object.assign(st,sv,{ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
   const one=st.ty>0;
-  seg('sB',BLAB,()=>one?-1:st.b,i=>{st.b=i;st.ty=0;regen()});
+  seg('sB',BLAB,()=>one?-1:st.b,i=>{st.b=i;st.tp=i?1:0;st.ty=0;regen()});   // Gemischt: 2 Teilaufgaben (viel Abwechslung), ein Bereich: 4
   seg('sF',['Rechnen','Fehler finden','Beides'],()=>one?0:st.fmt,i=>{st.fmt=i;st.ty=0;regen()});
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
+  seg('sT',['2 (a, b)','4 (a – d)'],()=>st.tp,i=>{st.tp=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
   $('anl').checked=anl;$('anl').disabled=!one&&st.b===0;
 }
@@ -1766,7 +1769,7 @@ function build(){
     g.l=String(i+1);g.th=Math.max(10,Math.ceil(Math.max(...g.items.map(x=>qh(K(x.q))))+2));
     if(g.fehler){g.items.forEach(x=>{x.html=ffSol(x)});return {g,w:80,need:Math.max(35,c5(Math.max(...g.items.map(x=>measure(x.html,80).h))+2))}}
     g.items.forEach(x=>{x.html=lines(x.s)});
-    const wide=g.wide||g.items.some(x=>qw(K(x.q))>33||measure(x.html,40).w>38.5);const w=wide?80:40;
+    const wide=g.wide||g.items.some(x=>qw(K(x.q))>33||measure(x.html,40).w>38.5);const w=wide||g.items.length<4?80:40;   // zwei Teilaufgaben: nebeneinander in 80 mm
     return {g,w,need:Math.max(g.title.startsWith('Fülle')?15:25,c5(Math.max(...g.items.map(x=>measure(x.html,w).h))+2))};
   });
   const head=headHTML(B);

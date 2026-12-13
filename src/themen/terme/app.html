@@ -41,6 +41,7 @@
   <h3>Aufgabenart</h3><div class="seg" id="sF"></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <h3>Teilaufgaben je Aufgabe</h3><div class="seg" id="sT"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“ mit den Regeln</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#2-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
@@ -92,17 +93,18 @@ const TT=MT.TT, DIFF=['Basis','Standard','Experte'], ABC='abcdefgh';
 const BLAB=['Gemischt','Terme','Binomische Formeln','Brüche','Potenzen und Wurzeln','Einsetzen'];
 const TNAME=id=>id==='FF'?'Fehler finden':TT.TYPES[TT.TIDX[id]].name;
 
-let st={b:0,d:1,c:0,fmt:0,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
+let st={b:0,d:1,c:0,fmt:0,tp:0,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=true, view='A', sheet=null;
 try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-te')||'null');if(sv&&typeof sv.b==='number'){st=Object.assign(st,sv,{ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
   const one=st.ty>0;
-  seg('sB',BLAB,()=>one?-1:st.b,i=>{st.b=i;st.ty=0;regen()});
+  seg('sB',BLAB,()=>one?-1:st.b,i=>{st.b=i;st.tp=i?1:0;st.ty=0;regen()});   // Gemischt: 2 Teilaufgaben (viel Abwechslung), ein Bereich: 4
   seg('sF',['Rechnen','Fehler finden','Beides'],()=>one?0:st.fmt,i=>{st.fmt=i;st.ty=0;regen()});
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
+  seg('sT',['2 (a, b)','4 (a – d)'],()=>st.tp,i=>{st.tp=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
   $('anl').checked=anl;$('anl').disabled=!one&&st.b===0;
 }
@@ -130,7 +132,7 @@ function build(){
     g.l=String(i+1);g.th=Math.max(10,Math.ceil(Math.max(...g.items.map(x=>qh(K(x.q))))+2));
     if(g.fehler){g.items.forEach(x=>{x.html=ffSol(x)});return {g,w:80,need:Math.max(35,c5(Math.max(...g.items.map(x=>measure(x.html,80).h))+2))}}
     g.items.forEach(x=>{x.html=lines(x.s)});
-    const wide=g.wide||g.items.some(x=>qw(K(x.q))>33||measure(x.html,40).w>38.5);const w=wide?80:40;
+    const wide=g.wide||g.items.some(x=>qw(K(x.q))>33||measure(x.html,40).w>38.5);const w=wide||g.items.length<4?80:40;   // zwei Teilaufgaben: nebeneinander in 80 mm
     return {g,w,need:Math.max(g.title.startsWith('Fülle')?15:25,c5(Math.max(...g.items.map(x=>measure(x.html,w).h))+2))};
   });
   const head=headHTML(B);
