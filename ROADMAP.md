@@ -1,6 +1,6 @@
 # mathe-tonak – Arbeitsliste
 
-Stand: 11.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
+Stand: 12.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
 Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss entscheiden oder etwas liefern
 
 ## 1. Themen und Material
@@ -12,7 +12,8 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [ ] **Exponentialfunktionen** (Kennung 6): **(P)** Material
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben
-- [ ] **Quadratische Funktionen** Q1–Q10 im selben Thema; dann Funktionsart „Gemischt“ und „Quadratisch“ freischalten (Blattnummern dafür sind schon reserviert)
+- [x] **Quadratische Funktionen** Q1–Q10 im selben Thema, Funktionsart „Gemischt“ und „Quadratisch“ freigeschaltet, Hilfe mit anklickbaren Parabeln
+- [ ] **(P)** Quadratische Funktionen ansehen: Aufgabenauswahl je Stufe, Zahlen, Texte der Anwendungsaufgaben (Ball, Brücke, Fläche)
 - [ ] **(P)** Blattnummer: bei `#Thema-Nummer` bleiben oder Klasse in die Nummer (z. B. `#10.3-482193`)? Vor dem Einsatz entscheiden
 - [ ] Grenzwerte und ganzrationale Funktionen: **(P)** als Kachel aufnehmen?
 - [ ] Gleichungen: **indirektes Verfahren** als Generator: Grad 3 (Experte auch Grad 4), Horner-Schema oder Polynomdivision wählbar; in Basis und Standard ist die erste Nullstelle gegeben, in Experte aus den Teilern des Absolutglieds raten. Darstellung wie `latex/mathe-to_Extra-Blatt_Indirekte_Verfahren.tex`
@@ -32,6 +33,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [~] Kleine **Animationen** in der Hilfe („Animation ansehen“): Trigonometrische Funktionen fertig als Vorschau, Allgemeine Form (S1, S2) und Einheitskreis → Lösungen (S3, S4). **(P)** ansehen
 - [ ] Weitere Animationen aus Pauls Material: Modellieren (S5); Riesenrad, Bogenmaß und die übrigen eher auf einer eigenen Seite zum Entdecken
 - [ ] Gleichungen: in 3 von 600 Blättern (Experte, pq-Formel, mit TR) ragt eine Lösungszeile bis 3 mm über das Feld
+- [ ] Quadratische Funktionen: bei „Zeichnen und Ablesen“ mit 12 Aufgaben bleibt manchmal ein Viertel einer Seite frei
 - [ ] Gleichungen: bei sehr langen Blättern bleibt unter dem Grundlagen-Training etwas Platz
 
 ## 3. Aufbau und Technik

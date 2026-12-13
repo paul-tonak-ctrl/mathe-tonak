@@ -1,6 +1,6 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Trigonometrische Funktionen**, **Lineare Funktionen** (Teil von „Lineare und quadratische Funktionen“, die quadratischen folgen). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**.
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**. Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**.
 
 **Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
 
@@ -106,11 +106,11 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Fünfter Weg, wo es passt: **Animation ansehen** (`anim`/`animT` in `view`). Sie öffnet sich in einem **großen eigenen Fenster** über der Seite (Paul: in der Hilfespalte zu klein); Texte haben feste Höhen, damit beim Verstellen nichts wackelt, und der Graph der Aufgabe ist beschriftet. Sie startet bei sin(x) bzw. nennt Lösungen nur als x₁, x₂ und verrät keine Zahlenergebnisse. Zweiter Weg: die Zeile „Animationen“ über dem Blatt öffnet sie **ohne Aufgabe** (`MTH.film`, `MTA.frei`), mit Rätsel zum Nachstellen. Bei „Bewegung reduzieren“ springt sie von Schritt zu Schritt.
 - „Verfahren“ bei Gleichungen nennt die Hilfe erst beim Erklären oder im ersten Lösungsschritt, nicht schon beim Öffnen.
 - Grundlagen-Training: eine Hilfe je Aufgabe (a bis d zusammen) mit Erklärung und Rechnung Zeile für Zeile; Texte in `GEXPL` der Themenseite.
-- Anklickbar in der Hilfe: Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.
+- Anklickbar in der Hilfe: Scheitelpunkt, Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.
 - Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
 - „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
 
-## Didaktische Regeln (Lineare und quadratische Funktionen; linear fertig, quadratisch in Arbeit)
+## Didaktische Regeln (Lineare und quadratische Funktionen)
 
 Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“ (https://claude.ai/artifact/AudaC35XrYRrYyhgCpGrfL). Pauls Festlegungen vom 11.12.2026:
 
@@ -121,6 +121,8 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 - Schwerpunkt ist das **Rechnen**: Anwendungsaufgaben nur in Experte, höchstens 1–2 je Blatt, nicht auf jedem Blatt.
 - Dazu Steigung in Prozent (Straßen) und Steigungswinkel tan α = m (Brücke zur Trigonometrie).
 - **Layout (Paul, 12.12.2026):** Wertetabelle, Koordinatensystem und Rechenfeld immer genau **80 mm** breit; a) und b) gleich groß, x-Achsen auf einer Höhe (gemeinsamer y-Bereich je Zeile). Wertetabelle mit 11 mm hoher y-Zeile. Freier Platz geht **nach Bedarf** an die Aufgaben (`growers`/`grow` in `app.html`): „m und n angeben“ höchstens 25 mm, Koordinatensysteme bis ±4 (sonst ±5), bei viel Platz unter der Wertetabelle ein Feld „Nebenrechnung“. `balance` verteilt die Aufgaben so auf die Seiten, dass keine halb leer bleibt.
+- **Quadratisch:** Nullstellen und Schnittpunkte nur mit glatten Wurzeln, wenn ohne Taschenrechner gerechnet wird. Gemischt: halb linear, halb quadratisch. Kurze Aufgaben (Q1, Q2) stehen vorne; folgt darauf gleich eine Ableseaufgabe Q4, kommt Q4 zuerst, sonst bliebe die erste Seite halb leer.
+- **Reserve im Grundlagen-Training:** `sheet.mehr` enthält drei weitere Grundlagen-Aufgaben. `build()` druckt sie nur, wenn sonst eine Seite halb leer bliebe; sie gehören zum Blatt und werden mitgeprüft.
 - Einstellungen: Funktionsart (gemischt/linear/quadratisch), Schwerpunkt (alles/Zeichnen und Ablesen/Rechnen), Schwierigkeit, TR, Anzahl.
 
 ## Didaktische Regeln (Trigonometrische Funktionen)

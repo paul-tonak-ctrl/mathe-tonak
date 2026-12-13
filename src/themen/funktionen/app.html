@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lineare und quadratische Funktionen · Klasse 10 · mathe-tonak</title>
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zu linearen Funktionen: Steigung und y-Achsenabschnitt, Graph zeichnen mit Wertetabelle, Funktionsgleichung ablesen und aufstellen, Nullstelle, Punktprobe, Schnittpunkt, Parallele und Normale, Steigung in Prozent, Steigungswinkel. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
+<meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zu linearen und quadratischen Funktionen: Steigung und y-Achsenabschnitt, Graph zeichnen mit Wertetabelle, Funktionsgleichung ablesen und aufstellen, Nullstellen, Punktprobe, Schnittpunkte, Parallele und Normale, Steigung in Prozent, Steigungswinkel, Parabel, Scheitelpunkt, Scheitelpunktform, Normalform, quadratische Ergänzung, pq-Formel. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
@@ -22,6 +22,9 @@
 .pg table.wt td{height:7.5mm;padding:0;text-align:center;font-size:10.5pt;border:.6pt solid #111}
 .pg table.wt tr+tr td{height:11mm}
 .pg table.wt td:first-child{font-weight:700;width:8mm}
+.pg .hd.lang{grid-template-columns:auto 1fr auto}          /* langer Titel bei „Gemischt“ */
+.pg table.wt.eng td{font-size:8.8pt}                       /* 7 Werte mit Komma */
+.pg .tq.tx .katex{white-space:nowrap}
 .pg .wt .lv{visibility:hidden;color:#0f2a78}.show-lsg .pg .wt .lv{visibility:visible}
 .pg .ks2 .kl{display:none}.show-lsg .pg .ks2 .kl{display:block}.show-lsg .pg .ks2 .ka{display:none}
 .pg .ks2{margin-bottom:2mm}
@@ -37,7 +40,6 @@
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
   <h3>Funktionsart</h3><div class="seg" id="sArt"></div>
-  <p class="msg" style="margin:4px 0 0">Quadratische Funktionen folgen.</p>
   <h3>Schwerpunkt</h3><div class="seg" id="sSp"></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
@@ -58,7 +60,7 @@
   </div>
 </div>
 <p class="note" id="dlNote"></p>
-<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle, auf die Punkte und auf die Geraden klicken.</span></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle, auf die Punkte und auf Geraden klicken.</span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -92,15 +94,18 @@ const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){r
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2?K(p):esc(p)).join('');
 const TY=id=>MT.TYPES[MT.TIDX[id]];
 const DIFF=['Basis','Standard','Experte'], SP=['Alles','Zeichnen und Ablesen','Rechnen'];
+const ART=['Gemischt','Linear','Quadratisch'], TITEL=['Lineare und quadratische Funktionen','Lineare Funktionen','Quadratische Funktionen'];
+const artOf=ty=>MT.TYPES[ty-1].id[0]==='Q'?2:1;                // Funktionsart eines einzelnen Aufgabentyps (1 = L1 …)
+const KURZ={L1:25,Q1:30,Q2:30};                             // Ableseaufgaben mit kurzer Antwort: höchstens so viele mm Rechenfeld
 const ABC='abcdefghijklmnop';
 
-let st={art:1,sp:0,d:1,tr:false,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
+let st={art:0,sp:0,d:1,tr:false,c:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=true, view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:1,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
-  seg('sArt',['Gemischt','Linear','Quadratisch'],()=>st.art,()=>{},i=>i!==1);
+  seg('sArt',ART,()=>st.ty?-1:st.art,i=>{st.art=i;st.ty=0;regen()});
   seg('sSp',SP,()=>st.ty?-1:st.sp,i=>{st.sp=i;st.ty=0;regen()});
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;st.ty=0;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>st.tr?1:0,i=>{st.tr=i===1;regen()});
@@ -115,13 +120,14 @@ function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save
 function solHTML(rows){
   const out=[];let grp=[];
   const flush=()=>{if(!grp.length)return;
-    const body=grp.map(r=>`${r.l} &${r.rel} ${r.r}`+(r.op?` &\\quad& \\mid ${r.op}`:' &&')).join(' \\\\ ');
+    const fr=r=>/frac/.test(r.l+r.r);                       // Brüche untereinander brauchen etwas Abstand
+    const body=grp.map((r,i)=>`${r.l} &${r.rel} ${r.r}`+(r.op?` &\\quad& \\mid ${r.op}`:' &&')+(i===grp.length-1?'':fr(r)&&fr(grp[i+1])?' \\\\[.3em] ':' \\\\ ')).join('');
     out.push('<div>'+K('\\begin{alignedat}{2}'+body+'\\end{alignedat}')+'</div>');grp=[]};
-  rows.forEach(r=>{ if(r.t==='row')grp.push(r); else {flush();out.push('<div>'+r.parts.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('')+'</div>')} });
+  rows.forEach(r=>{ if(r.t==='row'){grp.push(r);if(r.brk)flush()} else {flush();out.push('<div>'+r.parts.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('')+'</div>')} });
   flush();return out.join('');
 }
 /* Wertetabelle (y-Zeile nur auf dem Lösungsblatt ausgefüllt) und Koordinatensysteme */
-const tabHTML=(t,upto)=>`<table class="wt"><tr><td>${K('x')}</td>${t.tab.xs.map(x=>`<td>${K(x)}</td>`).join('')}</tr><tr><td>${K('y')}</td>${t.tab.ys.map((y,i)=>`<td><span class="lv${i<upto?' v':''}">${K(y)}</span></td>`).join('')}</tr></table>`;
+const tabHTML=(t,upto)=>`<table class="wt${t.tab.xs.length>5&&t.tab.ys.some(y=>y.includes(','))?' eng':''}"><tr><td>${K('x')}</td>${t.tab.xs.map(x=>`<td>${K(x)}</td>`).join('')}</tr><tr><td>${K('y')}</td>${t.tab.ys.map((y,i)=>`<td><span class="lv${i<upto?' v':''}">${K(y)}</span></td>`).join('')}</tr></table>`;
 /* yr: gemeinsamer y-Bereich der Zeile, damit die Bilder von a) und b) gleich groß sind und die x-Achsen auf einer Höhe liegen */
 const ksHTML=(t,yr)=>{const D=s=>MTK.draw(Object.assign({},s,{y:Object.assign({},s.y,{min:yr[0],max:yr[1]})})).svg;return `<div class="ks2"><div class="ka">${D(t.ks.a)}</div><div class="kl">${D(t.ks.l)}</div></div>`};
 const yRow=(r,kind)=>{const m=kind==='draw'?3:2;return [Math.min(-m,...r.map(t=>t.ks.l.y.min)),Math.max(m,...r.map(t=>t.ks.l.y.max))]};
@@ -136,17 +142,17 @@ function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f
 const c5=x=>Math.ceil(x/5)*5;
 function build(){
   sheet=MT.makeSheet(st);
-  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):'Linear · '+SP[st.sp]} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
+  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):ART[st.art]+' · '+SP[st.sp]} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
   $('iCode').value='';
   const items=[];let an=1;
   sheet.groups.forEach(g=>{
     const n=an++, kind=TY(g.typ).kind;
     g.items.forEach((t,i)=>{t.label=n+ABC[i];t.kind=kind;t.html=solHTML(t.sol);t.need=t.sol.length?Math.max(10,c5(measure(t.html,80).h+3)):0});
     for(let i=0;i<g.items.length;i+=2){const r=g.items.slice(i,i+2);
-      const need=Math.max(0,...r.map(t=>t.need)), fh=kind==='draw'?0:Math.max(kind==='read'||g.typ==='L1'?20:35,need);
+      const need=Math.max(0,...r.map(t=>t.need)), fh=kind==='draw'?0:Math.max(kind==='read'||KURZ[g.typ]?20:35,need);
       items.push({k:'row',g,n,r,kind,first:i===0,need,fh,yr:kind==='calc'?null:yRow(r,kind)})}
   });
-  const gb=sheet.grund.map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
+  const gb=sheet.grund.concat(sheet.mehr).map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
     const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5);const w=wide?80:40;
     const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
     return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
@@ -162,10 +168,16 @@ function build(){
       cur.items.push(it);cur.used+=it.h+(cur.items.length===1&&it.k==='row'&&!it.first?CONT:0)});
     return pages;
   }
-  let gis=gItems.slice(),pages=paginate(gis);
+  const gn=sheet.grund.length;let gis=gItems.slice(0,gn),pages=paginate(gis);
   while(gis.length>1){const L=pages[pages.length-1];if(pages.length>1&&L.items.every(i=>i.k==='gr')&&L.used<0.5*CAP){gis.pop();pages=paginate(gis)}else break}
-  pages=balance(items.concat(gis),pages.length,headH);
-  const render=()=>$('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Lineare Funktionen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
+  if(gis.length<gn){const P=paginate(gItems.slice(0,gn));if(P.length===pages.length){gis=gItems.slice(0,gn);pages=P}}   // Streichen hat keine Seite gespart
+  let B=balance(items.concat(gis),pages.length,headH);
+  // bliebe viel Platz leer oder würden die Rechenfelder viel zu groß, kommt weiteres Grundlagen-Training dazu (ohne neue Seite)
+  if(gis.length===gn&&(B.leer>25||B.gross>80)){let top=0;
+    for(let k=1;gn+k<=gItems.length;k++){const M=balance(items.concat(gItems.slice(0,gn+k)),pages.length,headH);if(!M)break;if(M.c+15000*k<B.c+15000*top){B=M;top=k}}
+    gis=gItems.slice(0,gn+top);B=balance(items.concat(gis),pages.length,headH)}
+  pages=B.pages;
+  const render=()=>$('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd${(st.ty||st.art)?'':' lang'}"><span>Mathematik Klasse 10</span><span>${TITEL[st.ty?artOf(st.ty):st.art]}</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
@@ -173,14 +185,19 @@ function build(){
 }
 function headHTML(){
   const has=id=>sheet.groups.some(g=>g.typ===id);
-  let h=`<h1>${st.ty?'Übung: '+esc(MT.TYPES[st.ty-1].name):'Lineare Funktionen'}</h1>`;
+  let h=`<h1>${st.ty?'Übung: '+esc(MT.TYPES[st.ty-1].name):TITEL[st.art]}</h1>`;
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
-  if(anl){const L=[];
-    L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
+  if(anl){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
+    if(lin)L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
     if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'. Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
-    if(has('L2'))L.push('Zeichnen: Wertetabelle anlegen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, mit dem Lineal verbinden.');
-    if(has('L3'))L.push('Ablesen: '+K('n')+' an der y-Achse, '+K('m')+' mit dem Steigungsdreieck (nur Gitterpunkte benutzen).');
-    if(has('L6')||has('L8'))L.push('Nullstelle: '+K('f(x) = 0')+' setzen. Schnittpunkt: '+K('f(x) = g(x)')+' setzen.');
+    if(nur&&has('L2'))L.push('Zeichnen: Wertetabelle anlegen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, mit dem Lineal verbinden.');
+    if(nur&&has('L3'))L.push('Ablesen: '+K('n')+' an der y-Achse, '+K('m')+' mit dem Steigungsdreieck (nur Gitterpunkte benutzen).');
+    if(nur&&(has('L6')||has('L8')))L.push('Nullstelle: '+K('f(x) = 0')+' setzen. Schnittpunkt: '+K('f(x) = g(x)')+' setzen.');
+    if(qua)L.push('Scheitelpunktform: '+K('y = f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'. Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
+    if(nur&&has('Q3'))L.push('Zeichnen: Wertetabelle ausfüllen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, ohne Lineal verbinden. Der Scheitelpunkt steht in der Mitte der Tabelle.');
+    if(nur&&(has('Q4')||has('Q8')))L.push('Gleichung aufstellen: Scheitelpunkt'+(has('Q8')?' (oder Nullstellen)':'')+' einsetzen, dann einen Punkt einsetzen und nach '+K('a')+' auflösen.');
+    if(nur&&has('Q6'))L.push('Quadratische Ergänzung: die Hälfte der Zahl vor '+K('x')+' quadrieren, addieren und wieder abziehen.');
+    if(has('Q7')||has('Q9'))L.push((has('Q7')?'Nullstellen: '+K('f(x) = 0')+' setzen. ':'')+(has('Q9')?'Schnittpunkte: '+K('f(x) = g(x)')+' setzen. ':'')+'Dann pq-Formel: <span style="white-space:nowrap">'+K('x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}')+'.</span>');
     h+=`<div class="box"><b class="t">So gehst du vor</b><div>${L.map((l,i)=>'<b>'+(i+1)+'.</b> '+l).join('<br>')}</div></div>`}
   return h;
 }
@@ -203,18 +220,21 @@ function itemHTML(it){
 }
 const gap=it=>it.gap?` style="margin-bottom:${5+it.gap}mm"`:'';
 /* Aufgaben so auf die Seiten verteilen, dass keine Seite halb leer bleibt (Reihenfolge bleibt): vor allem zählt der Platz,
-   den die Aufgaben einer Seite auch mit Wachsen nicht füllen können, danach gleichmäßig viel freier Platz */
+   den die Aufgaben einer Seite auch mit Wachsen nicht füllen können, dann der, für den sie größer als gewünscht werden müssten, danach gleichmäßig viel freier Platz */
 const CONT=7;                                            // Höhe der Zeile „Aufgabe n (Fortsetzung)“
 function balance(its,np,headH){
   const N=its.length,memo={};
   const used=(a,b)=>{let u=a===0?headH:0;for(let i=a;i<b;i++)u+=its[i].h;return u+(a&&its[a].k==='row'&&!its[a].first?CONT:0)};
-  const cost=(a,b)=>{const f=CAP-used(a,b);let r=0;for(let i=a;i<b;i++)r+=room(its[i]);return 20*Math.max(0,f-r)**2+f*f};
+  const cost=(a,b)=>{const f=CAP-used(a,b);let r=0,w=0;for(let i=a;i<b;i++){r+=room(its[i],true);w+=room(its[i],false)}return 20*Math.max(0,f-r)**2+6*Math.max(0,f-w)**2+f*f};
   const best=(a,p)=>{const key=a+'|'+p;if(memo[key])return memo[key];let res={c:Infinity};
     if(p===1){const u=used(a,N);if(u<=CAP||N-a===1)res={c:cost(a,N),cut:N}}
     else for(let b=a+1;b<=N-p+1;b++){const u=used(a,b);if(u>CAP&&b>a+1)break;const r=best(b,p-1),c=cost(a,b)+r.c;if(c<res.c)res={c,cut:b}}
     return memo[key]=res};
-  const pages=[];for(let a=0,p=np;p>0;p--){const b=best(a,p).cut;const its2=its.slice(a,b);if(a&&its2[0].k==='row'&&!its2[0].first)its2[0].cont=true;pages.push({items:its2});a=b}
-  return pages;
+  const all=best(0,np);if(all.c===Infinity)return null;
+  its.forEach(it=>it.cont=false);
+  let leer=0,gross=0;                                    // was auch mit Wachsen leer bleibt bzw. über die Wunschgrößen hinausgeht (mm, schlechteste Seite)
+  const pages=[];for(let a=0,p=np;p>0;p--){const b=best(a,p).cut,f=CAP-used(a,b),sum=x=>its.slice(a,b).reduce((s,it)=>s+room(it,x),0);leer=Math.max(leer,f-sum(true));gross=Math.max(gross,f-sum(false));const its2=its.slice(a,b);if(a&&its2[0].k==='row'&&!its2[0].first)its2[0].cont=true;pages.push({items:its2});a=b}
+  return {pages,c:all.c,leer,gross};
 }
 /* freier Platz unter dem letzten Element einer Seite in mm */
 function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect();return (r.bottom-Math.max(...[...ct.children].map(k=>k.getBoundingClientRect().bottom)))*262/r.height-3}
@@ -222,16 +242,16 @@ function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect(
    Koordinatensystem bis ±4) und eine Obergrenze. lv = Höhe im Verhältnis zum Wunsch, mm = Schritt (ganze Kästchen).
    extra: zweiter Durchgang mit höheren Grenzen, nur wenn sonst viel Platz leer bliebe. */
 function growers(it,extra){
-  const c=[],l1=it.k==='row'&&it.g.typ==='L1';            // m und n ablesen (L1) braucht nur eine Zeile: höchstens 25 mm
-  if(it.fh){const want=2*it.need+5,cap=it.k==='gr'?(extra?2:1.4):(extra?3:2.2);
-    c.push({mm:5*(it.lines||1),lv:()=>it.fh/want,room:()=>l1?(25-it.fh)/5:Math.ceil((cap*want-it.fh)/5),go:()=>it.fh+=5})}
+  const c=[],kurz=it.k==='row'&&KURZ[it.g.typ];           // m und n bzw. S ablesen braucht wenig Platz
+  if(it.fh){const want=it.need>40?1.4*it.need+29:2*it.need+5,cap=it.k==='gr'?(extra?2:1.4):(extra?3:2.2);
+    c.push({mm:5*(it.lines||1),lv:()=>it.fh/want,room:()=>kurz?(kurz+(extra&&kurz>25?30:0)-it.fh)/5:Math.ceil((cap*want-it.fh)/5),go:()=>it.fh+=5})}
   if(it.yr){const draw=it.kind==='draw',lim=draw&&extra?5:4,side=v=>Math.max(0,lim-v);
     c.push({mm:10,lv:()=>(it.yr[1]-it.yr[0])/8+(draw?0:.25),room:()=>side(-it.yr[0])+side(it.yr[1]),go:()=>{if(side(-it.yr[0])>=side(it.yr[1]))it.yr[0]--;else it.yr[1]++}})}
   if(extra&&it.kind==='draw')                             // Wertetabelle: Feld „Nebenrechnung“ (25 mm + 6 mm Überschrift), danach größer
     c.push({all:86,get mm(){return it.nb?5:31},lv:()=>(it.nb||0)/60,room:()=>(80-(it.nb||0))/5,go:()=>it.nb=it.nb?it.nb+5:25});
   return c;
 }
-const room=it=>growers(it,true).reduce((s,x)=>s+(x.all||Math.max(0,x.room())*x.mm),0);
+const room=(it,extra)=>growers(it,extra).reduce((s,x)=>s+(x.all||Math.max(0,x.room())*x.mm),0);
 /* Freien Platz einer Seite nach Bedarf verteilen: Es wächst immer das, was am weitesten unter seinem Wunsch liegt.
    Ein Rest wird als Abstand zwischen die Aufgaben gelegt. */
 function grow(page,free){
@@ -242,7 +262,7 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function applyView(){
-  MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.typ==='L2'||g.typ==='L3'));
+  MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>TY(g.typ).kind!=='calc'));
   $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }
@@ -285,16 +305,29 @@ const EXPL={
  L9n:{e:'Die Normale steht senkrecht auf $f$. Sie ist das Gegenstück zur Tangente.',s:['$m_f \\cdot m_g = -1$, also $m_g = -\\frac{1}{m_f}$.','$m_g$ und $P$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Kehrwert bilden und Vorzeichen wechseln: aus $2$ wird $-\\frac{1}{2}$.'},
  L10:{e:'Verkehrsschilder geben die Steigung in Prozent an.',s:['Prozent als Dezimalzahl: $12\\,\\% = 0{,}12 = m$.','$m = \\frac{\\text{Höhenunterschied}}{\\text{waagerechte Strecke}}$.','Nach der gesuchten Größe umstellen.'],a:'$100\\,\\%$ Steigung heißt $45^\\circ$, nicht senkrecht.'},
  L11:{e:'Der Steigungswinkel ist der Winkel zwischen Gerade und x-Achse.',s:['Es gilt $\\tan \\alpha = m$.','Winkel gesucht: $\\alpha = \\tan^{-1}(m)$ (Taschenrechner: SHIFT tan).','Steigung gesucht: $m = \\tan \\alpha$.'],a:'Der Taschenrechner muss auf Grad (DEG) stehen.'},
+ Q1:{e:'Die Gleichung steht in der Scheitelpunktform $y = a(x - d)^2 + e$. Den Scheitelpunkt $S(d|e)$ kannst du ablesen.',s:['$d$ steht in der Klammer, aber mit umgekehrtem Vorzeichen: $(x - 3)^2$ heißt $d = 3$, $(x + 3)^2$ heißt $d = -3$.','$e$ ist die Zahl hinter der Klammer, mit ihrem Vorzeichen.','$a > 0$: nach oben geöffnet, $a < 0$: nach unten geöffnet.','Zahl ohne Vorzeichen größer als $1$: gestreckt (schmaler). Kleiner als $1$: gestaucht (breiter).'],a:'Fehlt die Klammer wie bei $x^2 + 4$, ist $d = 0$. Fehlt die Zahl am Ende, ist $e = 0$.'},
+ Q2:{e:'Jede Parabel entsteht aus der Normalparabel $y = x^2$. In $y = a(x - d)^2 + e$ steht, was dabei passiert.',s:['$d$ verschiebt nach rechts oder links: $d > 0$ nach rechts, $d < 0$ nach links.','$e$ verschiebt nach oben oder unten: $e > 0$ nach oben, $e < 0$ nach unten.','$a$: strecken oder stauchen. Ist $a$ negativ, wird die Parabel zuerst an der x-Achse gespiegelt.'],a:'In der Klammer dreht sich das Vorzeichen um: $(x - 3)^2$ heißt $3$ nach rechts, $(x + 3)^2$ heißt $3$ nach links.'},
+ Q3:{e:'Du sollst eine Parabel zeichnen.',s:['Den Scheitelpunkt ablesen. Er steht in der Mitte der Wertetabelle.','Die $x$-Werte einsetzen und $y$ ausrechnen. Tipp: Taschenrechner-Modus „Table“.','Punkte eintragen und ohne Lineal zu einer glatten Kurve verbinden.'],a:'Die Parabel ist symmetrisch: Gleich weit links und rechts vom Scheitelpunkt ist $y$ gleich groß. Erst quadrieren, dann mit $a$ malnehmen.'},
+ Q4:{e:'Der Graph einer Parabel ist gezeichnet.',s:['Scheitelpunkt $S(d|e)$ ablesen und in $y = a(x - d)^2 + e$ einsetzen.','Einen zweiten Punkt auf einem Gitterpunkt ablesen und für $x$ und $y$ einsetzen.','Nach $a$ auflösen und die Gleichung aufschreiben.'],a:'Schnell geprüft: Gehe vom Scheitelpunkt $1$ nach rechts. So weit es dort nach oben oder unten geht, so groß ist $a$.'},
+ Q5:{e:'Aus $a(x - d)^2 + e$ wird $ax^2 + bx + c$.',s:['Die Klammer mit der binomischen Formel auflösen.','Jeden Summanden in der Klammer mit $a$ malnehmen.','Die Zahlen am Ende zusammenfassen.'],a:'Erst die binomische Formel, dann mit $a$ malnehmen. Den mittleren Summanden nicht vergessen: $(x - 2)^2 = x^2 - 4x + 4$.'},
+ Q6:{e:'Aus $ax^2 + bx + c$ wird $a(x - d)^2 + e$. Dann kannst du den Scheitelpunkt ablesen.',s:['Steht eine Zahl vor $x^2$, diese aus den Summanden mit $x$ ausklammern.','Die Zahl vor $x$ halbieren, quadrieren, addieren und gleich wieder abziehen.','Die ersten drei Summanden sind eine binomische Formel: als Quadrat einer Klammer schreiben.','Die Zahlen zusammenfassen und $S(d|e)$ ablesen.'],a:'Hast du eine Zahl ausgeklammert, musst du die abgezogene Zahl damit malnehmen, wenn du sie aus der Klammer holst.'},
+ Q7:{e:'Gesucht sind die Stellen, an denen die Parabel die x-Achse schneidet.',s:['$f(x) = 0$ setzen.','Steht ein Produkt da: jeden Faktor einzeln gleich $0$ setzen. Fertig.','Sonst durch die Zahl vor $x^2$ teilen und $p$ und $q$ ablesen.','pq-Formel: $x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$.'],a:'Steht unter der Wurzel eine negative Zahl, gibt es keine Nullstelle. Steht dort $0$, gibt es genau eine.'},
+ Q8:{e:'Gegeben sind besondere Punkte der Parabel. Gesucht ist die Gleichung.',s:['Scheitelpunkt gegeben: in $y = a(x - d)^2 + e$ einsetzen.','Nullstellen gegeben: in $y = a(x - x_1)(x - x_2)$ einsetzen.','Den Punkt $P$ für $x$ und $y$ einsetzen und nach $a$ auflösen.','Die Gleichung mit $a$ aufschreiben.'],a:'Minus und minus ergibt plus: Bei $d = -2$ steht $(x + 2)$ in der Klammer.'},
+ Q9:{e:'Gesucht sind die Punkte, die auf beiden Graphen liegen.',s:['$f(x) = g(x)$ gleichsetzen.','Alles auf eine Seite bringen, durch die Zahl vor $x^2$ teilen.','pq-Formel anwenden.','Beide $x$-Werte in $g$ einsetzen, um $y$ zu berechnen.'],a:'Keine Lösung heißt: Die Graphen schneiden sich nicht. Genau eine Lösung heißt: Sie berühren sich.'},
+ Q10:{e:'Eine Sachaufgabe, deren Graph eine Parabel ist.',s:['Frage klären: höchster oder größter Wert → Scheitelpunkt. Boden oder Höhe $0$ → Nullstellen.','Scheitelpunkt: quadratische Ergänzung. Nullstellen: pq-Formel.','Ist keine Gleichung gegeben, erst eine aufstellen (Scheitelpunkt und Punkt einsetzen bzw. Länge mal Breite).'],a:'Passt jede Lösung zur Sache? Eine negative Zeit oder Länge gibt es nicht. Im Ergebnis die Einheit angeben.'},
  L12:{e:'Eine Sachaufgabe mit einem festen Betrag und einem Betrag pro Einheit.',s:['Fester Betrag (Grundpreis, Anfangshöhe) $= n$.','Betrag pro Einheit $= m$. Nimmt etwas ab, ist $m$ negativ.','Gleichung aufstellen, dann einsetzen oder nach $x$ umstellen.'],a:'Im Ergebnis die Einheit angeben.'}
 };
 const GEXPL={
+ binom:{e:'Die drei binomischen Formeln kürzen das Ausmultiplizieren ab.',s:['$(a + b)^2 = a^2 + 2ab + b^2$','$(a - b)^2 = a^2 - 2ab + b^2$','$(a + b)(a - b) = a^2 - b^2$'],a:'Den mittleren Summanden $2ab$ nicht vergessen. Rückwärts: Die Hälfte der Zahl vor $x$ steht in der Klammer.'},
+ quadwert:{e:'Gesucht ist der Wert der Funktion an einer Stelle.',s:['Die Zahl für jedes $x$ einsetzen, negative Zahlen in Klammern.','Zuerst quadrieren, dann malnehmen, dann plus und minus.'],a:'$(-3)^2 = 9$, aber $-3^2 = -9$. Ein Quadrat mit Klammer ist nie negativ.'},
+ wurzel:{e:'Diese Wurzel steht in jeder pq-Formel.',s:['Den Bruch ausrechnen und quadrieren.','Minus $q$ rechnen. Ist $q$ negativ, wird daraus plus.','Die Wurzel ziehen.'],a:'Minus minus ergibt plus: $4 - (-5) = 9$.'},
  bruch:{e:'So rechnest du auch die Steigung aus zwei Punkten aus.',s:['Zähler und Nenner einzeln ausrechnen.','Kürzen: beide durch dieselbe Zahl teilen.','Das Vorzeichen vor den Bruch schreiben.'],a:'Minus minus ergibt plus: $3 - (-2) = 5$. Minus geteilt durch minus ergibt plus.'},
  gleichung:{e:'Gesucht ist die Zahl $x$, für die beide Seiten gleich sind.',s:['Alle Summanden mit $x$ auf eine Seite bringen, alle Zahlen auf die andere.','Zusammenfassen.','Durch die Zahl vor dem $x$ teilen.'],a:'Auf beiden Seiten immer dasselbe rechnen. Beim Wechsel der Seite dreht sich das Vorzeichen um.'},
  einsetzen:{e:'Gesucht ist der Wert der Funktion an einer Stelle.',s:['Die Zahl in der Klammer für $x$ einsetzen. Negative Zahlen in Klammern.','Zuerst malnehmen, dann plus und minus.'],a:'Minus mal minus ergibt plus.'}
 };
 
 /* Zeichenaufgabe: Wertetabelle und Bild. upto: so viele y-Werte und Punkte sind schon zu sehen, all: auch die Gerade */
-const figOf=(t,all)=>({xs:t.giv.xs,ys:t.ans.ys,x:t.ks.l.x,y:t.ks.l.y,say:i=>said(t,i),lines:all?[{m:t.giv.m,n:t.giv.n,name:''}]:[]});
+const figOf=(t,all)=>({xs:t.giv.xs,ys:t.ans.ys,x:t.ks.l.x,y:t.ks.l.y,say:i=>said(t,i),lines:all&&t.typ==='L2'?[{m:t.giv.m,n:t.giv.n,name:''}]:[]});
 function drawHTML(t,upto,all){
   const f=figOf(t,all),l=t.ks.l;
   const spec=all?Object.assign({},l,{lines:[],texts:[]}):Object.assign({},t.ks.a,{lsg:true,points:f.xs.map((x,i)=>({x,y:f.ys[i]})).filter((p,i)=>i<upto&&MTH.inside(f,i))});
@@ -304,6 +337,7 @@ function drawHTML(t,upto,all){
 function said(t,i){
   const x=t.tab.xs[i],y=t.tab.ys[i].replace('\\approx ',''),rel=y===t.tab.ys[i]?'=':'\\approx',vx=t.giv.xs[i],vy=t.ans.ys[i];
   if(vy<t.ks.l.y.min||vy>t.ks.l.y.max)return (`$x = ${x}$: Der Wert $y ${rel} ${y}$ liegt außerhalb des Bildes.`);
+  if(t.typ==='Q3'&&vx===t.giv.d)return `Das ist der Scheitelpunkt $S(${x}|{${y}})$. Links und rechts davon stehen in der Wertetabelle dieselben $y$-Werte.`;
   const weg=vx===0?(vy===0?'Der Punkt liegt genau im Ursprung.':'Bei $x = 0$ liegt der Punkt direkt auf der y-Achse.')
     :vy===0?'Bei $y = 0$ liegt der Punkt direkt auf der x-Achse.':`Von $x = ${x}$ senkrecht zum Punkt, dann waagerecht zur y-Achse: $y ${rel} ${y}$.`;
   return (weg+` Das ist der Punkt $(${x}|{${y}})$ aus der Wertetabelle.`);
@@ -312,31 +346,36 @@ function said(t,i){
 const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
 const bindBild=(b,el)=>{if(b)MTH.bind([...el.querySelectorAll('.fig')].pop(),b.f,b.start)};
 
+const HINT=t=>t.typ==='Q3'?'Tippe auf eine Spalte der Wertetabelle oder auf einen Punkt.':'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.';
+const FIN={L2:'Alle Punkte liegen auf einer Geraden. Verbinde sie mit dem Lineal.',Q3:'Verbinde die Punkte ohne Lineal zu einer glatten Kurve, am Scheitelpunkt rund und ohne Spitze.'};
+/* „So fängst du an“, wo der erste Schritt der Erklärung nicht zu jeder Aufgabe passt */
+const TIP=t=>t.typ==='Q2'?(t.giv.v?'Suche im Text $d$ (rechts oder links), $e$ (oben oder unten) und $a$.':'Lies $d$, $e$ und $a$ ab. Achte auf das Vorzeichen in der Klammer.'):t.typ==='Q8'?(t.giv.v?'Nullstellen in $y = a(x - x_1)(x - x_2)$ einsetzen.':'Scheitelpunkt in $y = a(x - d)^2 + e$ einsetzen.')
+  :t.typ==='Q10'?['Höchster Punkt heißt: Scheitelpunkt berechnen.','Auf dem Boden ist die Höhe $0$: Setze $h(t) = 0$.','Wo endet der Bogen? Er ist rechts und links von der Mitte gleich breit.','Stelle die Fläche als Länge mal Breite auf. Wie lang ist die dritte Seite?'][t.giv.v]:undefined;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
   const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t);
-  return {head:KM(TY(id).txt)+(t.q?'<br>'+qHTML(t):''),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id],
+  return {head:KM(TY(id).txt)+(t.q?'<br>'+qHTML(t):''),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id],tip:TIP(t),
     n:draw?t.tab.xs.length+1:t.sol.length,
-    step:(k,done)=>draw?drawHTML(t,k,done)+(done?'<p class="fin">Alle Punkte liegen auf einer Geraden. Verbinde sie mit dem Lineal.</p>':'')
+    step:(k,done)=>draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
       :(t.kind==='read'&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t):''),
     shown:(k,done,el)=>{const fig=el.querySelector('.fig');
       if(!draw){if(done)bindBild(bl,el)}
-      else if(done)MTH.bind(fig,figOf(t,true),null,'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.');
+      else if(done)MTH.bind(fig,figOf(t,true),null,HINT(t));
       else if(k)fig.querySelector('.cap').innerHTML=MTH.show(fig,figOf(t),{p:k-1})},
     fresh:()=>{const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6));e.kind=t.kind;return e},
     ex:e=>`<p>${KM(TY(id).txt)}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)),
     exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
-      const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.')},
-    whole:()=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
+      const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},HINT(e))},
+    whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
 }
 /* Klick auf dem Lösungsblatt in Wertetabelle, auf einen Punkt oder die Gerade: direkt dort zeigen (auf dem Handy zu klein, dort öffnet sich die Hilfe) */
 function sheetClick(e,x){
   const t=x&&x.t;if(view!=='L'||!t||!t.ks||MTH.scale()<.7)return false;
-  const f=t.kind==='draw'?figOf(t,true):{xs:[],ys:[],x:t.ks.l.x,y:t.ks.l.y,lines:[{m:t.ans.m,n:t.ans.n,name:''}]};
+  const f=t.kind==='draw'?figOf(t,true):t.typ==='Q4'?MTB.bild(t).f:{xs:[],ys:[],x:t.ks.l.x,y:t.ks.l.y,lines:[{m:t.ans.m,n:t.ans.n,name:''}]};
   const w=MTH.hit(e,f,50);if(!w)return false;
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),f,w);return true;
 }
-MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.map(g=>({l:g.l,g})))});
+MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>regen(true);

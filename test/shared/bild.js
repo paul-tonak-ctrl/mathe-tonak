@@ -15,9 +15,19 @@ module.exports = function () {
   };
 
   const L = require('../../src/themen/funktionen/gen.js'), LB = require('../../src/themen/funktionen/bild.js');
+  /* Parabeln: jeder Punkt liegt auf dem Graphen (Schnittpunkte auf beiden), S, N und P stimmen, die Parabel ist im Bild gut zu sehen */
+  const parabel = (t, b) => {
+    const G = b.spec.graphs.map(g => g.f), auf = t.typ === 'Q9' ? G : [G[G.length - 1]], i = b.f.names.findIndex(n => /Scheitelpunkt|Höchster|Größte/.test(n));
+    b.f.xs.forEach((x, k) => { if (!auf.every(f => Math.abs(f(x) - b.f.ys[k]) < 1e-7 * (1 + Math.abs(b.f.ys[k])))) err(t, `Punkt ${k} nicht auf dem Graphen`); if (/Nullstelle|Landung/.test(b.f.names[k]) && b.f.ys[k] !== 0) err(t, 'Nullstelle'); });
+    if (i >= 0) { const f = auf[0], x = b.f.xs[i]; if (!near(f(x + 1), f(x - 1))) err(t, 'S ist nicht der Scheitelpunkt'); }
+    if (t.typ === 'Q7' && b.f.names.filter(n => /Nullstelle/.test(n)).length !== t.ans.xs.length) err(t, 'Nullstellen fehlen');
+    if (t.typ === 'Q9' && b.f.xs.length !== t.ans.S.length) err(t, 'Schnittpunkte fehlen');
+    b.spec.graphs.forEach(g => { let n = 0; for (let k = 0; k <= 200; k++) { const y = g.f(b.f.x.min + k / 200 * (b.f.x.max - b.f.x.min)); if (y >= b.f.y.min && y <= b.f.y.max) n++; } if (n < 14) err(t, 'Graph kaum zu sehen: ' + n); });
+  };
   for (const ty of L.TYPES) for (const d of [0, 1, 2]) for (let s = 0; s < 150; s++) {
     const t = L.oneTask(ty.id, d, s % 2 === 1, s), b = LB.bild(t); if (!b) continue;
     check(t, b.f, b.spec);
+    if (t.typ[0] === 'Q') { parabel(t, b); continue; }
     const on = (l, i) => near(l.m * b.f.xs[i] + l.n, b.f.ys[i]);
     b.f.xs.forEach((_, i) => {
       if (t.typ === 'L7' && !t.ans.on && i === 0) { if (on(b.f.lines[0], 0)) err(t, 'P dürfte nicht auf der Geraden liegen'); return; }

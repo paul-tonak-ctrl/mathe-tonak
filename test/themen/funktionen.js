@@ -1,4 +1,4 @@
-// Prüft die Generatoren für lineare Funktionen: jede Lösung wird nachgerechnet (Punkte auf der Geraden,
+// Prüft die Generatoren für lineare und quadratische Funktionen: jede Lösung wird nachgerechnet (Punkte auf der Geraden,
 // Steigung aus zwei Punkten, Schnittpunkt auf beiden Geraden, Normale m₁·m₂ = −1, Nullstelle, Prozent, tan α),
 // die gedruckten Gleichungen werden zurückgelesen, jede Formel muss sich mit KaTeX setzen lassen,
 // und jede Blattnummer muss sich wieder in dieselben Einstellungen zurückrechnen lassen.
@@ -31,7 +31,9 @@ function readLine(tex, name) {
 const lastLine = t => { const r = t.sol[t.sol.length - 1]; return r.t === 'line' ? r.parts.map(p => p[1]).join('') : r.l + ' = ' + r.r; };
 
 /* Alle Formeln eines Blatts mit KaTeX setzen */
+const gesetzt = new Set();                                                            // jede Formel nur einmal setzen (spart Zeit)
 function texOk(tex, where) {
+  if (gesetzt.has(tex)) return; gesetzt.add(tex);
   try { katex.renderToString(tex, { throwOnError: true }); }
   catch (e) { bad++; if (bad < 20) console.log('TeX-Fehler', where, tex, '\n ', e.message.slice(0, 120)); }
 }
@@ -44,7 +46,120 @@ function texAll(t) {
   if (t.tab) t.tab.ys.forEach(y => texOk(y, t.typ));
 }
 
+/* ---------- Quadratische Funktionen: jede gedruckte Zeile wird zurückgelesen und nachgerechnet ---------- */
+/* Term mit x (oder t, a), Quadraten, Brüchen und Wurzeln; pm: +1/−1 für ± */
+const FN = new Map();
+function evq(tex, x, pm) {
+  let s = tex.replace(/\{,\}/g, '.').replace(/\\left\(/g, '(').replace(/\\right\)/g, ')').replace(/\\cdot/g, '*').replace(/\\pm/g, pm === -1 ? '-' : '+').replace(/\;|\\quad|\\,/g, ' ');
+  let prev; do { prev = s; s = s.replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, 'W($1)'); } while (s !== prev);
+  s = s.replace(/\s/g, '').replace(/[xta]/g, 'x').replace(/\^2/g, '**2').replace(/(\d|\)|x)(?=[x(W])/g, '$1*').replace(/W/g, 'Math.sqrt');
+  s = s.replace(/(^|[(=+])-(?=[\dx(])/g, '$1-1*');                                   // −x² heißt −(x²), in JavaScript sonst ein Fehler
+  if (!/^[-+*/().\dx]+$/.test(s.replace(/Math\.sqrt/g, ''))) throw new Error('nicht lesbar: ' + tex + ' → ' + s);
+  return (FN.get(s) || FN.set(s, new Function('x', 'return ' + s)).get(s))(x);
+}
+/* quadratische Funktion aus "… = Term" → [a, b, c]; prüft mit einem vierten Wert, dass es wirklich eine ist */
+function quad(tex) {
+  const f = x => evq(tex, x), c = f(0), a = (f(1) + f(-1)) / 2 - c, b = (f(1) - f(-1)) / 2;
+  if (!near(f(3), 9 * a + 3 * b + c)) throw new Error('keine quadratische Funktion: ' + tex);
+  return [a, b, c];
+}
+const rhs = (tex, name) => { const m = new RegExp((name || 'f') + '\\(x\\) = ([^$]*)').exec(tex); if (!m) throw new Error('keine Gleichung: ' + tex); return m[1]; };
+const same = (p, q) => p.every((v, i) => near(v, q[i]));
+const val = (p, x) => p[0] * x * x + p[1] * x + p[2];
+const sp = (a, d, e) => [a, -2 * a * d, a * d * d + e];
+const points = tex => [...tex.matchAll(/([A-Z])(?:_(\d))?\((.*?)\|\{?(.*?)\}?\)(?=$|[\s,$;\\])/g)].map(m => [evq(m[3], 0), evq(m[4], 0)]);
+
+/* Kette untereinander stehender Zeilen: jede rechte Seite ist derselbe Term */
+function chain(t, rows, p) { rows.forEach(r => { if (!same(quad(r.r), p)) err(t, 'Umformung falsch: ' + r.r); }); }
+/* Rechenweg einer quadratischen Gleichung: Gleichungen stimmen für die Lösungen, die pq-Zeilen ergeben sie */
+function pqWay(t, xs, tr) {
+  const v = t.typ === 'Q10' ? 't' : 'x', rows = t.sol.filter(r => r.t === 'row'), eq = rows.filter(r => r.l && r.l !== v + '_{1,2}' && !/^g\(/.test(r.l)), pq = rows.filter(r => (!r.l || r.l === v + '_{1,2}') && !/p/.test(r.r.replace(/\\pm/g, '')));
+  eq.forEach(r => xs.forEach(x => { if (!near(evq(r.l, x), evq(r.r, x), 1e-7)) err(t, 'Gleichung stimmt nicht für x = ' + x + ': ' + r.l + ' = ' + r.r); }));
+  eq.forEach((r, i) => { if (!r.op) { if (i < eq.length - 1) err(t, 'Umformung ohne Rechenzeichen'); return; }
+    const n = eq[i + 1], f = x => [evq(r.l, x), evq(r.r, x)], o = r.op.replace(/\{:\}\\,/, '/');
+    [2, -3].forEach(x => { const a = f(x).map(y => /^[+-]/.test(o) ? y + evq(o.replace(/^\+/, ''), x) : evq(String(y.toFixed(9)) + o, x)), b = [evq(n.l, x), evq(n.r, x)]; if (n.l === '0' && near(a[1], 0, 1e-6)) a.reverse();         // die Null steht immer links
+      if (!near(a[0], b[0], 1e-6) || !near(a[1], b[1], 1e-6)) err(t, 'Rechenzeichen | ' + r.op + ' falsch'); }); });
+  if (xs.length) pq.forEach(r => r.r.split(' = ').forEach(z => { const w = [evq(z, 0, 1), evq(z, 0, -1)]; if (!near(w[0], xs[0], 1e-7) || !near(w[1], xs[xs.length - 1], 1e-7)) err(t, 'pq-Zeile falsch: ' + z); }));
+  else if (!pq.some(r => /\\sqrt\{-/.test(r.r)) || !/keine Lösung/.test(dump(t))) err(t, 'keine Lösung, aber nicht begründet');
+  t.sol.filter(r => r.t === 'line').forEach(r => { const s = r.parts.map(p => p[1]).join(''); for (const m of s.matchAll(/[xt]_(\d) (=|\\approx) ([^\\]*(?:\\sqrt\{[^}]*(?:\{,\}[^}]*)?\})?)/g)) m[3].replace(/,\s*$/, '').split(' = ').forEach(z => { if (!near(evq(z, 0), xs[m[1] - 1], m[2] === '=' ? 1e-9 : .006 / (1 + Math.abs(xs[m[1] - 1])))) err(t, 'gedruckte Lösung falsch: ' + z); }); });
+  if (!tr && xs.some(x => !Number.isInteger(x * 2)) && /\\approx/.test(dump(t))) err(t, 'gerundet, obwohl ohne Taschenrechner');
+  if (!tr) for (const r of pq) for (const m of r.r.matchAll(/\\sqrt\{(\d+)\{,\}(\d+)\}/g)) if (m[2].length > 2 || +(m[1] + '.' + m[2]) > 21) err(t, 'Wurzel ohne Taschenrechner zu schwer: ' + m[0]);
+}
+function checkQ(t, tr) {
+  const g = t.giv, a = t.ans, L = dump(t), rows = t.sol.filter(r => r.t === 'row');
+  switch (t.typ) {
+    case 'Q1': {
+      const p = quad(rhs(t.q)), S = points(L)[0];
+      if (!same(p, sp(p[0], S[0], S[1]))) err(t, 'S ist nicht der Scheitelpunkt');
+      if (/nach oben/.test(L) !== p[0] > 0 || /nach unten/.test(L) !== p[0] < 0) err(t, 'Öffnung falsch');
+      if (/gestreckt \(schm/.test(L) !== Math.abs(p[0]) > 1 || /gestaucht \(breit/.test(L) !== Math.abs(p[0]) < 1) err(t, 'Streckung falsch');
+      if (/ > 1 /.test(L) !== Math.abs(p[0]) > 1 || / < 1 /.test(L) !== Math.abs(p[0]) < 1 || / > 0 /.test(L) !== p[0] > 0) err(t, 'Vergleich falsch');
+      break;
+    }
+    case 'Q2': {
+      const text = (g.v ? t.q : L).replace(/\$/g, ''), num = re => { const m = re.exec(text); return m ? evq(m[1], 0) : 0; };
+      const k = num(/Faktor ([\d{},]+) ge/) || 1, A = /gespiegelt/.test(text) ? -k : k, D = num(/um (\d+) Einheit(?:en)? nach rechts/) - num(/um (\d+) Einheit(?:en)? nach links/), E = num(/um (\d+) Einheit(?:en)? nach oben/) - num(/um (\d+) Einheit(?:en)? nach unten/);
+      if (/gestreckt/.test(text) !== k > 1 || /gestaucht/.test(text) !== k < 1) err(t, 'gestreckt/gestaucht falsch');
+      if (!same(quad(rhs(g.v ? L : t.q)), sp(A, D, E))) err(t, 'Beschreibung passt nicht zur Gleichung'); break;
+    }
+    case 'Q3': {
+      const p = quad(rhs(t.q)), ks = t.ks.l, S = ks.points.find(z => z.label === 'S');
+      t.tab.xs.forEach((x, i) => { if (!near(val(p, evq(x, 0)), evq(t.tab.ys[i], 0))) err(t, 'Wertetabelle falsch bei x = ' + x); });
+      if (!S || !same(p, sp(p[0], S.x, S.y))) err(t, 'S ist nicht der Scheitelpunkt');
+      if (!t.tab.xs.some(x => near(evq(x, 0), S.x)) || t.tab.xs.length < 5 || t.tab.xs.length > 7) err(t, 'Wertetabelle ohne Scheitelpunkt oder falsche Länge');
+      if (ks.points.length !== t.tab.xs.length) err(t, 'Punkte fehlen');
+      ks.points.forEach(z => { if (!near(val(p, z.x), z.y)) err(t, 'Punkt nicht auf der Parabel'); if (z.x < ks.x.min || z.x > ks.x.max || z.y < ks.y.min || z.y > ks.y.max) err(t, 'Punkt außerhalb des Bilds'); });
+      if (!near(ks.graphs[0].f(1.3), val(p, 1.3))) err(t, 'gezeichnete Parabel falsch');
+      if (ks.y.max - ks.y.min > 10 || Math.abs(ks.y.min) > 5 || ks.y.max > 5) err(t, 'Bild zu hoch: ' + ks.y.min + ' bis ' + ks.y.max);
+      if (t.ks.a.graphs && t.ks.a.graphs.length) err(t, 'Aufgabe verrät den Graphen');
+      if (t.nb.length !== 2) err(t, 'Nebenrechnung fehlt');
+      t.nb.forEach(r => { texOk(r.l + ' = ' + r.r, 'Q3'); const x = evq(/^f\((.*)\)$/.exec(r.l)[1], 0); r.r.split(' = ').forEach(z => { if (!near(evq(z, 0), val(p, x))) err(t, 'Nebenrechnung falsch: ' + r.r); }); });
+      break;
+    }
+    case 'Q4': case 'Q8': {
+      const p = quad(rhs(lastLine(t))), f = [g.P]; if (t.typ === 'Q8' && g.v) g.N.forEach(x => f.push([x, 0])); else { f.push(g.S); if (!same(p, sp(p[0], g.S[0], g.S[1]))) err(t, 'S ist nicht der Scheitelpunkt'); }
+      f.forEach(P => { if (!near(val(p, P[0]), P[1])) err(t, 'Punkt ' + P + ' nicht auf der Parabel'); });
+      if (!near(p[0], a.a)) err(t, 'a falsch');
+      const eq = rows.slice(1); eq.forEach((r, i) => { if (!near(evq(r.l, a.a), evq(r.r, a.a))) err(t, 'Zeile falsch: ' + r.l + ' = ' + r.r); if (r.op && i === eq.length - 1) err(t, 'Rechenzeichen ohne Folgezeile'); });
+      if (t.typ === 'Q4') {
+        const ks = t.ks.a; if (!near(ks.graphs[0].f(1.3), val(p, 1.3))) err(t, 'gezeichnete Parabel ≠ Lösung');
+        f.forEach(P => { if (!P.every(Number.isInteger)) err(t, 'Ablesepunkt nicht auf Gitterpunkt'); if (P[0] < ks.x.min || P[0] > ks.x.max || P[1] < ks.y.min || P[1] > ks.y.max) err(t, 'Ablesepunkt außerhalb'); });
+        if ((ks.points || []).length) err(t, 'Aufgabe verrät die Punkte');
+      } else { const q = points(t.q); if (!q.some(P => same(P, g.P))) err(t, 'P in der Aufgabe falsch'); if (!g.v && !q.some(P => same(P, g.S))) err(t, 'S in der Aufgabe falsch'); if (g.v && !g.N.every((x, i) => new RegExp('x_' + (i + 1) + ' = ' + x + '\\$').test(t.q))) err(t, 'Nullstellen in der Aufgabe falsch'); }
+      break;
+    }
+    case 'Q5': { const p = quad(rhs(t.q)); chain(t, rows, p); const z = rhs(lastLine(t)); if (!same(quad(z), p) || /\(/.test(z)) err(t, 'Normalform falsch'); if (t.d === 0 && p[0] !== 1) err(t, 'Basis: a = 1'); break; }
+    case 'Q6': { const p = quad(rhs(t.q)), S = points(lastLine(t))[0]; chain(t, rows, p); if (!same(p, sp(p[0], S[0], S[1]))) err(t, 'S ist nicht der Scheitelpunkt'); if (!/\)\^2/.test(rows[rows.length - 1].r)) err(t, 'Scheitelpunktform fehlt'); if (t.d < 2 && (p[0] !== 1 || p[1] % 2)) err(t, 'Standard: a = 1, p gerade'); break; }
+    case 'Q7': {
+      const p = quad(rhs(t.q)), D = p[1] * p[1] - 4 * p[0] * p[2];
+      if (a.xs.length !== (near(D, 0) ? 1 : D > 0 ? 2 : 0)) err(t, 'Anzahl der Nullstellen falsch');
+      a.xs.forEach(x => { if (!near(val(p, x), 0, 1e-8)) err(t, 'f(x) ≠ 0 bei ' + x); });
+      if (g.zf) { const z = [...L.matchAll(/x_\d = (.*)/g)].map(m => evq(m[1], 0)); if (!same(a.xs, z)) err(t, 'Nullstellen falsch abgelesen'); } else pqWay(t, a.xs, tr);
+      if (t.d < 2 && !a.xs.length) err(t, 'keine Nullstelle erst ab Experte');
+      break;
+    }
+    case 'Q9': {
+      const f = quad(rhs(t.q.replace(' und $g', ''))), h = quad(rhs(t.q, 'g')), D = [0, 1, 2].map(i => f[i] - h[i]), dis = D[1] * D[1] - 4 * D[0] * D[2];
+      if (a.S.length !== (near(dis, 0) ? 1 : dis > 0 ? 2 : 0)) err(t, 'Anzahl der Schnittpunkte falsch');
+      a.S.forEach(P => { if (!near(val(f, P[0]), P[1]) || !near(val(h, P[0]), P[1])) err(t, 'S liegt nicht auf beiden Graphen'); });
+      const pr = points(lastLine(t)); if (pr.length !== a.S.length || pr.some((P, i) => !same(P, a.S[i]))) err(t, 'Schnittpunkte falsch gedruckt');
+      rows.filter(r => /^g\(/.test(r.l)).forEach((r, i) => r.r.split(' = ').forEach(z => { if (!near(evq(z, 0), a.S[i][1])) err(t, 'y-Wert falsch: ' + r.r); }));
+      pqWay(t, a.S.map(P => P[0]), tr); break;
+    }
+    case 'Q10': {
+      const p = [g.a, g.b, g.c];
+      if (g.v === 0 || g.v === 3) { if (g.v === 0 && !same(quad(/h\(t\) = ([^$]*)/.exec(t.q)[1]), p)) err(t, 'Aufgabe'); chain(t, rows, p); if (!same(p, sp(p[0], a.x, a.y))) err(t, 'Scheitelpunkt falsch'); if (g.v === 3 && !near(a.y, a.x * (g.U - 2 * a.x))) err(t, 'Fläche falsch'); }
+      if (g.v === 1) { if (!near(val(p, a.x), 0, 1e-8) || a.x <= 0) err(t, 'Landung falsch'); pqWay(t, [a.x, p[2] / p[0] / a.x], tr); }
+      if (g.v === 2) { if (!near(a.a * g.s * g.s + g.h, 0) || !near(a.a * g.x * g.x + g.h, a.y) || !same(quad(rhs(L.replace(/\n/g, '$'))), [a.a, 0, g.h])) err(t, 'Brücke falsch'); if (!(a.y > 0 && a.y < g.h)) err(t, 'Höhe unmöglich'); }
+      break;
+    }
+    default: err(t, 'unbekannter Typ');
+  }
+  texAll(t); if (t.tab) t.tab.xs.forEach(x => texOk(x, t.typ));
+}
+
 function check(t, tr) {
+  if (t.typ.charAt(0) === 'Q') return checkQ(t, tr);
   const g = t.giv, a = t.ans;
   const onLine = (m, n, P) => near(m * P[0] + n, P[1]);
   switch (t.typ) {
@@ -108,7 +223,7 @@ function check(t, tr) {
   texAll(t);
 }
 
-for (const art of [1]) for (let sp = 0; sp < 3; sp++) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let c = 0; c < 4; c++) {
+for (const art of [0, 1, 2]) for (let sp = 0; sp < 3; sp++) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let c = 0; c < 4; c++) {
   for (let k = 0; k < 40; k++) {
     const s = { art, sp, d, tr, c, ty: 0, seed: (k * 113) % MT.VAR };
     const back = MT.decode(MT.encode(s));
@@ -117,19 +232,21 @@ for (const art of [1]) for (let sp = 0; sp < 3; sp++) for (let d = 0; d < 3; d++
     try { sh = MT.makeSheet(s); } catch (e) { console.log('Fehler beim Erzeugen', JSON.stringify(s), e.stack); bad++; continue; }
     const n = sh.groups.reduce((a, g) => a + g.items.length, 0);
     if (n !== MT.CNT[c]) { console.log('Falsche Aufgabenzahl', n, JSON.stringify(s)); bad++; }
-    const app = sh.groups.filter(g => g.typ === 'L12').length;
-    if (app && d !== 2) { console.log('Anwendung außerhalb von Experte', JSON.stringify(s)); bad++; }
+    const app = sh.groups.filter(g => g.typ === 'L12' || g.typ === 'Q10').length;
+    if (app && d !== 2 || app > 1) { console.log('Anwendung außerhalb von Experte oder zu viele', JSON.stringify(s)); bad++; }
+    const arten = new Set(sh.groups.map(g => g.typ.charAt(0)));
+    if (arten.size !== (art ? 1 : 2) || art && !arten.has(art === 1 ? 'L' : 'Q')) { console.log('Funktionsart passt nicht', JSON.stringify(s)); bad++; }
     for (const g of sh.groups) {
-      if (sp === 1 && !/^L[123]$/.test(g.typ)) { console.log('Rechenaufgabe bei Zeichnen/Ablesen', g.typ); bad++; }
-      if (sp === 2 && /^L[123]$/.test(g.typ)) { console.log('Zeichenaufgabe bei Rechnen', g.typ); bad++; }
+      if (sp === 1 && !/^(L[123]|Q[1234])$/.test(g.typ)) { console.log('Rechenaufgabe bei Zeichnen/Ablesen', g.typ); bad++; }
+      if (sp === 2 && /^(L[123]|Q[1234])$/.test(g.typ)) { console.log('Zeichenaufgabe bei Rechnen', g.typ); bad++; }
       for (const t of g.items) { count++; try { check(t, tr || t.typ === 'L11'); } catch (e) { err(t, e.message); } }
     }
-    for (const gr of sh.grund) { if (gr.items.length < 4) { console.log('Grundlagen zu kurz', gr.type, d); bad++; } gr.items.forEach(it => { texOk(it.q, gr.type); it.s.forEach(l => texOk(l, gr.type)); }); }
+    for (const gr of sh.grund.concat(sh.mehr)) { if (gr.items.length < 4) { console.log('Grundlagen zu kurz', gr.type, d); bad++; } gr.items.forEach(it => { texOk(it.q, gr.type); it.s.forEach(l => texOk(l, gr.type)); }); }
   }
 }
 /* Einzelne Aufgabentypen (Hilfe „Ganzes Arbeitsblatt“) */
-for (let ty = 1; ty <= MT.TYPES.length; ty++) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let k = 0; k < 30; k++) {
-  const s = { art: 1, sp: 0, d, tr, c: k % 4, ty, seed: (k * 331) % MT.VAR };
+for (let ty = 1; ty <= MT.TYPES.length; ty++) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let k = 0; k < 60; k++) {
+  const s = { art: MT.TYPES[ty - 1].id.charAt(0) === 'Q' ? 2 : 1, sp: 0, d, tr, c: k % 4, ty, seed: (k * 331) % MT.VAR };
   const back = MT.decode(MT.encode(s));
   if (JSON.stringify(back) !== JSON.stringify(s)) { console.log('Blattnummer falsch', s, back); bad++; }
   const sh = MT.makeSheet(s);
@@ -144,14 +261,17 @@ function ev(tex, x) {
   return new Function('x', 'return ' + s)(x);
 }
 const lastVal = it => it.s[it.s.length - 1].replace(/^(=|x =)\s*/, '');
-for (let d = 0; d < 3; d++) for (let k = 0; k < 400; k++) {
-  const sh = MT.makeSheet({ art: 1, sp: 0, d, tr: false, c: 3, ty: 0, seed: (k * 7) % MT.VAR });
-  for (const gr of sh.grund) for (const it of gr.items) {
+for (const art of [0, 1, 2]) for (let d = 0; d < 3; d++) for (let k = 0; k < 300; k++) {
+  const sh = MT.makeSheet({ art, sp: 0, d, tr: false, c: 3, ty: 0, seed: (k * 7) % MT.VAR });
+  for (const gr of sh.grund.concat(sh.mehr)) for (const it of gr.items) {
     count++;
     try {
       let ok;
       if (gr.type === 'bruch') ok = near(ev(it.q), ev(lastVal(it)));
       else if (gr.type === 'gleichung') { const [l, r] = it.q.split(' = '), x = ev(lastVal(it)); ok = near(ev(l, x), ev(r, x)); }
+      else if (gr.type === 'binom') ok = same(quad(it.q), quad(it.s[0].replace('= ', '')));
+      else if (gr.type === 'quadwert') { const m = /^f\(x\) = (.*);.. f\((.*)\)$/.exec(it.q), y = evq(m[1], ev(m[2])); ok = it.s.every(z => near(evq(z.replace('= ', ''), 0), y)); }
+      else if (gr.type === 'wurzel') ok = it.s.every(l => l.replace('= ', '').split(' = ').every(z => near(evq(z, 0), evq(it.q, 0))));
       else { const m = /^f\(x\) = (.*);\\; f\((.*)\)$/.exec(it.q); ok = near(ev(m[1], ev(m[2])), ev(lastVal(it))); }
       if (!ok) { bad++; console.log('Grundlagen falsch', gr.type, it.q, it.s); }
     } catch (e) { bad++; console.log('Grundlagen nicht lesbar', gr.type, it.q, e.message); }
@@ -159,5 +279,5 @@ for (let d = 0; d < 3; d++) for (let k = 0; k < 400; k++) {
 }
 if (MT.decode('999999') !== null) { console.log('Nummer ohne Blatt angenommen: 999999'); bad++; }
 
-  return { name: 'Lineare Funktionen', count, bad };
+  return { name: 'Lineare und quadratische Funktionen', count, bad };
 };

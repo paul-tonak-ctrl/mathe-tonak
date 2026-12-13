@@ -852,6 +852,14 @@ const dot = (c, x, y) => `<circle class="${c}" cx="${x}" cy="${y}" r="15" fill="
 function put(el, html) {
   const svg = [...el.querySelectorAll('svg.ks')].find(s => s.getClientRects().length); if (!svg) return;
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'mk'); g.innerHTML = html; svg.appendChild(g);
+  // Beschriftung, die links oder rechts über das Bild hinausragt, kommt auf die andere Seite bzw. rückt hinein
+  const v = svg.viewBox.baseVal;
+  g.querySelectorAll('text').forEach(t => {
+    const b = t.getBBox(), x = +t.getAttribute('x');
+    if (b.x < v.x + 3 && t.getAttribute('class') === 's3') { t.setAttribute('text-anchor', 'start'); t.setAttribute('x', 13); t.setAttribute('y', +t.getAttribute('y') - 24); }
+    else if (b.x < v.x + 3) t.setAttribute('x', x + v.x + 3 - b.x);
+    else if (b.x + b.width > v.x + v.width - 3) t.setAttribute('x', x - (b.x + b.width - v.x - v.width + 3));
+  });
 }
 const press = (el, k, i) => { const b = el.querySelector(`.marks button[data-${k}="${i}"]`); if (b) b.setAttribute('aria-pressed', 'true'); };
 
