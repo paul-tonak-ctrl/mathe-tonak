@@ -18,7 +18,8 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [ ] **(P)** Quadratische Funktionen ansehen: Aufgabenauswahl je Stufe, Zahlen, Texte der Anwendungsaufgaben (Ball, Brücke, Fläche)
 - [ ] **(P)** Blattnummer: bei `#Thema-Nummer` bleiben oder Klasse in die Nummer (z. B. `#10.3-482193`)? Vor dem Einsatz entscheiden
 - [ ] Grenzwerte und ganzrationale Funktionen: **(P)** als Kachel aufnehmen?
-- [ ] Gleichungen: **indirektes Verfahren** als Generator: Grad 3 (Experte auch Grad 4), Horner-Schema oder Polynomdivision wählbar; in Basis und Standard ist die erste Nullstelle gegeben, in Experte aus den Teilern des Absolutglieds raten. Darstellung wie `latex/mathe-to_Extra-Blatt_Indirekte_Verfahren.tex`
+- [x] Gleichungen: **indirektes Verfahren** als Generator: Grad 3 (Experte auch Grad 4), Horner-Schema oder Polynomdivision wählbar; in Basis und Standard ist die erste Nullstelle gegeben, in Experte aus den Teilern des Absolutglieds raten (13.12.2026)
+- [ ] (P) Indirektes Verfahren ansehen: Zahlenbereiche, Anteil Grad 4, eine Aufgabe in „Gemischt“ ab Standard
 - [ ] Gleichungen: **(P)** Lösungen wie 3/2 als Bruch oder als 1,5?
 - [ ] Merkblätter (z. B. Ablaufplan Gleichungen) als PDF zum Herunterladen auf der jeweiligen Themenseite
 
@@ -55,7 +56,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 ## 4. Funktionen für Schüler
 
 - [ ] **Selbstkontrolle**: Ergebnis eintippen → richtig/falsch, erst danach den Lösungsweg zeigen
-- [ ] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
+- [x] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
 - [x] **Hilfe direkt am Blatt** in allen drei Themen: „?“ an jeder Aufgabe (auch Grundlagen-Training), Lösung in Schritten, Wertetabelle ↔ Punkt
 - [x] Steigungsdreieck, Nullstelle, Schnittpunkt und Lösungen der Sinusgleichungen in der Hilfe anklickbar
 - [ ] „Zuletzt geöffnete Blätter“ (nur auf dem Gerät gespeichert)

@@ -143,6 +143,7 @@ function solvePoly(p, c, opts) {
   if (k === 'A') return solveFactorOut(p, c);
   if (k === 'P') return solvePQ(p, c, opts);
   if (k === 'S') return solveSubst(p, c);
+  if (k === 'I') return solveIndirect(p, c, opts.given);
   throw new Error('Kein Verfahren für ' + ptex(p));
 }
 
@@ -255,6 +256,75 @@ function solveSubst(p, c) {
   });
 }
 
+/* ---------- Indirektes Verfahren: Lösung raten (oder gegeben), Horner-Schema oder Polynomdivision ---------- */
+function coeffs(p) { var n = maxE(p), a = []; for (var i = n; i >= 0; i--) a.push(coef(p, i)); return a; }
+function fromCoeffs(cs) { var n = cs.length - 1; return P(cs.map(function (c, i) { return [n - i, c]; })); }
+/* Horner-Schema: Zeile 1 die Zahlen vor x, Zeile 2 mal r, Zeile 3 addiert (letzte Zahl = Rest) */
+function horner(p, r) {
+  var a = coeffs(p), low = [], q = [a[0]];
+  for (var i = 1; i < a.length; i++) { var m = q[i - 1].mul(r); low.push(m); q.push(a[i].add(m)); }
+  return { a: a, low: low, q: q.slice(0, a.length - 1), rest: q[a.length - 1] };
+}
+function hornerTex(h, lab) {
+  return '\\begin{array}{r|' + new Array(h.a.length + 1).join('r') + '}' +
+    ' & ' + h.a.map(fracTex).join(' & ') + ' \\\\ ' +
+    lab + ' & & ' + h.low.map(fracTex).join(' & ') + ' \\\\ \\hline ' +
+    ' & ' + h.q.map(fracTex).join(' & ') + ' & \\boxed{' + fracTex(h.rest) + '}\\end{array}';
+}
+function termTex(c, e, first) {          // ein Summand mit Vorzeichen, 0x^2 bleibt stehen
+  var s = c.sgn() < 0 ? (first ? '-' : '{} - ') : first ? '' : '{} + ';
+  return s + (c.isZero() ? '0' : coefTex(c, e)) + powTex('x', e) || '1';
+}
+/* Polynomdivision als Raster: Spalte i gehört zu x^(n-i); ul = unterstrichen (abgezogener Teil) */
+function polyDiv(p, r, h) {
+  var a = h.a, n = a.length - 1, rows = [], i;
+  rows.push(a.map(function (c, j) { return { c: j, tex: (j ? '' : '(') + termTex(c, n - j, !j) + (j === n ? ')' : '') }; }));
+  for (i = 0; i < n; i++) {
+    var qi = h.q[i], sub = qi.mul(r).neg();
+    rows.push([{ c: i, ul: 1, tex: '-(' + termTex(qi, n - i, true) }, { c: i + 1, ul: 1, tex: termTex(sub, n - i - 1) + ')' }]);
+    var nx = i + 1 < n ? h.q[i + 1] : h.rest, row = [{ c: i + 1, tex: termTex(nx, n - i - 1, true) }];
+    if (i + 2 <= n) row.push({ c: i + 2, tex: termTex(a[i + 2], n - i - 2) });
+    rows.push(row);
+  }
+  return { t: 'pd', cols: n + 1, tail: ' : ' + factorTex(lin(r)) + ' = ' + ptex(fromCoeffs(h.q)), rows: rows };
+}
+function divisors(k) { var out = []; k = Math.abs(k); for (var i = 1; i <= k; i++) if (k % i === 0) out.push(i, -i); return out; }
+/* Teiler der Zahl ohne x der Reihe nach einsetzen: 1, -1, 2, -2, … */
+function trials(p) { var out = [], ds = divisors(coef(p, 0).n); for (var i = 0; i < ds.length; i++) { out.push(ds[i]); if (Math.abs(pval(p, ds[i])) < 1e-9) return out; } return null; }
+function plugTex(p, x) {
+  return exps(p).map(function (e, i) { var v = p[e].mul(Math.pow(x, e)); return (v.sgn() < 0 ? (i ? ' - ' : '-') : (i ? ' + ' : '')) + fracTex(v.abs()); }).join('');
+}
+function solveIndirect(p, c, given) {
+  var n = maxE(p), a = coef(p, n), top = !c.ind;
+  c.ind = true;
+  if (!a.eq(1)) { c.row('0', ptex(p), divOp(a)); p = pscale(p, F(1).div(a)); c.row('0', ptex(p)); }
+  if (exps(p).length < n + 1) c.line(['m', '0 = ' + coeffs(p).map(function (k, j) { return termTex(k, n - j, !j); }).join(' ')], ['t', '  (fehlende Hochzahl: 0 eintragen)']);
+  var r, lab;
+  if (given !== undefined) { r = given; lab = c.sol(r); c.line(['t', 'Gegeben: '], ['m', lab + ' = ' + r]); }
+  else {
+    var ts = trials(p); if (!ts) throw new Error('keine ganzzahlige Lösung: ' + ptex(p));
+    c.line(['t', 'Raten: Teiler von ' + Math.abs(coef(p, 0).n) + ' einsetzen']);
+    ts.forEach(function (x, i) {
+      if (i < ts.length - 1) { c.line(['m', 'x = ' + x + ':\\; ' + plugTex(p, x) + ' = ' + fracTex(F(Math.round(pval(p, x)))) + ' \\;\\times']); return; }
+      r = x; lab = c.sol(x);
+      c.line(['m', 'x = ' + x + ':\\; ' + plugTex(p, x) + ' = 0 \\;\\checkmark'], ['t', ' also '], ['m', lab + ' = ' + x]);
+    });
+  }
+  var h = horner(p, F.of(r));
+  if (!h.rest.isZero()) throw new Error('Rest nicht 0');
+  if (c.w) { c.line(['t', 'Polynomdivision durch '], ['m', factorTex(lin(r))]); c.rows.push(polyDiv(p, F.of(r), h)); }
+  else { c.line(['t', 'Horner-Schema mit '], ['m', lab + ' = ' + r]); c.line(['m', hornerTex(h, r)]); }
+  var q = fromCoeffs(h.q);
+  c.line(['t', 'Neue Gleichung: '], ['m', '0 = ' + ptex(q)]);
+  if (maxE(q) === 2 && exps(q).length === 3) solvePQ(q, c, { noStart: true });
+  else if (classify(q) === 'I') solveIndirect(q, c);
+  else solvePoly(q, c);
+  if (!top) return;
+  var vs = c.sols.map(function (x) { for (var d = 1; d <= 4; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-9) return valTex(F(Math.round(x * d), d)); return null; });
+  if (c.sols.length > 1 && vs.every(function (v) { return v !== null; }))
+    c.line(['t', 'Alle Lösungen: '], ['m', vs.map(function (v, i) { return 'x_{' + (i + 1) + '} = ' + v; }).join(', \\; ')]);
+}
+
 /* Satz vom Nullprodukt */
 function solveProduct(fs, c) {
   c.line(['m', '0 = ' + prodTex(fs)]);
@@ -271,7 +341,7 @@ function solveProduct(fs, c) {
 
 /* ---------- Eine Aufgabe lösen ---------- */
 function solveTask(t, tr) {
-  var c = new Ctx(tr);
+  var c = new Ctx(tr); c.w = t.w || 0;
   if (t.factors) solveProduct(t.factors, c);
   else if (t.kind === 'eq') {
     var L = t.L, R = t.R, poly = padd(L.poly, pscale(R.poly, -1));
@@ -285,8 +355,8 @@ function solveTask(t, tr) {
       else c.row(L.raw, R.raw, moveOp(R.poly));
       solvePoly(poly, c);
     }
-  } else solvePoly(t.poly, c);
-  if (c.sols.length === 1) c.rows.forEach(function (r) { ['l', 'r'].forEach(function (k) { if (r[k]) r[k] = r[k].replace('x_{1}', 'x'); }); if (r.parts) r.parts.forEach(function (pp) { if (pp[0] === 'm') pp[1] = pp[1].replace('x_{1}', 'x'); }); });
+  } else solvePoly(t.poly, c, { given: t.given });
+  if (c.sols.length === 1 && t.verf !== 'I') c.rows.forEach(function (r) { ['l', 'r'].forEach(function (k) { if (r[k]) r[k] = r[k].replace('x_{1}', 'x'); }); if (r.parts) r.parts.forEach(function (pp) { if (pp[0] === 'm') pp[1] = pp[1].replace('x_{1}', 'x'); }); });
   return c;
 }
 
@@ -423,12 +493,62 @@ var GEN = {
     return { kind: zf(R, d), poly: P([[6, 1], [3, -(a3 + b3)], [0, a3 * b3]]), roots: [ab[0], ab[1]], knobel: true };
   },
 
-  I: function (R) {
-    var r, p;
-    do { r = distinctRoots(R, 3, -4, 4); p = fromRoots(r); } while (exps(p).length < 4);
-    return { kind: 'z', poly: p, roots: r };
+  /* Indirektes Verfahren: (x - r1) · Rest. Basis und Standard nennen r1, Experte rät (Teiler der Zahl ohne x).
+     Alle Zahlen des Quotienten sind ungleich 0, damit Horner-Schema und Polynomdivision keine Nullzeilen haben. */
+  I: function (R, d, tr) {
+    for (var tries = 0; tries < 500; tries++) {
+      var t = genI(R, d, tr);
+      if (t) return t;
+    }
+    throw new Error('Generator I');
   }
 };
+
+function quotOk(p, r) {                 // Quotient ohne Nullen, und bei Grad 4 auch der zweite Schritt
+  var h = horner(p, F(r));
+  return h.rest.isZero() && h.q.every(function (c) { return !c.isZero(); });
+}
+function genI(R, d, tr) {
+  var s, r1, r2, r3, q, p, roots, lim = d ? 80 : 50, given, lead = 1;
+  if (d === 0) s = 'int';
+  else if (d === 1) s = R.weighted([['int', 35], ['gap', 25], ['none', 20], ['root', 20]]);
+  else s = R.weighted([['int', 15], ['lead', 20], ['gap', 20], ['root', 15], ['deg4', 30]]);
+  r1 = R.pick(d ? [1, -1, 2, -2, 3, -3] : [1, -1, 2, -2, 3]);
+  if (s === 'int' || s === 'lead' || s === 'gap') {
+    r2 = R.nz(-6, 6); r3 = R.nz(-6, 6);
+    if (r2 === r3 || r2 === r1 || r3 === r1) return null;
+    roots = [r1, r2, r3]; q = fromRoots([r2, r3]);
+  } else if (s === 'none') {
+    if (R.f() < 0.5) { var b = R.nz(-4, 4); q = P([[2, 1], [1, b], [0, Math.floor(b * b / 4) + R.int(1, 5)]]); roots = [r1]; }
+    else { r2 = R.nz(-5, 5); if (r2 === r1) return null; q = fromRoots([r2, r2]); roots = [r1, r2]; }
+  } else if (s === 'root') {
+    var m = R.nz(-3, 3), nn = R.pick(NONSQ);
+    q = P([[2, 1], [1, -2 * m], [0, m * m - nn]]); roots = [r1, m + Math.sqrt(nn), m - Math.sqrt(nn)];
+  } else {                                // Grad 4: zwei ganzzahlige Lösungen raten, dann pq-Formel
+    r2 = R.pick([1, -1, 2, -2, 3, -3]); var q2 = distinctRoots(R, 2, -5, 5);
+    if (r2 === r1 || q2.indexOf(r1) >= 0 || q2.indexOf(r2) >= 0) return null;
+    roots = [r1, r2].concat(q2); q = pmul(lin(r2), fromRoots(q2));
+  }
+  p = pmul(lin(r1), q);
+  if (classify(p) !== 'I') return null;
+  var es = exps(p), n = maxE(p);
+  if (s === 'gap' ? es.length !== n : es.length !== n + 1) return null;
+  if (coeffs(p).some(function (c) { return Math.abs(c.v()) > lim; })) return null;
+  if (d < 2) {
+    if (!quotOk(p, r1)) return null;
+    given = r1;
+  } else {
+    var ts = trials(p); if (!ts || ts.length > 4) return null;   // höchstens drei Fehlversuche
+    var x1 = ts[ts.length - 1];
+    if (!quotOk(p, x1)) return null;
+    if (n === 4) {
+      var p3 = fromCoeffs(horner(p, F(x1)).q), t3 = trials(p3);
+      if (classify(p3) !== 'I' || !t3 || t3.length > 4 || !quotOk(p3, t3[t3.length - 1])) return null;
+    }
+    if (s === 'lead') lead = R.pick([2, -1, -2, 3]);
+  }
+  return { kind: R.pick(['f', 'z']), poly: pscale(p, lead), roots: roots, given: given };
+}
 
 var NAMES = { N: 'Satz vom Nullprodukt', U: 'Umstellen', A: 'Ausklammern', P: 'pq-Formel', S: 'Substitution', I: 'Indirektes Verfahren' };
 var HINT = { N: 'Frage 1: Produkt = 0', U: 'Frage 2: nur ein Summand mit x', A: 'Frage 3: jeder Summand hat ein x', P: 'Frage 4: höchste Hochzahl 2', S: 'Frage 5: nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
@@ -446,7 +566,7 @@ function makeTask(R, verf, d, tr) {
 /* Verfahren erkennen: eine Zeile */
 function makeRecog(R, verf, d) {
   var t, hint;
-  if (verf === 'I') { t = GEN.I(R); hint = HINT.I; }
+  if (verf === 'I') { t = GEN.I(R, d, false); hint = HINT.I; }
   else if (d >= 1 && verf === 'A' && R.f() < 0.35) {
     var k = R.int(2, 6);
     if (R.f() < 0.5) { t = { kind: 'z', poly: P([[4, 1], [2, -k * k]]) }; hint = 'Falle: Frage 3 kommt vor Frage 5'; }
@@ -467,13 +587,14 @@ var GTYPES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'T11'];
 function makeGrund(R, type, d) { return TT.grund(R, type, d, { v: 'x', noGap: true }); }
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ---------- */
-var VERF = ['mix', 'N', 'U', 'A', 'P', 'S'], CNT = [4, 6, 8, 12], VAR = 2314;
-function encode(s) { var cfg = ((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt); return String(cfg * VAR + s.seed).padStart(6, '0'); }
+/* cfg = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*2 + w)   w: 0 Horner-Schema, 1 Polynomdivision (indirektes Verfahren) */
+var VERF = ['mix', 'N', 'U', 'A', 'P', 'S', 'I'], CNT = [4, 6, 8, 12], NCFG = 1008, VAR = 992;
+function encode(s) { var cfg = (((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt) * 2 + (s.w ? 1 : 0)); return String(cfg * VAR + s.seed).padStart(6, '0'); }
 function decode(code) {
   var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
-  var cfg = Math.floor(n / VAR), seed = n % VAR; if (cfg >= 432) return null;
-  var fmt = cfg % 3; cfg = Math.floor(cfg / 3); var c = cfg % 4; cfg = Math.floor(cfg / 4); var tr = cfg % 2 === 1; cfg = Math.floor(cfg / 2); var d = cfg % 3; var v = Math.floor(cfg / 3);
-  return { v: v, d: d, tr: tr, c: c, fmt: fmt, seed: seed };
+  var cfg = Math.floor(n / VAR), seed = n % VAR; if (cfg >= NCFG) return null;
+  var w = cfg % 2; cfg = Math.floor(cfg / 2); var fmt = cfg % 3; cfg = Math.floor(cfg / 3); var c = cfg % 4; cfg = Math.floor(cfg / 4); var tr = cfg % 2 === 1; cfg = Math.floor(cfg / 2); var d = cfg % 3; var v = Math.floor(cfg / 3);
+  return { v: v, d: d, tr: tr, c: c, fmt: fmt, w: w, seed: seed };
 }
 
 /* ---------- Ein ganzes Blatt ---------- */
@@ -489,13 +610,16 @@ function makeSheet(s) {
   }
   if (fmt === 0 || fmt === 2) {
     var list = [];
-    if (verf === 'mix') { while (list.length < n) list = list.concat(R.shuffle(['N', 'U', 'A', 'P', 'S'])); list = list.slice(0, n); }
+    if (verf === 'mix') {
+      while (list.length < n) list = list.concat(R.shuffle(['N', 'U', 'A', 'P', 'S'])); list = list.slice(0, n);
+      if (s.d >= 1 && n >= 6) list[R.int(0, n - 1)] = 'I';     // ab Standard eine Aufgabe zum indirekten Verfahren
+    }
     else for (i = 0; i < n; i++) list.push(verf);
     var seen = {};
     list.forEach(function (v) {
       var t, key, tries = 0;
       do { t = makeTask(R, v, s.d, s.tr); key = taskTex(t); tries++; } while (seen[key] && tries < 30);
-      seen[key] = 1; t.tex = key; sheet.tasks.push(t);
+      seen[key] = 1; t.tex = key; t.w = s.w ? 1 : 0; sheet.tasks.push(t);
     });
     // Aufteilen: Aufgabe "Nullstellen" (f) und "Löse die Gleichung" (0 = …, a = b) – beide Gruppen mit gerader Anzahl
     var others = sheet.tasks.filter(function (t) { return t.kind !== 'eq'; }), E = sheet.tasks.length - others.length;
@@ -511,7 +635,7 @@ function makeSheet(s) {
 }
 
 /* Ein einzelnes Beispiel desselben Typs (Hilfe) */
-function oneTask(verf, d, tr, seed) { var R = makeRng(seed); var t = makeTask(R, verf, d, tr); t.tex = taskTex(t); return t; }
+function oneTask(verf, d, tr, seed, w) { var R = makeRng(seed); var t = makeTask(R, verf, d, tr); t.tex = taskTex(t); t.w = w ? 1 : 0; return t; }
 
 return { makeSheet: makeSheet, solveTask: solveTask, taskTex: taskTex, polyOf: polyOf, pval: pval, encode: encode, decode: decode,
   oneTask: oneTask, NAMES: NAMES, VERF: VERF, CNT: CNT, VAR: VAR, F: F, P: P, ptex: ptex, makeRng: makeRng };

@@ -10,10 +10,24 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/* Polynomdivision in der Hilfe (schmale Spalte: etwas kleiner, notfalls seitlich schieben) */
+.sol .pd{display:grid;justify-content:start;row-gap:.25em;margin:.3em 0 .6em;font-size:.85em;overflow-x:auto;max-width:100%}
+.sol .pd>span{text-align:right;padding-left:.3em;white-space:nowrap}
+.sol .pd>span.u{border-bottom:1px solid currentColor}
+.sol .pd>span.tl{text-align:left}
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
 /*@include shared/sheet.css*/
+/* Polynomdivision: Raster, Spalte = Hochzahl; abgezogene Teile unterstrichen */
+.pg .ls>div.pd{display:grid;justify-content:start;row-gap:.5mm;margin-bottom:calc(var(--lg,.8mm) + 1mm)}
+.pg .pd>span{text-align:right;padding:0 0 0 1mm;white-space:nowrap}
+.pg .pd>span.u{border-bottom:.6pt solid currentColor}
+.pg .pd>span.tl{text-align:left;padding-left:.6mm}
+.pg .ls>div.sp2{display:flex;gap:8mm;width:100%;padding:0;margin:0}
+.pg .sp2>div>div{display:table;padding:0 .8mm;margin:0 0 var(--lg,.8mm) -.8mm}
+.pg .sp2>div>div.pd{display:grid;margin-bottom:calc(var(--lg,.8mm) + 1mm)}
+.pg .gv{height:5mm;line-height:5mm;font-size:10pt;margin-top:-1mm}
 </style>
 </head>
 <body>
@@ -23,6 +37,7 @@
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
   <h3>Verfahren</h3><div class="seg" id="sV"></div>
+  <div id="bW"><h3>Indirektes Verfahren</h3><div class="seg" id="sW"></div></div>
   <h3>Aufgabenart</h3><div class="seg" id="sF"></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
@@ -75,17 +90,19 @@ const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 1-482193
 const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2?K(p):esc(p)).join('');
 const NAMES=MT.NAMES, VERF=MT.VERF;
-const LAB={mix:'Gemischt',N:'Nullprodukt',U:'Umstellen',A:'Ausklammern',P:'pq-Formel',S:'Substitution'};
+const LAB={mix:'Gemischt',N:'Nullprodukt',U:'Umstellen',A:'Ausklammern',P:'pq-Formel',S:'Substitution',I:'Indirekt'};
+const WEG=['Horner-Schema','Polynomdivision'];
 const DIFF=['Basis','Standard','Experte'];
 const ABC='abcdefghijklmnop';
 
-let st={v:0,d:1,tr:false,c:1,fmt:0,seed:Math.floor(Math.random()*MT.VAR)};
+let st={v:0,d:1,tr:false,c:1,fmt:0,w:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=true, view='A', sheet=null;
 try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-gl')||'null');if(sv&&typeof sv.v==='number'){st=Object.assign(st,sv,{seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
   seg('sV',VERF.map(v=>LAB[v]),()=>st.v,i=>{st.v=i;if(i>0)st.fmt=0;regen()});
+  seg('sW',WEG,()=>st.w?1:0,i=>{st.w=i;regen()});$('bW').hidden=!(st.v===0||VERF[st.v]==='I');
   seg('sF',['Komplett lösen','Verfahren erkennen','Beides'],()=>st.v>0?0:st.fmt,i=>{st.fmt=i;regen()},i=>st.v>0&&i>0);
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>st.tr?1:0,i=>{st.tr=i===1;regen()});
@@ -97,13 +114,22 @@ function save(){try{localStorage.setItem('mathe-tonak-gl',JSON.stringify(Object.
 function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
-function solHTML(c){
+/* split: im breiten Feld steht die Polynomdivision links, der Rest rechts daneben */
+function solHTML(c,split){
+  const pi=c.rows.map(r=>r.t).indexOf('pd');
+  if(split&&pi>=0&&c.rows.filter(r=>r.t==='pd').length===1)
+    return '<div class="sp2"><div>'+solHTML({rows:c.rows.slice(0,pi+1)})+'</div><div>'+solHTML({rows:c.rows.slice(pi+1)})+'</div></div>';
   const out=[];let grp=[];
   const flush=()=>{if(!grp.length)return;
     const body=grp.map(r=>`${r.l} &${r.rel} ${r.r}`+(r.op?` &\\quad& \\mid ${r.op}`:' &&')).join(' \\\\ ');
     out.push('<div>'+K('\\begin{alignedat}{2}'+body+'\\end{alignedat}')+'</div>');grp=[]};
-  c.rows.forEach(r=>{ if(r.t==='row')grp.push(r); else {flush();out.push('<div>'+r.parts.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('')+'</div>')} });
+  c.rows.forEach(r=>{ if(r.t==='row')grp.push(r); else if(r.t==='pd'){flush();out.push(pdHTML(r))} else {flush();out.push('<div>'+r.parts.map(p=>p[0]==='m'?K(p[1]):esc(p[1])).join('')+'</div>')} });
   flush();return out.join('');
+}
+function pdHTML(r){
+  let h='<div class="pd" style="grid-template-columns:repeat('+r.cols+',auto) auto">';
+  r.rows.forEach((row,i)=>row.forEach(x=>{h+='<span'+(x.ul?' class="u"':'')+' style="grid-row:'+(i+1)+';grid-column:'+(x.c+1)+'">'+K(x.tex)+'</span>'}));
+  return h+'<span class="tl" style="grid-row:1;grid-column:'+(r.cols+1)+'">'+K(r.tail)+'</span></div>';
 }
 function needH(c){ // geschätzte Höhe in mm
   let h=4;c.rows.forEach(r=>{const t=(r.l||'')+(r.r||'')+(r.parts?r.parts.map(p=>p[1]).join(''):'');h+=/frac|sqrt|left/.test(t)?8.4:6.3});return h;
@@ -122,27 +148,34 @@ function build(){
   sheet=MT.makeSheet(st);
   $('nr').innerHTML=`#${NR()}<span>${esc(LAB[VERF[st.v]])} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
   $('iCode').value='';
-  const blocks=[];let an=1;
-  sheet.recog.forEach((r,i)=>r.l=an+'.'+(i+1));                // Zeile 3 der Ankreuz-Tabelle in Aufgabe 1 = 1.3
-  if(sheet.recog.length)blocks.push({k:'rec',n:an++,rows:sheet.recog});
   const fT=sheet.tasks.filter(t=>t.kind==='f'), eT=sheet.tasks.filter(t=>t.kind!=='f');
   const grp=[[fT,'Berechne die Nullstellen der Funktion.'],[eT,'Löse die Gleichung.']].filter(x=>x[0].length);
-  grp.forEach(([list])=>{list.forEach(t=>{t.sol=MT.solveTask(t,st.tr);t.html=solHTML(t.sol);t.need=c5(measure(t.html,80).h+3)});list.sort((a,b)=>a.need-b.need)});
+  grp.forEach(([list])=>{list.forEach(t=>{t.sol=MT.solveTask(t,st.tr);t.html=solHTML(t.sol);t.wide=measure(t.html,80).w>80.5;if(t.wide)t.html=solHTML(t.sol,true);t.need=c5(measure(t.html,t.wide?170:80).h+3)});list.sort((a,b)=>a.wide-b.wide||a.need-b.need)});
   grp.sort((a,b)=>Math.max(a[0][0].need,(a[0][1]||a[0][0]).need)-Math.max(b[0][0].need,(b[0][1]||b[0][0]).need));   // kleinere Aufgabengruppe zuerst
-  grp.forEach(([list,txt])=>{const n=an++;list.forEach((t,i)=>{t.label=n+ABC[i]});
-    const rows=[];for(let i=0;i<list.length;i+=2)rows.push(list.slice(i,i+2));
-    blocks.push({k:'tk',n,txt,rows});
-  });
   let gb=sheet.grund.map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
     const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5||qwid(`a)&nbsp;${K(x.q)}`)>39.5);const w=wide?80:40;   // Aufgabe oder Lösung passt nicht in 40 mm: zwei Spalten
     return {g,w,need:Math.max(20,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2))}});
+  /* Reihenfolge der Aufgabengruppen und der Zeilen in einer Gruppe: die mit den wenigsten Seiten
+     (sonst bliebe z. B. das Grundlagen-Training oder eine kurze Aufgabe allein auf einer Seite) */
+  const head=headHTML();
+  function lay(rev,rrev){
+  const blocks=[];let an=1;
+  sheet.recog.forEach((r,i)=>r.l=an+'.'+(i+1));                // Zeile 3 der Ankreuz-Tabelle in Aufgabe 1 = 1.3
+  if(sheet.recog.length)blocks.push({k:'rec',n:an++,rows:sheet.recog});
+  const G=rev?grp.slice().reverse():grp;
+  G.forEach(([list,txt])=>{const n=an++;
+    const rows=[],nar=list.filter(t=>!t.wide);for(let i=0;i<nar.length;i+=2)rows.push(nar.slice(i,i+2));
+    list.filter(t=>t.wide).forEach(t=>rows.push([t]));
+    if(rrev)rows.reverse();
+    let k=0;rows.forEach(r=>r.forEach(t=>{t.label=n+ABC[k++]}));
+    blocks.push({k:'tk',n,txt,rows});
+  });
   const items=[];
   blocks.forEach(b=>{
     if(b.k==='rec'){items.push({k:'rec',b});return}
     b.rows.forEach((r,ri)=>items.push({k:'row',b,r,first:ri===0,min:Math.max(40,...r.map(t=>t.need))}));
   });
   const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return {k:'gr',x,first:i===0,n:an+i}});
-  const head=headHTML();
   // echte Höhen messen
   const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it,false)+'</div>').join('');
   const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);mc.innerHTML='';
@@ -160,6 +193,11 @@ function build(){
   }
   let gis=gItems.slice(),pages=paginate(gis);
   while(gis.length>1){const L=pages[pages.length-1];if(pages.length>1&&L.items.every(i=>i.k==='gr')&&L.used<0.5*CAP){gis.pop();pages=paginate(gis)}else break}
+  return pages;
+  }
+  let best=[false,false],bn=lay(false,false).length;
+  [[true,false],[false,true],[true,true]].forEach(o=>{if(o[0]&&grp.length<2)return;const n=lay(o[0],o[1]).length;if(n<bn){bn=n;best=o}});
+  const pages=lay(best[0],best[1]);
   $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Gleichungen lösen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(it=>itemHTML(it,true)).join('')}</div></div>`).join('');
   fill();applyView();fit();MTH.reset();
 }
@@ -168,6 +206,7 @@ function headHTML(){
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl)h+=`<div class="box"><b class="t">So gehst du vor</b><div>${sheet.recog.length&&!sheet.tasks.length?
     'Kreuze an, mit welchem Verfahren du die Gleichung löst. <b>Du musst nicht rechnen.</b><br>Steht noch nicht auf einer Seite '+K('0')+'? Dann bringe zuerst alles auf eine Seite (<b>Schritt 1</b>). Beantworte danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach.':
+    VERF[st.v]==='I'?'<b>1.</b> Finde eine Lösung '+K('x_1')+': Ist sie nicht angegeben, setze die Teiler der Zahl ohne '+K('x')+' ein <span style="white-space:nowrap">('+K('1, -1, 2, -2, \\ldots')+')</span>, bis '+K('0')+' herauskommt.<br><b>2.</b> '+(st.w?'Polynomdivision durch '+K('(x - x_1)'):'Horner-Schema mit '+K('x_1'))+'. Fehlt eine Hochzahl, trage eine '+K('0')+' ein. Der Rest muss '+K('0')+' sein.<br><b>3.</b> Löse die neue Gleichung mit dem Ablaufplan und gib alle Lösungen an.':
     '<b>1.</b> Setze '+K('f(x)=0')+' bzw. bringe alles auf eine Seite, sodass auf einer Seite '+K('0')+' steht.<br><b>2.</b> Wähle mit dem Ablaufplan das Verfahren und trage es ein.<br><b>3.</b> Rechne Schritt für Schritt und gib alle Lösungen an.'}</div></div>`;
   return h;
 }
@@ -184,7 +223,8 @@ function itemHTML(it){
   }
   if(it.k==='row'){
     if(it.first)h+=`<div class="auf"><b>Aufgabe ${it.b.n}</b>${it.cont?'(Fortsetzung)':esc(it.b.txt)}</div>`;
-    return h+'<div class="rw">'+it.r.map(t=>`<div class="tk" data-l="${t.label}"><div class="tq">${t.label.slice(-1)})&nbsp;${K(t.tex)}</div><div class="vf">Verfahren: <i data-v="${esc(NAMES[t.verf])}"></i></div><div class="fd" data-min="${it.min}" style="width:80mm;height:${it.min}mm"><div class="ls">${t.html}</div></div></div>`).join('')+'</div>';
+    const gv=it.r.some(t=>t.given!==undefined);
+    return h+'<div class="rw">'+it.r.map(t=>`<div class="tk" data-l="${t.label}"${t.wide?' style="width:170mm"':''}><div class="tq">${t.label.slice(-1)})&nbsp;${K(t.tex)}</div>${gv?`<div class="gv">${t.given!==undefined?'Eine Lösung ist '+K('x_1 = '+t.given)+'.':''}</div>`:''}<div class="vf">Verfahren: <i data-v="${esc(NAMES[t.verf])}"></i></div><div class="fd" data-min="${it.min}" style="width:${t.wide?170:80}mm;height:${it.min}mm"><div class="ls">${t.html}</div></div></div>`).join('')+'</div>';
   }
   const {g,w,need}=it.x;
   if(it.first)h+='<div class="gr"><h2>Grundlagen-Training</h2></div>';
@@ -244,20 +284,20 @@ const EXPL={
  A:{e:'Jeder Summand hat ein $x$, es gibt keine Zahl allein, z. B. $0 = x^3 - 9x$ (Frage 3).',s:['$x$ mit der kleinsten Hochzahl ausklammern.','Satz vom Nullprodukt: $x_1 = 0$.','Die Klammer $= 0$ setzen und mit dem Ablaufplan lösen.'],a:'Nicht durch $x$ teilen, sonst geht die Lösung $x = 0$ verloren.'},
  P:{e:'Die höchste Hochzahl ist 2, z. B. $0 = x^2 - 2x - 15$ (Frage 4).',s:['Normalform: durch die Zahl vor $x^2$ teilen.','$p$ und $q$ mit Vorzeichen ablesen.','Einsetzen: $x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$'],a:'Unter der Wurzel negativ ⇒ keine Lösung. Genau $0$ ⇒ eine Lösung.'},
  S:{e:'Es gibt nur $x^4$, $x^2$ und eine Zahl (Frage 5).',s:['Durch die Zahl vor $x^4$ teilen.','$u = x^2$ einsetzen und die pq-Formel für $u$ lösen.','Zurück: $x^2 = u_1$ und $x^2 = u_2$ lösen.'],a:'Ist ein $u$ negativ, gibt es dafür keine Lösung.'},
- I:{e:'Die Fragen 1 bis 5 sind alle mit nein beantwortet.',s:['Eine Lösung raten (Teiler der Zahl ohne $x$).','Polynomdivision oder Horner-Schema.','Die kleinere Gleichung mit dem Ablaufplan lösen.'],a:'Siehe Extra-Blatt „Indirekte Verfahren“.'}
+ I:{e:'Die Fragen 1 bis 5 sind alle mit nein beantwortet, z. B. $0 = x^3 - 6x^2 + 11x - 6$.',s:['Eine Lösung $x_1$ finden: Teiler der Zahl ohne $x$ einsetzen ($1, -1, 2, -2, \\ldots$), bis $0$ herauskommt.','Horner-Schema mit $x_1$ oder Polynomdivision durch $(x - x_1)$. Fehlt eine Hochzahl, eine $0$ eintragen.','Die neue Gleichung (eine Hochzahl kleiner) mit dem Ablaufplan lösen, meistens mit der pq-Formel.'],a:'Der Rest muss $0$ sein, sonst hast du falsch geraten oder dich verrechnet. Die geratene Lösung $x_1$ am Ende nicht vergessen!'}
 };
 const PLAN='Steht auf einer Seite $0$? Sonst zuerst alles auf eine Seite bringen. Danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach beantworten.';
 /* Das Verfahren soll man selbst finden: Die Hilfe nennt es erst beim Erklären oder im ersten Lösungsschritt */
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
-  const t=x.t||x.r,verf=t.verf,E=EXPL[verf],V='<p class="fin">Verfahren: <b>'+esc(NAMES[verf])+'</b></p>',kann=verf!=='I';
+  const t=x.t||x.r,verf=t.verf,E=EXPL[verf],V='<p class="fin">Verfahren: <b>'+esc(NAMES[verf])+'</b></p>',kann=true;
   const weg=e=>solHTML(MT.solveTask(e,st.tr));
-  return {head:K(t.tex),typ:(x.t?'Gleichung lösen':'Verfahren erkennen')+' · '+DIFF[st.d],expl:E,eh:'So erkennst du es',tip:PLAN,
+  return {head:K(t.tex)+(x.t&&t.given!==undefined?'<br><small>Eine Lösung ist '+K('x_1 = '+t.given)+'.</small>':''),typ:(x.t?'Gleichung lösen':'Verfahren erkennen')+' · '+DIFF[st.d],expl:E,eh:'So erkennst du es',tip:PLAN,
     note:x.r?'<p><b>Hinweis zu dieser Aufgabe:</b> '+hintHTML(t.hint)+'</p>':'',
     n:x.r?2:1+t.sol.rows.length,
     step:k=>x.r?(k?'<p class="fin">'+hintHTML(t.hint)+'</p>':'')+(k>1?V:''):(k?V+'<p class="fin">'+KM(E.e)+'</p>':'')+(k>1?`<div class="sol">${solHTML({rows:t.sol.rows.slice(0,k-1)})}</div>`:''),
-    fresh:kann&&(()=>MT.oneTask(verf,st.d,st.tr,Math.floor(Math.random()*1e6))),
-    ex:e=>`<p>${K(e.tex)}</p>${V}<div class="sol">${weg(e)}</div>`,
+    fresh:kann&&(()=>MT.oneTask(verf,st.d,st.tr,Math.floor(Math.random()*1e6),st.w)),
+    ex:e=>`<p>${K(e.tex)}</p>${e.given!==undefined?'<p>Eine Lösung ist '+K('x_1 = '+e.given)+'.</p>':''}${V}<div class="sol">${weg(e)}</div>`,
     whole:kann&&(()=>{st.v=VERF.indexOf(verf);st.fmt=0;st.c=1;regen(true)})};
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(sheet.tasks.map(t=>({l:t.label,t})),sheet.grund.map(g=>({l:g.l,g})))});
