@@ -32,7 +32,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] Startseite mit Klassenauswahl und Themenkacheln
 - [x] Startseite gegliedert in Bereiche; Klassen 11 und 12 mit Analysis, Analytische Geometrie, Stochastik als Platzhalter
 - [ ] **(P)** Gliederung und Platzhalter-Themen für 11/12 prüfen (welche Themen in welcher Klasse, Lehrplan der Schule)
-- [ ] Kleines **Logo/Favicon** (Tab-Symbol fehlt bisher), auch für den Startbildschirm des Handys
+- [~] **Logo/Favicon**: Tab-Symbol fertig (`src/shared/favicon.svg`); Symbol für den Startbildschirm des Handys (PNG, apple-touch-icon) fehlt noch
 - [x] Gemeinsamer **Koordinatensystem-Baustein** `src/shared/koord.js` (`MTK.draw`): SVG auf dem 5-mm-Karo, ganze Kästchen, π-Achse mit Brüchen (π im Zähler), Gradmaß, Polstellen, Asymptoten, Punkte, Lösungsfarbe; Vorschau lokal unter `/vorschau/koord.html`. Feinschliff (Achsenlängen, Beschriftung) nach Pauls Trig-Material
 - [ ] Gemeinsamer **Skizzen-Baustein** für Dreiecke (Trigonometrie)
 - [~] Kleine **Animationen** in der Hilfe („Animation ansehen“): Trigonometrische Funktionen fertig als Vorschau, Allgemeine Form (S1, S2) und Einheitskreis → Lösungen (S3, S4). **(P)** ansehen
@@ -40,7 +40,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] Gleichungen: zu breite Lösungszeilen werden im Feld etwas kleiner gesetzt (14.12.2026)
 - [x] Quadratische Funktionen: bei „Zeichnen und Ablesen“ mit 12 Aufgaben bleibt manchmal ein Viertel einer Seite frei (Paul: in Ordnung)
 - [x] Gleichungen: bei sehr langen Blättern bleibt unter dem Grundlagen-Training etwas Platz (Paul: in Ordnung)
-- [ ] Kleines Favicon: Paul wählt aus den Entwürfen mit „m“ und „to“
+- [x] Favicon: Entwurf J (m mit Balken „tonak“), dieselbe Familie später für mathe-to (m + „to“) und Pronto (p + „to“) (14.12.2026)
 
 ## 3. Aufbau und Technik
 
