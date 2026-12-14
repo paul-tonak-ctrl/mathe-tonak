@@ -1762,8 +1762,9 @@ Ctx.prototype.line = function () { this.rows.push({ t: 'line', parts: Array.prot
 Ctx.prototype.sol = function (num) { this.sols.push(num); return 'x_{' + this.sols.length + '}'; };
 Ctx.prototype.approx = function (x) { return decStr(x, 2); };
 
-// Wert einer Lösung als LaTeX
-function valTex(f) { f = F.of(f); return f.isInt() ? String(f.n) : (terminating(f) && f.d <= 4 ? decStr(f.v()) : fracTex(f)); }
+// Wert einer Lösung als LaTeX (Paul, 14.12.2026): Nenner bis 10 als Bruch (3/2, 2/5, 7/8),
+// größere Nenner als Dezimalzahl, wenn sie abbricht (7/20 = 0,35), sonst weiter als Bruch (exakt)
+function valTex(f) { f = F.of(f); return f.isInt() ? String(f.n) : (terminating(f) && f.d > 10 ? decStr(f.v()) : fracTex(f)); }
 
 /* --- Verfahren-Erkennung nach dem Ablaufplan --- */
 function classify(p) {
@@ -1962,7 +1963,7 @@ function solveIndirect(p, c, given) {
   else if (classify(q) === 'I') solveIndirect(q, c);
   else solvePoly(q, c);
   if (!top) return;
-  var vs = c.sols.map(function (x) { for (var d = 1; d <= 4; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-9) return valTex(F(Math.round(x * d), d)); return null; });
+  var vs = c.sols.map(function (x) { for (var d = 1; d <= 40; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-9) return valTex(F(Math.round(x * d), d)); return null; });
   if (c.sols.length > 1 && vs.every(function (v) { return v !== null; }))
     c.line(['t', 'Alle Lösungen: '], ['m', vs.map(function (v, i) { return 'x_{' + (i + 1) + '} = ' + v; }).join(', \\; ')]);
 }
