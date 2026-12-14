@@ -1,6 +1,6 @@
 # mathe-tonak – Arbeitsliste
 
-Stand: 13.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
+Stand: 14.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
 Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss entscheiden oder etwas liefern
 
 ## 1. Themen und Material
@@ -14,13 +14,15 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [ ] **Exponentialfunktionen** (Kennung 6): **(P)** Material
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben
+- [ ] **Anwendungsaufgaben** in Funktionen ausbauen (Paul, 14.12.2026): neuer Schwerpunkt „Anwenden“, Sachaufgaben mit Teilaufgaben a)–d), neue Sachzusammenhänge (Tarifvergleich, Wassertank, Springbrunnen, Gewinn, Bremsweg …), kurze Sachaufgaben auch in Standard. Erst Steckbrief, dann Generatoren
+- [ ] **(P)** Prüfungsaufgaben vergangener Jahre: wie einbinden (nur als Vorbild für eigene Aufgaben, Urheberrecht)? Bundesland/Prüfung festlegen
 - [x] **Quadratische Funktionen** Q1–Q10 im selben Thema, Funktionsart „Gemischt“ und „Quadratisch“ freigeschaltet, Hilfe mit anklickbaren Parabeln
 - [ ] **(P)** Quadratische Funktionen ansehen: Aufgabenauswahl je Stufe, Zahlen, Texte der Anwendungsaufgaben (Ball, Brücke, Fläche)
-- [ ] **(P)** Blattnummer: bei `#Thema-Nummer` bleiben oder Klasse in die Nummer (z. B. `#10.3-482193`)? Vor dem Einsatz entscheiden
+- [x] Blattnummer bleibt `#Thema-Nummer` (Paul, 14.12.2026), keine Klasse in der Nummer
 - [ ] Grenzwerte und ganzrationale Funktionen: **(P)** als Kachel aufnehmen?
 - [x] Gleichungen: **indirektes Verfahren** als Generator: Grad 3 (Experte auch Grad 4), Horner-Schema oder Polynomdivision wählbar; in Basis und Standard ist die erste Nullstelle gegeben, in Experte aus den Teilern des Absolutglieds raten (13.12.2026)
 - [ ] (P) Indirektes Verfahren ansehen: Zahlenbereiche, Anteil Grad 4, eine Aufgabe in „Gemischt“ ab Standard
-- [ ] Gleichungen: **(P)** Lösungen wie 3/2 als Bruch oder als 1,5?
+- [x] Gleichungen: Lösungen mit Nenner bis 10 als Bruch (3/2, 2/5, 7/8), größere Nenner als Dezimalzahl, wenn sie abbricht (Paul, 14.12.2026)
 - [ ] Merkblätter (z. B. Ablaufplan Gleichungen) als PDF zum Herunterladen auf der jeweiligen Themenseite
 
 ## 2. Design und Darstellung
@@ -43,7 +45,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 
 - [x] Mehrseitiger Aufbau mit gemeinsamen Teilen, Blattnummer mit Themen-Kennung (`#1-482193`)
 - [x] **PDF schneller machen**: eigener Weg ohne Bibliotheken, 4 Seiten in unter 2 s statt ca. 19 s (gleiche Auflösung, 288 dpi)
-- [ ] PDF auf iPhone/iPad (Safari) und Firefox prüfen
+- [x] PDF auf dem iPhone geprüft (Paul, 14.12.2026); Firefox nicht nötig
 - [x] **Versionierung der Blattnummer**: Buchstabe hinter der Kennung ab Version 2 (`#1b-482193`), `version`/`eingefroren` in `src/themen.js`, Schnappschuss-Test in `test/snapshots/` (CLAUDE.md, Versionen)
 - [ ] **(P)** Bescheid geben, sobald Schüler ein Thema nutzen → `eingefroren: true`
 - [ ] Lader für alte Generator-Versionen (`gen-v<N>.js` nachladen), sobald die erste Version 2 nötig wird
@@ -75,5 +77,5 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 
 ## 7. Recht, Datenschutz, Barrierefreiheit
 
-- [ ] **Datenschutzhinweis und Impressum** als eigene kleine Seite **(P)** Angaben; Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Vor dem Einsatz mit Schülern mit der/dem Datenschutzbeauftragten der Schule abstimmen.
+- [ ] **Datenschutzhinweis und Impressum** als eigene kleine Seite **(P)** Angaben; Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
 - [ ] Barrierefreiheit prüfen: Bedienung mit Tastatur, Kontraste in Hell und Dunkel, Bildschirmleser
