@@ -42,6 +42,8 @@ function fillSol(pagesId) {
     open = bad;
   });
   open.forEach(r => r.forEach(l => set(l, 1)));
+  /* Zu breite Lösung (z. B. lange Umformung „| −23x + 17“ rechts): etwas kleiner setzen, damit nichts über den Feldrand ragt */
+  all.forEach(l => { if (l.scrollWidth > l.clientWidth + 1) { const v = parseFloat(l.style.getPropertyValue('--ls')) || 1; set(l, Math.max(.8, v * l.clientWidth / l.scrollWidth * .98).toFixed(3)); } });
   const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / l.children.length)));
   rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
 }
