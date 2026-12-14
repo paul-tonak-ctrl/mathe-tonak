@@ -127,6 +127,13 @@ function ok4(a, c) { var h = mod(a + 2 * c, 7); return h !== 0 && h !== 3 && h !
 
 /* ---------- S1, S2: Zahlen und Koordinatensystem ---------- */
 function pickD(R, a) { var m = Math.min(2, Math.floor(4 - Math.abs(F.of(a).v()))); return R.int(-m, m); }
+/* Parameter je Stufe (Paul, 14.12.2026): Basis genau zwei von a, b, d (kein c) · Standard zwei oder drei, c und d nie zusammen · Experte alle */
+function nPar(a, b, c, dd) { return (F.of(a).eq(1) ? 0 : 1) + (F.of(b).eq(1) ? 0 : 1) + (F.of(c).isZero() ? 0 : 1) + (F.of(dd).isZero() ? 0 : 1); }
+function basis(R) {
+  var p = R.pick(['ab', 'ad', 'bd']), a = F(p.indexOf('a') >= 0 ? R.int(2, 3) : 1), b = F(p.indexOf('b') >= 0 ? 2 : 1), dd = 0;
+  if (p.indexOf('d') >= 0) do { dd = pickD(R, a); } while (!dd);
+  return { a: a, b: b, dd: dd };
+}
 function half(b) { return F(1).div(b); }                                   // halbe Periode in Vielfachen von π
 function xAxis(b, from, to) {                                              // markante Punkte immer auf Karolinien
   b = F.of(b);
@@ -136,11 +143,11 @@ function xAxis(b, from, to) {                                              // ma
 }
 
 GEN.S1 = function (R, d) {
-  var a, b, x0 = F(0), dd, k, full = false;
-  if (d === 0) { a = F(R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); }
-  else if (d === 1 && R.f() < 0.3) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd)); }
+  var a, b, x0 = F(0), dd, k, full = false, z;
+  if (d === 0) { z = basis(R); a = z.a; b = z.b; dd = z.dd; }
+  else if (d === 1 && R.f() < 0.3) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd) || nPar(a, b, 0, dd) < 2); }
   else if (d === 1) {
-    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = b.eq(1) ? R.pick([-2, -1, 1, 2]) : R.pick([-1, 1]); dd = pickD(R, a); } while (!okF(a.n, b.n, k, dd));
+    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = b.eq(1) ? R.pick([-2, -1, 1, 2]) : R.pick([-1, 1]); dd = 0; } while (!okF(a.n, b.n, k, dd) || (a.eq(1) && b.eq(1)));
     x0 = F(k, 4); full = true;
   } else {
     a = R.pick([F(1), F(3, 2), F(3, 2), F(2), F(3)]); b = R.pick([F(3), F(3), F(3, 2), F(3, 2), F(1, 2)]); dd = pickD(R, a);
@@ -154,7 +161,7 @@ GEN.S1 = function (R, d) {
   var s = new Ctx();
   s.line(['m', 'd = \\dfrac{\\text{Max} + \\text{Min}}{2} = \\dfrac{' + T(mx) + ' + ' + par(T(mn)) + '}{2} = ' + T(dd) + ', \\qquad ' + (a.sgn() > 0 ? 'a' : '|a|') + ' = \\dfrac{\\text{Max} - \\text{Min}}{2} = \\dfrac{' + T(mx) + ' - ' + par(T(mn)) + '}{2} = ' + T(amp)]);
   if (a.sgn() < 0) s.line(['t', 'Bei '], ['m', 'x = 0'], ['t', ' geht der Graph nach unten, also '], ['m', 'a = ' + T(a) + '.']);
-  s.line(['m', D('p = ' + piT(p) + ' \\;\\Rightarrow\\; b = 2\\pi : ' + piT(p) + ' = ' + T(b) + (full ? ', \\qquad x_0 = ' + piT(x0) + ' \\;\\Rightarrow\\; c = ' + piT(c) : ''))]);
+  s.line(['m', D('p = ' + piT(p) + ' \\;\\Rightarrow\\; b = \\frac{2\\pi}{' + piT(p) + '} = ' + T(b) + (full ? ', \\qquad x_0 = ' + piT(x0) + ' \\;\\Rightarrow\\; c = ' + piT(c) : ''))]);
   if (a.sgn() < 0) s.line(['t', 'Auch richtig: '], ['m', 'f(x) = ' + sinTex(amp, b, half(b), dd)]);
   var gaps = [['d', T(dd)], ['a', T(a)], ['p', piT(p)], ['b', T(b)]], res = [['f(x)', sinTex(a, b, c, dd)]], q2 = null;
   if (full) gaps.push(['x_0', piT(x0)], ['c', piT(c)]);
@@ -169,11 +176,11 @@ GEN.S1 = function (R, d) {
 };
 
 GEN.S2 = function (R, d) {
-  var a, b, k, x0 = F(0), dd, out = false;
-  if (d === 0) { a = F(R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); }
-  else if (d === 1 && R.f() < 0.25) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd)); }
+  var a, b, k, x0 = F(0), dd, out = false, z;
+  if (d === 0) { z = basis(R); a = z.a; b = z.b; dd = z.dd; }
+  else if (d === 1 && R.f() < 0.25) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd) || nPar(a, b, 0, dd) < 2); }
   else if (d === 1) {
-    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = R.pick([-2, -1, 1, 2]); dd = pickD(R, a); } while (!okF(a.n, b.n, k, dd));
+    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = R.pick([-2, -1, 1, 2]); dd = 0; } while (!okF(a.n, b.n, k, dd) || (a.eq(1) && b.eq(1)));
     x0 = F(k, 4); out = b.eq(2);
   } else {
     b = R.pick([F(3), F(3), F(3, 2), F(3, 2), F(2)]); out = true;
@@ -192,7 +199,7 @@ GEN.S2 = function (R, d) {
     kl.points.push({ x: xq, y: [dd.v(), dd.add(a).v(), dd.v(), dd.sub(a).v()][mod(i, 4)] });
   }
   var s = new Ctx();
-  s.line(['m', D('p = 2\\pi : ' + T(b) + ' = ' + piT(p) + ', \\qquad \\frac{p}{4} = ' + piT(q) + (c.isZero() ? '' : ', \\qquad x' + plus(c, piT) + ' = 0 \\;\\Rightarrow\\; x_0 = ' + piT(x0)))]);
+  s.line(['m', D('p = \\frac{2\\pi}{' + T(b) + '} = ' + piT(p) + ', \\qquad \\frac{p}{4} = ' + piT(q) + (c.isZero() ? '' : ', \\qquad x' + plus(c, piT) + ' = 0 \\;\\Rightarrow\\; x_0 = ' + piT(x0)))]);
   s.line(['m', '\\text{Max} = ' + T(dd) + ' + ' + T(amp) + ' = ' + T(mx) + ', \\qquad \\text{Min} = ' + T(dd) + ' - ' + T(amp) + ' = ' + T(mn)]);
   if (a.sgn() < 0) s.line(['m', 'a < 0'], ['t', ': Nach dem Startpunkt kommt zuerst der Tiefpunkt.']);
   var gaps = [['p', piT(p)], ['\\frac{p}{4}', piT(q)]];

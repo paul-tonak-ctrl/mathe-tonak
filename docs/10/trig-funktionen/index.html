@@ -133,6 +133,8 @@ button,input{font:inherit;color:inherit}
 .card .pick .btn{padding:8px 6px;font-size:15px;line-height:1.2}
 .card .pick .btn[aria-pressed=true]{background:var(--ak);color:#fff}
 .out .fin{margin:6px 0}
+.out p .katex,.out li .katex{white-space:nowrap}         /* eine Formel im Text nie mitten drin umbrechen (Paul, 14.12.2026) */
+.out li{margin:3px 0}
 .out .sol{overflow-x:auto;overflow-y:hidden}
 .out .gq{color:#111;margin-top:10px!important}
 .marks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
@@ -435,6 +437,8 @@ function fillSol(pagesId) {
     open = bad;
   });
   open.forEach(r => r.forEach(l => set(l, 1)));
+  /* Zu breite Lösung (z. B. lange Umformung „| −23x + 17“ rechts): etwas kleiner setzen, damit nichts über den Feldrand ragt */
+  all.forEach(l => { if (l.scrollWidth > l.clientWidth + 1) { const v = parseFloat(l.style.getPropertyValue('--ls')) || 1; set(l, Math.max(.8, v * l.clientWidth / l.scrollWidth * .98).toFixed(3)); } });
   const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / l.children.length)));
   rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
 }
@@ -778,7 +782,8 @@ function card(mode) {
   const btn = (m, n) => `<button type="button" class="btn o" data-m="${m}" aria-pressed="${m === mode}">${n}</button>`, E = v.expl, done = step > v.n;
   let h = `<div class="card"><div><b>Aufgabe ${cur}:</b> ${v.head}</div><span class="typ">${v.typ}</span><div class="pick">`
     + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + (v.anim ? btn('a', 'Animation ansehen') : '') + '</div>';
-  if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${o.KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + o.KM(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${o.KM(E.a)}</p>` : ''}${v.note || ''}</div>`;
+  const KB = s => o.KM(s).replace(/\n/g, '<br>');           // \n im Erklärtext = neue Zeile (z. B. Formeln untereinander)
+  if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${KB(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + KB(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${KB(E.a)}</p>` : ''}${v.note || ''}</div>`;
   if (mode === 's') h += `<div class="out"><div class="tip"><b>So fängst du an:</b> ${o.KM(v.tip || E.s[0])}</div>${v.step(step - 1, done)}</div>`
     + (done ? '' : '<div class="pick"><button type="button" class="btn" data-m="next">Nächster Schritt</button><button type="button" class="btn o" data-m="all">Ganze Lösung zeigen</button></div>');
   if (mode === 'b') h += `<div class="out"><h4>Neues Beispiel</h4>${v.ex(ex)}<div class="row"><button type="button" class="btn o" data-m="b">Noch ein Beispiel</button></div></div>`;
@@ -1110,6 +1115,13 @@ function ok4(a, c) { var h = mod(a + 2 * c, 7); return h !== 0 && h !== 3 && h !
 
 /* ---------- S1, S2: Zahlen und Koordinatensystem ---------- */
 function pickD(R, a) { var m = Math.min(2, Math.floor(4 - Math.abs(F.of(a).v()))); return R.int(-m, m); }
+/* Parameter je Stufe (Paul, 14.12.2026): Basis genau zwei von a, b, d (kein c) · Standard zwei oder drei, c und d nie zusammen · Experte alle */
+function nPar(a, b, c, dd) { return (F.of(a).eq(1) ? 0 : 1) + (F.of(b).eq(1) ? 0 : 1) + (F.of(c).isZero() ? 0 : 1) + (F.of(dd).isZero() ? 0 : 1); }
+function basis(R) {
+  var p = R.pick(['ab', 'ad', 'bd']), a = F(p.indexOf('a') >= 0 ? R.int(2, 3) : 1), b = F(p.indexOf('b') >= 0 ? 2 : 1), dd = 0;
+  if (p.indexOf('d') >= 0) do { dd = pickD(R, a); } while (!dd);
+  return { a: a, b: b, dd: dd };
+}
 function half(b) { return F(1).div(b); }                                   // halbe Periode in Vielfachen von π
 function xAxis(b, from, to) {                                              // markante Punkte immer auf Karolinien
   b = F.of(b);
@@ -1119,11 +1131,11 @@ function xAxis(b, from, to) {                                              // ma
 }
 
 GEN.S1 = function (R, d) {
-  var a, b, x0 = F(0), dd, k, full = false;
-  if (d === 0) { a = F(R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); }
-  else if (d === 1 && R.f() < 0.3) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd)); }
+  var a, b, x0 = F(0), dd, k, full = false, z;
+  if (d === 0) { z = basis(R); a = z.a; b = z.b; dd = z.dd; }
+  else if (d === 1 && R.f() < 0.3) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd) || nPar(a, b, 0, dd) < 2); }
   else if (d === 1) {
-    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = b.eq(1) ? R.pick([-2, -1, 1, 2]) : R.pick([-1, 1]); dd = pickD(R, a); } while (!okF(a.n, b.n, k, dd));
+    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = b.eq(1) ? R.pick([-2, -1, 1, 2]) : R.pick([-1, 1]); dd = 0; } while (!okF(a.n, b.n, k, dd) || (a.eq(1) && b.eq(1)));
     x0 = F(k, 4); full = true;
   } else {
     a = R.pick([F(1), F(3, 2), F(3, 2), F(2), F(3)]); b = R.pick([F(3), F(3), F(3, 2), F(3, 2), F(1, 2)]); dd = pickD(R, a);
@@ -1137,7 +1149,7 @@ GEN.S1 = function (R, d) {
   var s = new Ctx();
   s.line(['m', 'd = \\dfrac{\\text{Max} + \\text{Min}}{2} = \\dfrac{' + T(mx) + ' + ' + par(T(mn)) + '}{2} = ' + T(dd) + ', \\qquad ' + (a.sgn() > 0 ? 'a' : '|a|') + ' = \\dfrac{\\text{Max} - \\text{Min}}{2} = \\dfrac{' + T(mx) + ' - ' + par(T(mn)) + '}{2} = ' + T(amp)]);
   if (a.sgn() < 0) s.line(['t', 'Bei '], ['m', 'x = 0'], ['t', ' geht der Graph nach unten, also '], ['m', 'a = ' + T(a) + '.']);
-  s.line(['m', D('p = ' + piT(p) + ' \\;\\Rightarrow\\; b = 2\\pi : ' + piT(p) + ' = ' + T(b) + (full ? ', \\qquad x_0 = ' + piT(x0) + ' \\;\\Rightarrow\\; c = ' + piT(c) : ''))]);
+  s.line(['m', D('p = ' + piT(p) + ' \\;\\Rightarrow\\; b = \\frac{2\\pi}{' + piT(p) + '} = ' + T(b) + (full ? ', \\qquad x_0 = ' + piT(x0) + ' \\;\\Rightarrow\\; c = ' + piT(c) : ''))]);
   if (a.sgn() < 0) s.line(['t', 'Auch richtig: '], ['m', 'f(x) = ' + sinTex(amp, b, half(b), dd)]);
   var gaps = [['d', T(dd)], ['a', T(a)], ['p', piT(p)], ['b', T(b)]], res = [['f(x)', sinTex(a, b, c, dd)]], q2 = null;
   if (full) gaps.push(['x_0', piT(x0)], ['c', piT(c)]);
@@ -1152,11 +1164,11 @@ GEN.S1 = function (R, d) {
 };
 
 GEN.S2 = function (R, d) {
-  var a, b, k, x0 = F(0), dd, out = false;
-  if (d === 0) { a = F(R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); }
-  else if (d === 1 && R.f() < 0.25) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd)); }
+  var a, b, k, x0 = F(0), dd, out = false, z;
+  if (d === 0) { z = basis(R); a = z.a; b = z.b; dd = z.dd; }
+  else if (d === 1 && R.f() < 0.25) { do { a = F(-R.int(1, 3)); b = F(R.int(1, 2)); dd = pickD(R, a); } while (!okF(a.n, b.n, 0, dd) || nPar(a, b, 0, dd) < 2); }
   else if (d === 1) {
-    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = R.pick([-2, -1, 1, 2]); dd = pickD(R, a); } while (!okF(a.n, b.n, k, dd));
+    do { a = F(R.int(1, 3)); b = F(R.int(1, 2)); k = R.pick([-2, -1, 1, 2]); dd = 0; } while (!okF(a.n, b.n, k, dd) || (a.eq(1) && b.eq(1)));
     x0 = F(k, 4); out = b.eq(2);
   } else {
     b = R.pick([F(3), F(3), F(3, 2), F(3, 2), F(2)]); out = true;
@@ -1175,7 +1187,7 @@ GEN.S2 = function (R, d) {
     kl.points.push({ x: xq, y: [dd.v(), dd.add(a).v(), dd.v(), dd.sub(a).v()][mod(i, 4)] });
   }
   var s = new Ctx();
-  s.line(['m', D('p = 2\\pi : ' + T(b) + ' = ' + piT(p) + ', \\qquad \\frac{p}{4} = ' + piT(q) + (c.isZero() ? '' : ', \\qquad x' + plus(c, piT) + ' = 0 \\;\\Rightarrow\\; x_0 = ' + piT(x0)))]);
+  s.line(['m', D('p = \\frac{2\\pi}{' + T(b) + '} = ' + piT(p) + ', \\qquad \\frac{p}{4} = ' + piT(q) + (c.isZero() ? '' : ', \\qquad x' + plus(c, piT) + ' = 0 \\;\\Rightarrow\\; x_0 = ' + piT(x0)))]);
   s.line(['m', '\\text{Max} = ' + T(dd) + ' + ' + T(amp) + ' = ' + T(mx) + ', \\qquad \\text{Min} = ' + T(dd) + ' - ' + T(amp) + ' = ' + T(mn)]);
   if (a.sgn() < 0) s.line(['m', 'a < 0'], ['t', ': Nach dem Startpunkt kommt zuerst der Tiefpunkt.']);
   var gaps = [['p', piT(p)], ['\\frac{p}{4}', piT(q)]];
@@ -1735,12 +1747,22 @@ const GEXPL={
  gleichung:{e:'Gesucht ist die Zahl $x$, für die beide Seiten gleich sind.',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor dem $x$ teilen.'],a:'Beim Teilen gehört das Minus zur Zahl vor dem $x$.'}
 };
 const txt=id=>MT.taskText(id,st.d);
-/* In der schmalen Hilfe bekommt jede Rechnung ihre eigene Zeile (auf dem Blatt stehen mehrere nebeneinander) */
+/* In der schmalen Hilfe bekommt jede Rechnung ihre eigene Zeile (auf dem Blatt stehen mehrere nebeneinander).
+   Eine Kette a = b = c wird untereinander geschrieben, jedes = am Zeilenanfang und ausgerichtet (Paul, 14.12.2026).
+   Ein Schritt der Hilfe bleibt eine Rechnung: {t:'grp', rows} */
+function kette(q){                                           // an = und ≈ außerhalb von {} trennen
+  const out=[],rel=[];let d=0,st=0;
+  for(let i=0;i<q.length;i++){const ch=q[i];if(ch==='{')d++;else if(ch==='}')d--;
+    else if(!d){const m=q.slice(i).match(/^\s*(=|\\approx)\s+/);if(m&&/\s/.test(q[i])){out.push(q.slice(st,i).trim());rel.push(m[1]);i+=m[0].length-1;st=i+1}}}
+  out.push(q.slice(st).trim());
+  if(out.length<2||out.some(x=>!x))return {t:'line',parts:[['m',q]]};
+  return {t:'grp',rows:out.slice(1).map((r,i)=>({t:'row',l:i?'':out[0],r,op:'',rel:rel[i]}))};
+}
 function fein(rows){
   return rows.flatMap(r=>r.t==='row'||r.parts.length>1||r.parts[0][0]!=='m'?[r]
-    :r.parts[0][1].split(/,?\s*\\qquad\s*/).flatMap(s=>s.split(/\s*\;\\Rightarrow\;\s*/).map((q,i)=>({t:'line',parts:[['m',(i?'\\Rightarrow\; ':'')+q]]}))));
+    :r.parts[0][1].split(/,?\s*\\qquad\s*/).flatMap(s=>s.split(/\s*\\;\\Rightarrow\\;\s*/).map((q,i)=>kette((i?'\\Rightarrow\\; ':'')+q.replace(/^\\displaystyle\s*/,'')))));
 }
-const sol=rows=>rows.length?`<div class="sol">${solHTML(rows)}</div>`:'';
+const sol=rows=>rows.length?`<div class="sol">${solHTML(rows.flatMap(r=>r.t==='grp'?r.rows:[r]))}</div>`:'';
 const resRows=t=>(t.res||[]).map(r=>({t:'line',parts:[['m',r[0]+' = '+r[1]]]}));
 const svg=k=>MTH.figHTML(MTK.draw(k).svg);
 /* Zeichnen: erst rechnen, dann Mittellinie, Max und Min, dann Punkt für Punkt, zuletzt die Kurve. m = Zahl der Punkte, -1 = leer */

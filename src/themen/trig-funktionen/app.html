@@ -307,12 +307,22 @@ const GEXPL={
  gleichung:{e:'Gesucht ist die Zahl $x$, für die beide Seiten gleich sind.',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor dem $x$ teilen.'],a:'Beim Teilen gehört das Minus zur Zahl vor dem $x$.'}
 };
 const txt=id=>MT.taskText(id,st.d);
-/* In der schmalen Hilfe bekommt jede Rechnung ihre eigene Zeile (auf dem Blatt stehen mehrere nebeneinander) */
+/* In der schmalen Hilfe bekommt jede Rechnung ihre eigene Zeile (auf dem Blatt stehen mehrere nebeneinander).
+   Eine Kette a = b = c wird untereinander geschrieben, jedes = am Zeilenanfang und ausgerichtet (Paul, 14.12.2026).
+   Ein Schritt der Hilfe bleibt eine Rechnung: {t:'grp', rows} */
+function kette(q){                                           // an = und ≈ außerhalb von {} trennen
+  const out=[],rel=[];let d=0,st=0;
+  for(let i=0;i<q.length;i++){const ch=q[i];if(ch==='{')d++;else if(ch==='}')d--;
+    else if(!d){const m=q.slice(i).match(/^\s*(=|\\approx)\s+/);if(m&&/\s/.test(q[i])){out.push(q.slice(st,i).trim());rel.push(m[1]);i+=m[0].length-1;st=i+1}}}
+  out.push(q.slice(st).trim());
+  if(out.length<2||out.some(x=>!x))return {t:'line',parts:[['m',q]]};
+  return {t:'grp',rows:out.slice(1).map((r,i)=>({t:'row',l:i?'':out[0],r,op:'',rel:rel[i]}))};
+}
 function fein(rows){
   return rows.flatMap(r=>r.t==='row'||r.parts.length>1||r.parts[0][0]!=='m'?[r]
-    :r.parts[0][1].split(/,?\s*\\qquad\s*/).flatMap(s=>s.split(/\s*\;\\Rightarrow\;\s*/).map((q,i)=>({t:'line',parts:[['m',(i?'\\Rightarrow\; ':'')+q]]}))));
+    :r.parts[0][1].split(/,?\s*\\qquad\s*/).flatMap(s=>s.split(/\s*\\;\\Rightarrow\\;\s*/).map((q,i)=>kette((i?'\\Rightarrow\\; ':'')+q.replace(/^\\displaystyle\s*/,'')))));
 }
-const sol=rows=>rows.length?`<div class="sol">${solHTML(rows)}</div>`:'';
+const sol=rows=>rows.length?`<div class="sol">${solHTML(rows.flatMap(r=>r.t==='grp'?r.rows:[r]))}</div>`:'';
 const resRows=t=>(t.res||[]).map(r=>({t:'line',parts:[['m',r[0]+' = '+r[1]]]}));
 const svg=k=>MTH.figHTML(MTK.draw(k).svg);
 /* Zeichnen: erst rechnen, dann Mittellinie, Max und Min, dann Punkt für Punkt, zuletzt die Kurve. m = Zahl der Punkte, -1 = leer */
