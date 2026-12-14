@@ -4,7 +4,7 @@
    PICTURE: das echte A4-Blatt, live erzeugt, groß in der Mitte.
    COLOUR and TYPE: Papierweiß, Tinte, ein Akzentblau (#2d69af) wie auf den Blättern; Lösungen Dunkelblau. Source Sans 3 für die Bedienung, KaTeX/Computer Modern auf dem Blatt.
    LAYOUT: Einstellungen links (unter 900px oben), Blattvorschau rechts, Hilfe unter dem Blatt. */
-:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#14171d);--panel:light-dark(#ffffff,#1d2129);--ink:light-dark(#14171f,#e9ecf2);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#d8dde6,#323846);--ak:#2d69af;--ak2:light-dark(#e8f0fa,#1f2d42);--lsg:#14328c}
+:root{color-scheme:dark;--bg:light-dark(#eef1f5,#14171d);--panel:light-dark(#ffffff,#1d2129);--ink:light-dark(#14171f,#e9ecf2);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#d8dde6,#323846);--ak:#2d69af;--ak2:light-dark(#e8f0fa,#1f2d42);--lsg:#14328c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}

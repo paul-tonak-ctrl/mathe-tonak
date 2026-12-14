@@ -12,17 +12,15 @@ function seg(id, opts, get, set, dis) {
 }
 
 /* Hell/Dunkel: ohne gespeicherte Wahl gilt die Einstellung des Geräts */
-const darkMQ = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null;   // null in Node (Tests)
-function themeNow() { return document.documentElement.dataset.theme || (darkMQ && darkMQ.matches ? 'dark' : 'light'); }
+function themeNow() { return document.documentElement.dataset.theme || 'dark'; }   // Standard Dunkel, unabhängig vom Gerät
 function themeCtl() {
   if (!$('sTheme')) return;
   seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
     const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('mathe-tonak-theme', t); } catch (e) {}
+    try { localStorage.setItem('mathe-tonak-thema', t); } catch (e) {}
     themeCtl();
   });
 }
-if (darkMQ) darkMQ.addEventListener('change', themeCtl);
 
 /* Blattnummer mit Themen-Kennung: "1-482193" = Thema 1, Blatt 482193 (Generator-Version 1).
    Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
