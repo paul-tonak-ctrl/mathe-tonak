@@ -37,9 +37,10 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [ ] Gemeinsamer **Skizzen-Baustein** für Dreiecke (Trigonometrie)
 - [~] Kleine **Animationen** in der Hilfe („Animation ansehen“): Trigonometrische Funktionen fertig als Vorschau, Allgemeine Form (S1, S2) und Einheitskreis → Lösungen (S3, S4). **(P)** ansehen
 - [ ] Weitere Animationen aus Pauls Material: Modellieren (S5); Riesenrad, Bogenmaß und die übrigen eher auf einer eigenen Seite zum Entdecken
-- [ ] Gleichungen: in 3 von 600 Blättern (Experte, pq-Formel, mit TR) ragt eine Lösungszeile bis 3 mm über das Feld
-- [ ] Quadratische Funktionen: bei „Zeichnen und Ablesen“ mit 12 Aufgaben bleibt manchmal ein Viertel einer Seite frei
-- [ ] Gleichungen: bei sehr langen Blättern bleibt unter dem Grundlagen-Training etwas Platz
+- [x] Gleichungen: zu breite Lösungszeilen werden im Feld etwas kleiner gesetzt (14.12.2026)
+- [x] Quadratische Funktionen: bei „Zeichnen und Ablesen“ mit 12 Aufgaben bleibt manchmal ein Viertel einer Seite frei (Paul: in Ordnung)
+- [x] Gleichungen: bei sehr langen Blättern bleibt unter dem Grundlagen-Training etwas Platz (Paul: in Ordnung)
+- [ ] Kleines Favicon: Paul wählt aus den Entwürfen mit „m“ und „to“
 
 ## 3. Aufbau und Technik
 

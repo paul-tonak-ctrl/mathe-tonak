@@ -108,6 +108,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Vier Wege: Erklären lassen · Lösung in Schritten (Tipp, dann Zeile für Zeile bzw. Punkt für Punkt) · Zweites Beispiel · Ganzes Arbeitsblatt.
 - Fünfter Weg, wo es passt: **Animation ansehen** (`anim`/`animT` in `view`). Sie öffnet sich in einem **großen eigenen Fenster** über der Seite (Paul: in der Hilfespalte zu klein); Texte haben feste Höhen, damit beim Verstellen nichts wackelt, und der Graph der Aufgabe ist beschriftet. Sie startet bei sin(x) bzw. nennt Lösungen nur als x₁, x₂ und verrät keine Zahlenergebnisse. Zweiter Weg: die Zeile „Animationen“ über dem Blatt öffnet sie **ohne Aufgabe** (`MTH.film`, `MTA.frei`), mit Rätsel zum Nachstellen. Bei „Bewegung reduzieren“ springt sie von Schritt zu Schritt.
 - „Verfahren“ bei Gleichungen nennt die Hilfe erst beim Erklären oder im ersten Lösungsschritt, nicht schon beim Öffnen.
+- „Lösung in Schritten“: Rechenketten untereinander, jedes = am Zeilenanfang und ausgerichtet (Trig: `kette`/`fein` in `app.html`). Formeln im Erklärtext brechen nie mitten drin um; `\n` im Erklärtext = neue Zeile.
 - Grundlagen-Training: eine Hilfe je Aufgabe (a bis d zusammen) mit Erklärung und Rechnung Zeile für Zeile; Texte in `GEXPL` der Themenseite.
 - Anklickbar in der Hilfe: Scheitelpunkt, Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.
 - Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
@@ -144,6 +145,7 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“ (https://claude.ai/artifact/ALhk5Bb6joCjcFzr5U6zuP). Pauls Festlegungen vom 12.12.2026:
 
 - Typen: S1 Ablesen, S2 Zeichnen, S3 sin(x) = c (ab Standard auch sin(2x) = c), S4 a·sin(x) + d = c, S5 Modellieren (in jeder Stufe). **Standard = Testniveau.**
+- **Parameter je Stufe (Paul, 14.12.2026)** beim Ablesen und Zeichnen: Basis genau zwei von a, b, d (kein c); Standard zwei oder drei, c und d nie zusammen; Experte alle vier. b immer als Bruch `b = 2π/p` bzw. `p = 2π/b`, nie mit „:“.
 - Immer **f(x) = a·sin(b·(x + c)) + d** mit b > 0, Startpunkt x₀ = −c (steigend durch die Mittellinie), beim Ablesen möglichst nah an 0. Zeichnen mit fünf markanten Punkten (p/4), **ohne** Wertetabelle.
 - Gleichungen: x₁ = sin⁻¹(…), x₂ = π − x₁, dann + k·2π. Vielfache von π exakt, sonst 2 Nachkommastellen. √2 und √3 kommen nicht vor.
 - **Faire Rundung:** Es werden nur c-Werte gezogen, bei denen Weiterrechnen mit dem gerundeten x₁ dasselbe Ergebnis gibt.
