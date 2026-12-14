@@ -1,6 +1,7 @@
 // Baut die Website aus src/ nach docs/
 //   src/start/index.html                      ->  docs/index.html                     (Startseite)
 //   src/themen/<slug>/app.html + gen.js       ->  docs/<klasse>/<slug>/index.html     (jedes fertige Thema)
+//   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden: Animationen, lädt die Seite erst auf Klick nach)
 //   src/vorschau/<name>.html                   ->  docs/vorschau/<name>.html          (nur lokal, nicht im Git: Bausteine ansehen)
 // Platzhalter: /*@include pfad*/ (Datei aus src/ einsetzen), /*GEN*/ (gen.js des Themas),
@@ -27,6 +28,7 @@ function page(template, out, base, gen) {
 }
 
 page(path.join(src, 'start', 'index.html'), path.join(docs, 'index.html'), '');
+fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favicon.svg'));   // Tab-Symbol (Entwurf J, Paul 14.12.2026)
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;
   const dir = path.join(src, 'themen', t.slug);
