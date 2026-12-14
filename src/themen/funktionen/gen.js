@@ -360,20 +360,29 @@ GEN.L10 = function (R, d) {
     p = R.pick([3, 4, 5, 6, 8, 10, 12, 15, 20]); L = R.pick([100, 200, 250, 300, 400, 500, 800, 1000, 1200, 1500]); m = F(p, 100); h = m.mul(L);
     q = 'Ein Verkehrsschild zeigt $' + p + '\\,\\%$ Steigung. Berechne den Höhenunterschied auf $' + L + '\\text{ m}$ waagerechter Strecke.';
     c.row('m', p + '\\,\\% = ' + T(m, 'd'));
-    c.row('\\Delta y', 'm \\cdot \\Delta x = ' + T(m, 'd') + ' \\cdot ' + L + ' = ' + T(h, 'd'));
+    c.line(['t', 'Die Straße beginnt im Ursprung, also '], ['m', 'n = 0'], ['t', ':']);
+    c.line(['m', fnTex('f', m, 0, 'd')]);
+    c.row('f(' + L + ')', T(m, 'd') + ' \\cdot ' + L + ' = ' + T(h, 'd'));
     c.line(['t', 'Höhenunterschied: '], ['m', T(h, 'd') + '\\text{ m}']);
   } else if (v === 1) {
     if (R.f() < 0.5) { p = R.pick([4, 5, 6, 8, 10, 12, 15]); L = R.pick([200, 250, 400, 500, 800, 1000]); }
     else { p = R.pick([5, 6, 8, 10, 12]); L = R.pick([2, 4, 5, 8, 10]); }
     m = F(p, 100); h = m.mul(L);
     q = (L < 100 ? 'Eine Rampe' : 'Eine Straße') + ' steigt auf $' + L + '\\text{ m}$ waagerechter Strecke um $' + T(h, 'd') + '\\text{ m}$. Berechne die Steigung in Prozent.';
-    c.row('m', '\\frac{\\Delta y}{\\Delta x} = \\frac{' + T(h, 'd') + '}{' + L + '} = ' + T(m, 'd'));
-    c.line(['m', 'm = ' + T(m, 'd') + ' = ' + p + '\\,\\%']);
+    c.line(['t', 'Die Straße beginnt im Ursprung: '], ['m', 'y = f(x) = m \\cdot x']);
+    c.line(['t', 'Sie geht durch '], ['m', 'P(' + L + '|' + T(h, 'd') + ')'], ['t', ', also '], ['m', 'x = ' + L], ['t', ' und '], ['m', 'y = ' + T(h, 'd')], ['t', ':']);
+    c.row(T(h, 'd'), 'm \\cdot ' + L, '{:}\\,' + L);
+    c.row('m', '\\frac{' + T(h, 'd') + '}{' + L + '} = ' + T(m, 'd'));
+    c.line(['t', 'Steigung: '], ['m', 'm = ' + T(m, 'd') + ' = ' + p + '\\,\\%']);
   } else {
     p = R.pick([4, 5, 8, 10, 12, 16, 20, 25]); m = F(p, 100); L = R.pick([50, 100, 150, 200, 250, 300, 400, 500, 600]); h = m.mul(L);
     q = 'Eine Straße hat $' + p + '\\,\\%$ Steigung und überwindet $' + T(h, 'd') + '\\text{ m}$ Höhe. Wie lang ist die waagerechte Strecke?';
     c.row('m', p + '\\,\\% = ' + T(m, 'd'));
-    c.row('\\Delta x', '\\frac{\\Delta y}{m} = \\frac{' + T(h, 'd') + '}{' + T(m, 'd') + '} = ' + L);
+    c.line(['t', 'Die Straße beginnt im Ursprung, also '], ['m', 'n = 0'], ['t', ':']);
+    c.line(['m', fnTex('f', m, 0, 'd')]);
+    c.line(['t', 'Gesucht ist das '], ['m', 'x'], ['t', ' mit '], ['m', 'y = ' + T(h, 'd')], ['t', ':']);
+    c.row(T(h, 'd'), mxTex(m, 'd'), '{:}\\,' + T(m, 'd'));
+    c.row('x', String(L));
     c.line(['t', 'Waagerechte Strecke: '], ['m', L + '\\text{ m}']);
   }
   return { q: q, sol: c.rows, giv: { v: v, p: p, L: L, h: h.v() }, ans: { v: v, p: p, L: L, h: h.v() } };

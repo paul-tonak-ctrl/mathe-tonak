@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lineare und quadratische Funktionen · Klasse 10 · mathe-tonak</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zu linearen und quadratischen Funktionen: Steigung und y-Achsenabschnitt, Graph zeichnen mit Wertetabelle, Funktionsgleichung ablesen und aufstellen, Nullstellen, Punktprobe, Schnittpunkte, Parallele und Normale, Steigung in Prozent, Steigungswinkel, Parabel, Scheitelpunkt, Scheitelpunktform, Normalform, quadratische Ergänzung, pq-Formel. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
 <link rel="stylesheet" href="../../katex/katex.min.css">
 <style>
@@ -2310,20 +2310,29 @@ GEN.L10 = function (R, d) {
     p = R.pick([3, 4, 5, 6, 8, 10, 12, 15, 20]); L = R.pick([100, 200, 250, 300, 400, 500, 800, 1000, 1200, 1500]); m = F(p, 100); h = m.mul(L);
     q = 'Ein Verkehrsschild zeigt $' + p + '\\,\\%$ Steigung. Berechne den Höhenunterschied auf $' + L + '\\text{ m}$ waagerechter Strecke.';
     c.row('m', p + '\\,\\% = ' + T(m, 'd'));
-    c.row('\\Delta y', 'm \\cdot \\Delta x = ' + T(m, 'd') + ' \\cdot ' + L + ' = ' + T(h, 'd'));
+    c.line(['t', 'Die Straße beginnt im Ursprung, also '], ['m', 'n = 0'], ['t', ':']);
+    c.line(['m', fnTex('f', m, 0, 'd')]);
+    c.row('f(' + L + ')', T(m, 'd') + ' \\cdot ' + L + ' = ' + T(h, 'd'));
     c.line(['t', 'Höhenunterschied: '], ['m', T(h, 'd') + '\\text{ m}']);
   } else if (v === 1) {
     if (R.f() < 0.5) { p = R.pick([4, 5, 6, 8, 10, 12, 15]); L = R.pick([200, 250, 400, 500, 800, 1000]); }
     else { p = R.pick([5, 6, 8, 10, 12]); L = R.pick([2, 4, 5, 8, 10]); }
     m = F(p, 100); h = m.mul(L);
     q = (L < 100 ? 'Eine Rampe' : 'Eine Straße') + ' steigt auf $' + L + '\\text{ m}$ waagerechter Strecke um $' + T(h, 'd') + '\\text{ m}$. Berechne die Steigung in Prozent.';
-    c.row('m', '\\frac{\\Delta y}{\\Delta x} = \\frac{' + T(h, 'd') + '}{' + L + '} = ' + T(m, 'd'));
-    c.line(['m', 'm = ' + T(m, 'd') + ' = ' + p + '\\,\\%']);
+    c.line(['t', 'Die Straße beginnt im Ursprung: '], ['m', 'y = f(x) = m \\cdot x']);
+    c.line(['t', 'Sie geht durch '], ['m', 'P(' + L + '|' + T(h, 'd') + ')'], ['t', ', also '], ['m', 'x = ' + L], ['t', ' und '], ['m', 'y = ' + T(h, 'd')], ['t', ':']);
+    c.row(T(h, 'd'), 'm \\cdot ' + L, '{:}\\,' + L);
+    c.row('m', '\\frac{' + T(h, 'd') + '}{' + L + '} = ' + T(m, 'd'));
+    c.line(['t', 'Steigung: '], ['m', 'm = ' + T(m, 'd') + ' = ' + p + '\\,\\%']);
   } else {
     p = R.pick([4, 5, 8, 10, 12, 16, 20, 25]); m = F(p, 100); L = R.pick([50, 100, 150, 200, 250, 300, 400, 500, 600]); h = m.mul(L);
     q = 'Eine Straße hat $' + p + '\\,\\%$ Steigung und überwindet $' + T(h, 'd') + '\\text{ m}$ Höhe. Wie lang ist die waagerechte Strecke?';
     c.row('m', p + '\\,\\% = ' + T(m, 'd'));
-    c.row('\\Delta x', '\\frac{\\Delta y}{m} = \\frac{' + T(h, 'd') + '}{' + T(m, 'd') + '} = ' + L);
+    c.line(['t', 'Die Straße beginnt im Ursprung, also '], ['m', 'n = 0'], ['t', ':']);
+    c.line(['m', fnTex('f', m, 0, 'd')]);
+    c.line(['t', 'Gesucht ist das '], ['m', 'x'], ['t', ' mit '], ['m', 'y = ' + T(h, 'd')], ['t', ':']);
+    c.row(T(h, 'd'), mxTex(m, 'd'), '{:}\\,' + T(m, 'd'));
+    c.row('x', String(L));
     c.line(['t', 'Waagerechte Strecke: '], ['m', L + '\\text{ m}']);
   }
   return { q: q, sol: c.rows, giv: { v: v, p: p, L: L, h: h.v() }, ans: { v: v, p: p, L: L, h: h.v() } };
@@ -3071,7 +3080,7 @@ const EXPL={
  L8:{e:'Gesucht ist der Punkt, in dem sich zwei Geraden schneiden.',s:['$f(x) = g(x)$ gleichsetzen.','Nach $x$ auflösen.','$x$ in $f$ einsetzen, um $y$ zu berechnen: $S(x|y)$.'],a:'Gleiche Steigung und verschiedenes $n$ ⇒ die Geraden sind parallel, es gibt keinen Schnittpunkt.'},
  L9p:{e:'Parallele Geraden haben dieselbe Steigung.',s:['$m_g = m_f$.','$m$ und $P$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Nur $n$ ändert sich, die Steigung bleibt gleich.'},
  L9n:{e:'Die Normale steht senkrecht auf $f$. Sie ist das Gegenstück zur Tangente.',s:['$m_f \\cdot m_g = -1$, also $m_g = -\\frac{1}{m_f}$.','$m_g$ und $P$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Kehrwert bilden und Vorzeichen wechseln: aus $2$ wird $-\\frac{1}{2}$.'},
- L10:{e:'Verkehrsschilder geben die Steigung in Prozent an.',s:['Prozent als Dezimalzahl: $12\\,\\% = 0{,}12 = m$.','$m = \\frac{\\text{Höhenunterschied}}{\\text{waagerechte Strecke}}$.','Nach der gesuchten Größe umstellen.'],a:'$100\\,\\%$ Steigung heißt $45^\\circ$, nicht senkrecht.'},
+ L10:{e:'Verkehrsschilder geben die Steigung in Prozent an.',s:['Prozent als Dezimalzahl: $12\\,\\% = 0{,}12 = m$.','Die Straße als Gerade durch den Ursprung: $y = f(x) = m \\cdot x$. Dabei ist $x$ die waagerechte Strecke und $y$ die Höhe.','Bekanntes einsetzen und nach der gesuchten Größe umstellen.'],a:'$100\\,\\%$ Steigung heißt $45^\\circ$, nicht senkrecht.'},
  L11:{e:'Der Steigungswinkel ist der Winkel zwischen Gerade und x-Achse.',s:['Es gilt $\\tan \\alpha = m$.','Winkel gesucht: $\\alpha = \\tan^{-1}(m)$ (Taschenrechner: SHIFT tan).','Steigung gesucht: $m = \\tan \\alpha$.'],a:'Der Taschenrechner muss auf Grad (DEG) stehen.'},
  Q1:{e:'Die Gleichung steht in der Scheitelpunktform $y = a(x - d)^2 + e$. Den Scheitelpunkt $S(d|e)$ kannst du ablesen.',s:['$d$ steht in der Klammer, aber mit umgekehrtem Vorzeichen: $(x - 3)^2$ heißt $d = 3$, $(x + 3)^2$ heißt $d = -3$.','$e$ ist die Zahl hinter der Klammer, mit ihrem Vorzeichen.','$a > 0$: nach oben geöffnet, $a < 0$: nach unten geöffnet.','Zahl ohne Vorzeichen größer als $1$: gestreckt (schmaler). Kleiner als $1$: gestaucht (breiter).'],a:'Fehlt die Klammer wie bei $x^2 + 4$, ist $d = 0$. Fehlt die Zahl am Ende, ist $e = 0$.'},
  Q2:{e:'Jede Parabel entsteht aus der Normalparabel $y = x^2$. In $y = a(x - d)^2 + e$ steht, was dabei passiert.',s:['$d$ verschiebt nach rechts oder links: $d > 0$ nach rechts, $d < 0$ nach links.','$e$ verschiebt nach oben oder unten: $e > 0$ nach oben, $e < 0$ nach unten.','$a$: strecken oder stauchen. Ist $a$ negativ, wird die Parabel zuerst an der x-Achse gespiegelt.'],a:'In der Klammer dreht sich das Vorzeichen um: $(x - 3)^2$ heißt $3$ nach rechts, $(x + 3)^2$ heißt $3$ nach links.'},
@@ -3110,6 +3119,20 @@ function said(t,i){
   return (weg+` Das ist der Punkt $(${x}|{${y}})$ aus der Wertetabelle.`);
 }
 /* Bild zur Rechnung (Nullstelle, Schnittpunkt, Punkte, Steigungsdreieck) */
+/* Skizze zur Steigung in Prozent (L10): Straße als Gerade y = m·x, nicht maßstabsgetreu (Paul, 14.12.2026) */
+function skizze(t){
+  const g=t.giv,z=v=>String(+(+v).toFixed(2)).replace('.',','),m=z(g.p/100);
+  const T=(x,y,s,a,c)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" font-size="15" font-style="italic" fill="${c||'#14171f'}" font-family="KaTeX_Main,serif">${s}</text>`;
+  const svg=`<svg viewBox="0 0 220 105" role="img" aria-label="Skizze: Straße als Gerade durch den Ursprung">`
+    +`<line x1="14" y1="85" x2="190" y2="85" stroke="#5b6475" stroke-dasharray="5 4"/><line x1="190" y1="85" x2="190" y2="22" stroke="#5b6475" stroke-dasharray="5 4"/>`
+    +`<path d="M182 85V77H190" fill="none" stroke="#5b6475"/><line x1="14" y1="85" x2="190" y2="22" stroke="#2d69af" stroke-width="4" stroke-linecap="round"/>`
+    +`<circle cx="14" cy="85" r="3.5" fill="#14171f"/>${T(102,101,'x')}${T(198,58,'y','start')}${T(92,40,'f','middle','#2d69af')}</svg>`;
+  const cap=(g.v===1?'Steigung gesucht: $m = \\,?$':'Steigung $'+g.p+'\\,\\%$, also $m = '+m.replace(',','{,}')+'$')+'<br>'
+    +'$x$: waagerechte Strecke'+(g.v===2?' $= \\,?$':' $= '+g.L+'\\text{ m}$')+'<br>'
+    +'$y$: Höhe'+(g.v===0?' $= \\,?$':' $= '+z(g.h).replace(',','{,}')+'\\text{ m}$');
+  return MTH.figHTML(svg)+`<p style="margin:4px 0">${KM(cap).replace(/&lt;br&gt;/g,'<br>')}</p>`;
+}
+const skHTML=t=>t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
 const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
 const bindBild=(b,el)=>{if(b)MTH.bind([...el.querySelectorAll('.fig')].pop(),b.f,b.start)};
 
@@ -3124,13 +3147,13 @@ function helpView(x){
   return {head:KM(TY(id).txt)+(t.q?'<br>'+qHTML(t):''),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id],tip:TIP(t),
     n:draw?t.tab.xs.length+1:t.sol.length,
     step:(k,done)=>draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
-      :(t.kind==='read'&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t):''),
+      :skHTML(t)+(t.kind==='read'&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t):''),
     shown:(k,done,el)=>{const fig=el.querySelector('.fig');
       if(!draw){if(done)bindBild(bl,el)}
       else if(done)MTH.bind(fig,figOf(t,true),null,HINT(t));
       else if(k)fig.querySelector('.cap').innerHTML=MTH.show(fig,figOf(t),{p:k-1})},
     fresh:()=>{const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6));e.kind=t.kind;return e},
-    ex:e=>`<p>${KM(TY(id).txt)}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)),
+    ex:e=>`<p>${KM(TY(id).txt)}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+skHTML(e)+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)),
     exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
       const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},HINT(e))},
     whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
