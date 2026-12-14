@@ -63,6 +63,8 @@
 .card .pick .btn{padding:8px 6px;font-size:15px;line-height:1.2}
 .card .pick .btn[aria-pressed=true]{background:var(--ak);color:#fff}
 .out .fin{margin:6px 0}
+.out p .katex,.out li .katex{white-space:nowrap}         /* eine Formel im Text nie mitten drin umbrechen (Paul, 14.12.2026) */
+.out li{margin:3px 0}
 .out .sol{overflow-x:auto;overflow-y:hidden}
 .out .gq{color:#111;margin-top:10px!important}
 .marks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}

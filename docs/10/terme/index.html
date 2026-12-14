@@ -133,6 +133,8 @@ button,input{font:inherit;color:inherit}
 .card .pick .btn{padding:8px 6px;font-size:15px;line-height:1.2}
 .card .pick .btn[aria-pressed=true]{background:var(--ak);color:#fff}
 .out .fin{margin:6px 0}
+.out p .katex,.out li .katex{white-space:nowrap}         /* eine Formel im Text nie mitten drin umbrechen (Paul, 14.12.2026) */
+.out li{margin:3px 0}
 .out .sol{overflow-x:auto;overflow-y:hidden}
 .out .gq{color:#111;margin-top:10px!important}
 .marks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
@@ -426,6 +428,8 @@ function fillSol(pagesId) {
     open = bad;
   });
   open.forEach(r => r.forEach(l => set(l, 1)));
+  /* Zu breite Lösung (z. B. lange Umformung „| −23x + 17“ rechts): etwas kleiner setzen, damit nichts über den Feldrand ragt */
+  all.forEach(l => { if (l.scrollWidth > l.clientWidth + 1) { const v = parseFloat(l.style.getPropertyValue('--ls')) || 1; set(l, Math.max(.8, v * l.clientWidth / l.scrollWidth * .98).toFixed(3)); } });
   const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / l.children.length)));
   rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
 }
@@ -604,7 +608,8 @@ function card(mode) {
   const btn = (m, n) => `<button type="button" class="btn o" data-m="${m}" aria-pressed="${m === mode}">${n}</button>`, E = v.expl, done = step > v.n;
   let h = `<div class="card"><div><b>Aufgabe ${cur}:</b> ${v.head}</div><span class="typ">${v.typ}</span><div class="pick">`
     + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + (v.anim ? btn('a', 'Animation ansehen') : '') + '</div>';
-  if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${o.KM(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + o.KM(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${o.KM(E.a)}</p>` : ''}${v.note || ''}</div>`;
+  const KB = s => o.KM(s).replace(/\n/g, '<br>');           // \n im Erklärtext = neue Zeile (z. B. Formeln untereinander)
+  if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${KB(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + KB(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${KB(E.a)}</p>` : ''}${v.note || ''}</div>`;
   if (mode === 's') h += `<div class="out"><div class="tip"><b>So fängst du an:</b> ${o.KM(v.tip || E.s[0])}</div>${v.step(step - 1, done)}</div>`
     + (done ? '' : '<div class="pick"><button type="button" class="btn" data-m="next">Nächster Schritt</button><button type="button" class="btn o" data-m="all">Ganze Lösung zeigen</button></div>');
   if (mode === 'b') h += `<div class="out"><h4>Neues Beispiel</h4>${v.ex(ex)}<div class="row"><button type="button" class="btn o" data-m="b">Noch ein Beispiel</button></div></div>`;
@@ -1536,7 +1541,7 @@ var EXPL = {
   T3: { e: 'Ein Faktor vor der Klammer wird mit jedem Summanden in der Klammer malgenommen.', s: ['Den Faktor vor der Klammer mit jedem Summanden malnehmen.', 'Auf die Vorzeichen achten.', 'Bei mehreren Klammern: innen anfangen.', 'Gleiche Sorten zusammenfassen.'], a: 'Steht ein Minus vor der Klammer, dreht sich jedes Vorzeichen in der Klammer um: $-(x - 3) = -x + 3$.' },
   T4: { e: 'Zwei Klammern: Jeder Summand der ersten Klammer wird mit jedem Summanden der zweiten malgenommen.', s: ['Ersten Summanden der ersten Klammer mit jedem Summanden der zweiten malnehmen.', 'Dann den zweiten Summanden der ersten Klammer genauso.', 'Gleiche Sorten zusammenfassen.'], a: 'Bei $(x + 3)(x - 2)$ entstehen vier Produkte: $x^2 - 2x + 3x - 6$.' },
   T5: { e: 'Ausklammern ist das Gegenteil von Klammern auflösen.', s: ['Den größten gemeinsamen Teiler der Zahlen suchen.', 'Die kleinste Hochzahl jeder Variablen suchen, die in allen Summanden vorkommt.', 'Beides vor die Klammer schreiben. In der Klammer steht, was übrig bleibt.', 'Probe: Klammer wieder auflösen.'], a: 'In der Klammer darf nichts Gemeinsames mehr stehen. Kommt der Faktor genau einmal vor, bleibt eine $1$: $3x + 3 = 3(x + 1)$.' },
-  T6: { e: 'Die binomischen Formeln sparen das Ausmultiplizieren.', s: ['Passende Formel suchen: $(a + b)^2 = a^2 + 2ab + b^2$, $(a - b)^2 = a^2 - 2ab + b^2$, $(a + b)(a - b) = a^2 - b^2$.', '$a$ und $b$ bestimmen.', 'Einsetzen und ausrechnen. Bei $(2x)^2$ wird auch die $2$ quadriert.'], a: 'Den mittleren Summanden $2ab$ nicht vergessen: $(x + 3)^2 \\neq x^2 + 9$.' },
+  T6: { e: 'Die binomischen Formeln sparen das Ausmultiplizieren.', s: ['Passende Formel suchen:\n$(a + b)^2 = a^2 + 2ab + b^2$\n$(a - b)^2 = a^2 - 2ab + b^2$\n$(a + b)(a - b) = a^2 - b^2$', '$a$ und $b$ bestimmen.', 'Einsetzen und ausrechnen. Bei $(2x)^2$ wird auch die $2$ quadriert.'], a: 'Den mittleren Summanden $2ab$ nicht vergessen: $(x + 3)^2 \\neq x^2 + 9$.' },
   T7: { e: 'Hier geht die binomische Formel rückwärts: Aus einer Summe wird ein Produkt.', s: ['Gibt es einen gemeinsamen Faktor? Dann zuerst ausklammern.', 'Zwei Quadrate mit Minus dazwischen: $a^2 - b^2 = (a + b)(a - b)$.', 'Drei Summanden: $a$ und $b$ sind die Wurzeln der Quadrate. Prüfen, ob der mittlere Summand $2ab$ ist.'], a: 'Passt $2ab$ nicht, ist es kein Quadrat einer Klammer.' },
   T8: { e: 'Bruchterme rechnet man wie Brüche mit Zahlen.', s: ['Kürzen geht nur bei Produkten: Zähler und Nenner zuerst als Produkt schreiben (ausklammern, binomische Formeln).', 'Plus und minus: auf den Hauptnenner erweitern.', 'Mal: Zähler mal Zähler, Nenner mal Nenner. Geteilt: mit dem Kehrwert malnehmen.', 'Definitionsmenge: Alle Zahlen, für die ein Nenner $0$ wird, gehören nicht dazu.'], a: 'Aus Summen kürzen nur die Dummen: $\\frac{x + 3}{3}$ ist nicht $x$.' },
   T9: { e: 'Potenzgesetze gelten für Potenzen mit derselben Basis oder derselben Hochzahl.', s: ['Mal: Hochzahlen addieren, $a^m \\cdot a^n = a^{m + n}$.', 'Geteilt: Hochzahlen subtrahieren, $a^m : a^n = a^{m - n}$.', 'Potenz einer Potenz: Hochzahlen malnehmen, $(a^m)^n = a^{m \\cdot n}$.', 'Gleiche Hochzahl: $a^n \\cdot b^n = (a \\cdot b)^n$.'], a: 'Eine Zahl in der Klammer wird mit potenziert: $(2x^3)^2 = 4x^6$.' },
@@ -1756,7 +1761,8 @@ function measure(html,wmm){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';l.in
 const qw=html=>{const q=$('mQ');q.innerHTML=html;return q.offsetWidth/PXMM};
 const qh=html=>{const q=$('mQ');q.innerHTML=html;return q.offsetHeight/PXMM};   // hohe Terme (Doppelbrüche) brauchen eine höhere Aufgabenzeile
 const lines=ls=>ls.map(l=>'<div>'+K(l)+'</div>').join('');
-const ffSol=x=>`<div>Falsch ist Zeile ${x.bad+1}.</div><div>${KM(x.why)}</div><div>Richtig:</div>`+lines(x.right);
+/* Lösung bei „Fehler finden“: die Zeilennummer steht schon über dem Feld, darin nur der Grund (klein) und die verbesserte Rechnung */
+const ffSol=x=>`<div style="font-size:.85em;line-height:1.3;margin-bottom:1mm">${KM(x.why)}</div>`+lines(x.right);
 const hasDef=()=>sheet.tasks.some(g=>/^T(8|10|11|12)$/.test(g.type));
 function build(){
   sheet=MT.makeSheet(st);
@@ -1766,7 +1772,7 @@ function build(){
   /* Feldgrößen: so groß wie die längste Musterlösung, mindestens 25 mm zum Rechnen */
   const blocks=sheet.tasks.map((g,i)=>{
     g.l=String(i+1);g.th=Math.max(10,Math.ceil(Math.max(...g.items.map(x=>qh(K(x.q))))+2));
-    if(g.fehler){g.items.forEach(x=>{x.html=ffSol(x)});return {g,w:80,need:Math.max(35,c5(Math.max(...g.items.map(x=>measure(x.html,80).h))+2))}}
+    if(g.fehler){g.items.forEach(x=>{x.html=ffSol(x)});return {g,w:80,need:Math.max(25,c5(Math.max(...g.items.map(x=>measure(x.html,80).h))+2))}}
     g.items.forEach(x=>{x.html=lines(x.s)});
     const wide=g.wide||g.items.some(x=>qw(K(x.q))>33||measure(x.html,40).w>38.5);const w=wide||g.items.length<4?80:40;   // zwei Teilaufgaben: nebeneinander in 80 mm
     return {g,w,need:Math.max(g.title.startsWith('Fülle')?15:25,c5(Math.max(...g.items.map(x=>measure(x.html,w).h))+2))};
@@ -1794,23 +1800,28 @@ function blockHTML(b){
   let h=`<div class="auf"><b>Aufgabe ${g.l}</b>${KM(g.title)}</div>`;
   if(g.fehler){
     h+=`<div class="g4 ff" data-l="${g.l}">`;
-    h+=g.items.map((x,i)=>`<div style="width:80mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${x.wrong.map((l,k)=>`<div class="fz${k===x.bad?' bad':''}"><span class="zn">(${k+1})</span>${K(l)}</div>`).join('')}<div class="sp"></div><div class="fl">Falsch ist Zeile <i data-v="${x.bad+1}"></i></div><div class="fd gf" data-min="${need}" style="width:80mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
+    h+=g.items.map((x,i)=>`<div style="width:80mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${x.wrong.map((l,k)=>`<div class="fz${k===x.bad?' bad':''}"><span class="zn">(${k+1})</span>${K(l)}</div>`).join('')}<div class="sp"></div><div class="fl">Falsch ist Zeile <i data-v="${x.bad+1}"></i></div><div class="fd gf ffd" data-min="${need}" style="width:80mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
     return h+'</div>';
   }
   h+=`<div class="g4${w>40?' w2':''}" data-l="${g.l}">`;
   h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq" style="height:${g.th}mm">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" data-min="${need}" style="width:${w}mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
   return h+'</div>';
 }
-/* freien Platz jeder Seite auf die Rechenfelder verteilen (nur ganze Kästchen, höchstens 160 mm mehr je Feld) */
+/* freien Platz jeder Seite auf die Rechenfelder verteilen (nur ganze Kästchen, höchstens 160 mm mehr je Feld).
+   „Fehler finden“ braucht nur Platz für die verbesserte Rechnung: dort höchstens 10 mm mehr (Paul, 14.12.2026), der Rest geht an die anderen Felder */
 function fill(){
   $('pages').querySelectorAll('.pg').forEach(pg=>{
     const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect(),kids=[...ct.children];if(!kids.length)return;
     const bottom=Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)),k=262/r.height;
     const free=(r.bottom-bottom)*k-3,fds=[...ct.querySelectorAll('.fd.gf')];
-    const n=new Set(fds.map(f=>Math.round(f.parentElement.getBoundingClientRect().top))).size;   // Zeilen zählen (bei „Fehler finden“ beginnen die Felder nebeneinander verschieden hoch)
+    const rows=l=>new Set(l.map(f=>Math.round(f.parentElement.getBoundingClientRect().top))).size;   // Zeilen zählen (bei „Fehler finden“ beginnen die Felder nebeneinander verschieden hoch)
     if(!fds.length||free<5)return;
-    const unit=Math.min(160,Math.floor(free/n/5)*5);if(unit<5)return;
-    fds.forEach(f=>f.style.height=(+f.dataset.min+unit)+'mm');
+    const ff=fds.filter(f=>f.classList.contains('ffd')),rest=fds.filter(f=>!f.classList.contains('ffd')),nF=rows(ff),nR=rows(rest);
+    const uF=Math.max(0,Math.min(10,Math.floor(free/(nF+nR)/5)*5)),uR=nR?Math.min(160,Math.floor((free-nF*uF)/nR/5)*5):0;
+    ff.forEach(f=>f.style.height=(+f.dataset.min+uF)+'mm');
+    if(uR>0)rest.forEach(f=>f.style.height=(+f.dataset.min+uR)+'mm');
+    const left=free-nF*uF-nR*Math.max(0,uR),fk=kids.filter(k=>k.querySelector('.ffd')).slice(0,-1);    // Rest: mehr Luft zwischen den Aufgaben
+    if(left>5&&fk.length)fk.forEach(k=>k.style.marginBottom=Math.min(25,left/(fk.length+1))+'mm');
   });
 }
 function applyView(){

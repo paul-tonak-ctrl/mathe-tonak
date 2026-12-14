@@ -120,7 +120,8 @@ function measure(html,wmm){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';l.in
 const qw=html=>{const q=$('mQ');q.innerHTML=html;return q.offsetWidth/PXMM};
 const qh=html=>{const q=$('mQ');q.innerHTML=html;return q.offsetHeight/PXMM};   // hohe Terme (Doppelbrüche) brauchen eine höhere Aufgabenzeile
 const lines=ls=>ls.map(l=>'<div>'+K(l)+'</div>').join('');
-const ffSol=x=>`<div>Falsch ist Zeile ${x.bad+1}.</div><div>${KM(x.why)}</div><div>Richtig:</div>`+lines(x.right);
+/* Lösung bei „Fehler finden“: die Zeilennummer steht schon über dem Feld, darin nur der Grund (klein) und die verbesserte Rechnung */
+const ffSol=x=>`<div style="font-size:.85em;line-height:1.3;margin-bottom:1mm">${KM(x.why)}</div>`+lines(x.right);
 const hasDef=()=>sheet.tasks.some(g=>/^T(8|10|11|12)$/.test(g.type));
 function build(){
   sheet=MT.makeSheet(st);
@@ -130,7 +131,7 @@ function build(){
   /* Feldgrößen: so groß wie die längste Musterlösung, mindestens 25 mm zum Rechnen */
   const blocks=sheet.tasks.map((g,i)=>{
     g.l=String(i+1);g.th=Math.max(10,Math.ceil(Math.max(...g.items.map(x=>qh(K(x.q))))+2));
-    if(g.fehler){g.items.forEach(x=>{x.html=ffSol(x)});return {g,w:80,need:Math.max(35,c5(Math.max(...g.items.map(x=>measure(x.html,80).h))+2))}}
+    if(g.fehler){g.items.forEach(x=>{x.html=ffSol(x)});return {g,w:80,need:Math.max(25,c5(Math.max(...g.items.map(x=>measure(x.html,80).h))+2))}}
     g.items.forEach(x=>{x.html=lines(x.s)});
     const wide=g.wide||g.items.some(x=>qw(K(x.q))>33||measure(x.html,40).w>38.5);const w=wide||g.items.length<4?80:40;   // zwei Teilaufgaben: nebeneinander in 80 mm
     return {g,w,need:Math.max(g.title.startsWith('Fülle')?15:25,c5(Math.max(...g.items.map(x=>measure(x.html,w).h))+2))};
@@ -158,23 +159,28 @@ function blockHTML(b){
   let h=`<div class="auf"><b>Aufgabe ${g.l}</b>${KM(g.title)}</div>`;
   if(g.fehler){
     h+=`<div class="g4 ff" data-l="${g.l}">`;
-    h+=g.items.map((x,i)=>`<div style="width:80mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${x.wrong.map((l,k)=>`<div class="fz${k===x.bad?' bad':''}"><span class="zn">(${k+1})</span>${K(l)}</div>`).join('')}<div class="sp"></div><div class="fl">Falsch ist Zeile <i data-v="${x.bad+1}"></i></div><div class="fd gf" data-min="${need}" style="width:80mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
+    h+=g.items.map((x,i)=>`<div style="width:80mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${x.wrong.map((l,k)=>`<div class="fz${k===x.bad?' bad':''}"><span class="zn">(${k+1})</span>${K(l)}</div>`).join('')}<div class="sp"></div><div class="fl">Falsch ist Zeile <i data-v="${x.bad+1}"></i></div><div class="fd gf ffd" data-min="${need}" style="width:80mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
     return h+'</div>';
   }
   h+=`<div class="g4${w>40?' w2':''}" data-l="${g.l}">`;
   h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq" style="height:${g.th}mm">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" data-min="${need}" style="width:${w}mm;height:${need}mm"><div class="ls">${x.html}</div></div></div>`).join('');
   return h+'</div>';
 }
-/* freien Platz jeder Seite auf die Rechenfelder verteilen (nur ganze Kästchen, höchstens 160 mm mehr je Feld) */
+/* freien Platz jeder Seite auf die Rechenfelder verteilen (nur ganze Kästchen, höchstens 160 mm mehr je Feld).
+   „Fehler finden“ braucht nur Platz für die verbesserte Rechnung: dort höchstens 10 mm mehr (Paul, 14.12.2026), der Rest geht an die anderen Felder */
 function fill(){
   $('pages').querySelectorAll('.pg').forEach(pg=>{
     const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect(),kids=[...ct.children];if(!kids.length)return;
     const bottom=Math.max(...kids.map(k=>k.getBoundingClientRect().bottom)),k=262/r.height;
     const free=(r.bottom-bottom)*k-3,fds=[...ct.querySelectorAll('.fd.gf')];
-    const n=new Set(fds.map(f=>Math.round(f.parentElement.getBoundingClientRect().top))).size;   // Zeilen zählen (bei „Fehler finden“ beginnen die Felder nebeneinander verschieden hoch)
+    const rows=l=>new Set(l.map(f=>Math.round(f.parentElement.getBoundingClientRect().top))).size;   // Zeilen zählen (bei „Fehler finden“ beginnen die Felder nebeneinander verschieden hoch)
     if(!fds.length||free<5)return;
-    const unit=Math.min(160,Math.floor(free/n/5)*5);if(unit<5)return;
-    fds.forEach(f=>f.style.height=(+f.dataset.min+unit)+'mm');
+    const ff=fds.filter(f=>f.classList.contains('ffd')),rest=fds.filter(f=>!f.classList.contains('ffd')),nF=rows(ff),nR=rows(rest);
+    const uF=Math.max(0,Math.min(10,Math.floor(free/(nF+nR)/5)*5)),uR=nR?Math.min(160,Math.floor((free-nF*uF)/nR/5)*5):0;
+    ff.forEach(f=>f.style.height=(+f.dataset.min+uF)+'mm');
+    if(uR>0)rest.forEach(f=>f.style.height=(+f.dataset.min+uR)+'mm');
+    const left=free-nF*uF-nR*Math.max(0,uR),fk=kids.filter(k=>k.querySelector('.ffd')).slice(0,-1);    // Rest: mehr Luft zwischen den Aufgaben
+    if(left>5&&fk.length)fk.forEach(k=>k.style.marginBottom=Math.min(25,left/(fk.length+1))+'mm');
   });
 }
 function applyView(){
