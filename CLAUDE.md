@@ -72,9 +72,9 @@ Schwierigkeit d: 0 Basis, 1 Standard, 2 Experte
 Taschenrechner tr: 0/1
 Anzahl c: Index in [4, 6, 8, 12]
 Aufgabenart fmt: 0 komplett lösen, 1 Verfahren erkennen, 2 beides (nur bei gemischt)
-Indirektes Verfahren w: 0 Horner-Schema, 1 Polynomdivision
-cfg  = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*2 + w)   // 0 … 1007
-code = cfg * 992 + seed                                // seed 0 … 991, sechsstellig mit führenden Nullen
+Indirektes Verfahren w: 0 aus, 1 Horner-Schema, 2 Polynomdivision
+cfg  = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*3 + w)   // 0 … 1511
+code = cfg * 661 + seed                                // seed 0 … 660, sechsstellig mit führenden Nullen
 ```
 
 Jedes Thema hat seine eigene 6-stellige Kodierung (siehe Kopf von `encode` in `src/themen/<slug>/gen.js`; dort gibt es zusätzlich Blätter mit nur einem Aufgabentyp für die Hilfe „Ganzes Arbeitsblatt“).
@@ -95,7 +95,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Reihenfolge wie Pauls **Ablaufplan** (Merkblatt): Schritt 1 alles auf eine Seite, Klammern auflösen, zusammenfassen (außer Produkt = 0) → Frage 1 Produkt = 0 → Nullprodukt · Frage 2 x nur in einem Summanden → Umstellen · Frage 3 jeder Summand hat ein x → Ausklammern · Frage 4 höchste Hochzahl 2 → pq-Formel · Frage 5 nur x⁴, x², Zahl → Substitution · sonst indirektes Verfahren.
 - Nur **pq-Formel**, keine abc-Formel. Vorher durch die Zahl vor x² teilen. Substitution mit `u = x²`, vorher durch die Zahl vor x⁴ teilen.
 - **Schwierigkeit:** Basis steht immer als `… = 0` da, überwiegend ganzzahlige Lösungen. Standard teils erst umformen, vereinzelt Brüche und Klammern. Experte: Fallen, Bruchkoeffizienten, Wurzellösungen, x⁶-Knobelaufgabe, beim indirekten Verfahren Nullstelle selbst raten.
-- **Indirektes Verfahren (13.12.2026):** Grad 3, in Experte auch Grad 4 (zweimal raten). Horner-Schema oder Polynomdivision ist eine Einstellung (in der Blattnummer). Basis und Standard nennen die erste Lösung unter der Aufgabe („Eine Lösung ist x₁ = 2.“), Experte rät: Teiler der Zahl ohne x in der Reihenfolge 1, −1, 2, −2, … einsetzen, höchstens drei Fehlversuche. Standard auch mit fehlender Hochzahl (0 eintragen), Restgleichung ohne Lösung, doppelt oder mit Wurzel; Experte auch mit Zahl vor x³ (erst teilen). Die Zahlen des Quotienten sind nie 0. Gemischt enthält ab Standard und ab 6 Aufgaben genau eine solche Aufgabe. Die Polynomdivision steht in einem breiten Feld (170 mm), daneben die pq-Formel. Darstellung wie `latex/mathe-tonak_Extra-Blatt_Indirekte_Verfahren.tex`.
+- **Indirektes Verfahren (13.12.2026):** Grad 3, in Experte auch Grad 4 (zweimal raten). Einstellung „Indirektes Verfahren: Aus · Horner-Schema · Polynomdivision“ (in der Blattnummer); beim Öffnen der Seite immer **aus** (Paul, 14.12.2026), dann kommt es weder in „Gemischt“ noch in „Verfahren erkennen“ vor. Basis und Standard nennen die erste Lösung unter der Aufgabe („Eine Lösung ist x₁ = 2.“), Experte rät: Teiler der Zahl ohne x in der Reihenfolge 1, −1, 2, −2, … einsetzen, höchstens drei Fehlversuche. Standard auch mit fehlender Hochzahl (0 eintragen), Restgleichung ohne Lösung, doppelt oder mit Wurzel; Experte auch mit Zahl vor x³ (erst teilen). Die Zahlen des Quotienten sind nie 0. Eingeschaltet enthält Gemischt ab Standard und ab 6 Aufgaben genau eine solche Aufgabe. Die Polynomdivision steht in einem breiten Feld (170 mm), daneben die pq-Formel. Darstellung wie `latex/mathe-tonak_Extra-Blatt_Indirekte_Verfahren.tex`.
 - **Ohne Taschenrechner:** Lösungen exakt (z. B. `√5`, Brüche). **Mit Taschenrechner:** glatte Lösungen erlaubt, sonst auf 2 Nachkommastellen runden (≈).
 - **Notation:** `x₁ = …, x₂ = …`; Umformungen rechts mit Strich (`| −3`, `| :2`); Null steht links (`0 = …`); Dezimalkomma; negative Basen in Klammern, z. B. `(−3)²`; **kein Antwortsatz**.
 - Aufgabenformulierungen gemischt: „Berechne die Nullstellen der Funktion.“ und „Löse die Gleichung.“ Beide Gruppen mit gerader Aufgabenzahl.

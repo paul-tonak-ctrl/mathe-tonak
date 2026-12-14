@@ -14,7 +14,7 @@
    PICTURE: das echte A4-Blatt, live erzeugt, groß in der Mitte.
    COLOUR and TYPE: Papierweiß, Tinte, ein Akzentblau (#2d69af) wie auf den Blättern; Lösungen Dunkelblau. Source Sans 3 für die Bedienung, KaTeX/Computer Modern auf dem Blatt.
    LAYOUT: Einstellungen links (unter 900px oben), Blattvorschau rechts, Hilfe unter dem Blatt. */
-:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#14171d);--panel:light-dark(#ffffff,#1d2129);--ink:light-dark(#14171f,#e9ecf2);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#d8dde6,#323846);--ak:#2d69af;--ak2:light-dark(#e8f0fa,#1f2d42);--lsg:#14328c}
+:root{color-scheme:dark;--bg:light-dark(#eef1f5,#14171d);--panel:light-dark(#ffffff,#1d2129);--ink:light-dark(#14171f,#e9ecf2);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#d8dde6,#323846);--ak:#2d69af;--ak2:light-dark(#e8f0fa,#1f2d42);--lsg:#14328c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -168,7 +168,8 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .sol .pd>span.u{border-bottom:1px solid currentColor}
 .sol .pd>span.tl{text-align:left}
 </style>
-<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt */try{var t=localStorage.getItem('mathe-tonak-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
+var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
 <style id="sheetcss">
 .pg{width:210mm;height:297mm;background:#fff;color:#111;position:relative;overflow:hidden;font-family:KaTeX_Main,"Latin Modern Roman","Times New Roman",serif;font-size:11pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg .hd{position:absolute;left:20mm;right:20mm;top:11mm;display:grid;grid-template-columns:1fr auto 1fr;border-bottom:.6pt solid #111;padding-bottom:1.2mm;font-size:10.5pt}
@@ -346,17 +347,15 @@ function seg(id, opts, get, set, dis) {
 }
 
 /* Hell/Dunkel: ohne gespeicherte Wahl gilt die Einstellung des Geräts */
-const darkMQ = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: dark)') : null;   // null in Node (Tests)
-function themeNow() { return document.documentElement.dataset.theme || (darkMQ && darkMQ.matches ? 'dark' : 'light'); }
+function themeNow() { return document.documentElement.dataset.theme || 'dark'; }   // Standard Dunkel, unabhängig vom Gerät
 function themeCtl() {
   if (!$('sTheme')) return;
   seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
     const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
-    try { localStorage.setItem('mathe-tonak-theme', t); } catch (e) {}
+    try { localStorage.setItem('mathe-tonak-thema', t); } catch (e) {}
     themeCtl();
   });
 }
-if (darkMQ) darkMQ.addEventListener('change', themeCtl);
 
 /* Blattnummer mit Themen-Kennung: "1-482193" = Thema 1, Blatt 482193 (Generator-Version 1).
    Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
@@ -2230,13 +2229,13 @@ var GTYPES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'T11'];
 function makeGrund(R, type, d) { return TT.grund(R, type, d, { v: 'x', noGap: true }); }
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ---------- */
-/* cfg = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*2 + w)   w: 0 Horner-Schema, 1 Polynomdivision (indirektes Verfahren) */
-var VERF = ['mix', 'N', 'U', 'A', 'P', 'S', 'I'], CNT = [4, 6, 8, 12], NCFG = 1008, VAR = 992;
-function encode(s) { var cfg = (((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt) * 2 + (s.w ? 1 : 0)); return String(cfg * VAR + s.seed).padStart(6, '0'); }
+/* cfg = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*3 + w)   w: indirektes Verfahren 0 aus, 1 Horner-Schema, 2 Polynomdivision */
+var VERF = ['mix', 'N', 'U', 'A', 'P', 'S', 'I'], CNT = [4, 6, 8, 12], NCFG = 1512, VAR = 661;
+function encode(s) { var cfg = (((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt) * 3 + (s.w || 0)); return String(cfg * VAR + s.seed).padStart(6, '0'); }
 function decode(code) {
   var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
   var cfg = Math.floor(n / VAR), seed = n % VAR; if (cfg >= NCFG) return null;
-  var w = cfg % 2; cfg = Math.floor(cfg / 2); var fmt = cfg % 3; cfg = Math.floor(cfg / 3); var c = cfg % 4; cfg = Math.floor(cfg / 4); var tr = cfg % 2 === 1; cfg = Math.floor(cfg / 2); var d = cfg % 3; var v = Math.floor(cfg / 3);
+  var w = cfg % 3; cfg = Math.floor(cfg / 3); var fmt = cfg % 3; cfg = Math.floor(cfg / 3); var c = cfg % 4; cfg = Math.floor(cfg / 4); var tr = cfg % 2 === 1; cfg = Math.floor(cfg / 2); var d = cfg % 3; var v = Math.floor(cfg / 3);
   return { v: v, d: d, tr: tr, c: c, fmt: fmt, w: w, seed: seed };
 }
 
@@ -2247,7 +2246,7 @@ function makeSheet(s) {
   var fmt = verf === 'mix' ? s.fmt : 0;
   if (fmt === 1 || fmt === 2) {
     var rows = fmt === 1 ? { 4: 8, 6: 10, 8: 12, 12: 13 }[n] : 6, pool = [];
-    while (pool.length < rows) pool = pool.concat(R.shuffle(['N', 'U', 'A', 'P', 'S', 'I']));
+    while (pool.length < rows) pool = pool.concat(R.shuffle(s.w ? ['N', 'U', 'A', 'P', 'S', 'I'] : ['N', 'U', 'A', 'P', 'S']));   // indirekt nur, wenn eingeschaltet
     pool = pool.slice(0, rows);
     for (i = 0; i < rows; i++) sheet.recog.push(makeRecog(R, pool[i], s.d));
   }
@@ -2255,14 +2254,14 @@ function makeSheet(s) {
     var list = [];
     if (verf === 'mix') {
       while (list.length < n) list = list.concat(R.shuffle(['N', 'U', 'A', 'P', 'S'])); list = list.slice(0, n);
-      if (s.d >= 1 && n >= 6) list[R.int(0, n - 1)] = 'I';     // ab Standard eine Aufgabe zum indirekten Verfahren
+      if (s.w && s.d >= 1 && n >= 6) list[R.int(0, n - 1)] = 'I';     // eingeschaltet: ab Standard eine Aufgabe zum indirekten Verfahren
     }
     else for (i = 0; i < n; i++) list.push(verf);
     var seen = {};
     list.forEach(function (v) {
       var t, key, tries = 0;
       do { t = makeTask(R, v, s.d, s.tr); key = taskTex(t); tries++; } while (seen[key] && tries < 30);
-      seen[key] = 1; t.tex = key; t.w = s.w ? 1 : 0; sheet.tasks.push(t);
+      seen[key] = 1; t.tex = key; t.w = s.w === 2 ? 1 : 0; sheet.tasks.push(t);
     });
     // Aufteilen: Aufgabe "Nullstellen" (f) und "Löse die Gleichung" (0 = …, a = b) – beide Gruppen mit gerader Anzahl
     var others = sheet.tasks.filter(function (t) { return t.kind !== 'eq'; }), E = sheet.tasks.length - others.length;
@@ -2296,18 +2295,19 @@ const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){r
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2?K(p):esc(p)).join('');
 const NAMES=MT.NAMES, VERF=MT.VERF;
 const LAB={mix:'Gemischt',N:'Nullprodukt',U:'Umstellen',A:'Ausklammern',P:'pq-Formel',S:'Substitution',I:'Indirekt'};
-const WEG=['Horner-Schema','Polynomdivision'];
+const WEG=['Aus','Horner-Schema','Polynomdivision'];
 const DIFF=['Basis','Standard','Experte'];
 const ABC='abcdefghijklmnop';
 
 let st={v:0,d:1,tr:false,c:1,fmt:0,w:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=true, view='A', sheet=null;
 try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-gl')||'null');if(sv&&typeof sv.v==='number'){st=Object.assign(st,sv,{seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+st.w=0;if(VERF[st.v]==='I')st.v=0;    // indirektes Verfahren ist beim Öffnen immer aus (Paul, 14.12.2026)
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
-  seg('sV',VERF.map(v=>LAB[v]),()=>st.v,i=>{st.v=i;if(i>0)st.fmt=0;regen()});
-  seg('sW',WEG,()=>st.w?1:0,i=>{st.w=i;regen()});$('bW').hidden=!(st.v===0||VERF[st.v]==='I');
+  seg('sV',VERF.map(v=>LAB[v]),()=>st.v,i=>{st.v=i;if(VERF[i]==='I'&&!st.w)st.w=1;if(i>0)st.fmt=0;regen()});
+  seg('sW',WEG,()=>st.w||0,i=>{st.w=i;if(!i&&VERF[st.v]==='I')st.v=0;regen()});$('bW').hidden=!(st.v===0||VERF[st.v]==='I');
   seg('sF',['Komplett lösen','Verfahren erkennen','Beides'],()=>st.v>0?0:st.fmt,i=>{st.fmt=i;regen()},i=>st.v>0&&i>0);
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>st.tr?1:0,i=>{st.tr=i===1;regen()});
@@ -2411,7 +2411,7 @@ function headHTML(){
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl)h+=`<div class="box"><b class="t">So gehst du vor</b><div>${sheet.recog.length&&!sheet.tasks.length?
     'Kreuze an, mit welchem Verfahren du die Gleichung löst. <b>Du musst nicht rechnen.</b><br>Steht noch nicht auf einer Seite '+K('0')+'? Dann bringe zuerst alles auf eine Seite (<b>Schritt 1</b>). Beantworte danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach.':
-    VERF[st.v]==='I'?'<b>1.</b> Finde eine Lösung '+K('x_1')+': Ist sie nicht angegeben, setze die Teiler der Zahl ohne '+K('x')+' ein <span style="white-space:nowrap">('+K('1, -1, 2, -2, \\ldots')+')</span>, bis '+K('0')+' herauskommt.<br><b>2.</b> '+(st.w?'Polynomdivision durch '+K('(x - x_1)'):'Horner-Schema mit '+K('x_1'))+'. Fehlt eine Hochzahl, trage eine '+K('0')+' ein. Der Rest muss '+K('0')+' sein.<br><b>3.</b> Löse die neue Gleichung mit dem Ablaufplan und gib alle Lösungen an.':
+    VERF[st.v]==='I'?'<b>1.</b> Finde eine Lösung '+K('x_1')+': Ist sie nicht angegeben, setze die Teiler der Zahl ohne '+K('x')+' ein <span style="white-space:nowrap">('+K('1, -1, 2, -2, \\ldots')+')</span>, bis '+K('0')+' herauskommt.<br><b>2.</b> '+(st.w===2?'Polynomdivision durch '+K('(x - x_1)'):'Horner-Schema mit '+K('x_1'))+'. Fehlt eine Hochzahl, trage eine '+K('0')+' ein. Der Rest muss '+K('0')+' sein.<br><b>3.</b> Löse die neue Gleichung mit dem Ablaufplan und gib alle Lösungen an.':
     '<b>1.</b> Setze '+K('f(x)=0')+' bzw. bringe alles auf eine Seite, sodass auf einer Seite '+K('0')+' steht.<br><b>2.</b> Wähle mit dem Ablaufplan das Verfahren und trage es ein.<br><b>3.</b> Rechne Schritt für Schritt und gib alle Lösungen an.'}</div></div>`;
   return h;
 }
@@ -2501,9 +2501,9 @@ function helpView(x){
     note:x.r?'<p><b>Hinweis zu dieser Aufgabe:</b> '+hintHTML(t.hint)+'</p>':'',
     n:x.r?2:1+t.sol.rows.length,
     step:k=>x.r?(k?'<p class="fin">'+hintHTML(t.hint)+'</p>':'')+(k>1?V:''):(k?V+'<p class="fin">'+KM(E.e)+'</p>':'')+(k>1?`<div class="sol">${solHTML({rows:t.sol.rows.slice(0,k-1)})}</div>`:''),
-    fresh:kann&&(()=>MT.oneTask(verf,st.d,st.tr,Math.floor(Math.random()*1e6),st.w)),
+    fresh:kann&&(()=>MT.oneTask(verf,st.d,st.tr,Math.floor(Math.random()*1e6),st.w===2)),
     ex:e=>`<p>${K(e.tex)}</p>${e.given!==undefined?'<p>Eine Lösung ist '+K('x_1 = '+e.given)+'.</p>':''}${V}<div class="sol">${weg(e)}</div>`,
-    whole:kann&&(()=>{st.v=VERF.indexOf(verf);st.fmt=0;st.c=1;regen(true)})};
+    whole:kann&&(()=>{st.v=VERF.indexOf(verf);if(verf==='I'&&!st.w)st.w=1;st.fmt=0;st.c=1;regen(true)})};
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(sheet.tasks.map(t=>({l:t.label,t})),sheet.grund.map(g=>({l:g.l,g})))});
 

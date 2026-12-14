@@ -587,13 +587,13 @@ var GTYPES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'T11'];
 function makeGrund(R, type, d) { return TT.grund(R, type, d, { v: 'x', noGap: true }); }
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ---------- */
-/* cfg = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*2 + w)   w: 0 Horner-Schema, 1 Polynomdivision (indirektes Verfahren) */
-var VERF = ['mix', 'N', 'U', 'A', 'P', 'S', 'I'], CNT = [4, 6, 8, 12], NCFG = 1008, VAR = 992;
-function encode(s) { var cfg = (((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt) * 2 + (s.w ? 1 : 0)); return String(cfg * VAR + s.seed).padStart(6, '0'); }
+/* cfg = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*3 + w)   w: indirektes Verfahren 0 aus, 1 Horner-Schema, 2 Polynomdivision */
+var VERF = ['mix', 'N', 'U', 'A', 'P', 'S', 'I'], CNT = [4, 6, 8, 12], NCFG = 1512, VAR = 661;
+function encode(s) { var cfg = (((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt) * 3 + (s.w || 0)); return String(cfg * VAR + s.seed).padStart(6, '0'); }
 function decode(code) {
   var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
   var cfg = Math.floor(n / VAR), seed = n % VAR; if (cfg >= NCFG) return null;
-  var w = cfg % 2; cfg = Math.floor(cfg / 2); var fmt = cfg % 3; cfg = Math.floor(cfg / 3); var c = cfg % 4; cfg = Math.floor(cfg / 4); var tr = cfg % 2 === 1; cfg = Math.floor(cfg / 2); var d = cfg % 3; var v = Math.floor(cfg / 3);
+  var w = cfg % 3; cfg = Math.floor(cfg / 3); var fmt = cfg % 3; cfg = Math.floor(cfg / 3); var c = cfg % 4; cfg = Math.floor(cfg / 4); var tr = cfg % 2 === 1; cfg = Math.floor(cfg / 2); var d = cfg % 3; var v = Math.floor(cfg / 3);
   return { v: v, d: d, tr: tr, c: c, fmt: fmt, w: w, seed: seed };
 }
 
@@ -604,7 +604,7 @@ function makeSheet(s) {
   var fmt = verf === 'mix' ? s.fmt : 0;
   if (fmt === 1 || fmt === 2) {
     var rows = fmt === 1 ? { 4: 8, 6: 10, 8: 12, 12: 13 }[n] : 6, pool = [];
-    while (pool.length < rows) pool = pool.concat(R.shuffle(['N', 'U', 'A', 'P', 'S', 'I']));
+    while (pool.length < rows) pool = pool.concat(R.shuffle(s.w ? ['N', 'U', 'A', 'P', 'S', 'I'] : ['N', 'U', 'A', 'P', 'S']));   // indirekt nur, wenn eingeschaltet
     pool = pool.slice(0, rows);
     for (i = 0; i < rows; i++) sheet.recog.push(makeRecog(R, pool[i], s.d));
   }
@@ -612,14 +612,14 @@ function makeSheet(s) {
     var list = [];
     if (verf === 'mix') {
       while (list.length < n) list = list.concat(R.shuffle(['N', 'U', 'A', 'P', 'S'])); list = list.slice(0, n);
-      if (s.d >= 1 && n >= 6) list[R.int(0, n - 1)] = 'I';     // ab Standard eine Aufgabe zum indirekten Verfahren
+      if (s.w && s.d >= 1 && n >= 6) list[R.int(0, n - 1)] = 'I';     // eingeschaltet: ab Standard eine Aufgabe zum indirekten Verfahren
     }
     else for (i = 0; i < n; i++) list.push(verf);
     var seen = {};
     list.forEach(function (v) {
       var t, key, tries = 0;
       do { t = makeTask(R, v, s.d, s.tr); key = taskTex(t); tries++; } while (seen[key] && tries < 30);
-      seen[key] = 1; t.tex = key; t.w = s.w ? 1 : 0; sheet.tasks.push(t);
+      seen[key] = 1; t.tex = key; t.w = s.w === 2 ? 1 : 0; sheet.tasks.push(t);
     });
     // Aufteilen: Aufgabe "Nullstellen" (f) und "Löse die Gleichung" (0 = …, a = b) – beide Gruppen mit gerader Anzahl
     var others = sheet.tasks.filter(function (t) { return t.kind !== 'eq'; }), E = sheet.tasks.length - others.length;
