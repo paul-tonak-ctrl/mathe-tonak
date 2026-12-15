@@ -7,9 +7,15 @@
        vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
    version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
+   vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 8 die der Funktionen; gen.js und Test hat es selbst.
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
   klassen: [
+    { k: 8, titel: 'Klasse 8', bereiche: [
+      { titel: 'Themen der Klasse 8', text: 'Der Stoff dieses Schuljahres', themen: [
+        { id: 7, slug: 'lineare-funktionen', titel: 'Lineare Funktionen', text: 'Steigung, Graph zeichnen, Funktionsgleichung aufstellen, Nullstelle, Schnittpunkt, Sachaufgaben', fertig: true, version: 1, eingefroren: false, vorlage: 'funktionen' }
+      ] }
+    ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
       { titel: 'Themen der Klasse 10', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution, Horner-Schema', fertig: true, version: 1, eingefroren: false },

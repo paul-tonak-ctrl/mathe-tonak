@@ -7,7 +7,8 @@ const MT = require('../../src/themen/funktionen/gen.js');
 const katex = require('../../docs/katex/katex.min.js');
 const MTT = require('../../src/shared/terme.js');
 
-module.exports = function () {
+/* nur: nur diese Funktion mit den Prüfungen aufrufen (Klasse 8 prüft damit seine eigenen Blätter, test/themen/lineare-funktionen.js) */
+module.exports = function (nur) {
 
 let bad = 0, count = 0;
 const near = (a, b, eps) => Math.abs(a - b) < (eps || 1e-9) * (1 + Math.abs(b));
@@ -227,6 +228,8 @@ function check(t, tr) {
   }
   texAll(t);
 }
+
+if (nur) { nur((t, tr) => { count++; try { check(t, tr); } catch (e) { err(t, e.message); } }, msg => { bad++; if (bad < 20) console.log(msg); }); return { name: '', count, bad }; }
 
 for (const art of [0, 1, 2]) for (let sp = 0; sp < 3; sp++) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let c = 0; c < 4; c++) {
   for (let k = 0; k < 40; k++) {

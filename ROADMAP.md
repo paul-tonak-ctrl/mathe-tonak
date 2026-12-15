@@ -13,6 +13,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [ ] **(P)** Terme und Rechenregeln ansehen: Aufgaben je Stufe, Fehlermuster, Kasten-Regeln, Bild zur binomischen Formel in der Hilfe
 - [ ] **Exponentialfunktionen** (Kennung 6): **(P)** Material
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
+- [ ] **Lineare Funktionen Klasse 8** (Kennung 7, Seite `/8/lineare-funktionen/`): gebaut, noch nicht veröffentlicht. Nutzt Generator und Seite der Funktionen mit (`klasse8()` in `gen.js`, `vorlage` in `src/themen.js`), ohne quadratische Funktionen, Normale und Steigungswinkel. **(P)** Seite ansehen
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben
 - [x] **Lineare Funktionen, Schwerpunkt „Verstehen und Anwenden“** (15.12.2026): L13 Funktionswert und Stelle, L14 Steigung, L15 Zeichnen ohne Wertetabelle, L16 Eigenschaften und Aussagen, L17 Sachaufgaben a)–d) mit 12 Situationen, je drei Stufen
 - [x] **Graphen verstehen** (15.12.2026): L18 Zuordnen, L19 Ablesen, L20 Einfluss von m und n, L21 Lage zweier Geraden, je drei Stufen, mit Hilfe in kleinen Schritten

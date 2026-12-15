@@ -65,7 +65,7 @@ a.tile .st{background:var(--ak);color:#fff}
 {
 const {$,esc,seg}=MTC, BASE='%BASE%';
 const KL=MT_THEMEN.klassen;
-let ki=0;
+let ki=Math.max(0,KL.findIndex(x=>x.k===10));   // ohne gespeicherte Wahl: Klasse 10
 try{const k=localStorage.getItem('mathe-tonak-klasse');const i=KL.findIndex(x=>String(x.k)===k||k&&String(x.k).split('-').includes(k));if(i>=0)ki=i}catch(e){}
 
 function render(){

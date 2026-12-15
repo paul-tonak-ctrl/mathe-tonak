@@ -21,7 +21,7 @@ for (const t of THEMEN.alle()) {
   }
   if (!/^[a-z0-9-]+$/.test(t.slug || '')) fail(`Adresse „${t.slug}“ bei „${t.titel}“: nur a–z, 0–9, -`);
   const key = t.klasse + '/' + t.slug; if (slugs.has(key)) fail(`Adresse ${key} doppelt`); slugs.add(key);
-  if (t.fertig) for (const f of [`src/themen/${t.slug}/app.html`, `src/themen/${t.slug}/gen.js`, `test/themen/${t.slug}.js`])
+  if (t.fertig) for (const f of [`src/themen/${t.vorlage || t.slug}/app.html`, `src/themen/${t.slug}/gen.js`, `test/themen/${t.slug}.js`])
     if (!fs.existsSync(path.join(__dirname, '..', f))) fail(`„${t.titel}“ ist fertig, aber ${f} fehlt`);
   if (t.fertig && (!Number.isInteger(t.version) || t.version < 1 || t.version > 26 || typeof t.eingefroren !== 'boolean'))
     fail(`„${t.titel}“ ist fertig und braucht version (1 bis 26) und eingefroren (true/false)`);

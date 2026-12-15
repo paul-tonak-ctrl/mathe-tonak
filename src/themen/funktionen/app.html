@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lineare und quadratische Funktionen · Klasse 10 · mathe-tonak</title>
+<title>%TITEL% · Klasse %KLASSE% · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
 <meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zu linearen und quadratischen Funktionen: Steigung und y-Achsenabschnitt, Graph zeichnen mit Wertetabelle, Funktionsgleichung ablesen und aufstellen, Nullstellen, Punktprobe, Schnittpunkte, Parallele und Normale, Steigungsdreieck, Eigenschaften linearer Funktionen, Sachaufgaben, Steigung in Prozent, Steigungswinkel, Parabel, Scheitelpunkt, Scheitelpunktform, Normalform, quadratische Ergänzung, pq-Formel. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
@@ -11,6 +11,7 @@
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
 .out .schr{margin:8px 0;padding-left:22px}.out .schr li{margin:7px 0}.out .schr li:last-child{font-weight:600}.out .schr .sol{margin:2px 0}   /* Lösung in kleinen Schritten (L15), der neue Schritt ist fett */
+.seg[hidden]{display:none}.pan h3[hidden]+.seg[hidden]+h3{margin-top:0}                 /* Klasse 8: ohne Auswahl der Funktionsart */
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -41,11 +42,11 @@
 </head>
 <body>
 
-<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Lineare und quadratische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Funktionsart</h3><div class="seg" id="sArt"></div>
+  <h3 id="hArt">Funktionsart</h3><div class="seg" id="sArt"></div>
   <h3>Schwerpunkt</h3><div class="seg" id="sSp"></div>
   <div id="bNeu" hidden><h3 style="margin-top:14px">Aufgabenart</h3><div class="seg" id="sN"></div></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
@@ -53,7 +54,7 @@
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#3-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#%ID%-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
 </aside>
 
@@ -95,7 +96,8 @@
 <script>
 {
 const {$,esc,seg}=MTC;
-const THEMA=3, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const THEMA=%ID%, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const LIN=!!MT.nurLinear, MERK=LIN?'mathe-tonak-lf':'mathe-tonak-fu';   // Klasse 8 nutzt diese Seite mit: nur lineare Funktionen, eigene gespeicherte Einstellungen
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
 const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
@@ -111,13 +113,14 @@ const artOf=ty=>MT.TYPES[ty-1].id[0]==='Q'?2:1;                // Funktionsart e
 const KURZ={L1:25,Q1:30,Q2:30};                             // Ableseaufgaben mit kurzer Antwort: höchstens so viele mm Rechenfeld
 const ABC='abcdefghijklmnop';
 
-let st={art:0,sp:0,d:1,tr:false,c:1,ty:0,seed:0};st.seed=zufall();
+let st={art:LIN?1:0,sp:0,d:1,tr:false,c:1,ty:0,seed:0};st.seed=zufall();
 let anl=true, view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(st.sp===3)st.art=1;st.seed=zufall();anl=sv.anl!==false}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem(MERK)||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(LIN||st.sp===3)st.art=1;st.seed=zufall();anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
   seg('sArt',ART,()=>st.ty&&st.ty<=ALT?-1:st.art,i=>{st.art=i;st.ty=0;if(st.sp===3&&i!==1)st.sp=0;regen()});
+  $('hArt').hidden=$('sArt').hidden=LIN;
   seg('sSp',SP,()=>st.ty&&st.ty<=ALT?-1:st.sp,i=>{st.sp=i;st.ty=0;if(i===3)st.art=1;regen()});
   seg('sN',NEU,()=>st.ty?st.ty-ALT:0,i=>{st.ty=i?ALT+i:0;regen()});$('bNeu').hidden=st.sp!==3;
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;if(st.ty<=ALT)st.ty=0;regen()});
@@ -126,7 +129,7 @@ function controls(){
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
   $('anl').checked=anl;
 }
-function save(){try{localStorage.setItem('mathe-tonak-fu',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
+function save(){try{localStorage.setItem(MERK,JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
 function regen(newSeed){if(newSeed)st.seed=zufall();st.seed%=MT.varCount(st);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
@@ -161,7 +164,7 @@ function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f
 const c5=x=>Math.ceil(x/5)*5;
 function build(){
   sheet=MT.makeSheet(st);
-  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):ART[st.art]+' · '+SP[st.sp]} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
+  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):(LIN?'':ART[st.art]+' · ')+SP[st.sp]} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
   $('iCode').value='';
   const items=[];let an=1;
   sheet.groups.forEach(g=>{
@@ -196,7 +199,7 @@ function build(){
     for(let k=1;gn+k<=gItems.length;k++){const M=balance(items.concat(gItems.slice(0,gn+k)),pages.length,headH);if(!M)break;if(M.c+15000*k<B.c+15000*top){B=M;top=k}}
     gis=gItems.slice(0,gn+top);B=balance(items.concat(gis),pages.length,headH)}
   pages=B.pages;
-  const render=()=>$('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd${(st.ty||st.art)?'':' lang'}"><span>Mathematik Klasse 10</span><span>${TITEL[st.ty?artOf(st.ty):st.art]}</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
+  const render=()=>$('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd${(st.ty||st.art)?'':' lang'}"><span>Mathematik Klasse %KLASSE%</span><span>${TITEL[st.ty?artOf(st.ty):st.art]}</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
@@ -482,7 +485,7 @@ $('anl').onchange=e=>{anl=e.target.checked;save();build()};
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);
-  if(!p)return 'Bitte die Blattnummer eingeben, z. B. 3-482193.';
+  if(!p)return 'Bitte die Blattnummer eingeben, z. B. '+THEMA+'-482193.';
   if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
     if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
     return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}

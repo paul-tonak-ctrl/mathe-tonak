@@ -166,6 +166,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 @keyframes mkin{from{opacity:0}}
 @media print{.film,.qs,.hint,.ani,.hopen .help{display:none!important}}
 .out .schr{margin:8px 0;padding-left:22px}.out .schr li{margin:7px 0}.out .schr li:last-child{font-weight:600}.out .schr .sol{margin:2px 0}   /* Lösung in kleinen Schritten (L15), der neue Schritt ist fett */
+.seg[hidden]{display:none}.pan h3[hidden]+.seg[hidden]+h3{margin-top:0}                 /* Klasse 8: ohne Auswahl der Funktionsart */
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
@@ -246,7 +247,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Funktionsart</h3><div class="seg" id="sArt"></div>
+  <h3 id="hArt">Funktionsart</h3><div class="seg" id="sArt"></div>
   <h3>Schwerpunkt</h3><div class="seg" id="sSp"></div>
   <div id="bNeu" hidden><h3 style="margin-top:14px">Aufgabenart</h3><div class="seg" id="sN"></div></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
@@ -291,9 +292,15 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
        vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
    version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
+   vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 8 die der Funktionen; gen.js und Test hat es selbst.
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
   klassen: [
+    { k: 8, titel: 'Klasse 8', bereiche: [
+      { titel: 'Themen der Klasse 8', text: 'Der Stoff dieses Schuljahres', themen: [
+        { id: 7, slug: 'lineare-funktionen', titel: 'Lineare Funktionen', text: 'Steigung, Graph zeichnen, Funktionsgleichung aufstellen, Nullstelle, Schnittpunkt, Sachaufgaben', fertig: true, version: 1, eingefroren: false, vorlage: 'funktionen' }
+      ] }
+    ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
       { titel: 'Themen der Klasse 10', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution, Horner-Schema', fertig: true, version: 1, eingefroren: false },
@@ -3816,9 +3823,11 @@ var BY_D = [
   ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9'],
   ['Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9']
 ];
+/* Klasse 8 (Seite „Lineare Funktionen“): ohne Normale und Steigungswinkel, in Experte dafür Parallele */
+var OHNE8 = { L9n: 1, L11: 1 }, BY_8 = [BY_D[0], BY_D[1], ['L2', 'L3', 'L4', 'L5', 'L6', 'L8', 'L9p', 'L10']];
 var DRAW = { L1: 1, L2: 1, L3: 1, Q1: 1, Q2: 1, Q3: 1, Q4: 1 };
-function available(art, sp, d, tr) {
-  return (art === 2 ? BY_Q : BY_D)[d].filter(function (id) { return (sp === 0 || (sp === 1) === !!DRAW[id]) && (id !== 'L11' || tr); });
+function available(art, sp, d, tr, k8) {
+  return (k8 ? BY_8 : art === 2 ? BY_Q : BY_D)[d].filter(function (id) { return (sp === 0 || (sp === 1) === !!DRAW[id]) && (id !== 'L11' || tr); });
 }
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ----------
@@ -3857,14 +3866,14 @@ function decode(code) {
 
 /* ---------- Ein ganzes Blatt ---------- */
 function makeTask(R, id, d, tr, k) { var t = GEN[id](R, d, tr, k); t.typ = id; t.d = d; return t; }
-function makeSheet(s) {
+function makeSheet(s, k8) {
   var code = encode(s), R = makeRng(s.seed * 7919 + parseInt(code, 10)), n = CNT[s.c], pairs = n / 2, i;
   var sheet = { code: code, s: s, groups: [], grund: [] };
   var list = [];
   if (istNeu(s)) sheet.groups = neuGroups(R, s, pairs);
   else if (s.ty) { for (i = 0; i < pairs; i++) list.push(TYPES[s.ty - 1].id); }
   else {
-    var fill = function (art, m) { var av = available(art, s.sp, s.d, s.tr), pool = []; while (pool.length < m + (art === 2 ? 2 : 0)) pool = pool.concat(R.shuffle(av)); var L = pool.slice(0, m);
+    var fill = function (art, m) { var av = available(art, s.sp, s.d, s.tr, k8), pool = []; while (pool.length < m + (art === 2 ? 2 : 0)) pool = pool.concat(R.shuffle(av)); var L = pool.slice(0, m);
       if (art === 2 && m < 4 && L.indexOf('Q1') >= 0 && L.indexOf('Q2') >= 0) L[Math.max(L.indexOf('Q1'), L.indexOf('Q2'))] = pool.slice(m).filter(function (q) { return L.indexOf(q) < 0; })[0] || 'Q3';   // nicht zwei kurze Aufgaben auf einem kleinen Blatt
       list = list.concat(L); };
     var withApp = s.d === 2 && s.sp !== 1 && pairs >= 3 && R.f() < 0.5;      // Anwendung selten: nur Experte, nicht auf jedem Blatt
@@ -3896,8 +3905,18 @@ function makeSheet(s) {
 /* Ein einzelnes Beispiel desselben Typs (Hilfe); v, k: Variante und Teilaufgabe ab L13 */
 function oneTask(id, d, tr, seed, v, k) { if (TIDX[id] >= ALT) return makeNeu(makeRng(seed), id, d, tr, v, k); return makeTask(makeRng(seed), id, d, tr || id === 'L11'); }
 
-return { makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, available: available,
+/* Ableger für Klasse 8: dieselben Aufgaben und dieselbe Kodierung der 6 Stellen, aber nur lineare Funktionen.
+   Nummern mit anderen Einstellungen (gemischt, quadratisch, L9n, L11) gibt es dort nicht. Wird von themen/lineare-funktionen/gen.js benutzt. */
+function klasse8() {
+  return Object.assign({}, API, { nurLinear: true,
+    makeSheet: function (s) { return makeSheet(s, true); },
+    available: function (art, sp, d, tr) { return available(1, sp, d, tr, true); },
+    decode: function (code) { var s = decode(code); return s && s.art === 1 && !(s.ty && OHNE8[TYPES[s.ty - 1].id]) ? s : null; } });
+}
+
+var API = { klasse8: klasse8, makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, available: available,
   TYPES: TYPES, TIDX: TIDX, CNT: CNT, VAR: VAR, NCFG: NCFG, ALT: ALT, NVAR: NVAR, varCount: varCount, VARS: VARS, SACH: SACH, sachaufgabe: sachaufgabe, F: F, makeRng: makeRng };
+return API;
 })();
 if (typeof module !== 'undefined') module.exports = MT;
 
@@ -3906,6 +3925,7 @@ if (typeof module !== 'undefined') module.exports = MT;
 {
 const {$,esc,seg}=MTC;
 const THEMA=3, BASE='../../';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const LIN=!!MT.nurLinear, MERK=LIN?'mathe-tonak-lf':'mathe-tonak-fu';   // Klasse 8 nutzt diese Seite mit: nur lineare Funktionen, eigene gespeicherte Einstellungen
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
 const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
@@ -3921,13 +3941,14 @@ const artOf=ty=>MT.TYPES[ty-1].id[0]==='Q'?2:1;                // Funktionsart e
 const KURZ={L1:25,Q1:30,Q2:30};                             // Ableseaufgaben mit kurzer Antwort: höchstens so viele mm Rechenfeld
 const ABC='abcdefghijklmnop';
 
-let st={art:0,sp:0,d:1,tr:false,c:1,ty:0,seed:0};st.seed=zufall();
+let st={art:LIN?1:0,sp:0,d:1,tr:false,c:1,ty:0,seed:0};st.seed=zufall();
 let anl=true, view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-fu')||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(st.sp===3)st.art=1;st.seed=zufall();anl=sv.anl!==false}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem(MERK)||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(LIN||st.sp===3)st.art=1;st.seed=zufall();anl=sv.anl!==false}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
   seg('sArt',ART,()=>st.ty&&st.ty<=ALT?-1:st.art,i=>{st.art=i;st.ty=0;if(st.sp===3&&i!==1)st.sp=0;regen()});
+  $('hArt').hidden=$('sArt').hidden=LIN;
   seg('sSp',SP,()=>st.ty&&st.ty<=ALT?-1:st.sp,i=>{st.sp=i;st.ty=0;if(i===3)st.art=1;regen()});
   seg('sN',NEU,()=>st.ty?st.ty-ALT:0,i=>{st.ty=i?ALT+i:0;regen()});$('bNeu').hidden=st.sp!==3;
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;if(st.ty<=ALT)st.ty=0;regen()});
@@ -3936,7 +3957,7 @@ function controls(){
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
   $('anl').checked=anl;
 }
-function save(){try{localStorage.setItem('mathe-tonak-fu',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
+function save(){try{localStorage.setItem(MERK,JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
 function regen(newSeed){if(newSeed)st.seed=zufall();st.seed%=MT.varCount(st);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
@@ -3971,7 +3992,7 @@ function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f
 const c5=x=>Math.ceil(x/5)*5;
 function build(){
   sheet=MT.makeSheet(st);
-  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):ART[st.art]+' · '+SP[st.sp]} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
+  $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):(LIN?'':ART[st.art]+' · ')+SP[st.sp]} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
   $('iCode').value='';
   const items=[];let an=1;
   sheet.groups.forEach(g=>{
@@ -4292,7 +4313,7 @@ $('anl').onchange=e=>{anl=e.target.checked;save();build()};
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);
-  if(!p)return 'Bitte die Blattnummer eingeben, z. B. 3-482193.';
+  if(!p)return 'Bitte die Blattnummer eingeben, z. B. '+THEMA+'-482193.';
   if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
     if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
     return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}

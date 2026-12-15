@@ -1,11 +1,13 @@
 // Baut die Website aus src/ nach docs/
 //   src/start/index.html                      ->  docs/index.html                     (Startseite)
 //   src/themen/<slug>/app.html + gen.js       ->  docs/<klasse>/<slug>/index.html     (jedes fertige Thema)
+//   src/themen/<vorlage>/app.html + <slug>/gen.js  (Thema mit vorlage in themen.js: nutzt die Seite eines anderen Themas mit)
 //   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden: Animationen, lädt die Seite erst auf Klick nach)
 //   src/vorschau/<name>.html                   ->  docs/vorschau/<name>.html          (nur lokal, nicht im Git: Bausteine ansehen)
 // Platzhalter: /*@include pfad*/ (Datei aus src/ einsetzen), /*GEN*/ (gen.js des Themas),
-//              %BASE% (relativer Weg zur Wurzel von docs/), %PDF% (true = echtes PDF)
+//              %BASE% (relativer Weg zur Wurzel von docs/), %PDF% (true = echtes PDF),
+//              %ID%, %TITEL%, %KLASSE% (Thema aus themen.js)
 // Aufruf: node build.js
 const fs = require('fs');
 const path = require('path');
@@ -16,11 +18,13 @@ const THEMEN = require('./src/themen.js');
 function includes(text) {
   return text.replace(/\/\*@include ([\w\/.-]+)\*\//g, (_, p) => includes(fs.readFileSync(path.join(src, p), 'utf8').trimEnd()));
 }
-function page(template, out, base, gen) {
+function page(template, out, base, gen, t) {
   let html = includes(fs.readFileSync(template, 'utf8'));
-  if (gen) html = html.replace('/*GEN*/', () => fs.readFileSync(gen, 'utf8'));
+  if (gen) html = html.replace('/*GEN*/', () => includes(fs.readFileSync(gen, 'utf8')));
+  if (t) html = html.split('%ID%').join(t.id).split('%TITEL%').join(t.titel).split('%KLASSE%').join(t.klasse);
+  if (t && t.vorlage) html = html.replace(/(<meta name="claude:search" content=")[^"]*/, (_, a) => `${a}Übungsblatt-Generator für Mathematik Klasse ${t.klasse} zum Thema ${t.titel}: ${t.text}. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.`);
   html = html.split('%BASE%').join(base).split('%PDF%').join('true');
-  const left = html.match(/%(BASE|PDF)%|\/\*(GEN|@include)[^*]*\*\//);
+  const left = html.match(/%(BASE|PDF|ID|TITEL|KLASSE)%|\/\*(GEN|@include)[^*]*\*\//);
   if (left) throw new Error(`${path.relative(root, template)}: Platzhalter ${left[0]} nicht ersetzt`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
@@ -32,7 +36,7 @@ fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favico
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;
   const dir = path.join(src, 'themen', t.slug);
-  page(path.join(dir, 'app.html'), path.join(docs, String(t.klasse), t.slug, 'index.html'), '../../', path.join(dir, 'gen.js'));
+  page(path.join(src, 'themen', t.vorlage || t.slug, 'app.html'), path.join(docs, String(t.klasse), t.slug, 'index.html'), '../../', path.join(dir, 'gen.js'), t);
   const anim = path.join(dir, 'anim.js');
   if (fs.existsSync(anim)) { fs.copyFileSync(anim, path.join(docs, String(t.klasse), t.slug, 'anim.js')); console.log(`docs/${t.klasse}/${t.slug}/anim.js kopiert (${Math.round(fs.statSync(anim).size / 1024)} KB, nur auf Klick)`); }
 }

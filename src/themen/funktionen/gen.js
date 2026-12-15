@@ -1684,9 +1684,11 @@ var BY_D = [
   ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9'],
   ['Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9']
 ];
+/* Klasse 8 (Seite „Lineare Funktionen“): ohne Normale und Steigungswinkel, in Experte dafür Parallele */
+var OHNE8 = { L9n: 1, L11: 1 }, BY_8 = [BY_D[0], BY_D[1], ['L2', 'L3', 'L4', 'L5', 'L6', 'L8', 'L9p', 'L10']];
 var DRAW = { L1: 1, L2: 1, L3: 1, Q1: 1, Q2: 1, Q3: 1, Q4: 1 };
-function available(art, sp, d, tr) {
-  return (art === 2 ? BY_Q : BY_D)[d].filter(function (id) { return (sp === 0 || (sp === 1) === !!DRAW[id]) && (id !== 'L11' || tr); });
+function available(art, sp, d, tr, k8) {
+  return (k8 ? BY_8 : art === 2 ? BY_Q : BY_D)[d].filter(function (id) { return (sp === 0 || (sp === 1) === !!DRAW[id]) && (id !== 'L11' || tr); });
 }
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ----------
@@ -1725,14 +1727,14 @@ function decode(code) {
 
 /* ---------- Ein ganzes Blatt ---------- */
 function makeTask(R, id, d, tr, k) { var t = GEN[id](R, d, tr, k); t.typ = id; t.d = d; return t; }
-function makeSheet(s) {
+function makeSheet(s, k8) {
   var code = encode(s), R = makeRng(s.seed * 7919 + parseInt(code, 10)), n = CNT[s.c], pairs = n / 2, i;
   var sheet = { code: code, s: s, groups: [], grund: [] };
   var list = [];
   if (istNeu(s)) sheet.groups = neuGroups(R, s, pairs);
   else if (s.ty) { for (i = 0; i < pairs; i++) list.push(TYPES[s.ty - 1].id); }
   else {
-    var fill = function (art, m) { var av = available(art, s.sp, s.d, s.tr), pool = []; while (pool.length < m + (art === 2 ? 2 : 0)) pool = pool.concat(R.shuffle(av)); var L = pool.slice(0, m);
+    var fill = function (art, m) { var av = available(art, s.sp, s.d, s.tr, k8), pool = []; while (pool.length < m + (art === 2 ? 2 : 0)) pool = pool.concat(R.shuffle(av)); var L = pool.slice(0, m);
       if (art === 2 && m < 4 && L.indexOf('Q1') >= 0 && L.indexOf('Q2') >= 0) L[Math.max(L.indexOf('Q1'), L.indexOf('Q2'))] = pool.slice(m).filter(function (q) { return L.indexOf(q) < 0; })[0] || 'Q3';   // nicht zwei kurze Aufgaben auf einem kleinen Blatt
       list = list.concat(L); };
     var withApp = s.d === 2 && s.sp !== 1 && pairs >= 3 && R.f() < 0.5;      // Anwendung selten: nur Experte, nicht auf jedem Blatt
@@ -1764,7 +1766,17 @@ function makeSheet(s) {
 /* Ein einzelnes Beispiel desselben Typs (Hilfe); v, k: Variante und Teilaufgabe ab L13 */
 function oneTask(id, d, tr, seed, v, k) { if (TIDX[id] >= ALT) return makeNeu(makeRng(seed), id, d, tr, v, k); return makeTask(makeRng(seed), id, d, tr || id === 'L11'); }
 
-return { makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, available: available,
+/* Ableger für Klasse 8: dieselben Aufgaben und dieselbe Kodierung der 6 Stellen, aber nur lineare Funktionen.
+   Nummern mit anderen Einstellungen (gemischt, quadratisch, L9n, L11) gibt es dort nicht. Wird von themen/lineare-funktionen/gen.js benutzt. */
+function klasse8() {
+  return Object.assign({}, API, { nurLinear: true,
+    makeSheet: function (s) { return makeSheet(s, true); },
+    available: function (art, sp, d, tr) { return available(1, sp, d, tr, true); },
+    decode: function (code) { var s = decode(code); return s && s.art === 1 && !(s.ty && OHNE8[TYPES[s.ty - 1].id]) ? s : null; } });
+}
+
+var API = { klasse8: klasse8, makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, available: available,
   TYPES: TYPES, TIDX: TIDX, CNT: CNT, VAR: VAR, NCFG: NCFG, ALT: ALT, NVAR: NVAR, varCount: varCount, VARS: VARS, SACH: SACH, sachaufgabe: sachaufgabe, F: F, makeRng: makeRng };
+return API;
 })();
 if (typeof module !== 'undefined') module.exports = MT;
