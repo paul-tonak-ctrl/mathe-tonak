@@ -161,6 +161,8 @@ Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claud
 - Titel groß und fett, darunter klein Schwierigkeit und Hilfsmittel. Kein Name, kein Datum.
 - Kasten „So gehst du vor“ (blauer Rahmen #2d69af, hellblauer Hintergrund) ist optional.
 - Rechenfelder: 5-mm-Karos, **nur ganze Kästchen**, 80 mm breit (zwei nebeneinander) bzw. 40 mm (Grundlagen, vier nebeneinander). „Verfahren: ____“ unter der Aufgabe.
+- **Polynomdivisionen immer über die ganze Breite** (170 mm) und dafür flach (Paul, 15.12.2026); die Felder werden gleichmäßig auf die Seiten verteilt, bei „Nur Division“ wächst das Grundlagen-Training mit.
+- `build()` jeder Themenseite endet mit `MTS.nachSchriften(build)`: Beim ersten Öffnen wird sonst mit der Ersatzschrift gemessen, und Feldbreiten stimmen nicht.
 - **Jede Seite füllen:** freier Platz geht in die Rechenfelder. Keine halbleeren Seiten.
 - Aufgabenblätter schwarz-weiß mit wenig Blau als Akzent; Lösungen dunkelblau (#0f2a78). Auf dem Lösungsblatt liegt ein weißer Schleier über dem **ganzen** Karofeld (60 %), die Linien sind nur ganz fein zu sehen; kein weißer Hintergrund je Zeile. Koordinatensysteme behalten ihr normales Karo.
 - **Lösungen nutzen den Platz (Paul, 12.12.2026):** `MTS.fillSol` macht die Musterlösung in allen Themen bis 1,25-fach größer und die Zeilen luftiger, wenn im Rechenfeld viel frei ist (Felder nebeneinander gleich groß). Breite Rechenfelder: knappe Felder in zwei oder drei Spalten, große Felder eine beschriftete Zeile je Rechnung (Mittellinie, Amplitude, Periode …). Neue Themen rufen `MTS.fillSol('pages')` in `applyView` auf.

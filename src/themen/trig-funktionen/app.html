@@ -194,7 +194,7 @@ function build(){
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();
+  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function headHTML(){
   const has=(...ids)=>sheet.groups.some(g=>g.items.some(t=>ids.includes(t.typ)));

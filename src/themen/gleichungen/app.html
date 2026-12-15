@@ -119,11 +119,12 @@ function save(){try{localStorage.setItem('mathe-tonak-gl',JSON.stringify(Object.
 function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
-/* split: im breiten Feld steht die Polynomdivision links, der Rest rechts daneben */
+/* split: im breiten Feld steht die (letzte) Polynomdivision links, der Rest rechts daneben.
+   Bei zwei Divisionen (4. Grad) steht die erste über die ganze Breite darüber, sonst wird die Lösung höher als die Seite */
 function solHTML(c,split){
-  const pi=c.rows.map(r=>r.t).indexOf('pd');
-  if(split&&pi>=0&&c.rows.filter(r=>r.t==='pd').length===1)
-    return '<div class="sp2'+(c.res?' nw':'')+'"><div>'+solHTML({rows:c.rows.slice(0,pi+1)})+'</div><div>'+solHTML({rows:c.rows.slice(pi+1)})+'</div></div>';
+  const ar=c.rows.map(r=>r.t),pi=ar.lastIndexOf('pd'),p0=pi>0?ar.lastIndexOf('pd',pi-1)+1:0;
+  if(split&&pi>=0)
+    return (p0?solHTML({rows:c.rows.slice(0,p0)}):'')+'<div class="sp2'+(c.res?' nw':'')+'"><div>'+solHTML({rows:c.rows.slice(p0,pi+1)})+'</div><div>'+solHTML({rows:c.rows.slice(pi+1)})+'</div></div>';
   const out=[];let grp=[];
   const flush=()=>{if(!grp.length)return;
     const body=grp.map(r=>`${r.l} &${r.rel} ${r.r}`+(r.op?` &\\quad& \\mid ${r.op}`:' &&')).join(' \\\\ ');
@@ -155,7 +156,8 @@ function build(){
   $('iCode').value='';
   const fT=sheet.tasks.filter(t=>t.kind==='f'), eT=sheet.tasks.filter(t=>t.kind!=='f'&&t.kind!=='d'), dT=sheet.tasks.filter(t=>t.kind==='d');
   const grp=[[fT,'Berechne die Nullstellen der Funktion.'],[eT,'Löse die Gleichung.'],[dT,(st.w===2?'Berechne mit der Polynomdivision.':'Berechne mit dem Horner-Schema.')+(st.d===2?' Es kann ein Rest bleiben.':'')]].filter(x=>x[0].length);
-  grp.forEach(([list])=>{list.forEach(t=>{t.sol=MT.solveTask(t,st.tr);t.html=solHTML(t.sol);t.wide=measure(t.html,80).w>80.5;if(t.wide){t.html=solHTML(t.sol,true);if(t.kind==='d'&&measure(t.html,170).w>170.5)t.html=solHTML(t.sol)}t.need=c5(measure(t.html,t.wide?170:80).h+3)});list.sort((a,b)=>a.wide-b.wide||a.need-b.need)});
+  grp.forEach(([list])=>{list.forEach(t=>{t.sol=MT.solveTask(t,st.tr);t.html=solHTML(t.sol);t.wide=(t.verf==='I'&&!!t.w)||measure(t.html,80).w>80.5;   // Polynomdivision immer über die ganze Breite (Paul, 15.12.2026)
+    if(t.wide){t.html=solHTML(t.sol,true);if(t.kind==='d'&&measure(t.html,170).w>170.5)t.html=solHTML(t.sol)}t.need=c5(measure(t.html,t.wide?170:80).h+3)});list.sort((a,b)=>a.wide-b.wide||a.need-b.need)});
   dT.forEach(t=>{const w=qwid('a)&nbsp;'+K(t.tex+' ='));t.qs=!t.wide&&w>79?Math.floor(7900/w)/100:1});   // lange Aufgabenzeile (4. Grad) etwas kleiner statt umbrechen
   grp.sort((a,b)=>Math.max(a[0][0].need,(a[0][1]||a[0][0]).need)-Math.max(b[0][0].need,(b[0][1]||b[0][0]).need));   // kleinere Aufgabengruppe zuerst
   let gb=sheet.grund.map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
@@ -192,9 +194,15 @@ function build(){
     items.concat(gis).forEach(it=>{let cur=pages[pages.length-1];if(cur.used+it.h>CAP&&cur.items.length){cur={items:[],used:0};pages.push(cur)}cur.items.push(it);cur.used+=it.h});
     // Schlussseite nur mit Grundlagen: letzte Rechenzeile davor mitnehmen, wenn es passt
     const L=pages[pages.length-1],Pv=pages[pages.length-2];
-    if(Pv&&L.items.every(i=>i.k==='gr')){const rs=Pv.items.filter(i=>i.k==='row');const mv=rs[rs.length-1];
+    if(Pv&&L.items.every(i=>i.k==='gr')&&!Pv.items.some(i=>i.k==='gr')){   // sonst stünde eine Rechenaufgabe hinter dem Grundlagen-Training
+      const rs=Pv.items.filter(i=>i.k==='row');const mv=rs[rs.length-1];
       if(mv&&rs.length>=2&&L.used+mv.h<=CAP){Pv.items.splice(Pv.items.indexOf(mv),1);Pv.used-=mv.h;L.items.unshift(mv);L.used+=mv.h;
         if(!mv.first){mv.first=true;mv.cont=true;mv.h+=7}}}
+    // Polynomdivisionen: breite Felder gleichmäßig verteilen, sonst wird ein Feld auf der letzten Seite riesig
+    for(let i=pages.length-1;i>0;i--){const A=pages[i-1],B=pages[i];
+      for(;;){const m=A.items[A.items.length-1];
+        if(A.items.length<2||m.k!=='row'||!m.r[0].wide||m.first||B.items[0].k!=='row'||B.used+m.h>CAP||Math.abs(A.used-B.used-2*m.h)>A.used-B.used)break;
+        A.items.pop();A.used-=m.h;B.items.unshift(m);B.used+=m.h}}
     return pages;
   }
   let gis=gItems.slice(),pages=paginate(gis);
@@ -205,7 +213,7 @@ function build(){
   [[true,false],[false,true],[true,true]].forEach(o=>{if(o[0]&&grp.length<2)return;const n=lay(o[0],o[1]).length;if(n<bn){bn=n;best=o}});
   const pages=lay(best[0],best[1]);
   $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Gleichungen lösen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(it=>itemHTML(it,true)).join('')}</div></div>`).join('');
-  fill();applyView();fit();MTH.reset();
+  fill();applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function headHTML(){
   let h=`<h1>${sheet.recog.length&&!sheet.tasks.length?'Welches Verfahren passt?':sheet.recog.length?'Gleichungen lösen':st.v>0?'Übung: '+esc(DIV()?DNAME():NAMES[VERF[st.v]]):'Nullstellen und Gleichungen'}</h1>`;
@@ -250,7 +258,12 @@ function fill(){
     let n=rows.size,unit;
     let cap=400;if(!n){fds=[...ct.querySelectorAll('.fd.gf')];n=new Set(fds.map(f=>Math.round(f.getBoundingClientRect().top))).size;cap=ct.querySelector('table')?400:20}
     if(!fds.length||free<5)return;
-    unit=Math.min(cap,Math.floor(free/n/5)*5);if(unit<5)return;
+    unit=Math.min(cap,Math.floor(free/n/5)*5);
+    // Nur Division: das Grundlagen-Training wächst mit (bis 30 mm je Zeile), damit die Divisionskästen flach bleiben
+    const gf=DIV()&&rows.size?[...ct.querySelectorAll('.fd.gf')]:[];
+    if(gf.length){const m=new Set(gf.map(f=>Math.round(f.getBoundingClientRect().top))).size,u=Math.min(30,Math.floor(free/(n+m)/5)*5);
+      gf.forEach(f=>f.style.height=(+f.dataset.min+u)+'mm');unit=Math.floor((free-m*u)/n/5)*5}
+    if(unit<5)return;
     fds.forEach(f=>f.style.height=(+f.dataset.min+unit)+'mm');
   });
 }

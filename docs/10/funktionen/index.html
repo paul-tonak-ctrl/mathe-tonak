@@ -433,7 +433,8 @@ function fillSol(pagesId) {
   open.forEach(r => r.forEach(l => set(l, 1)));
   /* Zu breite Lösung (z. B. lange Umformung „| −23x + 17“ rechts): etwas kleiner setzen, damit nichts über den Feldrand ragt */
   all.forEach(l => { if (l.scrollWidth > l.clientWidth + 1) { const v = parseFloat(l.style.getPropertyValue('--ls')) || 1; set(l, Math.max(.8, v * l.clientWidth / l.scrollWidth * .98).toFixed(3)); } });
-  const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / l.children.length)));
+  const zeilen = l => l.children.length + [...l.querySelectorAll(':scope>.sp2')].reduce((s, e) => s - 1 + Math.max(...[...e.children].map(c => c.children.length)), 0);   // zwei Spalten: die längere zählt
+  const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / zeilen(l))));
   rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
 }
 
@@ -518,7 +519,16 @@ function sheetDoc(base, html, mode, title) {
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${title}</title><link rel="stylesheet" href="${base}katex/katex.min.css"><style>${$('sheetcss').textContent} body{margin:0;background:#888}@media screen{.pg{margin:10px auto}}</style></head><body><div class="${mode === 'L' ? 'show-lsg' : ''}">${html}</div><script>addEventListener('load',function(){setTimeout(function(){print()},600)})<\/script></body></html>`;
 }
 
-return { fitPages, fillSol, makePDF, sheetDoc };
+/* Am Ende von build() aufrufen: Waren beim Messen noch nicht alle Schriften geladen (erstes Öffnen), das Blatt
+   danach noch einmal setzen. Sonst stimmen Feldbreiten und Höhen nicht, weil mit der Ersatzschrift gemessen wurde. */
+let fontWait = false, fontRuns = 0;
+function nachSchriften(build) {
+  if (fontWait || fontRuns > 4 || !document.fonts || document.fonts.status !== 'loading') return;
+  fontWait = true; fontRuns++;
+  document.fonts.ready.then(() => { fontWait = false; build(); });
+}
+
+return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
 })();
 /* mathe-tonak · Koordinatensystem als SVG (Funktionen, trigonometrische Funktionen, Exponentialfunktionen)
    Läuft im Browser und in Node (liefert nur Text, braucht kein KaTeX).
@@ -2959,7 +2969,7 @@ function build(){
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();
+  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function headHTML(){
   const has=id=>sheet.groups.some(g=>g.typ===id);

@@ -145,7 +145,7 @@ function build(){
   let pages=pack(CAP);const P=pages.length,total=headH+blocks.reduce((s,b)=>s+b.h,0);
   for(let cap=Math.max(total/P,...blocks.map(b=>b.h));cap<CAP;cap+=2){const t=pack(cap);if(t.length<=P){pages=t;break}}
   $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Terme und Rechenregeln</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(blockHTML).join('')}</div></div>`).join('');
-  fill();applyView();fit();MTH.reset();
+  fill();applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function headHTML(B){
   const title=st.ty?'Übung: '+esc(TNAME(TT.TYPES[st.ty-1].id)):st.fmt===1?'Fehler finden':st.b?esc(BLAB[st.b]):'Terme und Rechenregeln';
