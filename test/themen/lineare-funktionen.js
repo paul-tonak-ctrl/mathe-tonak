@@ -20,8 +20,8 @@ module.exports = function () {
       for (const g of sh.groups) {
         gesehen.add(g.typ); n += g.items.length;
         if (!/^L\d+p?$/.test(g.typ) || g.typ === 'L11') fail('Typ ' + g.typ + ' gehört nicht zu Klasse 8 ' + wo);
-        if (soll && !/^L1[3-7]$/.test(soll) && g.typ !== soll) fail('falscher Typ ' + wo);
-        if (!/^L1[3-7]$/.test(g.typ)) g.items.forEach(t => check(t, s.tr));          // L13–L17: alle Blätter prüft schon funktionen.js
+        if (soll && !/^L(1[3-9]|2[01])$/.test(soll) && g.typ !== soll) fail('falscher Typ ' + wo);
+        if (!/^L(1[3-9]|2[01])$/.test(g.typ)) g.items.forEach(t => check(t, s.tr));          // ab L13: alle Blätter prüft schon funktionen.js
       }
       if (s.sp < 3 && !s.ty && n !== MT.CNT[s.c]) fail('Falsche Aufgabenzahl ' + wo);
       return sh;
@@ -31,13 +31,13 @@ module.exports = function () {
     }
     MT.TYPES.forEach((t, i) => {
       for (let d = 0; d < 3; d++) for (let k = 0; k < 8; k++) {
-        const s = { art: 1, sp: i >= MT.ALT ? 3 : 0, d, tr: k % 2 === 1, c: k % 4, ty: i + 1, seed: k * 23 }, nr = MT.encode(s);
+        const s = { art: 1, sp: i >= MT.ALT ? 3 : 0, d, tr: k % 2 === 1, c: k % 4, ty: i + 1, seed: k * 13 }, nr = MT.encode(s);
         if (/^Q|^L9n$|^L11$/.test(t.id)) { if (MT.decode(nr)) fail('Nummer ' + nr + ' (' + t.id + ') dürfte es in Klasse 8 nicht geben'); }
         else if (JSON.stringify(blatt(s, t.id)) !== JSON.stringify(MT10.makeSheet(s))) fail('Blatt mit einem Typ weicht von Klasse 10 ab ' + t.id);
       }
     });
     for (const art of [0, 2]) if (MT.decode(MT.encode({ art, sp: 0, d: 1, tr: false, c: 1, ty: 0, seed: 5 }))) fail('Nummer für gemischt oder quadratisch angenommen');
-    for (const id of ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9p', 'L10', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17']) if (!gesehen.has(id)) fail(id + ' kommt nie vor');
+    for (const id of ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9p', 'L10', 'L12', 'L13', 'L14', 'L15', 'L16', 'L17', 'L18', 'L19', 'L20', 'L21']) if (!gesehen.has(id)) fail(id + ' kommt nie vor');
 
     /* Seite: Klasse, Titel und Kennung eingesetzt, nichts von Klasse 10 in Kopfzeile und Titel */
     const datei = path.join(__dirname, '../../docs/8/lineare-funktionen/index.html');
