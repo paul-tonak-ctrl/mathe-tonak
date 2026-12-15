@@ -25,6 +25,8 @@
 .pg .hd.lang{grid-template-columns:auto 1fr auto}          /* langer Titel bei „Gemischt“ */
 .pg table.wt.eng td{font-size:8.8pt}                       /* 7 Werte mit Komma */
 .pg .tq.tx .katex{white-space:nowrap}
+/* Zahlen und Formeln im Satz so groß wie der Text (KaTeX: sonst 1,21em); allein stehende Terme bleiben größer */
+.sa .katex,.pg .auf .katex,.pg .box .katex{font-size:1em}
 .pg .tq.br{line-height:1.8}                               /* Brüche in umbrechenden Zeilen überlappen sonst (L13–L17) */
 .pg .wt .lv{visibility:hidden;color:#0f2a78}.show-lsg .pg .wt .lv{visibility:visible}
 .pg .ks2 .kl{display:none}.show-lsg .pg .ks2 .kl{display:block}.show-lsg .pg .ks2 .ka{display:none}
@@ -141,7 +143,9 @@ const tabHTML=(t,upto)=>t.tab.gx?`<table class="wt gap">${[['x',t.tab.xs,t.tab.g
 /* yr: gemeinsamer y-Bereich der Zeile, damit die Bilder von a) und b) gleich groß sind und die x-Achsen auf einer Höhe liegen */
 const ksHTML=(t,yr)=>{const D=s=>MTK.draw(Object.assign({},s,{y:Object.assign({},s.y,{min:yr[0],max:yr[1]})})).svg;return `<div class="ks2"><div class="ka">${D(t.ks.a)}</div><div class="kl">${D(t.ks.l)}</div></div>`};
 const yRow=(r,kind)=>{const m=kind==='draw'||kind==='plot'?3:2;return [Math.min(-m,...r.map(t=>t.ks.l.y.min)),Math.max(m,...r.map(t=>t.ks.l.y.max))]};
-const qHTML=t=>t.q?KM(t.q).replace(/\n/g,'<br>'):'';
+const SATZ=q=>/[A-Za-zÄÖÜäöüß]{3,}/.test(q.replace(/\$[^$]*\$/g,' ').replace(/\bund\b/g,' '));   // Text mit Wörtern (nicht nur „… und …“)
+const SA=h=>`<span class="sa">${h}</span>`;
+const qHTML=t=>{if(!t.q)return '';const h=KM(t.q).replace(/\n/g,'<br>');return SATZ(t.q)?SA(h):h};
 const QK=t=>t.v!==undefined&&/frac/.test(t.q)?' br':'';       // Aufgabentext mit Brüchen: mehr Zeilenabstand (nur L13–L17)
 const TXT=t=>t.txt===undefined?TY(t.typ).txt:t.txt;           // L13–L17: Aufgabenstellung je Variante und Stufe
 
@@ -419,8 +423,8 @@ const TIPN={
 const lueckHTML=t=>t.typ==='L13'?`<h4>Ausgefüllt</h4><div class="fig"><div class="pg">${tabHTML(t,1)}</div></div>`:'';
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]||MTT.EXPL[x.g.type]);
-  const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t),kopf=e=>(e.kontext?KM(e.kontext)+'<br>':TXT(e)?KM(TXT(e))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
-  return {head:t.v===undefined?KM(TY(id).txt)+(t.q?'<br>'+qHTML(t):''):kopf(t),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id+(id==='L17'?'abcd'[t.k]:t.v===undefined?'':t.v)],tip:TIP(t),
+  const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t),kopf=e=>(e.kontext?SA(KM(e.kontext))+'<br>':TXT(e)?SA(KM(TXT(e)))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
+  return {head:t.v===undefined?SA(KM(TY(id).txt))+(t.q?'<br>'+qHTML(t):''):kopf(t),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id+(id==='L17'?'abcd'[t.k]:t.v===undefined?'':t.v)],tip:TIP(t),
     n:draw?t.tab.xs.length+1:t.sol.length,
     step:(k,done)=>draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
       :skHTML(t)+(t.ks&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t)+(t.tab?lueckHTML(t):''):''),
@@ -429,7 +433,7 @@ function helpView(x){
       else if(done)MTH.bind(fig,figOf(t,true),null,HINT(t));
       else if(k)fig.querySelector('.cap').innerHTML=MTH.show(fig,figOf(t),{p:k-1})},
     fresh:()=>{const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6),t.v,t.k);e.kind=e.kind||t.kind;return e},
-    ex:e=>(e.v===undefined?`<p>${KM(TY(id).txt)}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`:`<div>${kopf(e)}</div>`)+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+skHTML(e)+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)+(e.tab?lueckHTML(e):'')),
+    ex:e=>(e.v===undefined?`<p>${SA(KM(TY(id).txt))}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`:`<div>${kopf(e)}</div>`)+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+skHTML(e)+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)+(e.tab?lueckHTML(e):'')),
     exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
       const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},HINT(e))},
     whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'?2:1;st.seed=zufall();controls();build()}};

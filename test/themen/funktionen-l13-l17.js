@@ -10,6 +10,10 @@ const seite = require('fs').readFileSync(require('path').join(__dirname, '../../
 const QK = new Function('return ' + /const QK=(t=>.*?);\s*\/\//.exec(seite)[1])(), abstand = +/\.pg \.tq\.br\{line-height:([\d.]+)\}/.exec(seite)[1];
 if (abstand < 1.75 || !seite.includes("${tx?' tx':''}${QK(t)}") || QK({ q: '$\\frac{1}{2}$' }) !== '') err({ typ: 'L13', d: 0, q: '', sol: [] }, 'Zeilenabstand für Brüche fehlt');
 
+/* Formeln im Satz sind so groß wie der Text, allein stehende Terme bleiben größer */
+const SATZ = new Function('return ' + /const SATZ=(q=>.*?);\s*\/\//.exec(seite)[1])();
+if (!seite.includes('.sa .katex,.pg .auf .katex,.pg .box .katex{font-size:1em}') || !SATZ('Wie hoch ist der Preis nach $3$ Minuten?') || SATZ('$f(x) = 2x$ und $g(x) = x$') || SATZ('$m = 2, \; P(3|4)$')) err({ typ: 'L17', d: 0, q: '', sol: [] }, 'Schriftgröße im Satz fehlt');
+
 const near = (a, b, eps) => Math.abs(a - b) < (eps || 1e-9) * (1 + Math.abs(b));
 const ZAHL = '-?(?:\\\\frac\\{\\d+\\}\\{\\d+\\}|\\d+(?:\\{,\\}\\d+)?)';
 const NUMS = new RegExp(ZAHL, 'g');
@@ -255,6 +259,7 @@ return function check(t) {
   for (const r of t.sol) if (r.t === 'row') texOk('\\begin{aligned}' + r.l + ' &' + r.rel + ' ' + r.r + '\\end{aligned}' + (r.op ? ' \\mid ' + r.op : ''), t.typ + t.v);
   if (t.tab) t.tab.xs.concat(t.tab.ys).forEach(y => texOk(y, t.typ));
   if (!t.sol.length) err(t, 'Lösungsweg fehlt');
+  if (t.typ === 'L17' && !SATZ(t.q)) err(t, 'Sachaufgabe nicht als Satz erkannt');
   if (/frac/.test(t.q) && QK(t) !== ' br') err(t, 'Zeilenabstand für Brüche fehlt');
 };
 };
