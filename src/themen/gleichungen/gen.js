@@ -266,28 +266,70 @@ function horner(p, r) {
   for (var i = 1; i < a.length; i++) { var m = q[i - 1].mul(r); low.push(m); q.push(a[i].add(m)); }
   return { a: a, low: low, q: q.slice(0, a.length - 1), rest: q[a.length - 1] };
 }
-function hornerTex(h, lab) {
+function hornerTex(h, lab, upto) {       // upto: nur die ersten Spalten ausgefüllt (Hilfe, Schritt für Schritt)
+  var m = upto === undefined ? h.low.length : upto, cut = function (a, k) { return a.map(function (x, i) { return i < k ? x : ''; }).join(' & '); };
   return '\\begin{array}{r|' + new Array(h.a.length + 1).join('r') + '}' +
     ' & ' + h.a.map(fracTex).join(' & ') + ' \\\\ ' +
-    lab + ' & & ' + h.low.map(fracTex).join(' & ') + ' \\\\ \\hline ' +
-    ' & ' + h.q.map(fracTex).join(' & ') + ' & \\boxed{' + fracTex(h.rest) + '}\\end{array}';
+    lab + ' & & ' + cut(h.low.map(fracTex), m) + ' \\\\ \\hline ' +
+    ' & ' + cut(h.q.map(fracTex).concat('\\boxed{' + fracTex(h.rest) + '}'), m + 1) + '\\end{array}';
 }
 function termTex(c, e, first) {          // ein Summand mit Vorzeichen, 0x^2 bleibt stehen
   var s = c.sgn() < 0 ? (first ? '-' : '{} - ') : first ? '' : '{} + ';
   return s + (c.isZero() ? '0' : coefTex(c, e)) + powTex('x', e) || '1';
 }
 /* Polynomdivision als Raster: Spalte i gehört zu x^(n-i); ul = unterstrichen (abgezogener Teil) */
-function polyDiv(p, r, h) {
-  var a = h.a, n = a.length - 1, rows = [], i;
+function polyDiv(p, r, h, upto) {        // upto: nur die ersten Runden (Hilfe, Schritt für Schritt)
+  var a = h.a, n = a.length - 1, m = upto === undefined ? n : upto, rows = [], i;
   rows.push(a.map(function (c, j) { return { c: j, tex: (j ? '' : '(') + termTex(c, n - j, !j) + (j === n ? ')' : '') }; }));
-  for (i = 0; i < n; i++) {
+  for (i = 0; i < m; i++) {
     var qi = h.q[i], sub = qi.mul(r).neg();
     rows.push([{ c: i, ul: 1, tex: '-(' + termTex(qi, n - i, true) }, { c: i + 1, ul: 1, tex: termTex(sub, n - i - 1) + ')' }]);
     var nx = i + 1 < n ? h.q[i + 1] : h.rest, row = [{ c: i + 1, tex: termTex(nx, n - i - 1, true) }];
     if (i + 2 <= n) row.push({ c: i + 2, tex: termTex(a[i + 2], n - i - 2) });
     rows.push(row);
   }
-  return { t: 'pd', cols: n + 1, tail: ' : ' + factorTex(lin(r)) + ' = ' + ptex(fromCoeffs(h.q)), rows: rows };
+  return { t: 'pd', cols: n + 1, tail: ' : ' + factorTex(lin(r)) + ' = ' + (m < n ? h.q.slice(0, m).map(function (c, j) { return termTex(c, n - 1 - j, !j); }).join(' ') : resTex(h, r)), rows: rows };
+}
+/* Ergebnis einer Division; bleibt ein Rest, steht er als Bruch dahinter */
+function resTex(h, r) {
+  var q = ptex(fromCoeffs(h.q));
+  return h.rest.isZero() ? q : q + (h.rest.sgn() < 0 ? ' - ' : ' + ') + '\\frac{' + fracTex(h.rest.abs()) + '}{' + ptex(lin(r)) + '}';
+}
+/* Nur dividieren (Aufgabenart „Nur Division“): (Polynom) : (x - r), ohne Gleichung.
+   c.steps = Zwischenstände für „Lösung in Schritten“: je Runde einer, zuletzt die Probe */
+function solveDiv(t, c) {
+  var p = t.poly, r = F(t.r), h = horner(p, r), n = maxE(p), res = resTex(h, r), start = [], i, st;
+  var gap = []; for (i = n - 1; i > 0; i--) if (coef(p, i).isZero()) gap.push(powTex('x', i));
+  function part(f) { var k = new Ctx(); f(k); return k.rows; }
+  if (!c.w) start = part(function (k) { k.line(['m', ptex(lin(r)) + ' = 0 \\;\\Rightarrow\\; x = ' + t.r]); });
+  if (gap.length) start = start.concat(part(function (k) { k.line(['m', gap.join(', ')], ['t', ' fehlt: '], ['m', c.w ? '0' + gap[0] : '0'], ['t', ' eintragen']); }));
+  var erg = part(function (k) { k.line(['t', 'Ergebnis: '], ['m', res]); });
+  var probe = part(function (k) {
+    k.line(['t', 'Probe: Ergebnis mal Klammer' + (h.rest.isZero() ? '' : ', dann plus Rest')]);
+    k.row('', factorTex(fromCoeffs(h.q)) + ' \\cdot ' + factorTex(lin(r)) + (h.rest.isZero() ? '' : (h.rest.sgn() < 0 ? ' - ' : ' + ') + fracTex(h.rest.abs())), '', '\\phantom{=}');
+    k.row('', ptex(p) + ' \\;\\checkmark');
+  });
+  var bild = function (m) { return c.w ? [polyDiv(p, r, h, m)] : part(function (k) { k.line(['m', hornerTex(h, t.r, m)]); }); };
+  c.steps = [];
+  if (!c.w) c.steps.push(start.concat(bild(0)));
+  for (i = 0; i < n; i++) {
+    st = part(function (k) {
+      var lead = termTex(h.q[i], n - i, true), q = termTex(h.q[i], n - 1 - i, true), nx = i + 1 < n ? h.q[i + 1] : h.rest;
+      if (c.w) {
+        k.line(['t', 'Teilen: '], ['m', lead + ' : x = ' + q]);
+        k.line(['t', 'Malnehmen: '], ['m', parS(q) + ' \\cdot ' + factorTex(lin(r)) + ' = ' + ptex(pmul(P([[n - 1 - i, h.q[i]]]), lin(r)))]);
+        k.line(['t', i + 1 < n ? 'Abziehen, dann den nächsten Summanden runterholen' : h.rest.isZero() ? 'Abziehen: Rest 0, die Division geht auf' : 'Abziehen: Es bleibt der Rest ' + fracTex(h.rest).replace('-', '−')]);
+        if (i + 1 < n) k.line(['t', 'Ergebnis bisher: '], ['m', h.q.slice(0, i + 1).map(function (z, j) { return termTex(z, n - 1 - j, !j); }).join(' ')]);
+      } else {
+        k.line(['t', 'Malnehmen: '], ['m', fracTex(h.q[i]) + ' \\cdot ' + parS(String(t.r)) + ' = ' + fracTex(h.low[i])]);
+        k.line(['t', 'Addieren: '], ['m', fracTex(h.a[i + 1]) + ' + ' + parS(fracTex(h.low[i])) + ' = ' + fracTex(nx)], ['t', i + 1 < n ? '' : ' (Rest)']);
+      }
+    });
+    c.steps.push(start.concat(bild(i + 1), st));
+  }
+  c.steps.push(start.concat(bild(n), erg, probe));
+  c.rows = start.concat(bild(n), c.w ? [] : erg, probe);
+  c.res = { q: fromCoeffs(h.q), rest: h.rest };
 }
 function divisors(k) { var out = []; k = Math.abs(k); for (var i = 1; i <= k; i++) if (k % i === 0) out.push(i, -i); return out; }
 /* Teiler der Zahl ohne x der Reihe nach einsetzen: 1, -1, 2, -2, … */
@@ -343,6 +385,7 @@ function solveProduct(fs, c) {
 /* ---------- Eine Aufgabe lösen ---------- */
 function solveTask(t, tr) {
   var c = new Ctx(tr); c.w = t.w || 0;
+  if (t.kind === 'd') { solveDiv(t, c); return c; }
   if (t.factors) solveProduct(t.factors, c);
   else if (t.kind === 'eq') {
     var L = t.L, R = t.R, poly = padd(L.poly, pscale(R.poly, -1));
@@ -363,6 +406,7 @@ function solveTask(t, tr) {
 
 /* ---------- Aufgabentexte ---------- */
 function taskTex(t) {
+  if (t.kind === 'd') return '(' + ptex(t.poly) + ') : ' + factorTex(lin(t.r));
   if (t.factors) return (t.kind === 'f' ? 'f(x) = ' : '0 = ') + prodTex(t.factors);
   if (t.kind === 'eq') return t.L.raw + ' = ' + t.R.raw;
   return (t.kind === 'f' ? 'f(x) = ' : '0 = ') + ptex(t.poly);
@@ -551,6 +595,24 @@ function genI(R, d, tr) {
   return { kind: R.pick(['f', 'z']), poly: pscale(p, lead), roots: roots, given: given };
 }
 
+/* Nur Division: erst Ergebnis (Quotient) und Rest wählen, dann ausmultiplizieren.
+   int = alle Hochzahlen, gap = eine fehlt, lead = Zahl vor x^3, deg4 = 4. Grad, rest = es bleibt ein Rest */
+var DIVS = [['int'], ['int', 'gap'], ['gap', 'lead', 'rest', 'deg4']];
+function genDiv(R, s, d) {
+  for (var i = 0; i < 2000; i++) {
+    var r = R.nz(d ? -5 : -3, d ? 5 : 3), b = R.nz(d ? -8 : -6, d ? 8 : 6), c = R.nz(-9, 9), a = 1, rest = 0, q;
+    if (s === 'gap') { if (R.f() < 0.5) b = r; else c = r * b; }
+    if (s === 'lead') a = R.pick([2, 3, -1, -2]);
+    if (s === 'rest') rest = R.nz(-9, 9);
+    q = s === 'deg4' ? P([[3, 1], [2, R.nz(-5, 5)], [1, b], [0, c]]) : P([[2, a], [1, b], [0, c]]);
+    var p = padd(pmul(q, lin(r)), P([[0, rest]])), n = maxE(p);
+    if (exps(p).length !== (s === 'gap' ? n : n + 1) || coef(p, 0).isZero()) continue;
+    if (coeffs(p).some(function (k) { return Math.abs(k.v()) > (d ? 80 : 40); })) continue;
+    return { kind: 'd', verf: 'I', d: d, typ: s, poly: p, r: r, q: q, rest: rest };
+  }
+  throw new Error('Generator Division ' + s);
+}
+
 var NAMES = { N: 'Satz vom Nullprodukt', U: 'Umstellen', A: 'Ausklammern', P: 'pq-Formel', S: 'Substitution', I: 'Indirektes Verfahren' };
 var HINT = { N: 'Frage 1: Produkt = 0', U: 'Frage 2: nur ein Summand mit x', A: 'Frage 3: jeder Summand hat ein x', P: 'Frage 4: höchste Hochzahl 2', S: 'Frage 5: nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
 
@@ -588,6 +650,7 @@ var GTYPES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T9', 'T11'];
 function makeGrund(R, type, d) { return TT.grund(R, type, d, { v: 'x', noGap: true }); }
 
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ---------- */
+/* fmt: 0 komplett lösen, 1 Verfahren erkennen, 2 beides (nur gemischt); beim Verfahren indirekt: 0 Gleichung lösen, 1 nur Division */
 /* cfg = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*3 + w)   w: indirektes Verfahren 0 aus, 1 Horner-Schema, 2 Polynomdivision */
 var VERF = ['mix', 'N', 'U', 'A', 'P', 'S', 'I'], CNT = [4, 6, 8, 12], NCFG = 1512, VAR = 661;
 function encode(s) { var cfg = (((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt) * 3 + (s.w || 0)); return String(cfg * VAR + s.seed).padStart(6, '0'); }
@@ -609,7 +672,14 @@ function makeSheet(s) {
     pool = pool.slice(0, rows);
     for (i = 0; i < rows; i++) sheet.recog.push(makeRecog(R, pool[i], s.d));
   }
-  if (fmt === 0 || fmt === 2) {
+  if (verf === 'I' && s.fmt === 1) {      // nur dividieren: jede Art der Stufe gleich oft
+    var arten = [], da = {};
+    while (arten.length < n) arten = arten.concat(R.shuffle(DIVS[s.d]));
+    arten.slice(0, n).forEach(function (a) {
+      var t; do { t = genDiv(R, a, s.d); t.tex = taskTex(t); } while (da[t.tex]);
+      da[t.tex] = 1; t.w = s.w === 2 ? 1 : 0; sheet.tasks.push(t);
+    });
+  } else if (fmt === 0 || fmt === 2) {
     var list = [];
     if (verf === 'mix') {
       while (list.length < n) list = list.concat(R.shuffle(['N', 'U', 'A', 'P', 'S'])); list = list.slice(0, n);
@@ -637,8 +707,9 @@ function makeSheet(s) {
 
 /* Ein einzelnes Beispiel desselben Typs (Hilfe) */
 function oneTask(verf, d, tr, seed, w) { var R = makeRng(seed); var t = makeTask(R, verf, d, tr); t.tex = taskTex(t); t.w = w ? 1 : 0; return t; }
+function oneDiv(art, d, seed, w) { var t = genDiv(makeRng(seed), art, d); t.tex = taskTex(t); t.w = w ? 1 : 0; return t; }
 
 return { makeSheet: makeSheet, solveTask: solveTask, taskTex: taskTex, polyOf: polyOf, pval: pval, encode: encode, decode: decode,
-  oneTask: oneTask, NAMES: NAMES, VERF: VERF, CNT: CNT, VAR: VAR, F: F, P: P, ptex: ptex, makeRng: makeRng };
+  oneTask: oneTask, oneDiv: oneDiv, NAMES: NAMES, VERF: VERF, CNT: CNT, VAR: VAR, F: F, P: P, ptex: ptex, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MT;

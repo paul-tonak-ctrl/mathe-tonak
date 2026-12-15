@@ -21,6 +21,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] Blattnummer bleibt `#Thema-Nummer` (Paul, 14.12.2026), keine Klasse in der Nummer
 - [ ] Grenzwerte und ganzrationale Funktionen: **(P)** als Kachel aufnehmen?
 - [x] Gleichungen: **indirektes Verfahren** als Generator: Grad 3 (Experte auch Grad 4), Horner-Schema oder Polynomdivision wählbar; in Basis und Standard ist die erste Nullstelle gegeben, in Experte aus den Teilern des Absolutglieds raten (13.12.2026)
+- [x] Gleichungen: Blätter nur mit Polynomdivisionen bzw. Horner-Schemas, Experte auch mit Rest (Paul, 15.12.2026)
 - [ ] (P) Indirektes Verfahren ansehen: Zahlenbereiche, Anteil Grad 4, eine Aufgabe in „Gemischt“ ab Standard
 - [x] Gleichungen: Lösungen mit Nenner bis 10 als Bruch (3/2, 2/5, 7/8), größere Nenner als Dezimalzahl, wenn sie abbricht (Paul, 14.12.2026)
 - [ ] Merkblätter (z. B. Ablaufplan Gleichungen) als PDF zum Herunterladen auf der jeweiligen Themenseite
