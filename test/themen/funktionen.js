@@ -277,7 +277,15 @@ for (const ty of [0].concat(MT.TYPES.slice(MT.ALT).map((_, i) => MT.ALT + i + 1)
   for (const g of sh.groups) for (const t of g.items) { count++; gesehen[t.typ + t.v + t.d + (t.k || 0)] = 1; try { check(t, tr); } catch (e) { err(t, e.message); } }
   for (const gr of sh.grund.concat(sh.mehr)) gr.items.forEach(it => { texOk(it.q, gr.type); it.s.forEach(l => texOk(l, gr.type)); });
 }
-for (const id in MT.VARS) for (const v of MT.VARS[id]) for (let d = 0; d < 3; d++) if (!gesehen[id + v.v + d + 0]) { console.log('Variante kommt nie vor', id, v.v, d); bad++; }
+for (const id in MT.VARS) for (const v of MT.VARS[id]) for (let d = 0; d < 3; d++) {
+  const da = gesehen[id + v.v + d + 0] || gesehen[id + v.v + d + 1];
+  if (!v.nurScan) { if (!gesehen[id + v.v + d + 0]) { console.log('Variante kommt nie vor', id, v.v, d); bad++; } continue; }
+  if (da) { console.log('Variante darf auf keinem Blatt stehen', id, v.v, d); bad++; }                    // nur fürs Einscannen: Lösungen trotzdem prüfen
+  for (let k = 0; k < (id === 'L17' ? 4 : 2); k++) for (let s = 0; s < 400; s++) {
+    const t = MT.oneTask(id, d, s % 2 === 1, s, v.v, k); count++; if (id === 'L17' && !t.kontext) err(t, 'Situation fehlt'); try { check(t, s % 2 === 1); } catch (e) { err(t, e.message); }
+    if (MT.oneTask(id, d, false, s).v === v.v) err(t, 'zweites Beispiel ohne feste Variante liefert ' + v.v);
+  }
+}
 /* Jede Situation der Sachaufgaben in jeder Stufe */
 if (MT.SACH.length < 8 || !MT.SACH.some(x => x.up) || !MT.SACH.some(x => !x.up)) { console.log('zu wenige Situationen'); bad++; }
 MT.SACH.forEach((x, nr) => { for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let k = 0; k < 60; k++) MT.sachaufgabe(MT.makeRng(k * 97 + nr), d, tr, nr).forEach((t, i) => { count++; Object.assign(t, { typ: 'L17', v: 'sach', d, k: i, txt: '' }); if (t.giv.ctx !== x.id) err(t, 'falsche Situation'); try { check(t, tr); } catch (e) { err(t, e.message); } }); });

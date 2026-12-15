@@ -220,12 +220,13 @@ const V = {
     if (n <= 0) err(t, 'Anfangswert nicht positiv');
     const gl = (a, b) => Math.abs(a - b) < 1e-9 * (1 + Math.abs(b)), erste = p => { for (let x = 0; x < 1000; x++) if (p(x)) return x; return -1; };
     if (t.k === 0) {
-      if (t.d === 0) { const O = [...t.q.matchAll(/([ABC]): \$f\(x\) = ([^$]*)\$/g)].map(z => [z[1], gerade(z[2])]), R = O.filter(o => gl(o[1][0], m) && gl(o[1][1], n)); if (O.length !== 3 || R.length !== 1 || !new RegExp('Es passt ' + R[0][0] + ':').test(letzte(t))) err(t, 'falscher Term gewählt'); }
+      if (/Welcher Term/.test(t.q) !== (t.v === 'termwahl' && t.d === 0)) err(t, 'Auswahl statt Aufstellen'); if (t.v === 'termwahl' && t.d === 0) { const O = [...t.q.matchAll(/([ABC]): \$f\(x\) = ([^$]*)\$/g)].map(z => [z[1], gerade(z[2])]), R = O.filter(o => gl(o[1][0], m) && gl(o[1][1], n)); if (O.length !== 3 || R.length !== 1 || !new RegExp('Es passt ' + R[0][0] + ':').test(letzte(t))) err(t, 'falscher Term gewählt'); }
       const g = lin(letzte(t)); if (!gl(g[0], m) || !gl(g[1], n)) err(t, 'Funktionsgleichung falsch'); weg(t, { m, n }); return;
     }
     if (t.k === 1) {
       const a = numsIn(s[0]), b = numsIn(s[1]); if (!gl(a[0], m) || !gl(a[1], Math.abs(m)) || !gl(b[0], n) || !gl(b[1], n)) err(t, 'Deutung mit falschen Zahlen'); if (!/ pro /.test(s[0])) err(t, 'Einheit der Steigung fehlt');
-      if (t.d === 0) { const q = numsIn(t.q); if (!gl(q[0], m) || !gl(q[1], n)) err(t, 'Frage nennt falsche Zahlen'); } return;
+      if (t.v !== 'termwahl' && numsIn(t.q).length) err(t, 'Frage verrät m oder n aus a)');
+      if (t.v === 'termwahl' && t.d === 0) { const q = numsIn(t.q); if (!gl(q[0], m) || !gl(q[1], n)) err(t, 'Frage nennt falsche Zahlen'); } return;
     }
     const q = numsIn(t.q), zweites = /ander|zweite|Alma/i.test(t.q), hoch = /höchstens/.test(t.q), rund = /mindestens|zum ersten Mal/.test(t.q);
     if (zweites) { const z = erste(x => x > 0 && q[0] * x > f(x) + 1e-9); if (ant() !== z || z < 2) err(t, 'Vergleich falsch, richtig ist ' + z); if (!(q[0] > m)) err(t, 'zweites Angebot nie teurer'); weg(t, { x: n / (q[0] - m) }); if (gl(n / (q[0] - m) % 1, 0)) err(t, 'nichts zu runden'); return; }
@@ -238,6 +239,7 @@ const V = {
     const x = ant(); if (!gl(f(x), q[0]) || !Number.isInteger(x) || x < 1) err(t, 'Zielgröße falsch'); weg(t, { x });
   }
 };
+V.L17termwahl = V.L17sach;                                     // nur für das spätere Einscannen
 
 return function check(t) {
   const fn = V[t.typ + t.v]; if (!fn) return err(t, 'unbekannte Variante ' + t.v);

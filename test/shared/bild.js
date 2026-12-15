@@ -26,7 +26,7 @@ module.exports = function () {
   };
   const bilder = {}, neuB = {};
   for (const ty of L.TYPES) for (const d of [0, 1, 2]) for (let s = 0; s < 150; s++) {
-    const t = L.oneTask(ty.id, d, s % 2 === 1, s), b = LB.bild(t); if (!b) continue;
+    const nur = (L.VARS[ty.id] || []).find(v => v.nurScan), t = nur && s % 4 > 1 ? L.oneTask(ty.id, d, s % 2 === 1, s, nur.v, undefined) : L.oneTask(ty.id, d, s % 2 === 1, s), b = LB.bild(t); if (!b) continue;
     check(t, b.f, b.spec);
     if (t.typ[0] === 'Q') { parabel(t, b); continue; }
     if (/^L(18|19|2[01])$/.test(t.typ)) {                                           // L18–L21: jeder Punkt liegt auf einer der Geraden, S auf beiden

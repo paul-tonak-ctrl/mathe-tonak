@@ -821,10 +821,10 @@ var VARS = {
     { v: 'ws', txt: ['Gib die Gleichung der Geraden an.', 'Gib die Gleichung der Geraden durch $A$ und $B$ an. Gehört sie zu einer Funktion?', 'Gib die Gleichung der Geraden an. Gehört sie zu einer Funktion?'] },
     { v: 'aussage', txt: 'Richtig oder falsch? Begründe kurz und berichtige falsche Aussagen.' }
   ],
-  L17: [{ v: 'sach', txt: '' }],
+  L17: [{ v: 'sach', txt: '' }, { v: 'termwahl', txt: '', nurScan: true }],      // termwahl: in Basis a) „Welcher Term passt?“
   L18: [
     { v: 'zuordnen', kind: 'read', txt: ['Ordne jeder Gleichung ihre Gerade zu. Begründe mit $m$ und $n$.', 'Ordne jeder Gleichung ihre Gerade zu. Begründe mit $m$ und $n$.', 'Ordne jeder Geraden ihre Gleichung zu. Eine Gleichung bleibt übrig.'] },
-    { v: 'passt', kind: 'read', txt: 'Welcher Term gehört zum Graphen von $f$? Begründe.' }
+    { v: 'passt', kind: 'read', nurScan: true, txt: 'Welcher Term gehört zum Graphen von $f$? Begründe.' }
   ],
   L19: [
     { v: 'wert', kind: 'read', txt: ['Lies am Graphen ab.', 'Lies am Graphen ab. Ein Kästchen ist $0{,}5$.', 'Lies am Graphen ab. Ein Kästchen ist $0{,}5$.'] },
@@ -841,6 +841,8 @@ var VARS = {
     { v: 'schnitt', kind: 'read', txt: ['Lies den Schnittpunkt ab und prüfe ihn durch Einsetzen.', 'Lies den Schnittpunkt ab und prüfe ihn durch Einsetzen.', 'Lies beide Gleichungen ab und berechne den Schnittpunkt.'] }
   ]
 };
+/* nurScan: Varianten, die Paul nicht auf Übungsblättern möchte (15.12.2026). Sie bleiben für das spätere Einscannen, nur oneTask mit fester Variante liefert sie. */
+function blattVars(id) { return VARS[id].filter(function (x) { return !x.nurScan; }); }
 function varOf(id, v) { return VARS[id].filter(function (x) { return x.v === v; })[0]; }
 var NEU = {};
 
@@ -1277,8 +1279,9 @@ var SACH = [
     dm: 'Jedes Essen kostet ', dn: 'Guthaben zu Beginn: ', w: 'Wie viel Geld ist nach # Essen noch auf der Karte?', z: 'Nach wie vielen Essen sind noch # auf der Karte?',
     r: 'Auf der Karte sollen mindestens # bleiben. Wie viele Essen sind höchstens möglich?', e: 'Nach wie vielen Essen ist die Karte leer?', ae: 'Leer nach', nie: 'Das Guthaben wird nicht negativ.' }
 ];
-/* Alle vier Teile einer Sachaufgabe; nr: Nummer in SACH (sonst zufällig) */
-function sachaufgabe(R, d, tr, nr) {
+/* Alle vier Teile einer Sachaufgabe; nr: Nummer in SACH (sonst zufällig) · wahl: in Basis a) drei Terme zur Auswahl, nie auf Blättern */
+function sachaufgabe(R, d, tr, nr, wahl) {
+  wahl = wahl && d === 0;
   var S = SACH[nr === undefined ? R.int(0, SACH.length - 1) : nr], dz = function (v) { return F(Math.round(v * 100), 100); }, st = 'd';
   var p = R.pick(S.P[d]), ma = dz(p[0]), m = S.up ? ma : ma.neg(), n = dz(p[1]), ende = n.div(ma), hi = S.up ? S.X[1] : Math.min(S.X[1], Math.ceil(ende.v()) - 2);
   var out = [], c, x, y, x1, x2, kontext, nx = S.nx || S.x, fx = 'f(x) = ' + linTex(m, n, st), gleich = S.ye === '%' ? '%-Punkte' : S.ye === 'l' ? 'Liter' : S.ye;
@@ -1291,10 +1294,10 @@ function sachaufgabe(R, d, tr, nr) {
   /* nie ganz und nie so knapp, dass schon das Ergebnis gerundet wie eine ganze Zahl aussieht */
   var krumm = function (z) { var r = z.v() - Math.floor(z.v()); return r > 0.06 && r < 0.94; };
 
-  /* a) Term wählen oder aufstellen */
+  /* a) Term aufstellen (oder wählen, siehe wahl) */
   c = new Ctx(); var xy = '$x$ steht für die ' + (S.x === 'Essen' ? 'Anzahl der Essen' : S.x) + ', $f(x)$ für ' + S.was + '.';
   if (d < 2) { kontext = S.i(Y(n), Y(ma)); satz(S.dn + Y(n) + ', also $n = ' + T(n, st) + '$.'); satz(S.dm + Y(ma) + ', also $m = ' + T(m, st) + '$.'); }
-  if (d === 0) {
+  if (wahl) {
     var W = R.shuffle([[m, n], [S.up ? n : n.neg(), ma], [m.neg(), n]]), AB = 'ABC', i = W.findIndex(function (w) { return w[0].eq(m) && w[1].eq(n); });
     satz('Es passt ' + AB[i] + ': $' + fx + '$');
     teil(xy + ' Welcher Term passt?\n' + W.map(function (w, j) { return AB[j] + ': $f(x) = ' + linTex(w[0], w[1], st) + '$'; }).join('\n'), {}, { w: AB[i] });
@@ -1309,7 +1312,7 @@ function sachaufgabe(R, d, tr, nr) {
   }
   /* b) Steigung und Anfangswert deuten */
   c = new Ctx(); satz('$m = ' + T(m, st) + '$ ' + gleich + ' pro ' + S.x1 + '. ' + S.dm + Y(ma) + '.'); satz('$n = ' + T(n, st) + '$ ' + (S.ye === '%' ? '%' : gleich) + '. ' + S.dn + Y(n) + '.');
-  teil(d === 0 ? 'Was bedeuten die Zahlen $' + T(m, st) + '$ und $' + T(n, st) + '$ in deinem Term? Gib auch die Einheiten an.' : 'Gib die Steigung $m$ und den Anfangswert $n$ mit Einheit an. Was bedeuten sie hier?', {});
+  teil(wahl ? 'Was bedeuten die Zahlen $' + T(m, st) + '$ und $' + T(n, st) + '$ in deinem Term? Gib auch die Einheiten an.' : 'Gib die Steigung $m$ und den Anfangswert $n$ mit Einheit an. Was bedeuten sie hier?', {});
   /* c), d) */
   var wert = function () { x = zufX(); y = f(x); c = new Ctx(); kette(c, 'f(' + T(x) + ')', [substTex(m, n, x, st), T(y, st)]); satz(S.y + ': ' + Y(y)); teil(fuer(S.w, '$' + T(x) + '$'), { x: x.v() }, { y: y.v() }); };
   var ziel = function () { var v = x; do { x = zufX(); } while ((v && x.eq(v)) || alt(x)); y = f(x); c = new Ctx(); nachX(c, m, n, y, st, tr); satz('Ergebnis: $' + T(x) + '$ ' + S.x); teil(fuer(S.z, Y(y)), { y: y.v() }, { x: x.v() }); };
@@ -1591,8 +1594,8 @@ NEU.L21schnitt = function (R, d) {
 
 /* Eine Teilaufgabe von L13–L21; ohne v und k zufällig */
 function makeNeu(R, id, d, tr, v, k) {
-  var o = v === undefined ? R.pick(VARS[id]) : varOf(id, v); if (k === undefined) k = R.int(0, id === 'L17' ? 3 : 1);
-  return fertig(id === 'L17' ? sachaufgabe(R, d, tr)[k] : NEU[id + o.v](R, d, tr, k), id, o, d, k);
+  var o = v === undefined ? R.pick(blattVars(id)) : varOf(id, v); if (k === undefined) k = R.int(0, id === 'L17' ? 3 : 1);
+  return fertig(id === 'L17' ? sachaufgabe(R, d, tr, undefined, o.nurScan)[k] : NEU[id + o.v](R, d, tr, k), id, o, d, k);
 }
 function fertig(t, id, o, d, k) { t.typ = id; t.d = d; t.v = o.v; t.k = k; t.kind = t.kind || o.kind || 'calc'; t.txt = typeof o.txt === 'string' ? o.txt : o.txt[d]; return t; }
 
@@ -1602,8 +1605,8 @@ function mischen(R) { var A = R.shuffle(['L13', 'L14', 'L15', 'L16']), B = R.shu
    Gemischt: 4 Teilaufgaben ohne, sonst mit einer Sachaufgabe. Nur Sachaufgaben mit 6 Teilaufgaben: dazu eine Aufgabe „Funktionswert und Stelle“. */
 function neuGroups(R, s, pairs) {
   var id = s.ty ? TYPES[s.ty - 1].id : null, plan = [], out = [], seen = {}, sach = id === 'L17' ? Math.floor(pairs / 2) : id || pairs < 3 ? 0 : 1, rest = pairs - 2 * sach;
-  if (id && id !== 'L17') { while (plan.length < rest) plan = plan.concat(R.shuffle(VARS[id]).map(function (o) { return [id, o]; })); plan = plan.slice(0, rest); }
-  else (id ? ['L13'] : mischen(R)).slice(0, rest).forEach(function (t) { plan.push([t, id ? VARS.L13[0] : R.pick(VARS[t])]); });
+  if (id && id !== 'L17') { while (plan.length < rest) plan = plan.concat(R.shuffle(blattVars(id)).map(function (o) { return [id, o]; })); plan = plan.slice(0, rest); }
+  else (id ? ['L13'] : mischen(R)).slice(0, rest).forEach(function (t) { plan.push([t, id ? VARS.L13[0] : R.pick(blattVars(t))]); });
   /* Reihenfolge wie in VARS; in Experte das hohe Bild zum Ablesen (L14) zuletzt, sonst stünde Aufgabe 1 allein auf der ersten Seite */
   var platz = function (p) { return 10 * TIDX[p[0]] + (s.d === 2 && p[1].v === 'graph' ? 9 : VARS[p[0]].indexOf(p[1])); };
   plan.sort(function (a, b) { return platz(a) - platz(b); });

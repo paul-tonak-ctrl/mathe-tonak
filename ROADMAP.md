@@ -17,6 +17,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] **Lineare Funktionen, Schwerpunkt „Verstehen und Anwenden“** (15.12.2026): L13 Funktionswert und Stelle, L14 Steigung, L15 Zeichnen ohne Wertetabelle, L16 Eigenschaften und Aussagen, L17 Sachaufgaben a)–d) mit 12 Situationen, je drei Stufen
 - [x] **Graphen verstehen** (15.12.2026): L18 Zuordnen, L19 Ablesen, L20 Einfluss von m und n, L21 Lage zweier Geraden, je drei Stufen, mit Hilfe in kleinen Schritten
 - [ ] **(P)** L18–L21 ansehen: Zahlen, Stufen und Hilfetexte
+- [x] „Welcher Term passt?“ (L18 passt, L17 Basis a) kommt nicht mehr auf Blätter (Paul, 15.12.2026); beide Formate bleiben mit `nurScan` in `VARS` für das spätere Einscannen
 - [ ] **(P)** L13–L17 ansehen: Zahlen und Stufen, Texte der 12 Sachaufgaben, Name des Schwerpunkts. Entscheiden: sollen sie auch in „Alles“ vorkommen? (ändert bestehende Blätter)
 - [ ] **Anwendungsaufgaben** in Funktionen ausbauen (Paul, 14.12.2026): neuer Schwerpunkt „Anwenden“, Sachaufgaben mit Teilaufgaben a)–d), neue Sachzusammenhänge (Tarifvergleich, Wassertank, Springbrunnen, Gewinn, Bremsweg …), kurze Sachaufgaben auch in Standard. Erst Steckbrief, dann Generatoren
 - [ ] **(P)** Prüfungsaufgaben vergangener Jahre: wie einbinden (nur als Vorbild für eigene Aufgaben, Urheberrecht)? Bundesland/Prüfung festlegen
