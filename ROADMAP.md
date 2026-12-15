@@ -17,6 +17,8 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben
 - [x] **Lineare Funktionen, Schwerpunkt „Verstehen und Anwenden“** (15.12.2026): L13 Funktionswert und Stelle, L14 Steigung, L15 Zeichnen ohne Wertetabelle, L16 Eigenschaften und Aussagen, L17 Sachaufgaben a)–d) mit 12 Situationen, je drei Stufen
 - [x] **Graphen verstehen** (15.12.2026): L18 Zuordnen, L19 Ablesen, L20 Einfluss von m und n, L21 Lage zweier Geraden, je drei Stufen, mit Hilfe in kleinen Schritten
+- [x] **Tabellen, Angebote, Fehler** (15.12.2026): L22 Tabellen untersuchen, L23 Angebote vergleichen (8 Situationen), L24 Fehler finden, je drei Stufen, Klasse 8 und 10
+- [ ] **(P)** L22–L24 ansehen. Entscheiden: sollen sie auch in „Gemischt“ vorkommen? (ändert bestehende gemischte Blätter)
 - [ ] **(P)** L18–L21 ansehen: Zahlen, Stufen und Hilfetexte
 - [x] „Welcher Term passt?“ (L18 passt, L17 Basis a) kommt nicht mehr auf Blätter (Paul, 15.12.2026); beide Formate bleiben mit `nurScan` in `VARS` für das spätere Einscannen
 - [ ] **(P)** L13–L17 ansehen: Zahlen und Stufen, Texte der 12 Sachaufgaben, Name des Schwerpunkts. Entscheiden: sollen sie auch in „Alles“ vorkommen? (ändert bestehende Blätter)

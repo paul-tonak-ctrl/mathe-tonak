@@ -24,11 +24,18 @@ module.exports = function () {
     if (t.typ === 'Q9' && b.f.xs.length !== t.ans.S.length) err(t, 'Schnittpunkte fehlen');
     b.spec.graphs.forEach(g => { let n = 0; for (let k = 0; k <= 200; k++) { const y = g.f(b.f.x.min + k / 200 * (b.f.x.max - b.f.x.min)); if (y >= b.f.y.min && y <= b.f.y.max) n++; } if (n < 14) err(t, 'Graph kaum zu sehen: ' + n); });
   };
-  const bilder = {}, neuB = {};
+  const bilder = {}, neuB = {}, neuC = {};
   for (const ty of L.TYPES) for (const d of [0, 1, 2]) for (let s = 0; s < 150; s++) {
     const nur = (L.VARS[ty.id] || []).find(v => v.nurScan), t = nur && s % 4 > 1 ? L.oneTask(ty.id, d, s % 2 === 1, s, nur.v, undefined) : L.oneTask(ty.id, d, s % 2 === 1, s), b = LB.bild(t); if (!b) continue;
     check(t, b.f, b.spec);
     if (t.typ[0] === 'Q') { parabel(t, b); continue; }
+    if (/^L2[23]$/.test(t.typ)) {                                                   // Tabelle und zwei Angebote: Geraden richtig, S auf beiden
+      neuC[t.typ + t.v] = 1; const g = t.giv, a = t.ans, G = b.spec.graphs.map(q => q.f), W = t.typ === 'L22' ? [[a.m, a.n]] : t.v === 'kleiner' ? [[g.mf, g.nf], [g.mg, g.ng]] : [[g.mA, g.nA], [g.mB, g.nB]];
+      if (G.length !== W.length || W.some((w, j) => !near(G[j](0), w[1]) || !near(G[j](4) - G[j](0), 4 * w[0]) || !near(b.f.lines[j].m, w[0]) || !near(b.f.lines[j].n, w[1]))) err(t, 'falsche Gerade');
+      b.f.xs.forEach((x, i) => { if (G.some(f => !near(f(x), b.f.ys[i]))) err(t, 'Punkt ' + i + ' falsch'); });
+      if (t.v === 'angebot' && (t.k < 2 || b.spec.x.min !== 0 || b.spec.y.min !== 0)) err(t, 'Bild verrät die Lösung oder zeigt negative Preise');
+      continue;
+    }
     if (/^L(18|19|2[01])$/.test(t.typ)) {                                           // L18–L21: jeder Punkt liegt auf einer der Geraden, S auf beiden
       neuB[t.typ + t.v] = 1; const G = b.f.lines;
       if (b.spec.graphs.length !== G.length || G.some((l, j) => [0, 2].some(x => !near(b.spec.graphs[j].f(x), l.m * x + l.n)))) err(t, 'gezeichnete Geraden und Steigungsdreiecke passen nicht zusammen');
@@ -57,6 +64,7 @@ module.exports = function () {
   }
 
   if (Object.keys(neuB).length !== 10) { bad++; console.log('Bilder zu L18–L21 fehlen:', Object.keys(neuB).join(' ')); }
+  if (Object.keys(neuC).length !== 3) { bad++; console.log('Bilder zu L22 und L23 fehlen:', Object.keys(neuC).join(' ')); }
   if (Object.keys(bilder).length !== 7) { bad++; console.log('Bilder zu L13–L15 fehlen:', Object.keys(bilder).join(' ')); }
 
   /* L15 in kleinen Schritten: je Schritt höchstens eine neue Sache im Bild, am Ende das ganze Bild der Lösung, jeder Satz und jede Formel setzbar */

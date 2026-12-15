@@ -162,9 +162,11 @@ function checkQ(t, tr) {
 
 const checkNeu = require('./funktionen-l13-l17.js')({ err, texOk });                   // L13–L17 stehen in einer eigenen Datei
 const checkGraph = require('./funktionen-l18-l21.js')({ err, texOk });                 // L18–L21 auch
+const checkTab = require('./funktionen-l22-l24.js')({ err, texOk });                   // L22–L24 auch
 function check(t, tr) {
   if (/^L1[3-7]$/.test(t.typ)) return checkNeu(t);
   if (/^L(18|19|2[01])$/.test(t.typ)) return checkGraph(t);
+  if (/^L2[2-4]$/.test(t.typ)) return checkTab(t);
   if (t.typ.charAt(0) === 'Q') return checkQ(t, tr);
   const g = t.giv, a = t.ans;
   const onLine = (m, n, P) => near(m * P[0] + n, P[1]);
@@ -267,9 +269,10 @@ for (const ty of [0].concat(MT.TYPES.slice(MT.ALT).map((_, i) => MT.ALT + i + 1)
   const s = { art: 1, sp: 3, d, tr, c, ty, seed }, nr = MT.encode(s), wo = JSON.stringify(s); let sh;
   if (JSON.stringify(MT.decode(nr)) !== wo || !/^\d{6}$/.test(nr) || nrn.has(nr)) { console.log('Blattnummer falsch', wo, nr); bad++; } nrn.add(nr);
   try { sh = MT.makeSheet(s); } catch (e) { console.log('Fehler beim Erzeugen', wo, e.stack); bad++; continue; }
-  const arten = sh.groups.map(g => g.typ), sach = sh.groups.filter(g => g.typ === 'L17'), n = sh.groups.reduce((a, g) => a + g.items.length, 0);
+  const arten = sh.groups.map(g => g.typ), sach = sh.groups.filter(g => g.typ === 'L17' || g.items[0].v === 'angebot'), n = sh.groups.reduce((a, g) => a + g.items.length, 0);
   const fehler = m => { bad++; if (bad < 20) console.log(m, wo, arten.join(' '), n); };
-  if (arten.some(x => !/^L(1[3-9]|2[01])$/.test(x))) fehler('fremder Aufgabentyp');
+  if (arten.some(x => !/^L(1[3-9]|2[0-4])$/.test(x))) fehler('fremder Aufgabentyp');
+  if (!ty && arten.some(x => /^L2[2-4]$/.test(x))) fehler('L22–L24 gehören nicht in „Gemischt“ (bestehende Blätter)');
   sach.forEach(g => { if (g.items.length !== 4 || g.items.some((t, k) => t.k !== k || t.kontext !== g.items[0].kontext)) fehler('Sachaufgabe braucht a) bis d) zur selben Situation'); });
   if (new Set(sach.map(g => g.items[0].kontext)).size !== sach.length) fehler('dieselbe Sachaufgabe doppelt');
   if (!ty && sach.length !== (c ? 1 : 0)) fehler('gemischt: ab 6 Aufgaben genau eine Sachaufgabe');
@@ -289,6 +292,9 @@ for (const id in MT.VARS) for (const v of MT.VARS[id]) for (let d = 0; d < 3; d+
     if (MT.oneTask(id, d, false, s).v === v.v) err(t, 'zweites Beispiel ohne feste Variante liefert ' + v.v);
   }
 }
+/* Jede Situation der Angebote in jeder Stufe */
+if (MT.ANG.length < 8 || new Set(MT.ANG.map(x => x.id)).size !== MT.ANG.length) { console.log('zu wenige Angebote'); bad++; }
+MT.ANG.forEach((x, nr) => { for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let k = 0; k < 60; k++) MT.angebot(MT.makeRng(k * 89 + nr), d, tr, nr).forEach((t, i) => { count++; Object.assign(t, { typ: 'L23', v: 'angebot', d, k: i, txt: '' }); if (t.giv.ctx !== x.id) err(t, 'falsche Situation'); try { check(t, tr); } catch (e) { err(t, e.message); } }); });
 /* Jede Situation der Sachaufgaben in jeder Stufe */
 if (MT.SACH.length < 8 || !MT.SACH.some(x => x.up) || !MT.SACH.some(x => !x.up)) { console.log('zu wenige Situationen'); bad++; }
 MT.SACH.forEach((x, nr) => { for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let k = 0; k < 60; k++) MT.sachaufgabe(MT.makeRng(k * 97 + nr), d, tr, nr).forEach((t, i) => { count++; Object.assign(t, { typ: 'L17', v: 'sach', d, k: i, txt: '' }); if (t.giv.ctx !== x.id) err(t, 'falsche Situation'); try { check(t, tr); } catch (e) { err(t, e.message); } }); });

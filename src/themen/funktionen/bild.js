@@ -96,7 +96,7 @@ function bild(t) {
   const line = (m, n, name) => L.push({ m, n, name }), pt = (x, y, name, btn, say) => P.push({ x, y, name, btn, say });
   const sy = n => pt(0, n, '', 'y-Achsenabschnitt', `Bei $x = 0$ schneidet der Graph die y-Achse. Dort liest du ${eq('n', n)} ab.`);
   const auf = (p, nm) => pt(p[0], p[1], nm, `Punkt $${nm}$`, `Für ${eq('x', p[0])} ist ${eq('y', p[1])}. Der Punkt $${nm}$ liegt auf der Geraden.`);
-  let start = { p: 0 }, same = false;
+  let start = { p: 0 }, same = false, geld = null;
   switch (t.typ + (t.v || '')) {
     /* L13–L17: nur wo ein Bild beim Verstehen hilft; waagerechte und senkrechte Geraden ohne Steigungsdreieck */
     case 'L13wert': if (t.d === 2) return null; line(a.m, a.n, ''); pt(a.x, a.y, 'P', 'Punkt $P$', `Zur Stelle ${eq('x', a.x)} gehört der Funktionswert ${eq('y', a.y)}.`); break;
@@ -141,6 +141,15 @@ function bild(t) {
       break;
     case 'L9p': case 'L9n': same = true; line(g.mf, g.nf, 'f'); line(a.m, a.n, 'g');
       pt(g.P[0], g.P[1], 'P', 'Punkt $P$', `Die Gerade $g$ geht durch $P$: Für ${eq('x', g.P[0])} ist ${eq('y', g.P[1])}.`); break;
+    case 'L22gleichung': line(a.m, a.n, 'f'); sy(a.n); break;
+    case 'L23kleiner': line(g.mf, g.nf, 'f'); line(g.mg, g.ng, 'g');
+      pt(a.x, g.mf * a.x + g.nf, 'S', 'Schnittpunkt $S$', `Bei ${eq('x', a.x)} haben beide Funktionen denselben Wert. Rechts und links davon liegt jeweils eine andere Gerade oben.`); break;
+    case 'L23angebot': {                                       // erst bei c), sonst wäre die Lösung schon zu sehen
+      if (t.k < 2 || t.k === 3 && t.d === 2) return null;
+      const xs = (g.nB - g.nA) / (g.mA - g.mB), y = g.mA * xs + g.nA; line(g.mA, g.nA, 'f'); line(g.mB, g.nB, 'g');
+      pt(xs, y, 'S', 'Gleich teuer $S$', `Bei ${eq('x', xs)} kosten beide gleich viel: ${eq('y', y)} €. Links davon ist A günstiger, rechts davon B.`);
+      const bis = v => { const s = [1, 2, 5, 10, 20, 50, 100, 200].find(s => v / s <= 7) || 500; return { min: 0, max: Math.ceil(v / s) * s, step: s, box: 2 }; };
+      geld = { x: bis(1.6 * xs), y: bis(1.5 * y) }; break; }
     default: return null;
   }
   const say = i => P[i].say, pack = (x, y) => ({ x, y, xs: P.map(p => p.x), ys: P.map(p => p.y), names: P.map(p => p.btn), say, lines: L });
@@ -153,7 +162,8 @@ function bild(t) {
   L.forEach(l => { for (const x of [-2, 0, 1, 2, 3]) if (Math.abs(l.m * x + l.n) <= 1.3 * big) { xs.push(x); ys.push(l.m * x + l.n); } });   // Stück der Geraden, an dem das Steigungsdreieck Platz hat
   let x = axis(xs), y = axis(ys);
   if (same && x.step !== y.step) { const s = Math.max(x.step, y.step); x = axis(xs, s); y = axis(ys, s); }    // gleiche Teilung, damit die Normale senkrecht aussieht
-  const pos = L.every(l => l.m > 0) ? 'ru' : L.every(l => l.m < 0) ? 'ro' : 'r';
+  if (geld) { x = geld.x; y = geld.y; }
+  const pos = geld ? 'lo' : L.every(l => l.m > 0) ? 'ru' : L.every(l => l.m < 0) ? 'ro' : 'r';
   const graphs = L.map((l, j) => {                            // Name der Geraden am Rand: f rechts, g links, immer über der Linie
     const e = [(y.min - l.n) / l.m, (y.max - l.n) / l.m].sort((p, q) => p - q), xa = Math.max(x.min, e[0]), xb = Math.min(x.max, e[1]), at = j ? xa + .1 * (xb - xa) : xb - .1 * (xb - xa);
     return Object.assign({ f: v => l.m * v + l.n }, j ? { col: '#5b6475' } : {}, l.name ? { label: l.name, at: [at, l.m * at + l.n + .3 * y.step], anchor: l.m > 0 ? 'end' : 'start' } : {});
