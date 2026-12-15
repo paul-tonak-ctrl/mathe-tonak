@@ -139,7 +139,12 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 - **Layout (Paul, 12.12.2026):** Wertetabelle, Koordinatensystem und Rechenfeld immer genau **80 mm** breit; a) und b) gleich groß, x-Achsen auf einer Höhe (gemeinsamer y-Bereich je Zeile). Wertetabelle mit 11 mm hoher y-Zeile. Freier Platz geht **nach Bedarf** an die Aufgaben (`growers`/`grow` in `app.html`): „m und n angeben“ höchstens 25 mm, Koordinatensysteme bis ±4 (sonst ±5), bei viel Platz unter der Wertetabelle ein Feld „Nebenrechnung“. `balance` verteilt die Aufgaben so auf die Seiten, dass keine halb leer bleibt.
 - **Quadratisch:** Nullstellen und Schnittpunkte nur mit glatten Wurzeln, wenn ohne Taschenrechner gerechnet wird. Gemischt: halb linear, halb quadratisch. Kurze Aufgaben (Q1, Q2) stehen vorne; folgt darauf gleich eine Ableseaufgabe Q4, kommt Q4 zuerst, sonst bliebe die erste Seite halb leer.
 - **Reserve im Grundlagen-Training:** `sheet.mehr` enthält drei weitere Grundlagen-Aufgaben. `build()` druckt sie nur, wenn sonst eine Seite halb leer bliebe; sie gehören zum Blatt und werden mitgeprüft.
-- Einstellungen: Funktionsart (gemischt/linear/quadratisch), Schwerpunkt (alles/Zeichnen und Ablesen/Rechnen), Schwierigkeit, TR, Anzahl.
+- Einstellungen: Funktionsart (gemischt/linear/quadratisch), Schwerpunkt (alles/Zeichnen und Ablesen/Rechnen/Verstehen und Anwenden), Schwierigkeit, TR, Anzahl.
+- **Schwerpunkt „Verstehen und Anwenden“ (15.12.2026, Paul prüft noch):** nur linear, mit eigener Auswahl „Aufgabenart“. L13 Funktionswert und Stelle (auch Tabelle mit Lücken, Δy = m·Δx) · L14 Steigung (zwei Punkte, Graph, n und Punkt) · L15 Zeichnen ohne Wertetabelle · L16 Eigenschaften und Aussagen · L17 Sachaufgabe mit Teilaufgaben a)–d) (Term, Deutung von m und n, Wert, Zielgröße oder Runden, Vergleich bzw. Endzeit). Varianten je Typ stehen in `VARS`, die Situationen in `SACH` (`gen.js`).
+  - Gemischt: 4 Aufgaben ohne Sachaufgabe, ab 6 genau eine (zählt als vier). Die Sachtexte nennen immer zuerst den Anfangswert n, dann die Änderung m.
+  - Ohne Taschenrechner stehen nicht glatte Zwischenergebnisse beim Auf- und Abrunden mit ≈ und einer Nachkommastelle da; es werden nur Werte gezogen, die nicht nah an einer ganzen Zahl liegen.
+  - **Nummernbereich ab 969216:** Diese Nummern hatten vorher kein Blatt. Dort liegen 144 Einstellungen mit je 210 Varianten (`NVAR`), alle älteren Nummern liefern dasselbe Blatt wie vorher. Deshalb kommen L13–L17 in „Alles“, „Zeichnen und Ablesen“ und „Rechnen“ nicht vor: Das würde bestehende Blätter ändern.
+  - Test: `test/themen/funktionen-l13-l17.js` liest die Zahlen aus dem gedruckten Text und rechnet unabhängig vom Generator nach.
 
 ## Didaktische Regeln (Trigonometrische Funktionen)
 

@@ -24,11 +24,23 @@ module.exports = function () {
     if (t.typ === 'Q9' && b.f.xs.length !== t.ans.S.length) err(t, 'Schnittpunkte fehlen');
     b.spec.graphs.forEach(g => { let n = 0; for (let k = 0; k <= 200; k++) { const y = g.f(b.f.x.min + k / 200 * (b.f.x.max - b.f.x.min)); if (y >= b.f.y.min && y <= b.f.y.max) n++; } if (n < 14) err(t, 'Graph kaum zu sehen: ' + n); });
   };
+  const bilder = {};
   for (const ty of L.TYPES) for (const d of [0, 1, 2]) for (let s = 0; s < 150; s++) {
     const t = L.oneTask(ty.id, d, s % 2 === 1, s), b = LB.bild(t); if (!b) continue;
     check(t, b.f, b.spec);
     if (t.typ[0] === 'Q') { parabel(t, b); continue; }
     const on = (l, i) => near(l.m * b.f.xs[i] + l.n, b.f.ys[i]);
+    if (/^L1[3-7]$/.test(t.typ)) {                                                  // L13–L15: Gerade, gegebene Punkte und Lösung stimmen
+      bilder[t.typ + t.v] = 1; const g = t.giv, a = t.ans;
+      if (b.f.lines.length > 1 || b.spec.graphs && b.spec.graphs.length > 1) err(t, 'mehr als eine Gerade');
+      const G = b.spec.graphs && b.spec.graphs[0], S = G ? null : b.spec.lines.find(l => l.x !== undefined); if (!G && !S) { err(t, 'Gerade fehlt'); continue; }
+      const auf = (x, y) => G ? near(G.f(x), y) : near(x, S.x);
+      b.f.xs.forEach((x, i) => { if (!auf(x, b.f.ys[i])) err(t, 'Punkt ' + i + ' nicht auf der Geraden'); });
+      [g.A, g.B, g.P].forEach(P => { if (P && !auf(P[0], P[1])) err(t, 'gegebener Punkt nicht auf der Geraden'); });
+      if (G && a.m !== undefined && (!near(G.f(1) - G.f(0), a.m) || a.n !== undefined && !near(G.f(0), a.n))) err(t, 'falsche Gerade');
+      b.f.lines.forEach(l => { if (!G || !near(G.f(2), l.m * 2 + l.n)) err(t, 'Dreieck an falscher Geraden'); if (!l.m) err(t, 'Steigungsdreieck an waagerechter Geraden'); });
+      continue;
+    }
     b.f.xs.forEach((_, i) => {
       if (t.typ === 'L7' && !t.ans.on && i === 0) { if (on(b.f.lines[0], 0)) err(t, 'P dürfte nicht auf der Geraden liegen'); return; }
       const l = t.typ === 'L8' ? b.f.lines : [b.f.lines[b.f.lines.length - 1]];      // Schnittpunkt auf beiden, sonst auf der gesuchten Geraden
@@ -37,6 +49,8 @@ module.exports = function () {
     b.f.lines.forEach(l => { const e = [(b.f.y.min - l.n) / l.m, (b.f.y.max - l.n) / l.m].sort((p, q) => p - q), w = Math.min(e[1], b.f.x.max) - Math.max(e[0], b.f.x.min); if (!(w > .05 * (b.f.x.max - b.f.x.min))) err(t, 'Gerade kaum zu sehen'); });
     if (t.typ === 'L6' && b.f.ys[0] !== 0) err(t, 'Nullstelle');
   }
+
+  if (Object.keys(bilder).length !== 7) { bad++; console.log('Bilder zu L13–L15 fehlen:', Object.keys(bilder).join(' ')); }
 
   const T = require('../../src/themen/trig-funktionen/gen.js'), TB = require('../../src/themen/trig-funktionen/bild.js');
   for (const id of ['S2', 'S3', 'S4']) for (const d of [0, 1, 2]) for (let s = 0; s < 200; s++) {

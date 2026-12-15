@@ -97,7 +97,16 @@ function bild(t) {
   const sy = n => pt(0, n, '', 'y-Achsenabschnitt', `Bei $x = 0$ schneidet der Graph die y-Achse. Dort liest du ${eq('n', n)} ab.`);
   const auf = (p, nm) => pt(p[0], p[1], nm, `Punkt $${nm}$`, `Für ${eq('x', p[0])} ist ${eq('y', p[1])}. Der Punkt $${nm}$ liegt auf der Geraden.`);
   let start = { p: 0 }, same = false;
-  switch (t.typ) {
+  switch (t.typ + (t.v || '')) {
+    /* L13–L17: nur wo ein Bild beim Verstehen hilft; waagerechte und senkrechte Geraden ohne Steigungsdreieck */
+    case 'L13wert': if (t.d === 2) return null; line(a.m, a.n, ''); pt(a.x, a.y, 'P', 'Punkt $P$', `Zur Stelle ${eq('x', a.x)} gehört der Funktionswert ${eq('y', a.y)}.`); break;
+    case 'L14punkte': if (t.d === 2) return null; line(a.m, a.n, ''); auf(g.A, 'A'); auf(g.B, 'B'); start = { s: 0 }; break;
+    case 'L14nP': line(a.m, a.n, ''); if (g.P) auf(g.P, 'P'); else pt(g.x0, 0, 'N', 'Nullstelle $N$', `An der Nullstelle ist $y = 0$: ${eq('x', g.x0)}.`); sy(a.n); break;
+    case 'L14graph': line(a.m, a.n, ''); start = { s: 0 }; break;
+    case 'L15nm': case 'L15punkte': case 'L15ursprung':
+      if (a.m) line(a.m, a.n, ''); else start = null;
+      if (t.v === 'punkte') { auf(g.A, 'A'); auf(g.B, 'B'); start = { p: 0 }; } else start = { s: 0 };
+      if (a.n !== undefined && t.v !== 'ursprung') sy(a.n); break;
     case 'L1': case 'L3': line(a.m, a.n, ''); if (t.typ === 'L1' || a.n >= t.ks.l.y.min && a.n <= t.ks.l.y.max) sy(a.n); start = { s: 0 }; break;
     case 'L4': line(a.m, a.n, ''); auf(g.P, 'P'); sy(a.n); break;
     case 'L5': line(a.m, a.n, ''); auf(g.A, 'A'); auf(g.B, 'B'); sy(a.n); start = { s: 0 }; break;
@@ -116,8 +125,8 @@ function bild(t) {
     default: return null;
   }
   const say = i => P[i].say, pack = (x, y) => ({ x, y, xs: P.map(p => p.x), ys: P.map(p => p.y), names: P.map(p => p.btn), say, lines: L });
-  if (t.typ === 'L3') {                                       // Bild der Aufgabe behalten, das gedruckte Dreieck durch das bewegliche ersetzen
-    const spec = Object.assign({}, t.ks.l, { points: [], lines: [], texts: [] });
+  if (t.typ === 'L3' || t.ks) {                               // Bild der Aufgabe behalten, das gedruckte Dreieck durch das bewegliche ersetzen
+    const spec = Object.assign({}, t.ks.l, { points: [], lines: t.ks.l.lines.filter(l => l.x !== undefined), texts: [] }, t.v === 'punkte' ? { points: t.ks.l.points } : {});
     return { spec, f: pack(spec.x, spec.y), start };
   }
   const xs = P.map(p => p.x), ys = P.map(p => p.y).concat(same ? [g.nf] : []), big = Math.max(4, ...ys.map(Math.abs));
