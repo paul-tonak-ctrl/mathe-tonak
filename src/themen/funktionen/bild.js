@@ -107,6 +107,25 @@ function bild(t) {
       if (a.m) line(a.m, a.n, ''); else start = null;
       if (t.v === 'punkte') { auf(g.A, 'A'); auf(g.B, 'B'); start = { p: 0 }; } else start = { s: 0 };
       if (a.n !== undefined && t.v !== 'ursprung') sy(a.n); break;
+    /* L18–L21: Bild der Aufgabe bzw. beide Geraden */
+    case 'L18zuordnen': g.L.forEach((l, i) => { line(l[0], l[1], '\\text{' + ['I', 'II', 'III'][i] + '}'); pt(0, l[1], '', 'Gerade $\\text{' + ['I', 'II', 'III'][i] + '}$', `Diese Gerade schneidet die y-Achse bei ${eq('n', l[1])}.`); }); break;
+    case 'L18passt': line(g.L[0][0], g.L[0][1], ''); sy(g.L[0][1]); start = { s: 0 }; break;
+    case 'L19wert': line(g.L[0][0], g.L[0][1], ''); (a.P || [[a.x, g.c]]).forEach(p => pt(p[0], p[1], '', `Punkt $(${dez(p[0])}|{${dez(p[1])}})$`, `Zu ${eq('x', p[0])} gehört ${eq('f(x)', p[1])}.`)); break;
+    case 'L19achsen': line(a.m, a.n, ''); pt(0, a.n, 'S', 'Schnittpunkt $S$', `Auf der y-Achse ist $x = 0$. Der Graph schneidet sie bei ${eq('y', a.n)}.`); pt(a.x0, 0, 'N', 'Schnittpunkt $N$', `Auf der x-Achse ist $y = 0$. Der Graph schneidet sie bei ${eq('x', a.x0)}. Das ist die Nullstelle.`); break;
+    case 'L20zeichen': g.L.forEach((l, i) => line(l[0], l[1], g.L.length > 1 ? 'fg'.charAt(i) : '')); start = null; break;
+    case 'L20verschieben': case 'L20wirkung': line(g.m, g.n, 'f'); line(a.m, a.n, 'g');
+      pt(0, g.n, '', 'Vorher', `$f$ schneidet die y-Achse bei ${eq('y', g.n)}.`); pt(0, a.n, '', 'Nachher', `$g$ schneidet die y-Achse bei ${eq('y', a.n)}.${a.n === g.n ? ' Hier hat sich nichts geändert.' : ''}`); start = { p: 1 }; break;
+    case 'L21lage': {
+      if (a.art === 'gleich') { line(g.f[0], g.f[1], ''); sy(g.f[1]); break; }
+      line(g.f[0], g.f[1], 'f'); line(g.g[0], g.g[1], 'g'); start = { s: 0 };
+      const x = (g.g[1] - g.f[1]) / (g.f[0] - g.g[0]), y = g.f[0] * x + g.f[1];
+      if (a.art === 'sch' && Math.abs(x) < 9 && Math.abs(y) < 20) { pt(x, y, 'S', 'Schnittpunkt $S$', `Hier treffen sich beide Geraden: Bei ${eq('x', x)} ist ${eq('f(x) = g(x)', y)}.`); start = { p: 0 }; }
+      break; }
+    case 'L21gesucht':
+      if (t.d === 0) { line(g.m, g.n, 'f'); line(a.m, g.n2, 'g'); start = { s: 0 }; break; }
+      if (t.d === 1 || t.k === 0) return null;
+      line(a.a, g.n, 'f'); line(g.m, g.n2, 'g'); pt(g.x, g.m * g.x + g.n2, 'S', 'Schnittpunkt $S$', `An der Stelle ${eq('x', g.x)} haben beide Geraden den Wert ${eq('y', g.m * g.x + g.n2)}.`); break;
+    case 'L21schnitt': line(...g.L[0], 'f'); line(...g.L[1], 'g'); pt(a.S[0], a.S[1], 'S', 'Schnittpunkt $S$', `Hier haben beide Geraden denselben Wert: Bei ${eq('x', a.S[0])} ist ${eq('f(x) = g(x)', a.S[1])}.`); break;
     case 'L1': case 'L3': line(a.m, a.n, ''); if (t.typ === 'L1' || a.n >= t.ks.l.y.min && a.n <= t.ks.l.y.max) sy(a.n); start = { s: 0 }; break;
     case 'L4': line(a.m, a.n, ''); auf(g.P, 'P'); sy(a.n); break;
     case 'L5': line(a.m, a.n, ''); auf(g.A, 'A'); auf(g.B, 'B'); sy(a.n); start = { s: 0 }; break;
@@ -125,6 +144,7 @@ function bild(t) {
     default: return null;
   }
   const say = i => P[i].say, pack = (x, y) => ({ x, y, xs: P.map(p => p.x), ys: P.map(p => p.y), names: P.map(p => p.btn), say, lines: L });
+  if (/^L(18|19|2[01])$/.test(t.typ) && t.ks) return { spec: t.typ === 'L18' ? Object.assign({}, t.ks.l, { lines: [] }) : t.ks.l, f: pack(t.ks.l.x, t.ks.l.y), start };
   if (t.typ === 'L3' || t.ks) {                               // Bild der Aufgabe behalten, das gedruckte Dreieck durch das bewegliche ersetzen
     const spec = Object.assign({}, t.ks.l, { points: [], lines: t.ks.l.lines.filter(l => l.x !== undefined), texts: [] }, t.v === 'punkte' ? { points: t.ks.l.points } : {});
     return { spec, f: pack(spec.x, spec.y), start };
@@ -141,11 +161,77 @@ function bild(t) {
   return { spec: { x, y, lsg: true, graphs, points: P.map(p => ({ x: p.x, y: p.y, label: p.name, pos })) }, f: pack(x, y), start };
 }
 
+/* ---------- L18–L21 mit Bild: Ablesen in kleinen Schritten, gleiche Form wie schritte() ---------- */
+function ablesen(t) {
+  if (!t.ks || !/^L(18|19|2[01])$/.test(t.typ)) return null;
+  const g = t.giv, a = t.ans, l = t.ks.l, out = [], da = { points: [], lines: [] }, name = ['I', 'II', 'III'], N = t.typ === 'L18' ? 'fghk' : 'fg';
+  const los = (s, f, neu) => { if (neu) Object.keys(neu).forEach(k => { da[k] = da[k].concat(neu[k]); }); out.push({ s, f, spec: da.points.length || da.lines.length ? Object.assign({}, t.ks.a, { lsg: true }, da) : undefined }); };
+  const z = v => { for (const d of [1, 2, 3, 4]) if (Math.abs(v * d - Math.round(v * d)) < 1e-9) { const p = Math.round(v * d); return d === 1 ? String(p) : (p < 0 ? '-' : '') + '\\frac{' + Math.abs(p) + '}{' + d + '}'; } return dez(v); };
+  const P = (x, y) => '(' + dez(x) + '|' + (y < 0 ? '{' + dez(y) + '}' : dez(y)) + ')', lauf = m => m > 0 ? 'steigt' : m < 0 ? 'fällt' : 'ist waagerecht';
+  const zeile = r => r.t === 'row' ? r.l + ' = ' + r.r + (r.op ? ' \\quad | ' + r.op : '') : r.parts.map(p => p[0] === 'm' ? p[1] : '\\text{' + p[1] + '}').join(''), ein = n => n === 1 ? '$1$ Einheit' : '$' + dez(n) + '$ Einheiten';
+  const G = g.L;
+  switch (t.typ + t.v) {
+    case 'L18zuordnen':
+      g.G.forEach((e, i) => los('Lies bei $' + N[i] + '$ die Zahlen $n$ und $m$ ab.' + (t.d === 2 && !i ? ' Löse Klammern vorher auf.' : ''), 'n = ' + z(e[1]) + ', \\quad m = ' + z(e[0])));
+      los('Markiere, wo die Geraden die y-Achse schneiden. Dort liest du ihr $n$ ab.', undefined, { points: l.points });
+      g.G.forEach((e, i) => {
+        const da = G.map((h, j) => [h, name[j]]).filter(h => Math.abs(h[0][1] - e[1]) < 1e-9), ja = da.find(h => Math.abs(h[0][0] - e[0]) < 1e-9), wo = 'bei $n = ' + z(e[1]) + '$ die y-Achse. ';
+        los((!da.length ? 'Keine Gerade schneidet ' + wo : da.length === 1 ? 'Nur Gerade ' + da[0][1] + ' schneidet ' + wo : 'Die Geraden ' + da.map(h => h[1]).join(' und ') + ' schneiden ' + wo)
+          + (ja ? (da.length > 1 ? 'Die Steigung $m = ' + z(e[0]) + '$ hat nur Gerade ' + ja[1] + '.' : 'Auch die Steigung passt.') + ' Also gehört $' + N[i] + '$ zu Gerade ' + ja[1] + '.' : (da.length ? 'Aber keine davon hat die Steigung $m = ' + z(e[0]) + '$. ' : '') + '$' + N[i] + '$ bleibt übrig.'));
+      }); return out;
+    case 'L18passt': {
+      const [m, n] = G[0], [w, h] = l.lines, dx = w.x2 - w.x1, dy = h.y2 - h.y1, gut = g.W.map((e, i) => Math.abs(e[1] - n) < 1e-9 ? 'ABCD'[i] : '').filter(Boolean);
+      los('Suche den Schnittpunkt mit der y-Achse und lies $n$ ab.', 'n = ' + z(n), { points: [l.points[0]] });
+      los('Vergleiche mit den Termen.' + (t.d === 2 ? ' Löse Klammern vorher auf.' : '') + (gut.length > 1 ? ' Dieses $n$ haben ' + gut.slice(0, -1).join(', ') + ' und ' + gut[gut.length - 1] + '.' : ' Dieses $n$ hat nur ' + gut[0] + '. Prüfe zur Sicherheit noch $m$.'));
+      los('Gehe von dort ' + ein(Math.abs(dx)) + ' nach ' + (dx > 0 ? 'rechts' : 'links') + '.', undefined, { lines: [w] });
+      los('Gehe dann bis zum Graphen. Das sind ' + ein(Math.abs(dy)) + ' nach ' + (dy > 0 ? 'oben' : 'unten') + '.', undefined, { lines: [h] });
+      los('Markiere den zweiten Punkt. Berechne die Steigung.', 'm = \\frac{\\Delta y}{\\Delta x} = \\frac{' + dez(dy) + '}{' + dez(dx) + '}' + (dx === 1 || dx < 0 || dy < 0 ? ' = ' + z(m) : ''), { points: [l.points[1]] });
+      los('$n$ und $m$ stimmen nur bei einem Term. Es passt ' + a.w + '.'); return out; }
+    case 'L19wert':
+      if (t.d === 2) {
+        const c = dez(g.c), x = dez(a.x), op = g.gr ? '>' : '<', R = l.lines;
+        los('Suche $y = ' + c + '$ auf der y-Achse.' + (g.c ? ' Zeichne dort eine waagerechte Linie.' : ' Das ist die x-Achse.'), undefined, { lines: R.slice(0, 1) });
+        los('Markiere den Punkt, in dem der Graph diese ' + (g.c ? 'Linie' : 'Achse') + ' trifft.', undefined, { points: l.points });
+        los('Lies die Stelle $x$ ab. Dort ist $f(x)$ genau $' + c + '$.', 'x = ' + x, { lines: R.slice(1) });
+        los('$f(x) ' + op + ' ' + c + '$ heißt: Der Graph liegt ' + (g.gr ? 'über' : 'unter') + ' der ' + (g.c ? 'Linie' : 'x-Achse') + '.');
+        los('Der Graph ' + lauf(G[0][0]) + '. Also liegt er ' + (a.rechts ? 'rechts' : 'links') + ' von $x = ' + x + '$ ' + (g.gr ? 'darüber' : 'darunter') + '.', 'x ' + (a.rechts ? '>' : '<') + ' ' + x); return out;
+      }
+      a.P.forEach((p, i) => { const s = l.lines[2 * i], w = l.lines[2 * i + 1], pt = { points: [l.points[i]] }, x = dez(p[0]), y = dez(p[1]);
+        if (t.k === 0) { los('Suche $x = ' + x + '$ auf der x-Achse.'); los('Gehe von dort senkrecht bis zum Graphen und markiere den Punkt.', undefined, Object.assign({ lines: [s] }, pt)); los('Gehe waagerecht zur y-Achse und lies ab.', 'f(' + x + ') = ' + y, { lines: [w] }); }
+        else { los('Suche $y = ' + y + '$ auf der y-Achse.'); los('Gehe von dort waagerecht bis zum Graphen und markiere den Punkt.', undefined, Object.assign({ lines: [w] }, pt)); los('Gehe senkrecht zur x-Achse und lies ab.', 'x = ' + x, { lines: [s] }); } });
+      return out;
+    case 'L19achsen':
+      los('Suche den Punkt, in dem der Graph die y-Achse schneidet.', undefined, { points: [l.points[0]] }); los('Auf der y-Achse ist $x = 0$. Lies $y$ ab.', 'S' + P(0, a.n));
+      los('Suche den Punkt, in dem der Graph die x-Achse schneidet.', undefined, { points: [l.points[1]] }); los('Auf der x-Achse ist $y = 0$. Lies $x$ ab. Das ist die Nullstelle.', 'N' + P(a.x0, 0));
+      if (t.d === 2) { los('Berechne die Steigung aus den Punkten $S$ und $N$.', 'm = \\frac{y_2 - y_1}{x_2 - x_1}'); los('Setze die Koordinaten ein und rechne aus.', zeile(t.sol[2])); los('$n$ kennst du schon vom Punkt $S$.', 'n = ' + dez(a.n)); los('Setze $m$ und $n$ in $y = mx + n$ ein.', zeile(t.sol[3])); }
+      return out;
+    case 'L20zeichen': {
+      const s = t.sol.map(r => r.parts), [f, h] = G;
+      los('Folge dem Graphen von $f$ von links nach rechts: Er ' + lauf(f[0]) + '.');
+      if (t.d === 0) { los(f[0] ? 'Steigt der Graph, ist $m$ positiv. Fällt er, ist $m$ negativ.' : 'Bei einer waagerechten Geraden ist die Steigung null.', s[0][1][1]); los('Markiere den Schnittpunkt mit der y-Achse.', undefined, { points: l.points }); los('Er liegt ' + (f[1] ? (f[1] > 0 ? 'über' : 'unter') + ' dem Ursprung.' : 'genau im Ursprung.'), s[1][1][1]); return out; }
+      los('Folge dem Graphen von $g$ von links nach rechts: Er ' + lauf(h[0]) + '.');
+      los(f[0] * h[0] < 0 ? 'Die steigende Gerade hat die größere Steigung: positiv ist größer als negativ.' : f[0] === h[0] ? 'Beide sind gleich steil. Sie sind parallel.' : (Math.abs(h[0]) > Math.abs(f[0]) ? '$g$' : '$f$') + ' ist steiler.' + (f[0] < 0 ? ' Wer steiler fällt, hat die kleinere Steigung: $-3 < -1$.' : ' Wer steiler steigt, hat die größere Steigung.'), s[0][0][1]);
+      los('Markiere die Schnittpunkte mit der y-Achse.', undefined, { points: l.points });
+      los(f[1] === h[1] ? 'Beide schneiden die y-Achse im selben Punkt.' : '$' + (f[1] > h[1] ? 'f' : 'g') + '$ schneidet die y-Achse weiter oben, hat also das größere $n$.', s[1][0][1]); return out; }
+    case 'L21schnitt': {
+      const [x, y] = a.S, R = t.sol;
+      if (t.d < 2) {
+        los('Suche den Punkt, in dem sich $f$ und $g$ treffen.', undefined, { points: l.points }); los('Lies zuerst $x$ ab, dann $y$.', 'S' + P(x, y));
+        los('Setze $x = ' + dez(x) + '$ in $f(x)$ ein.', zeile(R[1])); los('Setze $x = ' + dez(x) + '$ in $g(x)$ ein.', zeile(R[2])); los('Beide Male kommt $' + dez(y) + '$ heraus. Der Schnittpunkt stimmt.'); return out;
+      }
+      G.forEach((h, i) => { los('Lies bei $' + 'fg'[i] + '$ zuerst $n$ auf der y-Achse ab, dann $m$ mit einem Steigungsdreieck.', 'n = ' + z(h[1]) + ', \\quad m = ' + z(h[0])); });
+      los('Im Schnittpunkt sind beide Werte gleich: $g(x) = f(x)$.', zeile(R[1])); const e = R.length - 2;
+      for (let i = 2; i < e; i++) los(i === e - 1 ? 'Das ist die x-Koordinate des Schnittpunkts.' : /x/.test(R[i].l + R[i].r) && i === 2 ? 'Jetzt steht $x$ nur noch auf einer Seite.' : 'Forme weiter um.', zeile(R[i]));
+      los('Setze $x$ in $f(x)$ ein.', zeile(R[e])); los('Schreibe den Schnittpunkt auf und vergleiche mit dem Bild.', 'S' + P(x, y), { points: l.points }); return out; }
+  }
+  return null;
+}
+
 /* ---------- L15 „Zeichnen ohne Wertetabelle“: Lösung in kleinen Schritten (Paul, 15.12.2026) ----------
    schritte(Aufgabe) -> [{ s: Satz, f: Formel (TeX) oder undefined, spec: Bild nach diesem Schritt oder undefined }] oder null.
    Jeder Schritt zeichnet höchstens eine Sache dazu: Punkt, nach rechts, nach oben oder unten, zweiter Punkt, Gerade. */
 function schritte(t) {
-  if (t.typ !== 'L15') return null;
+  if (t.typ !== 'L15') return ablesen(t);
   const g = t.giv, a = t.ans, l = t.ks.l, out = [], ein = n => n === 1 ? '$1$ Einheit' : '$' + dez(n) + '$ Einheiten';
   const P = (x, y) => '(' + dez(x) + '|' + (y < 0 ? '{' + dez(y) + '}' : dez(y)) + ')', zahl = v => (v < 0 ? '(' + dez(v) + ')' : dez(v));
   const da = { points: [], lines: [], texts: [], graphs: [] };

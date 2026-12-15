@@ -15,6 +15,8 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben
 - [x] **Lineare Funktionen, Schwerpunkt „Verstehen und Anwenden“** (15.12.2026): L13 Funktionswert und Stelle, L14 Steigung, L15 Zeichnen ohne Wertetabelle, L16 Eigenschaften und Aussagen, L17 Sachaufgaben a)–d) mit 12 Situationen, je drei Stufen
+- [x] **Graphen verstehen** (15.12.2026): L18 Zuordnen, L19 Ablesen, L20 Einfluss von m und n, L21 Lage zweier Geraden, je drei Stufen, mit Hilfe in kleinen Schritten
+- [ ] **(P)** L18–L21 ansehen: Zahlen, Stufen und Hilfetexte
 - [ ] **(P)** L13–L17 ansehen: Zahlen und Stufen, Texte der 12 Sachaufgaben, Name des Schwerpunkts. Entscheiden: sollen sie auch in „Alles“ vorkommen? (ändert bestehende Blätter)
 - [ ] **Anwendungsaufgaben** in Funktionen ausbauen (Paul, 14.12.2026): neuer Schwerpunkt „Anwenden“, Sachaufgaben mit Teilaufgaben a)–d), neue Sachzusammenhänge (Tarifvergleich, Wassertank, Springbrunnen, Gewinn, Bremsweg …), kurze Sachaufgaben auch in Standard. Erst Steckbrief, dann Generatoren
 - [ ] **(P)** Prüfungsaufgaben vergangener Jahre: wie einbinden (nur als Vorbild für eigene Aufgaben, Urheberrecht)? Bundesland/Prüfung festlegen

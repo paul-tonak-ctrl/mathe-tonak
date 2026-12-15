@@ -24,11 +24,17 @@ module.exports = function () {
     if (t.typ === 'Q9' && b.f.xs.length !== t.ans.S.length) err(t, 'Schnittpunkte fehlen');
     b.spec.graphs.forEach(g => { let n = 0; for (let k = 0; k <= 200; k++) { const y = g.f(b.f.x.min + k / 200 * (b.f.x.max - b.f.x.min)); if (y >= b.f.y.min && y <= b.f.y.max) n++; } if (n < 14) err(t, 'Graph kaum zu sehen: ' + n); });
   };
-  const bilder = {};
+  const bilder = {}, neuB = {};
   for (const ty of L.TYPES) for (const d of [0, 1, 2]) for (let s = 0; s < 150; s++) {
     const t = L.oneTask(ty.id, d, s % 2 === 1, s), b = LB.bild(t); if (!b) continue;
     check(t, b.f, b.spec);
     if (t.typ[0] === 'Q') { parabel(t, b); continue; }
+    if (/^L(18|19|2[01])$/.test(t.typ)) {                                           // L18–L21: jeder Punkt liegt auf einer der Geraden, S auf beiden
+      neuB[t.typ + t.v] = 1; const G = b.f.lines;
+      if (b.spec.graphs.length !== G.length || G.some((l, j) => [0, 2].some(x => !near(b.spec.graphs[j].f(x), l.m * x + l.n)))) err(t, 'gezeichnete Geraden und Steigungsdreiecke passen nicht zusammen');
+      b.f.xs.forEach((x, i) => { const z = G.filter(l => near(l.m * x + l.n, b.f.ys[i])).length; if (!z || /Schnittpunkt \$S/.test(b.f.names[i]) && G.length > 1 && z < 2) err(t, 'Punkt ' + i + ' falsch'); });
+      continue;
+    }
     const on = (l, i) => near(l.m * b.f.xs[i] + l.n, b.f.ys[i]);
     if (/^L1[3-7]$/.test(t.typ)) {                                                  // L13–L15: Gerade, gegebene Punkte und Lösung stimmen
       bilder[t.typ + t.v] = 1; const g = t.giv, a = t.ans;
@@ -50,6 +56,7 @@ module.exports = function () {
     if (t.typ === 'L6' && b.f.ys[0] !== 0) err(t, 'Nullstelle');
   }
 
+  if (Object.keys(neuB).length !== 10) { bad++; console.log('Bilder zu L18–L21 fehlen:', Object.keys(neuB).join(' ')); }
   if (Object.keys(bilder).length !== 7) { bad++; console.log('Bilder zu L13–L15 fehlen:', Object.keys(bilder).join(' ')); }
 
   /* L15 in kleinen Schritten: je Schritt höchstens eine neue Sache im Bild, am Ende das ganze Bild der Lösung, jeder Satz und jede Formel setzbar */
@@ -68,6 +75,19 @@ module.exports = function () {
     /* Formeln unabhängig nachrechnen: Startpunkt, n und der zweite Punkt liegen auf der Geraden */
     const num = z => +z.replace(/[{}]/g, '').replace(',', '.');
     S.forEach(x => { const q = x.f && /^[ABSP]?\((-?[\d{},]+)\|(\{?-?[\d{},]+)\)$/.exec(x.f); if (q) { const X = num(q[1].replace('{,}', ',')), Y = num(q[2].replace('{,}', ',')); if (t.ans.x !== undefined ? X !== t.ans.x : Math.abs(t.ans.m * X + t.ans.n - Y) > .006) err(t, 'Punkt ' + x.f + ' liegt nicht auf der Geraden'); } });
+  }
+
+  /* L18–L21 mit Bild in kleinen Schritten: genug Schritte, jeder Satz setzbar, am Ende alle Punkte der Lösung im Bild */
+  for (const id of ['L18', 'L19', 'L20', 'L21']) for (const { v, kind } of L.VARS[id]) for (const d of [0, 1, 2]) for (let s = 0; s < 250; s++) {
+    const t = L.oneTask(id, d, false, s, v, s % 2), S = LB.schritte(t); count++;
+    if (kind !== 'read') { if (S) err(t, 'Schritte ohne Bild'); continue; }
+    if (!S || S.length < 4) { err(t, 'zu wenige Schritte'); continue; }
+    let vor = 0; S.forEach(x => { text(t, x.s); if (x.f) text(t, '$' + x.f + '$'); const n = x.spec ? x.spec.points.length + x.spec.lines.length : 0; if (n < vor) err(t, 'Bild schrumpft'); vor = n; if (x.spec && /NaN|undefined/.test(MTK.draw(x.spec).svg)) err(t, 'SVG im Schritt'); });
+    const E = S[S.length - 1].spec; if (!E || E.points.length !== t.ks.l.points.length || E.lines.length !== t.ks.l.lines.length) err(t, 'letzter Schritt ist nicht das Lösungsbild');
+    const alles = S.map(x => x.s + ' ' + (x.f || '')).join(' ');                   // die Antworten des Lösungsblatts kommen vor
+    if (v === 'zuordnen') t.ans.zu.split(' ').forEach((n, i) => { if (!alles.includes(n === '-' ? '$' + 'fghk'[i] + '$ bleibt übrig.' : 'gehört $' + 'fghk'[i] + '$ zu Gerade ' + n + '.')) err(t, 'Zuordnung in den Schritten falsch'); });
+    if (v === 'passt' && !alles.includes('Es passt ' + t.ans.w + '.')) err(t, 'Term in den Schritten falsch');
+    if (v === 'zeichen') t.sol.forEach(r => { if (!alles.includes(r.parts.find(p => p[0] === 'm')[1])) err(t, 'Vergleich fehlt in den Schritten'); });
   }
 
   const T = require('../../src/themen/trig-funktionen/gen.js'), TB = require('../../src/themen/trig-funktionen/bild.js');

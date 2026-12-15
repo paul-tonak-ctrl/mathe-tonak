@@ -104,7 +104,7 @@ const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 const TY=id=>MT.TYPES[MT.TIDX[id]];
 const DIFF=['Basis','Standard','Experte'], SP=['Alles','Zeichnen und Ablesen','Rechnen','Verstehen und Anwenden'];
-const ALT=MT.ALT, NEU=['Gemischt','Werte berechnen','Steigung','Zeichnen','Eigenschaften','Sachaufgaben'];   // L13–L17 (Schwerpunkt 3, immer linear)
+const ALT=MT.ALT, NEU=['Gemischt','Werte berechnen','Steigung','Zeichnen','Eigenschaften','Sachaufgaben','Zuordnen','Ablesen','Einfluss von m und n','Lage zweier Geraden'];   // L13–L21 (Schwerpunkt 3, immer linear)
 const zufall=()=>Math.floor(Math.random()*MT.varCount(st));
 const ART=['Gemischt','Linear','Quadratisch'], TITEL=['Lineare und quadratische Funktionen','Lineare Funktionen','Quadratische Funktionen'];
 const artOf=ty=>MT.TYPES[ty-1].id[0]==='Q'?2:1;                // Funktionsart eines einzelnen Aufgabentyps (1 = L1 …)
@@ -168,7 +168,7 @@ function build(){
     const n=an++, kind=g.items[0].kind||TY(g.typ).kind;
     g.items.forEach((t,i)=>{t.label=n+ABC[i];t.kind=kind;t.html=solHTML(t.sol);t.need=t.sol.length?Math.max(10,c5(measure(t.html,80).h+(kind==='plot'?-1.9:3))):0});
     for(let i=0;i<g.items.length;i+=2){const r=g.items.slice(i,i+2);
-      const need=Math.max(0,...r.map(t=>t.need)), fh=kind==='draw'?0:Math.max(kind==='plot'?15:kind==='read'||kind==='tab'||KURZ[g.typ]?20:g.typ==='L17'?30:35,need);
+      const need=Math.max(0,...r.map(t=>t.need)), fh=kind==='draw'?0:Math.max(kind==='plot'?15:g.typ==='L19'?15:kind==='read'||kind==='tab'||KURZ[g.typ]?20:g.typ==='L17'?30:35,need);
       items.push({k:'row',g,n,r,kind,first:i===0,need,fh,yr:r[0].ks?yRow(r,kind):null})}
   });
   const gb=sheet.grund.concat(sheet.mehr).map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
@@ -208,7 +208,7 @@ function headHTML(){
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
     const nurL15=sheet.groups.every(g=>g.typ==='L15');        // eine Zeile spart den Platz für ein zweites Paar auf der ersten Seite
-    if(lin&&!nurL15)L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
+    if(lin&&!nurL15&&!sheet.groups.every(g=>g.typ==='L19'))L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
     if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'. Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
     if(nur&&has('L2'))L.push('Zeichnen: Wertetabelle anlegen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, mit dem Lineal verbinden.');
     if(nur&&has('L3'))L.push('Ablesen: '+K('n')+' an der y-Achse, '+K('m')+' mit dem Steigungsdreieck (nur Gitterpunkte benutzen).');
@@ -216,6 +216,10 @@ function headHTML(){
     if(has('L14'))L.push('Steigung: '+K('m = \\frac{\\Delta y}{\\Delta x} = \\frac{y_2 - y_1}{x_2 - x_1}')+', aus zwei Punkten oder mit dem Steigungsdreieck.');
     if(has('L15'))L.push((nurL15?K('y = f(x) = mx + n')+': ':'Zeichnen ohne Tabelle: ')+'Start bei '+K('n')+' auf der y-Achse. '+K('m = \\frac{2}{3}')+' heißt: '+K('3')+' nach rechts, '+K('2')+' nach oben.');
     if(has('L16'))L.push(K('m > 0')+': steigt, '+K('m < 0')+': fällt, '+K('m = 0')+': waagerecht. Je größer '+K('|m|')+', desto steiler. Proportional heißt linear mit '+K('n = 0')+'.');
+    if(has('L18'))L.push('Zuordnen: zuerst '+K('n')+' an der y-Achse vergleichen, dann '+K('m')+' mit einem Steigungsdreieck.');
+    if(has('L19'))L.push('Ablesen: '+K('x')+' gegeben → senkrecht zum Graphen, '+K('f(x)')+' gegeben → waagerecht zum Graphen.');
+    if(has('L20'))L.push(K('n')+' verschiebt den Graphen nach oben oder unten, '+K('m')+' ändert die Steigung.');
+    if(has('L21'))L.push('Zwei Geraden: verschiedenes '+K('m')+' → ein Schnittpunkt. Gleiches '+K('m')+', verschiedenes '+K('n')+' → parallel. Beides gleich → dieselbe Gerade.');
     if(has('L17'))L.push('Sachaufgabe: Anfangswert '+K('= n')+', Änderung pro Einheit '+K('= m')+' (negativ, wenn etwas abnimmt). Zum Schluss prüfen, ob du auf- oder abrunden musst.');
     if(nur&&(has('L6')||has('L8')))L.push('Nullstelle: '+K('f(x) = 0')+' setzen. Schnittpunkt: '+K('f(x) = g(x)')+' setzen.');
     if(qua)L.push('Scheitelpunktform: '+K('y = f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'. Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
@@ -360,6 +364,16 @@ const EXPL={
  L17b:{e:'Die Zahlen im Term haben in der Situation eine Bedeutung.',s:['Steigung $m$: So viel kommt für jede Einheit von $x$ dazu oder geht weg. Einheit zum Beispiel € pro Stunde.','Anfangswert $n$: So groß ist $f(x)$ bei $x = 0$.'],a:'Die Steigung hat immer eine Einheit mit „pro“.'},
  L17c:{e:'Überlege zuerst: Ist $x$ gegeben oder $f(x)$?',s:['$x$ gegeben: in den Term einsetzen und ausrechnen.','$f(x)$ gegeben: für $f(x)$ einsetzen und nach $x$ auflösen.','Ergebnis mit Einheit angeben.'],a:'Geht die Rechnung nicht auf, musst du überlegen, ob du auf- oder abrundest.'},
  L17d:{e:'Gesucht ist eine Stelle $x$. Danach prüfst du, ob das Ergebnis zur Situation passt.',s:['Den Zielwert für $f(x)$ einsetzen. Leer, am Ziel oder gelandet heißt $f(x) = 0$.','Zwei Angebote vergleichen: beide Terme gleichsetzen.','Nach $x$ auflösen.','Runden: „höchstens“ heißt abrunden. „Mindestens“ oder „zum ersten Mal“ heißt aufrunden.'],a:'Hier entscheidet die Situation über das Runden, nicht die übliche Regel: $7{,}2$ Wochen sind erst nach $8$ vollen Wochen geschafft.'},
+ L18zuordnen:{e:'Jede Gerade hat ein eigenes Paar aus $n$ und $m$. Daran erkennst du sie.',s:['In jeder Gleichung $n$ und $m$ ablesen. Klammern vorher auflösen.','$n$ vergleichen: Wo schneidet die Gerade die y-Achse?','Haben zwei Geraden dasselbe $n$, entscheidet $m$: Steigt oder fällt sie? Wie steil ist sie?'],a:'$n$ ist die Zahl ohne $x$, auch wenn sie vorne steht: Bei $2 - 3x$ ist $n = 2$ und $m = -3$.'},
+ L18passt:{e:'Nur ein Term hat das richtige $n$ und das richtige $m$.',s:['$n$ am Schnittpunkt mit der y-Achse ablesen.','Ein Steigungsdreieck einzeichnen und $m$ bestimmen.','Den Term suchen, bei dem beides stimmt.'],a:'Häufige Fehler: $m$ und $n$ vertauscht, das Vorzeichen falsch oder $\\Delta x$ und $\\Delta y$ vertauscht.'},
+ L19wert:{e:'Jeder Punkt auf dem Graphen verbindet eine Stelle $x$ mit ihrem Funktionswert $f(x)$.',s:['$f(2)$ gesucht: bei $x = 2$ senkrecht zum Graphen gehen, dann waagerecht zur y-Achse.','$f(x) = 2$ gegeben: bei $y = 2$ waagerecht zum Graphen gehen, dann senkrecht zur x-Achse.','$f(x) > 2$: zuerst die Stelle mit $f(x) = 2$ suchen. Dann schauen, auf welcher Seite der Graph höher liegt.'],a:'Die Zahl in der Klammer ist $x$. Eine Einheit ist zwei Kästchen lang.'},
+ L19achsen:{e:'Der Graph schneidet die y-Achse in $S(0|n)$ und die x-Achse in $N(x|0)$.',s:['Schnittpunkt mit der y-Achse suchen. Dort ist $x = 0$.','Schnittpunkt mit der x-Achse suchen. Dort ist $y = 0$. Diese Stelle heißt Nullstelle.','Beide als Punkte aufschreiben: erst $x$, dann $y$.'],a:'Aus beiden Punkten kannst du $m$ berechnen: $m = \\frac{y_2 - y_1}{x_2 - x_1}$.'},
+ L20verschieben:{e:'Verschiebst du eine Gerade nach oben oder unten, bleibt sie gleich steil. Nur $n$ ändert sich.',s:['$m$ übernehmen.','Nach oben: zu $n$ addieren. Nach unten: von $n$ abziehen.','Verschiebung gesucht: neues $n$ minus altes $n$. Plus heißt nach oben, minus nach unten.'],a:'Ist ein Punkt oder eine Nullstelle gegeben, setzt du ihn in $y = mx + n$ ein und berechnest das neue $n$.'},
+ L20wirkung:{e:'$m$ und $n$ haben verschiedene Aufgaben.',s:['$m$ ändert sich: Die Gerade dreht sich um ihren Schnittpunkt mit der y-Achse.','$n$ ändert sich: Die Gerade wird nach oben oder unten verschoben.','Je größer $m$ ohne Vorzeichen ist, desto steiler ist die Gerade.'],a:'Spiegeln an der y-Achse ändert nur das Vorzeichen von $m$. Spiegeln an der x-Achse ändert die Vorzeichen von $m$ und $n$.'},
+ L20zeichen:{e:'Auch ohne Zahlen an den Achsen siehst du viel über $m$ und $n$.',s:['Steigt der Graph, ist $m > 0$. Fällt er, ist $m < 0$.','Schneidet er die y-Achse über dem Ursprung, ist $n > 0$. Darunter ist $n < 0$.','Zwei Geraden: Wer schneidet die y-Achse weiter oben? Wer steigt oder fällt steiler?'],a:'Fällt $g$ steiler als $f$, ist $m_g$ kleiner als $m_f$: Zum Beispiel ist $-3 < -1$.'},
+ L21lage:{e:'$m$ und $n$ verraten ohne Zeichnung, wie zwei Geraden liegen.',s:['Beide Gleichungen in die Form $y = mx + n$ bringen.','$m$ vergleichen. Verschieden: genau ein Schnittpunkt.','Gleiches $m$: $n$ vergleichen. Verschieden: parallel. Gleich: dieselbe Gerade.'],a:'$0{,}5$ und $\\frac{1}{2}$ sind dieselbe Zahl. Auch die Reihenfolge der Summanden spielt keine Rolle.'},
+ L21gesucht:{e:'Aus der Lage der Geraden folgt eine Gleichung für die gesuchte Zahl.',s:['Parallel: Die Steigungen sind gleich.','Schnittpunkt auf der y-Achse: Die Zahlen ohne $x$ sind gleich.','Schnittpunkt an einer Stelle $x$: Dort sind beide Funktionswerte gleich.','Die Gleichung aufschreiben und lösen.'],a:'Parallel heißt: gleiches $m$, aber verschiedenes $n$. Sind beide gleich, ist es dieselbe Gerade.'},
+ L21schnitt:{e:'Im Schnittpunkt haben beide Geraden denselben $x$-Wert und denselben $y$-Wert.',s:['Den Schnittpunkt $S(x|y)$ ablesen: erst $x$, dann $y$.','$x$ in beide Gleichungen einsetzen. Es muss beide Male $y$ herauskommen.','Ohne Gleichungen: zuerst $m$ und $n$ für jede Gerade ablesen, dann $f(x) = g(x)$ lösen.'],a:'Abgelesene Werte sind manchmal ungenau. Die Rechnung zeigt dir, ob sie stimmen.'},
  L12:{e:'Eine Sachaufgabe mit einem festen Betrag und einem Betrag pro Einheit.',s:['Fester Betrag (Grundpreis, Anfangshöhe) $= n$.','Betrag pro Einheit $= m$. Nimmt etwas ab, ist $m$ negativ.','Gleichung aufstellen, dann einsetzen oder nach $x$ umstellen.'],a:'Im Ergebnis die Einheit angeben.'}
 };
 const GEXPL={
@@ -402,7 +416,7 @@ function skizze(t){
 }
 const skHTML=t=>t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
 const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':t.kind==='plot'?'So sieht es aus':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
-/* Zeichnen ohne Wertetabelle (L15): kleine Schritte, das Bild wächst mit; am Ende dazu, was auf dem Lösungsblatt steht */
+/* Zeichnen ohne Wertetabelle (L15) und Graphen verstehen (L18–L21): kleine Schritte, das Bild wächst mit; am Ende dazu, was auf dem Lösungsblatt steht */
 function srHTML(t,sr,k,done){
   const L=sr.slice(0,k),z=L.length&&L[L.length-1].spec;
   return (L.length?`<ol class="schr">${L.map(x=>`<li>${SA(KM(x.s))}${x.f?`<div class="sol">${K(x.f)}</div>`:''}</li>`).join('')}</ol>`:'')
@@ -417,6 +431,14 @@ const TIP=t=>TIPN[t.typ+t.v]?TIPN[t.typ+t.v](t):t.typ==='Q2'?(t.giv.v?'Suche im 
   :t.typ==='Q10'?['Höchster Punkt heißt: Scheitelpunkt berechnen.','Auf dem Boden ist die Höhe $0$: Setze $h(t) = 0$.','Wo endet der Bogen? Er ist rechts und links von der Mitte gleich breit.','Stelle die Fläche als Länge mal Breite auf. Wie lang ist die dritte Seite?'][t.giv.v]:undefined;
 /* „So fängst du an“ bei L13–L17, wo der erste Schritt der Erklärung nicht passt */
 const TIPN={
+ L18zuordnen:t=>t.d===2?'Löse zuerst die Klammern auf. Lies dann $n$ und $m$ ab.':undefined,
+ L19wert:t=>t.d===2?'Suche zuerst die Stelle, an der $f(x)$ genau so groß ist.':t.k?'Der $y$-Wert ist gegeben. Gehe von der y-Achse waagerecht zum Graphen.':'Die Zahl in der Klammer ist $x$. Gehe von der x-Achse senkrecht zum Graphen.',
+ L20verschieben:t=>t.d===2?'Die Steigung bleibt gleich. Setze den Punkt in $y = mx + n$ ein.':t.k?'Vergleiche die beiden Zahlen ohne $x$.':undefined,
+ L20wirkung:t=>t.d===2?'Überlege, was beim Spiegeln mit dem Schnittpunkt auf der y-Achse passiert.':t.k?'Hier ändert sich nur $n$.':'Hier ändert sich nur $m$.',
+ L20zeichen:t=>t.d?'Vergleiche zuerst: Welche Gerade steigt, welche fällt, welche ist steiler?':undefined,
+ L21lage:t=>t.d<2?'Lies bei beiden Geraden $m$ ab und vergleiche.':undefined,
+ L21gesucht:t=>t.d===0||t.k===0?undefined:t.d===1?'Auf der y-Achse ist $x = 0$. Dort zählen nur die Zahlen ohne $x$.':'Berechne zuerst den Wert von $g$ an dieser Stelle.',
+ L21schnitt:t=>t.d===2?'Lies für jede Gerade $n$ an der y-Achse ab, dann $m$ mit einem Steigungsdreieck.':undefined,
  L13wert:t=>t.d===2?(t.k?'Berechne zuerst den Funktionswert an der gegebenen Stelle.':'Setze den gegebenen Wert ein und berechne zuerst $m$.'):t.k?'Setze den Funktionswert für $f(x)$ ein und löse nach $x$ auf.':'Setze die Zahl in der Klammer für $x$ ein.',
  L13aenderung:t=>t.d===2?'Berechne zuerst $m$ aus den beiden Änderungen.':'Schreibe $\\Delta y = m \\cdot \\Delta x$ auf und setze ein, was du kennst.',
  L14punkte:t=>t.d<2?undefined:t.k?'Setze beide Punkte in die Formel für $m$ ein. $b$ bleibt stehen.':'Berechne die Steigung von $A$ nach $B$ und die von $A$ nach $C$.',

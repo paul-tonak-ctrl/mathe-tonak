@@ -160,8 +160,10 @@ function checkQ(t, tr) {
 }
 
 const checkNeu = require('./funktionen-l13-l17.js')({ err, texOk });                   // L13–L17 stehen in einer eigenen Datei
+const checkGraph = require('./funktionen-l18-l21.js')({ err, texOk });                 // L18–L21 auch
 function check(t, tr) {
   if (/^L1[3-7]$/.test(t.typ)) return checkNeu(t);
+  if (/^L(18|19|2[01])$/.test(t.typ)) return checkGraph(t);
   if (t.typ.charAt(0) === 'Q') return checkQ(t, tr);
   const g = t.giv, a = t.ans;
   const onLine = (m, n, P) => near(m * P[0] + n, P[1]);
@@ -249,28 +251,28 @@ for (const art of [0, 1, 2]) for (let sp = 0; sp < 3; sp++) for (let d = 0; d < 
 }
 /* Einzelne Aufgabentypen (Hilfe „Ganzes Arbeitsblatt“) */
 for (let ty = 1; ty <= MT.TYPES.length; ty++) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let k = 0; k < 60; k++) {
-  if (ty > MT.ALT) break;                                                             // L13–L17 haben einen eigenen Nummernbereich (unten)
+  if (ty > MT.ALT) break;                                                             // ab L13 gibt es einen eigenen Nummernbereich (unten)
   const s = { art: MT.TYPES[ty - 1].id.charAt(0) === 'Q' ? 2 : 1, sp: 0, d, tr, c: k % 4, ty, seed: (k * 331) % MT.VAR };
   const back = MT.decode(MT.encode(s));
   if (JSON.stringify(back) !== JSON.stringify(s)) { console.log('Blattnummer falsch', s, back); bad++; }
   const sh = MT.makeSheet(s);
   for (const g of sh.groups) for (const t of g.items) { count++; if (t.typ !== MT.TYPES[ty - 1].id) { bad++; console.log('falscher Typ'); } try { check(t, tr || t.typ === 'L11'); } catch (e) { err(t, e.message); } }
 }
-/* Schwerpunkt „Verstehen und Anwenden“ (L13–L17): alle 144 Einstellungen mit allen Varianten */
+/* Schwerpunkt „Verstehen und Anwenden“ (L13–L21): alle Einstellungen mit allen Varianten */
 const gesehen = {}, nrn = new Set(); let doppelt = 0;
-for (const ty of [0, 24, 25, 26, 27, 28]) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let c = 0; c < 4; c++) for (let seed = 0; seed < MT.NVAR; seed++) {
+for (const ty of [0].concat(MT.TYPES.slice(MT.ALT).map((_, i) => MT.ALT + i + 1))) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let c = 0; c < 4; c++) for (let seed = 0; seed < MT.NVAR; seed++) {
   const s = { art: 1, sp: 3, d, tr, c, ty, seed }, nr = MT.encode(s), wo = JSON.stringify(s); let sh;
   if (JSON.stringify(MT.decode(nr)) !== wo || !/^\d{6}$/.test(nr) || nrn.has(nr)) { console.log('Blattnummer falsch', wo, nr); bad++; } nrn.add(nr);
   try { sh = MT.makeSheet(s); } catch (e) { console.log('Fehler beim Erzeugen', wo, e.stack); bad++; continue; }
   const arten = sh.groups.map(g => g.typ), sach = sh.groups.filter(g => g.typ === 'L17'), n = sh.groups.reduce((a, g) => a + g.items.length, 0);
   const fehler = m => { bad++; if (bad < 20) console.log(m, wo, arten.join(' '), n); };
-  if (arten.some(x => !/^L1[3-7]$/.test(x))) fehler('fremder Aufgabentyp');
+  if (arten.some(x => !/^L(1[3-9]|2[01])$/.test(x))) fehler('fremder Aufgabentyp');
   sach.forEach(g => { if (g.items.length !== 4 || g.items.some((t, k) => t.k !== k || t.kontext !== g.items[0].kontext)) fehler('Sachaufgabe braucht a) bis d) zur selben Situation'); });
   if (new Set(sach.map(g => g.items[0].kontext)).size !== sach.length) fehler('dieselbe Sachaufgabe doppelt');
   if (!ty && sach.length !== (c ? 1 : 0)) fehler('gemischt: ab 6 Aufgaben genau eine Sachaufgabe');
   if (ty && arten.some(x => x !== MT.TYPES[ty - 1].id && !(ty === 28 && c === 1 && x === 'L13'))) fehler('falscher Typ');
   if (ty && n !== MT.CNT[c]) fehler('falsche Aufgabenzahl');
-  const texte = sh.groups.flatMap(g => g.items).map(t => (t.kontext || '') + t.q + t.txt + (t.ks ? t.ks.a.graphs ? t.ks.a.graphs[0].f(1) + '|' + t.ks.a.graphs[0].f(0) : '' : '') + (t.tab ? t.tab.xs + t.tab.ys : ''));
+  const texte = sh.groups.flatMap(g => g.items).map(t => (t.kontext || '') + t.q + t.txt + (t.ks ? t.ks.a.graphs ? t.ks.a.graphs.map(g => g.f(1) + '|' + g.f(0)) : '' : '') + (t.tab ? t.tab.xs + t.tab.ys : ''));
   if (new Set(texte).size !== texte.length) { doppelt++; if (process.env.NEU) console.log('D', wo, texte.filter((x, i) => texte.indexOf(x) !== i)); }
   for (const g of sh.groups) for (const t of g.items) { count++; gesehen[t.typ + t.v + t.d + (t.k || 0)] = 1; try { check(t, tr); } catch (e) { err(t, e.message); } }
   for (const gr of sh.grund.concat(sh.mehr)) gr.items.forEach(it => { texOk(it.q, gr.type); it.s.forEach(l => texOk(l, gr.type)); });

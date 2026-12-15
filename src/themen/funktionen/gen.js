@@ -1,6 +1,6 @@
 /* mathe-tonak · Lineare und quadratische Funktionen · Aufgabengeneratoren mit Lösungswegen
    Lineare Funktionen L1–L12 und quadratische Funktionen Q1–Q10 (Steckbrief, Festlegungen vom 11.12.2026),
-   dazu L13–L17 (Schwerpunkt „Verstehen und Anwenden“, 15.12.2026).
+   dazu L13–L21 (Schwerpunkt „Verstehen und Anwenden“, 15.12.2026).
    Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert: erst Steigung, Achsenabschnitt,
    Punkte wählen, dann die Aufgabe bauen. Notation: y = f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */
 var MT = (function () {
@@ -788,7 +788,11 @@ TYPES.push(
   { id: 'L14', name: 'Steigung bestimmen', kind: 'calc', txt: 'Bestimme die Steigung.', tx: true },
   { id: 'L15', name: 'Gerade zeichnen ohne Wertetabelle', kind: 'plot', txt: 'Zeichne die Gerade ohne Wertetabelle.', tx: true },
   { id: 'L16', name: 'Eigenschaften und Aussagen', kind: 'calc', txt: 'Untersuche die Funktion.', tx: true },
-  { id: 'L17', name: 'Sachaufgabe in Teilschritten', kind: 'calc', txt: 'Löse die Sachaufgabe.', tx: true }
+  { id: 'L17', name: 'Sachaufgabe in Teilschritten', kind: 'calc', txt: 'Löse die Sachaufgabe.', tx: true },
+  { id: 'L18', name: 'Graphen und Gleichungen zuordnen', kind: 'read', txt: 'Ordne zu.', tx: true },
+  { id: 'L19', name: 'Werte am Graphen ablesen', kind: 'read', txt: 'Lies am Graphen ab.', tx: true },
+  { id: 'L20', name: 'Einfluss von m und n', kind: 'calc', txt: 'Wie wirken $m$ und $n$ auf den Graphen?', tx: true },
+  { id: 'L21', name: 'Lage zweier Geraden', kind: 'calc', txt: 'Wie liegen die Geraden zueinander?', tx: true }
 );
 TYPES.forEach(function (t, i) { TIDX[t.id] = i; });
 
@@ -817,7 +821,25 @@ var VARS = {
     { v: 'ws', txt: ['Gib die Gleichung der Geraden an.', 'Gib die Gleichung der Geraden durch $A$ und $B$ an. Gehört sie zu einer Funktion?', 'Gib die Gleichung der Geraden an. Gehört sie zu einer Funktion?'] },
     { v: 'aussage', txt: 'Richtig oder falsch? Begründe kurz und berichtige falsche Aussagen.' }
   ],
-  L17: [{ v: 'sach', txt: '' }]
+  L17: [{ v: 'sach', txt: '' }],
+  L18: [
+    { v: 'zuordnen', kind: 'read', txt: ['Ordne jeder Gleichung ihre Gerade zu. Begründe mit $m$ und $n$.', 'Ordne jeder Gleichung ihre Gerade zu. Begründe mit $m$ und $n$.', 'Ordne jeder Geraden ihre Gleichung zu. Eine Gleichung bleibt übrig.'] },
+    { v: 'passt', kind: 'read', txt: 'Welcher Term gehört zum Graphen von $f$? Begründe.' }
+  ],
+  L19: [
+    { v: 'wert', kind: 'read', txt: ['Lies am Graphen ab.', 'Lies am Graphen ab. Ein Kästchen ist $0{,}5$.', 'Lies am Graphen ab. Ein Kästchen ist $0{,}5$.'] },
+    { v: 'achsen', kind: 'read', txt: ['In welchen Punkten schneidet der Graph die Achsen?', 'In welchen Punkten schneidet der Graph die Achsen? Ein Kästchen ist $0{,}5$.', 'Lies die Schnittpunkte mit den Achsen ab. Bestimme damit die Funktionsgleichung.'] }
+  ],
+  L20: [
+    { v: 'verschieben', txt: 'Der Graph der Funktion $f$ wird verschoben.' },
+    { v: 'wirkung', txt: ['Wie ändert sich der Graph? Wo schneidet er danach die y-Achse?', 'Wie ändert sich der Graph? Wo schneidet er danach die y-Achse?', 'Gib die Gleichung des gespiegelten Graphen $g$ an. Begründe.'] },
+    { v: 'zeichen', kind: 'read', txt: ['Sind $m$ und $n$ positiv, negativ oder null? Begründe.', 'Vergleiche $m_f$ mit $m_g$ und $n_f$ mit $n_g$. Benutze $<$, $>$ oder $=$ und begründe.', 'Was gilt für $m$ und $n$ von $g$? Vergleiche mit $f$. Benutze $<$, $>$ oder $=$.'] }
+  ],
+  L21: [
+    { v: 'lage', txt: 'Schneiden sich die Geraden, sind sie parallel oder gleich? Begründe mit $m$ und $n$.' },
+    { v: 'gesucht', txt: 'Bestimme die fehlenden Zahlen aus der Lage der Geraden.' },
+    { v: 'schnitt', kind: 'read', txt: ['Lies den Schnittpunkt ab und prüfe ihn durch Einsetzen.', 'Lies den Schnittpunkt ab und prüfe ihn durch Einsetzen.', 'Lies beide Gleichungen ab und berechne den Schnittpunkt.'] }
+  ]
 };
 function varOf(id, v) { return VARS[id].filter(function (x) { return x.v === v; })[0]; }
 var NEU = {};
@@ -1308,26 +1330,287 @@ function sachaufgabe(R, d, tr, nr) {
   return out;
 }
 
-/* Eine Teilaufgabe von L13–L17; ohne v und k zufällig */
+/* ==================== L18–L21: Graphen verstehen (Paul, 15.12.2026) ====================
+   Zuordnen, Ablesen, Einfluss von m und n, Lage zweier Geraden. Stufen wie bei L13–L17.
+   Geraden werden hier als { m, n, name } mit Brüchen geführt. */
+
+/* Platz für die Namen mehrerer Geraden: neben der eigenen Geraden, weit weg von den anderen, von Punkten, Achsenzahlen und Rand */
+function namen(L, yr, P) {
+  var W = [], gut = 9;
+  L.forEach(function (g, i) {
+    var m = g.m.v(), n = g.n.v(), k = Math.sqrt(1 + m * m), best = null, top = -9, w = 0.08 * g.name.length;
+    for (var x = -3.2; x <= 3.21; x += 0.1) for (var s = -1; s < 2; s += 2) {
+      var cx = x - s * m / k * 0.36, cy = m * x + n + s / k * 0.36;
+      var z = [Math.min(3.45 - Math.abs(cx) - w, yr[1] - cy, cy - yr[0]) * 1.5];
+      z.push(cy > -0.3 ? cy + 0.05 : -cy - 0.75);                                                        // Zahlen unter der x-Achse
+      z.push(cx > -0.3 ? cx - w : -cx - 0.65 - w);                                                       // Zahlen links der y-Achse
+      L.forEach(function (h, j) { if (j !== i) { var e = Math.abs(h.m.v() * cx + h.n.v() - cy) / Math.sqrt(1 + h.m.v() * h.m.v()); z.push(e < 0.45 ? e - 2 : e - w - 0.05); } });   // klar näher an der eigenen Geraden
+      W.concat(P).forEach(function (p) { z.push(Math.sqrt((p[0] - cx) * (p[0] - cx) + (p[1] - cy) * (p[1] - cy)) - 0.15 - w); });
+      var q = Math.min(0.4, Math.min.apply(null, z)) + 0.01 * Math.abs(x); if (q > top) { top = q; best = [cx, cy]; }
+    }
+    W.push(best); gut = Math.min(gut, top);
+  });
+  if (gut < 0.05 && (yr[0] > -3 || yr[1] < 3)) { if (yr[1] < 3) yr[1]++; else yr[0]--; return namen(L, yr, P); }      // zu eng: Bild etwas höher
+  return W.map(function (b) { return [b[0], b[1] - 0.11]; });
+}
+/* Bild mit den Geraden L (schwarz), in der Lösung dazu ext = { points, lines } in Blau. need: y-Werte, die ins Bild müssen · leer: Achsen ohne Zahlen */
+function geraden(L, need, ext, leer) {
+  var yr = [Math.min.apply(null, [-2].concat(need.map(Math.floor))), Math.max.apply(null, [2].concat(need.map(Math.ceil)))];
+  var N = namen(L, yr, ext.points.map(function (p) { return [p.x, p.y]; })), base = ksBase(XR, yr), rom = /^I/.test(L[0].name);
+  if (leer) { base.x.labels = false; base.y.labels = false; }
+  var G = L.map(function (g, i) {
+    var m = g.m.v(), n = g.n.v(), o = { f: function (x) { return m * x + n; }, col: INK };
+    return rom ? o : Object.assign(o, { label: g.name, at: N[i], anchor: 'middle' });
+  });
+  var tx = rom ? L.map(function (g, i) { return { x: N[i][0], y: N[i][1], t: g.name, anchor: 'middle', col: INK }; }) : [];
+  return { a: Object.assign({}, base, { graphs: G, texts: tx }), l: Object.assign({}, base, { lsg: true, graphs: G, texts: tx, points: ext.points, lines: ext.lines || [] }) };
+}
+function wertL(L) { return L.map(function (g) { return [g.m.v(), g.n.v()]; }); }
+/* zweiter Gitterpunkt einer Geraden, der ins Bild passt: vom y-Achsenabschnitt nach rechts, sonst nach links */
+function zweiter(m, n) { var r = [m.d, n.v() + m.n], l = [-m.d, n.v() - m.n]; return Math.abs(r[1]) <= Math.max(3, Math.abs(l[1])) ? r : l; }
+/* Term auch in anderer Form: 3 − 2x, in Experte 2(x − 1) + 3 */
+function form(R, m, n, d, st) {
+  if (d === 2 && m.isInt() && Math.abs(m.n) > 1 && R.f() < 0.6) { var k = R.sign(), r = n.sub(m.mul(k)); return T(m) + '(x' + addTex(k) + ')' + (r.isZero() ? '' : addTex(r)); }
+  return linTex(m, n, st, d > 0 && !n.isZero() && R.f() < 0.35);
+}
+
+/* ---------- L18: Graphen und Gleichungen zuordnen ---------- */
+function m18(R, d) { return d === 0 ? F(R.pick([1, -1, 2, -2, 3, -3])) : R.pick([F(1, 2), F(-1, 2), F(3, 2), F(-3, 2), F(1, 3), F(-1, 3), F(2, 3), F(-2, 3), F(1), F(-1), F(2), F(-2)]); }
+function halb(R, m, d) { return d && m.d === 2 && R.f() < 0.5 ? 'd' : 'f'; }
+function kehr(m) { return F(m.d * m.sgn(), Math.abs(m.n)); }      // Kehrwert: Δx und Δy vertauscht
+NEU.L18zuordnen = function (R, d) {
+  var c = new Ctx(), L, ok, N = ['f', 'g', 'h', 'k'], P = [], need = [], rest = null;
+  var nah = function (a, b) { return a.n.eq(b.n) && Math.abs(Math.atan(a.m.v()) - Math.atan(b.m.v())) < 0.3; };
+  do {
+    L = [0, 1, 2].map(function () { return { m: m18(R, d), n: F(R.int(-2, 2)) }; });
+    if (d) { L[1].n = L[0].n; L[2].m = L[0].m; }                // gleicher Schnittpunkt mit der y-Achse bzw. gleiche Steigung
+    ok = !L.every(function (g) { return g.m.sgn() === L[0].m.sgn(); }) && L.every(function (g, i) { return L.every(function (h, j) { return i === j || !(g.m.eq(h.m) && g.n.eq(h.n)) && !nah(g, h) && (d || !g.n.eq(h.n)); }); });
+  } while (!ok);
+  L = R.shuffle(L); L.forEach(function (g, i) { g.name = ['I', 'II', 'III'][i]; });
+  var G = L.slice();
+  if (d === 2) {                                               // eine Gleichung bleibt übrig: Vorzeichen falsch oder Δx und Δy vertauscht
+    do { var o = R.pick(L); rest = R.pick([{ m: o.m.neg(), n: o.n }, { m: o.m, n: o.n.neg() }, { m: kehr(o.m), n: o.n }]); } while (L.some(function (g) { return g.m.eq(rest.m) && g.n.eq(rest.n); }));
+    G.push(rest);
+  }
+  G = R.shuffle(G);
+  L.forEach(function (g) { need.push(g.n.v(), zweiter(g.m, g.n)[1]); if (!P.some(function (p) { return p.y === g.n.v(); })) P.push({ x: 0, y: g.n.v() }); });
+  var q = G.map(function (g, i) { g.st = halb(R, g.m, d); return '$' + N[i] + '(x) = ' + form(R, g.m, g.n, d, g.st) + '$'; });
+  G.forEach(function (g, i) { c.line(['m', N[i] + '{:}\\;\\; n = ' + T(g.n) + ', \\; m = ' + T(g.m, g.st)], ['t', g === rest ? ' → bleibt übrig' : ' → Gerade ' + g.name]); });
+  return { q: q.join(', '), sol: c.rows, ks: geraden(L, need, { points: P }), giv: { L: wertL(L), G: wertL(G) }, ans: { zu: G.map(function (g) { return g.name || '-'; }).join(' ') } };
+};
+NEU.L18passt = function (R, d) {
+  var c = new Ctx(), m, n, AB = 'ABCD', z = d === 2 ? 4 : 3, W;
+  do { m = m18(R, d); n = F(R.nz(-2, 2)); } while (m.abs().eq(1) && n.abs().eq(1));
+  var g = { m: m, n: n, name: 'f' }, p = zweiter(m, n); W = [[m, n]];
+  R.shuffle([[m.neg(), n], [m, n.neg()], [n, m], [m.neg(), n.neg()], [kehr(m), n], [m, n.add(1)]]).forEach(function (w) {
+    if (W.length < z && !w[1].isZero() && !W.some(function (v) { return v[0].eq(w[0]) && v[1].eq(w[1]); })) W.push(w); });
+  W = R.shuffle(W); var i = W.findIndex(function (w) { return w[0].eq(m) && w[1].eq(n); });
+  c.line(['t', 'Schnittpunkt mit der y-Achse: '], ['m', 'n = ' + T(n)]);
+  c.line(['t', m.d + ' nach ' + (p[0] > 0 ? 'rechts' : 'links') + ', ' + Math.abs(m.n) + ' nach ' + (p[1] > n.v() ? 'oben' : 'unten') + ': '], ['m', 'm = ' + T(m)]);
+  c.line(['t', 'Es passt ' + AB[i] + '.']);
+  return { q: W.map(function (w, j) { return AB[j] + ': $' + form(R, w[0], w[1], d, halb(R, w[0], d)) + '$'; }).join(', '), sol: c.rows, giv: { L: wertL([g]), W: wertL(W.map(function (w) { return { m: w[0], n: w[1] }; })) }, ans: { w: AB[i] },
+    ks: geraden([g], [n.v(), p[1]], { points: [{ x: 0, y: n.v() }, { x: p[0], y: p[1] }], lines: [{ x1: 0, y1: n.v(), x2: p[0], y2: n.v(), w: 3 }, { x1: p[0], y1: n.v(), x2: p[0], y2: p[1], w: 3 }] }) };
+};
+
+/* ---------- L19: Werte am Graphen ablesen ---------- */
+NEU.L19wert = function (R, d, tr, k) {
+  var c = new Ctx(), m, n, C, i, j, e = d === 0 ? 1 : 2, ganz = function (p) { return p[0].isInt() && p[1].isInt(); }, D = function (z) { return T(z, 'd'); };
+  do {
+    m = R.pick(d === 0 ? [F(1), F(-1), F(2), F(-2), F(1, 2), F(-1, 2)] : [F(1), F(-1), F(2), F(-2), F(1, 2), F(-1, 2), F(3, 2), F(-3, 2), F(1, 3), F(2, 3), F(-2, 3)]); n = F(R.int(-2 * e, 2 * e), e); C = [];
+    for (i = -3 * e; i <= 3 * e; i++) { var x = F(i, e), y = m.mul(x).add(n); if (i && y.mul(e).isInt() && Math.abs(y.v()) <= 3 && (d === 2 || !y.isZero())) C.push([x, y]); }
+    if (n.v() > 0 || (n.isZero() && R.f() < 0.5)) C = C.filter(function (p) { return p[1].v() >= -2; }); else C = C.filter(function (p) { return p[1].v() <= 2; });      // Bild höchstens fünf Einheiten hoch
+  } while (C.length < 2 || (d === 1 && C.filter(ganz).length > C.length - 1));
+  var g = { m: m, n: n, name: 'f' }, A, B, q;
+  if (d === 2) {
+    A = R.pick(C); var gr = R.f() < 0.5, rechts = gr === (m.sgn() > 0);
+    c.line(['m', 'f(x) = ' + D(A[1])], ['t', ' bei '], ['m', 'x = ' + D(A[0])]);
+    c.line(['t', 'Der Graph ' + (m.sgn() > 0 ? 'steigt' : 'fällt') + ': ' + (rechts ? 'Rechts' : 'Links') + ' davon liegt er ' + (gr ? 'höher' : 'tiefer') + '.']);
+    c.line(['m', 'f(x) ' + (gr ? '>' : '<') + ' ' + D(A[1])], ['t', ' für '], ['m', 'x ' + (rechts ? '>' : '<') + ' ' + D(A[0])]);
+    return { q: 'Für welche $x$ gilt $f(x) ' + (gr ? '>' : '<') + ' ' + D(A[1]) + '$?', sol: c.rows, giv: { L: wertL([g]), c: A[1].v(), gr: gr }, ans: { x: A[0].v(), rechts: rechts },
+      ks: geraden([g], [A[1].v(), n.v()], { points: [{ x: A[0].v(), y: A[1].v() }], lines: A[1].isZero() ? [] : [{ y: A[1].v(), dash: true }, { x1: A[0].v(), y1: 0, x2: A[0].v(), y2: A[1].v(), dash: true }] }) };
+  }
+  do { i = R.int(0, C.length - 1); j = R.int(0, C.length - 1); } while (i === j || (d === 1 && ganz(C[i]) && ganz(C[j])));
+  A = C[i]; B = C[j];
+  if (k === 0) {
+    q = 'Lies $f(' + D(A[0]) + ')$ und $f(' + D(B[0]) + ')$ ab.';
+    [A, B].forEach(function (p) { c.row('f(' + D(p[0]) + ')', D(p[1])); });
+  } else {
+    q = 'Für welches $x$ ist $f(x) = ' + D(A[1]) + '$? Für welches $x$ ist $f(x) = ' + D(B[1]) + '$?';
+    [A, B].forEach(function (p) { c.line(['m', 'f(x) = ' + D(p[1])], ['t', ' bei '], ['m', 'x = ' + D(p[0])]); });
+  }
+  var li = []; [A, B].forEach(function (p) { li.push({ x1: p[0].v(), y1: 0, x2: p[0].v(), y2: p[1].v(), dash: true }, { x1: 0, y1: p[1].v(), x2: p[0].v(), y2: p[1].v(), dash: true }); });
+  return { q: q, sol: c.rows, giv: { L: wertL([g]) }, ans: { P: [werte(A), werte(B)] }, ks: geraden([g], [A[1].v(), B[1].v(), n.v()], { points: [A, B].map(function (p) { return { x: p[0].v(), y: p[1].v() }; }), lines: li }) };
+};
+NEU.L19achsen = function (R, d) {
+  var c = new Ctx(), m, n, x0, e = d === 1 ? 2 : 1;
+  do { n = F(R.nz(-3 * e, 3 * e), e); x0 = F(R.nz(-3 * e, 3 * e), e); m = n.div(x0).neg(); }
+  while (Math.abs(m.v()) > 3 || Math.abs(m.v()) < 0.4 || (d === 1 && n.isInt() && x0.isInt()) || (d === 2 && m.isInt()) || Math.abs(x0.v()) < 1 || Math.abs(n.v()) < 1);
+  c.line(['t', 'y-Achse: '], ['m', pt('S', 0, n)]); c.line(['t', 'x-Achse: '], ['m', pt('N', x0, 0)]);
+  if (d === 2) { c.row('m', '\\frac{0 - ' + PT(n) + '}{' + T(x0) + ' - 0} = ' + T(m)); c.line(['m', fnTex('f', m, n)]); }
+  return { q: '', sol: c.rows, giv: { L: wertL([{ m: m, n: n }]) }, ans: { n: n.v(), x0: x0.v(), m: m.v() },
+    ks: geraden([{ m: m, n: n, name: 'f' }], [n.v()], { points: [{ x: 0, y: n.v(), label: 'S', pos: m.sgn() > 0 ? 'ru' : 'ro' }, { x: x0.v(), y: 0, label: 'N', pos: m.sgn() > 0 ? 'lo' : 'ro' }] }) };
+};
+
+/* ---------- L20: Einfluss von m und n ---------- */
+function m20(R, d) { return d === 0 ? { m: F(R.nz(-5, 5)), st: 'f' } : d === 1 ? mStufe(R) : { m: fracSlope(R, [2, 3, 4], 2), st: 'f' }; }
+NEU.L20verschieben = function (R, d, tr, k) {
+  var c = new Ctx(), o = m20(R, d), m = o.m, st = o.st, n, s, ng, q, x, y, giv;
+  do {
+    n = F(R.nz(-7, 7)); s = F(R.nz(-6, 6)); ng = n.add(s); x = F(m.d * R.nz(-2, 2));
+    if (d === 2 && k === 1) { ng = m.mul(x).neg(); s = ng.sub(n); }                                      // neue Nullstelle x
+  } while (ng.isZero() || s.isZero() || ng.eq(n.neg()) || Math.abs(s.v()) > 9);
+  var f = '$f(x) = ' + linTex(m, n, st) + '$', g = 'g(x) = ' + linTex(m, ng, st);
+  var satz = function () { c.line(['t', 'Um '], ['m', T(s.abs())], ['t', ' nach ' + (s.sgn() > 0 ? 'oben' : 'unten') + ' verschoben.']); };
+  giv = { m: m.v(), n: n.v() };
+  if (d < 2 && k === 0) {
+    giv.s = s.v(); q = f + ' wird um $' + T(s.abs()) + '$ nach ' + (s.sgn() > 0 ? 'oben' : 'unten') + ' verschoben. Gib die neue Gleichung $g(x)$ an.';
+    c.line(['t', 'Die Steigung bleibt gleich, nur n ändert sich.']); c.row('n_g', T(n) + addTex(s) + ' = ' + T(ng)); c.line(['m', g]);
+  } else if (d < 2) {
+    giv.ng = ng.v(); q = 'Wie entsteht der Graph von $' + g + '$ aus dem Graphen von ' + f + '?';
+    c.line(['t', 'Gleiche Steigung, nur n ändert sich.']); c.row('n_g - n_f', T(ng) + ' - ' + PT(n) + ' = ' + T(s)); satz();
+  } else {
+    y = k === 0 ? m.mul(x).add(ng) : F(0); giv.P = [x.v(), y.v()];
+    q = f + ' wird nach oben oder unten verschoben. Danach ' + (k ? 'hat der Graph die Nullstelle $x = ' + T(x) + '$.' : 'geht der Graph durch $' + pt('P', x, y) + '$.') + ' Um wie viel? Gib $g(x)$ an.';
+    c.line(['t', 'Gleiche Steigung, '], ['m', pt(k ? 'N' : 'P', x, y)], ['t', ' einsetzen:']); c.row(T(y), substTex(m, 0, x) + ' + n_g'); c.row('n_g', T(y) + ' - ' + PT(m.mul(x)) + ' = ' + T(ng)); c.line(['m', g]);
+    c.row('n_g - n_f', T(ng) + ' - ' + PT(n) + ' = ' + T(s)); satz();
+  }
+  return { q: q, sol: c.rows, giv: giv, ans: { m: m.v(), n: ng.v(), s: s.v() } };
+};
+NEU.L20wirkung = function (R, d, tr, k) {
+  var c = new Ctx(), o = m20(R, d), m = o.m, st = o.st, n = F(R.nz(-7, 7)), z, zs = st, f, s;
+  if (d === 2) {
+    var g = k === 0 ? [m.neg(), n] : [m.neg(), n.neg()];
+    if (k === 0) { c.line(['t', 'Der Schnittpunkt mit der y-Achse bleibt gleich: n bleibt.']); c.line(['t', 'Aus ' + (m.sgn() > 0 ? 'steigend wird fallend' : 'fallend wird steigend') + ': m wechselt das Vorzeichen.']); }
+    else c.line(['t', 'Oben und unten werden vertauscht: m und n wechseln das Vorzeichen.']);
+    c.line(['m', 'g(x) = ' + linTex(g[0], g[1], st)]);
+    return { q: 'Spiegele den Graphen von $f(x) = ' + linTex(m, n, st) + '$ an der ' + (k === 0 ? 'y-Achse' : 'x-Achse') + '.', sol: c.rows, giv: { m: m.v(), n: n.v(), achse: k === 0 ? 'y' : 'x' }, ans: { m: g[0].v(), n: g[1].v() } };
+  }
+  f = 'Bei $f(x) = ' + linTex(m, n, st) + '$ wird $';
+  if (k === 1) {
+    do { z = F(R.nz(-7, 7)); s = z.sub(n); } while (s.isZero());
+    c.line(['t', 'm bleibt gleich: gleich steil, parallel.']); c.row(T(z) + ' - ' + PT(n), T(s));
+    c.line(['t', 'Um '], ['m', T(s.abs())], ['t', ' nach ' + (s.sgn() > 0 ? 'oben' : 'unten') + ' verschoben: '], ['m', pt('S', 0, z)]);
+    return { q: f + 'n = ' + T(n) + '$ durch $n = ' + T(z) + '$ ersetzt.', sol: c.rows, giv: { m: m.v(), n: n.v(), nn: z.v() }, ans: { m: m.v(), n: z.v() } };
+  }
+  if (R.f() < 0.25) z = m.neg();
+  else do { o = d === 0 ? { m: F(R.int(1, 6) * m.sgn()), st: 'f' } : mStufe(R); z = o.m; zs = o.st; } while (Math.abs(z.abs().v() - m.abs().v()) < 0.25);
+  var a = z.abs().v() > m.abs().v(), dreht = z.sgn() !== m.sgn(), B = function (v, t) { return v.sgn() < 0 || dreht ? '|{' + T(v, t) + '}|' : T(v, t); };
+  if (z.eq(m.neg())) c.line(['t', 'Gleicher Betrag: gleich steil.']); else c.line(['m', B(z, zs) + (a ? ' > ' : ' < ') + B(m, st)], ['t', ': Der Graph wird ' + (a ? 'steiler' : 'flacher') + '.']);
+  if (dreht) c.line(['t', 'Das Vorzeichen ändert sich: Er ' + (z.sgn() > 0 ? 'steigt' : 'fällt') + ' jetzt.']);
+  c.line(['t', 'n bleibt gleich: '], ['m', pt('S', 0, n)]);
+  return { q: f + 'm = ' + T(m, st) + '$ durch $m = ' + T(z, zs) + '$ ersetzt.', sol: c.rows, giv: { m: m.v(), n: n.v(), mn: z.v() }, ans: { m: z.v(), n: n.v() } };
+};
+/* Bild ohne Zahlen an den Achsen; −1, 0, 1 → <, =, > */
+NEU.L20zeichen = function (R, d) {
+  var c = new Ctx(), f, g, Z = function (s) { return ' ' + '<=>'.charAt(s + 1) + ' '; }, lauf = function (h) { return h.m.sgn() > 0 ? 'steigt' : 'fällt'; };
+  var wahl = function (name) { return { m: R.pick([F(1, 2), F(1), F(2), F(3)]).mul(R.sign()), n: F(R.int(-2, 2)), name: name }; };
+  f = wahl('f');
+  if (d === 0) {
+    if (R.f() < 0.15) { f.m = F(0); if (f.n.isZero()) f.n = F(R.sign() * 2); }
+    c.line(['t', 'Der Graph ' + (f.m.isZero() ? 'ist waagerecht' : lauf(f)) + ': '], ['m', 'm' + Z(f.m.sgn()) + '0']);
+    c.line(['t', 'Er schneidet die y-Achse ' + ['unter dem', 'im', 'über dem'][f.n.sgn() + 1] + ' Ursprung: '], ['m', 'n' + Z(f.n.sgn()) + '0']);
+    return { q: '', sol: c.rows, giv: { L: wertL([f]) }, ans: { m: f.m.sgn(), n: f.n.sgn() }, ks: geraden([f], [f.n.v()], { points: [{ x: 0, y: f.n.v() }] }, true) };
+  }
+  do { g = wahl('g'); if (R.f() < 0.2) g.m = f.m; if (R.f() < 0.2) g.n = f.n; } while (g.m.eq(f.m) && g.n.eq(f.n));
+  var vm = g.m.sub(f.m).sgn(), vn = g.n.sub(f.n).sgn(), steil = g.m.abs().v() > f.m.abs().v(), dreht = f.m.sgn() !== g.m.sgn();
+  if (d === 1) {
+    c.line(['m', 'm_f' + Z(-vm) + 'm_g'], ['t', !vm ? ': Die Geraden sind parallel.' : dreht ? ': f ' + lauf(f) + ', g ' + lauf(g) + '.' : ': Beide ' + (f.m.sgn() > 0 ? 'steigen' : 'fallen') + ', ' + (steil ? 'g' : 'f') + ' ist steiler.']);
+    c.line(['m', 'n_f' + Z(-vn) + 'n_g'], ['t', !vn ? ': gleicher Schnittpunkt mit der y-Achse.' : ': f schneidet die y-Achse weiter ' + (vn < 0 ? 'oben' : 'unten') + '.']);
+  } else {
+    c.line(['m', dreht ? 'm' + Z(g.m.sgn()) + '0' : 'm' + Z(vm) + T(f.m)], ['t', !vm ? ': g ist parallel zu f.' : ': g ' + lauf(g) + (dreht ? '.' : (steil ? ' steiler' : ' flacher') + ' als f.')]);
+    c.line(['m', 'n' + Z(vn) + T(f.n)], ['t', !vn ? ': gleicher Schnittpunkt mit der y-Achse.' : ': g schneidet die y-Achse weiter ' + (vn > 0 ? 'oben' : 'unten') + '.']);
+  }
+  return { q: d === 2 ? '$f(x) = ' + linTex(f.m, f.n) + '$, $\\; g(x) = mx + n$' : '', sol: c.rows, giv: { L: wertL([f, g]) }, ans: { vm: vm, vn: vn },
+    ks: geraden([f, g], [f.n.v(), g.n.v()], { points: [{ x: 0, y: f.n.v() }].concat(vn ? [{ x: 0, y: g.n.v() }] : []) }, true) };
+};
+
+/* ---------- L21: Lage zweier Geraden ---------- */
+/* lhs = rhs für y = mx + n als a·x + b·y = e, der Summand mit x steht positiv vorne; schreibt auch das Umstellen nach y */
+function umstellen(c, m, n) {
+  var s = m.n < 0 ? 1 : -1, a = F(Math.abs(m.n)), b = F(s * m.d), e = n.mul(b), lhs = mxTex(a) + (s > 0 ? ' + ' : ' - ') + coef(m.d, 'y');
+  c.row(lhs, T(e), opSubX(a)); if (!b.eq(1)) c.row(coef(b, 'y'), linTex(a.neg(), e), divOp(b)); c.row('y', linTex(m, n));
+  return lhs + ' = ' + T(e);
+}
+NEU.L21lage = function (R, d, tr, k) {
+  var c = new Ctx(), art = k === 0 ? 'par' : R.f() < 0.35 ? 'gleich' : 'sch', o = m20(R, d), m = o.m, n = F(R.nz(-7, 7)), m2 = m, n2 = n, st = 'f', s2 = 'f', tg;
+  if (d === 1 && R.f() < 0.6) m = m2 = F(R.pick([-5, -3, -1, 1, 3, 5]), 2);
+  if (art === 'par') do { n2 = F(R.nz(-7, 7)); } while (n2.eq(n));
+  if (art === 'sch') {
+    m2 = R.pick([m.neg(), kehr(m), m.add(1), m.sub(1)].filter(function (z) { return !z.eq(m) && !z.isZero() && (d || z.isInt()) && z.d < 6; })); if (R.f() < 0.6) n2 = F(R.nz(-7, 7));
+  }
+  if (d === 1 && m.d === 2) st = 'd';                            // 0,5x und 1/2 x: gleich oder verschieden?
+  if (d < 2) tg = 'g(x) = ' + linTex(m2, n2, s2, d === 1 || art === 'gleich'); else tg = 'g{:}\\; ' + umstellen(c, m2, n2);
+  var gm = m.eq(m2), gn = n.eq(n2);
+  if (!gm) { c.line(['m', 'm_f = ' + T(m, st) + ', \\; m_g = ' + T(m2, s2)], ['t', ': verschieden, genau ein Schnittpunkt.']); if (gn) c.line(['m', 'n_f = n_g = ' + T(n)], ['t', ': Er liegt auf der y-Achse.']); }
+  else { c.line(['m', 'm_f = m_g = ' + T(m, st)], ['t', ': gleiche Steigung.']); c.line(['m', 'n_f ' + (gn ? '=' : '\\neq') + ' n_g'], ['t', gn ? ': Es ist dieselbe Gerade.' : ': parallel, kein Schnittpunkt.']); }
+  return { q: '$f(x) = ' + linTex(m, n, st) + '$, $\\; ' + tg + '$', sol: c.rows, giv: { f: [m.v(), n.v()], g: [m2.v(), n2.v()] }, ans: { art: art } };
+};
+NEU.L21gesucht = function (R, d, tr, k) {
+  var c = new Ctx(), m, mg, n, n2, z, r, t, w, x, y, q, giv, ans, aus = function () { return { q: q, sol: c.rows, giv: giv, ans: ans }; };
+  do { m = F(R.nz(-6, 6)); mg = F(R.nz(-6, 6)); n = F(R.nz(-7, 7)); n2 = F(R.nz(-7, 7)); z = F(R.nz(-6, 6)); r = F(R.nz(-6, 6)); t = F(R.pick([2, 3, 4, -2, -3])); w = t.mul(z).add(r); }
+  while (n.eq(n2) || mg.eq(m) || z.add(r).isZero() || w.isZero());
+  if (d === 0) {
+    giv = { m: m.v(), n: n.v(), n2: n2.v() }; ans = { m: m.v() };
+    if (k === 0) { q = '$g$ ist parallel zu $f(x) = ' + linTex(m, n) + '$ und schneidet die y-Achse in $' + pt('S', 0, n2) + '$. Gib $g(x)$ an.'; c.line(['t', 'Parallel: '], ['m', 'm_g = m_f = ' + T(m)]); c.line(['t', 'Schnittpunkt mit der y-Achse: '], ['m', 'n_g = ' + T(n2)]); c.line(['m', 'g(x) = ' + linTex(m, n2)]); }
+    else { q = 'Für welches $m$ ist $g(x) = mx' + addTex(n2) + '$ parallel zu $f(x) = ' + linTex(m, n) + '$? Was gilt für alle anderen $m$?'; c.line(['t', 'Parallel für '], ['m', 'm = ' + T(m)]); c.line(['t', 'Sonst schneiden sich die Geraden in genau einem Punkt.']); }
+    return aus();
+  }
+  if (d === 1 && k === 0) {
+    m = z.add(r); q = '$f(x) = (a' + addTex(r) + ')x' + addTex(n) + '$ und $g(x) = ' + linTex(m, n2) + '$. Für welches $a$ sind die Geraden parallel?'; giv = { r: r.v(), m: m.v() }; ans = { a: z.v() };
+    c.line(['t', 'Parallel heißt gleiche Steigung:']); c.row('a' + addTex(r), T(m), opSub(r)); c.row('a', T(z)); return aus();
+  }
+  if (d === 1) {
+    n = z.add(r); q = '$f(x) = ' + mxTex(m) + ' + b' + addTex(r) + '$ und $g(x) = ' + linTex(mg, n) + '$. Für welches $b$ schneiden sich die Geraden auf der y-Achse?'; giv = { r: r.v(), n: n.v() }; ans = { b: z.v() };
+    c.line(['t', 'Auf der y-Achse heißt gleiches n:']); c.row('b' + addTex(r), T(n), opSub(r)); c.row('b', T(z)); return aus();
+  }
+  if (k === 0) {
+    q = '$f(x) = (' + coef(t, 'a') + addTex(r) + ')x' + addTex(n) + '$ und $g(x) = ' + mxTex(w) + ' + b$. Wann sind die Geraden parallel, wann sind sie gleich?'; giv = { t: t.v(), r: r.v(), w: w.v(), n: n.v() }; ans = { a: z.v(), b: n.v() };
+    c.line(['t', 'Beide Male ist die Steigung gleich:']); c.row(coef(t, 'a') + addTex(r), T(w), opSub(r)); c.row(coef(t, 'a'), T(w.sub(r)), divOp(t)); c.row('a', T(z));
+    c.line(['t', 'Parallel: '], ['m', 'a = ' + T(z) + ', \\; b \\neq ' + T(n)]); c.line(['t', 'Dieselbe Gerade: '], ['m', 'a = ' + T(z) + ', \\; b = ' + T(n)]); return aus();
+  }
+  do { m = F(R.nz(-4, 4)); x = F(R.pick([-4, -3, -2, 2, 3, 4])); z = F(R.nz(-5, 5)); n2 = F(R.nz(-7, 7)); y = m.mul(x).add(n2); n = y.sub(z.mul(x)); } while (z.eq(m) || n.isZero() || Math.abs(n.v()) > 15);
+  q = '$f(x) = ax' + addTex(n) + '$ und $g(x) = ' + linTex(m, n2) + '$ schneiden sich an der Stelle $x = ' + T(x) + '$. Berechne $a$.'; giv = { n: n.v(), m: m.v(), n2: n2.v(), x: x.v() }; ans = { a: z.v() };
+  kette(c, 'g(' + T(x) + ')', [substTex(m, n2, x), T(y)]); c.line(['t', 'Auch f hat dort diesen Wert:']); c.row(T(y), coef(x, 'a') + addTex(n), opSub(n)); c.row(T(y.sub(n)), coef(x, 'a'), divOp(x)); c.row('a', T(z));
+  return aus();
+};
+NEU.L21schnitt = function (R, d) {
+  var c = new Ctx(), f, g, x, y, q = '', MM = [[F(1), F(2), F(3)], [F(1, 2), F(1), F(3, 2), F(2), F(1, 3), F(2, 3)], [F(1, 2), F(1), F(3, 2), F(2)]][d];
+  var los = function (name) { var m = R.pick(MM).mul(R.sign()); return { m: m, n: y.sub(m.mul(x)), name: name }; };
+  do { x = d === 2 ? F(R.pick([-5, -3, 1, 3, 5]), 2) : F(R.nz(-2, 2)); y = d === 2 ? F(R.nz(-4, 4), 2) : F(R.nz(-2, 2)); f = los('f'); g = los('g'); }
+  while (Math.abs(Math.atan(f.m.v()) - Math.atan(g.m.v())) < 0.45 || !f.n.isInt() || !g.n.isInt() || Math.abs(f.n.v()) > 3 || Math.abs(g.n.v()) > 3 || (d === 1 && f.m.isInt() && g.m.isInt()));
+  /* Name S in den breitesten Winkel zwischen den Geraden */
+  var pos = [['r', 0.25, 0], ['l', -0.25, 0], ['o', 0, 0.25], ['u', 0, -0.25]].map(function (o) { return [o[0], Math.min.apply(null, [f, g].map(function (h) { var m = h.m.v(); return Math.abs(m * o[1] - o[2]) / Math.sqrt(1 + m * m); }))]; }).sort(function (a, b) { return b[1] - a[1]; })[0][0];
+  var S = pt('S', x, y, false, 'd'), L = function (h) { return linTex(h.m, h.n, d === 2 ? 'd' : 'f'); };
+  if (d < 2) { q = '$f(x) = ' + L(f) + '$, $\\; g(x) = ' + L(g) + '$'; c.line(['t', 'Abgelesen: '], ['m', S]); [f, g].forEach(function (h) { c.row(h.name + '(' + T(x) + ')', substTex(h.m, h.n, x) + ' = ' + T(y)); }); }
+  else {
+    c.line(['m', 'f(x) = ' + L(f) + ', \\;\\; g(x) = ' + L(g)]); c.row(L(g), L(f), opSubX(g.m, 'd'));
+    nachX(c, f.m.sub(g.m), f.n, g.n, 'd'); c.row('y', substTex(f.m, f.n, x, 'd') + ' = ' + T(y, 'd')); c.line(['m', S]);
+  }
+  return { q: q, sol: c.rows, giv: { L: wertL([f, g]) }, ans: { S: [x.v(), y.v()] }, ks: geraden([f, g], [y.v(), f.n.v(), g.n.v()], { points: [{ x: x.v(), y: y.v(), label: 'S', pos: pos }] }) };
+};
+
+/* Eine Teilaufgabe von L13–L21; ohne v und k zufällig */
 function makeNeu(R, id, d, tr, v, k) {
   var o = v === undefined ? R.pick(VARS[id]) : varOf(id, v); if (k === undefined) k = R.int(0, id === 'L17' ? 3 : 1);
   return fertig(id === 'L17' ? sachaufgabe(R, d, tr)[k] : NEU[id + o.v](R, d, tr, k), id, o, d, k);
 }
 function fertig(t, id, o, d, k) { t.typ = id; t.d = d; t.v = o.v; t.k = k; t.kind = t.kind || o.kind || 'calc'; t.txt = typeof o.txt === 'string' ? o.txt : o.txt[d]; return t; }
 
+/* Gemischt: abwechselnd aus L13–L16 (rechnen, zeichnen) und L18–L21 (Graphen verstehen) */
+function mischen(R) { var A = R.shuffle(['L13', 'L14', 'L15', 'L16']), B = R.shuffle(['L18', 'L19', 'L20', 'L21']), v = R.f() < 0.5, L = []; A.forEach(function (a, i) { L.push(v ? a : B[i], v ? B[i] : a); }); return L; }
 /* Aufgaben eines Blatts mit Schwerpunkt „Verstehen und Anwenden“ (pairs = halbe Anzahl der Teilaufgaben, eine Sachaufgabe zählt doppelt).
    Gemischt: 4 Teilaufgaben ohne, sonst mit einer Sachaufgabe. Nur Sachaufgaben mit 6 Teilaufgaben: dazu eine Aufgabe „Funktionswert und Stelle“. */
 function neuGroups(R, s, pairs) {
   var id = s.ty ? TYPES[s.ty - 1].id : null, plan = [], out = [], seen = {}, sach = id === 'L17' ? Math.floor(pairs / 2) : id || pairs < 3 ? 0 : 1, rest = pairs - 2 * sach;
   if (id && id !== 'L17') { while (plan.length < rest) plan = plan.concat(R.shuffle(VARS[id]).map(function (o) { return [id, o]; })); plan = plan.slice(0, rest); }
-  else (id ? ['L13'] : R.shuffle(['L13', 'L14', 'L15', 'L16'])).slice(0, rest).forEach(function (t) { plan.push([t, id ? VARS.L13[0] : R.pick(VARS[t])]); });
+  else (id ? ['L13'] : mischen(R)).slice(0, rest).forEach(function (t) { plan.push([t, id ? VARS.L13[0] : R.pick(VARS[t])]); });
   /* Reihenfolge wie in VARS; in Experte das hohe Bild zum Ablesen (L14) zuletzt, sonst stünde Aufgabe 1 allein auf der ersten Seite */
   var platz = function (p) { return 10 * TIDX[p[0]] + (s.d === 2 && p[1].v === 'graph' ? 9 : VARS[p[0]].indexOf(p[1])); };
   plan.sort(function (a, b) { return platz(a) - platz(b); });
   plan.forEach(function (p) {
     var g = { typ: p[0], v: p[1].v, txt: '', items: [] };
     for (var k = 0; k < 2; k++) { var t, key, i = 0; do { t = makeNeu(R, p[0], s.d, s.tr, p[1].v, k); key = p[1].v + (t.tab && t.ans.n !== undefined ? t.tab.xs + '|' + t.tab.ys : p[1].v === 'graph' ? t.ans.m : t.q + JSON.stringify(t.giv)); } while (seen[key] && i++ < 30); seen[key] = 1; g.items.push(t); }
-    if (/^(linear|nullst|ws)$/.test(g.v) && R.f() < 0.5) g.items.reverse();      // sonst wäre die Antwort an a) und b) zu erkennen
+    if (/^(linear|nullst|ws|lage)$/.test(g.v) && R.f() < 0.5) g.items.reverse();      // sonst wäre die Antwort an a) und b) zu erkennen
     g.txt = g.items[0].txt; out.push(g);
   });
   R.shuffle(SACH.map(function (_, j) { return j; })).slice(0, sach).forEach(function (j) {
@@ -1408,11 +1691,11 @@ function available(art, sp, d, tr) {
    ty: 0 = nach Einstellungen, 1 … 24 = nur ein Aufgabentyp (Hilfe: „Ganzes Arbeitsblatt“)
    cfg = ty ? 216 + ((ty-1)*3 + d)*2 + tr)*4 + c : (((art*3 + sp)*3 + d)*2 + tr)*4 + c   →   792 Einstellungen
    code = cfg * VAR + seed (sechsstellig)
-   L13–L17 (15.12.2026) liegen im Bereich des nie vergebenen ty = 24 (ab 969216), alle anderen Nummern bleiben unverändert:
-   sp = 3 „Verstehen und Anwenden“ (immer linear) · w: 0 gemischt, 1 … 5 = nur L13 … L17 (ty = ALT + w)
-   code = NEU0 + (((w*3 + d)*2 + tr)*4 + c) * NVAR + seed   →   144 Einstellungen mit je 210 Varianten */
+   Ab L13 (15.12.2026) im Bereich des nie vergebenen ty = 24 (ab 969216), alle anderen Nummern bleiben unverändert:
+   sp = 3 „Verstehen und Anwenden“ (immer linear) · w: 0 gemischt, 1 … 9 = nur L13 … L21 (ty = ALT + w), 10 … 12 frei für weitere Typen
+   code = NEU0 + (((w*3 + d)*2 + tr)*4 + c) * NVAR + seed   →   312 Einstellungen mit je 98 Varianten */
 var CNT = [4, 6, 8, 12], MAXTY = 24, NCFG = 216 + MAXTY * 24, VAR = Math.floor(1000000 / NCFG);
-var NEU0 = (216 + ALT * 24) * VAR, NVAR = Math.floor((NCFG * VAR - NEU0) / 144);
+var NEU0 = (216 + ALT * 24) * VAR, NW = 13, NVAR = Math.floor((1000000 - NEU0) / (NW * 24));
 function istNeu(s) { return s.ty ? s.ty > ALT : s.sp === 3; }
 function varCount(s) { return istNeu(s) ? NVAR : VAR; }        // so viele Varianten (seed) gibt es zu diesen Einstellungen
 function cfgOf(s) {
@@ -1427,7 +1710,7 @@ function artOf(ty) { return TYPES[ty - 1].id.charAt(0) === 'Q' ? 2 : 1; }
 function decode(code) {
   var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
   if (n >= NEU0) {
-    var e = Math.floor((n - NEU0) / NVAR), w = Math.floor(e / 24); if (e >= 144) return null;
+    var e = Math.floor((n - NEU0) / NVAR), w = Math.floor(e / 24); if (w > TYPES.length - ALT) return null;
     return { art: 1, sp: 3, d: Math.floor(e / 8) % 3, tr: Math.floor(e / 4) % 2 === 1, c: e % 4, ty: w ? ALT + w : 0, seed: (n - NEU0) % NVAR };
   }
   var cfg = Math.floor(n / VAR), seed = n % VAR; if (cfg >= NCFG) return null;
@@ -1475,7 +1758,7 @@ function makeSheet(s) {
   return sheet;
 }
 
-/* Ein einzelnes Beispiel desselben Typs (Hilfe); v, k: Variante und Teilaufgabe bei L13–L17 */
+/* Ein einzelnes Beispiel desselben Typs (Hilfe); v, k: Variante und Teilaufgabe ab L13 */
 function oneTask(id, d, tr, seed, v, k) { if (TIDX[id] >= ALT) return makeNeu(makeRng(seed), id, d, tr, v, k); return makeTask(makeRng(seed), id, d, tr || id === 'L11'); }
 
 return { makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, available: available,
