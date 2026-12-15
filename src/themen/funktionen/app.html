@@ -10,6 +10,7 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+.out .schr{margin:8px 0;padding-left:22px}.out .schr li{margin:7px 0}.out .schr li:last-child{font-weight:600}.out .schr .sol{margin:2px 0}   /* Lösung in kleinen Schritten (L15), der neue Schritt ist fett */
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -401,6 +402,12 @@ function skizze(t){
 }
 const skHTML=t=>t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
 const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':t.kind==='plot'?'So sieht es aus':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
+/* Zeichnen ohne Wertetabelle (L15): kleine Schritte, das Bild wächst mit; am Ende dazu, was auf dem Lösungsblatt steht */
+function srHTML(t,sr,k,done){
+  const L=sr.slice(0,k),z=L.length&&L[L.length-1].spec;
+  return (L.length?`<ol class="schr">${L.map(x=>`<li>${SA(KM(x.s))}${x.f?`<div class="sol">${K(x.f)}</div>`:''}</li>`).join('')}</ol>`:'')
+    +(done?`<h4>So schreibst du es auf</h4><div class="sol">${solHTML(t.sol)}</div>`:MTH.figHTML(MTK.draw(z||t.ks.a).svg));
+}
 const bindBild=(b,el)=>{if(b)MTH.bind([...el.querySelectorAll('.fig')].pop(),b.f,b.start)};
 
 const HINT=t=>t.typ==='Q3'?'Tippe auf eine Spalte der Wertetabelle oder auf einen Punkt.':'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.';
@@ -423,10 +430,10 @@ const TIPN={
 const lueckHTML=t=>t.typ==='L13'?`<h4>Ausgefüllt</h4><div class="fig"><div class="pg">${tabHTML(t,1)}</div></div>`:'';
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]||MTT.EXPL[x.g.type]);
-  const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t),kopf=e=>(e.kontext?SA(KM(e.kontext))+'<br>':TXT(e)?SA(KM(TXT(e)))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
+  const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t),sr=MTB.schritte(t),kopf=e=>(e.kontext?SA(KM(e.kontext))+'<br>':TXT(e)?SA(KM(TXT(e)))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
   return {head:t.v===undefined?SA(KM(TY(id).txt))+(t.q?'<br>'+qHTML(t):''):kopf(t),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id+(id==='L17'?'abcd'[t.k]:t.v===undefined?'':t.v)],tip:TIP(t),
-    n:draw?t.tab.xs.length+1:t.sol.length,
-    step:(k,done)=>draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
+    n:draw?t.tab.xs.length+1:sr?sr.length:t.sol.length,
+    step:(k,done)=>sr?srHTML(t,sr,k,done)+(done?bildHTML(bl,t):''):draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
       :skHTML(t)+(t.ks&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t)+(t.tab?lueckHTML(t):''):''),
     shown:(k,done,el)=>{const fig=el.querySelector('.fig');
       if(!draw){if(done)bindBild(bl,el)}

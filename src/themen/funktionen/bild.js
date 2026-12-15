@@ -140,6 +140,82 @@ function bild(t) {
   });
   return { spec: { x, y, lsg: true, graphs, points: P.map(p => ({ x: p.x, y: p.y, label: p.name, pos })) }, f: pack(x, y), start };
 }
-return { bild };
+
+/* ---------- L15 „Zeichnen ohne Wertetabelle“: Lösung in kleinen Schritten (Paul, 15.12.2026) ----------
+   schritte(Aufgabe) -> [{ s: Satz, f: Formel (TeX) oder undefined, spec: Bild nach diesem Schritt oder undefined }] oder null.
+   Jeder Schritt zeichnet höchstens eine Sache dazu: Punkt, nach rechts, nach oben oder unten, zweiter Punkt, Gerade. */
+function schritte(t) {
+  if (t.typ !== 'L15') return null;
+  const g = t.giv, a = t.ans, l = t.ks.l, out = [], ein = n => n === 1 ? '$1$ Einheit' : '$' + dez(n) + '$ Einheiten';
+  const P = (x, y) => '(' + dez(x) + '|' + (y < 0 ? '{' + dez(y) + '}' : dez(y)) + ')', zahl = v => (v < 0 ? '(' + dez(v) + ')' : dez(v));
+  const da = { points: [], lines: [], texts: [], graphs: [] };
+  const los = (s, f, neu) => {
+    if (neu) Object.keys(neu).forEach(k => { da[k] = da[k].concat(neu[k]); });
+    const leer = !da.points.length && !da.lines.length;
+    out.push({ s, f, spec: leer ? undefined : Object.assign({}, t.ks.a, { lsg: true }, da) });
+  };
+  const zeile = r => r.t === 'row' ? r.l + ' = ' + r.r + (r.op ? ' \\quad | ' + r.op : '') : r.parts.map(p => p[0] === 'm' ? p[1] : '\\text{' + p[1] + '}').join('');
+  const weg = (x, y) => (x ? ein(Math.abs(x)) + (x > 0 ? ' nach rechts' : ' nach links') : 'nicht zur Seite') + ', ' + (y ? ein(Math.abs(y)) + (y > 0 ? ' nach oben' : ' nach unten') : 'nicht nach oben oder unten');
+  const ende = 'Lege das Lineal an beide Punkte. Zeichne eine lange Gerade, über die Punkte hinaus.';
+
+  if (t.v === 'punkte') {
+    const [A, B] = [g.A, g.B], pt = i => ({ points: [l.points[i]] });
+    los('Trage $A$ ein. Vom Ursprung aus: ' + weg(A[0], A[1]) + '.', 'A' + P(A[0], A[1]), pt(0));
+    los('Trage $B$ ein. Vom Ursprung aus: ' + weg(B[0], B[1]) + '.', 'B' + P(B[0], B[1]), pt(1));
+    if (a.x !== undefined || a.m === 0) {
+      const s = a.x !== undefined;
+      los(ende, undefined, s ? { lines: l.lines } : { graphs: l.graphs });
+      los(s ? 'Vergleiche die Koordinaten: $A$ und $B$ haben dieselbe x-Koordinate. Die Gerade ist senkrecht.' : 'Vergleiche die Koordinaten: $A$ und $B$ haben dieselbe y-Koordinate. Die Gerade ist waagerecht, also $m = 0$.');
+      los(s ? 'Jeder Punkt der Geraden hat diese x-Koordinate. Das ist keine Funktion.' : 'Jeder Punkt der Geraden hat diese y-Koordinate.', s ? 'x = ' + dez(a.x) : 'y = f(x) = ' + dez(a.n));
+      return out;
+    }
+    los(ende, undefined, { graphs: l.graphs });
+    if (t.d < 2) {
+      los('Suche die Stelle, an der die Gerade die y-Achse schneidet. Dort ist $x = 0$.', undefined, pt(2));
+      los('Lies dort den y-Wert ab: $y = ' + dez(a.n) + '$.', 'S' + P(0, a.n));
+      return out;
+    }
+    const mk = t.sol[0].r.split(' = '), mT = mk[mk.length - 1], nT = t.sol[1].r.split(' = ').pop();
+    los('Den Schnittpunkt mit der y-Achse kannst du im Bild nicht sicher ablesen. Berechne deshalb zuerst die Steigung.', 'm = \\frac{y_2 - y_1}{x_2 - x_1}');
+    los('Setze die Koordinaten von $A$ und $B$ ein.', 'm = ' + mk[0]);
+    los('Rechne Zähler und Nenner aus und kürze, wenn es geht.', 'm = ' + mk.slice(1).join(' = '));
+    los('Setze $m$ und den Punkt $B$ in $y = mx + n$ ein.', dez(B[1]) + ' = ' + mT + ' \\cdot ' + zahl(B[0]) + ' + n');
+    los('Löse nach $n$ auf.', 'n = ' + t.sol[1].r);
+    los('Schreibe die Gleichung auf. Prüfe am Bild: Die Gerade schneidet die y-Achse bei $' + nT + '$.', zeile(t.sol[2]));
+    return out;
+  }
+
+  const [w, h] = l.lines, q = w.x2 - w.x1, p = h.y2 - h.y1, n = w.y1, [tq, tp] = l.texts;
+  const bruch = (p < 0 ? '-' : '') + '\\frac{' + Math.abs(p) + '}{' + q + '}';
+  if (t.d === 2) {                                            // erst zur Gleichung y = mx + n
+    if (t.v === 'nm') {
+      const r = t.sol;
+      los('Bringe den Summanden mit $x$ auf die andere Seite.', zeile(r[0]));
+      los('Teile beide Seiten durch die Zahl vor $y$.', zeile(r[1]));
+      los('Jetzt steht die Gleichung in der Form $y = mx + n$ da.', zeile(r[2]));
+    } else if (g.P) {
+      los('Die Gerade geht durch den Ursprung, also ist $n = 0$.', 'y = mx');
+      los('Setze den Punkt $P$ ein und teile durch die Zahl vor $m$.', zeile(t.sol[0]));
+      los('So groß ist die Steigung. Schreibe die Gleichung auf.', zeile(t.sol[1]) + ', \\quad ' + zeile(t.sol[2]));
+    } else {
+      los('Parallele Geraden haben dieselbe Steigung. Lies $m$ bei $g$ ab.', zeile(t.sol[0]));
+      los('Die Gerade geht durch den Ursprung, also ist $n = 0$.', zeile(t.sol[1]));
+    }
+  }
+  const mZ = t.d < 2 ? t.sol[1].parts[0][1] : 'm = ' + (q === 1 ? p + ' = ' : '') + bruch;
+  if (t.v === 'nm') los('Lies $n$ ab. Das ist die Zahl ohne $x$. Sie sagt, wo die Gerade die y-Achse schneidet.', 'n = ' + dez(n));
+  else if (t.d < 2) los('In der Gleichung steht keine Zahl ohne $x$. Also ist $n = 0$.', 'n = 0');
+  const start = l.points.filter(z => z.x === 0 && z.y === n), nenner = l.points.filter(z => z.label === 'P');
+  los(n ? 'Markiere den Startpunkt auf der y-Achse.' : 'Markiere den Startpunkt. Das ist der Ursprung.', P(0, n), { points: start });
+  los('Lies $m$ ab, das ist die Zahl vor dem $x$. Schreibe sie als Bruch.', mZ);
+  los('Der Nenner heißt: ' + ein(q) + ' nach rechts. Der Zähler heißt: ' + ein(Math.abs(p)) + (p > 0 ? ' nach oben.' : ' nach unten, weil $m$ negativ ist.'));
+  los('Gehe vom Startpunkt ' + ein(q) + ' nach rechts. Eine Einheit sind zwei Kästchen.', undefined, { lines: [w], texts: [tq] });
+  los('Gehe von dort ' + ein(Math.abs(p)) + (p > 0 ? ' nach oben.' : ' nach unten.'), undefined, { lines: [h], texts: [tp] });
+  los('Hier liegt der zweite Punkt. Markiere ihn.', P(q, n + p), { points: [l.points.find(z => z.x === q && z.y === n + p) || { x: q, y: n + p }] });
+  los(ende, undefined, { graphs: l.graphs, points: nenner.filter(z => z.x !== q) });
+  if (nenner.length) los('Kontrolle: $P$ muss auf der Geraden liegen.', 'P' + P(g.P[0], g.P[1]));
+  return out;
+}
+return { bild, schritte };
 })();
 if (typeof module !== 'undefined') module.exports = MTB;

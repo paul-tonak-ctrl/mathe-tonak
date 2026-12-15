@@ -52,6 +52,24 @@ module.exports = function () {
 
   if (Object.keys(bilder).length !== 7) { bad++; console.log('Bilder zu L13–L15 fehlen:', Object.keys(bilder).join(' ')); }
 
+  /* L15 in kleinen Schritten: je Schritt höchstens eine neue Sache im Bild, am Ende das ganze Bild der Lösung, jeder Satz und jede Formel setzbar */
+  for (const { v } of L.VARS.L15) for (const d of [0, 1, 2]) for (let s = 0; s < 400; s++) {
+    const t = L.oneTask('L15', d, false, s, v, s % 2), S = LB.schritte(t), l = t.ks.l; count++;
+    if (!S || S.length < 5) { err(t, 'zu wenige Schritte'); continue; }
+    const zahl = z => z ? [z.points, z.lines, z.graphs].map(x => x.length) : [0, 0, 0]; let vor = [0, 0, 0];
+    S.forEach((x, i) => {
+      text(t, x.s); if (x.f) text(t, '$' + x.f + '$');
+      const z = zahl(x.spec), neu = z.map((n, j) => n - vor[j]);
+      if (neu.some(n => n < 0) || neu[0] + neu[1] > 1 && !neu[2]) err(t, 'Schritt ' + (i + 1) + ' zeigt zu viel auf einmal');
+      vor = z; if (x.spec) { const b = MTK.draw(x.spec); if (/NaN|undefined/.test(b.svg)) err(t, 'SVG im Schritt'); }
+    });
+    const E = S[S.length - 1].spec, key = z => JSON.stringify(z.points.map(p => [p.x, p.y, p.label || '']).sort());
+    if (key(E) !== key(l) || E.lines.length !== l.lines.length || E.graphs.length !== l.graphs.length) err(t, 'letzter Schritt ist nicht das Lösungsbild');
+    /* Formeln unabhängig nachrechnen: Startpunkt, n und der zweite Punkt liegen auf der Geraden */
+    const num = z => +z.replace(/[{}]/g, '').replace(',', '.');
+    S.forEach(x => { const q = x.f && /^[ABSP]?\((-?[\d{},]+)\|(\{?-?[\d{},]+)\)$/.exec(x.f); if (q) { const X = num(q[1].replace('{,}', ',')), Y = num(q[2].replace('{,}', ',')); if (t.ans.x !== undefined ? X !== t.ans.x : Math.abs(t.ans.m * X + t.ans.n - Y) > .006) err(t, 'Punkt ' + x.f + ' liegt nicht auf der Geraden'); } });
+  }
+
   const T = require('../../src/themen/trig-funktionen/gen.js'), TB = require('../../src/themen/trig-funktionen/bild.js');
   for (const id of ['S2', 'S3', 'S4']) for (const d of [0, 1, 2]) for (let s = 0; s < 200; s++) {
     const t = T.oneTask(id, d, s), g = t.giv;
