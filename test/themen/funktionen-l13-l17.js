@@ -4,6 +4,12 @@
 // Wird von funktionen.js benutzt: require('./funktionen-l13-l17.js')({ err, texOk }) → check(t, tr)
 module.exports = function ({ err, texOk }) {
 
+/* Umbrechender Aufgabentext mit Brüchen braucht mehr Zeilenabstand, sonst überlappen die Brüche zweier Zeilen:
+   Die Themenseite muss jeder solchen Aufgabe die Klasse br geben (nur L13–L17, die alten Blätter bleiben gleich). */
+const seite = require('fs').readFileSync(require('path').join(__dirname, '../../src/themen/funktionen/app.html'), 'utf8');
+const QK = new Function('return ' + /const QK=(t=>.*?);\s*\/\//.exec(seite)[1])(), abstand = +/\.pg \.tq\.br\{line-height:([\d.]+)\}/.exec(seite)[1];
+if (abstand < 1.75 || !seite.includes("${tx?' tx':''}${QK(t)}") || QK({ q: '$\\frac{1}{2}$' }) !== '') err({ typ: 'L13', d: 0, q: '', sol: [] }, 'Zeilenabstand für Brüche fehlt');
+
 const near = (a, b, eps) => Math.abs(a - b) < (eps || 1e-9) * (1 + Math.abs(b));
 const ZAHL = '-?(?:\\\\frac\\{\\d+\\}\\{\\d+\\}|\\d+(?:\\{,\\}\\d+)?)';
 const NUMS = new RegExp(ZAHL, 'g');
@@ -58,6 +64,15 @@ function bild(t, m, n, x0) {
   if (m === null) { if (l.graphs.length || l.lines.length !== 1 || l.lines[0].x !== x0) err(t, 'senkrechte Gerade falsch gezeichnet'); }
   else l.graphs.concat(t.typ === 'L14' ? a.graphs : []).forEach(g => [-2, 0, 3].forEach(x => { if (!near(g.f(x), m * x + n)) err(t, 'gezeichnete Gerade falsch'); }));
   if (l.points.length < 2) err(t, 'weniger als zwei Punkte in der Lösung');
+  if (t.typ === 'L15') {                                       // Name f neben dem Dreieck; Bild nur bis ±3, sonst passt nur ein Paar auf die Seite
+    const [w, s] = l.lines, g = l.graphs[0];
+    if (l.texts.length && g) {                                 // Dreieck: waagerecht w, senkrecht s; f ist etwa 0,3 breit und 0,35 hoch
+      const x = g.at[0] + (g.anchor === 'end' ? -.15 : .15), y = g.at[1] + .17, ueber = y > g.f(x);
+      if (ueber === (s.y2 < s.y1) && x > w.x1 - .1 && x < w.x2 + .6 && y > Math.min(s.y1, s.y2) - .3 && y < Math.max(s.y1, s.y2) + .6) err(t, 'Name f im Steigungsdreieck');
+    }
+    if (a.y.min < -3 || a.y.max > 3 || l.texts.some(x => x.y < -3.3)) err(t, 'Bild reicht über ±3 hinaus');
+    if (t.sol.length > 4) err(t, 'Lösung zu lang für das Rechenfeld');
+  }
   l.points.forEach(p => { if (!drin(p.x, p.y)) err(t, 'Punkt außerhalb des Bilds'); if (!auf(p.x, p.y)) err(t, 'Punkt nicht auf der Geraden'); });
   if (l.y.max - l.y.min > 10) err(t, 'Bild zu hoch');
   if (l.texts.length) {                                        // Dreieck: waagerecht q nach rechts, dann senkrecht p
@@ -122,7 +137,8 @@ const V = {
     else { const z = /^\$(\d*)x ([+-]) (\d*)y = (-?\d+)\$$/.exec(t.q), a = +(z[1] || 1), b = (z[2] === '-' ? -1 : 1) * (z[3] || 1); m = -a / b; n = z[4] / b; const x = 1.7; weg(t, { x, y: m * x + n }); if (!near(gerade(t.sol.filter(r => r.t === 'row')[2].r)[0], m)) err(t, 'umgestellte Gleichung falsch'); }
     bild(t, m, n); if (!near(punkte(t.sol.map(zeile).find(s => /Start/.test(s)))[''][1], n)) err(t, 'Startpunkt falsch'); this.gehe(t, m);
   },
-  gehe(t, m) { const z = /m = ([^$]*)\$:\s+(\d+) nach rechts, (\d+) nach (oben|unten)/.exec(letzte(t)); if (!z || z[1].split(' = ').some(s => !near(num(s), m)) || !near((z[4] === 'oben' ? 1 : -1) * z[3] / z[2], m)) err(t, 'Beschreibung des Dreiecks falsch'); },
+  gehe(t, m) { if (t.d === 2) { const k = /^Start \$\(0\|\{?(-?\d+)\}?\)\$, (\d+) nach rechts, (\d+) nach (oben|unten)$/.exec(letzte(t)); if (!k || +k[1] !== t.ans.n || !near((k[4] === 'oben' ? 1 : -1) * k[3] / k[2], m)) err(t, 'Beschreibung des Dreiecks falsch'); return; }
+    const z = /m = ([^$]*)\$:\s+(\d+) nach rechts, (\d+) nach (oben|unten)/.exec(letzte(t)); if (!z || z[1].split(' = ').some(s => !near(num(s), m)) || !near((z[4] === 'oben' ? 1 : -1) * z[3] / z[2], m)) err(t, 'Beschreibung des Dreiecks falsch'); },
   L15punkte(t) {
     const { A, B } = punkte(t.q); [A, B].forEach(P => { if (!t.ks.l.points.some(p => p.x === P[0] && p.y === P[1])) err(t, 'A oder B fehlt im Bild'); });
     if (A[0] === B[0]) { bild(t, null, null, A[0]); if (num(/x = (-?\d+)/.exec(letzte(t))[1]) !== A[0] || !/keine Funktion/.test(letzte(t))) err(t, 'senkrechte Gerade falsch'); return; }
@@ -239,5 +255,6 @@ return function check(t) {
   for (const r of t.sol) if (r.t === 'row') texOk('\\begin{aligned}' + r.l + ' &' + r.rel + ' ' + r.r + '\\end{aligned}' + (r.op ? ' \\mid ' + r.op : ''), t.typ + t.v);
   if (t.tab) t.tab.xs.concat(t.tab.ys).forEach(y => texOk(y, t.typ));
   if (!t.sol.length) err(t, 'Lösungsweg fehlt');
+  if (/frac/.test(t.q) && QK(t) !== ' br') err(t, 'Zeilenabstand für Brüche fehlt');
 };
 };

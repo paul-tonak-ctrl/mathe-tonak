@@ -25,6 +25,7 @@
 .pg .hd.lang{grid-template-columns:auto 1fr auto}          /* langer Titel bei „Gemischt“ */
 .pg table.wt.eng td{font-size:8.8pt}                       /* 7 Werte mit Komma */
 .pg .tq.tx .katex{white-space:nowrap}
+.pg .tq.br{line-height:1.8}                               /* Brüche in umbrechenden Zeilen überlappen sonst (L13–L17) */
 .pg .wt .lv{visibility:hidden;color:#0f2a78}.show-lsg .pg .wt .lv{visibility:visible}
 .pg .ks2 .kl{display:none}.show-lsg .pg .ks2 .kl{display:block}.show-lsg .pg .ks2 .ka{display:none}
 .pg .ks2{margin-bottom:2mm}
@@ -141,6 +142,7 @@ const tabHTML=(t,upto)=>t.tab.gx?`<table class="wt gap">${[['x',t.tab.xs,t.tab.g
 const ksHTML=(t,yr)=>{const D=s=>MTK.draw(Object.assign({},s,{y:Object.assign({},s.y,{min:yr[0],max:yr[1]})})).svg;return `<div class="ks2"><div class="ka">${D(t.ks.a)}</div><div class="kl">${D(t.ks.l)}</div></div>`};
 const yRow=(r,kind)=>{const m=kind==='draw'||kind==='plot'?3:2;return [Math.min(-m,...r.map(t=>t.ks.l.y.min)),Math.max(m,...r.map(t=>t.ks.l.y.max))]};
 const qHTML=t=>t.q?KM(t.q).replace(/\n/g,'<br>'):'';
+const QK=t=>t.v!==undefined&&/frac/.test(t.q)?' br':'';       // Aufgabentext mit Brüchen: mehr Zeilenabstand (nur L13–L17)
 const TXT=t=>t.txt===undefined?TY(t.typ).txt:t.txt;           // L13–L17: Aufgabenstellung je Variante und Stufe
 
 /* ---------- Blatt bauen ---------- */
@@ -159,9 +161,9 @@ function build(){
   const items=[];let an=1;
   sheet.groups.forEach(g=>{
     const n=an++, kind=g.items[0].kind||TY(g.typ).kind;
-    g.items.forEach((t,i)=>{t.label=n+ABC[i];t.kind=kind;t.html=solHTML(t.sol);t.need=t.sol.length?Math.max(10,c5(measure(t.html,80).h+3)):0});
+    g.items.forEach((t,i)=>{t.label=n+ABC[i];t.kind=kind;t.html=solHTML(t.sol);t.need=t.sol.length?Math.max(10,c5(measure(t.html,80).h+(kind==='plot'?-1.9:3))):0});
     for(let i=0;i<g.items.length;i+=2){const r=g.items.slice(i,i+2);
-      const need=Math.max(0,...r.map(t=>t.need)), fh=kind==='draw'?0:Math.max(kind==='read'||kind==='plot'||kind==='tab'||KURZ[g.typ]?20:g.typ==='L17'?30:35,need);
+      const need=Math.max(0,...r.map(t=>t.need)), fh=kind==='draw'?0:Math.max(kind==='plot'?15:kind==='read'||kind==='tab'||KURZ[g.typ]?20:g.typ==='L17'?30:35,need);
       items.push({k:'row',g,n,r,kind,first:i===0,need,fh,yr:r[0].ks?yRow(r,kind):null})}
   });
   const gb=sheet.grund.concat(sheet.mehr).map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
@@ -200,13 +202,14 @@ function headHTML(){
   let h=`<h1>${st.ty?'Übung: '+esc(MT.TYPES[st.ty-1].name):TITEL[st.art]}</h1>`;
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
-    if(lin)L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
+    const nurL15=sheet.groups.every(g=>g.typ==='L15');        // eine Zeile spart den Platz für ein zweites Paar auf der ersten Seite
+    if(lin&&!nurL15)L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
     if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'. Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
     if(nur&&has('L2'))L.push('Zeichnen: Wertetabelle anlegen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, mit dem Lineal verbinden.');
     if(nur&&has('L3'))L.push('Ablesen: '+K('n')+' an der y-Achse, '+K('m')+' mit dem Steigungsdreieck (nur Gitterpunkte benutzen).');
     if(has('L13'))L.push('Einsetzen: '+K('x')+' gegeben → ausrechnen, '+K('f(x)')+' gegeben → nach '+K('x')+' auflösen. Änderungen: '+K('{\\Delta y = m \\cdot \\Delta x}')+'.');
     if(has('L14'))L.push('Steigung: '+K('m = \\frac{\\Delta y}{\\Delta x} = \\frac{y_2 - y_1}{x_2 - x_1}')+', aus zwei Punkten oder mit dem Steigungsdreieck.');
-    if(has('L15'))L.push('Zeichnen ohne Tabelle: Start bei '+K('n')+' auf der y-Achse. Bei '+K('m = \\frac{2}{3}')+' gehst du '+K('3')+' nach rechts und '+K('2')+' nach oben.');
+    if(has('L15'))L.push((nurL15?K('y = f(x) = mx + n')+': ':'Zeichnen ohne Tabelle: ')+'Start bei '+K('n')+' auf der y-Achse. '+K('m = \\frac{2}{3}')+' heißt: '+K('3')+' nach rechts, '+K('2')+' nach oben.');
     if(has('L16'))L.push(K('m > 0')+': steigt, '+K('m < 0')+': fällt, '+K('m = 0')+': waagerecht. Je größer '+K('|m|')+', desto steiler. Proportional heißt linear mit '+K('n = 0')+'.');
     if(has('L17'))L.push('Sachaufgabe: Anfangswert '+K('= n')+', Änderung pro Einheit '+K('= m')+' (negativ, wenn etwas abnimmt). Zum Schluss prüfen, ob du auf- oder abrunden musst.');
     if(nur&&(has('L6')||has('L8')))L.push('Nullstelle: '+K('f(x) = 0')+' setzen. Schnittpunkt: '+K('f(x) = g(x)')+' setzen.');
@@ -224,7 +227,7 @@ function itemHTML(it){
     if(it.first||it.cont)h+=`<div class="auf"><b>Aufgabe ${it.n}</b>${it.cont?'(Fortsetzung)':KM(it.g.txt)}</div>`;
     return h+`<div class="rw"${gap(it)}>`+it.r.map(t=>{
       const tx=TY(t.typ).tx;
-      let c=`<div class="tk" data-l="${t.label}"><div class="tq${tx?' tx':''}">${t.label.slice(-1)})&nbsp;${qHTML(t)}</div>`;
+      let c=`<div class="tk" data-l="${t.label}"><div class="tq${tx?' tx':''}${QK(t)}">${t.label.slice(-1)})&nbsp;${qHTML(t)}</div>`;
       if(t.kind==='tab'||t.tab&&t.tab.gx)c+=tabHTML(t);
       if(t.kind==='draw')c+=tabHTML(t)+ksHTML(t,it.yr)+(it.nb?`<div class="nb">Nebenrechnung</div><div class="fd" style="width:80mm;height:${it.nb}mm"><div class="ls">${solHTML(t.nb)}</div></div>`:'');
       else{if(t.ks)c+=ksHTML(t,it.yr);c+=`<div class="fd" style="width:80mm;height:${it.fh}mm"><div class="ls">${t.html}</div></div>`}
@@ -260,10 +263,10 @@ function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect(
    Koordinatensystem bis ±4) und eine Obergrenze. lv = Höhe im Verhältnis zum Wunsch, mm = Schritt (ganze Kästchen).
    extra: zweiter Durchgang mit höheren Grenzen, nur wenn sonst viel Platz leer bliebe. */
 function growers(it,extra){
-  const c=[],kurz=it.k==='row'&&KURZ[it.g.typ];           // m und n bzw. S ablesen braucht wenig Platz
+  const plot=it.kind==='plot',c=[],kurz=it.k==='row'&&(plot?it.need+5:KURZ[it.g.typ]);   // m und n bzw. S ablesen und L15 (Lösung kurz) brauchen wenig Platz
   if(it.fh){const want=it.need>40?1.4*it.need+29:2*it.need+5,cap=it.k==='gr'?(extra?2:1.4):(extra?3:2.2);
-    c.push({mm:5*(it.lines||1),lv:()=>it.fh/want,room:()=>kurz?(kurz+(extra&&kurz>25?30:0)-it.fh)/5:Math.ceil((cap*want-it.fh)/5),go:()=>it.fh+=5})}
-  if(it.yr){const draw=it.kind==='draw',lim=draw&&extra?5:4,side=v=>Math.max(0,lim-v);
+    c.push({mm:5*(it.lines||1),lv:()=>it.fh/want,room:()=>kurz?(kurz+(plot?(extra?40:0):extra&&kurz>25?30:0)-it.fh)/5:Math.ceil((cap*want-it.fh)/5),go:()=>it.fh+=5})}
+  if(it.yr){const draw=it.kind==='draw',lim=(draw||plot)&&extra?5:4,side=v=>Math.max(0,lim-v);
     c.push({mm:10,lv:()=>(it.yr[1]-it.yr[0])/8+(draw?0:.25),room:()=>side(-it.yr[0])+side(it.yr[1]),go:()=>{if(side(-it.yr[0])>=side(it.yr[1]))it.yr[0]--;else it.yr[1]++}})}
   if(extra&&it.kind==='draw')                             // Wertetabelle: Feld „Nebenrechnung“ (25 mm + 6 mm Überschrift), danach größer
     c.push({all:86,get mm(){return it.nb?5:31},lv:()=>(it.nb||0)/60,room:()=>(80-(it.nb||0))/5,go:()=>it.nb=it.nb?it.nb+5:25});

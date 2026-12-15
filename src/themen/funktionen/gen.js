@@ -206,12 +206,12 @@ GEN.L2 = function (R, d, tr) {
     ks: { a: base, l: sl }, giv: { m: m.v(), n: n.v(), xs: xs }, ans: { ys: ys.map(function (y) { return y.v(); }) } };
 };
 /* Platz für den Namen des Graphen: möglichst weit rechts, oberhalb der Geraden (steigend: links davon, fallend: rechts),
-   nicht auf der x-Achse und ihren Zahlen */
-function labelAt(fn, xr, yr) {
+   nicht auf der x-Achse und ihren Zahlen; frei(x, y): zusätzliche Bedingung an die Stelle (L15) */
+function labelAt(fn, xr, yr, frei) {
   var up = fn(1) > fn(0), o = up ? -0.12 : 0.12, anchor = up ? 'end' : 'start';
   for (var k = 0; k < 2; k++) for (var x = xr[1] - 0.25; x > xr[0] + 0.5; x -= 0.25) {
     var y = fn(x), b = y + 0.12;
-    if (y > yr[0] + 0.3 && y < yr[1] - 0.3 && (k || (Math.abs(b) > 0.7 && Math.abs(x) > 0.6))) return { at: [x + o, b], anchor: anchor };
+    if (y > yr[0] + 0.3 && y < yr[1] - 0.3 && (k || (Math.abs(b) > 0.7 && Math.abs(x) > 0.6 && (!frei || frei(x + o, b))))) return { at: [x + o, b], anchor: anchor };
   }
   return { at: [xr[0] + 0.2, yr[1] - 0.4], anchor: 'start' };
 }
@@ -968,8 +968,16 @@ function plot(m, n, pts, tri, x0) {
   if (tri) need.push(tri[1], tri[1] + m.n);
   var yr = yRange(fn || function () { return 0; }, -3, 3, fn ? need : need.concat([-2, 2]));
   var base = ksBase(XR, yr), dr = tri ? triangle(tri[0], tri[1], m) : { lines: [], texts: [] };
+  /* Name f nicht an einen Punktnamen und nicht in das Steigungsdreieck: es liegt bei steigenden Geraden darunter
+     (f steht wie immer darüber), bei fallenden darüber – dann kommt f links unter die Gerade */
+  var frei = function (x, y) { return pts.every(function (p) { return !p[2] || Math.abs(x - p[0]) > 0.8 || Math.abs(y - p[1]) > 0.8; }); };
+  var name = fn ? labelAt(fn, XR, yr, frei) : null;
+  if (tri && m.n < 0) for (var x = 3; x > -3; x -= 0.25) {
+    var b = fn(x) - 0.5;
+    if (b > yr[0] + 0.2 && b < yr[1] - 0.5 && (b < -0.95 || b > 0.15) && Math.abs(x) > 0.6 && frei(x - 0.12, b)) { name = { at: [x - 0.12, b], anchor: 'end' }; break; }
+  }
   if (tri && tri[1] === 0 && m.n > 0) dr.texts[0].y = -0.85;       // Dreieck auf der x-Achse: Zahl unter die Achsenzahlen
-  var l = Object.assign({}, base, { lsg: true, graphs: fn ? [Object.assign({ f: fn, label: 'f' }, labelAt(fn, XR, yr))] : [], lines: dr.lines.concat(fn ? [] : [{ x: x0, w: 4 }]), texts: dr.texts,
+  var l = Object.assign({}, base, { lsg: true, graphs: fn ? [Object.assign({ f: fn, label: 'f' }, name)] : [], lines: dr.lines.concat(fn ? [] : [{ x: x0, w: 4 }]), texts: dr.texts,
     points: pts.map(function (p) { return { x: p[0], y: p[1], label: p[2], pos: p[3] }; }) });
   return { a: base, l: l };
 }
@@ -978,12 +986,14 @@ function gehe(c, m, st) {
   m = F.of(m); var b = (m.n < 0 ? '-' : '') + '\\frac{' + Math.abs(m.n) + '}{' + m.d + '}', s = T(m, st);
   c.line(['m', 'm = ' + s + (s === b ? '' : ' = ' + b)], ['t', ':  ' + m.d + ' nach rechts, ' + Math.abs(m.n) + ' nach ' + (m.n > 0 ? 'oben' : 'unten')]);
 }
+/* Experte: alles in einer Zeile („Start (0|2), 3 nach rechts, 1 nach unten“), m und n stehen schon darüber */
+function geheKurz(c, m, n) { c.line(['t', 'Start '], ['m', pt('', 0, n)], ['t', ', ' + m.d + ' nach rechts, ' + Math.abs(m.n) + ' nach ' + (m.n > 0 ? 'oben' : 'unten')]); }
 /* Punktname neben der Geraden: steigend rechts unten, fallend rechts oben; an der x-Achse auf der anderen Seite, dort stehen die Zahlen */
 function seite(m, y) { y = F.of(y).v(); return m.sgn() > 0 ? (y >= 0 && y < 1 ? 'lo' : 'ru') : y < 0 && y > -1 ? 'lu' : 'ro'; }
 function zeichenM(R, d) { if (d === 0) return F(R.pick([1, -1, 2, -2, 3, -3])); var q = R.pick([2, 3]); return F(R.pick(q === 2 ? [1, -1, 3, -3] : [1, -1, 2, -2]), q); }
 NEU.L15nm = function (R, d) {
   var c = new Ctx(), m, n, q, st = 'f', giv;
-  do { m = zeichenM(R, d); n = F(R.nz(-3, 3)); } while (Math.abs(n.v() + m.n) > 4);
+  do { m = zeichenM(R, d); n = F(R.nz(-3, 3)); } while (Math.abs(n.v() + m.n) > 3 || (n.v() === -3 && m.n > 0));   // Bild mit allen Zahlen nur bis ±3, dann passen zwei Paare auf eine Seite
   giv = { m: m.v(), n: n.v() };
   if (d === 1 && m.d === 2 && R.f() < 0.5) st = 'd';
   if (d < 2) q = '$' + fnTex('f', m, n, st, d === 1 && R.f() < 0.3) + '$';
@@ -992,7 +1002,7 @@ NEU.L15nm = function (R, d) {
     q = '$' + lhs + ' = ' + T(e) + '$'; giv = { a: a.v(), b: b.v(), e: e.v() };
     c.row(lhs, T(e), opSubX(a)); c.row(coef(b, 'y'), linTex(a.neg(), e), divOp(b)); c.row('y', linTex(m, n));
   }
-  c.line(['m', 'n = ' + T(n)], ['t', ':  Start im Punkt '], ['m', pt('', 0, n)]); gehe(c, m, st);
+  if (d === 2) geheKurz(c, m, n); else { c.line(['m', 'n = ' + T(n)], ['t', ':  Start im Punkt '], ['m', pt('', 0, n)]); gehe(c, m, st); }
   return { q: q, sol: c.rows, ks: plot(m, n, [[0, n.v()], [m.d, n.v() + m.n]], [0, n.v()]), giv: giv, ans: { m: m.v(), n: n.v() } };
 };
 NEU.L15punkte = function (R, d, tr, k) {
@@ -1010,7 +1020,10 @@ NEU.L15punkte = function (R, d, tr, k) {
     else { A = [F(R.int(-3, 0)), F(R.int(-3, 3))]; B = [F(R.int(1, 3)), F(R.int(-3, 3))]; }
     m = B[0].sub(A[0]).v() >= 2 ? B[1].sub(A[1]).div(B[0].sub(A[0])) : F(0); n = A[1].sub(m.mul(A[0]));
   } while (m.isZero() || m.d > 3 || Math.abs(m.v()) > 3 || Math.abs(n.v()) > 3 || n.isZero() || (d === 2 ? n.isInt() || m.isInt() : !n.isInt()) || A[0].isZero() || B[0].isZero() || (d === 1 && A.concat(B).every(function (z) { return z.isInt(); })));
-  if (d === 2) { steigung(c, A, B, st); insertN(c, m, B[0], B[1], st); c.line(['m', fnTex('f', m, n, st)]); }
+  if (d === 2) {                                               // kurz: Steigung in einer Zeile, sonst passt nur ein Paar auf die Seite
+    var h = new Ctx(); steigung(h, A, B, st); c.row('m', h.rows.map(function (r) { return r.r; }).join(' = '));
+    c.row('n', T(B[1], st) + ' - ' + (m.sgn() < 0 ? '\\left(' + substTex(m, 0, B[0], st) + '\\right)' : substTex(m, 0, B[0], st)) + ' = ' + T(n, st)); c.line(['m', fnTex('f', m, n, st)]);
+  }
   else { c.line(['t', 'A und B eintragen, mit dem Lineal verbinden.']); c.line(['t', 'Schnittpunkt mit der y-Achse: '], ['m', pt('S', 0, n)]); }
   var P = [werte(A).concat(['A', seite(m, A[1])]), werte(B).concat(['B', seite(m, B[1])])]; if (d < 2) P.push([0, n.v(), 'S', seite(m, n)]);
   return { q: name(), sol: c.rows, ks: plot(m, n, P, null), giv: { A: werte(A), B: werte(B) }, ans: { m: m.v(), n: n.v() } };
@@ -1021,10 +1034,10 @@ NEU.L15ursprung = function (R, d, tr, k) {
   if (d < 2) q = '$' + fnTex('f', m, n, st) + '$';
   else if (k === 0) {
     var s = R.sign(), P = [F(s * m.d), F(s * m.n)]; q = '$f$ geht durch $' + pt('P', P[0], P[1]) + '$.'; giv = { P: werte(P) };
-    c.row('y', 'mx'); c.row(T(P[1]), coef(P[0], 'm'), divOp(P[0])); c.row('m', T(m)); c.line(['m', fnTex('f', m, n)]);
+    c.row(T(P[1]), coef(P[0], 'm'), divOp(P[0])); c.row('m', T(m)); c.line(['m', fnTex('f', m, n)]);
     pts[s > 0 ? 1 : 2] = werte(P).concat(['P', seite(m, P[1])]);
   } else { var ng = F(R.nz(-5, 5)); q = '$f$ ist parallel zu $g(x) = ' + linTex(m, ng) + '$.'; giv = { mg: m.v(), ng: ng.v() }; c.line(['m', 'm_f = m_g = ' + T(m)]); c.line(['m', fnTex('f', m, n)]); }
-  c.line(['m', 'n = 0'], ['t', ':  Start im Ursprung '], ['m', '(0|0)']); gehe(c, m, st);
+  if (d === 2) geheKurz(c, m, n); else { c.line(['m', 'n = 0'], ['t', ':  Start im Ursprung '], ['m', '(0|0)']); gehe(c, m, st); }
   return { q: q, sol: c.rows, ks: plot(m, n, pts, [0, 0]), giv: giv, ans: { m: m.v(), n: 0 } };
 };
 
