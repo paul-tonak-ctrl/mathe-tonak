@@ -31,7 +31,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] Hell/Dunkel-Schalter
 - [x] Handy: ganze Karos, saubere Brüche
 - [x] Startseite mit Klassenauswahl und Themenkacheln
-- [x] Startseite gegliedert in Bereiche; Klassen 11 und 12 mit Analysis, Analytische Geometrie, Stochastik als Platzhalter
+- [x] Startseite gegliedert in Bereiche; Klasse 11 und 12 in einem gemeinsamen Reiter (Paul, 15.12.2026) mit Analysis, Analytische Geometrie, Stochastik als Platzhalter
 - [ ] **(P)** Gliederung und Platzhalter-Themen für 11/12 prüfen (welche Themen in welcher Klasse, Lehrplan der Schule)
 - [~] **Logo/Favicon**: Tab-Symbol fertig (`src/shared/favicon.svg`); Symbol für den Startbildschirm des Handys (PNG, apple-touch-icon) fehlt noch
 - [x] Gemeinsamer **Koordinatensystem-Baustein** `src/shared/koord.js` (`MTK.draw`): SVG auf dem 5-mm-Karo, ganze Kästchen, π-Achse mit Brüchen (π im Zähler), Gradmaß, Polstellen, Asymptoten, Punkte, Lösungsfarbe; Vorschau lokal unter `/vorschau/koord.html`. Feinschliff (Achsenlängen, Beschriftung) nach Pauls Trig-Material

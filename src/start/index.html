@@ -66,7 +66,7 @@ a.tile .st{background:var(--ak);color:#fff}
 const {$,esc,seg}=MTC, BASE='%BASE%';
 const KL=MT_THEMEN.klassen;
 let ki=0;
-try{const k=+localStorage.getItem('mathe-tonak-klasse');const i=KL.findIndex(x=>x.k===k);if(i>=0)ki=i}catch(e){}
+try{const k=localStorage.getItem('mathe-tonak-klasse');const i=KL.findIndex(x=>String(x.k)===k||k&&String(x.k).split('-').includes(k));if(i>=0)ki=i}catch(e){}
 
 function render(){
   seg('sK',KL.map(k=>k.titel),()=>ki,i=>{ki=i;try{localStorage.setItem('mathe-tonak-klasse',KL[i].k)}catch(e){}render()});

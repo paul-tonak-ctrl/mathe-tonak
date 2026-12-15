@@ -2,6 +2,7 @@
    Aufbau: Klasse → Bereiche (Überschriften auf der Startseite) → Themen (Kacheln, je eine Seite).
    Die Adresse enthält nur Klasse und slug (…/10/gleichungen/), nicht den Bereich: Themen dürfen also
    später in einen anderen Bereich wandern, ohne dass Links und QR-Codes kaputtgehen.
+   k: Teil der Adresse. Klasse 11 und 12 sind zusammengelegt (…/11-12/ableitungen/), weil nicht festliegt, was wann dran ist.
    id: Themen-Kennung in der Blattnummer (vor dem Bindestrich), nie ändern oder neu vergeben. Wird erst
        vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
@@ -24,30 +25,22 @@ var MT_THEMEN = {
         { slug: 'oberstufe', titel: 'Oberstufen-Check', text: 'Gemischte Blätter zu dem, was in der Oberstufe am häufigsten fehlt (nach einer Umfrage unter Oberstufen-Lehrkräften)', fertig: false }
       ] }
     ] },
-    { k: 11, titel: 'Klasse 11', bereiche: [
-      { titel: 'Analysis', text: 'Funktionen und Ableitungen', themen: [
+    { k: '11-12', titel: 'Klasse 11 und 12', bereiche: [
+      { titel: 'Analysis', text: 'Ableitungen, Integrale und Exponentialfunktionen', themen: [
         { slug: 'ableitungen',  titel: 'Ableitungen',           text: 'Änderungsrate, Ableitungsregeln, Tangenten', fertig: false },
-        { slug: 'kurven',       titel: 'Funktionsuntersuchung', text: 'Ganzrationale Funktionen, Extrem- und Wendepunkte, Monotonie', fertig: false }
-      ] },
-      { titel: 'Analytische Geometrie', text: 'Rechnen im Raum', themen: [
-        { slug: 'vektoren',     titel: 'Vektoren',              text: 'Punkte im Raum, Rechnen mit Vektoren, Länge', fertig: false },
-        { slug: 'geraden',      titel: 'Geraden',               text: 'Geradengleichungen, Punktprobe, Lagebeziehungen', fertig: false }
-      ] },
-      { titel: 'Stochastik', text: 'Wahrscheinlichkeiten', themen: [
-        { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeiten', text: 'Baumdiagramme, Pfadregeln, Vierfeldertafel', fertig: false },
-        { slug: 'bedingt',      titel: 'Bedingte Wahrscheinlichkeit', text: 'Abhängigkeit, Unabhängigkeit, umgekehrte Baumdiagramme', fertig: false }
-      ] }
-    ] },
-    { k: 12, titel: 'Klasse 12', bereiche: [
-      { titel: 'Analysis', text: 'Integrale und Exponentialfunktionen', themen: [
+        { slug: 'kurven',       titel: 'Funktionsuntersuchung', text: 'Ganzrationale Funktionen, Extrem- und Wendepunkte, Monotonie', fertig: false },
         { slug: 'integrale',    titel: 'Integralrechnung',      text: 'Stammfunktionen, Flächen, Hauptsatz', fertig: false },
         { slug: 'e-funktion',   titel: 'e-Funktion',            text: 'Ableiten, Untersuchen, Wachstumsmodelle', fertig: false }
       ] },
-      { titel: 'Analytische Geometrie', text: 'Ebenen, Abstände, Winkel', themen: [
+      { titel: 'Analytische Geometrie', text: 'Rechnen im Raum: Vektoren, Geraden und Ebenen', themen: [
+        { slug: 'vektoren',     titel: 'Vektoren',              text: 'Punkte im Raum, Rechnen mit Vektoren, Länge', fertig: false },
+        { slug: 'geraden',      titel: 'Geraden',               text: 'Geradengleichungen, Punktprobe, Lagebeziehungen', fertig: false },
         { slug: 'ebenen',       titel: 'Ebenen',                text: 'Parameter- und Koordinatenform, Lagebeziehungen', fertig: false },
         { slug: 'abstaende',    titel: 'Abstände und Winkel',   text: 'Punkt–Ebene, Gerade–Gerade, Schnittwinkel', fertig: false }
       ] },
-      { titel: 'Stochastik', text: 'Verteilungen und Tests', themen: [
+      { titel: 'Stochastik', text: 'Wahrscheinlichkeiten, Verteilungen und Tests', themen: [
+        { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeiten', text: 'Baumdiagramme, Pfadregeln, Vierfeldertafel', fertig: false },
+        { slug: 'bedingt',      titel: 'Bedingte Wahrscheinlichkeit', text: 'Abhängigkeit, Unabhängigkeit, umgekehrte Baumdiagramme', fertig: false },
         { slug: 'binomial',     titel: 'Binomialverteilung',    text: 'Bernoulli-Ketten, Erwartungswert, Sigma-Regeln', fertig: false },
         { slug: 'tests',        titel: 'Hypothesentests',       text: 'Ein- und zweiseitige Tests, Fehler 1. und 2. Art', fertig: false }
       ] }
