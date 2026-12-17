@@ -1,0 +1,66 @@
+# Exponentialfunktionen · Klasse 10
+
+**Didaktischer Steckbrief zur Freigabe · mathe-tonak · 17.12.2026**
+
+Lernende sollen erklären können, auf welche Größe und auf welchen Zeitraum sich ein Faktor bezieht. Sie entscheiden, ob sie den Bestand, eine Rate, einen Zeitpunkt oder den ersten ganzen Schritt suchen. Zum Schluss prüfen sie die Aussage an einem unabhängigen Wert und am Sachzusammenhang.
+
+## Bestand und Grenzen
+
+In src/themen.js ist unter #6 die Seite /10/exponential/ vorgesehen. Im Stand eac6343 fehlen Generator, Themenseite und themenspezifische Tests. Damit fehlen alle 101 Aufträge in Basis, Standard und Experte. Die Recherche ordnet 45 Typen G, 48 Typen H und 8 der Vertiefung zu. Diese Einordnung bezieht sich auf den jeweiligen Schwerpunkt. Sie ist unabhängig von der Schwierigkeit und keine eigene Prüfung des Rahmenlehrplans.
+
+| Vorhandener Baustein | Verwendung | Was noch zu entwickeln ist |
+|---|---|---|
+| #2, T9–T12 | Potenzgesetze, Kehrwerte, Wurzeln und Bruchpotenzen für C06, D08–D12, F04, F07, F11 | variable Exponenten, Logarithmen, Rückwärtsfragen |
+| #1, Umstellen, pq, Substitution | lineare Restgleichungen, quadratische Hilfsgleichung in F13 | u = bˣ ist strikt positiv, Rückweg mit Logarithmus |
+| #3, L13, L17–L24 | Tabellen, Kontexte, Fehlerzeilen, Zuordnungen und Vergleichsfragen | Faktor statt konstanter Differenz, Zeitbezug und Messfehler |
+| MTK, src/vorschau/koord.html | Exponentialkurve mit Asymptote bereits als Grafikbeispiel | Punktefolgen, passende Ausschnitte, logarithmische Skala und Umkehrgraph |
+| MTH, MTS, Animationen in #5 | Hilfefenster, Schritte, PDF und nachladbare Animationen | eigene Erklärung, Schritte, zweites Beispiel und Bilder je Variante |
+
+## Lernfolge und Auswahl
+
+1. **Grundmodell G.** A01–A10 und B01–B12. Zuerst „um“ und „auf“, Bezugsgröße, Faktor und Modelltyp. Danach Bestände vorwärts und rückwärts, Kalenderzeit, Zeiteinheiten und Zinseszins. A10 als eigene Fehlersuche. B12 auch auf Papier mit Zellbezügen.
+2. **Darstellungen und Daten.** C01–C13 und E01–E08 nach G/H trennen. Aus einer Tabelle ein Modell gewinnen, anschließend einen zurückgehaltenen Messpunkt prüfen. Punktefolgen und stetige Graphen klar unterscheiden. G-Einstieg mit C01, C03–C05, C09, E01 und E02. C09 als vollständige Zuordnung. F01 als selbst formulierter Ansatz.
+3. **Ziel und Zeit.** F01–F02, G01–G02, G09 und G11 zunächst mit Tabelle oder Graph. Bei einer ganzen Schrittzahl den Nachbarschritt prüfen. B06, B08–B10 und I01–I05 verbinden Prognosen mit Einheiten, Rundung und Modellgrenzen.
+4. **Erweiterung H.** C02, C06–C08, C10–C11, C13, D01–D12 und E03–E08. Mit reellen x rechnen, dann verschieben und spiegeln. Erst das Vorzeichen von a und die Lage zu y = c klären, dann Monotonie und Wertemenge. Zwei Punkte mit bekanntem c oder bekannter Basis zur Rekonstruktion nutzen.
+5. **Logarithmus und Umkehrung.** F03–F11, F14, G03–G08, G10, G12 und H01–H04. Auf eine gemeinsame Basis bringen oder logarithmieren. Von der Frage nach der Zeit zur Umkehrfunktion. Bei Schnittpunkten mit einer Geraden gezielt zeichnerisch arbeiten.
+6. **Modelle und Projekte.** I06–I07, I09, I11–I13 nach Inhaltsstufe. Eingriffe zeitlich ordnen, Restgröße und Grenzen deuten. Die acht Vertiefungen C12, F12–F13, G13, H05–H06, I08 und I10 gesondert wählen. Bei Regression das Fehlermaß vorgeben, beim Experiment Erwartungswert und Beobachtung trennen.
+
+**Vorschlag für die Auswahl.** „Grundmodell G“, „Erweiterung H“ und „Vertiefung“ getrennt von Basis, Standard und Experte. G als Einstieg, H mit den nötigen Grundlagen. Schwerpunkte „Gemischt“, „Wachstum und Prozent“, „Tabelle und Graph“, „Eigenschaften und Rekonstruktion“, „Gleichungen und Logarithmen“, „Zeit und Vergleich“, „Modelle prüfen“. Einzeltypen gezielt üben. Gemischte Blätter mit vier, sechs, acht oder zwölf Teilaufgaben, ab sechs ein passender vierteiliger Kontext. Offene Projekte und Tabellenkalkulation nur gezielt. Bei G keine versteckte Pflicht zum Logarithmieren, auch in Experte. Weiterführende Varianten in H verschieben.
+
+## Stufen und Schreibweise
+
+- **Basis** verwendet kleine ganze Bestände, Halbieren, Verdoppeln oder glatte Prozente. Den Start bei Schritt 0 und die Einheit vorgeben. Aus 100 werden bei 20 % Zuwachs erst 120, dann 144.
+- **Standard** verlangt einen Wechsel der Darstellung und eine Kontrolle. Beispiel mit 500 Einheiten und 8 % Verlust je Tag. B(n) = 500 · 0,92ⁿ, B(2) = 423,2. Bei 420 ist die Schwelle nach zwei Tagen noch nicht unterschritten.
+- **Experte** variiert Bezugszeit, ungleiche Abstände, widersprüchliche Daten, strenge Grenzen oder mehrere Phasen. In H auch negatives a, reelle Exponenten, unzulässige Ziele und verschobene Modelle. Pro Aufgabe ein klarer zusätzlicher Denkanspruch.
+- **Modelle.** B(n) = B₀ · bⁿ für n = 0, 1, … mit B₀ > 0. Bei einer vorzeichenbehafteten Rate von p % gilt b = 1 + p/100. Ist p als positiver Verlust angegeben, gilt b = 1 − p/100. Pro Schritt dieselbe Zeiteinheit verwenden.
+- **Erweiterung.** y = f(x) = a · bˣ + c mit a ≠ 0, b > 0 und b ≠ 1. Startwert a + c. Der Abstand zur Asymptote wird pro h mit b^h multipliziert. Für x₂ ≠ x₁ gilt b = ((y₂ − c)/(y₁ − c))^(1/(x₂ − x₁)). Beide Punkte müssen auf derselben Seite der Asymptote liegen. Gleiche Höhen ausschließen oder als Sonderfall benennen.
+- **Hilfsmittel.** Taschenrechner wählbar, für realistische Daten und nicht glatte Logarithmen voreingestellt. Ohne Rechner nur passende Potenzen, glatte Wurzeln und überschaubare Schritte. Zwischenwerte ungerundet weiterverwenden. Zielgenauigkeit im Auftrag festlegen, sonst zwei Nachkommastellen und ≈. Keine gerundeten Werte zur Entscheidung über eine Schwelle verwenden.
+
+## Zwei Musterwege für dieselbe Frage
+
+Ein Bestand von 800 Einheiten halbiert sich pro Runde. Wann liegt er erstmals unter 100, wann erstmals bei höchstens 100?
+
+1. **Tipp.** „Markiere den Start und das Wort, das über Gleichheit entscheidet.“
+2. **G.** B(n) = 800 · (½)ⁿ. Die Werte für n = 0 bis 4 sind 800, 400, 200, 100 und 50. Für weniger als 100 ist Runde 4 die erste passende. Für höchstens 100 ist es Runde 3. Jeweils auch den Vorgänger angeben.
+3. **H.** Für eine stetige Halbierung pro Zeiteinheit ist 800 · (½)ᵗ = 100 bei t = ln(1/8)/ln(1/2) = 3 erfüllt. Die Kurve fällt streng. Für t > 3 ist der Bestand kleiner als 100. Es gibt keinen kleinsten reellen Zeitpunkt größer als 3. Die erste ganze Runde ist 4.
+
+**Rekonstruktion in H.** Die Asymptote ist y = 10, die Punkte sind P(1|16) und Q(3|34). Die Abstände sind 6 und 24. Zwei Schritte ergeben b² = 24/6 = 4, also b = 2. Aus 6 = a · 2 folgt a = 3. Damit y = f(x) = 3 · 2ˣ + 10 und f(2) = 22. Ein unabhängiger Messwert 22,3 weicht um 0,3 ab und erfüllt eine Toleranz von 0,2 nicht. Ein Nullstellenversuch scheitert bereits an 2ˣ = −10/3.
+
+## Hilfe und Animationen
+
+Erklärung, Lösung in Schritten, zweites Beispiel und ganzes Blatt bleiben verfügbar. Jeweils mit einer Frage beginnen und danach nur eine Rechnung oder Markierung freigeben. Einheiten direkt neben den Zahlen lassen. Bei A10 genau eine erste falsche Zeile, danach folgerichtig weiterrechnen. Die Lösung nennt Zeile, Grund und richtigen Weg. Beim zweiten Beispiel die Richtung des Wachstums wechseln.
+
+- **A05–A08, G11.** Eine lineare und eine exponentielle Folge mit gleichem Start und gleichem ersten Zuwachs schrittweise aufbauen. Vor Runde 2 beide Werte vorhersagen lassen. Differenzpfeil und Faktor in der zugehörigen Tabellenzeile zeigen.
+- **C03, F02, G07, G09.** Eine Schwelle verschieben, zwischen Punkten und Kurve wechseln und „unter“ mit „höchstens“ vergleichen. Die Hilfe zeigt zunächst nur das Vergleichszeichen, danach die beiden Nachbarwerte.
+- **D01–D12, E06, I09.** Von 2ˣ ausgehen. Regler für a, b und c einzeln bewegen. Startpunkt, Asymptote und zwei Abstände zur Asymptote mitführen. Bei begrenztem Wachstum die schrumpfende Lücke markieren.
+- **H01–H03.** Einen Punkt an y = x spiegeln. Vorher das vertauschte Koordinatenpaar nennen lassen. Mit gleichen Achseneinheiten zeigen, wie aus y = c die Gerade x = c wird.
+
+Großes, erst bei Bedarf geladenes Fenster, frei mit Rätsel oder aus der Hilfe ohne Zahlenergebnis. Feste Textflächen, Tastaturbedienung und Einzelschritte bei reduzierter Bewegung. Keine Hilfemarkierungen im Ausdruck.
+
+## Spätere Abnahme
+
+Aus gedruckten Zahlen, Tabellen, Achsen und Einheiten unabhängig nachrechnen. Rekursive Fortschreibung mit dem Potenzterm vergleichen. Alle Stützpunkte, Restabstände und Kontrollpunkte prüfen. Exponentialgleichungen in den Ausgangsterm einsetzen, Logarithmusargumente auf Positivität prüfen, Umkehrungen in beiden Richtungen testen. Wachsend und fallend, a < 0, b nahe 1, b = 1 als Sonderfall, Ziel auf der Asymptote, leere Lösung und Rundungsgrenze gezielt prüfen. Bei ganzzahligen Schwellen n = 0 sowie exakte Gleichheit und Vorgänger testen. Bei offenen Antworten überprüfbare Bedingungen und ein gültiges Beispiel liefern. Keine automatische Bewertung freier Texte versprechen.
+
+**Kompatibilität.** Eigene Kodierung unter der reservierten Kennung #6, Version 1. Unzulässige Kombinationen ausschließen. Jede zulässige Einstellung samt Variante und Einzeltyp muss sechsstellig hin und zurück lesbar sein. Keine bestehende Kennung oder ältere Nummer für die neue Auswahl verwenden. Gemeinsame Änderungen gegen die gespeicherten alten Blätter prüfen.
+
+**Nachweise im Projekt.** src/themen.js, src/shared/terme.js, src/shared/koord.js, src/themen/gleichungen/gen.js, src/themen/funktionen/gen.js und src/themen/trig-funktionen/anim.js. Die lokale Detailfassung unter material/steckbriefe/exponential-10.html enthält alle 101 Einzelabgleiche mit Stufen, Beispielen und Fehlerhinweisen.
