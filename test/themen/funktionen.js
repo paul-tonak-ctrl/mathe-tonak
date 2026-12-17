@@ -119,6 +119,11 @@ function checkQ(t, tr) {
       break;
     }
     case 'Q4': case 'Q8': {
+      if (t.typ === 'Q8') {
+        const form = g.v ? 'a(x - x_1)(x - x_2)' : g.S[0] === 0 ? 'ax^2 + c' : 'a(x - d)^2 + e';
+        if (!t.q.includes('$f(x) = ' + form + '$')) err(t, 'Ansatz fehlt oder passt nicht');
+        if (g.v ? g.N[0] === g.N[1] || g.N.includes(g.P[0]) : g.S[0] === g.P[0]) err(t, 'Parabel nicht eindeutig');
+      }
       const p = quad(rhs(lastLine(t))), f = [g.P]; if (t.typ === 'Q8' && g.v) g.N.forEach(x => f.push([x, 0])); else { f.push(g.S); if (!same(p, sp(p[0], g.S[0], g.S[1]))) err(t, 'S ist nicht der Scheitelpunkt'); }
       f.forEach(P => { if (!near(val(p, P[0]), P[1])) err(t, 'Punkt ' + P + ' nicht auf der Parabel'); });
       if (!near(p[0], a.a)) err(t, 'a falsch');
@@ -152,7 +157,7 @@ function checkQ(t, tr) {
       const p = [g.a, g.b, g.c];
       if (g.v === 0 || g.v === 3) { if (g.v === 0 && !same(quad(/h\(t\) = ([^$]*)/.exec(t.q)[1]), p)) err(t, 'Aufgabe'); chain(t, rows, p); if (!same(p, sp(p[0], a.x, a.y))) err(t, 'Scheitelpunkt falsch'); if (g.v === 3 && !near(a.y, a.x * (g.U - 2 * a.x))) err(t, 'Fläche falsch'); }
       if (g.v === 1) { if (!near(val(p, a.x), 0, 1e-8) || a.x <= 0) err(t, 'Landung falsch'); pqWay(t, [a.x, p[2] / p[0] / a.x], tr); }
-      if (g.v === 2) { if (!near(a.a * g.s * g.s + g.h, 0) || !near(a.a * g.x * g.x + g.h, a.y) || !same(quad(rhs(L.replace(/\n/g, '$'))), [a.a, 0, g.h])) err(t, 'Brücke falsch'); if (!(a.y > 0 && a.y < g.h)) err(t, 'Höhe unmöglich'); }
+      if (g.v === 2) { if (!t.q.includes('$f(x) = ax^2 + c$')) err(t, 'Ansatz für Brücke fehlt'); if (!near(a.a * g.s * g.s + g.h, 0) || !near(a.a * g.x * g.x + g.h, a.y) || !same(quad(rhs(L.replace(/\n/g, '$'))), [a.a, 0, g.h])) err(t, 'Brücke falsch'); if (!(a.y > 0 && a.y < g.h)) err(t, 'Höhe unmöglich'); }
       break;
     }
     default: err(t, 'unbekannter Typ');

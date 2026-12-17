@@ -2851,12 +2851,14 @@ GEN.Q8 = function (R, d, tr, k) {
     if (a.abs().v() * o * o > 18) o = 2;                                    // keine unnötig großen Zahlen
     x0 = dd.add(o * R.sign()); y0 = a.mul(o * o).add(e);
     q = 'Scheitelpunkt $' + pt('S', dd, e) + '$, Punkt $' + pt('P', x0, y0) + '$';
+    q += '\nAnsatz: $f(x) = ' + (dd.isZero() ? 'ax^2 + c' : 'a(x - d)^2 + e') + '$';
     insertSP(c, dd, e, x0, y0, st);
     c.line(['m', fq(spTex(a, dd, e, st))]);
     return { q: q, sol: c.rows, giv: { v: 0, S: [dd.v(), e.v()], P: [x0.v(), y0.v()] }, ans: { a: a.v(), d: dd.v(), e: e.v() } };
   }
   var x, K; do { x = roots(R, 5); x0 = F(R.int(-5, 5)); K = x0.sub(x[0]).mul(x0.sub(x[1])); y0 = a.mul(K); } while (K.isZero() || !y0.isInt() || Math.abs(y0.v()) > 40);
   q = 'Nullstellen $x_1 = ' + T(x[0]) + '$ und $x_2 = ' + T(x[1]) + '$, Punkt $' + pt('P', x0, y0) + '$';
+  q += '\nAnsatz: $f(x) = a(x - x_1)(x - x_2)$';
   c.row('y', 'a' + brTex(x[0]) + brTex(x[1]));
   c.row(T(y0), 'a \\cdot ' + inBr(x0, x[0]) + ' \\cdot ' + inBr(x0, x[1]));
   solveA(c, y0, K, F(0), st);
@@ -2911,7 +2913,7 @@ GEN.Q10 = function (R, d, tr, k) {
     giv = { v: 1, a: -5, b: b.v(), c: h0.v() }; ans = { x: L[0].v };
   } else if (v === 2) {
     var z = R.pick([[20, 10, 10], [10, 5, 4], [10, 8, 5], [20, 8, 10], [5, 4, 2], [20, 12, 10], [10, 6, 5], [30, 18, 10], [25, 10, 5]]), s = F(z[0]), h = F(z[1]), x0 = F(z[2]);
-    q = 'Ein Brückenbogen ist am Boden $' + 2 * z[0] + '\\text{ m}$ breit und in der Mitte $' + z[1] + '\\text{ m}$ hoch, der Scheitelpunkt ist $' + pt('S', F(0), h) + '$. Stelle die Funktionsgleichung auf. Wie hoch ist der Bogen $' + z[2] + '\\text{ m}$ neben der Mitte?';
+    q = 'Ein parabelförmiger Brückenbogen ist am Boden $' + 2 * z[0] + '\\text{ m}$ breit und in der Mitte $' + z[1] + '\\text{ m}$ hoch, der Scheitelpunkt ist $' + pt('S', F(0), h) + '$. Bestimme die Gleichung $f(x) = ax^2 + c$. Wie hoch ist der Bogen $' + z[2] + '\\text{ m}$ neben der Mitte?';
     c.line(['t', 'Der Bogen endet im Punkt '], ['m', pt('P', s, F(0))]);
     var A = insertSP(c, F(0), h, s, F(0), 'd'), y = A.mul(sq(x0)).add(h);
     c.line(['m', fq(spTex(A, 0, h, 'd'))]);
@@ -4407,7 +4409,7 @@ const EXPL={
  Q5:{e:'Aus $a(x - d)^2 + e$ wird $ax^2 + bx + c$.',s:['Die Klammer mit der binomischen Formel auflösen.','Jeden Summanden in der Klammer mit $a$ malnehmen.','Die Zahlen am Ende zusammenfassen.'],a:'Erst die binomische Formel, dann mit $a$ malnehmen. Den mittleren Summanden nicht vergessen: $(x - 2)^2 = x^2 - 4x + 4$.'},
  Q6:{e:'Aus $ax^2 + bx + c$ wird $a(x - d)^2 + e$. Dann kannst du den Scheitelpunkt ablesen.',s:['Steht eine Zahl vor $x^2$, diese aus den Summanden mit $x$ ausklammern.','Die Zahl vor $x$ halbieren, quadrieren, addieren und gleich wieder abziehen.','Die ersten drei Summanden sind eine binomische Formel: als Quadrat einer Klammer schreiben.','Die Zahlen zusammenfassen und $S(d|e)$ ablesen.'],a:'Hast du eine Zahl ausgeklammert, musst du die abgezogene Zahl damit malnehmen, wenn du sie aus der Klammer holst.'},
  Q7:{e:'Gesucht sind die Stellen, an denen die Parabel die x-Achse schneidet.',s:['$f(x) = 0$ setzen.','Steht ein Produkt da: jeden Faktor einzeln gleich $0$ setzen. Fertig.','Sonst durch die Zahl vor $x^2$ teilen und $p$ und $q$ ablesen.','pq-Formel: $x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$.'],a:'Steht unter der Wurzel eine negative Zahl, gibt es keine Nullstelle. Steht dort $0$, gibt es genau eine.'},
- Q8:{e:'Gegeben sind besondere Punkte der Parabel. Gesucht ist die Gleichung.',s:['Scheitelpunkt gegeben: in $y = a(x - d)^2 + e$ einsetzen.','Nullstellen gegeben: in $y = a(x - x_1)(x - x_2)$ einsetzen.','Den Punkt $P$ für $x$ und $y$ einsetzen und nach $a$ auflösen.','Die Gleichung mit $a$ aufschreiben.'],a:'Minus und minus ergibt plus: Bei $d = -2$ steht $(x + 2)$ in der Klammer.'},
+ Q8:{e:'Der Scheitelpunkt oder die beiden Nullstellen legen die Symmetrieachse fest. Mit dem weiteren Punkt $P$ bestimmst du $a$.',s:['Bei $S(0|c)$ ist die y-Achse die Symmetrieachse. Dann gilt $f(x) = ax^2 + c$.','Bei verschobenem Scheitelpunkt $S(d|e)$ gilt $f(x) = a(x - d)^2 + e$.','Nullstellen gegeben: in $y = a(x - x_1)(x - x_2)$ einsetzen.','Den Punkt $P$ für $x$ und $y$ einsetzen und nach $a$ auflösen.','Die Gleichung mit $a$ aufschreiben.'],a:'Minus und minus ergibt plus: Bei $d = -2$ steht $(x + 2)$ in der Klammer.'},
  Q9:{e:'Gesucht sind die Punkte, die auf beiden Graphen liegen.',s:['$f(x) = g(x)$ gleichsetzen.','Alles auf eine Seite bringen, durch die Zahl vor $x^2$ teilen.','pq-Formel anwenden.','Beide $x$-Werte in $g$ einsetzen, um $y$ zu berechnen.'],a:'Keine Lösung heißt: Die Graphen schneiden sich nicht. Genau eine Lösung heißt: Sie berühren sich.'},
  Q10:{e:'Eine Sachaufgabe, deren Graph eine Parabel ist.',s:['Frage klären: höchster oder größter Wert → Scheitelpunkt. Boden oder Höhe $0$ → Nullstellen.','Scheitelpunkt: quadratische Ergänzung. Nullstellen: pq-Formel.','Ist keine Gleichung gegeben, erst eine aufstellen (Scheitelpunkt und Punkt einsetzen bzw. Länge mal Breite).'],a:'Passt jede Lösung zur Sache? Eine negative Zeit oder Länge gibt es nicht. Im Ergebnis die Einheit angeben.'},
  L13wert:{e:'Zu jeder Stelle $x$ gehört genau ein Funktionswert $f(x)$.',s:['$f(5)$ heißt: $5$ für $x$ einsetzen und ausrechnen. Negative Zahlen in Klammern.','Ist $f(x) = 10$ gegeben: $10$ auf die linke Seite schreiben und nach $x$ auflösen.','Probe: das gefundene $x$ einsetzen. Es muss der gegebene Wert herauskommen.'],a:'$f(5) = 10$ heißt $x = 5$ und $y = 10$. Die Zahl in der Klammer ist immer $x$.'},
@@ -4503,7 +4505,7 @@ const bindBild=(b,el)=>{if(b)MTH.bind([...el.querySelectorAll('.fig')].pop(),b.f
 const HINT=t=>t.typ==='Q3'?'Tippe auf eine Spalte der Wertetabelle oder auf einen Punkt.':'Tippe auf eine Spalte der Wertetabelle, auf einen Punkt oder auf die Gerade.';
 const FIN={L2:'Alle Punkte liegen auf einer Geraden. Verbinde sie mit dem Lineal.',Q3:'Verbinde die Punkte ohne Lineal zu einer glatten Kurve, am Scheitelpunkt rund und ohne Spitze.'};
 /* „So fängst du an“, wo der erste Schritt der Erklärung nicht zu jeder Aufgabe passt */
-const TIP=t=>TIPN[t.typ+t.v]?TIPN[t.typ+t.v](t):t.typ==='Q2'?(t.giv.v?'Suche im Text $d$ (rechts oder links), $e$ (oben oder unten) und $a$.':'Lies $d$, $e$ und $a$ ab. Achte auf das Vorzeichen in der Klammer.'):t.typ==='Q8'?(t.giv.v?'Nullstellen in $y = a(x - x_1)(x - x_2)$ einsetzen.':'Scheitelpunkt in $y = a(x - d)^2 + e$ einsetzen.')
+const TIP=t=>TIPN[t.typ+t.v]?TIPN[t.typ+t.v](t):t.typ==='Q2'?(t.giv.v?'Suche im Text $d$ (rechts oder links), $e$ (oben oder unten) und $a$.':'Lies $d$, $e$ und $a$ ab. Achte auf das Vorzeichen in der Klammer.'):t.typ==='Q8'?(t.giv.v?'Nullstellen in $y = a(x - x_1)(x - x_2)$ einsetzen.':t.giv.S[0]===0?'Bei $S(0|c)$ ist $c$ die y-Koordinate des Scheitelpunkts. Setze danach $P$ in $y = ax^2 + c$ ein.':'Scheitelpunkt in $y = a(x - d)^2 + e$ einsetzen.')
   :t.typ==='Q10'?['Höchster Punkt heißt: Scheitelpunkt berechnen.','Auf dem Boden ist die Höhe $0$: Setze $h(t) = 0$.','Wo endet der Bogen? Er ist rechts und links von der Mitte gleich breit.','Stelle die Fläche als Länge mal Breite auf. Wie lang ist die dritte Seite?'][t.giv.v]:undefined;
 /* „So fängst du an“ bei L13–L17, wo der erste Schritt der Erklärung nicht passt */
 const TIPN={

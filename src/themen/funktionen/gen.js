@@ -698,12 +698,14 @@ GEN.Q8 = function (R, d, tr, k) {
     if (a.abs().v() * o * o > 18) o = 2;                                    // keine unnötig großen Zahlen
     x0 = dd.add(o * R.sign()); y0 = a.mul(o * o).add(e);
     q = 'Scheitelpunkt $' + pt('S', dd, e) + '$, Punkt $' + pt('P', x0, y0) + '$';
+    q += '\nAnsatz: $f(x) = ' + (dd.isZero() ? 'ax^2 + c' : 'a(x - d)^2 + e') + '$';
     insertSP(c, dd, e, x0, y0, st);
     c.line(['m', fq(spTex(a, dd, e, st))]);
     return { q: q, sol: c.rows, giv: { v: 0, S: [dd.v(), e.v()], P: [x0.v(), y0.v()] }, ans: { a: a.v(), d: dd.v(), e: e.v() } };
   }
   var x, K; do { x = roots(R, 5); x0 = F(R.int(-5, 5)); K = x0.sub(x[0]).mul(x0.sub(x[1])); y0 = a.mul(K); } while (K.isZero() || !y0.isInt() || Math.abs(y0.v()) > 40);
   q = 'Nullstellen $x_1 = ' + T(x[0]) + '$ und $x_2 = ' + T(x[1]) + '$, Punkt $' + pt('P', x0, y0) + '$';
+  q += '\nAnsatz: $f(x) = a(x - x_1)(x - x_2)$';
   c.row('y', 'a' + brTex(x[0]) + brTex(x[1]));
   c.row(T(y0), 'a \\cdot ' + inBr(x0, x[0]) + ' \\cdot ' + inBr(x0, x[1]));
   solveA(c, y0, K, F(0), st);
@@ -758,7 +760,7 @@ GEN.Q10 = function (R, d, tr, k) {
     giv = { v: 1, a: -5, b: b.v(), c: h0.v() }; ans = { x: L[0].v };
   } else if (v === 2) {
     var z = R.pick([[20, 10, 10], [10, 5, 4], [10, 8, 5], [20, 8, 10], [5, 4, 2], [20, 12, 10], [10, 6, 5], [30, 18, 10], [25, 10, 5]]), s = F(z[0]), h = F(z[1]), x0 = F(z[2]);
-    q = 'Ein Brückenbogen ist am Boden $' + 2 * z[0] + '\\text{ m}$ breit und in der Mitte $' + z[1] + '\\text{ m}$ hoch, der Scheitelpunkt ist $' + pt('S', F(0), h) + '$. Stelle die Funktionsgleichung auf. Wie hoch ist der Bogen $' + z[2] + '\\text{ m}$ neben der Mitte?';
+    q = 'Ein parabelförmiger Brückenbogen ist am Boden $' + 2 * z[0] + '\\text{ m}$ breit und in der Mitte $' + z[1] + '\\text{ m}$ hoch, der Scheitelpunkt ist $' + pt('S', F(0), h) + '$. Bestimme die Gleichung $f(x) = ax^2 + c$. Wie hoch ist der Bogen $' + z[2] + '\\text{ m}$ neben der Mitte?';
     c.line(['t', 'Der Bogen endet im Punkt '], ['m', pt('P', s, F(0))]);
     var A = insertSP(c, F(0), h, s, F(0), 'd'), y = A.mul(sq(x0)).add(h);
     c.line(['m', fq(spTex(A, 0, h, 'd'))]);
