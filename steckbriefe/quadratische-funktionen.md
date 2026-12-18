@@ -1,8 +1,22 @@
 # Quadratische Funktionen · Klasse 9
 
-**Didaktischer Steckbrief zur Freigabe · mathe-tonak · 17.12.2026**
+**Didaktischer Steckbrief zur Freigabe · mathe-tonak · 18.12.2026**
 
 Ziel ist, dass Lernende dieselbe Parabel in Tabelle, Zeichnung, Gleichung und Situation wiedererkennen und ihre Ergebnisse prüfen können. Die erste neue Übung sollte drei Fragen am selben Graphen auseinanderhalten. Liegt P auf der Parabel? Wo schneidet sie die y-Achse? Wo liegen ihre Nullstellen?
+
+## Vorschlag für die erste Freigabe
+
+Eine eigene Seite für Klasse 9 schützt die bisherige Auswahl in Klasse 10. Ich schlage zunächst 40 Lernziele der Stufe G vor. Dazu gehören auch Aufgaben, die bestehende Generatoren liefern können. In den übrigen 63 Katalogeinträgen sind sowohl spätere Erweiterungen als auch bewusst zurückgestellte Methoden enthalten.
+
+| Block | Katalognummern | Prüffrage am Ende |
+|---|---|---|
+| 1 · Einstieg (7) | A02, A04–A06, A08–A10 | Passt der Punkt zum Term und zur Tabelle? |
+| 2 · Term und Bild (12) | B01–B03, B05–B07, B09, C01–C03, F01, F06 | Wie lassen sich S, die Achse und a aus dem Bild sichern? |
+| 3 · Eigenschaften (7) | C04–C06, C08–C10, D02 | Welche Höhe wird einmal, zweimal oder gar nicht erreicht? |
+| 4 · Nullstellen und Aufstellen (6) | E01, E02, E07, E13, F02, F05 | Passen alle errechneten Stellen zu den gegebenen Bedingungen? |
+| 5 · Vergleich und Modell (8) | G01–G04, H03, H05, H08, H09 | Liegt der Punkt auf beiden Graphen und im zulässigen Bereich? |
+
+Die Größe dieser ersten Auswahl ist eine Empfehlung. Der gesamte Katalog bleibt unten nach Lernzielen gegliedert. Für neue Blätter schlage ich „Standard“, sechs Aufgaben und zunächst keinen Taschenrechner vor. Kurze Sachaufgaben ab Standard wären eine neue Option in Klasse 9 und brauchen eine eigene Freigabe.
 
 ## Bestand und Grenzen
 
@@ -31,7 +45,9 @@ Die folgende Auswahl gilt für reguläre rein quadratische Blätter mit Schwerpu
 | Q9 Schnittpunkte | entfällt | schräge Gerade | auch zweite Parabel, Tangente und kein Treffer | gleiches a ausgeschlossen, keine irrationalen Schnittstellen |
 | Q10 Anwendungen | entfällt | entfällt | gelegentlich | Wurfhöhe, Landung, Brücke und Zaun. Ab sechs Aufgaben außerhalb „Zeichnen und Ablesen“ |
 
-Seit eac6343 gibt Q8 den passenden Ansatz zum Scheitel oder zu den Nullstellen an. Beim Brückenbogen in Q10 ist f(x) = ax² + c vorgegeben. Gegenüber 9cf8611 unterscheiden sich dadurch 99 von 1.003 gespeicherten Stichproben unter #3. Nach Herausrechnen genau dieser Textänderungen stimmen alle 1.003 Fingerabdrücke überein. Für die spätere Umsetzung gilt der aktuelle Stand samt Ansätzen als Vergleichsbasis.
+Bei eac6343 gibt Q8 den Ansatz zum Scheitel oder zu den Nullstellen an. Beim Brückenbogen in Q10 ist f(x) = ax² + c vorgegeben. Gegenüber 9cf8611 unterscheiden sich dadurch 99 von 1.003 gespeicherten Stichproben unter #3. Nach Herausrechnen genau dieser Textänderungen stimmen alle 1.003 Fingerabdrücke überein. Der Arbeitsstand vom 18.12. kürzt den Hinweis bei verschobenem Scheitel wieder. Die Lernziele bleiben gleich. Vor der Umsetzung den dann aktuellen Stand als Vergleichsbasis sichern.
+
+**Zählweise.** Im zusätzlichen Register für die reguläre Blattauswahl stehen 61 fehlende Typen. Es berücksichtigt die Rechenschritte B13, E01, E09 und H04 bereits als Teilabdeckung, zählt F10 als fehlend und schließt E08 in die Fehlzahl ein. Hier zählen diese vier Rechenschritte noch nicht als eigenständige Aufträge. F10 hat mit dem Aufbau der Produktform in Q8 eine Teilabdeckung und E08 wird separat ausgewiesen. So ergeben sich 61 + 4 − 1 − 1 = 63. Bei beiden Zählweisen ist D02 der einzige durchgehend passende Typ.
 
 Zusätzlich gibt es in #3 die Grundlagen Funktionswert, Binome und pq-Wurzel. #1 liefert Umstellen, Ausklammern, Nullprodukt, pq und Verfahrenserkennung, teils mit anderen Graden. #2 liefert das Umformen und die Fehlersuche. L13–L24 bieten Vorbilder für Tabellen, Zuordnungen und Sachtexte. Eine lineare Punktprobe ersetzt keine quadratische. Anklickbare Kennpunkte sind bereits vorhanden. Eigene Parabelanimationen fehlen.
 

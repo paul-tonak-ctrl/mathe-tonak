@@ -1,8 +1,30 @@
 # Exponentialfunktionen · Klasse 10
 
-**Didaktischer Steckbrief zur Freigabe · mathe-tonak · 17.12.2026**
+**Didaktischer Steckbrief zur Freigabe · mathe-tonak · 18.12.2026**
 
 Lernende sollen erklären können, auf welche Größe und auf welchen Zeitraum sich ein Faktor bezieht. Sie entscheiden, ob sie den Bestand, eine Rate, einen Zeitpunkt oder den ersten ganzen Schritt suchen. Zum Schluss prüfen sie die Aussage an einem unabhängigen Wert und am Sachzusammenhang.
+
+## Vorschlag für die erste Freigabe
+
+Zuerst 30 Lernziele des Grundmodells, anschließend 15 zur Erweiterung. So lässt sich schon ohne Logarithmen ein vollständiger Weg von den Daten bis zur überprüften Prognose üben. Der zweite Teil verbindet ihn mit den reellen Funktionen der Klasse 10. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.
+
+| Teil | Katalognummern | Prüffrage am Ende |
+|---|---|---|
+| G · Änderung und Modell (10) | A01–A10 | Was bleibt bei gleichen Zeitschritten gleich? |
+| G · Bestände und Raten (10) | B01–B10 | Zu welchem Zeitraum gehört der Faktor? |
+| G · Darstellungen (5) | C03–C05, E01–E02 | Passen Start und Faktor zu Tabelle und Bild? |
+| G · Zielwerte (5) | F01–F02, G01–G02, G09 | Ist der erste passende Schritt durch den Vorgänger belegt? |
+| H · Reelle Funktionen (9) | C02, C06–C08, D01–D05 | Welche Werte sind erreichbar und welche Rolle spielt c? |
+| H · Rekonstruktion und Zeit (6) | E04, F03–F05, F08, G07 | Wie ergibt sich aus zwei Messpunkten eine Vorhersage für einen Zeitpunkt? |
+
+**Eine Aufgabe in vier Teilen.** Ein Wasserbehälter verliert nach jedem vollständigen Spülgang 20 % seines aktuellen Inhalts. Anfangs enthält er 250 l. Nach zwei Spülgängen werden 160 l gemessen. Stelle das Modell auf, prüfe die Messung, ermittle den ersten Spülgang mit weniger als 130 l und beurteile die Aussage „Nach fünf Spülgängen ist er leer“.
+
+1. Von 100 % bleiben 80 %. Deshalb gilt B(n) = 250 · 0,8ⁿ l für ganze n ≥ 0.
+2. B(2) = 250 · 0,64 l = 160 l. Die unabhängige Messung stimmt mit dem Modell überein.
+3. B(2) = 160 l und B(3) = 128 l. Die Folge fällt, also ist der dritte Spülgang der erste passende.
+4. B(5) = 81,92 l. Die Aussage ist falsch. Der Verlust bezieht sich bei jedem Spülgang auf den jeweils verbleibenden Inhalt.
+
+**Erster Tipp** „Auf welche Wassermenge beziehen sich die 20 % beim zweiten Spülgang?“ Beim zweiten Beispiel über mehrere Schritte zu einem früheren Bestand zurückrechnen. Die Animation zeichnet nach jeder Runde nur einen Punkt und hebt den zugehörigen Tabellenwert hervor.
 
 ## Bestand und Grenzen
 
@@ -58,6 +80,8 @@ Erklärung, Lösung in Schritten, zweites Beispiel und ganzes Blatt bleiben verf
 Großes, erst bei Bedarf geladenes Fenster, frei mit Rätsel oder aus der Hilfe ohne Zahlenergebnis. Feste Textflächen, Tastaturbedienung und Einzelschritte bei reduzierter Bewegung. Keine Hilfemarkierungen im Ausdruck.
 
 ## Spätere Abnahme
+
+Für strukturierte Schülerantworten nennt die Recherche 83 automatisch prüfbare, 16 eingeschränkt prüfbare und zwei offene Typen. Auch bei einer offenen Frage wie I13 kann der Test das vorgeschlagene Beispiel rechnerisch prüfen. Die Beurteilung einer selbst erfundenen Geschichte braucht zusätzlich Kriterien für Einheiten, Zeitbezug, Startwert und Plausibilität.
 
 Aus gedruckten Zahlen, Tabellen, Achsen und Einheiten unabhängig nachrechnen. Rekursive Fortschreibung mit dem Potenzterm vergleichen. Alle Stützpunkte, Restabstände und Kontrollpunkte prüfen. Exponentialgleichungen in den Ausgangsterm einsetzen, Logarithmusargumente auf Positivität prüfen, Umkehrungen in beiden Richtungen testen. Wachsend und fallend, a < 0, b nahe 1, b = 1 als Sonderfall, Ziel auf der Asymptote, leere Lösung und Rundungsgrenze gezielt prüfen. Bei ganzzahligen Schwellen n = 0 sowie exakte Gleichheit und Vorgänger testen. Bei offenen Antworten überprüfbare Bedingungen und ein gültiges Beispiel liefern. Keine automatische Bewertung freier Texte versprechen.
 
