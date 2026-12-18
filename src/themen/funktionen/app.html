@@ -157,14 +157,7 @@ const QK=t=>t.v!==undefined&&/frac/.test(t.typ==='L24'?t.q.split('\n')[0]:t.q)?'
 const TXT=t=>t.txt===undefined?TY(t.typ).txt:t.txt;           // L13–L17: Aufgabenstellung je Variante und Stufe
 
 /* ---------- Blatt bauen ---------- */
-const PXMM=96/25.4, CAP=258;
-const meas=document.createElement('div');meas.className='show-lsg';meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
-meas.innerHTML='<div class="pg" style="height:auto"><div class="fd" id="mF" style="height:auto"><div class="ls" id="mL" style="position:static;padding:2.2mm 2mm 2mm 3mm"></div></div><div class="ct" id="mC" style="position:static;width:170mm;height:auto"></div></div>';
-document.body.appendChild(meas);
-/* Breite einer Aufgabenzeile (Grundlagen): passt sie nicht in 40 mm, steht die Gruppe in zwei Spalten */
-function qwid(html){const c=$('mC');c.innerHTML='<div class="g4"><div><div class="tq" style="display:inline-flex;white-space:nowrap">'+html+'</div></div></div>';const w=c.querySelector('.tq').getBoundingClientRect().width/PXMM;c.innerHTML='';return w}
-function measure(html,wmm,gl){const f=$('mF'),l=$('mL');f.style.width=wmm+'mm';f.classList.toggle('gf',!!gl);l.innerHTML=html;return {h:l.offsetHeight/PXMM,w:l.scrollWidth/PXMM}}
-const c5=x=>Math.ceil(x/5)*5;
+/*@include shared/funktionen-messen.js*/
 function build(){
   sheet=MT.makeSheet(st);
   $('nr').innerHTML=`#${NR()}<span>${st.ty?'nur: '+esc(MT.TYPES[st.ty-1].name):(LIN?'':ART[st.art]+' · ')+SP[st.sp]} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
@@ -177,31 +170,7 @@ function build(){
       const need=Math.max(0,...r.map(t=>t.need)), fh=kind==='draw'?0:Math.max(kind==='plot'?15:g.typ==='L19'?15:kind==='read'||kind==='tab'||KURZ[g.typ]?20:g.typ==='L17'||g.typ==='L23'?30:35,need);
       items.push({k:'row',g,n,r,kind,first:i===0,need,fh,yr:r[0].ks?yRow(r,kind):null})}
   });
-  const gb=sheet.grund.concat(sheet.mehr).map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
-    const wide=g.wide||g.items.some(x=>measure(x.html,40,1).w>39.5||qwid(`a)&nbsp;${K(x.q)}`)>39.5);const w=wide?80:40;   // Aufgabe oder Lösung passt nicht in 40 mm: zwei Spalten
-    const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
-    return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
-  const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
-  const head=headHTML();
-  // echte Höhen messen
-  const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it)+'</div>').join('');
-  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);mc.innerHTML='';
-  const headH=hs[0];items.concat(gItems).forEach((it,i)=>it.h=hs[i+1]);
-  function paginate(gis){
-    const pages=[{items:[],used:headH}];
-    items.concat(gis).forEach(it=>{let cur=pages[pages.length-1];if(cur.used+it.h>CAP&&cur.items.length){cur={items:[],used:0};pages.push(cur)}
-      cur.items.push(it);cur.used+=it.h+(cur.items.length===1&&it.k==='row'&&!it.first?CONT:0)});
-    return pages;
-  }
-  const gn=sheet.grund.length;let gis=gItems.slice(0,gn),pages=paginate(gis);
-  while(gis.length>1){const L=pages[pages.length-1];if(pages.length>1&&L.items.every(i=>i.k==='gr')&&L.used<0.5*CAP){gis.pop();pages=paginate(gis)}else break}
-  if(gis.length<gn){const P=paginate(gItems.slice(0,gn));if(P.length===pages.length){gis=gItems.slice(0,gn);pages=P}}   // Streichen hat keine Seite gespart
-  let B=balance(items.concat(gis),pages.length,headH);
-  // bliebe viel Platz leer oder würden die Rechenfelder viel zu groß, kommt weiteres Grundlagen-Training dazu (ohne neue Seite)
-  if(gis.length===gn&&(B.leer>25||B.gross>80)){let top=0;
-    for(let k=1;gn+k<=gItems.length;k++){const M=balance(items.concat(gItems.slice(0,gn+k)),pages.length,headH);if(!M)break;if(M.c+15000*k<B.c+15000*top){B=M;top=k}}
-    gis=gItems.slice(0,gn+top);B=balance(items.concat(gis),pages.length,headH)}
-  pages=B.pages;
+/*@include shared/funktionen-aufteilen.js*/
   const render=()=>$('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd${(st.ty||st.art)?'':' lang'}"><span>Mathematik Klasse %KLASSE%</span><span>${TITEL[st.ty?artOf(st.ty):st.art]}</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
@@ -257,26 +226,7 @@ function itemHTML(it){
   h+=g.items.map((x,i)=>`<div style="width:${w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div><div class="fd gf" style="width:${w}mm;height:${fh}mm"><div class="ls">${x.html}</div></div></div>`).join('');
   return h+'</div>';
 }
-const gap=it=>it.gap?` style="margin-bottom:${5+it.gap}mm"`:'';
-/* Aufgaben so auf die Seiten verteilen, dass keine Seite halb leer bleibt (Reihenfolge bleibt): vor allem zählt der Platz,
-   den die Aufgaben einer Seite auch mit Wachsen nicht füllen können, dann der, für den sie größer als gewünscht werden müssten, danach gleichmäßig viel freier Platz */
-const CONT=7;                                            // Höhe der Zeile „Aufgabe n (Fortsetzung)“
-function balance(its,np,headH){
-  const N=its.length,memo={};
-  const used=(a,b)=>{let u=a===0?headH:0;for(let i=a;i<b;i++)u+=its[i].h;return u+(a&&its[a].k==='row'&&!its[a].first?CONT:0)};
-  const cost=(a,b)=>{const f=CAP-used(a,b);let r=0,w=0;for(let i=a;i<b;i++){r+=room(its[i],true);w+=room(its[i],false)}return 20*Math.max(0,f-r)**2+6*Math.max(0,f-w)**2+f*f};
-  const best=(a,p)=>{const key=a+'|'+p;if(memo[key])return memo[key];let res={c:Infinity};
-    if(p===1){const u=used(a,N);if(u<=CAP||N-a===1)res={c:cost(a,N),cut:N}}
-    else for(let b=a+1;b<=N-p+1;b++){const u=used(a,b);if(u>CAP&&b>a+1)break;const r=best(b,p-1),c=cost(a,b)+r.c;if(c<res.c)res={c,cut:b}}
-    return memo[key]=res};
-  const all=best(0,np);if(all.c===Infinity)return null;
-  its.forEach(it=>it.cont=false);
-  let leer=0,gross=0;                                    // was auch mit Wachsen leer bleibt bzw. über die Wunschgrößen hinausgeht (mm, schlechteste Seite)
-  const pages=[];for(let a=0,p=np;p>0;p--){const b=best(a,p).cut,f=CAP-used(a,b),sum=x=>its.slice(a,b).reduce((s,it)=>s+room(it,x),0);leer=Math.max(leer,f-sum(true));gross=Math.max(gross,f-sum(false));const its2=its.slice(a,b);if(a&&its2[0].k==='row'&&!its2[0].first)its2[0].cont=true;pages.push({items:its2});a=b}
-  return {pages,c:all.c,leer,gross};
-}
-/* freier Platz unter dem letzten Element einer Seite in mm */
-function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect();return (r.bottom-Math.max(...[...ct.children].map(k=>k.getBoundingClientRect().bottom)))*262/r.height-3}
+/*@include shared/funktionen-balance.js*/
 /* Was an einer Aufgabe wachsen kann: Jede hat eine Wunschgröße (Rechenfeld gut doppelt so hoch wie die Musterlösung,
    Koordinatensystem bis ±4) und eine Obergrenze. lv = Höhe im Verhältnis zum Wunsch, mm = Schritt (ganze Kästchen).
    extra: zweiter Durchgang mit höheren Grenzen, nur wenn sonst viel Platz leer bliebe. */
@@ -291,45 +241,13 @@ function growers(it,extra){
     c.push({all:86,get mm(){return it.nb?5:31},lv:()=>(it.nb||0)/60,room:()=>(80-(it.nb||0))/5,go:()=>it.nb=it.nb?it.nb+5:25});
   return c;
 }
-const room=(it,extra)=>growers(it,extra).reduce((s,x)=>s+(x.all||Math.max(0,x.room())*x.mm),0);
-/* Freien Platz einer Seite nach Bedarf verteilen: Es wächst immer das, was am weitesten unter seinem Wunsch liegt.
-   Ein Rest wird als Abstand zwischen die Aufgaben gelegt. */
-function grow(page,free){
-  for(const extra of [false,true]){
-    const c=page.items.flatMap(it=>growers(it,extra));
-    for(;;){const o=c.filter(x=>x.mm<=free&&x.room()>0).sort((a,b)=>a.lv()-b.lv())[0];if(!o)break;free-=o.mm;o.go()}
-  }
-  const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
-}
+/*@include shared/funktionen-wachsen.js*/
 function applyView(){
   MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.items[0].ks));
   $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }
-const fit=MTS.fitPages('pgwrap','pages');
-
-/* ---------- PDF erzeugen ---------- */
-let dl=null;
-const pdfTitle=mode=>`mathe-tonak #${NR()} ${mode==='L'?'Lösung':'Aufgaben'}`;
-function sheetHTML(mode){const prev=view;view=mode;applyView();const html=$('pages').innerHTML;view=prev;applyView();return html}
-const makePDF=mode=>MTS.makePDF(sheetHTML(mode),mode,pdfTitle(mode),(i,n)=>$('dlNote').textContent=`PDF wird erstellt … Seite ${i+1} von ${n}`);
-const PDF_MODE=%PDF%;   // eigene Website: echtes PDF · claude.ai-Vorschau: Druckdatei
-const sheetDoc=mode=>MTS.sheetDoc(BASE,sheetHTML(mode),mode,pdfTitle(mode));
-async function doPDF(mode,btn){
-  if(!PDF_MODE){const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.html`;
-    if(!dl){$('dlNote').textContent='In dieser Vorschau ist Speichern nicht möglich.';return}
-    try{await dl.save({filename:name,data:sheetDoc(mode)});$('dlNote').textContent='Vorschau-Version: Die Datei öffnet beim Öffnen den Druckdialog. Auf der eigenen Website gibt es stattdessen direkt ein PDF.'}
-    catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Speichern ging hier nicht.'}return}
-  const name=`mathe-tonak_${NR()}_${mode==='L'?'Loesung':'Aufgaben'}.pdf`;
-  btn.disabled=true;
-  try{
-    const bytes=await makePDF(mode);
-    if(dl){await dl.save({filename:name,data:bytes});$('dlNote').textContent='PDF gespeichert: '+name;}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('dlNote').textContent='PDF erstellt: '+name;}
-  }catch(e){$('dlNote').textContent=e&&e.code==='declined'?'Abgebrochen.':'Das PDF konnte nicht erstellt werden.';}
-  finally{btn.disabled=false}
-}
-$('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.currentTarget);
+/*@include shared/blatt-pdf.js*/
 
 /* ---------- Hilfe ---------- */
 const EXPL={
@@ -503,25 +421,7 @@ MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.it
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl=e.target.checked;save();build()};
-/* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
-function openNr(raw){
-  const p=MTC.parseNr(raw);
-  if(!p)return 'Bitte die Blattnummer eingeben, z. B. '+THEMA+'-482193.';
-  if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
-    if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
-    return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}
-  if(p.ver!==VER)return 'Diese Blattnummer gibt es nicht.';   // ältere Versionen: alten Generator nachladen (CLAUDE.md, Versionen)
-  const s=MT.decode(p.code);if(!s)return 'Diese Blattnummer gibt es nicht.';
-  st=s;controls();build();return 'Blatt #'+NR()+' geöffnet.';
-}
-$('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};
-window.__mt={pdf:async m=>{const b=await makePDF(m);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)},set:o=>{st=Object.assign(st,o);controls();build()},view:m=>{view=m;controls();applyView()},st:()=>st};
-MTC.themeCtl();controls();
-/* Link mit Blattnummer (z. B. aus der Startseite oder einem QR-Code): ?nr=3-482193 öffnet genau dieses Blatt */
-{const q=new URLSearchParams(location.search).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
-if(!sheet)build();
-(async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
-})();
+/*@include shared/blatt-oeffnen.js*/
 }
 </script>
 </body>
