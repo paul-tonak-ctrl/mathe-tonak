@@ -2,7 +2,7 @@
    Lineare Funktionen L1–L12 und quadratische Funktionen Q1–Q10 (Steckbrief, Festlegungen vom 11.12.2026),
    dazu L13–L21 (Schwerpunkt „Verstehen und Anwenden“, 15.12.2026).
    Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert: erst Steigung, Achsenabschnitt,
-   Punkte wählen, dann die Aufgabe bauen. Notation: y = f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */
+   Punkte wählen, dann die Aufgabe bauen. Notation: f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */
 var MT = (function () {
 'use strict';
 
@@ -78,7 +78,7 @@ function linTex(m, n, st, nFirst) {
   if (nFirst) return T(n, st) + (m.sgn() > 0 ? ' + ' : ' - ') + mxTex(m.abs(), st);
   return mxTex(m, st) + (n.sgn() > 0 ? ' + ' : ' - ') + T(n.abs(), st);
 }
-function fnTex(name, m, n, st, nFirst) { return 'y = ' + name + '(x) = ' + linTex(m, n, st, nFirst); }
+function fnTex(name, m, n, st, nFirst) { return name + '(x) = ' + linTex(m, n, st, nFirst); }
 /* m · x0 + n ausgeschrieben (zum Einsetzen) */
 function substTex(m, n, x0, st) {
   m = F.of(m); n = F.of(n);
@@ -370,7 +370,7 @@ GEN.L10 = function (R, d) {
     else { p = R.pick([5, 6, 8, 10, 12]); L = R.pick([2, 4, 5, 8, 10]); }
     m = F(p, 100); h = m.mul(L);
     q = (L < 100 ? 'Eine Rampe' : 'Eine Straße') + ' steigt auf $' + L + '\\text{ m}$ waagerechter Strecke um $' + T(h, 'd') + '\\text{ m}$. Berechne die Steigung in Prozent.';
-    c.line(['t', 'Die Straße beginnt im Ursprung: '], ['m', 'y = f(x) = m \\cdot x']);
+    c.line(['t', 'Die Straße beginnt im Ursprung: '], ['m', 'f(x) = m \\cdot x']);
     c.line(['t', 'Sie geht durch '], ['m', 'P(' + L + '|' + T(h, 'd') + ')'], ['t', ', also '], ['m', 'x = ' + L], ['t', ' und '], ['m', 'y = ' + T(h, 'd')], ['t', ':']);
     c.row(T(h, 'd'), 'm \\cdot ' + L, '{:}\\,' + L);
     c.row('m', '\\frac{' + T(h, 'd') + '}{' + L + '} = ' + T(m, 'd'));
@@ -447,7 +447,7 @@ GEN.L12 = function (R) {
 };
 
 /* ==================== Quadratische Funktionen Q1–Q10 ====================
-   Scheitelpunktform y = f(x) = a(x − d)² + e mit S(d|e), Normalform ax² + bx + c, Nullstellenform a(x − x₁)(x − x₂).
+   Scheitelpunktform f(x) = a(x − d)² + e mit S(d|e), Normalform ax² + bx + c, Nullstellenform a(x − x₁)(x − x₂).
    Quadratische Gleichungen nur mit der pq-Formel (wie bei Gleichungen lösen), vorher durch die Zahl vor x² teilen. */
 TYPES.push(
   { id: 'Q1', name: 'Scheitelpunkt und Öffnung', kind: 'calc', txt: 'Gib den Scheitelpunkt $S$ an. Ist die Parabel nach oben oder unten geöffnet, gestreckt oder gestaucht?' },
@@ -476,7 +476,7 @@ function nfTex(a, b, c, st, v) {
   return o ? o + addTex(c, st) : T(c, st);
 }
 function zfTex(a, x1, x2, st) { return preTex(a, st) + brTex(x1, st) + brTex(x2, st); }
-function fq(tex, name) { return 'y = ' + (name || 'f') + '(x) = ' + tex; }
+function fq(tex, name) { return (name || 'f') + '(x) = ' + tex; }
 /* Zahl für x einsetzen: a·(x0)² + b·x0 + c bzw. a·(x0 − d)² + e */
 function times(a, t, st) { a = F.of(a); return a.eq(1) ? t : a.eq(-1) ? '-' + t : T(a, st) + ' \\cdot ' + t; }
 function inNf(a, b, c, x0, st) {
@@ -1046,7 +1046,7 @@ NEU.L15punkte = function (R, d, tr, k) {
   var name = function () { return '$' + pt('A', A[0], A[1], false, 'd') + ', \\; ' + pt('B', B[0], B[1], false, 'd') + '$'; };
   if (d === 2 && k === 0) {                                    // Sonderfall: waagerecht oder senkrecht
     var w = R.f() < 0.5, p = R.nz(-3, 3), u = R.int(-3, 0), v = R.int(1, 3); A = w ? [F(u), F(p)] : [F(p), F(u)]; B = w ? [F(v), F(p)] : [F(p), F(v)];
-    if (w) { c.line(['t', 'Gleiche y-Koordinate: waagerechte Gerade, '], ['m', 'm = 0'], ['t', '.']); c.line(['m', 'y = f(x) = ' + p]); }
+    if (w) { c.line(['t', 'Gleiche y-Koordinate: waagerechte Gerade, '], ['m', 'm = 0'], ['t', '.']); c.line(['m', 'f(x) = ' + p]); }
     else { c.line(['t', 'Gleiche x-Koordinate: senkrechte Gerade.']); c.line(['m', 'x = ' + p], ['t', '  (keine Funktion)']); }
     return { q: name(), sol: c.rows, ks: plot(w ? F(0) : null, F(p), [werte(A).concat(['A', 'ro']), werte(B).concat(['B', 'ro'])], null, p), giv: { A: werte(A), B: werte(B) }, ans: w ? { m: 0, n: p } : { x: p } };
   }
@@ -1092,7 +1092,7 @@ function versteckt(R, art) {
 function konst(R, d) { return d === 0 ? F(R.nz(-8, 8)) : F(R.pick([-9, -7, -5, -3, 3, 5, 7, 9]), 2); }
 NEU.L16verlauf = function (R, d) {
   var c = new Ctx(), m, n, q, st = 'f', o, z = R.f() < 0.25;
-  if (d === 2) { o = versteckt(R, R.f() < 0.35 ? 'const' : 'lin'); m = o.m; n = o.n; q = 'y = f(x) = ' + o.tex; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
+  if (d === 2) { o = versteckt(R, R.f() < 0.35 ? 'const' : 'lin'); m = o.m; n = o.n; q = 'f(x) = ' + o.tex; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
   else {
     if (d === 0) m = F(R.nz(-6, 6)); else { o = mStufe(R); m = o.m; st = o.st; }
     n = F(R.int(-8, 8)); if (z) { m = F(0); n = konst(R, d); st = 'd'; }
@@ -1150,10 +1150,10 @@ NEU.L16linear = function (R, d, tr, k) {
   if (d === 0) {
     m = F(R.nz(-6, 6)); n = art === 'l' ? F(R.nz(-8, 8)) : F(0); tex = linTex(m, n);
     if (art === 'n') { if (R.f() < 0.6) { tex = nfTex(R.pick([1, 1, 2, 3]), 0, R.int(-5, 5)); grund = 'x steht im Quadrat'; } else { tex = '\\frac{' + R.pick([6, 8, 10, 12]) + '}{x}'; grund = 'x steht im Nenner'; } }
-    q = '$y = f(x) = ' + tex + '$';
+    q = '$f(x) = ' + tex + '$';
   } else {
     var o = R.pick(ZUORD.filter(function (z) { return z.art === art; })), a = R.pick(o.w); tex = o.y(a); grund = o.g; q = o.q(a); if (art !== 'n') { m = o.m(a); n = o.n(a); }
-    c.line(['m', 'y = f(x) = ' + tex]);
+    c.line(['m', 'f(x) = ' + tex]);
   }
   if (art === 'n') c.line(['t', grund + ': nicht linear, also auch nicht proportional.']);
   else {
@@ -1164,7 +1164,7 @@ NEU.L16linear = function (R, d, tr, k) {
 };
 NEU.L16nullst = function (R, d, tr, k) {
   var c = new Ctx(), m = F(0), n, q, st = 'd', o, a = (d === 0 ? ['eins', 'keine'] : d === 1 ? [R.pick(['eins', 'eins', 'alle']), 'keine'] : [R.pick(['eins', 'alle']), R.pick(['keine', 'eins'])])[k];
-  if (d === 2) { o = versteckt(R, { eins: 'lin', keine: 'const', alle: 'null' }[a]); m = o.m; n = o.n; q = '$y = f(x) = ' + o.tex + '$'; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
+  if (d === 2) { o = versteckt(R, { eins: 'lin', keine: 'const', alle: 'null' }[a]); m = o.m; n = o.n; q = '$f(x) = ' + o.tex + '$'; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
   else {
     if (a === 'eins') { if (d === 0) m = F(R.nz(-6, 6)); else { o = mStufe(R); m = o.m; st = o.st; } n = F(R.int(-8, 8)); } else n = a === 'keine' ? konst(R, d) : F(0);
     q = '$' + fnTex('f', m, n, st, d === 1 && R.f() < 0.4) + '$';

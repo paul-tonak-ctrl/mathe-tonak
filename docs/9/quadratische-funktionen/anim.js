@@ -170,20 +170,20 @@ const parabel = {
     }
     return { spec: { x: { min: -5, max: 5, box: 2 }, y: { min: -4, max: 6, box: 2 }, graphs: g, lines: L }, marken: M, griffe: [{ x: v.d, y: v.e, zieh: (x, y) => ({ d: x, e: y }) }] };
   },
-  text: v => `Scheitel $S(${z(v.d)}|${z(v.e)})$, ${oeff(v.a)}.\nVon $S$ aus $1$ nach rechts geht es ${hoch(v.a)}, bei $2$ nach rechts ${hoch(4 * v.a)}.\nZiehe am Punkt $S$ oder benutze die Regler.`,
+  text: v => `Scheitelpunkt $S(${z(v.d)}|${z(v.e)})$, ${oeff(v.a)}.\nVon $S$ aus $1$ nach rechts geht es ${hoch(v.a)}, bei $2$ nach rechts ${hoch(4 * v.a)}.\nZiehe am Punkt $S$ oder benutze die Regler.`,
   folge: [
-    { v: {}, t: 'Das ist die Normalparabel $f(x) = x^2$. Ihr tiefster Punkt ist der Scheitel $S(0|0)$.\nVon $S$ aus geht es $1$ nach rechts und $1$ nach oben. Bei $2$ nach rechts sind es $4$ nach oben.' },
-    { v: { e: 2 }, t: 'Jetzt kommt überall $2$ dazu: Die ganze Parabel rutscht um $2$ nach oben. Der Scheitel ist $S(0|2)$.\nDie Form bleibt gleich.' },
-    { v: { d: 2 }, t: 'In der Klammer steht $x - 2$. Trotzdem rutscht die Parabel nach rechts.\nDer Grund: Die Klammer ist bei $x = 2$ null. Dort liegt jetzt der Scheitel $S(2|0)$.' },
-    { v: { d: -2 }, t: 'Bei $x + 2$ ist die Klammer für $x = -2$ null. Die Parabel rutscht also nach links, der Scheitel ist $S(-2|0)$.' },
+    { v: {}, t: 'Das ist die Normalparabel $f(x) = x^2$. Ihr tiefster Punkt ist der Scheitelpunkt $S(0|0)$.\nVon $S$ aus geht es $1$ nach rechts und $1$ nach oben. Bei $2$ nach rechts sind es $4$ nach oben.' },
+    { v: { e: 2 }, t: 'Jetzt kommt überall $2$ dazu: Die ganze Parabel rutscht um $2$ nach oben. Der Scheitelpunkt ist $S(0|2)$.\nDie Form bleibt gleich.' },
+    { v: { d: 2 }, t: 'In der Klammer steht $x - 2$. Trotzdem rutscht die Parabel nach rechts.\nDer Grund: Die Klammer ist bei $x = 2$ null. Dort liegt jetzt der Scheitelpunkt $S(2|0)$.' },
+    { v: { d: -2 }, t: 'Bei $x + 2$ ist die Klammer für $x = -2$ null. Die Parabel rutscht also nach links, der Scheitelpunkt ist $S(-2|0)$.' },
     { v: { a: .5 }, t: 'Der Faktor $a = 0{,}5$ halbiert jede Höhe. Von $S$ aus $1$ nach rechts geht es nur noch $0{,}5$ nach oben.\nDie Parabel wird breiter.' },
-    { v: { a: -1 }, t: 'Bei negativem $a$ klappt die Parabel nach unten. Der Scheitel ist jetzt der höchste Punkt.' },
-    { v: { a: -.5, d: 1, e: 3 }, t: 'Alles zusammen: Den Scheitel $S(1|3)$ liest du direkt ab, bei $d$ dreht sich das Vorzeichen um.\nDanach sagt $a = -0{,}5$, wie es von $S$ aus weitergeht: $1$ nach rechts, $0{,}5$ nach unten.' }],
+    { v: { a: -1 }, t: 'Bei negativem $a$ klappt die Parabel nach unten. Der Scheitelpunkt ist jetzt der höchste Punkt.' },
+    { v: { a: -.5, d: 1, e: 3 }, t: 'Alles zusammen: Den Scheitelpunkt $S(1|3)$ liest du direkt ab, bei $d$ dreht sich das Vorzeichen um.\nDanach sagt $a = -0{,}5$, wie es von $S$ aus weitergeht: $1$ nach rechts, $0{,}5$ nach unten.' }],
   raetsel(zu) {
     let g; do g = { a: aus(zu, [-2, -1, -1, -.5, .5, 1, 2]), d: aus(zu, [-3, -2, -1, 0, 1, 2, 3]), e: aus(zu, [-2, -1, 0, 1, 2, 3]) }; while (near(g.d, 0) && near(g.e, 0));
     return { t: 'Stelle $a$, $d$ und $e$ so ein, dass deine blaue Parabel genau auf der breiten orangen liegt.', v: {}, ziel: g, auto: true, lob: `Das ist $f(x) = ${parTex(g)}$.`,
       ok: v => near(v.a, g.a) && near(v.d, g.d) && near(v.e, g.e),
-      tipp: v => !(near(v.d, g.d) && near(v.e, g.e)) ? 'Noch nicht. Suche zuerst den Scheitel der orangen Parabel und schiebe $S$ dorthin.' : v.a * g.a < 0 ? 'Der Scheitel stimmt. Die orange Parabel ist aber in die andere Richtung geöffnet.' : 'Der Scheitel stimmt. Gehe von dort $1$ nach rechts: Wie weit geht es bis zur orangen Parabel nach oben oder unten? Das ist $a$.' };
+      tipp: v => !(near(v.d, g.d) && near(v.e, g.e)) ? 'Noch nicht. Suche zuerst den Scheitelpunkt der orangen Parabel und schiebe $S$ dorthin.' : v.a * g.a < 0 ? 'Der Scheitelpunkt stimmt. Die orange Parabel ist aber in die andere Richtung geöffnet.' : 'Der Scheitelpunkt stimmt. Gehe von dort $1$ nach rechts: Wie weit geht es bis zur orangen Parabel nach oben oder unten? Das ist $a$.' };
   } };
 
 /* ---------- 2 Schnittpunkte ---------- */
@@ -206,7 +206,7 @@ const schnitte = {
   folge: [
     { v: { n: 2 }, t: 'Die Gerade $g(x) = 2$ schneidet die Parabel zweimal.\nGleichsetzen: $x^2 - 2 = 2$, also $x^2 = 4$. Die Schnittstellen sind $x_1 = -2$ und $x_2 = 2$.' },
     { v: { n: -1 }, t: 'Die Gerade sinkt, die Schnittpunkte rücken zusammen.\n$x^2 - 2 = -1$, also $x^2 = 1$. Es sind immer noch zwei Lösungen: $x_1 = -1$ und $x_2 = 1$.' },
-    { v: { n: -2 }, t: 'Jetzt berührt die Gerade die Parabel im Scheitel. Aus zwei Schnittpunkten ist einer geworden.\n$x^2 = 0$ hat nur die Lösung $x_1 = 0$.' },
+    { v: { n: -2 }, t: 'Jetzt berührt die Gerade die Parabel im Scheitelpunkt. Aus zwei Schnittpunkten ist einer geworden.\n$x^2 = 0$ hat nur die Lösung $x_1 = 0$.' },
     { v: { n: -3 }, t: 'Noch tiefer gibt es keinen gemeinsamen Punkt.\n$x^2 = -1$ hat keine Lösung, weil unter der Wurzel eine negative Zahl steht.' },
     { v: { m: 1, n: 0 }, t: 'Schräge Geraden gehen genauso: $x^2 - 2 = x$, also $0 = x^2 - x - 2$.\nUnter der Wurzel der pq-Formel steht $(-0{,}5)^2 + 2 = 2{,}25$. Das ist positiv: zwei Schnittpunkte bei $x_1 = -1$ und $x_2 = 2$.' },
     { v: { m: 2, n: -3 }, t: '$x^2 - 2 = 2x - 3$ ergibt $0 = x^2 - 2x + 1$.\nUnter der Wurzel steht $(-1)^2 - 1 = 0$. Also gibt es nur eine Lösung: Die Gerade berührt die Parabel bei $x_1 = 1$.' }],

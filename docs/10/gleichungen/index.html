@@ -89,6 +89,8 @@ button,input{font:inherit;color:inherit}
 .hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
 .hint a{color:var(--ak);font-weight:600}
 .ani{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-2px 0 14px;padding:10px 12px;background:var(--ak2);border:1px solid color-mix(in srgb,var(--ak) 35%,transparent);border-left:4px solid var(--ak);border-radius:10px}
+.yf{margin:-4px 0 14px;font-size:15px}.yf summary{cursor:pointer;width:fit-content;color:light-dark(var(--ak),#a9c9f2);font-weight:600;padding:4px 0}.yf summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.yf svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px}.yf p{margin:6px 0;max-width:62ch}
 .ani .t{font-size:17px;margin-right:4px}
 .ani button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--ak);border-radius:999px;background:var(--panel);color:light-dark(var(--ak),#a9c9f2);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
 .ani button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
@@ -125,7 +127,7 @@ button,input{font:inherit;color:inherit}
 .pgwrap{position:relative}
 .qs{position:absolute;inset:0;pointer-events:none}
 .qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
-.qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
+.qs svg,.hint svg,.yf svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
 .qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
 .qs button::after{content:"";position:absolute;inset:-1px -4px}.qs button.sm::after{inset:0 -8px}
 .qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
@@ -189,7 +191,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
-@media print{.film,.qs,.hint,.ani,.hopen .help{display:none!important}}
+@media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
 /* Polynomdivision in der Hilfe (schmale Spalte: etwas kleiner, notfalls seitlich schieben) */
 .sol .pd{display:grid;justify-content:start;row-gap:.25em;margin:.3em 0 .6em;font-size:.85em;overflow-x:auto;max-width:100%}
 .sol .pd>span{text-align:right;padding-left:.3em;white-space:nowrap}
@@ -319,7 +321,7 @@ var MT_THEMEN = {
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitel, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
@@ -1739,7 +1741,31 @@ function check(it) {
   return '';
 }
 
-return { one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* ---------- Schreibweise: y = … oder f(x) = …, nie beides zusammen (Paul, 18.12.2026) ----------
+   Die Generatoren schreiben f(x). yForm liefert dieselbe Aufgabe mit y, oder null, wenn der Name f gebraucht wird
+   (zwei Funktionen, „Berechne f(3)“). wechsel lässt die Aufgaben eines Blatts abwechseln, a) und b) sind immer gleich. */
+function yText(s) {
+  return s.replace(/\$([^$]+)\$/g, function (_, t) {
+    return '$' + t.replace(/^f\(([^()x]+)\)=/, 'x=$1{:}\\quad y=').replace(/f\(x\)/g, 'y') + '$';
+  });
+}
+function yForm(t) {
+  var q = yText(t.q), sol = t.sol.map(yText), alt = [t.q].concat(t.sol).join(), neu = [q].concat(sol).join(), u = {}, k;
+  if (neu === alt || /\b[fg]\b/.test(neu)) return null;
+  for (k in t) u[k] = t[k];
+  u.q = q; u.sol = sol; u.y = true; return u;
+}
+function wechsel(groups, y, nurF) {
+  groups.forEach(function (g) {
+    if (nurF.indexOf(g.typ) >= 0 || g.items[0].context) return;
+    var u = g.items.map(yForm);
+    if (u.some(function (t) { return !t; })) return;
+    if (y) g.items = u;
+    y = !y;
+  });
+}
+
+return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

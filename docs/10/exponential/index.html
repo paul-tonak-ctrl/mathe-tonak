@@ -89,6 +89,8 @@ button,input{font:inherit;color:inherit}
 .hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
 .hint a{color:var(--ak);font-weight:600}
 .ani{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-2px 0 14px;padding:10px 12px;background:var(--ak2);border:1px solid color-mix(in srgb,var(--ak) 35%,transparent);border-left:4px solid var(--ak);border-radius:10px}
+.yf{margin:-4px 0 14px;font-size:15px}.yf summary{cursor:pointer;width:fit-content;color:light-dark(var(--ak),#a9c9f2);font-weight:600;padding:4px 0}.yf summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.yf svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px}.yf p{margin:6px 0;max-width:62ch}
 .ani .t{font-size:17px;margin-right:4px}
 .ani button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--ak);border-radius:999px;background:var(--panel);color:light-dark(var(--ak),#a9c9f2);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
 .ani button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
@@ -125,7 +127,7 @@ button,input{font:inherit;color:inherit}
 .pgwrap{position:relative}
 .qs{position:absolute;inset:0;pointer-events:none}
 .qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
-.qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
+.qs svg,.hint svg,.yf svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
 .qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
 .qs button::after{content:"";position:absolute;inset:-1px -4px}.qs button.sm::after{inset:0 -8px}
 .qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
@@ -189,7 +191,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
-@media print{.film,.qs,.hint,.ani,.hopen .help{display:none!important}}
+@media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
@@ -269,7 +271,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Umfang</h3><div class="seg" id="sU"></div>
+  <h3>Kennst du den Logarithmus schon?</h3><div class="seg" id="sU"></div>
   <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
@@ -293,6 +295,10 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Plus oder mal?</button><button>Grenze erreichen</button><button>Kurve verändern</button><button>Was ist der Logarithmus?</button></div>
+<details class="yf"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> <i>y</i> oder <i>f</i>(<i>x</i>): Was ist der Unterschied?</summary>
+<p>Beides bedeutet dasselbe: den Wert, der beim Einsetzen von <i>x</i> herauskommt. Auf den Blättern kommt mal die eine, mal die andere Schreibweise vor.</p>
+<p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
+<p>Mit <i>f</i>(<i>x</i>) kannst du kurz sagen, welche Zahl eingesetzt wird: <b><i>f</i>(3) = 7</b> heißt „Für <i>x</i> = 3 ist <i>y</i> = 7“. Außerdem hat die Funktion einen Namen. Das hilft, wenn es zwei gibt, zum Beispiel <i>f</i> und <i>g</i>.</p></details>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -326,7 +332,7 @@ var MT_THEMEN = {
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitel, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
@@ -1911,7 +1917,31 @@ function check(it) {
   return '';
 }
 
-return { one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* ---------- Schreibweise: y = … oder f(x) = …, nie beides zusammen (Paul, 18.12.2026) ----------
+   Die Generatoren schreiben f(x). yForm liefert dieselbe Aufgabe mit y, oder null, wenn der Name f gebraucht wird
+   (zwei Funktionen, „Berechne f(3)“). wechsel lässt die Aufgaben eines Blatts abwechseln, a) und b) sind immer gleich. */
+function yText(s) {
+  return s.replace(/\$([^$]+)\$/g, function (_, t) {
+    return '$' + t.replace(/^f\(([^()x]+)\)=/, 'x=$1{:}\\quad y=').replace(/f\(x\)/g, 'y') + '$';
+  });
+}
+function yForm(t) {
+  var q = yText(t.q), sol = t.sol.map(yText), alt = [t.q].concat(t.sol).join(), neu = [q].concat(sol).join(), u = {}, k;
+  if (neu === alt || /\b[fg]\b/.test(neu)) return null;
+  for (k in t) u[k] = t[k];
+  u.q = q; u.sol = sol; u.y = true; return u;
+}
+function wechsel(groups, y, nurF) {
+  groups.forEach(function (g) {
+    if (nurF.indexOf(g.typ) >= 0 || g.items[0].context) return;
+    var u = g.items.map(yForm);
+    if (u.some(function (t) { return !t; })) return;
+    if (y) g.items = u;
+    y = !y;
+  });
+}
+
+return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
@@ -1923,7 +1953,7 @@ if (typeof module !== 'undefined') module.exports = MTT;
 var MT = (function(){
 'use strict';
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
-const blocks=['Gemischt','Prozent und Wachstum','Bestände und Raten','Tabellen und Graphen','Ziel und Zeit','Eigenschaften','Gemischt mit Logarithmus','Logarithmus','Gleichungen und Zeit'];
+const blocks=['Gemischt','Prozent und Wachstum','Bestände und Raten','Tabellen und Graphen','Ziel durch Probieren','Eigenschaften','Gemischt mit Logarithmus','Logarithmus','Gleichungen lösen'];
 const CNT=[4,6,8,12],VAR=770,types=[],byId={};
 function add(block,id,name,tip,method,trap){
   const t={block,id,name,tip,method,trap,choice:blocks.length+types.length};
@@ -1988,7 +2018,7 @@ const N=v=>String(+v.toFixed(8)).replace('.','{,}');
 const M=s=>'$'+s+'$', num=v=>M(N(v)), pct=p=>M(N(p)+'\\,\\%');
 const mul='\\cdot ', sign=x=>x===0?'':(x>0?'+':'')+N(x);
 const exp=(b,x)=>N(b)+'^{'+x+'}';
-const term=(a,b,c=0)=>'y=f(x)='+lead(a)+exp(b,'x')+sign(c);
+const term=(a,b,c=0)=>'f(x)='+lead(a)+exp(b,'x')+sign(c);
 const point=(x,y,n='')=>M(n+'('+N(x)+'|'+N(y)+')');
 const cents=v=>Math.sign(v)*Math.round(Math.abs(v)*100+1e-10)/100;
 const calc=(s,v)=>M(s+(Math.abs(v-cents(v))>1e-9?'\\approx ':'=')+N(cents(v)));
@@ -2098,7 +2128,7 @@ function task(R,typ,l,tr,k){
       const gap=typ==='B01'&&hard;
       tab(typ==='E01'&&hard?[1,2,3]:[0,1,2,3],typ==='E01'?[]:base?[2,3]:gap?[0,2]:[0,3]);
       const j=typ==='E01'&&!hard||base?0:1,h=gap?2:1;
-      q=typ==='B01'?'Ergänze die Tabelle einer Exponentialfunktion '+M('y=f(x)=a'+mul+'b^x')+'.':'Bestimme '+M('y=f(x)=a'+mul+'b^x')+' und prüfe einen weiteren Wert.';
+      q=typ==='B01'?'Ergänze die Tabelle einer Exponentialfunktion '+M('f(x)=a'+mul+'b^x')+'.':'Bestimme '+M('f(x)=a'+mul+'b^x')+' und prüfe einen weiteren Wert.';
       result([a,b],M('b'+(gap?'^2':'')+'=\\frac{'+N(f(j+h))+'}{'+N(f(j))+'}='+N(b**h)));
       if(gap)sol.push(M('b=\\sqrt{'+N(b*b)+'}='+N(b)));
       sol.push(M('a='+(j?N(f(1))+'/'+N(b)+'=':'')+a),formula());
@@ -2125,7 +2155,7 @@ function task(R,typ,l,tr,k){
       if(!detail){a=16*int(2,12);b=pick([.5,1.5,2]);}
       if(typ==='B05'){
         if(hard&&tr){n=int(25,60);b=pick([1.02,1.015,.98,.995]);}
-        q=`Anfangs ${a} ml, täglich ${textRate()}. Wie viele ml sind es nach ${n} Tagen?`;
+        q=`Anfangs ${a} ml, täglich ${textRate()}. Wie viele ml sind es nach ${n} ${n===1?"Tag":"Tagen"}?`;
         result(f(n),factor(),formula(),powLine(a,b,n)+' ml');
       }else if(typ==='B06'){
         const year=int(2005,2020),strict=hard&&!!int(0,1);
@@ -2230,7 +2260,7 @@ function task(R,typ,l,tr,k){
     case 'C02':{
       b=pick(base?[0,1,2,3,4,-2,-3]:[0,1,.5,-.5,1.5,-1,2,-2,.25,1.05]);
       a=hard?pick([0,-3,-1,2,3]):int(1,8);
-      q=M('a='+a)+', '+M('b='+N(b))+'. Liefert '+M('y=f(x)=a'+mul+'b^x')+' auf ganz ℝ eine nicht konstante Exponentialfunktion? Begründe.';
+      q=M('a='+a)+', '+M('b='+N(b))+'. Liefert '+M('f(x)=a'+mul+'b^x')+' auf ganz ℝ eine nicht konstante Exponentialfunktion? Begründe.';
       result(b>0&&b!==1&&a!==0,b<0?'Bei x = 0,5 wäre eine Wurzel aus einer negativen Zahl nötig.':b===0?'Bei x = −1 müsste man durch null teilen.':a===0||b===1?'Der Term hat immer denselben Wert.':'Die Basis ist positiv und ungleich 1. Der Vorfaktor ist ungleich null.');
       sol.push(ans?'Ja.':'Nein.');break;
     }
@@ -2358,7 +2388,7 @@ function context(R,l,tr,H){
   return [{title,typ:p.typ,items:[p,check]},{title,typ:when.typ,items:[when,end]}];
 }
 /* Bereiche der gemischten Blätter: 0 ohne, 6 mit Logarithmus */
-const MIX={0:[1,2,3,4],6:[5,7,8]};
+const MIX={0:[1,2,3,4],6:[1,2,3,5,7,8]};
 function poolFor(b){return types.filter(t=>MIX[b]?MIX[b].includes(t.block):t.block===b)}
 function makeSheet(s){
   const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
@@ -2369,6 +2399,8 @@ function makeSheet(s){
   if(mix){
     // Reihum aus jedem Bereich ein Typ, damit kein Bereich ein Blatt beherrscht.
     const areas=R.shuffle(mix.slice());
+    // Mit Logarithmus gehört immer eine Exponentialgleichung dazu.
+    if(s.choice===6)areas.sort((u,v)=>(v===8)-(u===8));
     for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>t.block===areas[i%areas.length]&&!order.includes(t))));
   }else{
     const pool=single?[single]:poolFor(s.choice);
@@ -2390,6 +2422,7 @@ function makeSheet(s){
     groups.push({typ,items});
   }
   if(story)groups.push(...context(R,s.d,s.tr,s.choice===6));
+  TT.wechsel(groups,s.seed%2,['F02','F08']);
   const ids=R.shuffle(['T9','T10','T11','T12']);
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
@@ -2413,11 +2446,11 @@ const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-exponential10-2';
 const random=()=>Math.floor(Math.random()*MT.VAR);
-let st={choice:0,d:1,tr:true,c:1,seed:random()},view='A',anl=true,sheet=null;
+let st={choice:6,d:1,tr:true,c:1,seed:random()},log=true,view='A',anl=true,sheet=null;
 try{
   const s=JSON.parse(localStorage.getItem(MERK));
   if(s&&[s.choice,s.d,s.c].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[MT.blocks.length+MT.types.length,3,4][i])&&typeof s.tr==='boolean'){
-    st={choice:s.choice,d:s.d,c:s.c,tr:s.tr,seed:random()};anl=s.anl!==false;
+    st={choice:s.choice,d:s.d,c:s.c,tr:s.tr,seed:random()};anl=s.anl!==false;log=s.log!==false;
   }
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
@@ -2433,10 +2466,76 @@ function auswahl(areas){
   $('tTyp').textContent=one?one.name:'alle Aufgabentypen';
   seg('sTyp',['Alle'].concat(types.map(t=>t.name)),()=>types.indexOf(one)+1,i=>{st.choice=i?types[i-1].choice:b;regen()});
 }
+/* Kasten „So gehst du vor“ für jeden Aufgabentyp. Die erste Zeile muss allein verständlich sein:
+   Auf gemischten Blättern steht nur sie hinter „Aufgabe n“. Funktion statt Liste: Text hängt von Stufe (0 Basis, 1 Standard, 2 Experte) und Taschenrechner ab. */
+var KASTEN = {
+  A01: d => ['Absolut: neuer Wert minus alter Wert. In Prozent: diese Änderung geteilt durch den alten Wert.', ...(d === 2 ? ['Beim Rückweg ist der neue Wert der Ausgangswert. Deshalb kommt ein anderer Prozentsatz heraus.'] : [])],
+  A02: ['$20\\,\\%$ mehr heißt $b=1+0{,}2=1{,}2$. $20\\,\\%$ weniger heißt $b=1-0{,}2=0{,}8$.'],
+  A03: ['Ziehe $1$ vom Faktor ab und multipliziere mit $100$. Das ist die Änderung in Prozent.', 'Faktor über $1$: Zunahme. Faktor unter $1$: Abnahme.'],
+  A04: ['„Um $20\\,\\%$ steigen“ heißt mal $1{,}2$. „Auf $20\\,\\%$ sinken“ heißt mal $0{,}2$.', 'Bei „um“ rechnest du von $100\\,\\%$ aus, bei „auf“ steht der Anteil schon da.'],
+  A05: ['Kommt immer derselbe Betrag dazu, ist es linear. Ist es immer derselbe Anteil vom aktuellen Wert, ist es exponentiell.'],
+  A06: ['Immer dieselbe Differenz: linear. Immer derselbe Quotient: exponentiell.', 'Prüfe alle Schritte in der Tabelle, nicht nur den ersten.'],
+  A07: ['Rechne vom ersten Wert aus: $f(x)=a\\cdot b^x$. Vergleiche jeden Wert mit der Tabelle.'],
+  A08: ['Nächster Wert: alter Wert mal $b$. Direkter Term: Startwert mal $b$ hoch Anzahl der Runden.', 'Zähle die Runden ab dem Start.'],
+  A09: ['Berechne den Faktor für einen Schritt und nimm ihn hoch die Anzahl der Schritte.', 'Ziehe davon $1$ ab und multipliziere mit $100$. Prozentsätze darfst du nicht einfach addieren.'],
+  A10: ['Rechne jede Zeile nach. Der zweite Zuwachs bezieht sich auf den neuen Wert, nicht auf den Anfang.', 'Verbessere ab der ersten falschen Zeile.'],
+  B01: d => ['Teile einen Wert durch den vorigen, das ist $b$. Weiter rechts: mal $b$. Weiter links: durch $b$.', ...(d === 2 ? ['Fehlt ein Wert dazwischen, bekommst du $b^2$. Ziehe dann die Wurzel.'] : [])],
+  B02: ['$a$ ist der Wert am Anfang. $b=1+\\frac{p}{100}$ bei $p\\,\\%$ Zunahme.', 'Setze beides in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
+  B03: ['$a$ ist der Wert am Anfang. $b=1-\\frac{p}{100}$ bei $p\\,\\%$ Abnahme.', 'Setze beides in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
+  B04: ['$a$ ist der Wert am Anfang, also bei $x=0$.', '$b$ zeigt die Änderung je Schritt: $1{,}2$ heißt $20\\,\\%$ mehr, $0{,}8$ heißt $20\\,\\%$ weniger.'],
+  B05: ['Bestimme den Faktor $b$ und setze die Zahl der Tage in den Exponenten: $f(x)=a\\cdot b^x$.'],
+  B06: ['Ziehe die Jahreszahlen voneinander ab, das ist $x$. Berechne dann $f(x)=a\\cdot b^x$.', '„Mindestens“ schließt die Zahl mit ein, „mehr als“ nicht.'],
+  B07: ['Berechne beide Funktionswerte und ziehe den früheren vom späteren ab.', 'Ein Minus heißt: Es ist weniger geworden.'],
+  B08: ['Gesucht ist $a$. Setze ein und teile den späteren Wert durch $b$ hoch Anzahl der Tage.'],
+  B09: ['Teile den Endwert durch den Anfangswert. Das ist $b$ hoch Anzahl der Schritte.', 'Ziehe die passende Wurzel. Dann: $b$ minus $1$, mal $100$.'],
+  B10: d => d ? ['Wie oft passt die kurze Zeit in die lange? Ziehe diese Wurzel aus dem Faktor.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'] : ['Wie oft passt die kurze Zeit in die lange? Nimm den Faktor hoch diese Zahl.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'],
+  C03: ['Trage die Werte als einzelne Punkte ein. Verbinde sie nicht, denn es gibt nur ganze Runden.'],
+  C04: ['Multipliziere vom Startwert aus bei jedem Schritt mit $b$ und vergleiche.'],
+  C05: ['Runde gegeben: vom $x$-Wert zum Punkt, dann zur y-Achse. Bestand gegeben: andersherum.'],
+  E01: d => ['Teile zwei benachbarte Werte: rechter durch linken. Das ist $b$.', d === 2 ? 'Der Wert bei $x=0$ fehlt: Teile den Wert bei $x=1$ durch $b$, dann hast du $a$.' : 'Der Wert bei $x=0$ ist $a$.', 'Setze beides in $f(x)=a\\cdot b^x$ ein und prüfe mit einem weiteren Wert.'],
+  E02: d => ['Der Wert auf der y-Achse ist $a$.', d === 2 ? 'Teile den zweiten Wert durch $a$. Es sind zwei Schritte, also ist das $b^2$. Ziehe die Wurzel.' : 'Teile den Wert bei $x=1$ durch $a$. Das ist $b$.', 'Setze beides in $f(x)=a\\cdot b^x$ ein.'],
+  F01: ['Stelle $f(x)=a\\cdot b^x$ auf und setze statt „$=$“ das passende Zeichen zum Zielwert.', 'Mindestens $\\ge$, mehr als $>$, höchstens $\\le$, weniger als $<$. Ausrechnen musst du nichts.'],
+  F02: ['Setze $x=0, 1, 2, \\ldots$ ein, bis der Zielwert zwischen zwei Ergebnissen liegt.', 'Schreibe die beiden Stellen als Ungleichung auf, zum Beispiel $2<x<3$.'],
+  G01: ['Verdopplungszeit: Nach welcher Zeit ist der Wert doppelt so groß? Halbwertszeit: halb so groß?', 'Lies beide Zeitpunkte ab und ziehe sie voneinander ab.'],
+  G02: d => ['Teile die Zeit durch die Verdopplungs- oder Halbwertszeit. So oft verdoppelst oder halbierst du.', ...(d === 2 ? ['Rechne vorher Minuten in Stunden um.'] : [])],
+  G09: ['Setze $x=0, 1, 2, \\ldots$ ein, bis die Bedingung zum ersten Mal erfüllt ist.', '„Mindestens“ und „höchstens“ schließen die Zahl mit ein, „mehr als“ und „weniger als“ nicht.'],
+  C02: ['Bei einer Exponentialfunktion gilt $b>0$ und $b\\ne1$, außerdem $a\\ne0$. Prüfe alle drei.'],
+  C06: ['Setze $x$ in den Exponenten ein. Rechne zuerst die Potenz, dann mal $a$.', 'Minus im Exponenten heißt Kehrwert: $2^{-1}=\\frac12$. Ein halber Exponent heißt Wurzel: $9^{0{,}5}=3$.'],
+  C07: ['Setze die $x$-Koordinate von $P$ ein und vergleiche das Ergebnis mit der $y$-Koordinate.'],
+  C08: d => ['Berechne die Werte für $x=-2$ bis $2$. Minus im Exponenten heißt Kehrwert.', 'Trage die Punkte ein und verbinde sie zu einer glatten Kurve.', 'Die Kurve kommt der Geraden $y=' + (d === 2 ? 'c' : '0') + '$ immer näher, berührt sie aber nie.'],
+  D01: d => ['Bei positivem $a$ gilt: $b>1$ steigt, $0<b<1$ fällt.', ...(d === 2 ? ['Bei negativem $a$ ist es umgekehrt. $c$ ändert daran nichts.'] : [])],
+  D02: ['Definitionsmenge: Du darfst jede reelle Zahl einsetzen.', 'Wertemenge: Bei $a>0$ liegen alle Werte über der Asymptote $y=c$, bei $a<0$ darunter. Steht kein $c$ da, ist $c=0$.'],
+  D03: ['Die Asymptote ist $y=c$. Steht kein $c$ da, ist es die x-Achse.', 'Bei $b>1$ nähert sich der Graph ihr nach links, bei $0<b<1$ nach rechts. Auf der anderen Seite entfernt er sich.'],
+  D04: ['Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a+c$ übrig.'],
+  D05: ['Setze den Term gleich null und stelle nach $b^x$ um.', '$b^x$ ist immer positiv. Steht rechts eine positive Zahl, gibt es genau eine Nullstelle, sonst keine.'],
+  E04: d => d === 2 ? ['Ziehe von beiden $y$-Werten zuerst die Asymptote ab: $y_1-c$ und $y_2-c$.', 'Zwischen den Punkten liegen zwei Schritte: $b^2=\\dfrac{y_2-c}{y_1-c}$. Ziehe die Wurzel.', 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x+c$ ein und löse nach $a$ auf.'] :
+    ['Die Punkte liegen einen Schritt auseinander. Teile die $y$-Werte: $b=\\dfrac{y_2}{y_1}$.', d ? 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x$ ein und löse nach $a$ auf.' : 'Der Punkt $P$ liegt auf der y-Achse. Sein $y$-Wert ist $a$.', 'Schreibe die Gleichung auf und prüfe sie mit dem Punkt $Q$.'],
+  F03: ['$b^x=y$ und $\\log_b(y)=x$ sagen dasselbe. Die Basis $b$ bleibt unten stehen.', 'Der Logarithmus ist die Hochzahl.'],
+  F04: ['Frage dich: Basis hoch wie viel ergibt die Zahl in der Klammer?', 'Zahlen unter $1$ haben bei einer Basis über $1$ eine negative Hochzahl.'],
+  F05: (d, tr) => tr ? ['$\\log_b(y)=\\frac{\\ln(y)}{\\ln(b)}$. Die Zahl in der Klammer steht oben, die Basis unten.', 'Runde erst ganz am Ende.'] : ['$\\log_b(y)=\\frac{\\log_g(y)}{\\log_g(b)}$ mit der neuen Basis $g$. Die Zahl in der Klammer steht oben, die alte Basis unten.', 'Beide Logarithmen gehen dann im Kopf.'],
+  F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$: $b$ hoch wie viel ergibt $z$?'],
+  G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$: $b$ hoch wie viel ergibt $z$?', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
+};
+if (typeof module !== 'undefined') module.exports = KASTEN;
+/* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
+   Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
+   Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
+function schritte(t){
+  const k=KASTEN[t.typ],s=typeof k==='function'?k(st.d,st.tr):k;
+  return t.y?s.map(MTT.yText):s;
+}
+function kastenHTML(){
+  const gs=sheet.groups,typen=new Set(gs.flatMap(g=>g.items.map(t=>t.typ)));
+  const kopf=g=>schritte(g.items.find(t=>t.typ===g.typ)||g.items[0]);
+  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0]]);
+  if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
+  return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s])=>`<div>${a?`<b>${a}</b> `:''}${KM(s)}</div>`).join('')}</div>`;
+}
 function controls(){
-  const log=block()>=6;
-  seg('sU',['Ohne Logarithmus','Mit Logarithmus'],()=>+log,i=>{st.choice=i?6:0;regen()});
-  auswahl(MT.blocks.map((n,i)=>[i,i===6?'Gemischt':n]).filter(([i])=>i>=6===log));
+  // Gemischt gibt es mit und ohne Logarithmus, „Ziel durch Probieren“ nur ohne. Die übrigen Bereiche gehören zu beiden.
+  if(block()>=6)log=true;else if(!(block()%4))log=false;
+  seg('sU',['Noch nicht','Ja'],()=>+log,i=>{log=!!i;st.choice=i?6:0;regen()});
+  auswahl((log?[6,1,2,3,5,7,8]:[0,1,2,3,4,5]).map(i=>[i,i===6?'Gemischt':MT.blocks[i]]));
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
@@ -2445,13 +2544,13 @@ function controls(){
 }
 function regen(){
   view='A';st.seed=random();
-  try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
+  try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl,log}))}catch(e){}
   controls();build();
 }
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
   anl=e.target.checked;
-  try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(err){}
+  try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl,log}))}catch(err){}
   build();
 };
 
@@ -2528,12 +2627,8 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function headHTML(){
-  const tips=['Bei $y=f(x)=a\\cdot b^x$ ist $a$ der Startwert. Multipliziere bei jedem Schritt mit $b$.'];
-  if([5,6,8].includes(block()))tips.push('Bei $y=f(x)=a\\cdot b^x+c$ ist $f(0)=a+c$. Die Asymptote ist $y=c$.');
-  if(st.tr&&sheet.groups.some(g=>g.items[0].table))tips.push('Nutze am Taschenrechner den Modus „Table“.');
-  if(single())tips.unshift(single().tip);
   return `<h1>${esc(st.choice?title():'Exponentialfunktionen')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div><div class="info">Falls nötig erst am Ende auf zwei Nachkommastellen runden.</div>`+
-    (anl?`<div class="box"><b class="t">So gehst du vor</b><div>${tips.map(KM).join('<br>')}</div></div>`:'');
+    (anl?kastenHTML():'');
 }
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
@@ -2638,15 +2733,15 @@ function bind(t,el){
 }
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
-  const t=x.t,b=MT.byId[t.typ];
+  const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1;
   return {head:text((t.story?t.story+'\n':'')+t.q),typ:b.name+' · '+DIFF[st.d],
-    expl:{e:b.name+'.',s:[b.tip,b.method],a:b.trap},tip:b.tip,n:t.sol.length,
+    expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},
     fresh:()=>{
       let u;for(let j=0;j<20;j++){
-        u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6));
+        u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6));if(t.y)u=MTT.yForm(u)||u;
         if(j<15&&(t.giv.b-1)*(u.giv.b-1)>0)continue;
         if(u.q!==t.q||JSON.stringify([u.graph,u.table])!==JSON.stringify([t.graph,t.table]))break;
       }return u;

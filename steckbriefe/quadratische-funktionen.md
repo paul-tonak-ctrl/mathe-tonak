@@ -65,12 +65,12 @@ Zusätzlich gibt es in #3 die Grundlagen Funktionswert, Binome und pq-Wurzel. #1
 
 - **Basis** verwendet kleine ganze Zahlen, zunächst a = ±1, Raster mit fünf Punkten, sichtbare Symmetrie und vorgegebene Zwischenschritte. Beispiel zu F05 mit S(1|2) und P(2|5). Ein Schritt nach rechts ergibt den Höhenunterschied 3, also a = 3.
 - **Standard** kombiniert negative x-Werte, einfache Brüche, zwei Verschiebungen und eine selbst gewählte Probe. Bei S(1|2) und P(3|0) gilt 0 = 4a + 2, also a = −0,5. Quadratische Ergänzung frühestens hier.
-- **Experte** verlangt rationale Angaben, ungewohnte Skalen, Fallunterscheidungen, eingeschränkte Bereiche oder eine Begründung. Ist P selbst der Scheitel, passt jedes a ≠ 0. Bei gleicher x-Koordinate und anderer Höhe passt keines.
-- **Notation** durchgehend y = f(x) = a(x − d)² + e mit S(d|e), Achse x = d, a ≠ 0. Allgemeine Form ax² + bx + c, normierte Gleichung 0 = x² + px + q. Nullstellen x₁, x₂ von Punkten (x₁|0), (x₂|0) unterscheiden. Dezimalkomma und geklammerte negative Basen. Ohne Taschenrechner für neue Nullstellen und Schnittpunkte glatte Wurzeln, mit Taschenrechner erst am Ende auf zwei Nachkommastellen runden.
+- **Experte** verlangt rationale Angaben, ungewohnte Skalen, Fallunterscheidungen, eingeschränkte Bereiche oder eine Begründung. Ist P selbst der Scheitelpunkt, passt jedes a ≠ 0. Bei gleicher x-Koordinate und anderer Höhe passt keines.
+- **Notation** f(x) = a(x − d)² + e oder y = a(x − d)² + e, je Aufgabe nur eine Schreibweise, mit S(d|e), Achse x = d, a ≠ 0. Allgemeine Form ax² + bx + c, normierte Gleichung 0 = x² + px + q. Nullstellen x₁, x₂ von Punkten (x₁|0), (x₂|0) unterscheiden. Dezimalkomma und geklammerte negative Basen. Ohne Taschenrechner für neue Nullstellen und Schnittpunkte glatte Wurzeln, mit Taschenrechner erst am Ende auf zwei Nachkommastellen runden.
 
 ## Beispiel für eine zusammenhängende Standardaufgabe
 
-Gegeben sind y = f(x) = −0,5(x − 2)² + 2 und y = g(x) = x. Lies den Scheitel ab, prüfe P(3|1,5), berechne die Nullstellen und bestimme alle gemeinsamen Punkte.
+Gegeben sind f(x) = −0,5(x − 2)² + 2 und g(x) = x. Lies den Scheitelpunkt ab, prüfe P(3|1,5), berechne die Nullstellen und bestimme alle gemeinsamen Punkte.
 
 1. Die Klammer wird bei x = 2 null. S(2|2), Achse x = 2, nach unten geöffnet.
 2. f(3) = −0,5 · 1² + 2 = 1,5. P liegt auf der Parabel, aber g(3) = 3.

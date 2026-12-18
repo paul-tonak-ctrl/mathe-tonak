@@ -23,9 +23,9 @@ function linFn(tex) {
   if (!/^[-+*/().\dx]+$/.test(js)) throw new Error('nicht lesbar: ' + tex);
   return new Function('x', 'return ' + js);
 }
-/* "y = f(x) = …" aus einer Lösungszeile oder Aufgabe lesen → [m, n] */
+/* "f(x) = …" aus einer Lösungszeile oder Aufgabe lesen → [m, n] */
 function readLine(tex, name) {
-  const m = new RegExp('y = ' + name + '\\(x\\) = ([^$]*?)(?:,\\s*\\\\;|\\$|$)').exec(tex);
+  const m = new RegExp('\\b' + name + '\\(x\\) = ([^$]*?)(?:,\\s*\\\\;|\\$|$)').exec(tex);
   if (!m) throw new Error('keine Gleichung für ' + name + ' in ' + tex);
   const f = linFn(m[1]);
   return [f(1) - f(0), f(0)];
@@ -211,7 +211,7 @@ function check(t, tr) {
     case 'L7': { const [m, n] = readLine(t.q, 'f'); if (a.on !== near(m * g.P[0] + n, g.P[1])) err(t, 'Punktprobe falsch');
       if (!/auf dem Graphen/.test(lastLine(t)) || a.on === /nicht/.test(lastLine(t))) err(t, 'Antwort passt nicht'); break; }
     case 'L8': {
-      const f = readLine(t.q.replace('$f(x) =', '$y = f(x) ='), 'f'), h = readLine(t.q.replace('$g(x) =', '$y = g(x) ='), 'g');
+      const f = readLine(t.q, 'f'), h = readLine(t.q, 'g');
       if (a.par) { if (!near(f[0], h[0]) || near(f[1], h[1])) err(t, 'nicht parallel'); break; }
       if (near(f[0], h[0])) err(t, 'gleiche Steigung, aber Schnittpunkt');
       if (!onLine(f[0], f[1], a.S) || !onLine(h[0], h[1], a.S)) err(t, 'S liegt nicht auf beiden Geraden');

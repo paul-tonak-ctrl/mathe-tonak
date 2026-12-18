@@ -1,6 +1,7 @@
 // Kontrollrechnung aus Angaben, ausgegebenen Termen, Tabellen und Koordinaten.
 const assert=require('node:assert/strict');
 const MT=require('../../src/themen/exponential/gen.js');
+const KASTEN=require('../../src/themen/exponential/kasten.js');
 const TT=require('../../src/shared/terme.js');
 const katex=require('../../docs/katex/katex.min.js');
 function eq(x,y){
@@ -11,6 +12,13 @@ function eq(x,y){
 const plain=s=>s.replaceAll('{,}','.');
 const money=v=>Math.sign(v)*Math.floor(Math.abs(v)*100+.5000000001)/100;
 function check(t,render){
+  // Eine Schreibweise je Aufgabe: y = … oder f(x) = …, nie beides. Zum Nachrechnen zurück zu f(x).
+  for(const s of [t.q,...t.sol])assert(!/y=f\(/.test(s),'doppelte Schreibweise');
+  if(t.y){
+    assert(!/\bf\b/.test([t.q,...t.sol].join()),'y und f(x) gemischt');
+    const back=s=>s.replace(/\$x=([^$:]+)\{:\}\\quad y=/g,'$$f($1)=').replace(/\$y=(?=[^$]*x)/g,'$$f(x)=');
+    t={...t,q:back(t.q),sol:t.sol.map(back)};
+  }else assert(!/\$y=[^$]*x/.test([t.q,...t.sol].join()),'y und f(x) gemischt');
   const {q,sol,typ,ans,giv,table,graph,l}=t;
   const {a,b,c,n,limit,strict,target}=giv;
   const f=x=>{
@@ -25,7 +33,7 @@ function check(t,render){
     assert.equal(s.split('$').length%2,1);
     if(render)for(const m of s.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});
     const printed=plain(s);
-    for(const m of printed.matchAll(/y=f\(x\)=(-?)(?:(\d+(?:\.\d+)?)\\cdot )?([\d.]+)\^\{x\}([+-][\d.]+)?/g)){
+    for(const m of printed.matchAll(/f\(x\)=(-?)(?:(\d+(?:\.\d+)?)\\cdot )?([\d.]+)\^\{x\}([+-][\d.]+)?/g)){
       const A=(m[1]?-1:1)*Number(m[2]||1);
       for(const x of [-1,0,1,2])eq(A*Number(m[3])**x+Number(m[4]||0),f(x));
     }
@@ -108,6 +116,14 @@ module.exports=function(){
     try{check(t,render)}catch(e){if(++bad<=4)console.error(t,e)}count++;
   }
   assert.equal(new Set(MT.types.map(t=>t.id)).size,45);
+  for(const t of MT.types)for(let d=0;d<3;d++)for(const tr of [false,true]){
+    const k=KASTEN[t.id],s=typeof k==='function'?k(d,tr):k;
+    assert(s&&s.length&&s.length<5,'Kasten fehlt: '+t.id);
+    for(const l of s.concat(t.tip,t.method,t.trap)){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
+    count++;
+  }
+  for(const g of [0,1].flatMap(seed=>MT.makeSheet({choice:MT.byId.E04.choice,d:1,tr:false,c:3,seed}).groups)){assert.equal(new Set(g.items.map(t=>!!t.y)).size,1);count++}
+
   for(let i=0;i<1e6;i++){
     const code=String(i).padStart(6,'0'),s=MT.decode(code);
     if(i<997920)eq(MT.encode(s),code);else eq(s,null);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%TITEL% · Klasse %KLASSE% · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Quadratische Funktionen in Klasse 9 üben. Parabeln zeichnen, Scheitel, Nullstellen und Schnittpunkte bestimmen. Arbeitsblätter mit Lösungen als PDF.">
+<meta name="description" content="Quadratische Funktionen in Klasse 9 üben. Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen. Arbeitsblätter mit Lösungen als PDF.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
@@ -64,6 +64,7 @@
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button></div>
+/*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -113,6 +114,8 @@ const single=()=>MT.types[st.choice-MT.blocks.length];
 const block=()=>single()?.block||st.choice;
 const title=()=>single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
+/*@include themen/quadratische-funktionen/kasten.js*/
+/*@include shared/kasten.js*/
 function controls(){
   auswahl(MT.blocks.map((n,i)=>[i,n]));
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
@@ -159,8 +162,8 @@ function figure(t,solution){
   if(solution&&mode==='level')lines.push({y:target,dash:true});
   const pts=solution?points:given||[];
   const svg=MTK.draw({x,y,graphs,lines,lsg:solution,points:pts.map(([x,y])=>({x,y}))}).svg;
-  const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>u===d&&v===e?'Scheitel':`$(${MT.N(u)}|${MT.N(v)})$`),
-    say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitel.':v===0?' Hier liegt eine Nullstelle.':'')}};
+  const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>u===d&&v===e?'Scheitelpunkt':`$(${MT.N(u)}|${MT.N(v)})$`),
+    say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitelpunkt.':v===0?' Hier liegt eine Nullstelle.':'')}};
   return {svg,data};
 }
 function graphHTML(t){
@@ -177,12 +180,8 @@ function growers(it,extra){
 }
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
-  const tips=['Bei $y=f(x)=a(x-d)^2+e$ ist $S(d|e)$ der Scheitel und $x=d$ die Symmetrieachse.'];
-  if(sheet.groups.some(g=>g.items[0].table))tips.push('Setze negative Zahlen in Klammern. Nutze die Symmetrie.'+(st.tr?' Tipp für den Taschenrechner: „Table“.':''));
-  if(sheet.groups.some(g=>['C09','C10','E07','G03','G04','H09'].includes(g.typ)))tips.push('Erst auf $0=x^2+px+q$ bringen, dann $'+MT.pqText+'$.');
-  if(single())tips.unshift(single().tip);
   return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`+
-    (anl?`<div class="box"><b class="t">So gehst du vor</b><div>${tips.map(KM).join('<br>')}</div></div>`:'');
+    (anl?kastenHTML():'');
 }
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
@@ -242,15 +241,15 @@ function bind(t,el){
 }
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
-  const t=x.t,b=MT.byId[t.typ];
+  const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
   return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
-    expl:{e:b.name+'.',s:[b.tip,b.method],a:b.trap},tip:b.tip,n:t.sol.length,
+    expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},
     fresh:()=>{
       let u;for(let j=0;j<20;j++){
-        u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6));
+        u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6));if(t.y)u=MTT.yForm(u)||u;
         if(u.q!==t.q||JSON.stringify([u.graph,u.table])!==JSON.stringify([t.graph,t.table]))break;
       }return u;
     },

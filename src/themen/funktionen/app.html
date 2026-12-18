@@ -70,6 +70,7 @@
 </div>
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle, auf die Punkte und auf Geraden klicken.</span></p>
+/*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -183,13 +184,13 @@ function headHTML(){
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
     const nurL15=sheet.groups.every(g=>g.typ==='L15');        // eine Zeile spart den Platz für ein zweites Paar auf der ersten Seite
-    if(lin&&!nurL15&&!sheet.groups.every(g=>g.typ==='L19'))L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
+    if(lin&&!nurL15&&!sheet.groups.every(g=>g.typ==='L19'))L.push('Lineare Funktion: '+K('f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
     if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'. Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
     if(nur&&has('L2'))L.push('Zeichnen: Wertetabelle anlegen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, mit dem Lineal verbinden.');
     if(nur&&has('L3'))L.push('Ablesen: '+K('n')+' an der y-Achse, '+K('m')+' mit dem Steigungsdreieck (nur Gitterpunkte benutzen).');
     if(has('L13'))L.push('Einsetzen: '+K('x')+' gegeben → ausrechnen, '+K('f(x)')+' gegeben → nach '+K('x')+' auflösen. Änderungen: '+K('{\\Delta y = m \\cdot \\Delta x}')+'.');
     if(has('L14'))L.push('Steigung: '+K('m = \\frac{\\Delta y}{\\Delta x} = \\frac{y_2 - y_1}{x_2 - x_1}')+', aus zwei Punkten oder mit dem Steigungsdreieck.');
-    if(has('L15'))L.push((nurL15?K('y = f(x) = mx + n')+': ':'Zeichnen ohne Tabelle: ')+'Start bei '+K('n')+' auf der y-Achse. '+K('m = \\frac{2}{3}')+' heißt: '+K('3')+' nach rechts, '+K('2')+' nach oben.');
+    if(has('L15'))L.push((nurL15?K('f(x) = mx + n')+': ':'Zeichnen ohne Tabelle: ')+'Start bei '+K('n')+' auf der y-Achse. '+K('m = \\frac{2}{3}')+' heißt: '+K('3')+' nach rechts, '+K('2')+' nach oben.');
     if(has('L16'))L.push(K('m > 0')+': steigt, '+K('m < 0')+': fällt, '+K('m = 0')+': waagerecht. Je größer '+K('|m|')+', desto steiler. Proportional heißt linear mit '+K('n = 0')+'.');
     if(has('L18'))L.push('Zuordnen: zuerst '+K('n')+' an der y-Achse vergleichen, dann '+K('m')+' mit einem Steigungsdreieck.');
     if(has('L19'))L.push('Ablesen: '+K('x')+' gegeben → senkrecht zum Graphen, '+K('f(x)')+' gegeben → waagerecht zum Graphen.');
@@ -200,7 +201,7 @@ function headHTML(){
     if(has('L24'))L.push('Fehler finden: Nur eine Zeile folgt nicht aus der Zeile davor. Danach wurde mit dem falschen Ergebnis richtig weitergerechnet.');
     if(has('L17'))L.push('Sachaufgabe: Anfangswert '+K('= n')+', Änderung pro Einheit '+K('= m')+' (negativ, wenn etwas abnimmt). Zum Schluss prüfen, ob du auf- oder abrunden musst.');
     if(nur&&(has('L6')||has('L8')))L.push('Nullstelle: '+K('f(x) = 0')+' setzen. Schnittpunkt: '+K('f(x) = g(x)')+' setzen.');
-    if(qua)L.push('Scheitelpunktform: '+K('y = f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'. Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
+    if(qua)L.push('Scheitelpunktform: '+K('f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'. Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
     if(nur&&has('Q3'))L.push('Zeichnen: Wertetabelle ausfüllen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, ohne Lineal verbinden. Der Scheitelpunkt steht in der Mitte der Tabelle.');
     if(nur&&(has('Q4')||has('Q8')))L.push('Gleichung aufstellen: Scheitelpunkt'+(has('Q8')?' (oder Nullstellen)':'')+' einsetzen, dann einen Punkt einsetzen und nach '+K('a')+' auflösen.');
     if(nur&&has('Q6'))L.push('Quadratische Ergänzung: die Hälfte der Zahl vor '+K('x')+' quadrieren, addieren und wieder abziehen.');
@@ -253,7 +254,7 @@ function applyView(){
 const EXPL={
  L1:{e:'Die Gleichung steht in der Form $y = mx + n$.',s:['$m$ ist die Zahl vor dem $x$ (Steigung).','$n$ ist die Zahl ohne $x$ (y-Achsenabschnitt).','Vorzeichen mitnehmen. Steht nichts vor dem $x$, ist $m = 1$.'],a:'Bei $y = 4 - 0{,}5x$ ist $m = -0{,}5$ und $n = 4$. Die Reihenfolge spielt keine Rolle.'},
  L2:{e:'Du sollst den Graphen der Geraden zeichnen.',s:['Wertetabelle: $x$-Werte einsetzen und $y$ ausrechnen. Tipp: Taschenrechner-Modus „Table“.','Die Punkte ins Koordinatensystem eintragen.','Mit dem Lineal durch die Punkte zeichnen und mit dem Steigungsdreieck kontrollieren.'],a:'Alle Punkte müssen auf einer Geraden liegen. Sonst hast du dich verrechnet.'},
- L3:{e:'Der Graph einer Geraden ist gezeichnet.',s:['$n$ am Schnittpunkt mit der y-Achse ablesen.','Steigungsdreieck einzeichnen: $m = \\frac{\\Delta y}{\\Delta x}$ (nach oben positiv, nach unten negativ).','Gleichung aufschreiben: $y = f(x) = mx + n$.'],a:'Nur an Gitterpunkten ablesen. Liegt $n$ nicht auf einem Gitterpunkt, zwei Punkte ablesen und wie bei „Gerade durch zwei Punkte“ rechnen.'},
+ L3:{e:'Der Graph einer Geraden ist gezeichnet.',s:['$n$ am Schnittpunkt mit der y-Achse ablesen.','Steigungsdreieck einzeichnen: $m = \\frac{\\Delta y}{\\Delta x}$ (nach oben positiv, nach unten negativ).','Gleichung aufschreiben: $f(x) = mx + n$.'],a:'Nur an Gitterpunkten ablesen. Liegt $n$ nicht auf einem Gitterpunkt, zwei Punkte ablesen und wie bei „Gerade durch zwei Punkte“ rechnen.'},
  L4:{e:'Gegeben sind die Steigung $m$ und ein Punkt $P$.',s:['$m$ in $y = mx + n$ einsetzen.','Die Koordinaten von $P$ für $x$ und $y$ einsetzen.','Nach $n$ auflösen und die Gleichung aufschreiben.'],a:'Erst $x$, dann $y$: $P(2|5)$ heißt $x = 2$ und $y = 5$.'},
  L5:{e:'Gegeben sind zwei Punkte der Geraden.',s:['Steigung: $m = \\frac{y_2 - y_1}{x_2 - x_1}$.','Einen Punkt und $m$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Oben und unten in derselben Reihenfolge subtrahieren. Negative Zahlen in Klammern.'},
  L6:{e:'Gesucht ist die Stelle, an der der Graph die x-Achse schneidet.',s:['$f(x) = 0$ setzen.','Nach $x$ umstellen.','Nullstelle als Punkt angeben: $N(x|0)$.'],a:'An der Nullstelle ist $y = 0$, nicht $x = 0$.'},
@@ -261,7 +262,7 @@ const EXPL={
  L8:{e:'Gesucht ist der Punkt, in dem sich zwei Geraden schneiden.',s:['$f(x) = g(x)$ gleichsetzen.','Nach $x$ auflösen.','$x$ in $f$ einsetzen, um $y$ zu berechnen: $S(x|y)$.'],a:'Gleiche Steigung und verschiedenes $n$ ⇒ die Geraden sind parallel, es gibt keinen Schnittpunkt.'},
  L9p:{e:'Parallele Geraden haben dieselbe Steigung.',s:['$m_g = m_f$.','$m$ und $P$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Nur $n$ ändert sich, die Steigung bleibt gleich.'},
  L9n:{e:'Die Normale steht senkrecht auf $f$. Sie ist das Gegenstück zur Tangente.',s:['$m_f \\cdot m_g = -1$, also $m_g = -\\frac{1}{m_f}$.','$m_g$ und $P$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Kehrwert bilden und Vorzeichen wechseln: aus $2$ wird $-\\frac{1}{2}$.'},
- L10:{e:'Verkehrsschilder geben die Steigung in Prozent an.',s:['Prozent als Dezimalzahl: $12\\,\\% = 0{,}12 = m$.','Die Straße als Gerade durch den Ursprung: $y = f(x) = m \\cdot x$. Dabei ist $x$ die waagerechte Strecke und $y$ die Höhe.','Bekanntes einsetzen und nach der gesuchten Größe umstellen.'],a:'$100\\,\\%$ Steigung heißt $45^\\circ$, nicht senkrecht.'},
+ L10:{e:'Verkehrsschilder geben die Steigung in Prozent an.',s:['Prozent als Dezimalzahl: $12\\,\\% = 0{,}12 = m$.','Die Straße als Gerade durch den Ursprung: $f(x) = m \\cdot x$. Dabei ist $x$ die waagerechte Strecke und $y$ die Höhe.','Bekanntes einsetzen und nach der gesuchten Größe umstellen.'],a:'$100\\,\\%$ Steigung heißt $45^\\circ$, nicht senkrecht.'},
  L11:{e:'Der Steigungswinkel ist der Winkel zwischen Gerade und x-Achse.',s:['Es gilt $\\tan \\alpha = m$.','Winkel gesucht: $\\alpha = \\tan^{-1}(m)$ (Taschenrechner: SHIFT tan).','Steigung gesucht: $m = \\tan \\alpha$.'],a:'Der Taschenrechner muss auf Grad (DEG) stehen.'},
  Q1:{e:'Die Gleichung steht in der Scheitelpunktform $y = a(x - d)^2 + e$. Den Scheitelpunkt $S(d|e)$ kannst du ablesen.',s:['$d$ steht in der Klammer, aber mit umgekehrtem Vorzeichen: $(x - 3)^2$ heißt $d = 3$, $(x + 3)^2$ heißt $d = -3$.','$e$ ist die Zahl hinter der Klammer, mit ihrem Vorzeichen.','$a > 0$: nach oben geöffnet, $a < 0$: nach unten geöffnet.','Zahl ohne Vorzeichen größer als $1$: gestreckt (schmaler). Kleiner als $1$: gestaucht (breiter).'],a:'Fehlt die Klammer wie bei $x^2 + 4$, ist $d = 0$. Fehlt die Zahl am Ende, ist $e = 0$.'},
  Q2:{e:'Jede Parabel entsteht aus der Normalparabel $y = x^2$. In $y = a(x - d)^2 + e$ steht, was dabei passiert.',s:['$d$ verschiebt nach rechts oder links: $d > 0$ nach rechts, $d < 0$ nach links.','$e$ verschiebt nach oben oder unten: $e > 0$ nach oben, $e < 0$ nach unten.','$a$: strecken oder stauchen. Ist $a$ negativ, wird die Parabel zuerst an der x-Achse gespiegelt.'],a:'In der Klammer dreht sich das Vorzeichen um: $(x - 3)^2$ heißt $3$ nach rechts, $(x + 3)^2$ heißt $3$ nach links.'},

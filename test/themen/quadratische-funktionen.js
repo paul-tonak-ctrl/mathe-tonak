@@ -2,6 +2,7 @@
 // Unabhängig vom Generator über Werte, Differenzen, Diskriminante und Punktproben prüfen.
 const assert=require('node:assert/strict');
 const MT=require('../../src/themen/quadratische-funktionen/gen.js');
+const KASTEN=require('../../src/themen/quadratische-funktionen/kasten.js');
 const TT=require('../../src/shared/terme.js');
 const katex=require('../../docs/katex/katex.min.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-7,x+' ≠ '+y);
@@ -24,6 +25,13 @@ function checkTex(line){
   }
 }
 function check(t,tr){
+  // Eine Schreibweise je Aufgabe: y = … oder f(x) = …, nie beides. Zum Nachrechnen zurück zu f(x).
+  for(const s of [t.q,...t.sol])assert(!/y=f\(/.test(s),'doppelte Schreibweise');
+  if(t.y){
+    assert(!/\bf\b/.test([t.q,...t.sol].join()),'y und f(x) gemischt');
+    const back=s=>s.replace(/\$x=([^$:]+)\{:\}\\quad y=/g,'$$f($1)=').replace(/\$y=(?=[^$]*x)/g,'$$f(x)=');
+    t={...t,q:back(t.q),sol:t.sol.map(back)};
+  }else assert(!/\$y=[^$]*x/.test([t.q,...t.sol].join()),'y und f(x) gemischt');
   const {typ,q,sol,giv:v,ans:z,l}=t;
   const {a,d,e,x,y,m,n,target}=v;
   const b=-2*a*d,c=a*d*d+e;
@@ -35,10 +43,12 @@ function check(t,tr){
   const compare=(s,fn)=>[-3,0,.5,2].forEach(u=>near(sample(s,u),fn(u)));
   assert(q&&sol.length);assert(!/\(\(-?[\d.]+\)|\\cdot\([\d.]+\)\^/.test(lines),'doppelte Klammern');[q,...sol].forEach(checkTex);
   if(!['A02','B01','F02','H03'].includes(typ)){
-    for(const [,name,s] of (printed+'\n'+lines).matchAll(/\$(?:y=)?([fgh])\([xt]\)=([^$]+)\$/g)){
+    for(const [,name,s] of (printed+'\n'+lines).matchAll(/\$([fgh])\([xt]\)=([^$]+)\$/g)){
       if((typ==='C09'||typ==='E13'||typ==='H09')&&Number(s)===target)continue;
+      // Ansatz mit unbekanntem a: den gesuchten Faktor einsetzen
+      const expr=s.replace(/^a(?=[(x])/,number(a)+'*');
       const fn=name!=='g'?f:typ==='B03'?u=>v.b*u*u:typ==='A06'?g0=>m*g0+e:typ==='A09'?u=>f(u)+u-v.pts[0][0]:g;
-      compare(s,fn);
+      compare(expr,fn);
     }
   }
   if(t.table){
@@ -157,7 +167,7 @@ function check(t,tr){
       const peak=+printed.match(/Spitze liegt \$([\d.]+)\$/)[1];
       near(width,2*v.w);assert(peak-ground<=width,'Bogen höher als breit');near(z.e,peak);near(z.d,printed.includes('links am Bogen')?width/2:0);
       near(f(d-width/2),ground);near(f(d+width/2),ground);
-      near(z.a*(width/2)**2+peak,ground);has('S'+point(d,e));compare(lines.match(/y=f\(x\)=([^$]+)/)[1],f);break;
+      near(z.a*(width/2)**2+peak,ground);has('S'+point(d,e));compare([...lines.matchAll(/f\(x\)=([^$]+)/g)].at(-1)[1],f);break;
     }
     case 'H05':near(z.height,(f(x)-v.road)*(l===2?100:1));assert(z.height>0);has(number(z.height));break;
     case 'H08':near(z.d,-b/(2*a));near(z.e,f(z.d));near(z.gain,z.e-c);assert(a<0&&z.d>0&&c>0);assert(q.includes('Ball')?e<=25:e<=185);has('S'+point(d,e));break;
@@ -168,6 +178,14 @@ function check(t,tr){
 
 module.exports=function(){
   let count=0,bad=0;
+  for(const t of MT.types)for(let d=0;d<3;d++)for(const tr of [false,true]){
+    const k=KASTEN[t.id],s=typeof k==='function'?k(d,tr):k;
+    assert(s&&s.length&&s.length<5,'Kasten fehlt: '+t.id);
+    for(const l of s.concat(t.tip,t.method,t.trap)){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
+    count++;
+  }
+  for(const g of [0,1].flatMap(seed=>MT.makeSheet({choice:MT.byId.E07.choice,d:1,tr:false,c:3,seed}).groups)){assert.equal(new Set(g.items.map(t=>!!t.y)).size,1);count++}
+
   assert.equal(new Set(MT.types.map(t=>t.id)).size,40);
   for(let n=0;n<1000000;n++){
     const code=String(n).padStart(6,'0'),s=MT.decode(code);

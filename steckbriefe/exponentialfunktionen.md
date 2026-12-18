@@ -6,7 +6,7 @@ Lernende sollen erklären können, auf welche Größe und auf welchen Zeitraum s
 
 ## Schreibweise beim Übergang zur Funktion
 
-**Festlegung von Paul am 18.12.2026.** Die übliche Schreibweise ist **y = f(x) = a · bˣ**. Beim Einstieg über Bestände sind B(n) für einzelne Schritte oder B(x) möglich. Sobald der Funktionsterm, der Graph oder die Eigenschaften im Mittelpunkt stehen, verwenden wir die Funktionsschreibweise. Das gilt auch bei einfachen Aufgaben. Der Wechsel hängt vom Lernziel ab.
+**Festlegung von Paul am 18.12.2026.** Die übliche Schreibweise ist **f(x) = a · bˣ** oder **y = a · bˣ**, in einer Aufgabe immer nur eine von beiden (ersetzt „y = f(x) =“). Beim Einstieg über Bestände sind B(n) für einzelne Schritte oder B(x) möglich. Sobald der Funktionsterm, der Graph oder die Eigenschaften im Mittelpunkt stehen, verwenden wir die Funktionsschreibweise. Das gilt auch bei einfachen Aufgaben. Der Wechsel hängt vom Lernziel ab.
 
 Beim Aufstellen die vollständige Gleichung angeben. Danach genügen je nach Frage y, f(x) oder etwa f(2). Diese Regel gilt für Aufgaben, Musterlösungen, Tabellen, Hilfen und Animationen. Erst bei einer Verschiebung in y-Richtung kommt + c hinzu. Die Originalbeispiele aus der Recherche behalten ihre Schreibweise.
 
@@ -16,7 +16,7 @@ Beim Aufstellen die vollständige Gleichung angeben. Danach genügen je nach Fra
 
 Eine Pflanze ist anfangs 20 cm hoch. Im Modell wächst sie jede Woche um 10 % ihrer aktuellen Höhe. Dabei ist x die Zeit in Wochen und y die Höhe in Zentimetern.
 
-**y = f(x) = 20 · 1,1ˣ**
+**f(x) = 20 · 1,1ˣ**
 
 - **a = 20** ist die Anfangshöhe. Setze x = 0 ein. Weil 1,1⁰ = 1 gilt, erhältst du f(0) = 20.
 - **b = 1,1** ist der Wachstumsfaktor. Jede Woche nimmst du die bisherige Höhe mal 1,1.
@@ -30,7 +30,7 @@ Eine Pflanze ist anfangs 20 cm hoch. Im Modell wächst sie jede Woche um 10 % ih
 
 ## Umgesetzt in der ersten Auswahl
 
-Unter #6 sind 45 Lernziele einzeln in Basis, Standard und Experte wählbar. Auf der Seite heißt die Trennung „Ohne Logarithmus“ und „Mit Logarithmus“ statt G und H (Paul, 18.12.2026). „Eigenschaften“ braucht keinen Logarithmus und steht deshalb beim ersten Teil, kommt aber wegen der Verschiebung + c nur auf den gemischten Blättern mit Logarithmus vor. Die Seite startet mit sechs Teilaufgaben auf Standard mit Taschenrechner. Gemischte Blätter wechseln die Bereiche ab. Ab acht Teilaufgaben enthält etwa jedes zweite eine Situation in vier Teilen (Bakterien, Algen, Videokanal, Medikament, Schadstoff, Autowert). Ohne Taschenrechner rechnet der Basiswechsel mit Logarithmen, die im Kopf gehen. Blatt #6-902440 zeigt die Rekonstruktion aus zwei Punkten und der Asymptote. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.
+Unter #6 sind 45 Lernziele einzeln in Basis, Standard und Experte wählbar. Auf der Seite fragt „Kennst du den Logarithmus schon?“ nach „Noch nicht“ oder „Ja“ statt G und H (Paul, 18.12.2026). „Eigenschaften“ braucht keinen Logarithmus und steht deshalb beim ersten Teil, kommt aber wegen der Verschiebung + c nur auf den gemischten Blättern mit Logarithmus vor. Die Seite startet mit sechs Teilaufgaben auf Standard mit Taschenrechner. Gemischte Blätter wechseln die Bereiche ab. Ab acht Teilaufgaben enthält etwa jedes zweite eine Situation in vier Teilen (Bakterien, Algen, Videokanal, Medikament, Schadstoff, Autowert). Ohne Taschenrechner rechnet der Basiswechsel mit Logarithmen, die im Kopf gehen. Blatt #6-902440 zeigt die Rekonstruktion aus zwei Punkten und der Asymptote. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.
 
 | Bereich | Katalognummern |
 |---|---|
@@ -77,10 +77,10 @@ In src/themen.js ist unter #6 die Seite /10/exponential/ vorgesehen. Im Stand ea
 ## Stufen und Schreibweise
 
 - **Basis** verwendet kleine ganze Bestände, Halbieren, Verdoppeln oder glatte Prozente. Den Start bei Schritt 0 und die Einheit vorgeben. Aus 100 werden bei 20 % Zuwachs erst 120, dann 144.
-- **Standard** verlangt einen Wechsel der Darstellung und eine Kontrolle. Beispiel mit 500 Einheiten und 8 % Verlust je Tag. Für x in Tagen gilt y = f(x) = 500 · 0,92ˣ. Nach zwei Tagen ist f(2) = 423,2. Die Schwelle von 420 ist noch nicht unterschritten.
+- **Standard** verlangt einen Wechsel der Darstellung und eine Kontrolle. Beispiel mit 500 Einheiten und 8 % Verlust je Tag. Für x in Tagen gilt f(x) = 500 · 0,92ˣ. Nach zwei Tagen ist f(2) = 423,2. Die Schwelle von 420 ist noch nicht unterschritten.
 - **Experte** variiert Bezugszeit, ungleiche Abstände, widersprüchliche Daten, strenge Grenzen oder mehrere Phasen. In H auch negatives a, reelle Exponenten, unzulässige Ziele und verschobene Modelle. Pro Aufgabe ein klarer zusätzlicher Denkanspruch.
-- **Grundform.** y = f(x) = a · bˣ mit a ≠ 0, b > 0 und b ≠ 1. Für positive Bestände ist a = f(0) > 0. Beim Einstieg mit B(n) entspricht a dem Startwert B(0). Bei einer vorzeichenbehafteten Rate von p % gilt b = 1 + p/100. Ist p als positiver Verlust angegeben, gilt b = 1 − p/100. Pro Schritt dieselbe Zeiteinheit verwenden.
-- **Erweiterung.** y = f(x) = a · bˣ + c mit a ≠ 0, b > 0 und b ≠ 1. Startwert a + c. Der Abstand zur Asymptote wird pro h mit b^h multipliziert. Für x₂ ≠ x₁ gilt b = ((y₂ − c)/(y₁ − c))^(1/(x₂ − x₁)). Beide Punkte müssen auf derselben Seite der Asymptote liegen. Gleiche Höhen ausschließen oder als Sonderfall benennen.
+- **Grundform.** f(x) = a · bˣ mit a ≠ 0, b > 0 und b ≠ 1. Für positive Bestände ist a = f(0) > 0. Beim Einstieg mit B(n) entspricht a dem Startwert B(0). Bei einer vorzeichenbehafteten Rate von p % gilt b = 1 + p/100. Ist p als positiver Verlust angegeben, gilt b = 1 − p/100. Pro Schritt dieselbe Zeiteinheit verwenden.
+- **Erweiterung.** f(x) = a · bˣ + c mit a ≠ 0, b > 0 und b ≠ 1. Startwert a + c. Der Abstand zur Asymptote wird pro h mit b^h multipliziert. Für x₂ ≠ x₁ gilt b = ((y₂ − c)/(y₁ − c))^(1/(x₂ − x₁)). Beide Punkte müssen auf derselben Seite der Asymptote liegen. Gleiche Höhen ausschließen oder als Sonderfall benennen.
 - **Hilfsmittel.** Taschenrechner wählbar, für realistische Daten und nicht glatte Logarithmen voreingestellt. Ohne Rechner nur passende Potenzen, glatte Wurzeln und überschaubare Schritte. Zwischenwerte ungerundet weiterverwenden. Zielgenauigkeit im Auftrag festlegen, sonst zwei Nachkommastellen und ≈. Keine gerundeten Werte zur Entscheidung über eine Schwelle verwenden.
 
 ## Zwei Musterwege für dieselbe Frage
@@ -88,10 +88,10 @@ In src/themen.js ist unter #6 die Seite /10/exponential/ vorgesehen. Im Stand ea
 Ein Bestand von 800 Einheiten halbiert sich pro Runde. Wann liegt er erstmals unter 100, wann erstmals bei höchstens 100?
 
 1. **Tipp.** „Markiere den Start und das Wort, das über Gleichheit entscheidet.“
-2. **G.** Für ganze Runden x ≥ 0 gilt y = f(x) = 800 · (½)ˣ. Die Werte für x = 0 bis 4 sind 800, 400, 200, 100 und 50. Für weniger als 100 ist Runde 4 die erste passende. Für höchstens 100 ist es Runde 3. Jeweils auch den Vorgänger angeben.
+2. **G.** Für ganze Runden x ≥ 0 gilt f(x) = 800 · (½)ˣ. Die Werte für x = 0 bis 4 sind 800, 400, 200, 100 und 50. Für weniger als 100 ist Runde 4 die erste passende. Für höchstens 100 ist es Runde 3. Jeweils auch den Vorgänger angeben.
 3. **H.** Im stetigen Modell gilt dieselbe Gleichung für alle reellen x ≥ 0. Aus f(x) = 100 folgt x = ln(1/8)/ln(1/2) = 3. Die Kurve fällt streng. Für x > 3 ist der Bestand kleiner als 100. Es gibt keinen kleinsten reellen Zeitpunkt größer als 3. Die erste ganze Runde ist 4.
 
-**Rekonstruktion in H.** Die Asymptote ist y = 10, die Punkte sind P(1|16) und Q(3|34). Die Abstände sind 6 und 24. Zwei Schritte ergeben b² = 24/6 = 4, also b = 2. Aus 6 = a · 2 folgt a = 3. Damit y = f(x) = 3 · 2ˣ + 10 und f(2) = 22. Ein unabhängiger Messwert 22,3 weicht um 0,3 ab und erfüllt eine Toleranz von 0,2 nicht. Ein Nullstellenversuch scheitert bereits an 2ˣ = −10/3.
+**Rekonstruktion in H.** Die Asymptote ist y = 10, die Punkte sind P(1|16) und Q(3|34). Die Abstände sind 6 und 24. Zwei Schritte ergeben b² = 24/6 = 4, also b = 2. Aus 6 = a · 2 folgt a = 3. Damit f(x) = 3 · 2ˣ + 10 und f(2) = 22. Ein unabhängiger Messwert 22,3 weicht um 0,3 ab und erfüllt eine Toleranz von 0,2 nicht. Ein Nullstellenversuch scheitert bereits an 2ˣ = −10/3.
 
 ## Hilfe und Animationen
 

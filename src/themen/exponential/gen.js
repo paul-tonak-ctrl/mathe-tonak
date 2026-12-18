@@ -3,7 +3,7 @@
 var MT = (function(){
 'use strict';
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
-const blocks=['Gemischt','Prozent und Wachstum','Bestände und Raten','Tabellen und Graphen','Ziel und Zeit','Eigenschaften','Gemischt mit Logarithmus','Logarithmus','Gleichungen und Zeit'];
+const blocks=['Gemischt','Prozent und Wachstum','Bestände und Raten','Tabellen und Graphen','Ziel durch Probieren','Eigenschaften','Gemischt mit Logarithmus','Logarithmus','Gleichungen lösen'];
 const CNT=[4,6,8,12],VAR=770,types=[],byId={};
 function add(block,id,name,tip,method,trap){
   const t={block,id,name,tip,method,trap,choice:blocks.length+types.length};
@@ -68,7 +68,7 @@ const N=v=>String(+v.toFixed(8)).replace('.','{,}');
 const M=s=>'$'+s+'$', num=v=>M(N(v)), pct=p=>M(N(p)+'\\,\\%');
 const mul='\\cdot ', sign=x=>x===0?'':(x>0?'+':'')+N(x);
 const exp=(b,x)=>N(b)+'^{'+x+'}';
-const term=(a,b,c=0)=>'y=f(x)='+lead(a)+exp(b,'x')+sign(c);
+const term=(a,b,c=0)=>'f(x)='+lead(a)+exp(b,'x')+sign(c);
 const point=(x,y,n='')=>M(n+'('+N(x)+'|'+N(y)+')');
 const cents=v=>Math.sign(v)*Math.round(Math.abs(v)*100+1e-10)/100;
 const calc=(s,v)=>M(s+(Math.abs(v-cents(v))>1e-9?'\\approx ':'=')+N(cents(v)));
@@ -178,7 +178,7 @@ function task(R,typ,l,tr,k){
       const gap=typ==='B01'&&hard;
       tab(typ==='E01'&&hard?[1,2,3]:[0,1,2,3],typ==='E01'?[]:base?[2,3]:gap?[0,2]:[0,3]);
       const j=typ==='E01'&&!hard||base?0:1,h=gap?2:1;
-      q=typ==='B01'?'Ergänze die Tabelle einer Exponentialfunktion '+M('y=f(x)=a'+mul+'b^x')+'.':'Bestimme '+M('y=f(x)=a'+mul+'b^x')+' und prüfe einen weiteren Wert.';
+      q=typ==='B01'?'Ergänze die Tabelle einer Exponentialfunktion '+M('f(x)=a'+mul+'b^x')+'.':'Bestimme '+M('f(x)=a'+mul+'b^x')+' und prüfe einen weiteren Wert.';
       result([a,b],M('b'+(gap?'^2':'')+'=\\frac{'+N(f(j+h))+'}{'+N(f(j))+'}='+N(b**h)));
       if(gap)sol.push(M('b=\\sqrt{'+N(b*b)+'}='+N(b)));
       sol.push(M('a='+(j?N(f(1))+'/'+N(b)+'=':'')+a),formula());
@@ -205,7 +205,7 @@ function task(R,typ,l,tr,k){
       if(!detail){a=16*int(2,12);b=pick([.5,1.5,2]);}
       if(typ==='B05'){
         if(hard&&tr){n=int(25,60);b=pick([1.02,1.015,.98,.995]);}
-        q=`Anfangs ${a} ml, täglich ${textRate()}. Wie viele ml sind es nach ${n} Tagen?`;
+        q=`Anfangs ${a} ml, täglich ${textRate()}. Wie viele ml sind es nach ${n} ${n===1?"Tag":"Tagen"}?`;
         result(f(n),factor(),formula(),powLine(a,b,n)+' ml');
       }else if(typ==='B06'){
         const year=int(2005,2020),strict=hard&&!!int(0,1);
@@ -310,7 +310,7 @@ function task(R,typ,l,tr,k){
     case 'C02':{
       b=pick(base?[0,1,2,3,4,-2,-3]:[0,1,.5,-.5,1.5,-1,2,-2,.25,1.05]);
       a=hard?pick([0,-3,-1,2,3]):int(1,8);
-      q=M('a='+a)+', '+M('b='+N(b))+'. Liefert '+M('y=f(x)=a'+mul+'b^x')+' auf ganz ℝ eine nicht konstante Exponentialfunktion? Begründe.';
+      q=M('a='+a)+', '+M('b='+N(b))+'. Liefert '+M('f(x)=a'+mul+'b^x')+' auf ganz ℝ eine nicht konstante Exponentialfunktion? Begründe.';
       result(b>0&&b!==1&&a!==0,b<0?'Bei x = 0,5 wäre eine Wurzel aus einer negativen Zahl nötig.':b===0?'Bei x = −1 müsste man durch null teilen.':a===0||b===1?'Der Term hat immer denselben Wert.':'Die Basis ist positiv und ungleich 1. Der Vorfaktor ist ungleich null.');
       sol.push(ans?'Ja.':'Nein.');break;
     }
@@ -438,7 +438,7 @@ function context(R,l,tr,H){
   return [{title,typ:p.typ,items:[p,check]},{title,typ:when.typ,items:[when,end]}];
 }
 /* Bereiche der gemischten Blätter: 0 ohne, 6 mit Logarithmus */
-const MIX={0:[1,2,3,4],6:[5,7,8]};
+const MIX={0:[1,2,3,4],6:[1,2,3,5,7,8]};
 function poolFor(b){return types.filter(t=>MIX[b]?MIX[b].includes(t.block):t.block===b)}
 function makeSheet(s){
   const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
@@ -449,6 +449,8 @@ function makeSheet(s){
   if(mix){
     // Reihum aus jedem Bereich ein Typ, damit kein Bereich ein Blatt beherrscht.
     const areas=R.shuffle(mix.slice());
+    // Mit Logarithmus gehört immer eine Exponentialgleichung dazu.
+    if(s.choice===6)areas.sort((u,v)=>(v===8)-(u===8));
     for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>t.block===areas[i%areas.length]&&!order.includes(t))));
   }else{
     const pool=single?[single]:poolFor(s.choice);
@@ -470,6 +472,7 @@ function makeSheet(s){
     groups.push({typ,items});
   }
   if(story)groups.push(...context(R,s.d,s.tr,s.choice===6));
+  TT.wechsel(groups,s.seed%2,['F02','F08']);
   const ids=R.shuffle(['T9','T10','T11','T12']);
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};

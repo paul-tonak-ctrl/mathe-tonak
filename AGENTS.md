@@ -25,6 +25,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/core.js` | Gemeinsame Helfer (`MTC`): Knopfgruppen, Hell/Dunkel, Blattnummer mit Themen-Kennung |
 | `src/shared/sheet.js` | Gemeinsame Blatt-Werkzeuge (`MTS`): Verkleinern auf dem Handy (transform), PDF |
 | `src/shared/terme.js` | Baustein Terme (`MTT`): kleine Termsprache (→ TeX und Zahlenwert), Generatoren T1–T13 und „Fehler finden“, Erklärungen (`EXPL`), Kasten-Regeln (`BOX`), `check` rechnet jede Zeile an Zufallsstellen nach. Liefert das Thema Terme und das Grundlagen-Training der anderen Themen; geprüft von `test/shared/terme.js` |
+| `src/shared/kasten.js`, `y-oder-f.html` | Kasten „So gehst du vor“ passend zu den Aufgaben; Erklärung zu y und f(x) über dem Blatt |
 | `src/shared/auswahl.js` | Auswahl in zwei Schritten (Bereich, dann freiwillig ein Aufgabentyp); bisher Quadratische Funktionen und Exponentialfunktionen |
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
@@ -105,10 +106,19 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Grundlagen-Spirale:** jedes Blatt endet mit „Grundlagen-Training“ (20–30 %): Bruchterme, Klammern auflösen, binomische Formeln, Potenzgesetze, Terme zusammenfassen; je Aufgabe 4 Teilaufgaben a)–d).
 - **Hilfe zu einer Aufgabe:** Aufgabe wählen → Typ anzeigen → „Erklären lassen“, „Zweites Beispiel“ (mit Lösungsweg), „Ganzes Arbeitsblatt“ (nur dieser Typ).
 
+## Schreibweise und Kasten (alle Themen, Paul 18.12.2026)
+
+- Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“.
+- **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
+- Über dem Blatt erklärt „y oder f(x): Was ist der Unterschied?“ (`shared/y-oder-f.html`), dass beides dasselbe ist. Kommt auf dem Blatt y vor, steht es auch im Kasten.
+- **Kasten „So gehst du vor“ passt immer zu den Aufgaben auf dem Blatt.** #6 und #8: Texte je Aufgabentyp in `src/themen/<slug>/kasten.js`, Aufbau in `shared/kasten.js`. Ein Typ auf dem Blatt: alle Schritte. Mehrere Typen: je Aufgabe die erste Zeile. Dieselben Schritte zeigt „Erklären lassen“.
+- **Stellen für Wertetabellen nachvollziehbar wählen:** Scheitelpunkt und je zwei Stellen links und rechts im Abstand 1, bei steilen Parabeln 0,5. Keine Vorgaben wie x = −1,75.
+
 ## Auswahl der Aufgaben (Paul, 18.12.2026)
 
 - Ein System für alle Themen: **„Was möchtest du üben?“** mit höchstens sieben Knöpfen, zuerst „Gemischt“, darunter aufklappbar **„Genauer auswählen“** mit den Aufgabentypen nur dieses Bereichs. Danach Schwierigkeit, Hilfsmittel, Anzahl. Keine Kürzel wie G und H.
 - Umgesetzt auf den Seiten Quadratische Funktionen (Klasse 9) und Exponentialfunktionen. Die älteren Themen folgen erst nach Pauls Okay.
+- Exponentialfunktionen fragen zuerst „Kennst du den Logarithmus schon?“ (Ja ist voreingestellt). Bei „Ja“ enthält jedes gemischte Blatt eine Exponentialgleichung mit Logarithmus. Bei „Noch nicht“ gibt es stattdessen „Ziel durch Probieren“.
 - Anwendungen stehen im passenden Bereich, nicht in einem eigenen.
 - Beim Umwandeln von Text in HTML **zuerst an `\n` trennen, dann KaTeX** aufrufen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche, ein `<br>` darin lässt sie verschwinden.
 
@@ -140,7 +150,7 @@ Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln
 
 Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“ (https://claude.ai/artifact/AudaC35XrYRrYyhgCpGrfL). Pauls Festlegungen vom 11.12.2026:
 
-- Immer **y = f(x) = mx + n** (y-Achsenabschnitt **n**, beide Schreibweisen zusammen). Scheitelpunktform **y = f(x) = a(x − d)² + e**, S(d|e). Punkte P(2|5).
+- Immer **f(x) = mx + n** (y-Achsenabschnitt **n**; seit 18.12.2026 nicht mehr „y = f(x) =“). Scheitelpunktform **f(x) = a(x − d)² + e**, S(d|e). Punkte P(2|5).
 - Senkrechte Geraden als **Normale** (m₁·m₂ = −1, Gegenstück zur Tangente), beim ersten Auftreten kurz erklärt; ab Experte.
 - Quadratische Ergänzung erst ab Standard. Nullstellen nur mit pq-Formel.
 - Graph zeichnen **mit Wertetabelle** und Tipp zum Taschenrechner-Modus **„Table“** (englisches Wort wie auf dem Rechner).

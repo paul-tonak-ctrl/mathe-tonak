@@ -262,7 +262,7 @@ function schritte(t) {
       const s = a.x !== undefined;
       los(ende, undefined, s ? { lines: l.lines } : { graphs: l.graphs });
       los(s ? 'Vergleiche die Koordinaten: $A$ und $B$ haben dieselbe x-Koordinate. Die Gerade ist senkrecht.' : 'Vergleiche die Koordinaten: $A$ und $B$ haben dieselbe y-Koordinate. Die Gerade ist waagerecht, also $m = 0$.');
-      los(s ? 'Jeder Punkt der Geraden hat diese x-Koordinate. Das ist keine Funktion.' : 'Jeder Punkt der Geraden hat diese y-Koordinate.', s ? 'x = ' + dez(a.x) : 'y = f(x) = ' + dez(a.n));
+      los(s ? 'Jeder Punkt der Geraden hat diese x-Koordinate. Das ist keine Funktion.' : 'Jeder Punkt der Geraden hat diese y-Koordinate.', s ? 'x = ' + dez(a.x) : 'f(x) = ' + dez(a.n));
       return out;
     }
     los(ende, undefined, { graphs: l.graphs });

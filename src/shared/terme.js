@@ -870,7 +870,31 @@ function check(it) {
   return '';
 }
 
-return { one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* ---------- Schreibweise: y = … oder f(x) = …, nie beides zusammen (Paul, 18.12.2026) ----------
+   Die Generatoren schreiben f(x). yForm liefert dieselbe Aufgabe mit y, oder null, wenn der Name f gebraucht wird
+   (zwei Funktionen, „Berechne f(3)“). wechsel lässt die Aufgaben eines Blatts abwechseln, a) und b) sind immer gleich. */
+function yText(s) {
+  return s.replace(/\$([^$]+)\$/g, function (_, t) {
+    return '$' + t.replace(/^f\(([^()x]+)\)=/, 'x=$1{:}\\quad y=').replace(/f\(x\)/g, 'y') + '$';
+  });
+}
+function yForm(t) {
+  var q = yText(t.q), sol = t.sol.map(yText), alt = [t.q].concat(t.sol).join(), neu = [q].concat(sol).join(), u = {}, k;
+  if (neu === alt || /\b[fg]\b/.test(neu)) return null;
+  for (k in t) u[k] = t[k];
+  u.q = q; u.sol = sol; u.y = true; return u;
+}
+function wechsel(groups, y, nurF) {
+  groups.forEach(function (g) {
+    if (nurF.indexOf(g.typ) >= 0 || g.items[0].context) return;
+    var u = g.items.map(yForm);
+    if (u.some(function (t) { return !t; })) return;
+    if (y) g.items = u;
+    y = !y;
+  });
+}
+
+return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

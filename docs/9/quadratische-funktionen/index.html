@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quadratische Funktionen · Klasse 9 · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-<meta name="description" content="Quadratische Funktionen in Klasse 9 üben. Parabeln zeichnen, Scheitel, Nullstellen und Schnittpunkte bestimmen. Arbeitsblätter mit Lösungen als PDF.">
+<meta name="description" content="Quadratische Funktionen in Klasse 9 üben. Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen. Arbeitsblätter mit Lösungen als PDF.">
 <link rel="stylesheet" href="../../katex/katex.min.css">
 <style>
 /* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
@@ -89,6 +89,8 @@ button,input{font:inherit;color:inherit}
 .hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
 .hint a{color:var(--ak);font-weight:600}
 .ani{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-2px 0 14px;padding:10px 12px;background:var(--ak2);border:1px solid color-mix(in srgb,var(--ak) 35%,transparent);border-left:4px solid var(--ak);border-radius:10px}
+.yf{margin:-4px 0 14px;font-size:15px}.yf summary{cursor:pointer;width:fit-content;color:light-dark(var(--ak),#a9c9f2);font-weight:600;padding:4px 0}.yf summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.yf svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px}.yf p{margin:6px 0;max-width:62ch}
 .ani .t{font-size:17px;margin-right:4px}
 .ani button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--ak);border-radius:999px;background:var(--panel);color:light-dark(var(--ak),#a9c9f2);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
 .ani button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
@@ -125,7 +127,7 @@ button,input{font:inherit;color:inherit}
 .pgwrap{position:relative}
 .qs{position:absolute;inset:0;pointer-events:none}
 .qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
-.qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
+.qs svg,.hint svg,.yf svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
 .qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
 .qs button::after{content:"";position:absolute;inset:-1px -4px}.qs button.sm::after{inset:0 -8px}
 .qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
@@ -189,7 +191,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
-@media print{.film,.qs,.hint,.ani,.hopen .help{display:none!important}}
+@media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
@@ -290,6 +292,10 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button></div>
+<details class="yf"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> <i>y</i> oder <i>f</i>(<i>x</i>): Was ist der Unterschied?</summary>
+<p>Beides bedeutet dasselbe: den Wert, der beim Einsetzen von <i>x</i> herauskommt. Auf den Blättern kommt mal die eine, mal die andere Schreibweise vor.</p>
+<p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
+<p>Mit <i>f</i>(<i>x</i>) kannst du kurz sagen, welche Zahl eingesetzt wird: <b><i>f</i>(3) = 7</b> heißt „Für <i>x</i> = 3 ist <i>y</i> = 7“. Außerdem hat die Funktion einen Namen. Das hilft, wenn es zwei gibt, zum Beispiel <i>f</i> und <i>g</i>.</p></details>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -323,7 +329,7 @@ var MT_THEMEN = {
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitel, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
@@ -1908,7 +1914,31 @@ function check(it) {
   return '';
 }
 
-return { one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* ---------- Schreibweise: y = … oder f(x) = …, nie beides zusammen (Paul, 18.12.2026) ----------
+   Die Generatoren schreiben f(x). yForm liefert dieselbe Aufgabe mit y, oder null, wenn der Name f gebraucht wird
+   (zwei Funktionen, „Berechne f(3)“). wechsel lässt die Aufgaben eines Blatts abwechseln, a) und b) sind immer gleich. */
+function yText(s) {
+  return s.replace(/\$([^$]+)\$/g, function (_, t) {
+    return '$' + t.replace(/^f\(([^()x]+)\)=/, 'x=$1{:}\\quad y=').replace(/f\(x\)/g, 'y') + '$';
+  });
+}
+function yForm(t) {
+  var q = yText(t.q), sol = t.sol.map(yText), alt = [t.q].concat(t.sol).join(), neu = [q].concat(sol).join(), u = {}, k;
+  if (neu === alt || /\b[fg]\b/.test(neu)) return null;
+  for (k in t) u[k] = t[k];
+  u.q = q; u.sol = sol; u.y = true; return u;
+}
+function wechsel(groups, y, nurF) {
+  groups.forEach(function (g) {
+    if (nurF.indexOf(g.typ) >= 0 || g.items[0].context) return;
+    var u = g.items.map(yForm);
+    if (u.some(function (t) { return !t; })) return;
+    if (y) g.items = u;
+    y = !y;
+  });
+}
+
+return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
@@ -1932,43 +1962,43 @@ function add(block,id,name,tip,method,trap) {
 }
 add(3,'A02','Quadratische Terme erkennen','Löse zuerst die Klammern auf.','Fasse die Potenzen zusammen und prüfe den Faktor vor $x^2$.','Zwei quadratische Summanden können sich aufheben.');
 add(1,'A04','Tabelle der Normalparabel','Setze jeden Wert mit Vorzeichen ein.','Quadriere die Zahl. Vergleiche gegenüberliegende Stellen.','Das Quadrat einer negativen Zahl ist positiv.');
-add(1,'A05','Parabeln y = ax² zeichnen','Beginne mit dem Ursprung.','Quadriere zuerst und multipliziere dann mit $a$. Verbinde die Punkte zu einer glatten Kurve.','Beachte die Einheit jeder Achse.');
+add(1,'A05','Parabeln der Form ax² zeichnen','Der Scheitelpunkt ist $S(0|0)$. Nimm links und rechts davon dieselben Abstände.','Quadriere zuerst und multipliziere dann mit $a$. Verbinde die Punkte zu einer glatten Kurve.','Beachte die Einheit jeder Achse.');
 add(3,'A06','Änderungen vergleichen','Gehe in gleich großen Schritten nach rechts.','Ziehe jeweils den vorigen Wert ab. Vergleiche die Zuwächse.','Nur bei der Geraden ist der Zuwachs konstant.');
 add(3,'A08','Funktionswerte','Ersetze jedes $x$ durch die gegebene Zahl.','Rechne erst die Klammer, dann das Quadrat, dann den Rest.','Negative Zahlen vor dem Quadrieren einklammern.');
 add(3,'A09','Punktprobe','Setze die erste Koordinate für $x$ ein.','Vergleiche das Ergebnis mit der zweiten Koordinate.','Prüfe jeden Punkt einzeln.');
-add(1,'A10','Tabelle einer Parabel','Wo liegt der Scheitel?','Berechne die Werte auf einer Seite und nutze die Spiegelung.','Gleiche Höhe bedeutet gleichen Abstand von der Achse.');
+add(1,'A10','Tabelle einer Parabel','Wo liegt der Scheitelpunkt?','Berechne die Werte auf einer Seite und nutze die Spiegelung.','Gleiche Höhe bedeutet gleichen Abstand von der Achse.');
 add(2,'B01','Nach oben oder unten','Vergleiche die Zahlen außerhalb des Quadrats.','Ziehe die alte Höhe von der neuen ab.','Auch zwei negative Höhen können einen positiven Unterschied haben.');
-add(2,'B02','Nach links oder rechts','Wann wird die Klammer null?','Löse die Gleichung für die Scheitelstelle.','Ein Plus in der Klammer verschiebt nach links.');
+add(2,'B02','Nach links oder rechts','Wann wird die Klammer null?','Setze die Klammer gleich null. Die Lösung ist der $x$-Wert des Scheitelpunkts.','Ein Plus in der Klammer verschiebt nach links.');
 add(2,'B03','Öffnung und Breite','Vergleiche zuerst die Beträge der Faktoren.','Der größere Betrag macht die Parabel schmaler. Dann prüfe die Vorzeichen.','Ein negatives Vorzeichen dreht die Öffnung um.');
 add(2,'B05','Veränderungen beschreiben','Beginne bei der Normalparabel.','Betrachte zuerst den Faktor und dann die beiden Verschiebungen.','Eine spätere Spiegelung ändert auch die Höhe.');
-add(2,'B06','Vom Text zum Term','Notiere die neue Scheitelstelle.','Setze den Faktor und die Verschiebung in $a(x-d)^2+e$ ein.','Bei abschließender Spiegelung wechselt auch das Vorzeichen von $e$.');
-add(3,'B07','Scheitel und Achse','Setze den Inhalt der Klammer null.','Lies die Höhe ab und schreibe $S(d|e)$ und $x=d$ auf.','Die Achse ist eine senkrechte Gerade.');
-add(1,'B09','Mit Tabelle zeichnen','Suche zuerst die Scheitelstelle.','Wähle Stellen links und rechts davon, setze ein und zeichne die Punkte.','Verbinde die Punkte ohne Lineal.');
-add(1,'C01','Kennpunkte ablesen','Prüfe die Skala beider Achsen.','Lies den Scheitel und die Schnitte mit den Achsen ab.','Ein Punkt kann mehrere Rollen haben.');
+add(2,'B06','Vom Text zum Term','Wo liegt der neue Scheitelpunkt?','Setze den Faktor und die Verschiebung in $a(x-d)^2+e$ ein.','Bei abschließender Spiegelung wechselt auch das Vorzeichen von $e$.');
+add(3,'B07','Scheitelpunkt und Achse','Setze den Inhalt der Klammer null.','Lies die Höhe ab und schreibe $S(d|e)$ und $x=d$ auf.','Die Achse ist eine senkrechte Gerade.');
+add(1,'B09','Mit Tabelle zeichnen','Suche zuerst den Scheitelpunkt.','Wähle Stellen links und rechts davon, setze ein und zeichne die Punkte.','Verbinde die Punkte ohne Lineal.');
+add(1,'C01','Kennpunkte ablesen','Prüfe die Skala beider Achsen.','Lies den Scheitelpunkt und die Schnitte mit den Achsen ab.','Ein Punkt kann mehrere Rollen haben.');
 add(3,'C02','Spiegelpunkt','Wie weit liegt der Punkt von der Achse entfernt?','Gehe genauso weit auf die andere Seite. Die Höhe bleibt gleich.','Ein Punkt auf der Achse bleibt fest.');
-add(3,'C03','Achse aus zwei Punkten','Beide Punkte liegen auf derselben Höhe.','Bilde den Mittelwert der beiden verschiedenen x-Koordinaten.','Die Höhe des Scheitels ist dadurch noch nicht festgelegt.');
-add(5,'F01','Normalbreite ablesen','Lies den Scheitel ab.','Prüfe die Öffnung und setze $a=1$ oder $a=-1$ ein.','Achte auf halbe Einheiten.');
-add(5,'F06','Gleichung aus dem Graphen','Suche S und einen weiteren Gitterpunkt.','Teile den Höhenunterschied durch das Quadrat des waagerechten Abstands.','Der Abstand wird vom Scheitel aus gemessen.');
+add(3,'C03','Achse aus zwei Punkten','Beide Punkte liegen auf derselben Höhe.','Bilde den Mittelwert der beiden verschiedenen x-Koordinaten.','Die Höhe des Scheitelpunkts ist dadurch noch nicht festgelegt.');
+add(5,'F01','Normalbreite ablesen','Lies den Scheitelpunkt ab.','Prüfe die Öffnung und setze $a=1$ oder $a=-1$ ein.','Achte auf halbe Einheiten.');
+add(5,'F06','Gleichung aus dem Graphen','Suche S und einen weiteren Gitterpunkt.','Teile den Höhenunterschied durch das Quadrat des waagerechten Abstands.','Der Abstand wird vom Scheitelpunkt aus gemessen.');
 add(3,'C04','Monotonie','Wo wechselt die Richtung?','Lies beide Äste von links nach rechts und beschränke die Intervalle auf $D$.','Bei Öffnung nach unten steigt der linke Ast.');
-add(3,'C05','Definitions- und Wertebereich','Welche x-Werte sind erlaubt?','Bestimme die erreichbaren Höhen am Scheitel und an den Rändern.','Ein offener Randpunkt gehört nicht zum Intervall.');
+add(3,'C05','Definitions- und Wertebereich','Welche x-Werte sind erlaubt?','Bestimme die erreichbaren Höhen am Scheitelpunkt und an den Rändern.','Ein offener Randpunkt gehört nicht zum Intervall.');
 add(3,'C06','Extremwert','Suche den Scheitelpunkt.','Das Vorzeichen vor dem Quadrat entscheidet über Maximum oder Minimum.','Stelle und Wert sind zwei verschiedene Angaben.');
 add(3,'C08','Schnitt mit der y-Achse','Welche x-Koordinate hat jeder Punkt auf der y-Achse?','Prüfe, ob null erlaubt ist. Berechne dann $f(0)$.','Der Schnitt mit der y-Achse ist im Allgemeinen keine Nullstelle.');
 add(4,'C09','Stellen zu einem Funktionswert','Setze den Wert für $f(x)$ ein.','Forme zur normierten Gleichung um und verwende die pq-Formel.','Prüfe beide Stellen auf Zulässigkeit.');
-add(3,'C10','Eigenschaften verbinden','Suche den Scheitel und die Öffnung.','Ergänze Achse, Achsenschnitte und erreichbare Höhen, soweit verlangt.','Rechne jeden Achsenschnitt einzeln nach.');
+add(3,'C10','Eigenschaften verbinden','Suche den Scheitelpunkt und die Öffnung.','Ergänze Achse, Achsenschnitte und erreichbare Höhen, soweit verlangt.','Rechne jeden Achsenschnitt einzeln nach.');
 add(5,'D02','Ausmultiplizieren','Löse zuerst das Quadrat mit der binomischen Formel auf.','Verteile den Vorfaktor auf alle Glieder und fasse zusammen.','Vergiss das gemischte Glied nicht.');
-add(4,'E01','Anzahl der Nullstellen','Vergleiche Scheitelhöhe und Zielhöhe.','Überlege, in welche Richtung sich die Äste vom Scheitel entfernen.','Eine Berührung zählt als eine Stelle.');
+add(4,'E01','Anzahl der Nullstellen','Vergleiche die Höhe des Scheitelpunkts mit der gesuchten Höhe.','Überlege, in welche Richtung sich die Äste vom Scheitelpunkt entfernen.','Eine Berührung zählt als eine Stelle.');
 add(4,'E02','Nullstellen prüfen','Setze die vermutete Nullstelle ein.','Vergleiche das Ergebnis mit null und kontrolliere gegebenenfalls die zweite Stelle.','Gerundete Zahlen können einen kleinen Rest lassen.');
 add(4,'E07','pq-Formel','Bringe alles auf eine Seite.','Teile durch den Faktor vor $x^2$ und setze $p$ und $q$ mit Vorzeichen ein.','Eine negative Zahl unter der Wurzel bedeutet keine reelle Lösung.');
 add(4,'E13','Grafisch lösen','Zeichne die gesuchte Höhe als waagerechte Gerade ein.','Lies die Stellen unter den Schnittpunkten ab.','Gesucht sind die x-Koordinaten.');
 add(5,'F02','Faktor aus einem Punkt','Setze beide Koordinaten ein.','Teile die Höhe durch das Quadrat der Stelle, sofern diese nicht null ist.','Bei $x=0$ musst du die Bedingung gesondert prüfen.');
-add(5,'F05','Scheitel und Punkt','Setze die Koordinaten des Scheitels in die Scheitelpunktform ein.','Setze dann den weiteren Punkt ein und löse nach $a$ auf.','Ziehe zuerst die Scheitelhöhe ab.');
+add(5,'F05','Scheitelpunkt und Punkt','Setze die Koordinaten des Scheitelpunkts in die Scheitelpunktform ein.','Setze dann den weiteren Punkt ein und löse nach $a$ auf.','Ziehe zuerst die Höhe des Scheitelpunkts ab.');
 add(6,'G01','Schnitte ablesen','Suche Stellen mit gleicher Höhe.','Lies an jeder Begegnung beide Koordinaten ab.','Berücksichtige die Skalierung.');
 add(6,'G02','Gemeinsamer Punkt','Setze die Stelle in beide Funktionen ein.','Vergleiche beide Ergebnisse mit der angegebenen Höhe.','Gleiche Ergebnisse allein reichen nicht aus.');
 add(6,'G03','Gerade und Parabel','Setze $f(x)=g(x)$.','Löse die Differenzgleichung mit der pq-Formel und setze die Stellen in die Gerade ein.','Berechne die Höhe vor dem Runden.');
 add(6,'G04','Lage der Geraden','Wie viele gemeinsame Punkte gibt es?','Untersuche die Differenz beider Terme oder zähle am Bild.','Bei genau einem gemeinsamen Punkt ist die Gerade Tangente.');
-add(5,'H03','Brückenbogen aufstellen','Markiere Mitte und beide Enden.','Setze den Scheitel und einen Endpunkt in die Scheitelpunktform ein.','Die Spannweite ist doppelt so groß wie der Abstand zur Mitte.');
+add(5,'H03','Brückenbogen aufstellen','Markiere Mitte und beide Enden.','Setze den Scheitelpunkt und einen Endpunkt in die Scheitelpunktform ein.','Die Spannweite ist doppelt so groß wie der Abstand zur Mitte.');
 add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine x-Koordinate um und setze sie ein.','Die Entfernung vom Rand ist nicht der Abstand zur Mitte.');
-add(3,'H08','Höchster Punkt','Suche den Scheitel der Flugbahn.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
+add(3,'H08','Höchster Punkt','Suche den Scheitelpunkt der Flugbahn.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
 add(4,'H09','Landung und Zielhöhe','Setze die Zielhöhe für $h(t)$ ein.','Löse mit der pq-Formel und prüfe die Zeiten am Modell.','Der Flug beginnt erst bei null Sekunden.');
 
 const encode=s=>String(((((s.choice*3+s.d)*2+Number(s.tr))*4+s.c)*VAR)+s.seed).padStart(6,'0');
@@ -1987,7 +2017,7 @@ const nf=(a,b,c,x='x')=>coef(a)+x+'^2'+(b?(b>0?'+':'')+coef(b)+x:'')+addN(c);
 const sp=(a,d,e,x='x')=>coef(a)+(d?'('+x+addN(-d)+')':x)+'^2'+addN(e);
 const lin=(m,n)=>m?coef(m)+'x'+addN(n):N(n);
 const range=(lo,hi)=>'['+N(lo)+';'+N(hi)+']';
-const eq=(s,name='f')=>M('y='+name+'(x)='+s);
+const eq=(s,name='f')=>M(name+'(x)='+s);
 const arrow=(v,left,right)=>M(N(Math.abs(v)))+' '+(Math.abs(v)===1?'Einheit':'Einheiten')+' '+(v<0?left:right);
 const horiz=v=>arrow(v,'nach links','nach rechts'), vert=v=>arrow(v,'nach unten','nach oben');
 const form=a=>(a<0?'nach unten':'nach oben')+' geöffnet';
@@ -2040,7 +2070,7 @@ function task(R,typ,l,tr,k=0){
   const points=xs=>xs.map(x=>[x,f(x)]);
   const describe=()=>[M('a='+N(a))+', '+form(a),'An der x-Achse spiegeln,',fact(a)+',',horiz(d)+',',vert(e)];
   const solveA=(x,y)=>{
-    sol.push(M('y='+sp(2,d,e).replace(/^2/,'a')), M(N(y)+'=a\\cdot '+square(x)+addN(e)),
+    sol.push(M('f(x)='+sp(2,d,e).replace(/^2/,'a')), M(N(y)+'=a\\cdot '+square(x)+addN(e)),
       ...((x-d)**2===1?[]:[M(N(y-e)+'='+N((x-d)**2)+'a')]),M('a='+N(a)),eq(term()));
   };
   switch(typ){
@@ -2060,7 +2090,11 @@ function task(R,typ,l,tr,k=0){
     case 'A04': case 'A05': case 'A10': case 'B09': {
       const draw=typ==='A05'||typ==='B09', normal=typ==='A04'||typ==='A05';
       let h=1;
-      if(normal){a=draw?pick([1,-1,.5,-.5,2,-2]):1;d=e=0;if(!base)h=advanced?pick([.25,.5,.75]):.5}
+      if(normal){
+        a=draw?sign()*pick(base?[.25,.5,1,2,3,4]:advanced?[1,1.5,2,2.5,3,4]:[.25,.5,1,1.5,2,3,4]):1;d=e=0;
+        // Schrittweite 1, bei steilen Parabeln 0,5, damit alle fünf Punkte ins Bild passen
+        if(draw)h=advanced||Math.abs(a)>1?.5:1;else if(!base)h=advanced?pick([.25,.5]):.5;
+      }
       else {d=nz(draw?1:3);a=base?(draw?sign():1):pick(advanced?[-.5,.5,-.25,.25]:[-1,.5,-.5,1]);e=-Math.sign(a)*int(1,3)}
       let xs=[-2,-1,0,1,2].map(i=>d+i*h);
       if(typ==='A04'){
@@ -2068,17 +2102,12 @@ function task(R,typ,l,tr,k=0){
         const start=int(-size+1,0);
         xs=Array.from({length:size},(_,i)=>(start+i)*h);
       }
-      if(normal&&base&&typ==='A05')xs=R.shuffle([-2,-1.5,-1,-.5,.5,1,1.5,2].filter(x=>Math.abs(a*x*x)<=4.5)).slice(0,4).concat(0).sort((a,b)=>a-b);
       const free=(draw&&!base)||(typ==='A10'&&advanced);
       q=eq(advanced&&typ==='B09'?expanded():term())+'\n';
       if(typ==='A04'&&advanced)q+='Ergänze die Lücken. Die x-Werte haben gleiche Abstände.';
-      else q+=(free?'Wähle fünf symmetrische Stellen um den Scheitel. ':'')+'Fülle die Tabelle aus.'+(draw?' Zeichne die Parabel.':'');
+      else q+=(free?'Wähle fünf '+M('x')+'-Werte: den des Scheitelpunkts und je zwei links und rechts davon. ':'')+'Fülle die Tabelle aus.'+(draw?' Zeichne die Parabel.':'');
 
       if(free){
-        const step=normal?(Math.abs(a)===1?int(1,advanced?7:8)/4:pick(Math.abs(a)===2||advanced?[.5,1,1.5]:[1,2])):pick([.5,1]);
-        const radius=step<1?1.5:step,inner=step<1?step:.5;
-        xs=[d-radius,d-inner,d,d+inner,d+radius];
-        q=q.replace('Wähle fünf symmetrische Stellen um den Scheitel.', 'Wähle fünf Stellen um den Scheitel, darunter '+M('x='+N(d+sign()*step))+'.');
         if(advanced&&typ==='B09')sol.push(M('d=-\\frac{'+N(-2*a*d)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+N(d)+')='+N(e)),'Also '+eq(term())+'.');
         sol.push('Eine mögliche Wahl um '+M(S())+':');
         show=sol.length+2;
@@ -2129,7 +2158,7 @@ function task(R,typ,l,tr,k=0){
       if(typ==='B02'||base)e=0;
       if(advanced){a=4;d=sign()*(int(0,6)+.5)}
       const expr=advanced?'(2x'+addN(-2*d)+')^2'+addN(e):term();
-      q=eq(expr)+'\n'+(typ==='B02'?'Beschreibe die horizontale Verschiebung.':'Gib Scheitel und Symmetrieachse an.');
+      q=eq(expr)+'\n'+(typ==='B02'?'Beschreibe die horizontale Verschiebung.':'Gib Scheitelpunkt und Symmetrieachse an.');
       sol=[M((advanced?'2x'+addN(-2*d):'x'+addN(-d))+'=0'),M('x='+N(d)),typ==='B02'?horiz(d):M(S()+',\\quad x='+N(d))];ans={d,e};break;
     }
     case 'B03': {
@@ -2145,12 +2174,12 @@ function task(R,typ,l,tr,k=0){
       d=nz();if(!base)a=pick([-.5,-2,-3]);
       const move=horiz(d)+' und '+vert(advanced?-e:e);
       if(typ==='B05'){
-        q=eq(term())+'\nBeschreibe den Weg von '+M('y=x^2')+' zur Parabel.';
+        q=eq(term())+'\nWie entsteht die Parabel aus der Normalparabel?';
         sol=base?[horiz(d),vert(e)]:describe();
         if(advanced){q+=' Welche Verschiebung ist nötig, wenn du zuletzt an der x-Achse spiegelst?';sol.push('Vor der Spiegelung:',move+'.')}
         ans={dy:advanced?-e:e};
       }else{
-        q='Gehe von '+M('y=x^2')+' aus. '+(base?'':'Multipliziere alle Höhen mit '+M(N(advanced?-a:a))+'. ')+'Verschiebe '+move+'.'+(advanced?' Spiegle dann an der x-Achse.':'')+' Gib den Term an.';
+        q='Gehe von der Normalparabel aus. '+(base?'':'Multipliziere alle Höhen mit '+M(N(advanced?-a:a))+'. ')+'Verschiebe '+move+'.'+(advanced?' Spiegle dann an der x-Achse.':'')+' Gib den Term an.';
         if(advanced)sol.push('Vor der Spiegelung:',M(sp(-a,d,-e)));
         sol.push(ab(),eq(term()));ans={a,d,e};
       }
@@ -2170,7 +2199,7 @@ function task(R,typ,l,tr,k=0){
           e=-a*r*r;
         }
         const xs=e===0?[d]:[d-r,d+r];
-        q='Lies Scheitel und alle Achsenschnittpunkte ab.';
+        q='Lies Scheitelpunkt und alle Achsenschnittpunkte ab.';
         sol=[M(S()),M(pt(0,f(0),'Y')),M(xs.map((x,i)=>pt(x,0,'N_'+(i+1))).join(',\\quad '))];
         pic([[d,e],[0,f(0)],...points(xs)]);ans={d,e,xs,y:f(0)};
       }else{
@@ -2195,7 +2224,7 @@ function task(R,typ,l,tr,k=0){
         if(advanced)sol.push('S bleibt auf der Achse fest.');
         ans={v,y};
       }else{
-        q=M(pt(u,y,'P'))+', '+M(pt(v,y,'Q'))+' liegen auf einer Parabel. Bestimme ihre Achse.'+(advanced?' Kennst du auch die Scheitelhöhe?':'');
+        q=M(pt(u,y,'P'))+', '+M(pt(v,y,'Q'))+' liegen auf einer Parabel. Bestimme ihre Achse.'+(advanced?' Kennst du auch die Höhe des Scheitelpunkts?':'');
         sol=[M('d=\\frac{'+N(u)+addN(v)+'}{2}='+N(d)),M('x='+N(d))];
         if(advanced)sol.push('Nein. Verschiedene Breiten sind möglich.');
         ans={d};
@@ -2253,7 +2282,7 @@ function task(R,typ,l,tr,k=0){
     case 'D02': {
       d=advanced?half():nz();if(l===1)a=pick([-1,-2,-3]);
       q=eq(term())+'\nMultipliziere aus und fasse zusammen.';
-      sol=[M('y='+coef(a)+'('+nf(1,-2*d,d*d)+')'+addN(e)),M('='+nf(a,-2*a*d,a*d*d)+addN(e)),eq(expanded())];
+      sol=[M('f(x)='+coef(a)+'('+nf(1,-2*d,d*d)+')'+addN(e)),M('='+nf(a,-2*a*d,a*d*d)+addN(e)),eq(expanded())];
       ans={coeff:[a,-2*a*d,f(0)]};break;
     }
     case 'E01': {
@@ -2449,13 +2478,14 @@ function makeSheet(s){
         // Zufällige Grenzen, die gar nicht im Auftrag stehen, sind keine neue Aufgabe.
         key=JSON.stringify([t.q,t.graph&&[t.giv.a,t.giv.d,t.giv.e,t.graph],t.table]);
         // Beim Zeichnen möglichst jedes Mal eine andere Parabel, nicht nur andere x-Werte.
-        if(t.graph?.mode==='draw')fn='f'+[t.giv.a,t.giv.d,t.giv.e];else fn=null;
+        if(t.graph?.mode==='draw')fn='f'+[Math.abs(t.giv.a),t.giv.d,t.giv.e];else fn=null;
         if(!seen.has(key)&&(!fn||j>60||!seen.has(fn)))break;
       }
       seen.add(key);if(fn)seen.add(fn);items.push(t);
     }
     groups.push({typ,items,title:intro?'Vom Term zur Anwendung':type.name});
   }
+  TT.wechsel(groups,s.seed%2,['E13']);
   const ids=R.shuffle(['T6','T3','T11']);
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
@@ -2498,6 +2528,65 @@ function auswahl(areas){
   $('bTyp').hidden=!types.length;
   $('tTyp').textContent=one?one.name:'alle Aufgabentypen';
   seg('sTyp',['Alle'].concat(types.map(t=>t.name)),()=>types.indexOf(one)+1,i=>{st.choice=i?types[i-1].choice:b;regen()});
+}
+/* Kasten „So gehst du vor“ für jeden Aufgabentyp. Die erste Zeile muss allein verständlich sein:
+   Auf gemischten Blättern steht nur sie hinter „Aufgabe n“. Funktion statt Liste: Text hängt von der Stufe ab (0 Basis, 1 Standard, 2 Experte). */
+var KASTEN = {
+  A02: d => d === 2 ? ['Linear heißt: Der Faktor vor $x^2$ ist null. Setze die Klammer vor $x^2$ gleich null.', 'Löse nach $k$ auf.'] : ['Löse Klammern auf und fasse zusammen. Bleibt ein $x^2$ übrig, ist die Funktion quadratisch.', 'Fällt $x^2$ weg, ist sie linear.'],
+  A04: ['Quadriere jeden $x$-Wert mit Vorzeichen: $(-3)^2=9$.', 'Gleich weit links und rechts von $0$ steht derselbe Wert.'],
+  A05: d => (d ? ['Nimm den Scheitelpunkt $S(0|0)$ und je zwei Stellen links und rechts davon: $-2$, $-1$, $1$, $2$. Bei einer steilen Parabel besser $-1$, $-0{,}5$, $0{,}5$, $1$.'] : ['Setze jeden $x$-Wert ein. Links und rechts vom Scheitelpunkt $S(0|0)$ stehen dieselben Werte.']).concat('Quadriere zuerst, multipliziere dann mit dem Faktor vor $x^2$.', 'Trage die Punkte ein und verbinde sie ohne Lineal zu einer glatten Kurve.'),
+  A06: ['Ziehe von jedem Wert den vorigen ab. Bei einer Geraden ist die Änderung immer gleich.', 'Bei einer Parabel ändert sich die Änderung von Schritt zu Schritt.'],
+  A08: ['Setze die Zahl für jedes $x$ ein, negative Zahlen in Klammern.', 'Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.'],
+  A09: ['Setze die $x$-Koordinate des Punktes ein und vergleiche das Ergebnis mit der $y$-Koordinate.', 'Gleich: Der Punkt liegt auf dem Graphen. Verschieden: Er liegt nicht darauf.'],
+  A10: ['Suche zuerst den Scheitelpunkt. Links und rechts davon wiederholen sich die Werte.', 'Setze die Stellen ein, negative Zahlen in Klammern.'],
+  B01: ['Vergleiche die Zahlen hinter $x^2$: neue Zahl minus alte Zahl.', 'Positiv heißt nach oben, negativ heißt nach unten.'],
+  B02: ['Setze die Klammer gleich null. Die Lösung sagt, wohin verschoben wird.', '$(x-3)^2$ heißt $3$ nach rechts, $(x+3)^2$ heißt $3$ nach links.'],
+  B03: ['Das Vorzeichen vor $x^2$ zeigt die Öffnung: plus nach oben, minus nach unten.', 'Für die Breite zählt die Zahl ohne Vorzeichen: je größer, desto schmaler.'],
+  B05: d => ['Lies in $a(x-d)^2+e$ ab: $d$ verschiebt nach rechts oder links, $e$ nach oben oder unten.', ...(d ? ['$a$ streckt oder staucht. Bei negativem $a$ wird zuerst an der x-Achse gespiegelt.'] : []), 'In der Klammer dreht sich das Vorzeichen um: $(x+2)^2$ heißt $2$ nach links.'],
+  B06: d => ['Setze in $a(x-d)^2+e$ ein: rechts oder links ist $d$, oben oder unten ist $e$.', 'In der Klammer dreht sich das Vorzeichen um: $2$ nach links heißt $(x+2)^2$.', ...(d === 2 ? ['Wird zuletzt gespiegelt, ändern $a$ und $e$ ihr Vorzeichen.'] : [])],
+  B07: d => d === 2 ? ['Setze die Klammer gleich null und löse nach $x$ auf. Das ist die Stelle des Scheitelpunkts.', 'Die Zahl hinter der Klammer ist seine Höhe.', 'Die Symmetrieachse ist die senkrechte Gerade durch den Scheitelpunkt.'] : ['Bei $a(x-d)^2+e$ ist der Scheitelpunkt $S(d|e)$. Bei $d$ dreht sich das Vorzeichen um.', 'Die Symmetrieachse ist die senkrechte Gerade $x=d$.'],
+  B09: d => [...(d === 2 ? ['Stelle des Scheitelpunkts: $d=-\\frac{b}{2a}$. Seine Höhe bekommst du durch Einsetzen.'] : ['Lies den Scheitelpunkt $S(d|e)$ aus $a(x-d)^2+e$ ab.']), ...(d ? ['Nimm je zwei Stellen links und rechts davon. Gleicher Abstand gibt gleiche Höhe.'] : ['Fülle die Tabelle aus. Gleicher Abstand vom Scheitelpunkt gibt gleiche Höhe.']), 'Trage die Punkte ein und verbinde sie ohne Lineal.'],
+  C01: ['Lies den Scheitelpunkt ab und alle Punkte, an denen die Parabel eine Achse schneidet.', 'Auf der y-Achse ist $x=0$, auf der x-Achse ist $y=0$.'],
+  C02: ['Miss den Abstand zur Symmetrieachse und gehe genauso weit auf die andere Seite.', 'Die Höhe bleibt gleich.'],
+  C03: ['Beide Punkte liegen gleich hoch. Die Symmetrieachse liegt genau in der Mitte.', 'Addiere die beiden $x$-Werte und teile durch $2$.'],
+  F01: ['Lies den Scheitelpunkt $S(d|e)$ ab und setze ihn in $a(x-d)^2+e$ ein.', 'Normale Breite: $a=1$ nach oben geöffnet, $a=-1$ nach unten geöffnet.'],
+  F06: ['Lies den Scheitelpunkt und einen weiteren Punkt ab. Setze beide in $a(x-d)^2+e$ ein.', 'Löse nach $a$ auf.'],
+  C04: ['Am Scheitelpunkt wechselt die Richtung. Lies den Graphen von links nach rechts.', 'Nach oben geöffnet: erst fallend, dann steigend. Nach unten geöffnet: umgekehrt.'],
+  C05: d => ['Definitionsbereich: Welche $x$ sind erlaubt? Wertebereich: Welche Höhen kommen vor?', 'Nach oben geöffnet liegen alle Höhen ab dem Scheitelpunkt aufwärts, sonst abwärts.', ...(d === 2 ? ['Berechne auch die Höhe am Rand. Ein ausgeschlossener Rand bekommt eine runde Klammer.'] : [])],
+  C06: d => d === 2 ? ['Das Extremum ist der Scheitelpunkt. Setze ihn in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ ein und löse nach $a$ auf.'] : ['Das Extremum liegt im Scheitelpunkt $S(d|e)$: Der Wert ist $e$, die Stelle ist $d$.', 'Nach oben geöffnet: Minimum. Nach unten geöffnet: Maximum.'],
+  C08: ['Auf der y-Achse ist $x=0$. Setze also $0$ für $x$ ein.', 'Schreibe das Ergebnis als Punkt $Y(0|\\ldots)$.'],
+  C09: ['Setze den Term gleich dem gegebenen Wert und bringe alles auf eine Seite.', 'Teile durch die Zahl vor $x^2$ und löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Fehlt der Summand mit $x$, reicht Umstellen und Wurzelziehen.'],
+  C10: d => d ? [d === 2 ? 'Scheitelpunkt: $d=-\\frac{b}{2a}$, dann $d$ einsetzen für die Höhe.' : 'Lies den Scheitelpunkt $S(d|e)$ und die Öffnung aus $a(x-d)^2+e$ ab.', 'Schnitt mit der y-Achse: $x=0$ einsetzen. Schnitte mit der x-Achse: Term gleich $0$ setzen.', 'Der Wertebereich beginnt oder endet bei der Höhe des Scheitelpunkts.'] : ['Lies den Scheitelpunkt ab. Die Symmetrieachse ist die senkrechte Gerade durch ihn.', 'Zeigen die Äste nach oben oder nach unten? Das ist die Öffnung.'],
+  D02: ['Löse zuerst das Quadrat auf: $(x-d)^2=x^2-2dx+d^2$.', 'Multipliziere dann jeden Summanden mit dem Faktor vor der Klammer und fasse zusammen.'],
+  E01: d => d === 2 ? ['Vergleiche die Höhe $k$ mit der Höhe des Scheitelpunkts.', 'Auf gleicher Höhe gibt es einen gemeinsamen Punkt, auf der Seite der Öffnung zwei, sonst keinen.'] : ['Liegt der Scheitelpunkt über, unter oder auf der x-Achse? Wohin zeigen die Äste?', 'Äste zur x-Achse hin: zwei Nullstellen. Von ihr weg: keine. Scheitelpunkt auf der x-Achse: eine.'],
+  E02: ['Setze die Zahl für $x$ ein. Kommt $0$ heraus, ist sie eine Nullstelle.', 'Eine Parabel hat höchstens zwei Nullstellen.'],
+  E07: ['Setze den Term gleich null und teile durch die Zahl vor $x^2$, bis $0=x^2+px+q$ dasteht.', 'Lies $p$ und $q$ mit Vorzeichen ab und setze ein: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Unter der Wurzel: positiv heißt zwei Lösungen, null eine, negativ keine.'],
+  E13: ['Zeichne in der gesuchten Höhe eine waagerechte Gerade ein.', 'Gehe von den Schnittpunkten senkrecht zur x-Achse und lies dort $x_1$ und $x_2$ ab.'],
+  F02: ['Setze die Koordinaten von $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Quadriere zuerst den $x$-Wert.'],
+  F05: ['Setze den Scheitelpunkt $S(d|e)$ in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Schreibe am Ende die vollständige Gleichung auf.'],
+  G01: d => [...(d ? ['Zeichne die Gerade ein: Start auf der y-Achse, dann die Steigung abtragen.'] : ['Suche die Stellen, an denen sich Gerade und Parabel treffen.']), 'Lies an jedem Schnittpunkt $x$ und $y$ ab und schreibe ihn als Punkt auf.'],
+  G02: ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.'],
+  G03: ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],
+  G04: d => ['Zähle die gemeinsamen Punkte: zwei heißt Sekante, einer heißt Tangente, keiner heißt Passante.', ...(d ? ['Setze dafür beide Terme gleich und berechne die Zahl unter der Wurzel der pq-Formel.', 'Positiv: zwei Punkte. Null: einer. Negativ: keiner.'] : [])],
+  H03: ['Schreibe die Spitze als Scheitelpunkt $S(d|e)$ und ein Ende des Bogens als Punkt auf.', 'Setze beide in $a(x-d)^2+e$ ein und löse nach $a$ auf.', 'Vom Scheitelpunkt bis zum Ende ist es nur die halbe Breite.'],
+  H05: d => [d ? 'Die Mitte liegt bei $x=0$. Rechne den Abstand vom Rand zuerst in eine Stelle $x$ um.' : 'Die Mitte liegt bei $x=0$. Der Abstand von der Mitte ist dein $x$-Wert.', 'Setze $x$ in $h(x)$ ein, das Ergebnis ist die Höhe.', ...(d === 2 ? ['Ziehe die Höhe der Fahrbahn ab und rechne in cm um.'] : [])],
+  H08: d => ['Der höchste Punkt ist der Scheitelpunkt: Die erste Koordinate ist die Zeit, die zweite die Höhe.', ...(d === 2 ? ['Forme $h(t)$ dafür in die Scheitelpunktform um.'] : []), ...(d ? ['Die Höhe beim Start ist $h(0)$. Ziehe sie von der größten Höhe ab.'] : [])],
+  H09: d => [d === 2 ? 'Setze $h(t)$ gleich der gesuchten Höhe und bringe alles auf eine Seite.' : 'Am Boden ist die Höhe null. Setze also $h(t)=0$.', 'Teile durch $-5$ und löse mit der pq-Formel.', 'Nur eine Zeit nach dem Start ist sinnvoll.']
+};
+if (typeof module !== 'undefined') module.exports = KASTEN;
+/* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
+   Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
+   Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
+function schritte(t){
+  const k=KASTEN[t.typ],s=typeof k==='function'?k(st.d,st.tr):k;
+  return t.y?s.map(MTT.yText):s;
+}
+function kastenHTML(){
+  const gs=sheet.groups,typen=new Set(gs.flatMap(g=>g.items.map(t=>t.typ)));
+  const kopf=g=>schritte(g.items.find(t=>t.typ===g.typ)||g.items[0]);
+  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0]]);
+  if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
+  return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s])=>`<div>${a?`<b>${a}</b> `:''}${KM(s)}</div>`).join('')}</div>`;
 }
 function controls(){
   auswahl(MT.blocks.map((n,i)=>[i,n]));
@@ -2545,8 +2634,8 @@ function figure(t,solution){
   if(solution&&mode==='level')lines.push({y:target,dash:true});
   const pts=solution?points:given||[];
   const svg=MTK.draw({x,y,graphs,lines,lsg:solution,points:pts.map(([x,y])=>({x,y}))}).svg;
-  const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>u===d&&v===e?'Scheitel':`$(${MT.N(u)}|${MT.N(v)})$`),
-    say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitel.':v===0?' Hier liegt eine Nullstelle.':'')}};
+  const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>u===d&&v===e?'Scheitelpunkt':`$(${MT.N(u)}|${MT.N(v)})$`),
+    say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitelpunkt.':v===0?' Hier liegt eine Nullstelle.':'')}};
   return {svg,data};
 }
 function graphHTML(t){
@@ -2598,12 +2687,8 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function headHTML(){
-  const tips=['Bei $y=f(x)=a(x-d)^2+e$ ist $S(d|e)$ der Scheitel und $x=d$ die Symmetrieachse.'];
-  if(sheet.groups.some(g=>g.items[0].table))tips.push('Setze negative Zahlen in Klammern. Nutze die Symmetrie.'+(st.tr?' Tipp für den Taschenrechner: „Table“.':''));
-  if(sheet.groups.some(g=>['C09','C10','E07','G03','G04','H09'].includes(g.typ)))tips.push('Erst auf $0=x^2+px+q$ bringen, dann $'+MT.pqText+'$.');
-  if(single())tips.unshift(single().tip);
   return `<h1>${esc(st.choice?title():'Quadratische Funktionen')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`+
-    (anl?`<div class="box"><b class="t">So gehst du vor</b><div>${tips.map(KM).join('<br>')}</div></div>`:'');
+    (anl?kastenHTML():'');
 }
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
@@ -2710,15 +2795,15 @@ function bind(t,el){
 }
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
-  const t=x.t,b=MT.byId[t.typ];
+  const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
   return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
-    expl:{e:b.name+'.',s:[b.tip,b.method],a:b.trap},tip:b.tip,n:t.sol.length,
+    expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},
     fresh:()=>{
       let u;for(let j=0;j<20;j++){
-        u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6));
+        u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6));if(t.y)u=MTT.yForm(u)||u;
         if(u.q!==t.q||JSON.stringify([u.graph,u.table])!==JSON.stringify([t.graph,t.table]))break;
       }return u;
     },

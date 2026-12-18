@@ -153,7 +153,7 @@ const V = {
   L15ursprung(t) {
     const m = t.d < 2 ? lin(t.q)[0] : t.k === 0 ? punkte(t.q).P[1] / punkte(t.q).P[0] : lin(t.q, 'g')[0]; bild(t, m, 0); this.gehe(t, m);
     if (t.d < 2) { if (lin(t.q)[1]) err(t, 'keine Ursprungsgerade'); return; } weg(t, { m });
-    const L = lin(t.sol.map(zeile).find(s => /y = f\(x\)/.test(s))); if (!near(L[0], m) || L[1]) err(t, 'Gleichung falsch'); if (t.k === 0) { const P = punkte(t.q).P; if (!t.ks.l.points.some(p => p.x === P[0] && p.y === P[1])) err(t, 'P fehlt im Bild'); }
+    const L = lin(t.sol.map(zeile).find(s => /f\(x\) =/.test(s))); if (!near(L[0], m) || L[1]) err(t, 'Gleichung falsch'); if (t.k === 0) { const P = punkte(t.q).P; if (!t.ks.l.points.some(p => p.x === P[0] && p.y === P[1])) err(t, 'P fehlt im Bild'); }
   },
   L16verlauf(t) {
     const [m, n] = lin(t.q), s = t.sol.map(zeile).join(' '); weg(t, { x: 1.3, f: x => m * x + n });

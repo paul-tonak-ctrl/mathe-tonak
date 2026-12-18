@@ -89,6 +89,8 @@ button,input{font:inherit;color:inherit}
 .hint{margin:0 0 12px;font-size:15px;color:var(--mut)}
 .hint a{color:var(--ak);font-weight:600}
 .ani{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-2px 0 14px;padding:10px 12px;background:var(--ak2);border:1px solid color-mix(in srgb,var(--ak) 35%,transparent);border-left:4px solid var(--ak);border-radius:10px}
+.yf{margin:-4px 0 14px;font-size:15px}.yf summary{cursor:pointer;width:fit-content;color:light-dark(var(--ak),#a9c9f2);font-weight:600;padding:4px 0}.yf summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.yf svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px}.yf p{margin:6px 0;max-width:62ch}
 .ani .t{font-size:17px;margin-right:4px}
 .ani button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--ak);border-radius:999px;background:var(--panel);color:light-dark(var(--ak),#a9c9f2);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
 .ani button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
@@ -125,7 +127,7 @@ button,input{font:inherit;color:inherit}
 .pgwrap{position:relative}
 .qs{position:absolute;inset:0;pointer-events:none}
 .qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
-.qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
+.qs svg,.hint svg,.yf svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
 .qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
 .qs button::after{content:"";position:absolute;inset:-1px -4px}.qs button.sm::after{inset:0 -8px}
 .qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
@@ -189,7 +191,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .act td:focus-visible{outline:3px solid #2d69af;outline-offset:-3px}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
-@media print{.film,.qs,.hint,.ani,.hopen .help{display:none!important}}
+@media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
 .out .schr{margin:8px 0;padding-left:22px}.out .schr li{margin:7px 0}.out .schr li:last-child{font-weight:600}.out .schr .sol{margin:2px 0}   /* Lösung in kleinen Schritten (L15), der neue Schritt ist fett */
 .seg[hidden]{display:none}.pan h3[hidden]+.seg[hidden]+h3{margin-top:0}                 /* Klasse 8: ohne Auswahl der Funktionsart */
 </style>
@@ -296,6 +298,10 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 </div>
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle, auf die Punkte und auf Geraden klicken.</span></p>
+<details class="yf"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> <i>y</i> oder <i>f</i>(<i>x</i>): Was ist der Unterschied?</summary>
+<p>Beides bedeutet dasselbe: den Wert, der beim Einsetzen von <i>x</i> herauskommt. Auf den Blättern kommt mal die eine, mal die andere Schreibweise vor.</p>
+<p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
+<p>Mit <i>f</i>(<i>x</i>) kannst du kurz sagen, welche Zahl eingesetzt wird: <b><i>f</i>(3) = 7</b> heißt „Für <i>x</i> = 3 ist <i>y</i> = 7“. Außerdem hat die Funktion einen Namen. Das hilft, wenn es zwei gibt, zum Beispiel <i>f</i> und <i>g</i>.</p></details>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -329,7 +335,7 @@ var MT_THEMEN = {
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitel, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
@@ -1914,7 +1920,31 @@ function check(it) {
   return '';
 }
 
-return { one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* ---------- Schreibweise: y = … oder f(x) = …, nie beides zusammen (Paul, 18.12.2026) ----------
+   Die Generatoren schreiben f(x). yForm liefert dieselbe Aufgabe mit y, oder null, wenn der Name f gebraucht wird
+   (zwei Funktionen, „Berechne f(3)“). wechsel lässt die Aufgaben eines Blatts abwechseln, a) und b) sind immer gleich. */
+function yText(s) {
+  return s.replace(/\$([^$]+)\$/g, function (_, t) {
+    return '$' + t.replace(/^f\(([^()x]+)\)=/, 'x=$1{:}\\quad y=').replace(/f\(x\)/g, 'y') + '$';
+  });
+}
+function yForm(t) {
+  var q = yText(t.q), sol = t.sol.map(yText), alt = [t.q].concat(t.sol).join(), neu = [q].concat(sol).join(), u = {}, k;
+  if (neu === alt || /\b[fg]\b/.test(neu)) return null;
+  for (k in t) u[k] = t[k];
+  u.q = q; u.sol = sol; u.y = true; return u;
+}
+function wechsel(groups, y, nurF) {
+  groups.forEach(function (g) {
+    if (nurF.indexOf(g.typ) >= 0 || g.items[0].context) return;
+    var u = g.items.map(yForm);
+    if (u.some(function (t) { return !t; })) return;
+    if (y) g.items = u;
+    y = !y;
+  });
+}
+
+return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
@@ -2182,7 +2212,7 @@ function schritte(t) {
       const s = a.x !== undefined;
       los(ende, undefined, s ? { lines: l.lines } : { graphs: l.graphs });
       los(s ? 'Vergleiche die Koordinaten: $A$ und $B$ haben dieselbe x-Koordinate. Die Gerade ist senkrecht.' : 'Vergleiche die Koordinaten: $A$ und $B$ haben dieselbe y-Koordinate. Die Gerade ist waagerecht, also $m = 0$.');
-      los(s ? 'Jeder Punkt der Geraden hat diese x-Koordinate. Das ist keine Funktion.' : 'Jeder Punkt der Geraden hat diese y-Koordinate.', s ? 'x = ' + dez(a.x) : 'y = f(x) = ' + dez(a.n));
+      los(s ? 'Jeder Punkt der Geraden hat diese x-Koordinate. Das ist keine Funktion.' : 'Jeder Punkt der Geraden hat diese y-Koordinate.', s ? 'x = ' + dez(a.x) : 'f(x) = ' + dez(a.n));
       return out;
     }
     los(ende, undefined, { graphs: l.graphs });
@@ -2244,7 +2274,7 @@ if (typeof module !== 'undefined') module.exports = MTB;
    Lineare Funktionen L1–L12 und quadratische Funktionen Q1–Q10 (Steckbrief, Festlegungen vom 11.12.2026),
    dazu L13–L21 (Schwerpunkt „Verstehen und Anwenden“, 15.12.2026).
    Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert: erst Steigung, Achsenabschnitt,
-   Punkte wählen, dann die Aufgabe bauen. Notation: y = f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */
+   Punkte wählen, dann die Aufgabe bauen. Notation: f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */
 var MT = (function () {
 'use strict';
 
@@ -2320,7 +2350,7 @@ function linTex(m, n, st, nFirst) {
   if (nFirst) return T(n, st) + (m.sgn() > 0 ? ' + ' : ' - ') + mxTex(m.abs(), st);
   return mxTex(m, st) + (n.sgn() > 0 ? ' + ' : ' - ') + T(n.abs(), st);
 }
-function fnTex(name, m, n, st, nFirst) { return 'y = ' + name + '(x) = ' + linTex(m, n, st, nFirst); }
+function fnTex(name, m, n, st, nFirst) { return name + '(x) = ' + linTex(m, n, st, nFirst); }
 /* m · x0 + n ausgeschrieben (zum Einsetzen) */
 function substTex(m, n, x0, st) {
   m = F.of(m); n = F.of(n);
@@ -2612,7 +2642,7 @@ GEN.L10 = function (R, d) {
     else { p = R.pick([5, 6, 8, 10, 12]); L = R.pick([2, 4, 5, 8, 10]); }
     m = F(p, 100); h = m.mul(L);
     q = (L < 100 ? 'Eine Rampe' : 'Eine Straße') + ' steigt auf $' + L + '\\text{ m}$ waagerechter Strecke um $' + T(h, 'd') + '\\text{ m}$. Berechne die Steigung in Prozent.';
-    c.line(['t', 'Die Straße beginnt im Ursprung: '], ['m', 'y = f(x) = m \\cdot x']);
+    c.line(['t', 'Die Straße beginnt im Ursprung: '], ['m', 'f(x) = m \\cdot x']);
     c.line(['t', 'Sie geht durch '], ['m', 'P(' + L + '|' + T(h, 'd') + ')'], ['t', ', also '], ['m', 'x = ' + L], ['t', ' und '], ['m', 'y = ' + T(h, 'd')], ['t', ':']);
     c.row(T(h, 'd'), 'm \\cdot ' + L, '{:}\\,' + L);
     c.row('m', '\\frac{' + T(h, 'd') + '}{' + L + '} = ' + T(m, 'd'));
@@ -2689,7 +2719,7 @@ GEN.L12 = function (R) {
 };
 
 /* ==================== Quadratische Funktionen Q1–Q10 ====================
-   Scheitelpunktform y = f(x) = a(x − d)² + e mit S(d|e), Normalform ax² + bx + c, Nullstellenform a(x − x₁)(x − x₂).
+   Scheitelpunktform f(x) = a(x − d)² + e mit S(d|e), Normalform ax² + bx + c, Nullstellenform a(x − x₁)(x − x₂).
    Quadratische Gleichungen nur mit der pq-Formel (wie bei Gleichungen lösen), vorher durch die Zahl vor x² teilen. */
 TYPES.push(
   { id: 'Q1', name: 'Scheitelpunkt und Öffnung', kind: 'calc', txt: 'Gib den Scheitelpunkt $S$ an. Ist die Parabel nach oben oder unten geöffnet, gestreckt oder gestaucht?' },
@@ -2718,7 +2748,7 @@ function nfTex(a, b, c, st, v) {
   return o ? o + addTex(c, st) : T(c, st);
 }
 function zfTex(a, x1, x2, st) { return preTex(a, st) + brTex(x1, st) + brTex(x2, st); }
-function fq(tex, name) { return 'y = ' + (name || 'f') + '(x) = ' + tex; }
+function fq(tex, name) { return (name || 'f') + '(x) = ' + tex; }
 /* Zahl für x einsetzen: a·(x0)² + b·x0 + c bzw. a·(x0 − d)² + e */
 function times(a, t, st) { a = F.of(a); return a.eq(1) ? t : a.eq(-1) ? '-' + t : T(a, st) + ' \\cdot ' + t; }
 function inNf(a, b, c, x0, st) {
@@ -3288,7 +3318,7 @@ NEU.L15punkte = function (R, d, tr, k) {
   var name = function () { return '$' + pt('A', A[0], A[1], false, 'd') + ', \\; ' + pt('B', B[0], B[1], false, 'd') + '$'; };
   if (d === 2 && k === 0) {                                    // Sonderfall: waagerecht oder senkrecht
     var w = R.f() < 0.5, p = R.nz(-3, 3), u = R.int(-3, 0), v = R.int(1, 3); A = w ? [F(u), F(p)] : [F(p), F(u)]; B = w ? [F(v), F(p)] : [F(p), F(v)];
-    if (w) { c.line(['t', 'Gleiche y-Koordinate: waagerechte Gerade, '], ['m', 'm = 0'], ['t', '.']); c.line(['m', 'y = f(x) = ' + p]); }
+    if (w) { c.line(['t', 'Gleiche y-Koordinate: waagerechte Gerade, '], ['m', 'm = 0'], ['t', '.']); c.line(['m', 'f(x) = ' + p]); }
     else { c.line(['t', 'Gleiche x-Koordinate: senkrechte Gerade.']); c.line(['m', 'x = ' + p], ['t', '  (keine Funktion)']); }
     return { q: name(), sol: c.rows, ks: plot(w ? F(0) : null, F(p), [werte(A).concat(['A', 'ro']), werte(B).concat(['B', 'ro'])], null, p), giv: { A: werte(A), B: werte(B) }, ans: w ? { m: 0, n: p } : { x: p } };
   }
@@ -3334,7 +3364,7 @@ function versteckt(R, art) {
 function konst(R, d) { return d === 0 ? F(R.nz(-8, 8)) : F(R.pick([-9, -7, -5, -3, 3, 5, 7, 9]), 2); }
 NEU.L16verlauf = function (R, d) {
   var c = new Ctx(), m, n, q, st = 'f', o, z = R.f() < 0.25;
-  if (d === 2) { o = versteckt(R, R.f() < 0.35 ? 'const' : 'lin'); m = o.m; n = o.n; q = 'y = f(x) = ' + o.tex; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
+  if (d === 2) { o = versteckt(R, R.f() < 0.35 ? 'const' : 'lin'); m = o.m; n = o.n; q = 'f(x) = ' + o.tex; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
   else {
     if (d === 0) m = F(R.nz(-6, 6)); else { o = mStufe(R); m = o.m; st = o.st; }
     n = F(R.int(-8, 8)); if (z) { m = F(0); n = konst(R, d); st = 'd'; }
@@ -3392,10 +3422,10 @@ NEU.L16linear = function (R, d, tr, k) {
   if (d === 0) {
     m = F(R.nz(-6, 6)); n = art === 'l' ? F(R.nz(-8, 8)) : F(0); tex = linTex(m, n);
     if (art === 'n') { if (R.f() < 0.6) { tex = nfTex(R.pick([1, 1, 2, 3]), 0, R.int(-5, 5)); grund = 'x steht im Quadrat'; } else { tex = '\\frac{' + R.pick([6, 8, 10, 12]) + '}{x}'; grund = 'x steht im Nenner'; } }
-    q = '$y = f(x) = ' + tex + '$';
+    q = '$f(x) = ' + tex + '$';
   } else {
     var o = R.pick(ZUORD.filter(function (z) { return z.art === art; })), a = R.pick(o.w); tex = o.y(a); grund = o.g; q = o.q(a); if (art !== 'n') { m = o.m(a); n = o.n(a); }
-    c.line(['m', 'y = f(x) = ' + tex]);
+    c.line(['m', 'f(x) = ' + tex]);
   }
   if (art === 'n') c.line(['t', grund + ': nicht linear, also auch nicht proportional.']);
   else {
@@ -3406,7 +3436,7 @@ NEU.L16linear = function (R, d, tr, k) {
 };
 NEU.L16nullst = function (R, d, tr, k) {
   var c = new Ctx(), m = F(0), n, q, st = 'd', o, a = (d === 0 ? ['eins', 'keine'] : d === 1 ? [R.pick(['eins', 'eins', 'alle']), 'keine'] : [R.pick(['eins', 'alle']), R.pick(['keine', 'eins'])])[k];
-  if (d === 2) { o = versteckt(R, { eins: 'lin', keine: 'const', alle: 'null' }[a]); m = o.m; n = o.n; q = '$y = f(x) = ' + o.tex + '$'; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
+  if (d === 2) { o = versteckt(R, { eins: 'lin', keine: 'const', alle: 'null' }[a]); m = o.m; n = o.n; q = '$f(x) = ' + o.tex + '$'; c.row('f(x)', o.mid); c.row('', linTex(m, n)); }
   else {
     if (a === 'eins') { if (d === 0) m = F(R.nz(-6, 6)); else { o = mStufe(R); m = o.m; st = o.st; } n = F(R.int(-8, 8)); } else n = a === 'keine' ? konst(R, d) : F(0);
     q = '$' + fnTex('f', m, n, st, d === 1 && R.f() < 0.4) + '$';
@@ -4360,13 +4390,13 @@ function headHTML(){
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
     const nurL15=sheet.groups.every(g=>g.typ==='L15');        // eine Zeile spart den Platz für ein zweites Paar auf der ersten Seite
-    if(lin&&!nurL15&&!sheet.groups.every(g=>g.typ==='L19'))L.push('Lineare Funktion: '+K('y = f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
+    if(lin&&!nurL15&&!sheet.groups.every(g=>g.typ==='L19'))L.push('Lineare Funktion: '+K('f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
     if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'. Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
     if(nur&&has('L2'))L.push('Zeichnen: Wertetabelle anlegen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, mit dem Lineal verbinden.');
     if(nur&&has('L3'))L.push('Ablesen: '+K('n')+' an der y-Achse, '+K('m')+' mit dem Steigungsdreieck (nur Gitterpunkte benutzen).');
     if(has('L13'))L.push('Einsetzen: '+K('x')+' gegeben → ausrechnen, '+K('f(x)')+' gegeben → nach '+K('x')+' auflösen. Änderungen: '+K('{\\Delta y = m \\cdot \\Delta x}')+'.');
     if(has('L14'))L.push('Steigung: '+K('m = \\frac{\\Delta y}{\\Delta x} = \\frac{y_2 - y_1}{x_2 - x_1}')+', aus zwei Punkten oder mit dem Steigungsdreieck.');
-    if(has('L15'))L.push((nurL15?K('y = f(x) = mx + n')+': ':'Zeichnen ohne Tabelle: ')+'Start bei '+K('n')+' auf der y-Achse. '+K('m = \\frac{2}{3}')+' heißt: '+K('3')+' nach rechts, '+K('2')+' nach oben.');
+    if(has('L15'))L.push((nurL15?K('f(x) = mx + n')+': ':'Zeichnen ohne Tabelle: ')+'Start bei '+K('n')+' auf der y-Achse. '+K('m = \\frac{2}{3}')+' heißt: '+K('3')+' nach rechts, '+K('2')+' nach oben.');
     if(has('L16'))L.push(K('m > 0')+': steigt, '+K('m < 0')+': fällt, '+K('m = 0')+': waagerecht. Je größer '+K('|m|')+', desto steiler. Proportional heißt linear mit '+K('n = 0')+'.');
     if(has('L18'))L.push('Zuordnen: zuerst '+K('n')+' an der y-Achse vergleichen, dann '+K('m')+' mit einem Steigungsdreieck.');
     if(has('L19'))L.push('Ablesen: '+K('x')+' gegeben → senkrecht zum Graphen, '+K('f(x)')+' gegeben → waagerecht zum Graphen.');
@@ -4377,7 +4407,7 @@ function headHTML(){
     if(has('L24'))L.push('Fehler finden: Nur eine Zeile folgt nicht aus der Zeile davor. Danach wurde mit dem falschen Ergebnis richtig weitergerechnet.');
     if(has('L17'))L.push('Sachaufgabe: Anfangswert '+K('= n')+', Änderung pro Einheit '+K('= m')+' (negativ, wenn etwas abnimmt). Zum Schluss prüfen, ob du auf- oder abrunden musst.');
     if(nur&&(has('L6')||has('L8')))L.push('Nullstelle: '+K('f(x) = 0')+' setzen. Schnittpunkt: '+K('f(x) = g(x)')+' setzen.');
-    if(qua)L.push('Scheitelpunktform: '+K('y = f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'. Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
+    if(qua)L.push('Scheitelpunktform: '+K('f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'. Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
     if(nur&&has('Q3'))L.push('Zeichnen: Wertetabelle ausfüllen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, ohne Lineal verbinden. Der Scheitelpunkt steht in der Mitte der Tabelle.');
     if(nur&&(has('Q4')||has('Q8')))L.push('Gleichung aufstellen: Scheitelpunkt'+(has('Q8')?' (oder Nullstellen)':'')+' einsetzen, dann einen Punkt einsetzen und nach '+K('a')+' auflösen.');
     if(nur&&has('Q6'))L.push('Quadratische Ergänzung: die Hälfte der Zahl vor '+K('x')+' quadrieren, addieren und wieder abziehen.');
@@ -4481,7 +4511,7 @@ $('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.c
 const EXPL={
  L1:{e:'Die Gleichung steht in der Form $y = mx + n$.',s:['$m$ ist die Zahl vor dem $x$ (Steigung).','$n$ ist die Zahl ohne $x$ (y-Achsenabschnitt).','Vorzeichen mitnehmen. Steht nichts vor dem $x$, ist $m = 1$.'],a:'Bei $y = 4 - 0{,}5x$ ist $m = -0{,}5$ und $n = 4$. Die Reihenfolge spielt keine Rolle.'},
  L2:{e:'Du sollst den Graphen der Geraden zeichnen.',s:['Wertetabelle: $x$-Werte einsetzen und $y$ ausrechnen. Tipp: Taschenrechner-Modus „Table“.','Die Punkte ins Koordinatensystem eintragen.','Mit dem Lineal durch die Punkte zeichnen und mit dem Steigungsdreieck kontrollieren.'],a:'Alle Punkte müssen auf einer Geraden liegen. Sonst hast du dich verrechnet.'},
- L3:{e:'Der Graph einer Geraden ist gezeichnet.',s:['$n$ am Schnittpunkt mit der y-Achse ablesen.','Steigungsdreieck einzeichnen: $m = \\frac{\\Delta y}{\\Delta x}$ (nach oben positiv, nach unten negativ).','Gleichung aufschreiben: $y = f(x) = mx + n$.'],a:'Nur an Gitterpunkten ablesen. Liegt $n$ nicht auf einem Gitterpunkt, zwei Punkte ablesen und wie bei „Gerade durch zwei Punkte“ rechnen.'},
+ L3:{e:'Der Graph einer Geraden ist gezeichnet.',s:['$n$ am Schnittpunkt mit der y-Achse ablesen.','Steigungsdreieck einzeichnen: $m = \\frac{\\Delta y}{\\Delta x}$ (nach oben positiv, nach unten negativ).','Gleichung aufschreiben: $f(x) = mx + n$.'],a:'Nur an Gitterpunkten ablesen. Liegt $n$ nicht auf einem Gitterpunkt, zwei Punkte ablesen und wie bei „Gerade durch zwei Punkte“ rechnen.'},
  L4:{e:'Gegeben sind die Steigung $m$ und ein Punkt $P$.',s:['$m$ in $y = mx + n$ einsetzen.','Die Koordinaten von $P$ für $x$ und $y$ einsetzen.','Nach $n$ auflösen und die Gleichung aufschreiben.'],a:'Erst $x$, dann $y$: $P(2|5)$ heißt $x = 2$ und $y = 5$.'},
  L5:{e:'Gegeben sind zwei Punkte der Geraden.',s:['Steigung: $m = \\frac{y_2 - y_1}{x_2 - x_1}$.','Einen Punkt und $m$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Oben und unten in derselben Reihenfolge subtrahieren. Negative Zahlen in Klammern.'},
  L6:{e:'Gesucht ist die Stelle, an der der Graph die x-Achse schneidet.',s:['$f(x) = 0$ setzen.','Nach $x$ umstellen.','Nullstelle als Punkt angeben: $N(x|0)$.'],a:'An der Nullstelle ist $y = 0$, nicht $x = 0$.'},
@@ -4489,7 +4519,7 @@ const EXPL={
  L8:{e:'Gesucht ist der Punkt, in dem sich zwei Geraden schneiden.',s:['$f(x) = g(x)$ gleichsetzen.','Nach $x$ auflösen.','$x$ in $f$ einsetzen, um $y$ zu berechnen: $S(x|y)$.'],a:'Gleiche Steigung und verschiedenes $n$ ⇒ die Geraden sind parallel, es gibt keinen Schnittpunkt.'},
  L9p:{e:'Parallele Geraden haben dieselbe Steigung.',s:['$m_g = m_f$.','$m$ und $P$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Nur $n$ ändert sich, die Steigung bleibt gleich.'},
  L9n:{e:'Die Normale steht senkrecht auf $f$. Sie ist das Gegenstück zur Tangente.',s:['$m_f \\cdot m_g = -1$, also $m_g = -\\frac{1}{m_f}$.','$m_g$ und $P$ in $y = mx + n$ einsetzen.','Nach $n$ auflösen.'],a:'Kehrwert bilden und Vorzeichen wechseln: aus $2$ wird $-\\frac{1}{2}$.'},
- L10:{e:'Verkehrsschilder geben die Steigung in Prozent an.',s:['Prozent als Dezimalzahl: $12\\,\\% = 0{,}12 = m$.','Die Straße als Gerade durch den Ursprung: $y = f(x) = m \\cdot x$. Dabei ist $x$ die waagerechte Strecke und $y$ die Höhe.','Bekanntes einsetzen und nach der gesuchten Größe umstellen.'],a:'$100\\,\\%$ Steigung heißt $45^\\circ$, nicht senkrecht.'},
+ L10:{e:'Verkehrsschilder geben die Steigung in Prozent an.',s:['Prozent als Dezimalzahl: $12\\,\\% = 0{,}12 = m$.','Die Straße als Gerade durch den Ursprung: $f(x) = m \\cdot x$. Dabei ist $x$ die waagerechte Strecke und $y$ die Höhe.','Bekanntes einsetzen und nach der gesuchten Größe umstellen.'],a:'$100\\,\\%$ Steigung heißt $45^\\circ$, nicht senkrecht.'},
  L11:{e:'Der Steigungswinkel ist der Winkel zwischen Gerade und x-Achse.',s:['Es gilt $\\tan \\alpha = m$.','Winkel gesucht: $\\alpha = \\tan^{-1}(m)$ (Taschenrechner: SHIFT tan).','Steigung gesucht: $m = \\tan \\alpha$.'],a:'Der Taschenrechner muss auf Grad (DEG) stehen.'},
  Q1:{e:'Die Gleichung steht in der Scheitelpunktform $y = a(x - d)^2 + e$. Den Scheitelpunkt $S(d|e)$ kannst du ablesen.',s:['$d$ steht in der Klammer, aber mit umgekehrtem Vorzeichen: $(x - 3)^2$ heißt $d = 3$, $(x + 3)^2$ heißt $d = -3$.','$e$ ist die Zahl hinter der Klammer, mit ihrem Vorzeichen.','$a > 0$: nach oben geöffnet, $a < 0$: nach unten geöffnet.','Zahl ohne Vorzeichen größer als $1$: gestreckt (schmaler). Kleiner als $1$: gestaucht (breiter).'],a:'Fehlt die Klammer wie bei $x^2 + 4$, ist $d = 0$. Fehlt die Zahl am Ende, ist $e = 0$.'},
  Q2:{e:'Jede Parabel entsteht aus der Normalparabel $y = x^2$. In $y = a(x - d)^2 + e$ steht, was dabei passiert.',s:['$d$ verschiebt nach rechts oder links: $d > 0$ nach rechts, $d < 0$ nach links.','$e$ verschiebt nach oben oder unten: $e > 0$ nach oben, $e < 0$ nach unten.','$a$: strecken oder stauchen. Ist $a$ negativ, wird die Parabel zuerst an der x-Achse gespiegelt.'],a:'In der Klammer dreht sich das Vorzeichen um: $(x - 3)^2$ heißt $3$ nach rechts, $(x + 3)^2$ heißt $3$ nach links.'},

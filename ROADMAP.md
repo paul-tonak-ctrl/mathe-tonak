@@ -6,7 +6,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 ## 1. Themen und Material
 
 - [ ] **Steckbriefe für Schülerinnen und Schüler** · Ältere Themenbeschreibungen schrittweise in `steckbriefe/` zusammenführen. Daraus je Thema kurze Lernhilfen mit Beispiel, typischem Fehler, Selbsttest und passenden Übungsblättern entwickeln. Ein erster Entwurf steht im [Steckbrief Exponentialfunktionen](steckbriefe/exponentialfunktionen.md#beispiel-für-eine-schülerfassung).
-- [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt y = f(x) = a · bˣ. Die Verschiebung + c erst bei Bedarf einführen.
+- [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt f(x) = a · bˣ oder y = a · bˣ, je Aufgabe nur eines. Die Verschiebung + c erst bei Bedarf einführen.
 
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
@@ -18,6 +18,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] **Quadratische Funktionen Klasse 9** (#8) · 40 Lernziele aus dem [Steckbrief](steckbriefe/quadratische-funktionen.md) auf einer eigenen Seite mit drei Experimenten, Hilfe und mathematischen Tests. [Abgleich aller 103 Typen vor der Umsetzung](steckbriefe/quadratische-funktionen-abgleich.md).
 - [x] **Bestandsaufnahme beider Recherchen** · Lokale Detailfassungen in `material/steckbriefe/` mit Originalbeispielen, Hinweisen und drei Stufen je Typ. Die Auswahlfilter in `quadratisch-9.html` und `exponential-10.html` zeigen die erste Ausbaustufe. Die fünf bisherigen Schnappschüsse stimmen mit dem Stand vor der Umsetzung überein.
 - [x] **Neue Seiten überarbeitet** (18.12.2026) · Wurzelzeichen in den Lösungen, Klammern, realistische Zahlen, ausgewogene Mischung und neue Auswahl „Was möchtest du üben?“ mit „Genauer auswählen“ bei Quadratischen Funktionen (#8) und Exponentialfunktionen (#6)
+- [x] **Pauls Korrekturen zu #6 und #8** (18.12.2026) · Nachvollziehbare Stellen beim Parabelzeichnen, überall „Scheitelpunkt“, je Aufgabe nur y oder f(x) mit Erklärung, Kasten passend zum Aufgabentyp, Frage nach dem Logarithmus statt „Umfang“
 - [ ] **(P)** Neue Auswahl ansehen. Nach dem Okay auf Gleichungen, Terme, Trigonometrische Funktionen und Lineare/quadratische Funktionen übertragen
 - [ ] **Weitere Auswahl** · Die übrigen 63 Katalogeinträge für Klasse 9 und 56 für Klasse 10 nach Unterrichtsbedarf sichten. Bei der Auswahl zurückgestellte Methoden und bereits anderswo geübte Verfahren berücksichtigen.
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
