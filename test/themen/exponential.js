@@ -1,0 +1,151 @@
+// Kontrollrechnung aus Angaben, ausgegebenen Termen, Tabellen und Koordinaten.
+const assert=require('node:assert/strict');
+const MT=require('../../src/themen/exponential/gen.js');
+const TT=require('../../src/shared/terme.js');
+const film=require('../../src/themen/exponential/anim.js');
+const katex=require('../../docs/katex/katex.min.js');
+function eq(x,y){
+  if(Array.isArray(y)){assert.equal(x.length,y.length);y.forEach((v,i)=>eq(x[i],v));return}
+  if(typeof y==='number')assert(typeof x==='number'&&Math.abs(x-y)<1e-7,x+' ≠ '+y);
+  else assert.equal(x,y);
+}
+const plain=s=>s.replaceAll('{,}','.');
+const money=v=>Math.sign(v)*Math.floor(Math.abs(v)*100+.5000000001)/100;
+function check(t,render){
+  const {q,sol,typ,ans,giv,table,graph,l}=t;
+  const {a,b,c,n,limit,strict,target}=giv;
+  const f=x=>{
+    let v=a;
+    if(!Number.isInteger(x))return a*Math.exp(x*Math.log(b))+c;
+    for(let i=0;i<Math.abs(x);i++)v=x<0?v/b:v*b;
+    return v+c;
+  };
+  assert(sol.length>0&&q&&ans!==undefined);
+  for(const s of [q,...sol]){
+    assert(!/NaN|undefined|Infinity/.test(s),s);
+    assert.equal(s.split('$').length%2,1);
+    if(render)for(const m of s.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});
+    const printed=plain(s);
+    for(const m of printed.matchAll(/y=f\(x\)=(-?)(?:(\d+(?:\.\d+)?)\\cdot )?([\d.]+)\^\{x\}([+-][\d.]+)?/g)){
+      const A=(m[1]?-1:1)*Number(m[2]||1);
+      for(const x of [-1,0,1,2])eq(A*Number(m[3])**x+Number(m[4]||0),f(x));
+    }
+    const step=printed.match(/f\(([-.\d]+)\)=.*?(=|\\approx )([-.\d]+)\$/);
+    if(step)eq(+step[3],step[2]==='='?f(+step[1]):money(f(+step[1])));
+  }
+  if(graph)for(const [x,y] of graph.points){eq(y,f(x));assert(y<=8*graph.step&&y>=0)}
+  if(table&&!['A06','A07'].includes(typ))table.xs.forEach((x,i)=>eq(table.ys[i],f(x)));
+  const rate=100*(b-1);
+  switch(typ){
+    case 'A01':{
+      const [u,v]=[...q.matchAll(/\$([\d.]+)\$/g)].map(m=>+m[1]);
+      eq(ans,[v-u,100*(v-u)/u,...(l===2?[100*(u-v)/v]:[])]);break;
+    }
+    case 'A02':case 'A04':{
+      const p=+plain(q).match(/\$([\d.]+)\\/)[1]/100;
+      const factor=1+(q.includes('sinkt um')?-p:p);
+      eq(ans,typ==='A02'?factor:[factor,p,...(l===2?[factor/2,p/2]:[])]);break;
+    }
+    case 'A03':eq(ans,100*(+plain(q).match(/b=([\d.]+)/)[1]-1));break;
+    case 'A05':{
+      const linear=!q.includes('aktuellen');eq(ans,[linear,linear?a+2*(f(1)-a):f(2)]);break;
+    }
+    case 'A06':{
+      const y=table.ys;
+      const same=fn=>y.slice(1).every((v,i)=>Math.abs(fn(v,y[i])-fn(y[1],y[0]))<1e-8);
+      eq(ans,same((x,y)=>x-y)?0:same((x,y)=>x/y)?1:2);break;
+    }
+    case 'A07':eq(ans,Math.max(0,table.ys.findIndex((v,i)=>Math.abs(v-money(f(i)))>1e-7)));break;
+    case 'A08':eq(ans,[a,b,+q.match(/B\((\d+)\)/)[1]]);break;
+    case 'A09':eq(ans,(f(n)-a)/a*100);break;
+    case 'A10':{
+      const {u,v,w}=giv;
+      const bad=[u-(f(1)-a),v-(a+u),w-v*b].map(v=>Math.abs(v)>1e-7);
+      eq(bad.filter(Boolean).length,1);eq(ans,[bad.indexOf(true)+1,f(2)]);break;
+    }
+    case 'B01':case 'E01':case 'E02':case 'E04':{
+      const pts=table?table.xs.flatMap((x,i)=>table.hidden.includes(i)?[]:[[x,table.ys[i]]]):graph?graph.points:
+        [...plain(q).matchAll(/\((\d+)\|([-\d.]+)\)/g)].map(m=>[+m[1],+m[2]]);
+      const [[x,y],[u,v]]=pts,B=((v-c)/(y-c))**(1/(u-x));
+      eq(ans,[(y-c)/B**x,B,...(typ==='E04'?[c]:[])]);break;
+    }
+    case 'B02':case 'B03':case 'B04':eq(ans,[a,b]);if(typ!=='B04')eq(b>1,typ==='B02');break;
+    case 'B05':eq(ans,f(t.context?4:n));break;
+    case 'B06':eq(ans,t.context?giv.m===f(2):strict?f(n)>limit+1e-8:f(n)>=limit-1e-8);break;
+    case 'B07':eq(ans,f(n)-f(giv.j));break;
+    case 'B08':eq(ans,+plain(q).match(/es \$([\d.]+)/)[1]/Math.pow(b,n));break;
+    case 'B09':eq(ans,100*((+plain(q).match(/auf \$([\d.]+)/)[1]/a)**(1/n)-1));break;
+    case 'B10':{
+      const m=plain(q).match(/In (\d+) h.*?\$([\d.]+)\$.*?für (\d+) h/);eq(ans,(+m[2])**(+m[3]/+m[1]));break;
+    }
+    case 'C02':eq(ans,a!==0&&b!==1&&b>0);break;
+    case 'C03':case 'C08':eq(ans,graph.points.map(p=>p[1]));break;
+    case 'C04':eq(ans,giv.lists.findIndex(s=>s.every((v,i)=>Math.abs(v-f(i))<1e-7)));break;
+    case 'C05':eq(ans,[n,f(n)]);break;
+    case 'C06':eq(ans,f(n));break;
+    case 'C07':eq(ans,Math.abs(giv.y-f(n))<1e-7);break;
+    case 'D01':eq(ans,f(2)>f(1));break;
+    case 'D02':eq(ans,[c,Math.sign(f(2)-c)]);break;
+    case 'D03':eq(ans,[c,f(2)>f(1)]);break;
+    case 'D04':eq(ans,f(0));break;
+    case 'D05':eq(ans,(f(0)-c)*c<0);break;
+    case 'F01':eq(ans,[a,b,b>1?(strict?'>':'\\ge '):(strict?'<':'\\le '),limit]);break;
+    case 'F02':assert((f(ans[0])-limit)*(f(ans[1])-limit)<0);eq(ans[1]-ans[0],1);break;
+    case 'F03':case 'F04':case 'F05':case 'F08':case 'G07':
+      if(ans===null)assert((target-c)/a<=0);
+      else eq(f(ans),t.context?limit:target);break;
+    case 'G01':eq(f(ans)/a,b>1?2:.5);break;
+    case 'G02':eq(ans,f(+q.match(/nach (\d+)/)[1]/(l===2?60:1)/giv.T));break;
+    case 'G09':{
+      const meets=x=>strict?(f(x)-limit)*Math.sign(rate)>0:(f(x)-limit)*Math.sign(rate)>=0;
+      assert(Number.isInteger(ans)&&ans>=0&&meets(ans)&&(!ans||!meets(ans-1)));break;
+    }
+    default:assert.fail(typ);
+  }
+}
+module.exports=function(){
+  let count=0,bad=0;
+  function verify(t,render=false){
+    try{check(t,render)}catch(e){if(++bad<=4)console.error(t,e)}count++;
+  }
+  assert.equal(new Set(MT.types.map(t=>t.id)).size,45);
+  for(let i=0;i<1e6;i++){
+    const code=String(i).padStart(6,'0'),s=MT.decode(code);
+    if(i<992160)eq(MT.encode(s),code);else eq(s,null);
+  }
+  for(const t of MT.types)for(let l=0;l<3;l++)for(const tr of [false,true])for(let i=0;i<64;i++)
+    verify(MT.oneTask(t.id,l,tr,i),i<3);
+  for(let choice=0;choice<53;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
+    const s={choice,d,c,tr:c%2===0,seed:779},sheet=MT.makeSheet(s);
+    assert.deepEqual(MT.decode(sheet.code),s);
+    eq(sheet.groups.length*2,MT.CNT[c]);
+    for(const g of sheet.groups)for(const t of g.items){
+      if(choice>=8)eq(MT.byId[t.typ].choice,choice);
+      else if(!t.context)assert(MT.poolFor(choice).includes(MT.byId[t.typ]));
+      verify(t,t.context);
+    }
+    for(const g of [...sheet.grund,...sheet.mehr])for(const x of g.items){assert.equal(TT.check(x),'');count++}
+  }
+  assert.equal(film.demos.length,4);
+  film.fields.forEach((controls,i)=>{
+    for(const frame of film.demos[i]){
+      eq(frame.length,controls.length);
+      controls.forEach(([,min,max,step],j)=>{
+        assert(frame[j]>=min&&frame[j]<=max);
+        assert(Number.isInteger((frame[j]-min)/step));
+      });
+      const m=film.model(i,frame);
+      assert(m.points.flat().every(Number.isFinite));
+      if(i===1)assert(m.points[m.first]);
+      count++;
+    }
+  });
+  for(let h=.5;h<=8;h+=.5)for(const strict of [0,1]){
+    const z=film.model(1,[h,0,strict]);
+    eq(z.first,Math.max(0,strict?Math.floor(Math.log2(8/h))+1:Math.ceil(Math.log2(8/h))));
+    const {u,v}=film.model(3,[h/2-2]);eq(Math.log2(v),u);
+    const p=film.model(2,[h-4,.75,-2]);eq(p.f(1)+2,.75*(p.f(0)+2));
+    const r=film.model(0,[4]);eq(r.f(1),r.g(1));eq(r.f(2)-r.g(2),1);count+=4;
+  }
+  return {name:'Exponentialfunktionen',count,bad};
+};

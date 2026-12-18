@@ -1,12 +1,12 @@
 # Quadratische Funktionen · Klasse 9
 
-**Didaktischer Steckbrief zur Freigabe · mathe-tonak · 18.12.2026**
+**Didaktischer Steckbrief · Version 1 · mathe-tonak · 18.12.2026**
 
 Ziel ist, dass Lernende dieselbe Parabel in Tabelle, Zeichnung, Gleichung und Situation wiedererkennen und ihre Ergebnisse prüfen können. Die erste neue Übung sollte drei Fragen am selben Graphen auseinanderhalten. Liegt P auf der Parabel? Wo schneidet sie die y-Achse? Wo liegen ihre Nullstellen?
 
-## Vorschlag für die erste Freigabe
+## Umgesetzt in der ersten Auswahl
 
-Eine eigene Seite für Klasse 9 schützt die bisherige Auswahl in Klasse 10. Ich schlage zunächst 40 Lernziele der Stufe G vor. Dazu gehören auch Aufgaben, die bestehende Generatoren liefern können. In den übrigen 63 Katalogeinträgen sind sowohl spätere Erweiterungen als auch bewusst zurückgestellte Methoden enthalten.
+Eine eigene Seite für Klasse 9 schützt die bisherige Auswahl in Klasse 10. Unter #8 sind 40 Lernziele der Stufe G in Basis, Standard und Experte einzeln wählbar. Dazu gehören auch Aufgaben, die bestehende Generatoren liefern können. In den übrigen 63 Katalogeinträgen sind sowohl spätere Erweiterungen als auch bewusst zurückgestellte Methoden enthalten.
 
 | Block | Katalognummern | Prüffrage am Ende |
 |---|---|---|
@@ -16,9 +16,9 @@ Eine eigene Seite für Klasse 9 schützt die bisherige Auswahl in Klasse 10. Ich
 | 4 · Nullstellen und Aufstellen (6) | E01, E02, E07, E13, F02, F05 | Passen alle errechneten Stellen zu den gegebenen Bedingungen? |
 | 5 · Vergleich und Modell (8) | G01–G04, H03, H05, H08, H09 | Liegt der Punkt auf beiden Graphen und im zulässigen Bereich? |
 
-Die Größe dieser ersten Auswahl ist eine Empfehlung. Der gesamte Katalog bleibt unten nach Lernzielen gegliedert. Für neue Blätter schlage ich „Standard“, sechs Aufgaben und zunächst keinen Taschenrechner vor. Kurze Sachaufgaben ab Standard wären eine neue Option in Klasse 9 und brauchen eine eigene Freigabe.
+Die Seite startet mit sechs Teilaufgaben auf Standard ohne Taschenrechner. Ab sechs Teilaufgaben kann in gemischten Blättern ab Standard eine Anwendung vorkommen. Die drei interaktiven Beispiele zeigen Veränderungen der Parabel, Schnittpunkte und die Durchfahrt unter einem Bogen. Beispielblatt #8-010143 verbindet Tabellen, Ablesen und Schnittpunkte.
 
-## Bestand und Grenzen
+## Bestand vor der Umsetzung
 
 Im Stand eac6343 gibt es keine Klasse-9-Seite. Der Katalog umfasst 103 Lernziele in neun Bereichen mit je drei Varianten. Die Einordnung der Recherche (76 G, 17 H, 10 Zusatz) beschreibt den Inhalt. Basis, Standard und Experte verändern die Anforderungen innerhalb dieses Inhalts. Eine leichte Aufgabe zu einem H-Thema bleibt im H-Bereich. Die Häufigkeitsangaben sind Schätzungen.
 
@@ -45,7 +45,7 @@ Die folgende Auswahl gilt für reguläre rein quadratische Blätter mit Schwerpu
 | Q9 Schnittpunkte | entfällt | schräge Gerade | auch zweite Parabel, Tangente und kein Treffer | gleiches a ausgeschlossen, keine irrationalen Schnittstellen |
 | Q10 Anwendungen | entfällt | entfällt | gelegentlich | Wurfhöhe, Landung, Brücke und Zaun. Ab sechs Aufgaben außerhalb „Zeichnen und Ablesen“ |
 
-Bei eac6343 gibt Q8 den Ansatz zum Scheitel oder zu den Nullstellen an. Beim Brückenbogen in Q10 ist f(x) = ax² + c vorgegeben. Gegenüber 9cf8611 unterscheiden sich dadurch 99 von 1.003 gespeicherten Stichproben unter #3. Nach Herausrechnen genau dieser Textänderungen stimmen alle 1.003 Fingerabdrücke überein. Der Arbeitsstand vom 18.12. kürzt den Hinweis bei verschobenem Scheitel wieder. Die Lernziele bleiben gleich. Vor der Umsetzung den dann aktuellen Stand als Vergleichsbasis sichern.
+Bei eac6343 gibt Q8 den Ansatz zum Scheitel oder zu den Nullstellen an. Beim Brückenbogen in Q10 ist f(x) = ax² + c vorgegeben. Gegenüber 9cf8611 unterscheiden sich dadurch 99 von 1.003 gespeicherten Stichproben unter #3. Nach Herausrechnen genau dieser Textänderungen stimmen alle 1.003 Fingerabdrücke überein. Der Arbeitsstand vom 18.12. kürzt den Hinweis bei verschobenem Scheitel wieder. Die Lernziele bleiben gleich. Als Vergleichsbasis für die Umsetzung dient 26f47c5.
 
 **Zählweise.** Im zusätzlichen Register für die reguläre Blattauswahl stehen 61 fehlende Typen. Es berücksichtigt die Rechenschritte B13, E01, E09 und H04 bereits als Teilabdeckung, zählt F10 als fehlend und schließt E08 in die Fehlzahl ein. Hier zählen diese vier Rechenschritte noch nicht als eigenständige Aufträge. F10 hat mit dem Aufbau der Produktform in Q8 eine Teilabdeckung und E08 wird separat ausgewiesen. So ergeben sich 61 + 4 − 1 − 1 = 63. Bei beiden Zählweisen ist D02 der einzige durchgehend passende Typ.
 
@@ -86,16 +86,16 @@ Die vier Wege bleiben Erklärung, Schritte, zweites Beispiel und ganzes Blatt de
 - **C09, E01, G04.** Eine Horizontale über den Scheitel bewegen, dann eine schräge Gerade parallel verschieben. Vor jedem Schritt die Zahl der Schnittpunkte schätzen lassen. Berührung mit dem verschwindenden pq-Radikanden verbinden.
 - **H03–H07.** Ein Rechteck unter einem Bogen verschieben. Beide oberen Ecken mitführen, die kleinere freie Höhe entscheidet. Die statische Skizze reicht für die Druckversion.
 
-## Entscheidungen vor der Umsetzung
+## Methodische Entscheidungen
 
 Für Funktionsblätter bleibt pq der Rechenweg für neu zu berechnende quadratische Nullstellen. E08 (abc) entfällt. E03, E05, E06 und E12 als Verfahrenstraining in #1 nutzen. Bei E04 den Ausgangsterm beibehalten, für die Rechnung ausmultiplizieren und normieren. E09 und E11 als alternative Lösungsverfahren zurückstellen. E10 über das Vorzeichen von (p/2)² − q. Die existierende Produktvariante in Q7 bleibt unverändert.
 
 B08 zunächst als visuelle Hilfe neben der Wertetabelle. Eine eigenständige Skizze ohne Tabelle wäre eine Erweiterung. H01 als begründete Graphenwahl oder eigene Skizze, keine Auswahl zwischen drei Termen. B11 als vollständige Zuordnung. F03 präzisieren, damit bei gesuchtem e nur a und d bekannt sind.
 
-## Spätere Abnahme
+## Prüfkriterien für den Gesamtkatalog
 
 Aus gedruckten Angaben unabhängig Koeffizienten bestimmen, jede Umformung prüfen, Scheitel und Achse aus −b/(2a) gegenrechnen. Alle Nullstellen und Schnittpunkte einsetzen und die Vollständigkeit über den Grad und die Diskriminante der Differenz prüfen. Gezielte Fälle für Doppelwurzel, identische Graphen, keine Lösung, a = 0, widersprüchliche Bedingungen und offene Ränder ergänzen. Tabellen, Zeichnung und Maßstab mit dem Term vergleichen. Modellgrenzen, Einheiten und Nachbarwerte bei ganzzahligen Optima prüfen. Bei freien Entwürfen die Bedingungen der Musterlösung testen und weitere gültige Lösungen ausdrücklich zulassen.
 
-**Kompatibilität.** Eigene Seite /9/quadratische-funktionen/ mit eigener sechsstelliger Kodierung und der bei Arbeitsbeginn nächsten freien Kennung (derzeit 8) vorschlagen. In #3 belegen die alten Typen 000000–969215, die linearen Erweiterungen 969216–999791. Die restlichen 208 Nummern reichen für die geplanten Einstellungen samt Varianten nicht aus. Weder ALT, NVAR, Reihenfolge noch Zufallsaufrufe der bestehenden Generatoren verändern. Klasse 8 nutzt denselben Kern.
+**Kompatibilität.** Die Seite /9/quadratische-funktionen/ hat die Kennung #8 und 900 Varianten je Einstellung. Der Test in test/themen/quadratische-funktionen.js prüft auch den sechsstelligen Nummernraum. In #3 belegen die alten Typen 000000–969215, die linearen Erweiterungen 969216–999791. Die restlichen 208 Nummern reichen für die geplanten Einstellungen samt Varianten nicht aus. Weder ALT, NVAR, Reihenfolge noch Zufallsaufrufe der bestehenden Generatoren verändern. Klasse 8 nutzt denselben Kern.
 
 **Nachweise im Projekt.** src/themen/funktionen/gen.js (Q1–Q10, BY_Q, available, makeSheet, encode/decode), app.html und bild.js, src/themen/gleichungen/gen.js, src/shared/terme.js, test/themen/funktionen.js. Die lokale Detailfassung unter material/steckbriefe/quadratisch-9.html enthält die 103 Einzelabgleiche mit Stufen, Beispielen und Fehlerhinweisen.

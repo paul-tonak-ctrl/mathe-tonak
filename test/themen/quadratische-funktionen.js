@@ -1,0 +1,201 @@
+// Klasse 9. Die Funktionsgleichungen aus Aufgabe und Lösung zurücklesen.
+// Unabhängig vom Generator über Werte, Differenzen, Diskriminante und Punktproben prüfen.
+const assert=require('node:assert/strict');
+const MT=require('../../src/themen/quadratische-funktionen/gen.js');
+const TT=require('../../src/shared/terme.js');
+const film=require('../../src/themen/quadratische-funktionen/anim.js');
+const katex=require('../../docs/katex/katex.min.js');
+const near=(x,y)=>assert(Math.abs(x-y)<1e-7,x+' ≠ '+y);
+const tex=s=>s.replaceAll('{,}','.');
+const sample=(s,x)=>{
+  const expr=tex(s).replace(/^-([xt(])/,"-1*$1").replace(/\^2/g,'**2').replace(/([0-9x)])(?=[x(t])/g,'$1*').replace(/\)\(/g,')*(');
+  if(!/^[\d.()+\-*xt]+$/.test(expr))throw Error('Unerwarteter Term '+expr);
+  return Function('x','t','return '+expr)(x,x);
+};
+const formats=new Set();
+function checkTex(line){
+  assert(!line.includes('undefined')&&!line.includes('NaN')&&!line.includes('Infinity'));
+  assert.equal(line.split('$').length%2,1);
+  for(const [,s] of line.matchAll(/\$([^$]*)\$/g)){
+    assert(!s.includes('−')&&!s.includes('+-'));
+    if(!formats.has(s)){
+      katex.renderToString(s,{throwOnError:true,strict:'error'});
+      formats.add(s);
+    }
+  }
+}
+function check(t,tr){
+  const {typ,q,sol,giv:v,ans:z,l}=t;
+  const {a,d,e,x,y,m,n,target}=v;
+  const b=-2*a*d,c=a*d*d+e;
+  const f=u=>(a*u+b)*u+c, g=u=>m*u+n;
+  const lines=tex(sol.join('\n')), printed=tex(q);
+  const number=u=>String(+u.toFixed(8));
+  const point=(u,w)=>'('+number(u)+'|'+number(w)+')';
+  const has=s=>assert(lines.includes(s),'Fehlt: '+s);
+  const compare=(s,fn)=>[-3,0,.5,2].forEach(u=>near(sample(s,u),fn(u)));
+  assert(q&&sol.length);[q,...sol].forEach(checkTex);
+  if(!['A02','B01','F02','H03'].includes(typ)){
+    for(const [,name,s] of (printed+'\n'+lines).matchAll(/\$(?:y=)?([fgh])\([xt]\)=([^$]+)\$/g)){
+      if((typ==='C09'||typ==='E13'||typ==='H09')&&Number(s)===target)continue;
+      const fn=name!=='g'?f:typ==='B03'?u=>v.b*u*u:typ==='A06'?g0=>m*g0+e:typ==='A09'?u=>f(u)+u-v.pts[0][0]:g;
+      compare(s,fn);
+    }
+  }
+  if(t.table){
+    const {xs,ys,holes}=t.table;
+    assert.equal(xs.length,ys.length);
+    xs.forEach((u,j)=>{near(f(u),ys[j]);if(j)assert(u>xs[j-1])});
+    for(const j of holes)near(xs[j],(xs[j-1]+xs[j+1])/2);
+    assert.deepEqual(z.ys,ys);
+  }
+  if(t.graph){
+    for(const [u,w] of [...t.graph.points,...t.graph.given||[]]){
+      near(f(u),w);assert(Math.abs(u)<=3.5*t.graph.scale&&Math.abs(w)<=4.5,'Punkt außerhalb des Bildes');
+    }
+    const edge=3.5*t.graph.scale;
+    assert(Math.min(f(-edge),f(edge),e)<4.5&&Math.max(f(-edge),f(edge),e)>-4.5);
+  }
+  const roots=(xs,m0,n0,domain=()=>true)=>{
+    const D=(b-m0)**2-4*a*(c-n0);
+    const all=D<0?[]:D===0?[(m0-b)/(2*a)]:[1,-1].map(s=>(m0-b+s*Math.sqrt(D))/(2*a));
+    assert.equal(xs.length,all.filter(domain).length);
+    assert.equal(new Set(xs).size,xs.length);
+    for(const u of xs){
+      near(f(u),m0*u+n0);assert(domain(u));if(!tr)assert(Number.isInteger(u*16));
+    }
+  };
+  // Prüft auch die gedruckte Normalisierung und alle numerischen pq-Ergebniszeilen.
+  const pq=(dm,dn)=>{
+    const norm=[...lines.matchAll(/\$0=([^$\\]+)(?:\\quad [^$]*)?\$/g)];
+    assert(norm.length);
+    compare(norm[0][1],u=>f(u)-dm*u-dn);
+    compare(norm.at(-1)[1],u=>(f(u)-dm*u-dn)/a);
+    const p=(b-dm)/a,q=(c-dn)/a;
+    has('p='+number(p)+',\\quad q='+number(q));
+    const r=p*p/4-q;
+    if(r<0){has('Keine reelle Lösung');return}
+    const vals=[...lines.matchAll(/[xt]_([12])(=|\\approx)(-?[\d.]+)/g)];
+    assert.equal(vals.length,r?2:1);
+    vals.forEach(([,idx,op,val])=>{
+      const expected=-p/2+(idx==='1'?1:-1)*Math.sqrt(r);
+      near(+val,op==='='?expected:+expected.toFixed(2));
+    });
+  };
+  switch(typ){
+    case 'A02':
+      if(l===2){near(z.parameter,v.b);has('k='+v.b);assert(v.c!==0)}
+      else{
+        const expr=printed.split('f(x)=')[1].split('$')[0];
+        const diff=sample(expr,1)-2*sample(expr,0)+sample(expr,-1);
+        assert.equal(z.quad,!!diff);has(z.quad?'Quadratisch':'Linear');
+        compare(lines.split('f(x)=')[1].split('$')[0],u=>sample(expr,u));
+      }break;
+    case 'A04':case 'A05':case 'A10':case 'B09':
+      assert(t.table);if(typ==='A04'||typ==='A05')t.table.xs.forEach(u=>near(f(u),u*u));
+      if(t.graph)assert.deepEqual(t.graph.points,t.table.xs.map(u=>[u,f(u)]));break;
+    case 'A06':
+      v.xs.forEach((u,j)=>{near(z.ys[j],f(u));near(z.zs[j],m*u+e)});
+      for(const [name,vs] of [['f',z.ys],['g',z.zs]])has('\\Delta '+name+':\\ '+vs.slice(1).map((w,j)=>w-vs[j]).join(',\\;'));
+      break;
+    case 'A08':near(z.y,f(x));has('='+number(z.y));break;
+    case 'A09':v.pts.forEach(([u,w],j)=>{
+      assert.equal(z.matches[j][0],w===f(u));
+      if(l===2)assert.equal(z.matches[j][1],w===f(u)+u-v.pts[0][0]);
+    });break;
+    case 'B01':near(z.dy,f(0)-v.from);has(z.dy>0?'nach oben':'nach unten');break;
+    case 'B02':case 'B07':near(z.d,-b/(2*a));has('x='+number(d));if(typ==='B07')has('S'+point(d,e));break;
+    case 'B03':assert.equal(z.cmp,Math.sign(Math.abs(f(1))-Math.abs(v.b)));has(z.cmp===0?'Gleich breit':z.cmp>0?'f ist schmaler':'g ist schmaler');break;
+    case 'B05':near(z.dy,l===2?-e:e);has(d<0?'nach links':'nach rechts');has(e<0?'nach unten':'nach oben');break;
+    case 'B06':near(z.a,a);has('S'+point(d,e));assert(printed.includes(d<0?'nach links':'nach rechts'));break;
+    case 'C01':assert(t.graph.points.every(([x,y])=>Number.isInteger(2*x)&&Number.isInteger(2*y)));roots(z.xs,0,0);near(z.y,f(0));has('Y'+point(0,f(0)));has('S'+point(d,e));break;
+    case 'C02':near((v.u+z.v)/2,d);near(z.y,y);has(point(z.v,y));break;
+    case 'C03':near(z.d,(v.u+v.v)/2);has('x='+number(d));break;
+    case 'C04':assert.equal(z.left,f(d-1)<f(d)?'steigend':'fallend');assert.notEqual(z.left,z.right);has(z.left);has(z.right);break;
+    case 'C05':
+      if(l===2){
+        assert.equal(tex(z.w),a>0?'('+number(e)+';'+number(f(v.hi))+']':'['+number(f(v.hi))+';'+number(e)+')');
+      }else assert.equal(tex(z.w),a>0?'['+e+';\\infty)':'(-\\infty;'+e+']');
+      has('W='+tex(z.w));has('D='+z.domain);break;
+    case 'C06':case 'F05':
+      near(f(z.d),z.e);near(f(z.d-1),f(z.d+1));
+      if(x!==undefined){near(f(x),y);near(z.a,(y-e)/(x-d)**2);has('a='+number(a))}
+      else has(f(d)<f(d+1)?'Minimum':'Maximum');break;
+    case 'C08':if(v.exclude){assert.equal(z.y,null);has('Kein Schnittpunkt')}else{near(z.y,c);has('Y'+point(0,c))}break;
+    case 'C10':has('S'+point(d,e));has('x='+d);if(l){roots(z.xs,0,0);pq(0,0);has('Y'+point(0,c))}break;
+    case 'D02':
+      assert.deepEqual(z.coeff,[a,b,c]);
+      for(const s of sol.slice(0,2))compare(s.slice(1,-1).split('=').at(-1),f);break;
+    case 'E01':
+      if(l===2){near(z.e,e);near(z.a,a);has('k='+e)}
+      else assert.equal(z.count,1+Math.sign(b*b-4*a*c));break;
+    case 'E02':v.candidates.forEach((u,i)=>{assert.equal(z.ok[i],f(u)===0);has('f('+number(u)+')='+number(f(u)))});break;
+    case 'C09':case 'E07':case 'E13':
+      roots(z.xs,0,target,u=>typ!=='C09'||l<2||u>=d);if(typ!=='E13')pq(0,target);break;
+    case 'F01':case 'F06':near(f(z.d),z.e);near(z.a,f(d+1)-f(d));has('S'+point(d,e));
+      if(typ==='F06'&&l===2){
+        const pts=t.graph.points;
+        assert.equal(pts.length,3);near(pts[1][0]+pts[2][0],2*d);
+        near(pts[1][1],pts[2][1]);has('f('+number(pts[2][0])+')=');
+        assert(pts.every(([u,w])=>Number.isInteger(2*u/t.graph.scale)&&Number.isInteger(2*w)));
+      }break;
+    case 'F02':
+      if(x===0)assert.equal(z.possible,y===0?'all':'none');else{near(z.a*x*x,y);has('='+number(a))}break;
+    case 'G01':case 'G03':
+      roots(z.points.map(p=>p[0]),m,n);
+      z.points.forEach(([u,w])=>{near(g(u),w);has(point(+u.toFixed(2),+w.toFixed(2)))});
+      if(typ==='G03')pq(m,n);break;
+    case 'G02':assert.equal(z.ok,f(x)===y&&g(x)===y);has(z.ok?'Ja':'Nein');break;
+    case 'G04':assert.equal(z.count,1+Math.sign((b-m)**2-4*a*(c-n)));has(['Passante','Tangente','Sekante'][z.count]);break;
+    case 'H03':{
+      const width=+printed.match(/ist \$([\d.]+)\$ m breit/)[1];
+      const ground=printed.includes('am Boden,')?0:+printed.match(/liegen \$([\d.]+)\$/)[1];
+      const peak=+printed.match(/Spitze liegt \$([\d.]+)\$/)[1];
+      near(width,2*v.w);near(z.e,peak);near(z.d,printed.includes('links am Bogen')?width/2:0);
+      near(f(d-width/2),ground);near(f(d+width/2),ground);
+      near(z.a*(width/2)**2+peak,ground);has('S'+point(d,e));compare(lines.match(/y=f\(x\)=([^$]+)/)[1],f);break;
+    }
+    case 'H05':near(z.height,(f(x)-v.road)*(l===2?100:1));assert(z.height>0);has(number(z.height));break;
+    case 'H08':near(z.d,-b/(2*a));near(z.e,f(z.d));near(z.gain,z.e-c);assert(a<0&&z.d>0&&c>0);has('S'+point(d,e));break;
+    case 'H09':pq(0,target);near(f(z.t),target);assert(z.t>d&&z.t>0);has('Nach $'+z.t+'$ s');break;
+    default:assert.fail('Ungeprüfter Typ '+typ);
+  }
+}
+
+module.exports=function(){
+  let count=0,bad=0;
+  assert.equal(new Set(MT.types.map(t=>t.id)).size,40);
+  for(let n=0;n<1000000;n++){
+    const code=String(n).padStart(6,'0'),s=MT.decode(code);
+    if(n>=993600)assert.equal(s,null);else assert.equal(MT.encode(s),code);
+  }
+  for(const t of MT.types)for(let l=0;l<3;l++)for(const tr of [false,true])for(let i=0;i<32;i++){
+    const it=MT.oneTask(t.id,l,tr,i);
+    try{check(it,tr)}catch(err){if(++bad<=5)console.error(it,err)}
+    count++;
+  }
+  for(let choice=0;choice<46;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
+    const s={choice,d,c,tr:c%2===1,seed:899};
+    const sheet=MT.makeSheet(s);
+    assert.equal(sheet.groups.length*2,MT.CNT[c]);
+    assert.deepEqual(MT.decode(sheet.code),s);
+    assert.deepEqual(MT.makeSheet(MT.decode(sheet.code)),sheet);
+    if(!choice){
+      const stories=sheet.groups.flatMap(g=>g.items).filter(t=>t.typ.startsWith('H'));
+      assert(stories.length<=(d&&MT.CNT[c]>=6?1:0));
+    }
+    for(const g of sheet.groups){
+      if(choice>=6)assert.equal(MT.byId[g.typ].choice,choice);
+      else if(choice)assert.equal(MT.byId[g.typ].block,choice);
+      for(const t of g.items){try{check(t,s.tr)}catch(err){console.error(t);throw err}count++}
+    }
+    for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
+  }
+  for(let i=-8;i<=8;i++){
+    const p=film.model(0,[i/4,1,-1]);near(p.f(0),p.f(2));near(p.f(1),-1);
+    const g=film.model(1,[i/2,1]);for(const [x,y] of g.points){near(y,g.g(x));near(y,g.f(x))}
+    const h=film.model(2,[i/4,2,3]);near(h.space,1-(Math.abs(i/4)+1)**2/4);
+    count+=3;
+  }
+  return {name:'Quadratische Funktionen (Klasse 9)',count,bad};
+};

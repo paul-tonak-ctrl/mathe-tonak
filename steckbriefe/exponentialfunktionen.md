@@ -1,6 +1,6 @@
 # Exponentialfunktionen · Klasse 10
 
-**Didaktischer Steckbrief zur Freigabe · mathe-tonak · 18.12.2026**
+**Didaktischer Steckbrief · Version 1 · mathe-tonak · 18.12.2026**
 
 Lernende sollen erklären können, auf welche Größe und auf welchen Zeitraum sich ein Faktor bezieht. Sie entscheiden, ob sie den Bestand, eine Rate, einen Zeitpunkt oder den ersten ganzen Schritt suchen. Zum Schluss prüfen sie die Aussage an einem unabhängigen Wert und am Sachzusammenhang.
 
@@ -28,9 +28,9 @@ Eine Pflanze ist anfangs 20 cm hoch. Im Modell wächst sie jede Woche um 10 % ih
 
 **Lösung.** Nach einer Woche ist die Pflanze 22 cm hoch. 10 % von 22 cm sind 2,2 cm. Der Prozentsatz bleibt gleich, die Höhe am Anfang jeder Woche ändert sich.
 
-## Vorschlag für die erste Freigabe
+## Umgesetzt in der ersten Auswahl
 
-Zuerst 30 Lernziele des Grundmodells, anschließend 15 zur Erweiterung. So lässt sich schon ohne Logarithmen ein vollständiger Weg von den Daten bis zur überprüften Prognose üben. Der zweite Teil verbindet ihn mit den reellen Funktionen der Klasse 10. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.
+Unter #6 sind 30 Lernziele des Grundmodells und 15 der Erweiterung einzeln in Basis, Standard und Experte wählbar. Die Seite startet mit sechs Teilaufgaben auf Standard mit Taschenrechner. Gemischte Blätter ab sechs Teilaufgaben enthalten einen Laborversuch in vier Teilen. Blatt #6-010143 zeigt den Einstieg mit Punkten und Tabelle, Blatt #6-895482 die Rekonstruktion aus zwei Punkten und der Asymptote. So lässt sich schon ohne Logarithmen ein vollständiger Weg von den Daten bis zur überprüften Prognose üben. Der zweite Teil verbindet ihn mit den reellen Funktionen der Klasse 10. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.
 
 | Teil | Katalognummern | Prüffrage am Ende |
 |---|---|---|
@@ -50,7 +50,7 @@ Zuerst 30 Lernziele des Grundmodells, anschließend 15 zur Erweiterung. So läss
 
 **Erster Tipp** „Auf welche Wassermenge beziehen sich die 20 % beim zweiten Spülgang?“ Beim zweiten Beispiel über mehrere Schritte zu einem früheren Bestand zurückrechnen. Die Animation zeichnet nach jeder Runde nur einen Punkt und hebt den zugehörigen Tabellenwert hervor.
 
-## Bestand und Grenzen
+## Bestand vor der Umsetzung
 
 In src/themen.js ist unter #6 die Seite /10/exponential/ vorgesehen. Im Stand eac6343 fehlen Generator, Themenseite und themenspezifische Tests. Damit fehlen alle 101 Aufträge in Basis, Standard und Experte. Die Recherche ordnet 45 Typen G, 48 Typen H und 8 der Vertiefung zu. Diese Einordnung bezieht sich auf den jeweiligen Schwerpunkt. Sie ist unabhängig von der Schwierigkeit und keine eigene Prüfung des Rahmenlehrplans.
 
@@ -103,12 +103,12 @@ Erklärung, Lösung in Schritten, zweites Beispiel und ganzes Blatt bleiben verf
 
 Großes, erst bei Bedarf geladenes Fenster, frei mit Rätsel oder aus der Hilfe ohne Zahlenergebnis. Feste Textflächen, Tastaturbedienung und Einzelschritte bei reduzierter Bewegung. Keine Hilfemarkierungen im Ausdruck.
 
-## Spätere Abnahme
+## Prüfkriterien für den Gesamtkatalog
 
 Für strukturierte Schülerantworten nennt die Recherche 83 automatisch prüfbare, 16 eingeschränkt prüfbare und zwei offene Typen. Auch bei einer offenen Frage wie I13 kann der Test das vorgeschlagene Beispiel rechnerisch prüfen. Die Beurteilung einer selbst erfundenen Geschichte braucht zusätzlich Kriterien für Einheiten, Zeitbezug, Startwert und Plausibilität.
 
 Aus gedruckten Zahlen, Tabellen, Achsen und Einheiten unabhängig nachrechnen. Rekursive Fortschreibung mit dem Potenzterm vergleichen. Alle Stützpunkte, Restabstände und Kontrollpunkte prüfen. Exponentialgleichungen in den Ausgangsterm einsetzen, Logarithmusargumente auf Positivität prüfen, Umkehrungen in beiden Richtungen testen. Wachsend und fallend, a < 0, b nahe 1, b = 1 als Sonderfall, Ziel auf der Asymptote, leere Lösung und Rundungsgrenze gezielt prüfen. Bei ganzzahligen Schwellen n = 0 sowie exakte Gleichheit und Vorgänger testen. Bei offenen Antworten überprüfbare Bedingungen und ein gültiges Beispiel liefern. Keine automatische Bewertung freier Texte versprechen.
 
-**Kompatibilität.** Eigene Kodierung unter der reservierten Kennung #6, Version 1. Unzulässige Kombinationen ausschließen. Jede zulässige Einstellung samt Variante und Einzeltyp muss sechsstellig hin und zurück lesbar sein. Keine bestehende Kennung oder ältere Nummer für die neue Auswahl verwenden. Gemeinsame Änderungen gegen die gespeicherten alten Blätter prüfen.
+**Kompatibilität.** Die Seite /10/exponential/ verwendet #6, Version 1, mit 780 Varianten je Einstellung. Der Test in test/themen/exponential.js prüft alle sechsstelligen Nummern sowie Aufgaben und Vorführschritte der vier interaktiven Beispiele. Unzulässige Kombinationen ausschließen. Jede zulässige Einstellung samt Variante und Einzeltyp muss sechsstellig hin und zurück lesbar sein. Keine bestehende Kennung oder ältere Nummer für die neue Auswahl verwenden. Gemeinsame Änderungen gegen die gespeicherten alten Blätter prüfen.
 
 **Nachweise im Projekt.** src/themen.js, src/shared/terme.js, src/shared/koord.js, src/themen/gleichungen/gen.js, src/themen/funktionen/gen.js und src/themen/trig-funktionen/anim.js. Die lokale Detailfassung unter material/steckbriefe/exponential-10.html enthält alle 101 Einzelabgleiche mit Stufen, Beispielen und Fehlerhinweisen.

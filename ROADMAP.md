@@ -1,6 +1,6 @@
 # mathe-tonak – Arbeitsliste
 
-Stand: 17.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
+Stand: 18.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
 Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss entscheiden oder etwas liefern
 
 ## 1. Themen und Material
@@ -14,10 +14,10 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] **Terme und Rechenregeln** (Kennung 2, Bereich Grundlagen): Typen T1–T13 und „Fehler finden“ im gemeinsamen Baustein `src/shared/terme.js` (Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“, https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT)
 - [x] Grundlagen-Training in Gleichungen ganz, in Funktionen die binomischen Formeln aus dem Baustein Terme (Trigonometrie behält ihre eigenen Aufgaben mit π und Bogenmaß)
 - [ ] **(P)** Terme und Rechenregeln ansehen: Aufgaben je Stufe, Fehlermuster, Kasten-Regeln, Bild zur binomischen Formel in der Hilfe
-- [~] **Exponentialfunktionen Klasse 10** (Kennung 6) · [Steckbrief](steckbriefe/exponentialfunktionen.md) mit Abgleich von 101 Typen in drei Stufen. **(P)** Inhaltsauswahl, Hilfsmittel und Reihenfolge freigeben. Erst danach Generatoren und Tests.
-- [~] **Quadratische Funktionen Klasse 9** · [Steckbrief](steckbriefe/quadratische-funktionen.md) mit Abgleich von 103 Typen in drei Stufen. **(P)** Eigene Seite, Methoden und Umfang freigeben. Erst danach Generatoren und Tests. Bestehende Blätter unter #3 und #7 unverändert erhalten.
-  - [x] [Einzelabgleich und Vorschlag für die ersten 40 Lernziele](steckbriefe/quadratische-funktionen-abgleich.md) · Alle 309 Kombinationen nach regulärer Stufe geprüft. Lokale Lesefassung mit Auswahlfilter unter `material/steckbriefe/klasse-9-freigabe.html`. **(P)** Freigabe steht aus.
-- [x] **Bestandsaufnahme beider Recherchen** · Lokale Detailfassungen in `material/steckbriefe/` mit Originalbeispielen, Hinweisen und drei Stufen je Typ. Der Filter in `quadratisch-9.html` zeigt den Vorschlag für 40 Lernziele, der in `exponential-10.html` für 30 auf G und 15 auf H (18.12.2026). **(P)** Auswahl vor Programmierung freigeben. Vor der Umsetzung alte Schnappschüsse separat sichern und vergleichen, da der Test sie bei offenen Versionen automatisch aktualisiert.
+- [x] **Exponentialfunktionen Klasse 10** (#6) · Erste Auswahl aus dem [Steckbrief](steckbriefe/exponentialfunktionen.md) mit 30 Lernzielen im Grundmodell und 15 in der Erweiterung. Vier Experimente, Laboraufgabe, Hilfe und mathematische Tests.
+- [x] **Quadratische Funktionen Klasse 9** (#8) · 40 Lernziele aus dem [Steckbrief](steckbriefe/quadratische-funktionen.md) auf einer eigenen Seite mit drei Experimenten, Hilfe und mathematischen Tests. [Abgleich aller 103 Typen vor der Umsetzung](steckbriefe/quadratische-funktionen-abgleich.md).
+- [x] **Bestandsaufnahme beider Recherchen** · Lokale Detailfassungen in `material/steckbriefe/` mit Originalbeispielen, Hinweisen und drei Stufen je Typ. Die Auswahlfilter in `quadratisch-9.html` und `exponential-10.html` zeigen die erste Ausbaustufe. Die fünf bisherigen Schnappschüsse stimmen mit dem Stand vor der Umsetzung überein.
+- [ ] **Weitere Auswahl** · Die übrigen 63 Katalogeinträge für Klasse 9 und 56 für Klasse 10 nach Unterrichtsbedarf sichten. Bei der Auswahl zurückgestellte Methoden und bereits anderswo geübte Verfahren berücksichtigen.
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
 - [x] **Lineare Funktionen Klasse 8** (Kennung 7, Seite `/8/lineare-funktionen/`): online seit 15.12.2026, von Paul angesehen. Nutzt Generator und Seite der Funktionen mit (`klasse8()` in `gen.js`, `vorlage` in `src/themen.js`), ohne quadratische Funktionen, Normale und Steigungswinkel.
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben

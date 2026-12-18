@@ -1,14 +1,20 @@
 # Quadratische Funktionen · Klasse 9
 
-**Steckbrief zur Freigabe mit Abgleich aller 103 Aufgabentypen · mathe-tonak · 17.12.2026**
+**Abgleich aller 103 Aufgabentypen · mathe-tonak · 17.12.2026**
+
+**Umsetzung vom 18.12.2026.** Die freigegebenen 40 Lernziele der fünf Blöcke sind unter [Quadratische Funktionen in Klasse 9](../docs/9/quadratische-funktionen/index.html) einzeln und kombiniert verfügbar. Jede Auswahl bietet Basis, Standard und Experte. Der folgende Abgleich beschreibt den Bestand vor der Erweiterung. Die übrigen 63 Katalogeinträge bleiben als mögliche Vertiefungen oder bewusst zurückgestellte Verfahren dokumentiert.
+
+Zum Ausprobieren eignet sich **#8-008118**. Aufgabe 1a verbindet die Wertetabelle mit dem Zeichnen, Aufgabe 2a fragt nach den Stellen zu einer vorgegebenen Höhe. In 3b muss man zuerst den Abstand vom rechten Rand in eine Stelle auf der x-Achse übersetzen. Die drei Animationen zu Parametern, Schnittpunkten und Durchfahrt arbeiten mit eigenen Beispielen.
+
+Mit Kennung 8 und 900 Varianten je Einstellung sind die Nummern 000000 bis 993599 belegt. Der Test prüft die Kodierung aller sechsstelligen Eingaben und vergleicht 552 vollständige Blätter nach erneutem Öffnen. Die fünf bisherigen Schnappschüsse sowie die vier unten genannten Blätter aus Klasse 10 blieben unverändert.
 
 ## Welche Lücke zuerst schließen?
 
 Auf den vorhandenen Blättern kann man die Nullstellen einer Parabel berechnen. Es fehlt ein eigener Auftrag, an derselben Parabel eine Punktprobe, den Schnitt mit der y-Achse und die Stellen zu einer vorgegebenen Höhe zu unterscheiden. Genau dort würde ich in Klasse 9 beginnen. Die Lernenden sollen ihre Antwort zuerst am Bild vorhersagen und sie dann am Term überprüfen.
 
-**Für die erste Freigabe empfehle ich 40 Lernziele in fünf Blöcken** auf einer eigenen Seite für Klasse 9. Die Auswahl unten deckt den Weg von der Wertetabelle bis zur Anwendung ab. Weitere Verfahren und Vertiefungen bleiben getrennt. Es handelt sich um einen Plan. Keine der neuen Aufgaben ist bereits programmiert.
+**Für die erste Freigabe empfehle ich 40 Lernziele in fünf Blöcken** auf einer eigenen Seite für Klasse 9. Die Auswahl unten deckt den Weg von der Wertetabelle bis zur Anwendung ab. Weitere Verfahren und Vertiefungen bleiben getrennt.
 
-## Was heute auf einem Blatt vorkommt
+## Bestand vor der Erweiterung
 
 Grundlage sind Pauls Datei „Quadratische_Funktionen_Klasse_9.html“ und der Stand 9cf8611. Die inzwischen in eac6343 ergänzten Ansatzhinweise für Q8 und Q10 verändern die Auswahl der Lernziele nicht. Die 49 in der Recherche aufgeführten Quellen wurden für diesen Vergleich nicht erneut ausgewertet. Die Häufigkeiten sind Schätzungen der Recherche. Ihr Inhaltsniveau (76 G, 17 H, 10 Zusatz) und die Schwierigkeit einer Aufgabe (Basis, Standard, Experte) sind zwei verschiedene Entscheidungen. H03 gehört zum Sachbereich H und hat das Inhaltsniveau G.
 
@@ -106,9 +112,9 @@ S(0|9) und P(6|0) liefern y = f(x) = ax² + 9. Einsetzen ergibt 0 = 36a + 9 und 
 
 ## Abnahme nach der Freigabe
 
-**Kompatibilität.** Eigene Seite unter /9/quadratische-funktionen/ mit eigener sechsstelliger Kodierung und der bei Arbeitsbeginn nächsten freien Kennung, zurzeit 8. Keine Kennung reserviert. Bei #3 belegen die alten Typen 000000–969215, die Erweiterungen 969216–999791. 208 Nummern bleiben übrig. Schon 40 Typen mit drei Stufen, zwei TR-Einstellungen und vier Anzahlen benötigen bis zu 960 Einstellungen vor der Variantenwahl. Auch #7 nutzt den bisherigen Kern. Reihenfolge, Zufallsaufrufe und Kodierung beider Themen unverändert lassen.
+**Kompatibilität.** Eigene Seite unter /9/quadratische-funktionen/ mit eigener sechsstelliger Kodierung und Kennung 8. Bei #3 belegen die alten Typen 000000–969215, die Erweiterungen 969216–999791. 208 Nummern bleiben übrig. Schon 40 Typen mit drei Stufen, zwei TR-Einstellungen und vier Anzahlen benötigen bis zu 960 Einstellungen vor der Variantenwahl. Auch #7 nutzt den bisherigen Kern. Reihenfolge, Zufallsaufrufe und Kodierung beider Themen unverändert lassen.
 
-**Mathematische Prüfungen, erst nach Freigabe zu entwickeln.** Die Recherche stuft 86 Typen als automatisch prüfbar, 15 als eingeschränkt prüfbar und zwei als offen ein. Das betrifft die Beurteilung einer Schülerantwort. Die erzeugten Musterlösungen sind in allen Fällen zu testen.
+**Mathematische Prüfkriterien für die aktuelle Auswahl und spätere Erweiterungen.** Die Recherche stuft 86 Typen als automatisch prüfbar, 15 als eingeschränkt prüfbar und zwei als offen ein. Das betrifft die Beurteilung einer Schülerantwort. Die erzeugten Musterlösungen sind in allen Fällen zu testen.
 
 1. Koeffizienten aus der gedruckten Aufgabe rekonstruieren, jede Umformung unabhängig vergleichen, S mit −b/(2a) und f(d) kontrollieren. Raster, Stützpunkte, Symmetrie und Achsenbeschriftung mitprüfen.
 2. Alle Nullstellen und Schnittpunkte einsetzen. Vollständigkeit mit Grad und Diskriminante von f bzw. f−g testen. Bei gleichem a die lineare oder konstante Differenz separat behandeln. Ein einzelner Schnitt zweier Parabeln ist dann keine Berührung.

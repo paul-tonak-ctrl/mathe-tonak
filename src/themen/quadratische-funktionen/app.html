@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%TITEL% · Klasse %KLASSE% · mathe-tonak</title>
+<link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
+<meta name="description" content="Quadratische Funktionen in Klasse 9 üben. Parabeln zeichnen, Scheitel, Nullstellen und Schnittpunkte bestimmen. Arbeitsblätter mit Lösungen als PDF.">
+<link rel="stylesheet" href="%BASE%katex/katex.min.css">
+<style>
+/*@include shared/ui.css*/
+/*@include shared/hilfe.css*/
+#block,#choice{width:100%;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--border,#8997aa);border-radius:8px;padding:8px 6px;min-height:42px}
+</style>
+<script>/*@include shared/theme-head.js*/</script>
+<style id="sheetcss">
+/*@include shared/sheet.css*/
+.pg .rw{align-items:stretch}
+.pg .tk{display:flex;flex-direction:column}
+.pg .tq.tx{height:auto;min-height:7mm;display:block;flex:1 0 auto;padding:.8mm 0 1.6mm;line-height:1.35}
+/* Wertetabelle so breit wie Koordinatensystem und Rechenfeld (80 mm), gleich breite Spalten, hohe y-Zeile zum Eintragen */
+.pg table.wt{margin:0 0 2mm;border-collapse:collapse;table-layout:fixed;width:80mm}
+.pg table.wt td{height:7.5mm;padding:0;text-align:center;font-size:10.5pt;border:.6pt solid #111}
+.pg table.wt tr+tr td{height:11mm}
+.pg table.wt td:first-child{font-weight:700;width:8mm}
+.pg .hd.lang{grid-template-columns:auto 1fr auto}          /* langer Titel bei „Gemischt“ */
+.pg table.wt.eng td{font-size:8.8pt}
+.pg table.wt.eng td .katex{font-size:1em}                       /* 7 Werte mit Komma */
+.pg .tq.tx .katex{white-space:nowrap}
+/* Zahlen und Formeln im Satz so groß wie der Text (KaTeX: sonst 1,21em); allein stehende Terme bleiben größer */
+.sa .katex,.pg .auf .katex,.pg .box .katex{font-size:1em}
+.pg .wt .lv{visibility:hidden;color:#0f2a78}.show-lsg .pg .wt .lv{visibility:visible}
+.pg .ks2 .kl{display:none}.show-lsg .pg .ks2 .kl{display:block}.show-lsg .pg .ks2 .ka{display:none}
+.pg .ks2{margin-bottom:2mm}
+.pg .g4>div{display:flex;flex-direction:column}
+.pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
+</style>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+
+<div class="wrap">
+<aside class="pan" aria-label="Einstellungen">
+  <h3><label for="block">Schwerpunkt</label></h3><select id="block"></select>
+  <h3><label for="choice">Aufgabenart</label></h3><select id="choice"></select>
+  <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
+  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
+  <h3>Blatt öffnen</h3>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#%ID%-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <div class="msg" id="mOpen"></div>
+</aside>
+
+<main>
+<div class="bar">
+  <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
+  <div class="view">
+    <div class="seg" id="sA"></div>
+    <button class="btn o" id="dlA">Aufgabenblatt als PDF</button>
+    <button class="btn o" id="dlL">Lösungsblatt als PDF</button>
+  </div>
+</div>
+<p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
+<div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button></div>
+<div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
+  <div class="chips" id="chips"></div>
+  <div id="card"></div>
+</section>
+</div>
+
+<script src="%BASE%katex/katex.min.js"></script>
+<script>
+/*@include themen.js*/
+/*@include shared/core.js*/
+/*@include shared/sheet.js*/
+/*@include shared/koord.js*/
+/*@include shared/hilfe.js*/
+/*@include shared/terme.js*/
+
+</script>
+<script>
+/*GEN*/
+</script>
+<script>
+{
+const {$,esc,seg}=MTC;
+const THEMA=%ID%, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 3-482193
+const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
+/* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
+const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
+const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
+
+const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-quadratisch9';
+const random=()=>Math.floor(Math.random()*MT.VAR);
+let st={choice:0,d:1,tr:false,c:1,seed:random()},view='A',anl=true,sheet=null;
+try{
+  const s=JSON.parse(localStorage.getItem(MERK));
+  if(s&&[s.choice,s.d,s.c].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[46,3,4][i])&&typeof s.tr==='boolean'){
+    st={choice:s.choice,d:s.d,c:s.c,tr:s.tr,seed:random()};anl=s.anl!==false;
+  }
+}catch(e){}
+const single=()=>MT.types[st.choice-6];
+const block=()=>single()?.block||st.choice;
+const title=()=>single()?.name||MT.blocks[st.choice];
+function controls(){
+  const b=block();
+  $('block').replaceChildren(...MT.blocks.map((s,i)=>new Option(s,i)));
+  $('block').value=b;
+  const opts=[new Option('Alle Aufgabenarten',b)];
+  MT.types.filter(t=>!b||t.block===b).forEach(t=>opts.push(new Option(t.name,t.choice)));
+  $('choice').replaceChildren(...opts);$('choice').value=st.choice;
+  seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
+  seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
+  seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
+  seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
+  $('anl').checked=anl;
+}
+function regen(){
+  view='A';st.seed=random();
+  try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
+  controls();build();
+}
+for(const id of ['block','choice'])$(id).onchange=e=>{st.choice=+e.target.value;regen()};
+$('neu').onclick=regen;
+$('anl').onchange=e=>{
+  anl=e.target.checked;
+  try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(err){}
+  build();
+};
+
+const text=s=>KM(s).replace(/\n/g,'<br>');
+const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
+function tableHTML(t,show=false){
+  if(!t.table)return '';
+  const {xs,ys,free,holes}=t.table;
+  return `<table class="wt eng gap">${[xs,ys].map((vs,i)=>'<tr><td>'+K(i?'y':'x')+'</td>'+vs.map((v,j)=>{
+    const blank=i?!holes.includes(j):free||holes.includes(j);
+    const size=xs.length===7&&String(v).length>5?' style="font-size:7pt"':'';
+    return '<td><span'+size+' class="'+(blank?'lv'+(show?' v':''):'')+'">'+K(MT.N(v))+'</span></td>';
+  }).join('')+'</tr>').join('')}</table>`;
+}
+function figure(t,solution){
+  const {a,d,e}=t.giv,{mode,scale,m,n,hideLine,second,target,given,points}=t.graph;
+  const f=x=>a*(x-d)**2+e, graphs=[], lines=[];
+  const x={min:-3.5*scale,max:3.5*scale,step:scale,box:2};
+  const y={min:-4.5,max:4.5,box:2};
+  if(solution||mode!=='draw')graphs.push({f});
+  if(second!==undefined){
+    graphs[0].label='f';graphs[0].at=[1.15,f(1.15)+.25];
+    graphs.push({f:x=>second*x*x,label:'g',at:[-1.3,second*1.3**2+.25],dash:true});
+  }
+  if(mode==='compare'&&(solution||!hideLine))graphs.push({f:x=>m*x+n,dash:true});
+  if(solution&&mode==='level')lines.push({y:target,dash:true});
+  const pts=solution?points:given||[];
+  const svg=MTK.draw({x,y,graphs,lines,lsg:solution,points:pts.map(([x,y])=>({x,y}))}).svg;
+  const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>u===d&&v===e?'Scheitel':`$(${MT.N(u)}|${MT.N(v)})$`),
+    say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitel.':v===0?' Hier liegt eine Nullstelle.':'')}};
+  return {svg,data};
+}
+function graphHTML(t){
+  if(!t.graph)return '';
+  const a=figure(t,false),l=figure(t,true);
+  t.fig=l.data;
+  return `<div class="ks2"><div class="ka">${a.svg}</div><div class="kl">${l.svg}</div></div>`;
+}
+/*@include shared/funktionen-messen.js*/
+/*@include shared/funktionen-balance.js*/
+function growers(it,extra){
+  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?165:75);
+  return [{mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5}];
+}
+/*@include shared/funktionen-wachsen.js*/
+function headHTML(){
+  const tips=['Bei $y=f(x)=a(x-d)^2+e$ ist $S(d|e)$ der Scheitel und $x=d$ die Symmetrieachse.'];
+  if(sheet.groups.some(g=>g.items[0].table))tips.push('Setze negative Zahlen in Klammern. Nutze die Symmetrie.'+(st.tr?' Tipp für den Taschenrechner: „Table“.':''));
+  if(sheet.groups.some(g=>['C09','C10','E07','G03','G04','H09'].includes(g.typ)))tips.push('Erst auf $0=x^2+px+q$ bringen, dann $'+MT.pqText+'$.');
+  if(single())tips.unshift(single().tip);
+  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`+
+    (anl?`<div class="box"><b class="t">So gehst du vor</b><div>${tips.map(KM).join('<br>')}</div></div>`:'');
+}
+function itemHTML(it){
+  const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
+  const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
+  if(it.k==='row')return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa">${ABC[i]})&nbsp;${text(t.q)}</div>${tableHTML(t)}${graphHTML(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+  return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
+    `<div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm;margin-bottom:${3+(it.gap||0)}mm">${it.g.items.map((x,i)=>`<div style="width:${it.w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${field(it.w,x.html,true)}</div>`).join('')}</div>`;
+}
+function build(){
+  sheet=MT.makeSheet(st);
+  $('nr').innerHTML=`#${NR()}<span>${esc(title())} · ${DIFF[st.d]} · ${st.tr?'mit':'ohne'} TR</span>`;
+  $('iCode').value='';$('mOpen').textContent='';$('dlNote').textContent='';
+  let an=1;
+  const items=sheet.groups.map(g=>{
+    const n=an++;
+    g.items.forEach((t,i)=>{
+      t.label=n+ABC[i];
+      // Die Rechnung der Tabelle steht in der Hilfe vollständig, auf Papier in zwei Beispielen.
+      const lines=t.table?t.sol.slice(0,t.table.free?3:2):t.sol;
+      t.html=solHTML(lines);
+    });
+    const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
+    return {k:'row',g,n,first:true,need,fh:Math.max(g.items[0].graph?20:30,need)};
+  });
+  for(const g of sheet.grund.concat(sheet.mehr))g.min=20;
+  /*@include shared/funktionen-aufteilen.js*/
+  const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
+  render();
+  [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
+  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+}
+function applyView(){
+  MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.items[0].graph));
+  $('pages').classList.toggle('show-lsg',view==='L');
+  if(view==='L')MTS.fillSol('pages');
+  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
+}
+/*@include shared/blatt-pdf.js*/
+
+const films=[...$('ani').querySelectorAll('button')];
+let script;
+function mount(el,i){
+  if(!script)script=new Promise((ok,fail)=>{
+    const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{script=null;s.remove();fail()};document.head.appendChild(s);
+  });
+  return script.then(()=>{if(el.isConnected)MTA.mount(el,i,KM)});
+}
+films.forEach((b,i)=>b.onclick=()=>MTH.film({title:b.textContent,anim:el=>mount(el,i)}));
+function helpFig(t,done){
+  if(!t.graph)return t.table?MTH.figHTML('',null,tableHTML(t,done)):'';
+  const {svg,data}=figure(t,done);
+  return MTH.figHTML(svg,done&&data.xs.length?data:null,tableHTML(t,done));
+}
+function bind(t,el){
+  if(!t.graph||!t.graph.points.length)return;
+  MTH.bind(el.querySelector('.fig'),figure(t,true).data,null,'Tippe auf einen Punkt.');
+}
+function helpView(x){
+  if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
+  const t=x.t,b=MT.byId[t.typ];
+  const i=/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
+  return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
+    expl:{e:b.name+'.',s:[b.tip,b.method],a:b.trap},tip:b.tip,n:t.sol.length,
+    step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
+    shown:(k,done,el)=>{if(done)bind(t,el)},
+    fresh:()=>{
+      let u;for(let j=0;j<20;j++){
+        u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6));
+        if(u.q!==t.q||JSON.stringify([u.graph,u.table])!==JSON.stringify([t.graph,t.table]))break;
+      }return u;
+    },
+    ex:u=>text(u.q)+helpFig(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
+    exShown:bind,whole:()=>{st.choice=b.choice;regen()},
+    animT:films[i]?.textContent,anim:i<0?null:el=>mount(el,i)};
+}
+function sheetClick(e,x){
+  const t=x?.t;
+  if(view!=='L'||!t?.fig||MTH.scale()<.7)return false;
+  const w=MTH.hit(e,t.fig,50);if(!w)return false;
+  MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
+}
+MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/*@include shared/blatt-oeffnen.js*/
+}
+</script>
+</body>
+</html>
