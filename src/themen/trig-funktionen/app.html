@@ -367,7 +367,7 @@ MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.flatMap
 
 /* ---------- Ereignisse ---------- */
 $('ani').onclick=e=>{const b=e.target.closest('button');if(b)MTH.film({title:b.textContent,anim:el=>loadAnim().then(()=>{if(el.isConnected)MTA.mount(el,MTA.frei[b.dataset.a],KM)})})};
-$('neu').onclick=()=>regen(true);
+$('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl=e.target.checked;save();build()};
 /* Blatt öffnen: "5-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){

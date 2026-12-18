@@ -501,7 +501,7 @@ function sheetClick(e,x){
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
-$('neu').onclick=()=>regen(true);
+$('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl=e.target.checked;save();build()};
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){

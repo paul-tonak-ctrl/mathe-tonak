@@ -73,6 +73,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 
 - [ ] **Selbstkontrolle**: Ergebnis eintippen → richtig/falsch, erst danach den Lösungsweg zeigen
 - [x] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
+- [x] **Einzellösungen am Blatt** (18.12.2026) – Mit dem Auge lässt sich jede Teilaufgabe unabhängig kontrollieren, auch im Grundlagen-Training. „Neues Blatt“ startet ohne Lösungen. Druck und PDF folgen der gewählten Blattansicht.
 - [x] **Hilfe direkt am Blatt** in allen drei Themen: „?“ an jeder Aufgabe (auch Grundlagen-Training), Lösung in Schritten, Wertetabelle ↔ Punkt
 - [x] Steigungsdreieck, Nullstelle, Schnittpunkt und Lösungen der Sinusgleichungen in der Hilfe anklickbar
 - [ ] „Zuletzt geöffnete Blätter“ (nur auf dem Gerät gespeichert)

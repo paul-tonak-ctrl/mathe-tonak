@@ -339,7 +339,7 @@ function helpView(x){
 MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(sheet.tasks.map(t=>({l:t.label,t})),sheet.grund.map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
-$('neu').onclick=()=>regen(true);
+$('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl=e.target.checked;save();build()};
 /* Blatt öffnen: "1-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){

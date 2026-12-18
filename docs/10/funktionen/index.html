@@ -120,10 +120,28 @@ button,input{font:inherit;color:inherit}
 .qs button{position:absolute;pointer-events:auto;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:#e3edf9;cursor:pointer;transition:background .15s}
 .qs svg,.hint svg{fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.qs svg{display:block;width:100%;height:100%;transition:stroke .15s}
 .qs button.sm{width:15px;height:15px}.qs button.sm svg{stroke-width:2.6}
-.qs button::after{content:"";position:absolute;inset:-8px}.qs button.sm::after{inset:0 -8px}
+.qs button::after{content:"";position:absolute;inset:-1px -4px}.qs button.sm::after{inset:0 -8px}
 .qs button:hover,.qs button[aria-pressed=true]{background:#2d69af}
 .qs button:hover svg,.qs button[aria-pressed=true] svg{stroke:#fff}
 .qs button:focus-visible{outline:2px solid #2d69af;outline-offset:2px}
+.show-lsg~.eyes{display:none}
+.eyes button{display:flex;align-items:center;justify-content:center;background:#eff1f4;color:#545f70}
+.eyes button svg{width:75%;stroke:currentColor}
+.eyes button.letter{width:30px;border-radius:8px;font:bold 12px system-ui;gap:2px}
+.eyes button.letter svg{width:15px}
+.eyes button:hover,.eyes button[aria-pressed=true]{color:white}
+/* Nur im Bildschirmblatt. PDF und Druck verwenden ausschließlich die globale Ansicht. */
+@media screen{
+  #pages .einzeln .ls,#pages .einzeln .ks2 .kl{display:block}
+  #pages .einzeln .ks2 .ka{display:none}
+  #pages .einzeln .fd::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6)}
+  #pages .einzeln .hn,#pages .einzeln .lv,#pages .einzeln .lk i{visibility:visible}
+  #pages:not(.show-lsg) .einzeln i[data-v]::before{content:attr(data-v)}
+  #pages .einzeln .fz.bad .katex::after{content:"";position:absolute;left:-1mm;right:-1mm;top:52%;border-top:.5mm solid #0f2a78}
+  #pages .einzeln .fz.bad .zn{color:#0f2a78;font-weight:700}
+  #pages .einzeln .sq.x::before,#pages .einzeln .sq.x::after{content:"";position:absolute;left:-.3mm;right:-.3mm;top:50%;height:.45mm;background:#14328c;transform:rotate(45deg)}
+  #pages .einzeln .sq.x::after{transform:rotate(-45deg)}
+}
 #pages [data-l]{cursor:pointer;border-radius:1mm;outline:2px solid transparent;outline-offset:1mm;transition:outline-color .15s}#pages tr[data-l]{outline-offset:-1px}
 @media(hover:hover){#pages [data-l]:hover{outline-color:#c9dcf1}}
 #pages [data-l].on{outline-color:#2d69af}
@@ -734,12 +752,44 @@ const tasks = () => [...$('pages').querySelectorAll('[data-l]')];
 const taskEl = l => tasks().find(e => e.dataset.l === l);
 const scale = () => { const p = $('pages').querySelector('.pg'); return p ? p.getBoundingClientRect().width / p.offsetWidth : 1; };
 
+/* Das Fragezeichen gehört zur Aufgabe, die Augen zu den einzelnen Rechenfeldern. */
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+let eyes;
+function addEyes() {
+  eyes.replaceChildren();
+  tasks().forEach(e => {
+    const group = e.classList.contains('g4');
+    const parts = group ? [...e.children] : [e];
+    parts.forEach((part, i) => {
+      const letter = group ? 'abcd'[i] : '';
+      const label = 'Lösung zu Aufgabe ' + e.dataset.l + letter;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = EYE + letter;
+      b.setAttribute('aria-label', label);
+      b.setAttribute('aria-pressed', 'false');
+      b.title = label + ' anzeigen';
+      b.onclick = () => {
+        const pages = $('pages');
+        // Alle Felder synchron wie auf dem Lösungsblatt messen, bevor der Browser zeichnet.
+        pages.classList.add('show-lsg');
+        try { MTS.fillSol('pages'); } finally { pages.classList.remove('show-lsg'); }
+        const visible = part.classList.toggle('einzeln');
+        b.setAttribute('aria-pressed', visible);
+        b.title = label + (visible ? ' ausblenden' : ' anzeigen');
+      };
+      eyes.append(b);
+    });
+  });
+}
+
 /* ---------- „?“ neben jeder Aufgabe ---------- */
 /* Eigene Ebene über den Blättern. a) links neben der Aufgabe, b) in der Lücke zwischen den Spalten;
    auf dem Handy ist die Lücke zu eng, dann rechts. Tabellenzeilen bekommen dort ein kleineres Zeichen. */
 function place() {
   if (!layer || !layer.children.length) return;
   const z = layer.getBoundingClientRect(), sc = scale(), small = sc < .9, els = tasks();
+  let index = 0;
   [...layer.children].forEach((b, i) => {
     const e = els[i]; if (!e) return;
     const r = e.getBoundingClientRect(), tr = e.tagName === 'TR', first = e.querySelector('.tq,.st'), s = tr && sc < .7 ? 15 : 24;
@@ -748,6 +798,30 @@ function place() {
     b.classList.toggle('sm', s < 24);
     b.style.left = (right ? r.right - z.left + 5 : r.left - z.left - s - (small ? 5 : 7)) + 'px';
     b.style.top = (r.top - z.top + mid - s / 2) + 'px';
+    const group = e.classList.contains('g4');
+    const parts = group ? [...e.children] : [e];
+    const rects = parts.map(p => p.getBoundingClientRect());
+    const rows = new Map();
+    rects.forEach(p => {
+      const eye = eyes.children[index++];
+      eye.classList.toggle('sm', s < 24);
+      eye.classList.toggle('letter', group);
+      eye.style.left = b.style.left;
+      eye.style.top = (parseFloat(b.style.top) + s + 3) + 'px';
+      // Bei engen Tabellenzeilen liegen die beiden Knöpfe an gegenüberliegenden Rändern.
+      if (tr) {
+        eye.style.left = (r.right - z.left + 5) + 'px';
+        eye.style.top = b.style.top;
+      } else if (group) {
+        // Zwei oder vier Spalten, ggf. auf zwei Zeilen verteilt.
+        const end = p.left + p.width / 2 > r.left + r.width / 2;
+        const key = p.top + ':' + end, n = rows.get(key) || 0;
+        rows.set(key, n + 1);
+        eye.style.left = (end ? r.right - z.left + 2 : r.left - z.left - 32) + 'px';
+        const top = end || p.top !== r.top ? p.top - z.top : parseFloat(b.style.top) + 27;
+        eye.style.top = (top + n * 26) + 'px';
+      }
+    });
   });
 }
 
@@ -786,6 +860,7 @@ function reset() {
   close(false); const all = o.items(); list = tasks().map(e => all.find(x => x.l === e.dataset.l)).filter(Boolean);   // Reihenfolge wie auf dem Blatt
   layer.innerHTML = tasks().map(e => `<button type="button" data-l="${e.dataset.l}" aria-pressed="false" aria-label="Hilfe zu Aufgabe ${e.dataset.l}">${ICON}</button>`).join('');
   $('chips').innerHTML = list.map(x => `<button type="button" data-l="${x.l}" aria-pressed="false">${x.l}</button>`).join('');
+  addEyes();
   place();
 }
 
@@ -840,6 +915,8 @@ function reveal(e) {
 function init(opt) {
   o = opt;
   layer = document.createElement('div'); layer.className = 'qs'; $('pgwrap').appendChild(layer);
+  eyes = document.createElement('div'); eyes.className = 'qs eyes'; $('pgwrap').appendChild(eyes);
+  document.querySelector('.hint').insertAdjacentHTML('beforeend', ' ' + EYE + ' Mit dem Auge zeigst oder verbirgst du eine einzelne Lösung.');
   const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
   layer.onclick = go; $('chips').onclick = go;
   $('pages').addEventListener('click', e => {
@@ -4553,7 +4630,7 @@ function sheetClick(e,x){
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 
 /* ---------- Ereignisse ---------- */
-$('neu').onclick=()=>regen(true);
+$('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl=e.target.checked;save();build()};
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){

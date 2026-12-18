@@ -29,12 +29,44 @@ const tasks = () => [...$('pages').querySelectorAll('[data-l]')];
 const taskEl = l => tasks().find(e => e.dataset.l === l);
 const scale = () => { const p = $('pages').querySelector('.pg'); return p ? p.getBoundingClientRect().width / p.offsetWidth : 1; };
 
+/* Das Fragezeichen gehört zur Aufgabe, die Augen zu den einzelnen Rechenfeldern. */
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+let eyes;
+function addEyes() {
+  eyes.replaceChildren();
+  tasks().forEach(e => {
+    const group = e.classList.contains('g4');
+    const parts = group ? [...e.children] : [e];
+    parts.forEach((part, i) => {
+      const letter = group ? 'abcd'[i] : '';
+      const label = 'Lösung zu Aufgabe ' + e.dataset.l + letter;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = EYE + letter;
+      b.setAttribute('aria-label', label);
+      b.setAttribute('aria-pressed', 'false');
+      b.title = label + ' anzeigen';
+      b.onclick = () => {
+        const pages = $('pages');
+        // Alle Felder synchron wie auf dem Lösungsblatt messen, bevor der Browser zeichnet.
+        pages.classList.add('show-lsg');
+        try { MTS.fillSol('pages'); } finally { pages.classList.remove('show-lsg'); }
+        const visible = part.classList.toggle('einzeln');
+        b.setAttribute('aria-pressed', visible);
+        b.title = label + (visible ? ' ausblenden' : ' anzeigen');
+      };
+      eyes.append(b);
+    });
+  });
+}
+
 /* ---------- „?“ neben jeder Aufgabe ---------- */
 /* Eigene Ebene über den Blättern. a) links neben der Aufgabe, b) in der Lücke zwischen den Spalten;
    auf dem Handy ist die Lücke zu eng, dann rechts. Tabellenzeilen bekommen dort ein kleineres Zeichen. */
 function place() {
   if (!layer || !layer.children.length) return;
   const z = layer.getBoundingClientRect(), sc = scale(), small = sc < .9, els = tasks();
+  let index = 0;
   [...layer.children].forEach((b, i) => {
     const e = els[i]; if (!e) return;
     const r = e.getBoundingClientRect(), tr = e.tagName === 'TR', first = e.querySelector('.tq,.st'), s = tr && sc < .7 ? 15 : 24;
@@ -43,6 +75,30 @@ function place() {
     b.classList.toggle('sm', s < 24);
     b.style.left = (right ? r.right - z.left + 5 : r.left - z.left - s - (small ? 5 : 7)) + 'px';
     b.style.top = (r.top - z.top + mid - s / 2) + 'px';
+    const group = e.classList.contains('g4');
+    const parts = group ? [...e.children] : [e];
+    const rects = parts.map(p => p.getBoundingClientRect());
+    const rows = new Map();
+    rects.forEach(p => {
+      const eye = eyes.children[index++];
+      eye.classList.toggle('sm', s < 24);
+      eye.classList.toggle('letter', group);
+      eye.style.left = b.style.left;
+      eye.style.top = (parseFloat(b.style.top) + s + 3) + 'px';
+      // Bei engen Tabellenzeilen liegen die beiden Knöpfe an gegenüberliegenden Rändern.
+      if (tr) {
+        eye.style.left = (r.right - z.left + 5) + 'px';
+        eye.style.top = b.style.top;
+      } else if (group) {
+        // Zwei oder vier Spalten, ggf. auf zwei Zeilen verteilt.
+        const end = p.left + p.width / 2 > r.left + r.width / 2;
+        const key = p.top + ':' + end, n = rows.get(key) || 0;
+        rows.set(key, n + 1);
+        eye.style.left = (end ? r.right - z.left + 2 : r.left - z.left - 32) + 'px';
+        const top = end || p.top !== r.top ? p.top - z.top : parseFloat(b.style.top) + 27;
+        eye.style.top = (top + n * 26) + 'px';
+      }
+    });
   });
 }
 
@@ -81,6 +137,7 @@ function reset() {
   close(false); const all = o.items(); list = tasks().map(e => all.find(x => x.l === e.dataset.l)).filter(Boolean);   // Reihenfolge wie auf dem Blatt
   layer.innerHTML = tasks().map(e => `<button type="button" data-l="${e.dataset.l}" aria-pressed="false" aria-label="Hilfe zu Aufgabe ${e.dataset.l}">${ICON}</button>`).join('');
   $('chips').innerHTML = list.map(x => `<button type="button" data-l="${x.l}" aria-pressed="false">${x.l}</button>`).join('');
+  addEyes();
   place();
 }
 
@@ -135,6 +192,8 @@ function reveal(e) {
 function init(opt) {
   o = opt;
   layer = document.createElement('div'); layer.className = 'qs'; $('pgwrap').appendChild(layer);
+  eyes = document.createElement('div'); eyes.className = 'qs eyes'; $('pgwrap').appendChild(eyes);
+  document.querySelector('.hint').insertAdjacentHTML('beforeend', ' ' + EYE + ' Mit dem Auge zeigst oder verbirgst du eine einzelne Lösung.');
   const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
   layer.onclick = go; $('chips').onclick = go;
   $('pages').addEventListener('click', e => {
