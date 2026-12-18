@@ -30,16 +30,17 @@ Eine Pflanze ist anfangs 20 cm hoch. Im Modell wächst sie jede Woche um 10 % ih
 
 ## Umgesetzt in der ersten Auswahl
 
-Unter #6 sind 30 Lernziele des Grundmodells und 15 der Erweiterung einzeln in Basis, Standard und Experte wählbar. Die Seite startet mit sechs Teilaufgaben auf Standard mit Taschenrechner. Gemischte Blätter ab sechs Teilaufgaben enthalten einen Laborversuch in vier Teilen. Blatt #6-010143 zeigt den Einstieg mit Punkten und Tabelle, Blatt #6-895482 die Rekonstruktion aus zwei Punkten und der Asymptote. So lässt sich schon ohne Logarithmen ein vollständiger Weg von den Daten bis zur überprüften Prognose üben. Der zweite Teil verbindet ihn mit den reellen Funktionen der Klasse 10. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.
+Unter #6 sind 45 Lernziele einzeln in Basis, Standard und Experte wählbar. Auf der Seite heißt die Trennung „Ohne Logarithmus“ und „Mit Logarithmus“ statt G und H (Paul, 18.12.2026). „Eigenschaften“ braucht keinen Logarithmus und steht deshalb beim ersten Teil, kommt aber wegen der Verschiebung + c nur auf den gemischten Blättern mit Logarithmus vor. Die Seite startet mit sechs Teilaufgaben auf Standard mit Taschenrechner. Gemischte Blätter wechseln die Bereiche ab. Ab acht Teilaufgaben enthält etwa jedes zweite eine Situation in vier Teilen (Bakterien, Algen, Videokanal, Medikament, Schadstoff, Autowert). Ohne Taschenrechner rechnet der Basiswechsel mit Logarithmen, die im Kopf gehen. Blatt #6-902440 zeigt die Rekonstruktion aus zwei Punkten und der Asymptote. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.
 
-| Teil | Katalognummern | Prüffrage am Ende |
-|---|---|---|
-| G · Änderung und Modell (10) | A01–A10 | Was bleibt bei gleichen Zeitschritten gleich? |
-| G · Bestände und Raten (10) | B01–B10 | Zu welchem Zeitraum gehört der Faktor? |
-| G · Darstellungen (5) | C03–C05, E01–E02 | Passen Start und Faktor zu Tabelle und Bild? |
-| G · Zielwerte (5) | F01–F02, G01–G02, G09 | Ist der erste passende Schritt durch den Vorgänger belegt? |
-| H · Reelle Funktionen (9) | C02, C06–C08, D01–D05 | Welche Werte sind erreichbar und welche Rolle spielt c? |
-| H · Rekonstruktion und Zeit (6) | E04, F03–F05, F08, G07 | Wie ergibt sich aus zwei Messpunkten eine Vorhersage für einen Zeitpunkt? |
+| Bereich | Katalognummern |
+|---|---|
+| Prozent und Wachstum (10) | A01, A02, A03, A04, A05, A06, A07, A08, A09, A10 |
+| Bestände und Raten (10) | B01, B02, B03, B04, B05, B06, B07, B08, B09, B10 |
+| Tabellen und Graphen (5) | C03, C04, C05, E01, E02 |
+| Ziel und Zeit (5) | F01, F02, G01, G02, G09 |
+| Eigenschaften (10) | C02, C06, C07, C08, D01, D02, D03, D04, D05, E04 |
+| Logarithmus (3) | F03, F04, F05 |
+| Gleichungen und Zeit (2) | F08, G07 |
 
 **Eine Aufgabe in vier Teilen.** Ein Wasserbehälter verliert nach jedem vollständigen Spülgang 20 % seines aktuellen Inhalts. Anfangs enthält er 250 l. Nach zwei Spülgängen werden 160 l gemessen. Stelle das Modell auf, prüfe die Messung, ermittle den ersten Spülgang mit weniger als 130 l und beurteile die Aussage „Nach fünf Spülgängen ist er leer“.
 
@@ -109,6 +110,6 @@ Für strukturierte Schülerantworten nennt die Recherche 83 automatisch prüfbar
 
 Aus gedruckten Zahlen, Tabellen, Achsen und Einheiten unabhängig nachrechnen. Rekursive Fortschreibung mit dem Potenzterm vergleichen. Alle Stützpunkte, Restabstände und Kontrollpunkte prüfen. Exponentialgleichungen in den Ausgangsterm einsetzen, Logarithmusargumente auf Positivität prüfen, Umkehrungen in beiden Richtungen testen. Wachsend und fallend, a < 0, b nahe 1, b = 1 als Sonderfall, Ziel auf der Asymptote, leere Lösung und Rundungsgrenze gezielt prüfen. Bei ganzzahligen Schwellen n = 0 sowie exakte Gleichheit und Vorgänger testen. Bei offenen Antworten überprüfbare Bedingungen und ein gültiges Beispiel liefern. Keine automatische Bewertung freier Texte versprechen.
 
-**Kompatibilität.** Die Seite /10/exponential/ verwendet #6, Version 1, mit 780 Varianten je Einstellung. Der Test in test/themen/exponential.js prüft alle sechsstelligen Nummern sowie Aufgaben und Vorführschritte der vier interaktiven Beispiele. Unzulässige Kombinationen ausschließen. Jede zulässige Einstellung samt Variante und Einzeltyp muss sechsstellig hin und zurück lesbar sein. Keine bestehende Kennung oder ältere Nummer für die neue Auswahl verwenden. Gemeinsame Änderungen gegen die gespeicherten alten Blätter prüfen.
+**Kompatibilität.** Die Seite /10/exponential/ verwendet #6, Version 1, mit 770 Varianten je Einstellung. Der Test in test/themen/exponential.js prüft alle sechsstelligen Nummern sowie Aufgaben und Vorführschritte der vier interaktiven Beispiele. Unzulässige Kombinationen ausschließen. Jede zulässige Einstellung samt Variante und Einzeltyp muss sechsstellig hin und zurück lesbar sein. Keine bestehende Kennung oder ältere Nummer für die neue Auswahl verwenden. Gemeinsame Änderungen gegen die gespeicherten alten Blätter prüfen.
 
 **Nachweise im Projekt.** src/themen.js, src/shared/terme.js, src/shared/koord.js, src/themen/gleichungen/gen.js, src/themen/funktionen/gen.js und src/themen/trig-funktionen/anim.js. Die lokale Detailfassung unter material/steckbriefe/exponential-10.html enthält alle 101 Einzelabgleiche mit Stufen, Beispielen und Fehlerhinweisen.

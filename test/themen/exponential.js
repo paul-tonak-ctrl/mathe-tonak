@@ -80,7 +80,7 @@ function check(t,render){
     }
     case 'C02':eq(ans,a!==0&&b!==1&&b>0);break;
     case 'C03':case 'C08':eq(ans,graph.points.map(p=>p[1]));break;
-    case 'C04':eq(ans,giv.lists.findIndex(s=>s.every((v,i)=>Math.abs(v-f(i))<1e-7)));break;
+    case 'C04':eq(ans,giv.list.every((v,i)=>Math.abs(v-f(i))<1e-7));assert(plain(q).endsWith(giv.list.map(v=>'$'+v+'$').join(' · ')));break;
     case 'C05':eq(ans,[n,f(n)]);break;
     case 'C06':eq(ans,f(n));break;
     case 'C07':eq(ans,Math.abs(giv.y-f(n))<1e-7);break;
@@ -111,19 +111,20 @@ module.exports=function(){
   assert.equal(new Set(MT.types.map(t=>t.id)).size,45);
   for(let i=0;i<1e6;i++){
     const code=String(i).padStart(6,'0'),s=MT.decode(code);
-    if(i<992160)eq(MT.encode(s),code);else eq(s,null);
+    if(i<997920)eq(MT.encode(s),code);else eq(s,null);
   }
   for(const t of MT.types)for(let l=0;l<3;l++)for(const tr of [false,true])for(let i=0;i<64;i++)
     verify(MT.oneTask(t.id,l,tr,i),i<3);
-  for(let choice=0;choice<53;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
-    const s={choice,d,c,tr:c%2===0,seed:779},sheet=MT.makeSheet(s);
+  for(let choice=0;choice<MT.blocks.length+MT.types.length;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
+    const s={choice,d,c,tr:c%2===0,seed:769},sheet=MT.makeSheet(s);
     assert.deepEqual(MT.decode(sheet.code),s);
     eq(sheet.groups.length*2,MT.CNT[c]);
     for(const g of sheet.groups)for(const t of g.items){
-      if(choice>=8)eq(MT.byId[t.typ].choice,choice);
+      if(choice>=MT.blocks.length)eq(MT.byId[t.typ].choice,choice);
       else if(!t.context)assert(MT.poolFor(choice).includes(MT.byId[t.typ]));
       verify(t,t.context);
     }
+    if([0,6].includes(choice)&&!sheet.groups.some(g=>g.title)&&c<2)assert.equal(new Set(sheet.groups.map(g=>MT.byId[g.typ].block)).size,sheet.groups.length);
     for(const g of [...sheet.grund,...sheet.mehr])for(const x of g.items){assert.equal(TT.check(x),'');count++}
   }
   assert.equal(film.demos.length,4);

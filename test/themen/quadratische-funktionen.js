@@ -34,7 +34,7 @@ function check(t,tr){
   const point=(u,w)=>'('+number(u)+'|'+number(w)+')';
   const has=s=>assert(lines.includes(s),'Fehlt: '+s);
   const compare=(s,fn)=>[-3,0,.5,2].forEach(u=>near(sample(s,u),fn(u)));
-  assert(q&&sol.length);[q,...sol].forEach(checkTex);
+  assert(q&&sol.length);assert(!/\(\(-?[\d.]+\)|\\cdot\([\d.]+\)\^/.test(lines),'doppelte Klammern');[q,...sol].forEach(checkTex);
   if(!['A02','B01','F02','H03'].includes(typ)){
     for(const [,name,s] of (printed+'\n'+lines).matchAll(/\$(?:y=)?([fgh])\([xt]\)=([^$]+)\$/g)){
       if((typ==='C09'||typ==='E13'||typ==='H09')&&Number(s)===target)continue;
@@ -68,11 +68,15 @@ function check(t,tr){
   // Prüft auch die gedruckte Normalisierung und alle numerischen pq-Ergebniszeilen.
   const pq=(dm,dn)=>{
     const norm=[...lines.matchAll(/\$0=([^$\\]+)(?:\\quad [^$]*)?\$/g)];
-    assert(norm.length);
-    compare(norm[0][1],u=>f(u)-dm*u-dn);
-    compare(norm.at(-1)[1],u=>(f(u)-dm*u-dn)/a);
     const p=(b-dm)/a,q=(c-dn)/a;
-    has('p='+number(p)+',\\quad q='+number(q));
+    if(p||a!==1){
+      assert(norm.length);
+      compare(norm[0][1],u=>f(u)-dm*u-dn);
+      compare(norm.at(-1)[1],u=>(f(u)-dm*u-dn)/a);
+    }
+    // Ohne linearen Summanden wird umgestellt, sonst mit der pq-Formel gerechnet.
+    if(!p){has('^2='+number(-q));assert(!lines.includes('p='))}
+    else has('p='+number(p)+',\\quad q='+number(q));
     const r=p*p/4-q;
     if(r<0){has('Keine reelle Lösung');return}
     const vals=[...lines.matchAll(/[xt]_([12])(=|\\approx)(-?[\d.]+)/g)];
@@ -92,7 +96,8 @@ function check(t,tr){
         compare(lines.split('f(x)=')[1].split('$')[0],u=>sample(expr,u));
       }break;
     case 'A04':case 'A05':case 'A10':case 'B09':
-      assert(t.table);if(typ==='A04'||typ==='A05')t.table.xs.forEach(u=>near(f(u),u*u));
+      assert(t.table);if(typ==='A04'||typ==='A05')t.table.xs.forEach(u=>near(f(u),(typ==='A04'?1:a)*u*u));if(typ==='A05')assert(a);
+      if(typ==='B09'&&l===2)has('d=-\\frac{'+number(b)+'}');
       if(t.graph)assert.deepEqual(t.graph.points,t.table.xs.map(u=>[u,f(u)]));break;
     case 'A06':
       v.xs.forEach((u,j)=>{near(z.ys[j],f(u));near(z.zs[j],m*u+e)});
@@ -151,13 +156,13 @@ function check(t,tr){
       const width=+printed.match(/ist \$([\d.]+)\$ m breit/)[1];
       const ground=printed.includes('am Boden,')?0:+printed.match(/liegen \$([\d.]+)\$/)[1];
       const peak=+printed.match(/Spitze liegt \$([\d.]+)\$/)[1];
-      near(width,2*v.w);near(z.e,peak);near(z.d,printed.includes('links am Bogen')?width/2:0);
+      near(width,2*v.w);assert(peak-ground<=width,'Bogen höher als breit');near(z.e,peak);near(z.d,printed.includes('links am Bogen')?width/2:0);
       near(f(d-width/2),ground);near(f(d+width/2),ground);
       near(z.a*(width/2)**2+peak,ground);has('S'+point(d,e));compare(lines.match(/y=f\(x\)=([^$]+)/)[1],f);break;
     }
     case 'H05':near(z.height,(f(x)-v.road)*(l===2?100:1));assert(z.height>0);has(number(z.height));break;
-    case 'H08':near(z.d,-b/(2*a));near(z.e,f(z.d));near(z.gain,z.e-c);assert(a<0&&z.d>0&&c>0);has('S'+point(d,e));break;
-    case 'H09':pq(0,target);near(f(z.t),target);assert(z.t>d&&z.t>0);has('Nach $'+z.t+'$ s');break;
+    case 'H08':near(z.d,-b/(2*a));near(z.e,f(z.d));near(z.gain,z.e-c);assert(a<0&&z.d>0&&c>0);assert(q.includes('Ball')?e<=25:e<=185);has('S'+point(d,e));break;
+    case 'H09':pq(0,target);near(f(z.t),target);assert(z.t>d&&z.t>0);assert(q.includes('Ball')?e<=25:e<=185);has('Nach $'+z.t+'$ s');break;
     default:assert.fail('Ungeprüfter Typ '+typ);
   }
 }
@@ -167,15 +172,15 @@ module.exports=function(){
   assert.equal(new Set(MT.types.map(t=>t.id)).size,40);
   for(let n=0;n<1000000;n++){
     const code=String(n).padStart(6,'0'),s=MT.decode(code);
-    if(n>=993600)assert.equal(s,null);else assert.equal(MT.encode(s),code);
+    if(n>=992640)assert.equal(s,null);else assert.equal(MT.encode(s),code);
   }
   for(const t of MT.types)for(let l=0;l<3;l++)for(const tr of [false,true])for(let i=0;i<32;i++){
     const it=MT.oneTask(t.id,l,tr,i);
     try{check(it,tr)}catch(err){if(++bad<=5)console.error(it,err)}
     count++;
   }
-  for(let choice=0;choice<46;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
-    const s={choice,d,c,tr:c%2===1,seed:899};
+  for(let choice=0;choice<MT.blocks.length+MT.types.length;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
+    const s={choice,d,c,tr:c%2===1,seed:879};
     const sheet=MT.makeSheet(s);
     assert.equal(sheet.groups.length*2,MT.CNT[c]);
     assert.deepEqual(MT.decode(sheet.code),s);
@@ -183,14 +188,22 @@ module.exports=function(){
     if(!choice){
       const stories=sheet.groups.flatMap(g=>g.items).filter(t=>t.typ.startsWith('H'));
       assert(stories.length<=(d&&MT.CNT[c]>=6?1:0));
+      const areas=sheet.groups.map(g=>MT.byId[g.typ].block);
+      assert.equal(new Set(areas).size,areas.length);
+      assert(areas.some(b=>b<=3)&&areas.some(b=>b>=4));
     }
     for(const g of sheet.groups){
-      if(choice>=6)assert.equal(MT.byId[g.typ].choice,choice);
+      if(choice>=MT.blocks.length)assert.equal(MT.byId[g.typ].choice,choice);
       else if(choice)assert.equal(MT.byId[g.typ].block,choice);
       for(const t of g.items){try{check(t,s.tr)}catch(err){console.error(t);throw err}count++}
     }
     for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
   }
+  // Gezeichnete Parabeln: a) und b) zeigen nie dieselbe Funktion.
+  for(const id of ['A05','B09'])for(let d=0;d<3;d++)for(let seed=0;seed<60;seed++)
+    for(const g of MT.makeSheet({choice:MT.byId[id].choice,d,tr:false,c:1,seed}).groups){
+      const [u,w]=g.items.map(t=>[t.giv.a,t.giv.d,t.giv.e].join());assert.notEqual(u,w);count++;
+    }
   for(let i=-8;i<=8;i++){
     const p=film.model(0,[i/4,1,-1]);near(p.f(0),p.f(2));near(p.f(1),-1);
     const g=film.model(1,[i/2,1]);for(const [x,y] of g.points){near(y,g.g(x));near(y,g.f(x))}

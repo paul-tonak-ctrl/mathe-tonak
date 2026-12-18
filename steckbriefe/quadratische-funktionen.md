@@ -8,15 +8,16 @@ Ziel ist, dass Lernende dieselbe Parabel in Tabelle, Zeichnung, Gleichung und Si
 
 Eine eigene Seite für Klasse 9 schützt die bisherige Auswahl in Klasse 10. Unter #8 sind 40 Lernziele der Stufe G in Basis, Standard und Experte einzeln wählbar. Dazu gehören auch Aufgaben, die bestehende Generatoren liefern können. In den übrigen 63 Katalogeinträgen sind sowohl spätere Erweiterungen als auch bewusst zurückgestellte Methoden enthalten.
 
-| Block | Katalognummern | Prüffrage am Ende |
-|---|---|---|
-| 1 · Einstieg (7) | A02, A04–A06, A08–A10 | Passt der Punkt zum Term und zur Tabelle? |
-| 2 · Term und Bild (12) | B01–B03, B05–B07, B09, C01–C03, F01, F06 | Wie lassen sich S, die Achse und a aus dem Bild sichern? |
-| 3 · Eigenschaften (7) | C04–C06, C08–C10, D02 | Welche Höhe wird einmal, zweimal oder gar nicht erreicht? |
-| 4 · Nullstellen und Aufstellen (6) | E01, E02, E07, E13, F02, F05 | Passen alle errechneten Stellen zu den gegebenen Bedingungen? |
-| 5 · Vergleich und Modell (8) | G01–G04, H03, H05, H08, H09 | Liegt der Punkt auf beiden Graphen und im zulässigen Bereich? |
+| Bereich | Katalognummern |
+|---|---|
+| Zeichnen und Ablesen (5) | A04, A05, A10, B09, C01 |
+| Verschieben und Strecken (5) | B01, B02, B03, B05, B06 |
+| Eigenschaften (14) | A02, A06, A08, A09, B07, C02, C03, C04, C05, C06, C08, C10, H05, H08 |
+| Nullstellen (6) | C09, E01, E02, E07, E13, H09 |
+| Gleichung aufstellen (6) | F01, F06, D02, F02, F05, H03 |
+| Schnittpunkte (4) | G01, G02, G03, G04 |
 
-Die Seite startet mit sechs Teilaufgaben auf Standard ohne Taschenrechner. Ab sechs Teilaufgaben kann in gemischten Blättern ab Standard eine Anwendung vorkommen. Die drei interaktiven Beispiele zeigen Veränderungen der Parabel, Schnittpunkte und die Durchfahrt unter einem Bogen. Beispielblatt #8-010143 verbindet Tabellen, Ablesen und Schnittpunkte.
+Die Seite startet mit sechs Teilaufgaben auf Standard ohne Taschenrechner. Auf gemischten Blättern kommt jede Aufgabe aus einem anderen Bereich, häufige Grundaufgaben doppelt so oft. Ab Standard und ab sechs Teilaufgaben enthält etwa jedes dritte bis zweite Blatt eine Anwendung. „Parabeln y = ax² zeichnen“ (A05) zeigt in a) und b) nie dieselbe Parabel. Fehlt der Summand mit x, wird umgestellt, sonst gilt die pq-Formel. Über 25 m Höhe fliegt eine Modellrakete statt eines Balls, Bögen sind nie höher als breit. Die drei interaktiven Beispiele zeigen Veränderungen der Parabel, Schnittpunkte und die Durchfahrt unter einem Bogen. Beispielblatt #8-747120 übt die pq-Formel.
 
 ## Bestand vor der Umsetzung
 
@@ -96,6 +97,6 @@ B08 zunächst als visuelle Hilfe neben der Wertetabelle. Eine eigenständige Ski
 
 Aus gedruckten Angaben unabhängig Koeffizienten bestimmen, jede Umformung prüfen, Scheitel und Achse aus −b/(2a) gegenrechnen. Alle Nullstellen und Schnittpunkte einsetzen und die Vollständigkeit über den Grad und die Diskriminante der Differenz prüfen. Gezielte Fälle für Doppelwurzel, identische Graphen, keine Lösung, a = 0, widersprüchliche Bedingungen und offene Ränder ergänzen. Tabellen, Zeichnung und Maßstab mit dem Term vergleichen. Modellgrenzen, Einheiten und Nachbarwerte bei ganzzahligen Optima prüfen. Bei freien Entwürfen die Bedingungen der Musterlösung testen und weitere gültige Lösungen ausdrücklich zulassen.
 
-**Kompatibilität.** Die Seite /9/quadratische-funktionen/ hat die Kennung #8 und 900 Varianten je Einstellung. Der Test in test/themen/quadratische-funktionen.js prüft auch den sechsstelligen Nummernraum. In #3 belegen die alten Typen 000000–969215, die linearen Erweiterungen 969216–999791. Die restlichen 208 Nummern reichen für die geplanten Einstellungen samt Varianten nicht aus. Weder ALT, NVAR, Reihenfolge noch Zufallsaufrufe der bestehenden Generatoren verändern. Klasse 8 nutzt denselben Kern.
+**Kompatibilität.** Die Seite /9/quadratische-funktionen/ hat die Kennung #8 und 880 Varianten je Einstellung. Der Test in test/themen/quadratische-funktionen.js prüft auch den sechsstelligen Nummernraum. In #3 belegen die alten Typen 000000–969215, die linearen Erweiterungen 969216–999791. Die restlichen 208 Nummern reichen für die geplanten Einstellungen samt Varianten nicht aus. Weder ALT, NVAR, Reihenfolge noch Zufallsaufrufe der bestehenden Generatoren verändern. Klasse 8 nutzt denselben Kern.
 
 **Nachweise im Projekt.** src/themen/funktionen/gen.js (Q1–Q10, BY_Q, available, makeSheet, encode/decode), app.html und bild.js, src/themen/gleichungen/gen.js, src/shared/terme.js, test/themen/funktionen.js. Die lokale Detailfassung unter material/steckbriefe/quadratisch-9.html enthält die 103 Einzelabgleiche mit Stufen, Beispielen und Fehlerhinweisen.

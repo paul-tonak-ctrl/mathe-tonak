@@ -10,7 +10,6 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
-#block,#choice{width:100%;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--border,#8997aa);border-radius:8px;padding:8px 6px;min-height:42px}
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -42,8 +41,8 @@
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3><label for="block">Schwerpunkt</label></h3><select id="block"></select>
-  <h3><label for="choice">Aufgabenart</label></h3><select id="choice"></select>
+  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
@@ -95,30 +94,27 @@ const {$,esc,seg}=MTC;
 const THEMA=%ID%, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
 const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 3-482193
-const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
+const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
+  {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
 const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
-const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-quadratisch9';
+const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-quadratisch9-2';
 const random=()=>Math.floor(Math.random()*MT.VAR);
 let st={choice:0,d:1,tr:false,c:1,seed:random()},view='A',anl=true,sheet=null;
 try{
   const s=JSON.parse(localStorage.getItem(MERK));
-  if(s&&[s.choice,s.d,s.c].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[46,3,4][i])&&typeof s.tr==='boolean'){
+  if(s&&[s.choice,s.d,s.c].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[MT.blocks.length+MT.types.length,3,4][i])&&typeof s.tr==='boolean'){
     st={choice:s.choice,d:s.d,c:s.c,tr:s.tr,seed:random()};anl=s.anl!==false;
   }
 }catch(e){}
-const single=()=>MT.types[st.choice-6];
+const single=()=>MT.types[st.choice-MT.blocks.length];
 const block=()=>single()?.block||st.choice;
 const title=()=>single()?.name||MT.blocks[st.choice];
+/*@include shared/auswahl.js*/
 function controls(){
-  const b=block();
-  $('block').replaceChildren(...MT.blocks.map((s,i)=>new Option(s,i)));
-  $('block').value=b;
-  const opts=[new Option('Alle Aufgabenarten',b)];
-  MT.types.filter(t=>!b||t.block===b).forEach(t=>opts.push(new Option(t.name,t.choice)));
-  $('choice').replaceChildren(...opts);$('choice').value=st.choice;
+  auswahl(MT.blocks.map((n,i)=>[i,n]));
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
@@ -130,7 +126,6 @@ function regen(){
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
   controls();build();
 }
-for(const id of ['block','choice'])$(id).onchange=e=>{st.choice=+e.target.value;regen()};
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
   anl=e.target.checked;
@@ -138,7 +133,8 @@ $('anl').onchange=e=>{
   build();
 };
 
-const text=s=>KM(s).replace(/\n/g,'<br>');
+// erst am Zeilenumbruch trennen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche
+const text=s=>s.split('\n').map(KM).join('<br>');
 const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
 function tableHTML(t,show=false){
   if(!t.table)return '';
@@ -205,7 +201,7 @@ function build(){
     g.items.forEach((t,i)=>{
       t.label=n+ABC[i];
       // Die Rechnung der Tabelle steht in der Hilfe vollständig, auf Papier in zwei Beispielen.
-      const lines=t.table?t.sol.slice(0,t.table.free?3:2):t.sol;
+      const lines=t.table?t.sol.slice(0,t.show||2):t.sol;
       t.html=solHTML(lines);
     });
     const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
