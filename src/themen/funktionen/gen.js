@@ -697,8 +697,8 @@ GEN.Q8 = function (R, d, tr, k) {
     var dd = F(R.int(-4, 4)), e = F(R.int(-6, 6)); o = a.d === 3 ? 3 : a.d > 1 ? R.pick([2, 4]) : R.pick([1, 2, 3]);
     if (a.abs().v() * o * o > 18) o = 2;                                    // keine unnötig großen Zahlen
     x0 = dd.add(o * R.sign()); y0 = a.mul(o * o).add(e);
-    q = 'Scheitelpunkt $' + pt('S', dd, e) + '$, Punkt $' + pt('P', x0, y0) + '$';
-    q += '\nAnsatz: $f(x) = ' + (dd.isZero() ? 'ax^2 + c' : 'a(x - d)^2 + e') + '$';
+    q = (dd.isZero() ? 'Die Funktion hat die Form $f(x) = ax^2 + c$. Ihr Graph' : 'Die Parabel')
+      + ' hat den Scheitelpunkt $' + pt('S', dd, e) + '$ und verläuft durch den Punkt $' + pt('P', x0, y0) + '$.';
     insertSP(c, dd, e, x0, y0, st);
     c.line(['m', fq(spTex(a, dd, e, st))]);
     return { q: q, sol: c.rows, giv: { v: 0, S: [dd.v(), e.v()], P: [x0.v(), y0.v()] }, ans: { a: a.v(), d: dd.v(), e: e.v() } };

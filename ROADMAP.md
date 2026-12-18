@@ -27,7 +27,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [ ] **(P)** L13–L17 ansehen: Zahlen und Stufen, Texte der 12 Sachaufgaben, Name des Schwerpunkts. Entscheiden: sollen sie auch in „Alles“ vorkommen? (ändert bestehende Blätter)
 - [ ] **Anwendungsaufgaben** in Funktionen ausbauen (Paul, 14.12.2026): neuer Schwerpunkt „Anwenden“, Sachaufgaben mit Teilaufgaben a)–d), neue Sachzusammenhänge (Tarifvergleich, Wassertank, Springbrunnen, Gewinn, Bremsweg …), kurze Sachaufgaben auch in Standard. Erst Steckbrief, dann Generatoren
 - [ ] **(P)** Prüfungsaufgaben vergangener Jahre: wie einbinden (nur als Vorbild für eigene Aufgaben, Urheberrecht)? Bundesland/Prüfung festlegen
-- [x] Parabelgleichungen aufstellen (Q8, Q10, 17.12.2026) – passender Ansatz bei Scheitelpunkt und Punkt, zwei Nullstellen und Punkt sowie beim Brückenbogen.
+- [x] Parabelgleichungen aufstellen (18.12.2026) – Q8 nennt bei S(0|c) die Form f(x) = ax² + c im Text. Bei seitlich verschobenem Scheitelpunkt genügen S und P. Nur die Nullstellenvariante hat eine Ansatzzeile. Beim Brückenbogen (Q10) steht die Form im Text.
 - [x] **Quadratische Funktionen** Q1–Q10 im selben Thema, Funktionsart „Gemischt“ und „Quadratisch“ freigeschaltet, Hilfe mit anklickbaren Parabeln
 - [ ] **(P)** Quadratische Funktionen ansehen: Aufgabenauswahl je Stufe, Zahlen, Texte der Anwendungsaufgaben (Ball, Brücke, Fläche)
 - [x] Blattnummer bleibt `#Thema-Nummer` (Paul, 14.12.2026), keine Klasse in der Nummer

@@ -120,8 +120,12 @@ function checkQ(t, tr) {
     }
     case 'Q4': case 'Q8': {
       if (t.typ === 'Q8') {
-        const form = g.v ? 'a(x - x_1)(x - x_2)' : g.S[0] === 0 ? 'ax^2 + c' : 'a(x - d)^2 + e';
-        if (!t.q.includes('$f(x) = ' + form + '$')) err(t, 'Ansatz fehlt oder passt nicht');
+        if (g.v) {
+          if (!t.q.includes('Ansatz: $f(x) = a(x - x_1)(x - x_2)$')) err(t, 'Nullstellenform fehlt');
+        } else {
+          if (t.q.includes('Ansatz:') || !t.q.includes('Scheitelpunkt $S(') || !t.q.includes('Punkt $P(')) err(t, 'Scheitelpunkt und Punkt im Text erwartet');
+          if (g.S[0] === 0 ? !t.q.includes('Form $f(x) = ax^2 + c$') : t.q.includes('f(x)')) err(t, 'Funktionsform passt nicht');
+        }
         if (g.v ? g.N[0] === g.N[1] || g.N.includes(g.P[0]) : g.S[0] === g.P[0]) err(t, 'Parabel nicht eindeutig');
       }
       const p = quad(rhs(lastLine(t))), f = [g.P]; if (t.typ === 'Q8' && g.v) g.N.forEach(x => f.push([x, 0])); else { f.push(g.S); if (!same(p, sp(p[0], g.S[0], g.S[1]))) err(t, 'S ist nicht der Scheitelpunkt'); }
