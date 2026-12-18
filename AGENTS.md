@@ -1,0 +1,215 @@
+# mathe-tonak – Übungsblatt-Generator Mathematik
+
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, dazu Klasse 8 **Lineare Funktionen** und, noch nicht veröffentlicht, **Exponentialfunktionen** und Klasse 9 **Quadratische Funktionen** (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
+
+**Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
+
+## Grundsätze (nicht verhandelbar)
+
+- **Keine Daten, kein Login, kein Tracking.** Es wird nichts gespeichert außer Einstellungen im `localStorage` des Geräts.
+- **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Alle Schriften und Bibliotheken liegen in `docs/`.
+- Statische Seite auf **GitHub Pages** aus dem Ordner `docs/` (Branch `main`).
+- **Schnell laden** (Schüler nutzen oft das Handy): Jede Seite lädt nur, was ihr Thema braucht. Die Startseite kommt ohne KaTeX und ohne Bibliotheken aus; das PDF entsteht ohne Bibliotheken (eigener Code in `src/shared/sheet.js`, die Schriften werden erst beim PDF-Klick eingebettet). Keine großen Bilder oder neuen Bibliotheken ohne Rücksprache; bei Änderungen die Seitengröße (Ausgabe von `node build.js`) im Blick behalten.
+- Jede Musterlösung muss **mathematisch geprüft** sein: `node test/test.js` muss mit 0 Fehlern laufen, bevor gepusht wird.
+
+## Aufbau
+
+| Pfad | Inhalt |
+| --- | --- |
+| `src/themen.js` | **Themenverzeichnis**: Klasse → Bereiche → Themen, Adresse (`slug`), Themen-Kennung (`id`), `fertig`, `version`, `eingefroren` |
+| `src/start/index.html` | Startseite: Klassenauswahl, Themenkacheln, Blatt öffnen (ohne KaTeX) |
+| `src/themen/<slug>/app.html` | Themenseite: Einstellungen, Blattaufbau, Seitenaufteilung, Hilfe |
+| `src/themen/<slug>/gen.js` | Aufgabengeneratoren, Lösungswege, Blattnummer des Themas (läuft im Browser und in Node) |
+| `src/shared/ui.css` | Gemeinsame Oberfläche (Farben, Hell/Dunkel, Knöpfe, Kopfzeile, Hilfe) |
+| `src/shared/sheet.css` | Gemeinsames Blattlayout (wird als `<style id="sheetcss">` eingesetzt): A4, Kopfzeile, Karofelder, Lösungen |
+| `src/shared/core.js` | Gemeinsame Helfer (`MTC`): Knopfgruppen, Hell/Dunkel, Blattnummer mit Themen-Kennung |
+| `src/shared/sheet.js` | Gemeinsame Blatt-Werkzeuge (`MTS`): Verkleinern auf dem Handy (transform), PDF |
+| `src/shared/terme.js` | Baustein Terme (`MTT`): kleine Termsprache (→ TeX und Zahlenwert), Generatoren T1–T13 und „Fehler finden“, Erklärungen (`EXPL`), Kasten-Regeln (`BOX`), `check` rechnet jede Zeile an Zufallsstellen nach. Liefert das Thema Terme und das Grundlagen-Training der anderen Themen; geprüft von `test/shared/terme.js` |
+| `src/shared/auswahl.js` | Auswahl in zwei Schritten (Bereich, dann freiwillig ein Aufgabentyp); bisher Quadratische Funktionen und Exponentialfunktionen |
+| `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
+| `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
+| `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
+| `src/themen/<slug>/anim.js` | Animationen für die Hilfe (bisher Trigonometrische Funktionen, `MTA`): eigene Datei, wird erst beim Klick geladen; geprüft von `test/shared/anim.js` |
+| `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
+| `build.js` | Baut `docs/index.html` und `docs/<klasse>/<slug>/index.html` für jedes fertige Thema; setzt `/*@include …*/`, `/*GEN*/`, `%BASE%`, `%PDF%` ein |
+| `docs/` | Fertige Website, dazu gemeinsam `katex/` (KaTeX 0.16.47 + Schriften) und `lib/` (pdf-lib, nur noch für die lokalen Umfrage-Skripte in `material/`, die Website lädt es nicht) |
+| `test/test.js` | Prüft Themenverzeichnis, Blattnummern mit Kennung und Version, die Bausteine (`test/shared/*.js`), ruft `test/themen/<slug>.js` jedes fertigen Themas auf und vergleicht mit `test/snapshots/` |
+| `serve.js` | Lokale Vorschau ohne Zusatzpakete |
+| `latex/` | Pauls LaTeX-Vorlagen (Merkblatt, Extra-Blatt, Übungsblätter) im mathe-tonak-Design |
+| `material/` | Pauls Arbeitsblätter je Thema als Vorlage für neue Generatoren – **nicht im Git** (`.gitignore`, Repository ist öffentlich) |
+
+Adressen: Startseite `…/mathe-tonak/`, Themen `…/mathe-tonak/10/gleichungen/`. Die Klasse steht in der Adresse, damit Links und QR-Codes gültig bleiben, wenn weitere Klassen dazukommen. Der Bereich steht **nicht** in der Adresse, Themen können also den Bereich wechseln.
+
+Gliederung der Startseite (Entwurf, Paul prüft): Klasse 10 mit den Bereichen „Themen der Klasse 10“, „Grundlagen“ (Wiederholung Kl. 7–9: Terme und Rechenregeln, lineare und quadratische Funktionen) und „Fit für die Oberstufe“; **Klasse 11 und 12 gemeinsam** in einem Reiter (Paul, 15.12.2026; Adresse `…/11-12/<slug>/`, weil nicht festliegt, was wann unterrichtet wird) mit Analysis, Analytische Geometrie, Stochastik (bisher nur Platzhalter).
+
+`docs/**/index.html` wird **nie direkt bearbeitet**, immer `src/` ändern und `node build.js` ausführen.
+
+### Neues Thema anlegen
+
+1. In `src/themen.js` steht das Thema schon (sonst im passenden Bereich eintragen). Platzhalter haben noch keine `id`: beim Start der Arbeit die nächste freie Kennung vergeben, nie eine wiederverwenden.
+2. `src/themen/<slug>/gen.js` (Generatoren, `encode`/`decode` 6-stellig) und `app.html` nach dem Muster von `gleichungen/` anlegen; gemeinsame Teile nur über `/*@include shared/…*/` und `MTC`/`MTS` nutzen.
+3. `test/themen/<slug>.js` schreiben (jede Lösung prüfen, Blattnummer hin und zurück), Rückgabe `{ name, count, bad }`.
+4. `fertig: true, version: 1, eingefroren: false` setzen – erst dann wird die Seite gebaut und die Kachel klickbar.
+
+## Befehle
+
+```
+node test/test.js        # Generatoren prüfen (muss 0 Fehler melden)
+node build.js            # alle Seiten nach docs/ bauen
+node serve.js            # Vorschau auf http://localhost:8080
+```
+
+Ablauf bei jeder Änderung: Test → Build → im Browser prüfen (Startseite, Aufgabenblatt, Lösungsblatt, Handybreite 390 px, PDF-Knopf, Konsole ohne Fehler) → commit (jede fertige Änderung einzeln) → push, wenn Paul es online haben will. Wenn Claude in Chrome verbunden ist, die Prüfung im Browser selbst machen.
+
+## Blattnummer (Themen-Kennung + 6 Stellen)
+
+Angezeigt und gedruckt als **`#1-482193`**: vor dem Strich die Themen-Kennung aus `src/themen.js` (Gleichungen lösen = 1), danach die 6 Stellen des Themas. Eingabe auch ohne Strich (`1482193`); auf einer Themenseite reicht die 6-stellige Nummer. Nummern anderer Themen leiten zu deren Seite weiter, ebenso Links mit `?nr=1-482193` (z. B. für QR-Codes).
+
+Die 6 Stellen von Gleichungen lösen enthalten alle Einstellungen und die Zufallsvariante, damit ein Blatt ohne Server exakt wiederhergestellt werden kann:
+
+```
+Verfahren v: 0 gemischt, 1 Nullprodukt, 2 Umstellen, 3 Ausklammern, 4 pq-Formel, 5 Substitution, 6 indirekt
+Schwierigkeit d: 0 Basis, 1 Standard, 2 Experte
+Taschenrechner tr: 0/1
+Anzahl c: Index in [4, 6, 8, 12]
+Aufgabenart fmt: 0 komplett lösen, 1 Verfahren erkennen, 2 beides (nur bei gemischt); bei indirekt: 0 Gleichung lösen, 1 nur Division
+Indirektes Verfahren w: 0 aus, 1 Horner-Schema, 2 Polynomdivision
+cfg  = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*3 + w)   // 0 … 1511
+code = cfg * 661 + seed                                // seed 0 … 660, sechsstellig mit führenden Nullen
+```
+
+Jedes Thema hat seine eigene 6-stellige Kodierung (siehe Kopf von `encode` in `src/themen/<slug>/gen.js`; dort gibt es zusätzlich Blätter mit nur einem Aufgabentyp für die Hilfe „Ganzes Arbeitsblatt“).
+
+### Versionen (alte Nummern liefern immer dasselbe Blatt)
+
+Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter hinter alten Nummern. Deshalb hat jedes fertige Thema in `src/themen.js` eine **`version`** und **`eingefroren`**:
+
+- **Version in der Nummer:** Version 1 hat keinen Buchstaben (`#1-482193`), ab Version 2 steht ein Buchstabe hinter der Kennung: `#1b-482193` = Version 2, `#1c-…` = Version 3. Gedruckte Nummern bleiben so für immer gültig.
+- **`eingefroren: false`** (noch keine Schüler): Generatoren dürfen frei geändert werden. `node test/test.js` legt den Schnappschuss `test/snapshots/<slug>-v<version>.json` an bzw. aktualisiert ihn (Fingerabdruck jeder 997. Nummer).
+- **`eingefroren: true`** setzen, sobald Paul sagt, dass Schüler das Thema nutzen. Danach meldet der Test jede Änderung an Blättern der aktuellen Version als Fehler.
+- **Generator ändern, wenn eingefroren:** 1. `gen.js` unverändert als `gen-v<N>.js` aufbewahren (mit Schnappschuss), 2. `version` um 1 erhöhen, 3. die Themenseite lädt `gen-v<N>.js` erst nach, wenn jemand eine alte Nummer öffnet (Seite bleibt schnell; dieser Lader wird mit der ersten Version 2 gebaut), 4. Eingabefelder für die Blattnummer auf `inputmode="text"` umstellen (Buchstabe), 5. Test prüft weiter jede aufbewahrte Version gegen ihren Schnappschuss.
+- Nur das Aussehen oder der Lösungsweg ändern sich, die Aufgaben bleiben gleich? Dann ist keine neue Version nötig (der Fingerabdruck umfasst das erzeugte Blatt aus `makeSheet`, nicht die Darstellung).
+
+## Didaktische Regeln (Gleichungen)
+
+- Aufgaben werden **rückwärts konstruiert**: erst die Lösungen wählen, dann die Gleichung bauen.
+- Reihenfolge wie Pauls **Ablaufplan** (Merkblatt): Schritt 1 alles auf eine Seite, Klammern auflösen, zusammenfassen (außer Produkt = 0) → Frage 1 Produkt = 0 → Nullprodukt · Frage 2 x nur in einem Summanden → Umstellen · Frage 3 jeder Summand hat ein x → Ausklammern · Frage 4 höchste Hochzahl 2 → pq-Formel · Frage 5 nur x⁴, x², Zahl → Substitution · sonst indirektes Verfahren.
+- Nur **pq-Formel**, keine abc-Formel. Vorher durch die Zahl vor x² teilen. Substitution mit `u = x²`, vorher durch die Zahl vor x⁴ teilen.
+- **Schwierigkeit:** Basis steht immer als `… = 0` da, überwiegend ganzzahlige Lösungen. Standard teils erst umformen, vereinzelt Brüche und Klammern. Experte: Fallen, Bruchkoeffizienten, Wurzellösungen, x⁶-Knobelaufgabe, beim indirekten Verfahren Nullstelle selbst raten.
+- **Indirektes Verfahren (13.12.2026):** Grad 3, in Experte auch Grad 4 (zweimal raten). Einstellung „Indirektes Verfahren: Aus · Horner-Schema · Polynomdivision“ (in der Blattnummer); beim Öffnen der Seite immer **aus** (Paul, 14.12.2026), dann kommt es weder in „Gemischt“ noch in „Verfahren erkennen“ vor. Basis und Standard nennen die erste Lösung unter der Aufgabe („Eine Lösung ist x₁ = 2.“), Experte rät: Teiler der Zahl ohne x in der Reihenfolge 1, −1, 2, −2, … einsetzen, höchstens drei Fehlversuche. Standard auch mit fehlender Hochzahl (0 eintragen), Restgleichung ohne Lösung, doppelt oder mit Wurzel; Experte auch mit Zahl vor x³ (erst teilen). Die Zahlen des Quotienten sind nie 0. Eingeschaltet enthält Gemischt ab Standard und ab 6 Aufgaben genau eine solche Aufgabe. Die Polynomdivision steht in einem breiten Feld (170 mm), daneben die pq-Formel. Darstellung wie `latex/mathe-tonak_Extra-Blatt_Indirekte_Verfahren.tex`.
+- **Nur Division (Paul, 15.12.2026):** Aufgabenart bei „Indirekt“: „Gleichung lösen“ oder „Nur Division“ bzw. „Nur Horner-Schema“ (`genDiv`, `solveDiv`). Aufgabe `(x³ …) : (x − 1) =`, ohne Raten, pq-Formel und „Verfahren“. Basis 3. Grad, geht auf; Standard zur Hälfte mit fehlender Hochzahl; Experte je ein Viertel fehlende Hochzahl, Zahl vor x³, 4. Grad und **mit Rest** (nur dort, auf dem Blatt steht „Es kann ein Rest bleiben.“). Der Rest steht im Ergebnis als Bruch. Die Lösung endet mit der Probe Ergebnis mal Klammer. „Lösung in Schritten“ zeigt die Division Runde für Runde (`c.steps`).
+- **Ohne Taschenrechner:** Lösungen exakt (z. B. `√5`, Brüche). **Brüche (Paul, 14.12.2026):** Nenner bis 10 als Bruch (3/2, 2/5, 7/8), größere Nenner als Dezimalzahl, wenn sie abbricht (`valTex`). **Mit Taschenrechner:** glatte Lösungen erlaubt, sonst auf 2 Nachkommastellen runden (≈).
+- **Notation:** `x₁ = …, x₂ = …`; Umformungen rechts mit Strich (`| −3`, `| :2`); Null steht links (`0 = …`); Dezimalkomma; negative Basen in Klammern, z. B. `(−3)²`; **kein Antwortsatz**.
+- Aufgabenformulierungen gemischt: „Berechne die Nullstellen der Funktion.“ und „Löse die Gleichung.“ Beide Gruppen mit gerader Aufgabenzahl.
+- **Grundlagen-Spirale:** jedes Blatt endet mit „Grundlagen-Training“ (20–30 %): Bruchterme, Klammern auflösen, binomische Formeln, Potenzgesetze, Terme zusammenfassen; je Aufgabe 4 Teilaufgaben a)–d).
+- **Hilfe zu einer Aufgabe:** Aufgabe wählen → Typ anzeigen → „Erklären lassen“, „Zweites Beispiel“ (mit Lösungsweg), „Ganzes Arbeitsblatt“ (nur dieser Typ).
+
+## Auswahl der Aufgaben (Paul, 18.12.2026)
+
+- Ein System für alle Themen: **„Was möchtest du üben?“** mit höchstens sieben Knöpfen, zuerst „Gemischt“, darunter aufklappbar **„Genauer auswählen“** mit den Aufgabentypen nur dieses Bereichs. Danach Schwierigkeit, Hilfsmittel, Anzahl. Keine Kürzel wie G und H.
+- Umgesetzt auf den Seiten Quadratische Funktionen (Klasse 9) und Exponentialfunktionen. Die älteren Themen folgen erst nach Pauls Okay.
+- Anwendungen stehen im passenden Bereich, nicht in einem eigenen.
+- Beim Umwandeln von Text in HTML **zuerst an `\n` trennen, dann KaTeX** aufrufen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche, ein `<br>` darin lässt sie verschwinden.
+
+## Hilfe am Blatt (alle Themen, Paul 12.12.2026)
+
+- Klick auf die Aufgabe oder das „?“ öffnet die Hilfe, ein zweiter Klick (oder Esc) schließt sie wieder: ab 1640 px Breite steht sie immer rechts neben dem Blatt, am Laptop (über 900 px) öffnet sie sich links genau am Platz der Einstellungen (die sind solange ausgeblendet), darunter schiebt sie sich von unten hoch. Über dem Blatt steht ein Hinweis darauf. **Das Arbeitsblatt darf sich beim Öffnen und Schließen nicht verschieben.**
+- Vier Wege: Erklären lassen · Lösung in Schritten (Tipp, dann Zeile für Zeile bzw. Punkt für Punkt) · Zweites Beispiel · Ganzes Arbeitsblatt.
+- Fünfter Weg, wo es passt: **Animation ansehen** (`anim`/`animT` in `view`). Sie öffnet sich in einem **großen eigenen Fenster** über der Seite (Paul: in der Hilfespalte zu klein); Texte haben feste Höhen, damit beim Verstellen nichts wackelt, und der Graph der Aufgabe ist beschriftet. Sie startet bei sin(x) bzw. nennt Lösungen nur als x₁, x₂ und verrät keine Zahlenergebnisse. Zweiter Weg: die Zeile „Animationen“ über dem Blatt öffnet sie **ohne Aufgabe** (`MTH.film`, `MTA.frei`), mit Rätsel zum Nachstellen. Bei „Bewegung reduzieren“ springt sie von Schritt zu Schritt.
+- „Verfahren“ bei Gleichungen nennt die Hilfe erst beim Erklären oder im ersten Lösungsschritt, nicht schon beim Öffnen.
+- „Lösung in Schritten“: Rechenketten untereinander, jedes = am Zeilenanfang und ausgerichtet (Trig: `kette`/`fein` in `app.html`). Formeln im Erklärtext brechen nie mitten drin um; `\n` im Erklärtext = neue Zeile.
+- Grundlagen-Training: eine Hilfe je Aufgabe (a bis d zusammen) mit Erklärung und Rechnung Zeile für Zeile; Texte in `GEXPL` der Themenseite.
+- Anklickbar in der Hilfe: Scheitelpunkt, Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.
+- Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
+- „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
+
+## Didaktische Regeln (Terme und Rechenregeln)
+
+Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“ (https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT). Pauls Festlegungen vom 13.12.2026:
+
+- Typen T1 Brüche · T2 Zusammenfassen · T3 Klammern auflösen · T4 Klammer mal Klammer · T5 Ausklammern (wichtig) · T6/T7 binomische Formeln vorwärts/rückwärts · T8 Bruchterme (ab Experte mit Definitionsmenge) · T9 Potenzgesetze · T10 negative · T11 Wurzelgesetze · T12 gebrochene Hochzahlen · T13 Termwerte (Einsetzen). Kein „Nenner wurzelfrei machen“.
+- Bereiche: Gemischt, Terme (T2–T5), Binomische Formeln (T6, T7), Brüche (T1, T8), Potenzen und Wurzeln (T9–T12), Einsetzen (T13). Auf Bereichs-Blättern kommt die letzte Aufgabe aus einem anderen Bereich (Wiederholung).
+- Aufgabenart Rechnen / **Fehler finden** (Rechnung mit nummerierten Zeilen, genau eine falsch, danach folgerichtig weitergerechnet; Lösung: Zeile, Grund, richtige Rechnung) / Beides (2 Fehler-Aufgaben).
+- Anzahl 4 · 6 · 8 · 12 (Standard 4). **Teilaufgaben je Aufgabe 2 oder 4** (Paul, 13.12.2026; in der Blattnummer): bei „Gemischt“ sind 2 voreingestellt (viele verschiedene Typen zur Wiederholung, a) und b) nebeneinander in 80 mm), bei einem Bereich 4. Fehler finden hat immer zwei. Variablen x, y, z, a, b, c gemischt. Ohne Taschenrechner.
+- Kasten „So gehst du vor“ mit den Regeln des Bereichs ist eine Einstellung (nicht in der Blattnummer, nur im `localStorage`). Die Blattnummer enthält zusätzlich Blätter mit nur einem Typ für die Hilfe „Ganzes Arbeitsblatt“.
+- **Gemeinsamer Baustein (Paul, 13.12.2026):** Das Grundlagen-Training der anderen Themen kommt aus `MTT` (`MTT.grund(R, typ, d, {v:'x', noGap:true})`). Gleichungen nutzt T1–T7, T9, T11; Funktionen die binomischen Formeln (T6, Experte T7) und behält Steigung, Funktionswert, pq-Wurzel, Gleichung; Trigonometrie behält Bogenmaß, π und Klammern mit π. Eine Änderung am Baustein ändert also auch Blätter dieser Themen (Schnappschüsse!).
+
+## Didaktische Regeln (Lineare und quadratische Funktionen)
+
+Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“ (https://claude.ai/artifact/AudaC35XrYRrYyhgCpGrfL). Pauls Festlegungen vom 11.12.2026:
+
+- Immer **y = f(x) = mx + n** (y-Achsenabschnitt **n**, beide Schreibweisen zusammen). Scheitelpunktform **y = f(x) = a(x − d)² + e**, S(d|e). Punkte P(2|5).
+- Senkrechte Geraden als **Normale** (m₁·m₂ = −1, Gegenstück zur Tangente), beim ersten Auftreten kurz erklärt; ab Experte.
+- Quadratische Ergänzung erst ab Standard. Nullstellen nur mit pq-Formel.
+- Graph zeichnen **mit Wertetabelle** und Tipp zum Taschenrechner-Modus **„Table“** (englisches Wort wie auf dem Rechner).
+- Schwerpunkt ist das **Rechnen**: Anwendungsaufgaben nur in Experte, höchstens 1–2 je Blatt, nicht auf jedem Blatt.
+- Dazu Steigung in Prozent (Straßen) und Steigungswinkel tan α = m (Brücke zur Trigonometrie).
+- **Layout (Paul, 12.12.2026):** Wertetabelle, Koordinatensystem und Rechenfeld immer genau **80 mm** breit; a) und b) gleich groß, x-Achsen auf einer Höhe (gemeinsamer y-Bereich je Zeile). Wertetabelle mit 11 mm hoher y-Zeile. Freier Platz geht **nach Bedarf** an die Aufgaben (`growers`/`grow` in `app.html`): „m und n angeben“ höchstens 25 mm, Koordinatensysteme bis ±4 (sonst ±5), bei viel Platz unter der Wertetabelle ein Feld „Nebenrechnung“. `balance` verteilt die Aufgaben so auf die Seiten, dass keine halb leer bleibt.
+- **Quadratisch:** Nullstellen und Schnittpunkte nur mit glatten Wurzeln, wenn ohne Taschenrechner gerechnet wird. Gemischt: halb linear, halb quadratisch. Kurze Aufgaben (Q1, Q2) stehen vorne; folgt darauf gleich eine Ableseaufgabe Q4, kommt Q4 zuerst, sonst bliebe die erste Seite halb leer.
+- **Reserve im Grundlagen-Training:** `sheet.mehr` enthält drei weitere Grundlagen-Aufgaben. `build()` druckt sie nur, wenn sonst eine Seite halb leer bliebe; sie gehören zum Blatt und werden mitgeprüft.
+- **Keine Termauswahl auf Übungsblättern (Paul, 15.12.2026):** „Welcher Term passt?“ bzw. „Welcher Term gehört zum Graphen von f?“ mit Antworten A, B, C kommt auf kein erzeugtes Blatt (Klasse 8 und 10). Die Formate (L18 „passt“, L17 „termwahl“) bleiben mit `nurScan: true` in `VARS` für das spätere Einscannen, nur `oneTask` mit fester Variante liefert sie. L17 Basis a) heißt stattdessen „Stelle die Funktionsgleichung auf.“ „Ordne jeder Gleichung ihre Gerade zu“ bleibt.
+- Einstellungen: Funktionsart (gemischt/linear/quadratisch), Schwerpunkt (alles/Zeichnen und Ablesen/Rechnen/Verstehen und Anwenden), Schwierigkeit, TR, Anzahl.
+- **Schwerpunkt „Verstehen und Anwenden“ (15.12.2026, Paul prüft noch):** nur linear, mit eigener Auswahl „Aufgabenart“. L13 Funktionswert und Stelle (auch Tabelle mit Lücken, Δy = m·Δx) · L14 Steigung (zwei Punkte, Graph, n und Punkt) · L15 Zeichnen ohne Wertetabelle · L16 Eigenschaften und Aussagen · L17 Sachaufgabe mit Teilaufgaben a)–d) (Term, Deutung von m und n, Wert, Zielgröße oder Runden, Vergleich bzw. Endzeit). Dazu „Graphen verstehen“: L18 Graphen und Gleichungen zuordnen · L19 Werte am Graphen ablesen · L20 Einfluss von m und n · L21 Lage zweier Geraden. Varianten je Typ stehen in `VARS`, die Situationen in `SACH` (`gen.js`).
+  - Gemischt: 4 Aufgaben ohne Sachaufgabe, ab 6 genau eine (zählt als vier). Die Sachtexte nennen immer zuerst den Anfangswert n, dann die Änderung m.
+  - Ohne Taschenrechner stehen nicht glatte Zwischenergebnisse beim Auf- und Abrunden mit ≈ und einer Nachkommastelle da; es werden nur Werte gezogen, die nicht nah an einer ganzen Zahl liegen.
+  - **Tabellen, Angebote, Fehler (15.12.2026, Paul prüft noch):** L22 Tabellen untersuchen (Gleichung aus der Tabelle, falschen Wert finden, mit Δx und Δy weiterrechnen) · L23 Angebote vergleichen (a)–d) zu zwei Angeboten, 8 Situationen in `ANG`; f ist Angebot A, g Angebot B; halbe Euro nur mit Taschenrechner; dazu Vergleich ohne Situation „Für welche x ist f(x) < g(x)?“) · L24 Fehler finden (nummerierte Zeilen, genau eine falsch, danach folgerichtig weiter). Sie kommen nur über ihre eigene Aufgabenart, **nicht in „Gemischt“**, sonst würden sich bestehende Blätter ändern.
+  - **Nummernbereich ab 969216:** Diese Nummern hatten vorher kein Blatt. Dort liegen 312 Einstellungen (13 Aufgabenarten: gemischt und L13–L24, damit sind alle belegt) mit je 98 Varianten (`NVAR`), alle älteren Nummern liefern dasselbe Blatt wie vorher. Deshalb kommen L13–L24 in „Alles“, „Zeichnen und Ablesen“ und „Rechnen“ nicht vor: Das würde bestehende Blätter ändern.
+  - Test: `test/themen/funktionen-l13-l17.js`, `funktionen-l18-l21.js` und `funktionen-l22-l24.js` lesen die Zahlen aus dem gedruckten Text und der Zeichnung und rechnen unabhängig vom Generator nach.
+
+## Didaktische Regeln (Trigonometrische Funktionen)
+
+Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“ (https://claude.ai/artifact/ALhk5Bb6joCjcFzr5U6zuP). Pauls Festlegungen vom 12.12.2026:
+
+- Typen: S1 Ablesen, S2 Zeichnen, S3 sin(x) = c (ab Standard auch sin(2x) = c), S4 a·sin(x) + d = c, S5 Modellieren (in jeder Stufe). **Standard = Testniveau.**
+- **Parameter je Stufe (Paul, 14.12.2026)** beim Ablesen und Zeichnen: Basis genau zwei von a, b, d (kein c); Standard zwei oder drei, c und d nie zusammen; Experte alle vier. b immer als Bruch `b = 2π/p` bzw. `p = 2π/b`, nie mit „:“.
+- Immer **f(x) = a·sin(b·(x + c)) + d** mit b > 0, Startpunkt x₀ = −c (steigend durch die Mittellinie), beim Ablesen möglichst nah an 0. Zeichnen mit fünf markanten Punkten (p/4), **ohne** Wertetabelle.
+- Gleichungen: x₁ = sin⁻¹(…), x₂ = π − x₁, dann + k·2π. Vielfache von π exakt, sonst 2 Nachkommastellen. √2 und √3 kommen nicht vor.
+- **Faire Rundung:** Es werden nur c-Werte gezogen, bei denen Weiterrechnen mit dem gerundeten x₁ dasselbe Ergebnis gibt.
+- **Antwortsatz nur beim Modellieren und ganz kurz**, auch in der Lösung.
+- **Taschenrechner immer erlaubt** (Paul, 12.12.2026), keine Einstellung dafür. Auf dem Blatt steht „Taschenrechner (auf RAD stellen)“.
+- Ablesen und Zeichnen: rechts neben dem Koordinatensystem eine **schlichte Tabelle** für d, a, p, b … (oben und unten bündig, dünne graue Linien, ohne Kopfzeile und ohne Farbe), die Gleichung in einem eigenen Kasten. Keine frei stehenden Lücken.
+- Nach Änderungen an den Zahlenbereichen das lokale Prüfskript in `material/trig-funktionen/` ausführen (Erklärung steht dort).
+
+## Design der Blätter
+
+- A4, Ränder oben 20 mm, unten 15 mm, links/rechts 20 mm. Kopfzeile: links „Mathematik Klasse 10“, Mitte Thema, rechts „**mathe-tonak**: #1-482193“ (auf der Lösung „Lösung · mathe-tonak: #…“), Linie 0,6 pt.
+- Titel groß und fett, darunter klein Schwierigkeit und Hilfsmittel. Kein Name, kein Datum.
+- Kasten „So gehst du vor“ (blauer Rahmen #2d69af, hellblauer Hintergrund) ist optional.
+- Rechenfelder: 5-mm-Karos, **nur ganze Kästchen**, 80 mm breit (zwei nebeneinander) bzw. 40 mm (Grundlagen, vier nebeneinander). „Verfahren: ____“ unter der Aufgabe.
+- **Polynomdivisionen immer über die ganze Breite** (170 mm) und dafür flach (Paul, 15.12.2026); die Felder werden gleichmäßig auf die Seiten verteilt, bei „Nur Division“ wächst das Grundlagen-Training mit.
+- `build()` jeder Themenseite endet mit `MTS.nachSchriften(build)`: Beim ersten Öffnen wird sonst mit der Ersatzschrift gemessen, und Feldbreiten stimmen nicht.
+- **Jede Seite füllen:** freier Platz geht in die Rechenfelder. Keine halbleeren Seiten.
+- Aufgabenblätter schwarz-weiß mit wenig Blau als Akzent; Lösungen dunkelblau (#0f2a78). Auf dem Lösungsblatt liegt ein weißer Schleier über dem **ganzen** Karofeld (60 %), die Linien sind nur ganz fein zu sehen; kein weißer Hintergrund je Zeile. Koordinatensysteme behalten ihr normales Karo.
+- **Lösungen nutzen den Platz (Paul, 12.12.2026):** `MTS.fillSol` macht die Musterlösung in allen Themen bis 1,25-fach größer und die Zeilen luftiger, wenn im Rechenfeld viel frei ist (Felder nebeneinander gleich groß). Breite Rechenfelder: knappe Felder in zwei oder drei Spalten, große Felder eine beschriftete Zeile je Rechnung (Mittellinie, Amplitude, Periode …). Neue Themen rufen `MTS.fillSol('pages')` in `applyView` auf.
+- Schrift auf dem Blatt: KaTeX_Main (Computer-Modern-Optik wie LaTeX).
+- Koordinatensysteme (`MTK`): π-Achse als π/2, π, 3π/2, 2π (π steht **im Zähler**, ebenso in allen Aufgaben und Lösungen). Bei 1 Einheit = 5 mm keine „0“ am Ursprung (zu eng), ab 1 cm schon.
+
+## LaTeX-Vorgaben (Ordner `latex/`)
+
+- Immer **vollständige, direkt kompilierbare** Dokumente liefern (mit Präambel).
+- `top=20mm` mindestens. Kein `tabularx`, kein `colortbl`/`\rowcolor` (Fehler in Pauls Installation), nur einfache `tabular`.
+- Dezimalkomma mit `icomma`, ohne geschweifte Klammern (`1,5`). Negative Basen in Klammern: `(-3)^2`.
+- Lösungsblätter im gleichen Layout wie das Aufgabenblatt, Lösungen in die Rechenfelder, schülernah formuliert.
+- Zeitangaben im Format `4'`.
+
+## Offene Aufgaben
+
+Die vollständige, nach Bereichen sortierte Liste steht in **`ROADMAP.md`** (Themen, Design, Technik, Funktionen für Schüler und Lehrkräfte, Umfrage Oberstufe, Datenschutz). Erledigtes dort abhaken, Neues dort eintragen.
+
+Vorgehen je neuem Thema: Paul legt seine Arbeitsblätter in `material/<slug>/` → Claude schreibt einen Steckbrief (Aufgabentypen, Stufen, Notation, Layout) → Paul korrigiert → Generatoren, Test, Seite.
+
+## Gemeinsame Dateien
+
+Was für alle drei Projekte gilt (mathe-tonak, mathe-to, pron-to), liegt im Nachbarordner `../to-zentrale/`. Bei Fragen, die mehrere Projekte betreffen, zuerst dessen `README.md` lesen. Nichts davon in dieses Repository kopieren oder hier zitieren, es ist öffentlich.
+
+## Arbeiten im Wechsel (Claude Code und Codex)
+
+Paul arbeitet abwechselnd mit Claude Code und Codex im selben Ordner, nie gleichzeitig. Der Chatverlauf wandert nicht mit, deshalb muss der Stand in den Dateien stehen.
+
+- Zu Beginn die letzten Commits (`git log --oneline -10`) und offene Änderungen (`git status`, `git diff`) ansehen. Offene Änderungen können vom anderen Programm stammen: weiterführen, nicht verwerfen.
+- Committen wie unter „Befehle“ beschrieben; am Ende einer Sitzung darf nichts Fertiges uncommittet liegen bleiben.
+- Zu Beginn `git fetch` ausführen. Liegt der Ordner hinter GitHub, zuerst mit `git merge --ff-only origin/main` nachholen; geht das nicht, Paul fragen.
+- Vor dem Commit den neuen Stand und offene Punkte in die passende Projektdatei eintragen.
+- Pushen nur auf Pauls ausdrücklichen Wunsch (das Repository ist öffentlich, ein Push geht online).
+- Nach jeder Änderung Paul einen anklickbaren, geprüften Direktlink zur Vorschau mitgeben. Bei konkreten Aufgaben das betreffende Blatt über `?nr=…` verlinken und die Aufgabe nennen. Lokale Vorschau und veröffentlichte Version klar unterscheiden.
+- Diese `AGENTS.md` ist die einzige Anleitung für beide Programme. Die `CLAUDE.md` bindet sie ein und enthält nur, was allein Claude Code betrifft.
