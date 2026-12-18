@@ -54,6 +54,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] Gemeinsamer **Koordinatensystem-Baustein** `src/shared/koord.js` (`MTK.draw`): SVG auf dem 5-mm-Karo, ganze Kästchen, π-Achse mit Brüchen (π im Zähler), Gradmaß, Polstellen, Asymptoten, Punkte, Lösungsfarbe; Vorschau lokal unter `/vorschau/koord.html`. Feinschliff (Achsenlängen, Beschriftung) nach Pauls Trig-Material
 - [ ] Gemeinsamer **Skizzen-Baustein** für Dreiecke (Trigonometrie)
 - [~] Kleine **Animationen** in der Hilfe („Animation ansehen“): Trigonometrische Funktionen fertig als Vorschau, Allgemeine Form (S1, S2) und Einheitskreis → Lösungen (S3, S4). **(P)** ansehen
+- [x] **Animationen überarbeitet** (18.12.2026) · Quadratische Funktionen (Parabel verändern, Schnittpunkte, Durchfahrt) und Exponentialfunktionen (Plus oder mal?, Grenze erreichen, Kurve verändern, Was ist der Logarithmus?) mit Vorführung, Selbst probieren und Rätsel. **(P)** ansehen
 - [ ] Weitere Animationen aus Pauls Material: Modellieren (S5); Riesenrad, Bogenmaß und die übrigen eher auf einer eigenen Seite zum Entdecken
 - [x] Gleichungen: zu breite Lösungszeilen werden im Feld etwas kleiner gesetzt (14.12.2026)
 - [x] Quadratische Funktionen: bei „Zeichnen und Ablesen“ mit 12 Aufgaben bleibt manchmal ein Viertel einer Seite frei (Paul: in Ordnung)

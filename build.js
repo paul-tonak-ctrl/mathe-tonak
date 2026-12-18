@@ -38,7 +38,7 @@ for (const t of THEMEN.alle()) {
   const dir = path.join(src, 'themen', t.slug);
   page(path.join(src, 'themen', t.vorlage || t.slug, 'app.html'), path.join(docs, String(t.klasse), t.slug, 'index.html'), '../../', path.join(dir, 'gen.js'), t);
   const anim = path.join(dir, 'anim.js');
-  if (fs.existsSync(anim)) { fs.copyFileSync(anim, path.join(docs, String(t.klasse), t.slug, 'anim.js')); console.log(`docs/${t.klasse}/${t.slug}/anim.js kopiert (${Math.round(fs.statSync(anim).size / 1024)} KB, nur auf Klick)`); }
+  if (fs.existsSync(anim)) { const js = includes(fs.readFileSync(anim, 'utf8')); fs.writeFileSync(path.join(docs, String(t.klasse), t.slug, 'anim.js'), js); console.log(`docs/${t.klasse}/${t.slug}/anim.js gebaut (${Math.round(Buffer.byteLength(js) / 1024)} KB, nur auf Klick)`); }
 }
 
 /* Vorschauseiten für gemeinsame Bausteine (docs/vorschau/ steht in .gitignore und wird nicht veröffentlicht) */

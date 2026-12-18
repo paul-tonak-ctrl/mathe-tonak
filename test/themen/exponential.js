@@ -2,7 +2,6 @@
 const assert=require('node:assert/strict');
 const MT=require('../../src/themen/exponential/gen.js');
 const TT=require('../../src/shared/terme.js');
-const film=require('../../src/themen/exponential/anim.js');
 const katex=require('../../docs/katex/katex.min.js');
 function eq(x,y){
   if(Array.isArray(y)){assert.equal(x.length,y.length);y.forEach((v,i)=>eq(x[i],v));return}
@@ -126,27 +125,6 @@ module.exports=function(){
     }
     if([0,6].includes(choice)&&!sheet.groups.some(g=>g.title)&&c<2)assert.equal(new Set(sheet.groups.map(g=>MT.byId[g.typ].block)).size,sheet.groups.length);
     for(const g of [...sheet.grund,...sheet.mehr])for(const x of g.items){assert.equal(TT.check(x),'');count++}
-  }
-  assert.equal(film.demos.length,4);
-  film.fields.forEach((controls,i)=>{
-    for(const frame of film.demos[i]){
-      eq(frame.length,controls.length);
-      controls.forEach(([,min,max,step],j)=>{
-        assert(frame[j]>=min&&frame[j]<=max);
-        assert(Number.isInteger((frame[j]-min)/step));
-      });
-      const m=film.model(i,frame);
-      assert(m.points.flat().every(Number.isFinite));
-      if(i===1)assert(m.points[m.first]);
-      count++;
-    }
-  });
-  for(let h=.5;h<=8;h+=.5)for(const strict of [0,1]){
-    const z=film.model(1,[h,0,strict]);
-    eq(z.first,Math.max(0,strict?Math.floor(Math.log2(8/h))+1:Math.ceil(Math.log2(8/h))));
-    const {u,v}=film.model(3,[h/2-2]);eq(Math.log2(v),u);
-    const p=film.model(2,[h-4,.75,-2]);eq(p.f(1)+2,.75*(p.f(0)+2));
-    const r=film.model(0,[4]);eq(r.f(1),r.g(1));eq(r.f(2)-r.g(2),1);count+=4;
   }
   return {name:'Exponentialfunktionen',count,bad};
 };

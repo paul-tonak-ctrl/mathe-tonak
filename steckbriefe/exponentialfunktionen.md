@@ -104,6 +104,8 @@ Erklärung, Lösung in Schritten, zweites Beispiel und ganzes Blatt bleiben verf
 
 Großes, erst bei Bedarf geladenes Fenster, frei mit Rätsel oder aus der Hilfe ohne Zahlenergebnis. Feste Textflächen, Tastaturbedienung und Einzelschritte bei reduzierter Bewegung. Keine Hilfemarkierungen im Ausdruck.
 
+**Umgesetzt am 18.12.2026.** Jede Animation hat eine Vorführung in Schritten, einen freien Teil mit Reglern und ziehbaren Punkten und geprüfte Rätsel. „Plus oder mal?“ vergleicht zwei Taschengeld-Vorschläge als Stufen mit Tabelle. „Grenze erreichen“ zeigt den Abbau eines Medikaments, „höchstens“ und „unter“, volle Stunden und Kurve. „Kurve verändern“ führt Startwert, Asymptote und Abstände mit. „Was ist der Logarithmus?“ klappt die Kurve an y = x um, mit ganzen Hochzahlen zu den Basen 2 und 3.
+
 ## Prüfkriterien für den Gesamtkatalog
 
 Für strukturierte Schülerantworten nennt die Recherche 83 automatisch prüfbare, 16 eingeschränkt prüfbare und zwei offene Typen. Auch bei einer offenen Frage wie I13 kann der Test das vorgeschlagene Beispiel rechnerisch prüfen. Die Beurteilung einer selbst erfundenen Geschichte braucht zusätzlich Kriterien für Einheiten, Zeitbezug, Startwert und Plausibilität.

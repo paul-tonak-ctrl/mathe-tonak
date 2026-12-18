@@ -87,6 +87,8 @@ Die vier Wege bleiben Erklärung, Schritte, zweites Beispiel und ganzes Blatt de
 - **C09, E01, G04.** Eine Horizontale über den Scheitel bewegen, dann eine schräge Gerade parallel verschieben. Vor jedem Schritt die Zahl der Schnittpunkte schätzen lassen. Berührung mit dem verschwindenden pq-Radikanden verbinden.
 - **H03–H07.** Ein Rechteck unter einem Bogen verschieben. Beide oberen Ecken mitführen, die kleinere freie Höhe entscheidet. Die statische Skizze reicht für die Druckversion.
 
+**Umgesetzt am 18.12.2026.** Jede Animation hat eine Vorführung in Schritten, einen freien Teil mit Reglern und ziehbaren Punkten und geprüfte Rätsel. „Parabel verändern“ zeigt von S aus 1 nach rechts und a nach oben. „Schnittpunkte“ verbindet das Bild mit der Zahl unter der Wurzel. „Durchfahrt“ zeigt ein Fahrzeug unter dem Bogen und die freie Höhe an der entscheidenden Ecke.
+
 ## Methodische Entscheidungen
 
 Für Funktionsblätter bleibt pq der Rechenweg für neu zu berechnende quadratische Nullstellen. E08 (abc) entfällt. E03, E05, E06 und E12 als Verfahrenstraining in #1 nutzen. Bei E04 den Ausgangsterm beibehalten, für die Rechnung ausmultiplizieren und normieren. E09 und E11 als alternative Lösungsverfahren zurückstellen. E10 über das Vorzeichen von (p/2)² − q. Die existierende Produktvariante in Q7 bleibt unverändert.

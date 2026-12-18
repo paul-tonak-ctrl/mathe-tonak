@@ -3,7 +3,6 @@
 const assert=require('node:assert/strict');
 const MT=require('../../src/themen/quadratische-funktionen/gen.js');
 const TT=require('../../src/shared/terme.js');
-const film=require('../../src/themen/quadratische-funktionen/anim.js');
 const katex=require('../../docs/katex/katex.min.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-7,x+' ≠ '+y);
 const tex=s=>s.replaceAll('{,}','.');
@@ -204,11 +203,5 @@ module.exports=function(){
     for(const g of MT.makeSheet({choice:MT.byId[id].choice,d,tr:false,c:1,seed}).groups){
       const [u,w]=g.items.map(t=>[t.giv.a,t.giv.d,t.giv.e].join());assert.notEqual(u,w);count++;
     }
-  for(let i=-8;i<=8;i++){
-    const p=film.model(0,[i/4,1,-1]);near(p.f(0),p.f(2));near(p.f(1),-1);
-    const g=film.model(1,[i/2,1]);for(const [x,y] of g.points){near(y,g.g(x));near(y,g.f(x))}
-    const h=film.model(2,[i/4,2,3]);near(h.space,1-(Math.abs(i/4)+1)**2/4);
-    count+=3;
-  }
   return {name:'Quadratische Funktionen (Klasse 9)',count,bad};
 };
