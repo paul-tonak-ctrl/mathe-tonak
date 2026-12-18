@@ -5,6 +5,9 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 
 ## 1. Themen und Material
 
+- [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
+- [ ] **(P)** Jahrgang und Auswahl der Verfahren prüfen. Danach über die Umsetzung der LGS-Seite entscheiden.
+
 - [ ] **Steckbriefe für Schülerinnen und Schüler** · Ältere Themenbeschreibungen schrittweise in `steckbriefe/` zusammenführen. Daraus je Thema kurze Lernhilfen mit Beispiel, typischem Fehler, Selbsttest und passenden Übungsblättern entwickeln. Ein erster Entwurf steht im [Steckbrief Exponentialfunktionen](steckbriefe/exponentialfunktionen.md#beispiel-für-eine-schülerfassung).
 - [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt f(x) = a · bˣ oder y = a · bˣ, je Aufgabe nur eines. Die Verschiebung + c erst bei Bedarf einführen.
 
