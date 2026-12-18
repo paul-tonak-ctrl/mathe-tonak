@@ -42,7 +42,7 @@ module.exports = function () {
     e.folge.forEach((f, j) => { const v = Object.assign({}, st, f.v); text(wo + ' Schritt ' + (j + 1), f.t); m = bild(wo, e, v, { modus: 'zeig' }, m);
       for (const r of e.regler) if (!E.werte(r).some(w => near(w, v[r.id]))) err(wo, `Schritt ${j + 1}: ${r.id} = ${v[r.id]} nicht einstellbar`); });
     for (const v of alle(e, [], st)) for (const k of e.wahl ? [0, 1, 2, 3] : [0]) { const w = Object.assign({}, v); (e.wahl || []).forEach((q, j) => { w[q.id] = k >> j & 1; });
-      if (k && zu() < .7) continue; text(wo, e.text(w)); text(wo, e.formel(w)); bild(wo, e, w, { modus: 'frei' }, m); if (e.unter) text(wo, e.unter(w)); }
+      if (k && zu() < .7) continue; text(wo, e.text(w)); text(wo, e.formel(w)); bild(wo, e, w, { modus: 'frei' }, m); if (e.unter) text(wo, e.unter(w)); if (e.rechnung) e.rechnung(w).forEach(r => text(wo + ' Rechnung', r[1])); }
     for (let n = 0; n < 400; n++) {
       const R = e.raetsel(zu), v0 = Object.assign({}, st, R.v), L = alle(e, R.fest || [], v0); text(wo + ' Rätsel', R.t); text(wo + ' Rätsel', R.lob);
       for (const r of e.regler) if (!E.werte(r).some(w => near(w, v0[r.id]))) err(wo, 'Rätsel beginnt neben dem Regler ' + r.id);
@@ -52,6 +52,13 @@ module.exports = function () {
   });
   /* Rechnung der Modelle */
   for (let i = -8; i <= 8; i++) for (const m of [-2, -.5, 0, 1, 1.5]) { const { xs, r } = Q.schnitt({ m, n: i / 2 }); count++; for (const x of xs) if (!near(x * x - 2, m * x + i / 2)) err('Schnittpunkte', 'Schnittstelle ' + x); if (r < -1e-9 ? xs.length : !xs.length) err('Schnittpunkte', 'Anzahl'); }
+  /* Aufklappbare Rechnung: die gedruckten Punkte liegen auf beiden Graphen und sind vollständig */
+  for (let m = -2; m <= 2; m += .5) for (let n = -4; n <= 4; n += .25) {
+    count++; const L = Q.liste[1].rechnung({ m, n }), D = m * m + 4 * (2 + n), soll = D < -1e-9 ? 0 : D < 1e-9 ? 1 : 2;
+    const P = [...L[L.length - 1][1].replace(/\{,\}/g, '.').matchAll(/S_\d\(([-\d.]+)\|([-\d.]+)\)/g)].map(p => [+p[1], +p[2]]);
+    if (P.length !== soll) err('Rechnung', `Anzahl bei m = ${m}, n = ${n}`);
+    P.forEach(([x, y], i) => { const w = (m + (soll < 2 ? 0 : i ? 1 : -1) * Math.sqrt(Math.max(0, D))) / 2; if (Math.abs(x - w) > .00501 || Math.abs(y - (w * w - 2)) > .00501) err('Rechnung', `Punkt bei m = ${m}, n = ${n}`); });
+  }
   for (let u = -2; u <= 2; u += .25) { count++; if (!near(Q.platz({ u, b: 2, h: 3 }).frei, 1 - (Math.abs(u) + 1) ** 2 / 4)) err('Durchfahrt', 'Platz bei ' + u); }
   for (const b of [.5, .6, .7, .8, .9]) for (let g = 5; g <= 75; g += 5) for (const unter of [0, 1]) { const k = X.erste({ b, g, unter }), x = X.treff({ b, g }); count++; const soll = unter ? Math.floor(x + 1e-9) + 1 : Math.ceil(x - 1e-9); if (k !== soll) err('Grenze', `b = ${b}, g = ${g}: ${k} statt ${soll}`); }
   return { name: 'Animationen mit Vorführung und Rätsel', count, bad };

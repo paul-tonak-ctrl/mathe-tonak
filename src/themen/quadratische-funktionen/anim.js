@@ -46,7 +46,21 @@ const parabel = {
 const schnitt = v => { const h = v.m / 2, r = h * h + 2 + v.n; return { r, xs: near(r, 0) ? [h] : r < 0 ? [] : [h - Math.sqrt(r), h + Math.sqrt(r)] }; };
 const gerade = v => near(v.m, 0) ? z(v.n) : vorz(v.m) + 'x' + pm(v.n);
 const nullForm = v => `0 = x^2${near(v.m, 0) ? '' : (v.m > 0 ? ' - ' : ' + ') + (near(Math.abs(v.m), 1) ? '' : z(Math.abs(v.m))) + 'x'}${pm(-2 - v.n)}`;
+/* Rechnung zur eingestellten Geraden; x₁ ist wie im Bild die linke Stelle. Gerundet wird nur die Anzeige. */
+const rechne = v => {
+  const { r, xs } = schnitt(v), h = v.m / 2, q = -2 - v.n, gleich = near(v.m, 0), kl = x => x < 0 ? `(${z(x)})` : z(x), g = x => v.m * x + v.n;
+  const L = [['Gleichsetzen', `$f(x) = g(x)$\n$x^2 - 2 = ${gerade(v)}$`]];
+  if (gleich) L.push(['Nach x² umstellen', `$x^2 = ${z(-q)}$` + (xs.length > 1 ? `\n$x_{1,2} = \\pm\\sqrt{${z(-q)}}$` : '')]);
+  else L.push(['Alles auf eine Seite', `$${nullForm(v)}$`], ['pq-Formel', `$p = ${z(-v.m)}$ und $q = ${z(q)}$\n$x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$\n$x_{1,2} = ${z(h)} \\pm \\sqrt{${kl(-h)}^2${pm(-q)}}$\n$x_{1,2} = ${z(h)} \\pm \\sqrt{${z(r, 4)}}$`]);
+  if (!xs.length) { L.push(['Ergebnis', gleich ? 'Ein Quadrat ist nie negativ. Es gibt keinen Schnittpunkt.' : 'Unter der Wurzel steht eine negative Zahl. Es gibt keinen Schnittpunkt.']); return L; }
+  const ein = xs.length < 2, rundet = xs.some(x => !near(x, rund(x)));
+  L.push([ein ? 'Schnittstelle' : 'Schnittstellen', xs.map((x, i) => `$x_${i + 1} = ${gleich || ein ? '' : `${z(h)} ${i ? '+' : '-'} \\sqrt{${z(r, 4)}} ${gl(x)} `}${gleich && !near(x, rund(x)) ? `${i ? '' : '-'}\\sqrt{${z(-q)}} \\approx ` : ''}${z(x)}$`).join('\n')]);
+  L.push(['In g(x) einsetzen', gleich ? `Überall ist $g(x) = ${z(v.n)}$.` : xs.map((x, i) => near(x, rund(x)) ? `$y_${i + 1} = g(${z(x)}) ${near(Math.abs(v.m), 1) && near(v.n, 0) ? '' : `= ${near(v.m, 1) ? z(x) : near(v.m, -1) ? '-' + kl(x) : `${z(v.m)} \\cdot ${kl(x)}`}${pm(v.n)} `}${gl(g(x))} ${z(g(x))}$` : `$y_${i + 1} = ${gerade(v).replace('x', 'x_' + (i + 1))} ${gl(g(x))} ${z(g(x))}$`).join('\n') + (rundet ? '\nRechne mit dem ungerundeten Wert weiter.' : '')]);
+  L.push([ein ? 'Berührpunkt' : 'Schnittpunkte', xs.map((x, i) => `$S_${i + 1}(${z(x)}|${z(g(x))})$`).join(' und ') + (rundet ? ' (gerundet)' : '')]);
+  return L;
+};
 const schnitte = {
+  rechnung: rechne,
   regler: [{ id: 'm', n: 'Steigung $m$', min: -2, max: 2, step: .5, v: 0 }, { id: 'n', n: 'Höhe $n$', min: -4, max: 4, step: .25, v: 2 }],
   leg: [[C.blau, '$f(x) = x^2 - 2$'], [C.gruen, '$g(x) = mx + n$']],
   formel: v => `$f(x) = x^2 - 2 \\qquad g(x) = ${gerade(v)}$`,
