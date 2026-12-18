@@ -5,6 +5,9 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 
 ## 1. Themen und Material
 
+- [ ] **Steckbriefe für Schülerinnen und Schüler** · Ältere Themenbeschreibungen schrittweise in `steckbriefe/` zusammenführen. Daraus je Thema kurze Lernhilfen mit Beispiel, typischem Fehler, Selbsttest und passenden Übungsblättern entwickeln. Ein erster Entwurf steht im [Steckbrief Exponentialfunktionen](steckbriefe/exponentialfunktionen.md#beispiel-für-eine-schülerfassung).
+- [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt y = f(x) = a · bˣ. Die Verschiebung + c erst bei Bedarf einführen.
+
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
 - [ ] **Trigonometrie** (Kennung 4): Material teilweise vorhanden **(P)**; braucht Dreiecksskizzen
