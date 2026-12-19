@@ -15,4 +15,20 @@ function skizzeRad(t,fertig){
   return {svg:MTZ.svg(222,`Riesenrad, höchster Punkt ${z(max)} Meter, tiefster Punkt ${z(min)} Meter über dem Boden. Start `+(unten?'ganz unten':'auf mittlerer Höhe, es geht nach oben')+'.',h),
     text:MTZ.text('der höchste und der tiefste Punkt, der Start und die Dauer einer Umdrehung.','d ist die Höhe der Radmitte über dem Boden, a der Radius des Rades.',unten?'Wie viel von einer Umdrehung fehlt vom Start, bis die Gondel auf der Höhe der Radmitte ist?':'Welche Höhe hat die Gondel beim Start im Vergleich zur Radmitte?')};
 }
-if(typeof module!=='undefined')module.exports=skizzeRad;
+// Wasserstand im Hafen: d ist der mittlere Wasserstand, a der Abstand von dort bis Hochwasser.
+function skizzeFlut(t,fertig){
+  const {C,z,t:T,hoch,strich,pfad}=MTZ,{max,min,p,x0}=t.giv,B=220,H=66,N=170,M=118,o={c:C.rot,f:1},g={c:C.gruen,f:1},k={c:C.gruen,g:15,w:1};
+  const tief=/\$0\$ Uhr ist Niedrigwasser/.test(t.q),mitte=x0===0;
+  let h=`<rect x="58" y="${H}" width="272" height="${N-H}" fill="#e3effb"/><rect x="58" y="${N}" width="272" height="${B-N}" fill="#bcd8f3"/><path d="M8 40H58V${B}H8Z" fill="#b9b3a8"/>`+pfad(`M6 ${B}H334`,C.boden,3);
+  h+=strich(58,H,330,H,C.gruen,2)+strich(58,N,330,N,C.gruen,2)+strich(58,M,330,M,C.rot,2,1);
+  h+=T(104,H-7,'Hochwasser'+(tief||mitte?'':` ${z(x0+3)} Uhr`),k)+T(104,N-7,'Niedrigwasser'+(tief?' 0 Uhr':mitte?'':` ${z(x0+9)} Uhr`),k);
+  if(mitte)h+=T(120,M-7,'0 Uhr, steigt',k)+pfad(`M111 ${M-3}V${M-20}M107 ${M-14}L111 ${M-21}L115 ${M-14}`,C.gruen);
+  h+=hoch(72,H,B,C.gruen)+T(80,M+20,z(max)+' m',{...g,w:1})+hoch(112,N,B,C.gruen)+T(120,202,z(min)+' m',g);
+  h+=hoch(232,H,M,C.rot)+T(240,98,'a = '+(fertig?z((max-min)/2)+' m':'?'),o)+hoch(318,M,B,C.rot)+T(310,202,'d = '+(fertig?z((max+min)/2)+' m':'?'),{a:'end',...o});
+  h+=T(330,32,`wiederholt sich alle ${z(p)} Stunden`,{a:'end',...g,g:15});
+  return {svg:MTZ.svg(220,`Hafenbecken im Schnitt. Hochwasser ${z(max)} Meter, Niedrigwasser ${z(min)} Meter über dem Grund.`,h),
+    text:MTZ.text('Hochwasser, Niedrigwasser, die Uhrzeit und wie oft sich das wiederholt.','d ist der mittlere Wasserstand über dem Grund, a der Abstand von dort bis Hochwasser.',
+      mitte?'Welchen Wasserstand gibt es um 0 Uhr im Vergleich zur Mitte?':'Wie viele Stunden vergehen von Niedrigwasser, bis das Wasser die mittlere Höhe erreicht?')};
+}
+function skizzeS5(t,fertig){return t.ctx==='flut'?skizzeFlut(t,fertig):skizzeRad(t,fertig)}
+if(typeof module!=='undefined')module.exports=skizzeS5;

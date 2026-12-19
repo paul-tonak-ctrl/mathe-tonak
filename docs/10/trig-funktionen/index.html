@@ -1889,7 +1889,7 @@ const loadAnim=()=>animJS||(animJS=new Promise((ok,err)=>{const s=document.creat
 /* mathe-tonak · Baustein Skizzen zu Sachaufgaben (MTZ). Regeln: AGENTS.md, „Skizzen zu Sachaufgaben“.
    Grün = gegeben, Orange = gesucht. Ohne fertig steht überall „?“, wo gerechnet wird; mit fertig stehen dort die Ergebnisse.
    Werkzeuge: svg, t (Text), hoch und quer (Maßpfeile), punkt, strich, bogen (Brücke), text (Erklärung darunter).
-   Fertige Skizzen: zaun, breite, stelle, aufstellen. Jede liefert { svg, text }. Geprüft von test/shared/skizze.js. */
+   Fertige Skizzen: zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel. Jede liefert { svg, text }. Geprüft von test/shared/skizze.js. */
 var MTZ = (function () {
 'use strict';
 const C = { gruen: '#14685b', rot: '#b03c08', grau: '#4a5768', boden: '#354658', blau: '#2d69af' };
@@ -1904,7 +1904,7 @@ const punkt = (x, y, c) => `<circle cx="${r(x)}" cy="${r(y)}" r="5" fill="${c}"/
 const svg = (h, sagen, inhalt) => `<svg viewBox="4 10 332 ${h}" style="display:block;width:100%;background:#fff" role="img" aria-label="${sagen}"><g font-family="system-ui,sans-serif" font-size="17">${inhalt}</g></svg>`;
 function text(gegeben, gesucht, dann, hinweis) {
   const p = (c, w, s) => `<p style="margin:6px 0"><b style="color:${c}">${w}</b> ${s}</p>`;
-  return p(C.gruen, 'Gegeben (grün):', gegeben) + p(C.rot, 'Gesucht (orange):', gesucht) + p('inherit', 'Überlege dann:', dann) + `<p style="margin:6px 0;font-size:14px">${hinweis || 'Die Skizze ist nicht maßstabsgetreu.'}</p>`;
+  return (gegeben ? p(C.gruen, 'Gegeben (grün):', gegeben) : '') + p(C.rot, 'Gesucht (orange):', gesucht) + p('inherit', 'Überlege dann:', dann) + `<p style="margin:6px 0;font-size:14px">${hinweis || 'Die Skizze ist nicht maßstabsgetreu.'}</p>`;
 }
 /* Brücke mit Parabelbogen: X und Y rechnen u = −1 (linkes Ende) … 1 (rechtes Ende) um, sockel = Höhe der Bogenenden in Bildpunkten */
 const G = 196, S = 150;
@@ -1970,7 +1970,56 @@ function aufstellen(b, fertig) {
   return { svg: svg(234, `Brückenbogen, ${z(b.weite)} Meter breit und ${z(b.spitze)} Meter hoch. Der Ursprung liegt ` + (b.d ? 'am linken Ende des Bogens' : 'am Boden unter der Spitze') + '. ' + (fertig ? '' : 'Gesucht sind die Koordinaten von S und P.'), h),
     text: text('die Breite, die Höhe der Spitze' + (p ? ', die Höhe der Enden' : '') + ' und der Ursprung 0.', 'die Koordinaten des Scheitelpunkts S und des Endpunkts P. Zähle beide ab dem Ursprung.', 'Welcher Punkt liefert d und e? Wozu brauchst du den anderen?') };
 }
-return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen };
+/* Kennwerte deuten: höchster Punkt des Bogens. b: { x, hoehe } */
+function hoechster(b, fertig) {
+  const o = { c: C.rot, f: 1 };
+  const h = bogen() + achse() + strich(170, G + 6, 170, G - S, C.rot, 3) + punkt(170, G - S, C.rot) + t(180, 126, (fertig ? z(b.hoehe) : '?') + ' m', o) + t(170, G + 24, 'x = ' + (fertig ? z(b.x) : '?'), { a: 'middle', ...o });
+  return { svg: svg(214, 'Brückenbogen mit seinem höchsten Punkt. ' + (fertig ? `Er liegt bei x = ${z(b.x)} in ${z(b.hoehe)} Meter Höhe.` : 'Gesucht sind die Stelle x und die Höhe.'), h),
+    text: text('', 'die Stelle x, an der der Bogen am höchsten ist, und die Höhe dort.', 'Wie heißt dieser Punkt bei einer Parabel? Welche Zahl in der Gleichung gehört zu x, welche zur Höhe?') };
+}
+/* Achsen selbst wählen: vorher nur der Bogen, erst am Ende mit Achsen. b: { weite, hoehe } */
+function achsenWahl(b, fertig) {
+  const o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, w = z(b.weite / 2), M = fertig ? 120 : 170;
+  let h = bogen() + (fertig ? achse() + pfad(`M170 ${G + 6}V16M165 24L170 15L175 24`, C.boden, 2) + t(161, 29, 'y', { a: 'end', i: 1 }) + t(170, G + 24, '0', { a: 'middle' }) + strich(M, G - S, 170, G - S, C.gruen, 1.5, 1) : strich(6, G, 334, G, C.boden, 2.5));
+  h += hoch(M, G - S, G, C.gruen) + t(M + 8, 140, z(b.hoehe) + ' m', { ...g, w: 1 });
+  h += strich(42, G, 42, G + 40, C.gruen, 1.2, 1) + strich(298, G, 298, G + 40, C.gruen, 1.2, 1) + quer(G + 38, 42, 298, C.gruen) + t(234, G + 31, z(b.weite) + ' m', { a: 'middle', ...g, w: 1 });
+  h += punkt(170, G - S, C.rot) + punkt(42, G, C.rot) + punkt(298, G, C.rot);
+  h += t(180, G - S - 8, fertig ? `S(0|${z(b.hoehe)})` : '?', o) + t(52, G - 10, fertig ? `(−${w}|0)` : '?', { ...o, w: 1 }) + t(288, G - 10, fertig ? `(${w}|0)` : '?', { a: 'end', ...o, w: 1 });
+  return { svg: svg(234, `Symmetrischer Brückenbogen ohne Achsen, ${z(b.weite)} Meter breit und ${z(b.hoehe)} Meter hoch.`, h),
+    text: text('die Breite und die Höhe des Bogens.', 'die Koordinaten der drei markierten Punkte. Sie hängen davon ab, wo du die Achsen einzeichnest.', 'Wo muss der Ursprung liegen, damit der Bogen links und rechts der y-Achse gleich aussieht?') };
+}
+/* Modell prüfen: gemessene und berechnete Höhe an derselben Stelle. b: { x, gemessen, modell } */
+function messung(b, fertig) {
+  const x = X(.5), y = Y(.5), o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 };
+  let h = bogen() + achse() + hoch(x - 13, y + 8, G, C.gruen) + strich(x, G, x, y, C.rot, 3) + punkt(x, y, C.rot) + strich(x, G, x, G + 7, C.boden, 2);
+  h += t(x - 22, 137, 'gemessen', { a: 'end', ...g, g: 15 }) + t(x - 22, 157, z(b.gemessen) + ' m', { a: 'end', ...g });
+  h += t(x + 10, y - 22, 'Modell', { ...o, g: 15 }) + t(x + 10, y - 3, (fertig ? z(b.modell) : '?') + ' m', o);
+  h += t(x, G + 24, 'x = ' + z(b.x), { a: 'middle', ...g }) + t(170, G + 46, 'Abweichung: ' + (fertig ? z(b.gemessen - b.modell) : '?') + ' m', { a: 'middle', ...o });
+  return { svg: svg(236, `Brückenbogen mit einer Messung bei x = ${z(b.x)}: gemessen ${z(b.gemessen)} Meter. ` + (fertig ? `Das Modell liefert ${z(b.modell)} Meter.` : 'Gesucht sind die Höhe nach dem Modell und die Abweichung.'), h),
+    text: text('die Messstelle und die gemessene Höhe.', 'die Höhe, die die Gleichung an dieser Stelle liefert, und der Unterschied zur Messung.', 'Wie groß darf der Unterschied laut Aufgabe höchstens sein?', 'Die Skizze ist nicht maßstabsgetreu. Wie gut das Modell passt, zeigt erst deine Rechnung.') };
+}
+/* Rechteck, eine Seite ist um k länger: Quadrat x mal x und ein Streifen. b: { flaeche, k, x } */
+function rechteck(b, fertig) {
+  const L = 88, M = 198, R = 268, O = 52, U = 162, o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, x = fertig ? z(b.x) + ' cm' : 'x';
+  let h = `<rect x="${L}" y="${O}" width="${R - L}" height="${U - O}" fill="#eef6ea" stroke="${C.blau}" stroke-width="3"/>` + strich(M, O, M, U, C.grau, 1.5, 1);
+  h += quer(O - 10, L, M, C.rot) + t((L + M) / 2, O - 17, x, { a: 'middle', ...o }) + quer(O - 10, M, R, C.gruen) + t((M + R) / 2, O - 17, z(b.k) + ' cm', { a: 'middle', ...g });
+  h += hoch(L - 12, O, U, C.rot) + t(L - 20, 112, x, { a: 'end', ...o }) + quer(U + 14, L, R, C.rot) + t((L + R) / 2, U + 34, fertig ? z(b.x + b.k) + ' cm' : '?', { a: 'middle', ...o });
+  h += t((L + R) / 2, 103, 'Fläche', { a: 'middle', c: C.gruen, g: 15, w: 1 }) + t((L + R) / 2, 123, z(b.flaeche) + ' cm²', { a: 'middle', ...g, w: 1 });
+  return { svg: svg(196, `Rechteck mit ${z(b.flaeche)} Quadratzentimetern Fläche, eine Seite ist ${z(b.k)} Zentimeter länger als die andere.` + (fertig ? ` Seiten ${z(b.x)} und ${z(b.x + b.k)} Zentimeter.` : ''), h),
+    text: text('die Fläche und wie viel länger die eine Seite ist.', 'beide Seiten. Die kürzere heißt x.', 'Wie schreibst du die längere Seite mit x? Welche Gleichung ergibt sich aus der Fläche?') };
+}
+/* Steigungswinkel. b: { unten, seite: Höhe (null = gesucht), winkel (null = gesucht), einheit, strasse, erg: Ergebnis als Text } */
+function winkel(b, fertig) {
+  const A = [50, 176], B = [250, 56], o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, wo = Math.atan2(A[1] - B[1], B[0] - A[0]), r0 = 66, W = b.winkel === null;
+  let h = b.strasse ? strich(10, 176, 330, 176, C.boden, 2.5) : pfad('M10 176H330M322 171L331 176L322 181', C.boden, 2.5) + t(322, 167, 'x', { a: 'end', i: 1 });
+  h += strich(A[0] - (b.strasse ? 0 : 25), A[1] + (b.strasse ? 0 : 15), 275, 41, C.blau, b.strasse ? 6 : 4) + strich(B[0], A[1], B[0], B[1], W ? C.gruen : C.rot, 3) + strich(A[0], A[1], B[0], A[1], C.gruen, 3);
+  h += pfad(`M${B[0] - 12} ${A[1]}V${A[1] - 12}H${B[0]}`, C.grau, 1.5) + pfad(`M${A[0] + r0} ${A[1]}A${r0} ${r0} 0 0 0 ${r(A[0] + r0 * Math.cos(wo))} ${r(A[1] - r0 * Math.sin(wo))}`, W ? C.rot : C.gruen, 3);
+  h += t(150, A[1] + 22, b.unten + b.einheit, { a: 'middle', ...g }) + t(B[0] + 9, 122, W ? z(b.seite) + b.einheit : fertig ? 'm ≈ ' + b.erg : 'm = ?', W ? g : o);
+  h += t(122, 162, W ? (fertig ? 'α ≈ ' + b.erg + '°' : 'α = ?') : `α = ${z(b.winkel)}°`, { ...(W ? o : g), w: 1 });
+  return { svg: svg(200, (b.strasse ? 'Straße' : 'Gerade') + ' mit Steigungsdreieck und Steigungswinkel α an der Waagerechten.', h),
+    text: text(W ? `die Steigung: ${b.unten}${b.einheit} nach rechts, ${z(b.seite)}${b.einheit} nach oben.` : 'der Winkel α zwischen Gerade und x-Achse.', W ? 'der Winkel α.' : 'die Höhe m im Steigungsdreieck, wenn du 1 nach rechts gehst.', 'tan α ist die Höhe geteilt durch die waagerechte Strecke. Rechnest du mit tan oder mit tan⁻¹?') };
+}
+return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel };
 })();
 if (typeof module !== 'undefined') module.exports = MTZ;
 // Skizze zum Riesenrad (S5): d und a am Rad sehen. Dreht wie im Einheitskreis, „mittlere Höhe, steigend“ liegt deshalb rechts.
@@ -1990,14 +2039,30 @@ function skizzeRad(t,fertig){
   return {svg:MTZ.svg(222,`Riesenrad, höchster Punkt ${z(max)} Meter, tiefster Punkt ${z(min)} Meter über dem Boden. Start `+(unten?'ganz unten':'auf mittlerer Höhe, es geht nach oben')+'.',h),
     text:MTZ.text('der höchste und der tiefste Punkt, der Start und die Dauer einer Umdrehung.','d ist die Höhe der Radmitte über dem Boden, a der Radius des Rades.',unten?'Wie viel von einer Umdrehung fehlt vom Start, bis die Gondel auf der Höhe der Radmitte ist?':'Welche Höhe hat die Gondel beim Start im Vergleich zur Radmitte?')};
 }
-if(typeof module!=='undefined')module.exports=skizzeRad;
+// Wasserstand im Hafen: d ist der mittlere Wasserstand, a der Abstand von dort bis Hochwasser.
+function skizzeFlut(t,fertig){
+  const {C,z,t:T,hoch,strich,pfad}=MTZ,{max,min,p,x0}=t.giv,B=220,H=66,N=170,M=118,o={c:C.rot,f:1},g={c:C.gruen,f:1},k={c:C.gruen,g:15,w:1};
+  const tief=/\$0\$ Uhr ist Niedrigwasser/.test(t.q),mitte=x0===0;
+  let h=`<rect x="58" y="${H}" width="272" height="${N-H}" fill="#e3effb"/><rect x="58" y="${N}" width="272" height="${B-N}" fill="#bcd8f3"/><path d="M8 40H58V${B}H8Z" fill="#b9b3a8"/>`+pfad(`M6 ${B}H334`,C.boden,3);
+  h+=strich(58,H,330,H,C.gruen,2)+strich(58,N,330,N,C.gruen,2)+strich(58,M,330,M,C.rot,2,1);
+  h+=T(104,H-7,'Hochwasser'+(tief||mitte?'':` ${z(x0+3)} Uhr`),k)+T(104,N-7,'Niedrigwasser'+(tief?' 0 Uhr':mitte?'':` ${z(x0+9)} Uhr`),k);
+  if(mitte)h+=T(120,M-7,'0 Uhr, steigt',k)+pfad(`M111 ${M-3}V${M-20}M107 ${M-14}L111 ${M-21}L115 ${M-14}`,C.gruen);
+  h+=hoch(72,H,B,C.gruen)+T(80,M+20,z(max)+' m',{...g,w:1})+hoch(112,N,B,C.gruen)+T(120,202,z(min)+' m',g);
+  h+=hoch(232,H,M,C.rot)+T(240,98,'a = '+(fertig?z((max-min)/2)+' m':'?'),o)+hoch(318,M,B,C.rot)+T(310,202,'d = '+(fertig?z((max+min)/2)+' m':'?'),{a:'end',...o});
+  h+=T(330,32,`wiederholt sich alle ${z(p)} Stunden`,{a:'end',...g,g:15});
+  return {svg:MTZ.svg(220,`Hafenbecken im Schnitt. Hochwasser ${z(max)} Meter, Niedrigwasser ${z(min)} Meter über dem Grund.`,h),
+    text:MTZ.text('Hochwasser, Niedrigwasser, die Uhrzeit und wie oft sich das wiederholt.','d ist der mittlere Wasserstand über dem Grund, a der Abstand von dort bis Hochwasser.',
+      mitte?'Welchen Wasserstand gibt es um 0 Uhr im Vergleich zur Mitte?':'Wie viele Stunden vergehen von Niedrigwasser, bis das Wasser die mittlere Höhe erreicht?')};
+}
+function skizzeS5(t,fertig){return t.ctx==='flut'?skizzeFlut(t,fertig):skizzeRad(t,fertig)}
+if(typeof module!=='undefined')module.exports=skizzeS5;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
   const t=x.t,id=t.typ,p=x.p,kind=TY(id).kind,E=EXPL[id];
   const v={head:p?KM(t.q)+'<br>'+KM(p.txt):KM(txt(id))+'<br>'+KM(t.q),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:E,
     fresh:()=>MT.oneTask(id,st.d,Math.floor(Math.random()*1e6)),
     whole:()=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
-  if(kind==='model'){const rows=p.ks?[]:fein(p.sol),sk=skizzeRad(t),gl=sk&&/gleichung/i.test(p.txt),rad=(e,f)=>skizzeRad(e)?MTH.figHTML(skizzeRad(e,f).svg):'';
+  if(kind==='model'){const rows=p.ks?[]:fein(p.sol),sk=skizzeS5(t),gl=sk&&/gleichung/i.test(p.txt),rad=(e,f)=>skizzeS5(e)?MTH.figHTML(skizzeS5(e,f).svg):'';
     return Object.assign(v,{skizze:sk&&(()=>MTH.figHTML(sk.svg)+sk.text),n:p.ks?1:rows.length,step:(k,done)=>p.ks?svg(done?p.ks.l:p.ks.a):(gl?rad(t,done):'')+sol(rows.slice(0,k)),
       tip:p.ks?'Höchsten und tiefsten Wert als waagerechte Linien einzeichnen, genau dazwischen die Mittellinie. Danach auf der Zeitachse die Dauer einer Wiederholung abtragen.':/gleichung/i.test(p.txt)?E.s[0]:E.s[3],
       ex:e=>`<p>${KM(e.q)}</p>`+rad(e,true)+e.parts.map((q,i)=>`<p><b>${ABC[i]})</b> ${KM(q.txt)}</p>`+(q.ks?svg(q.ks.l):sol(fein(q.sol)))).join('')})}

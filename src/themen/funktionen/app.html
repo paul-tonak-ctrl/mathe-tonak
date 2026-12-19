@@ -358,7 +358,7 @@ function skizze(t){
 }
 /*@include shared/skizze.js*/
 /*@include themen/funktionen/skizzen.js*/
-const skHTML=(t,done)=>skizzeQ10(t)?MTH.figHTML(skizzeQ10(t,done).svg):t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
+const skHTML=(t,done)=>skizzeF(t)?MTH.figHTML(skizzeF(t,done).svg):t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
 const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':t.kind==='plot'?'So sieht es aus':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
 /* Zeichnen ohne Wertetabelle (L15) und Graphen verstehen (L18–L21): kleine Schritte, das Bild wächst mit; am Ende dazu, was auf dem Lösungsblatt steht */
 function srHTML(t,sr,k,done){
@@ -404,7 +404,7 @@ const filmOf=t=>FILM[t.typ+t.v]??FILM[t.typ]??-1;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]||MTT.EXPL[x.g.type]);
   const t=x.t,id=t.typ,fi=filmOf(t),draw=t.kind==='draw',bl=draw?null:MTB.bild(t),sr=MTB.schritte(t),kopf=e=>(e.kontext?SA(KM(e.kontext).replace(/\n/g,'<br>'))+'<br>':TXT(e)?SA(KM(TXT(e)))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
-  const sk=skizzeQ10(t);
+  const sk=skizzeF(t);
   return {skizze:sk&&(()=>MTH.figHTML(sk.svg)+sk.text),head:t.v===undefined?SA(KM(TY(id).txt))+(t.q?'<br>'+qHTML(t):''):kopf(t),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id+(id==='L17'?'':t.v===undefined?'':t.v)+(t.kontext?'abcd'[t.k]:'')],tip:TIP(t),
     n:draw?t.tab.xs.length+1:sr?sr.length:t.sol.length,
     step:(k,done)=>sr?srHTML(t,sr,k,done)+(done?bildHTML(bl,t):''):draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
