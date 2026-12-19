@@ -510,13 +510,13 @@ function task(R,typ,l,tr,k=0){
       const x=int(1,w-1),y=f(x);
       extra={w,x};
       if(typ==='H03'){
-        q='Ein Parabelbogen ist '+M(N(2*w))+' m breit. Die Enden liegen '+(baseY?M(N(baseY))+' m über dem Boden':'am Boden')+', die Spitze liegt '+M(N(e))+' m hoch. Der Ursprung liegt am Boden '+(d?'links am Bogen.':'unter der Spitze.')+' Bestimme die Gleichung.';
+        q='Ein parabelförmiger Brückenbogen ist '+M(N(2*w))+' m breit. Seine Enden liegen '+(baseY?M(N(baseY))+' m über dem Boden':'am Boden')+', seine höchste Stelle liegt '+M(N(e))+' m hoch. Der Ursprung des Koordinatensystems liegt am Boden '+(d?'am linken Ende des Bogens.':'genau unter der höchsten Stelle.')+' Bestimme die Funktionsgleichung.';
         const u=d+w;
         sol=[M(S()+',\\quad '+pt(u,baseY,'P'))];solveA(u,baseY);
         sol.push(M('D='+range(d-w,d+w))+' (in m)');ans={a,d,e};
       }else{
         const road=advanced?int(1,3)/4:0;
-        q='Bogenhöhe in m ab Boden, Mitte bei '+M('x=0')+': '+M('h(x)='+term())+'. '+(base?'':'Der Bogen ist '+M(N(2*w))+' m breit. ')+(advanced?'Die Fahrbahn liegt '+M(N(road))+' m hoch. ':'')+'Wie hoch ist der freie Raum '+M(N(base?x:w-x))+' m '+(base?'rechts der Mitte':'vom rechten Rand')+(advanced?' in cm?':' in m?');
+        q='Die Höhe eines Brückenbogens über dem Boden in Metern ist\n'+M('h(x)='+term())+'.\nDie Mitte des Bogens liegt bei '+M('x=0')+'. '+(base?'':'Der Bogen ist '+M(N(2*w))+' m breit. ')+(advanced?'Die Fahrbahn liegt '+M(N(road))+' m über dem Boden. ':'')+(base?'Betrachte die Stelle '+M(N(x))+' m rechts von der Mitte. ':'Betrachte die Stelle '+M(N(w-x))+' m vor dem rechten Ende. ')+(advanced?'Wie viele Zentimeter liegt der Bogen dort über der Fahrbahn?':'Wie hoch ist der Bogen dort?');
         if(!base)sol.push(M('x='+N(w)+'-'+N(w-x)+'='+N(x)));
         sol.push(M('h('+N(x)+')='+insert(x)+'='+N(y)));
         if(advanced)sol.push(M('('+N(y)+'-'+N(road)+')\\cdot100='+N((y-road)*100)));
@@ -531,18 +531,19 @@ function task(R,typ,l,tr,k=0){
       e=typ==='H08'?5*d*d+int(1,3):5*(d+(base?0:int(1,2)))**2+target;
       const ht=advanced&&typ==='H08'||typ==='H09'?nf(a,-2*a*d,f(0),'t'):sp(a,d,e,'t');
       const ball=e<=25,er=ball?'er':'sie';   // über 25 m passt kein geworfener Ball mehr
-      q=(ball?'Ein Ball':'Eine Modellrakete')+' fliegt ab '+M('t=0')+'. Höhe in m nach '+M('t')+' Sekunden:\n'+M('h(t)='+ht)+'.\n';
+      q=(ball?'Ein Ball fliegt ab '+M('t=0')+' nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+'. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+ht)+'.\n';
       if(typ==='H08'){
-        q+='Wann und wie hoch ist '+er+' am höchsten?'+(!base?' Wie viel höher als beim Start?':'');
+        q+='Nach wie vielen Sekunden ist '+er+' am höchsten? Wie hoch ist '+er+' dann?'+(!base?' Um wie viele Meter ist das höher als beim Start?':'');
         if(advanced)sol.push(M('h(t)=-5(t^2'+addN(-2*d)+'t)'+addN(f(0))),M('=-5((t-'+N(d)+')^2-'+N(d*d)+')'+addN(f(0))),M('='+sp(a,d,e,'t')));
-        sol.push(M(S()),'Nach '+M(N(d))+' s auf '+M(N(e))+' m.');
-        if(!base)sol.push(M('h(0)='+N(f(0))), 'Gewinn: '+M(N(e)+'-'+N(f(0))+'='+N(e-f(0)))+' m');
+        sol.push('Der höchste Punkt ist der Scheitelpunkt:',M(S()),'Nach '+M(N(d))+' s auf '+M(N(e))+' m.');
+        if(!base)sol.push('Höhe beim Start, also für '+M('t=0')+':',M('h(0)='+(advanced?'':'-5\\cdot(0-'+N(d)+')^2+'+N(e)+'=')+N(f(0))), 'Unterschied: '+M(N(e)+'-'+N(f(0))+'='+N(e-f(0)))+' m');
         ans={d,e,gain:e-f(0)};
       }else{
-        q+=target?'Wann erreicht '+er+' beim Sinken '+M(N(target))+' m?':'Wann landet '+er+' wieder am Boden?';
-        sol.push(M('h(t)='+N(target)));
+        q+=target?'Nach wie vielen Sekunden ist '+er+' beim Sinken noch '+M(N(target))+' m hoch?':'Nach wie vielen Sekunden landet '+er+(base?' wieder':'')+' am Boden?';
+        sol.push(target?'Setze die Zielhöhe '+M(N(target))+' für '+M('h(t)')+' ein:':'Am Boden ist die Höhe null. Setze 0 für '+M('h(t)')+' ein:');
+        if(target)sol.push(M(N(target)+'='+ht+'\\quad | -'+N(target)));
         const ts=pq(a,-2*a*d,f(0)-target,sol,'t');
-        sol.push(base?'Null ist die Startzeit.':'Negative Zeit entfällt.','Nach '+M(N(ts[0]))+' s.');
+        sol.push(base?'Bei null Sekunden ist der Start.':'Eine negative Zeit gibt es hier nicht.','Nach '+M(N(ts[0]))+' s.');
         extra={target};ans={t:ts[0]};
       }
       break;

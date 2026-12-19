@@ -181,13 +181,19 @@ function zeitstrahl(b, fertig) {
     text: text(`der Anfangswert, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am Ende da ist.`,
       /min/.test(b.ende) ? 'Die Zeiten haben verschiedene Einheiten. Was rechnest du zuerst um? Wie oft passt die eine Zeit in die andere?' : b.n === 1 ? 'Wie viele Schritte sind es bis zum Ende?' : `Wie oft passen ${z(b.T)} h in die gesamte Zeit?`) };
 }
-/* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. b: { oben: { dauer, was }, unten: { dauer, offen, was } mit [Gesuchtem] in Klammern, dann, gegeben, gesucht, fest: unten ist sicher kürzer } */
+/* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. Links und rechts an den Pfeilen steht, wie viel Prozent da sind.
+   b: { oben: { dauer, was, offen, prozent }, unten: { dauer, offen, was, prozent }, gegeben, gesucht, dann, schluss: Satz zur fertigen Skizze, fest: unten ist sicher kürzer };
+   [Gesuchtes] in Klammern. oben.offen: Prozent am Ende werden vor der Rechnung als „? %“ gezeigt; ohne prozent steht dort nichts */
 function spannen(b, fertig) {
-  const A = 30, k = 270 / Math.max(b.oben.dauer, b.unten.dauer), zeile = (fertig ? b.unten.was : b.unten.offen).replace(/\[(.*?)\]/, `<tspan fill="${C.rot}">$1</tspan>`), w = fertig ? [b.oben.dauer * k, b.unten.dauer * k] : b.fest ? [270, 100] : [150, 270];
-  let h = strich(A, 24, A, 140, C.boden, 2.5) + t(A + 2, 160, 'Anfang', { a: 'start', c: C.grau, g: 15 });
-  h += t(A + 10, 46, b.oben.was, { c: C.gruen, f: 1 }) + quer(62, A, A + Math.max(w[0], 12), C.gruen) + t(A + 10, 106, zeile, { c: C.gruen, f: 1 });
-  h += fertig || b.fest ? quer(122, A, A + Math.max(w[1], 12), C.rot) : strich(A, 122, A + w[1], 122, C.rot, 2.2, 1);
-  return { svg: svg(158, `Zwei Zeitspannen mit demselben Anfang. ${b.oben.was}. ${(fertig ? b.unten.was : b.unten.offen).replace(/[[\]]/g, '')}.`, h),
+  const A = 66, W = 206, k = W / Math.max(b.oben.dauer, b.unten.dauer), w = (fertig ? [b.oben.dauer * k, b.unten.dauer * k] : b.fest ? [W, 80] : [112, W]).map(x => Math.max(x, 15));
+  const zeile = (fertig ? b.unten.was : b.unten.offen).replace(/\[(.*?)\]/, `<tspan fill="${C.rot}">$1</tspan>`), ende = fertig ? b.oben.prozent : b.oben.offen ? '? %' : b.oben.prozent;
+  const reihe = (y, e, was, farbe, pfeil, proz, pf) => t(A, y - 20, was, { c: C.gruen, f: 1 }) + strich(A, y - 11, A, y + 11, C.boden, 2.5) + pfeil
+    + t(A - 8, y + 6, '100 %', { a: 'end', c: C.gruen, f: 1 }) + (proz ? strich(A + e, y - 11, A + e, y + 11, C.boden, 2.5) + t(A + e + 8, y + 6, proz, { c: pf, f: 1 }) : '');
+  let h = reihe(56, w[0], b.oben.was, C.gruen, quer(56, A, A + w[0], C.gruen), ende, b.oben.offen ? C.rot : C.gruen);
+  h += reihe(124, w[1], zeile, C.rot, fertig || b.fest ? quer(124, A, A + w[1], C.rot) : strich(A, 124, A + w[1], 124, C.rot, 2.2, 1), b.unten.prozent, C.gruen);
+  h += t(A - 8, 152, 'Anfang', { a: 'end', c: C.grau, g: 15 }) + t(A + 4, 152, 'Länge der Pfeile = Zeit', { c: C.grau, g: 15 });
+  return { svg: svg(152, `Zwei Zeitspannen mit demselben Anfang bei 100 Prozent. ${b.oben.was}. ${(fertig ? b.unten.was : b.unten.offen).replace(/[[\]]/g, '')}.`, h),
+    schluss: 'Die Längen der Pfeile passen jetzt zu den Zeiten. ' + (b.schluss || ''),
     text: text(b.gegeben, b.gesucht, b.dann, b.fest ? 'Die Skizze ist nicht maßstabsgetreu.' : 'Die Skizze ist nicht maßstabsgetreu. Welche Zeit länger ist, zeigt erst deine Rechnung.') };
 }
 return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel, flug, zeitstrahl, spannen };

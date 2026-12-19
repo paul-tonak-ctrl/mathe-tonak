@@ -165,8 +165,8 @@ function check(t,tr){
     case 'H03':{
       const width=+printed.match(/ist \$([\d.]+)\$ m breit/)[1];
       const ground=printed.includes('am Boden,')?0:+printed.match(/liegen \$([\d.]+)\$/)[1];
-      const peak=+printed.match(/Spitze liegt \$([\d.]+)\$/)[1];
-      near(width,2*v.w);assert(peak-ground<=width,'Bogen höher als breit');near(z.e,peak);near(z.d,printed.includes('links am Bogen')?width/2:0);
+      const peak=+printed.match(/höchste Stelle liegt \$([\d.]+)\$/)[1];
+      near(width,2*v.w);assert(peak-ground<=width,'Bogen höher als breit');near(z.e,peak);near(z.d,printed.includes('am linken Ende')?width/2:0);
       near(f(d-width/2),ground);near(f(d+width/2),ground);
       near(z.a*(width/2)**2+peak,ground);has('S'+point(d,e));compare([...lines.matchAll(/f\(x\)=([^$]+)/g)].at(-1)[1],f);break;
     }

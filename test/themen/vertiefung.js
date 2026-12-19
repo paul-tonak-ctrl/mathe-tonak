@@ -11,6 +11,23 @@ function eq(x,y){
   if(typeof y==='number')assert(typeof x==='number'&&Math.abs(x-y)<1e-6,x+' statt '+y);
   else assert.equal(x,y);
 }
+// Rückwärtsrechnung zu z = a(x − d)² + e: Jede Zeile muss für beide Lösungen stimmen, jede Umformung genau zur nächsten Zeile führen.
+function zeilen(sol,xs){
+  sol=sol.map(s=>s.replace(/^\$\{(.*)\}\$ \$/,(_,g)=>'$'+g));
+  const js=w=>Number(Function('return '+w.replace(/\{,\}/g,'.').replace(/\\cdot/g,'*').replace(/(\d)\(/g,'$1*(').replace(/-\(/g,'-1*(').replace(/(\d)X/g,'$1*X').replace(/-X/g,'-1*X').replace(/\^2/g,'**2'))());
+  const L=sol.filter(s=>/^\$.*\\quad \| /.test(s)).map(s=>s.slice(1,-1).split('\\quad | ')),i=sol.findIndex(s=>s.includes('\\quad | '));
+  assert(L.length>1&&sol[i-1].endsWith(':'),'Einsetzen fehlt');
+  const seiten=(g,x)=>g.split('=').map(w=>js(w.replace(/[xt]/g,'('+x+')').replace('\\pm ',x===xs[1]?'':'-')));
+  for(const x of xs)for(const [g,op] of L){
+    const [u,w]=seiten(g,x);eq(u,w);
+    const next=sol[sol.findIndex(s=>s.includes(g+'\\quad'))+1].slice(1,-1).split('\\quad')[0];
+    if(next.startsWith('x_')||next.startsWith('t_'))continue;
+    const r=seiten(next,x)[0];
+    if(op.includes('sqrt'))eq(r*r,u);else if(op[0]===':')eq(r,u/js(op.slice(1)));else eq(r,u+js(op));
+  }
+  assert.equal(sol.filter(s=>/^\$[xt]_[12]=/.test(s)).length,2);
+  xs.forEach((x,j)=>eq(js(sol.find(s=>s[3]===String(j+1)&&/^\$[xt]_/.test(s)).slice(1,-1).split('=').pop()),x));
+}
 function check(t,quad){
   const {typ,q,sol,giv,ans:v,l,table,graph}=t;
   for(const s of [...t.einstieg?[t.einstieg]:[],q,...sol]){
@@ -54,7 +71,7 @@ function check(t,quad){
       case 'F13':return eq(v,(q.match(/\|/g)||[]).length===3);
       case 'F14':return eq(a*d*d+v*d-a*d*d-k*d,0);
       case 'G05':case 'G06':return v.forEach(([x,y])=>{eq(y,f(x));eq(y,typ==='G05'?f(x)+k*(x-d):f(x)-2*a*(x-r)*(x-s))});
-      case 'G09':return eq(v,[r,s,f(s+1)>f(s)]);
+      case 'G09':zeilen(sol,[r,s]);return eq(v,[r,s,f(s+1)>f(s)]);
       case 'H02':return eq(v,[k+2,(k+2)**2*giv.J]);
       case 'H04':return eq(v,[l?n:0,(k+2)**2*giv.J]);
       case 'H06':return eq(v/2,k);
@@ -76,7 +93,11 @@ function check(t,quad){
         [wert(links),wert(rechts),fahrzeug].forEach(x=>assert(fertig.includes('>'+String(+x.toFixed(4)).replace('.',',')+' m<')));
         return eq(Math.abs(niedrig-fahrzeug),.5);
       }
-      case 'H10':return v.forEach(t=>eq(5*t*((n+k)/2-t),5*((n+k)**2-k*k)/16));
+      case 'H10':zeilen(sol,v);{
+        const [T,E,ziel]=q.replace(/\{,\}/g,'.').match(/\(t-([\d.]+)\)\^2\+([\d.]+)\$[^]*genau \$([\d.]+)\$ m hoch/).slice(1).map(Number);
+        eq(E,5*T*T);assert(v[0]>0&&v[0]<v[1]&&E<=185);assert(q.includes('Ball')===E<=25);if(!l)assert(Number.isInteger(ziel));
+        return v.forEach(x=>eq(-5*(x-T)**2+E,ziel));
+      }
       case 'H11':eq(v[1]-v[0],k);return eq(v[0]*v[1],n*(n+k));
       case 'H12':eq(2*v[0]+v[1],4*(2*n+k));eq(v[2],v[0]*v[1]);return eq(v[1],2*v[0]);
       case 'H14':return eq(v,giv.err<=.3);

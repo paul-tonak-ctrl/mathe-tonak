@@ -136,6 +136,7 @@ button,input{font:inherit;color:inherit}
 .show-lsg~.eyes{display:none}
 .eyes button{display:flex;align-items:center;justify-content:center;background:#eff1f4;color:#545f70}
 .eyes button svg{width:75%;stroke:currentColor}
+.pens button{display:flex;align-items:center;justify-content:center}.pens button svg{width:80%}
 .eyes button.letter{width:30px;border-radius:8px;font:bold 12px system-ui;gap:2px}
 .eyes button.letter svg{width:15px}
 .eyes button:hover,.eyes button[aria-pressed=true]{color:white}
@@ -779,6 +780,21 @@ const scale = () => { const p = $('pages').querySelector('.pg'); return p ? p.ge
 /* Das Fragezeichen gehört zur Aufgabe, die Augen zu den einzelnen Rechenfeldern. */
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 let eyes;
+/* Stift mit Linie: nur bei Aufgaben mit Skizze (view(x).skizze), zwischen Fragezeichen und Auge */
+const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 14.5 4.5 18 8 7.5 18.5H4zM12 7l3.5 3.5M11.5 20.5q2.5-3 4.5-.8t4.5-.7"/></svg>';
+let pens;
+function addPens() {
+  pens.replaceChildren();
+  list.forEach(x => {
+    const w = o.view(x); if (!w.skizze) return;
+    const b = document.createElement('button'), label = 'Skizze zu Aufgabe ' + x.l;
+    b.type = 'button'; b.dataset.l = x.l; b.innerHTML = PEN; b.title = label + ' ansehen'; b.setAttribute('aria-label', label + ' ansehen');
+    b.onclick = () => film({ title: label, head: w.head, skizze: w.skizze });
+    pens.append(b);
+  });
+  hintPen.hidden = !pens.children.length;
+}
+let hintPen;
 function addEyes() {
   eyes.replaceChildren();
   tasks().forEach(e => {
@@ -826,12 +842,14 @@ function place() {
     const parts = group ? [...e.children] : [e];
     const rects = parts.map(p => p.getBoundingClientRect());
     const rows = new Map();
+    const pen = [...pens.children].find(p => p.dataset.l === e.dataset.l);
+    if (pen) { pen.style.left = b.style.left; pen.style.top = (parseFloat(b.style.top) + s + 3) + 'px'; }
     rects.forEach(p => {
       const eye = eyes.children[index++];
       eye.classList.toggle('sm', s < 24);
       eye.classList.toggle('letter', group);
       eye.style.left = b.style.left;
-      eye.style.top = (parseFloat(b.style.top) + s + 3) + 'px';
+      eye.style.top = (parseFloat(b.style.top) + (s + 3) * (pen ? 2 : 1)) + 'px';
       // Bei engen Tabellenzeilen liegen die beiden Knöpfe an gegenüberliegenden Rändern.
       if (tr) {
         eye.style.left = (r.right - z.left + 5) + 'px';
@@ -884,7 +902,7 @@ function reset() {
   close(false); const all = o.items(); list = tasks().map(e => all.find(x => x.l === e.dataset.l)).filter(Boolean);   // Reihenfolge wie auf dem Blatt
   layer.innerHTML = tasks().map(e => `<button type="button" data-l="${e.dataset.l}" aria-pressed="false" aria-label="Hilfe zu Aufgabe ${e.dataset.l}">${ICON}</button>`).join('');
   $('chips').innerHTML = list.map(x => `<button type="button" data-l="${x.l}" aria-pressed="false">${x.l}</button>`).join('');
-  addEyes();
+  addEyes(); addPens();
   place();
 }
 
@@ -943,6 +961,9 @@ function init(opt) {
   o = opt;
   layer = document.createElement('div'); layer.className = 'qs'; $('pgwrap').appendChild(layer);
   eyes = document.createElement('div'); eyes.className = 'qs eyes'; $('pgwrap').appendChild(eyes);
+  pens = document.createElement('div'); pens.className = 'qs pens'; $('pgwrap').appendChild(pens);
+  hintPen = document.createElement('span'); hintPen.innerHTML = ' ' + PEN + ' Der Stift zeigt dir eine Skizze zur Aufgabe.'; hintPen.hidden = true;
+  document.querySelector('.hint').append(hintPen);
   document.querySelector('.hint').insertAdjacentHTML('beforeend', ' ' + EYE + ' Mit dem Auge zeigst oder verbirgst du eine einzelne Lösung.');
   const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
   layer.onclick = go; $('chips').onclick = go;
@@ -4799,13 +4820,19 @@ function zeitstrahl(b, fertig) {
     text: text(`der Anfangswert, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am Ende da ist.`,
       /min/.test(b.ende) ? 'Die Zeiten haben verschiedene Einheiten. Was rechnest du zuerst um? Wie oft passt die eine Zeit in die andere?' : b.n === 1 ? 'Wie viele Schritte sind es bis zum Ende?' : `Wie oft passen ${z(b.T)} h in die gesamte Zeit?`) };
 }
-/* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. b: { oben: { dauer, was }, unten: { dauer, offen, was } mit [Gesuchtem] in Klammern, dann, gegeben, gesucht, fest: unten ist sicher kürzer } */
+/* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. Links und rechts an den Pfeilen steht, wie viel Prozent da sind.
+   b: { oben: { dauer, was, offen, prozent }, unten: { dauer, offen, was, prozent }, gegeben, gesucht, dann, schluss: Satz zur fertigen Skizze, fest: unten ist sicher kürzer };
+   [Gesuchtes] in Klammern. oben.offen: Prozent am Ende werden vor der Rechnung als „? %“ gezeigt; ohne prozent steht dort nichts */
 function spannen(b, fertig) {
-  const A = 30, k = 270 / Math.max(b.oben.dauer, b.unten.dauer), zeile = (fertig ? b.unten.was : b.unten.offen).replace(/\[(.*?)\]/, `<tspan fill="${C.rot}">$1</tspan>`), w = fertig ? [b.oben.dauer * k, b.unten.dauer * k] : b.fest ? [270, 100] : [150, 270];
-  let h = strich(A, 24, A, 140, C.boden, 2.5) + t(A + 2, 160, 'Anfang', { a: 'start', c: C.grau, g: 15 });
-  h += t(A + 10, 46, b.oben.was, { c: C.gruen, f: 1 }) + quer(62, A, A + Math.max(w[0], 12), C.gruen) + t(A + 10, 106, zeile, { c: C.gruen, f: 1 });
-  h += fertig || b.fest ? quer(122, A, A + Math.max(w[1], 12), C.rot) : strich(A, 122, A + w[1], 122, C.rot, 2.2, 1);
-  return { svg: svg(158, `Zwei Zeitspannen mit demselben Anfang. ${b.oben.was}. ${(fertig ? b.unten.was : b.unten.offen).replace(/[[\]]/g, '')}.`, h),
+  const A = 66, W = 206, k = W / Math.max(b.oben.dauer, b.unten.dauer), w = (fertig ? [b.oben.dauer * k, b.unten.dauer * k] : b.fest ? [W, 80] : [112, W]).map(x => Math.max(x, 15));
+  const zeile = (fertig ? b.unten.was : b.unten.offen).replace(/\[(.*?)\]/, `<tspan fill="${C.rot}">$1</tspan>`), ende = fertig ? b.oben.prozent : b.oben.offen ? '? %' : b.oben.prozent;
+  const reihe = (y, e, was, farbe, pfeil, proz, pf) => t(A, y - 20, was, { c: C.gruen, f: 1 }) + strich(A, y - 11, A, y + 11, C.boden, 2.5) + pfeil
+    + t(A - 8, y + 6, '100 %', { a: 'end', c: C.gruen, f: 1 }) + (proz ? strich(A + e, y - 11, A + e, y + 11, C.boden, 2.5) + t(A + e + 8, y + 6, proz, { c: pf, f: 1 }) : '');
+  let h = reihe(56, w[0], b.oben.was, C.gruen, quer(56, A, A + w[0], C.gruen), ende, b.oben.offen ? C.rot : C.gruen);
+  h += reihe(124, w[1], zeile, C.rot, fertig || b.fest ? quer(124, A, A + w[1], C.rot) : strich(A, 124, A + w[1], 124, C.rot, 2.2, 1), b.unten.prozent, C.gruen);
+  h += t(A - 8, 152, 'Anfang', { a: 'end', c: C.grau, g: 15 }) + t(A + 4, 152, 'Länge der Pfeile = Zeit', { c: C.grau, g: 15 });
+  return { svg: svg(152, `Zwei Zeitspannen mit demselben Anfang bei 100 Prozent. ${b.oben.was}. ${(fertig ? b.unten.was : b.unten.offen).replace(/[[\]]/g, '')}.`, h),
+    schluss: 'Die Längen der Pfeile passen jetzt zu den Zeiten. ' + (b.schluss || ''),
     text: text(b.gegeben, b.gesucht, b.dann, b.fest ? 'Die Skizze ist nicht maßstabsgetreu.' : 'Die Skizze ist nicht maßstabsgetreu. Welche Zeit länger ist, zeigt erst deine Rechnung.') };
 }
 return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel, flug, zeitstrahl, spannen };

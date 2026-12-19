@@ -10,6 +10,17 @@ function vertiefung(R,typ,l,tr){
   const fun=eq(nf(a,b,c)), vertex=M(pt(d,e,'S')), normal=eq(sp(a,d,e));
   const P=x=>M(pt(x,f(x))), seq=xs=>xs.map(N).join('; ').replaceAll('{,}',',');
   const giv={a,d,e,n,k}, out=(q,ans,...sol)=>({typ,l,q,ans,sol,giv,extraTask:true});
+  // Rechenweg zu z = A(x − D)² + E, eine Umformung je Zeile. So sieht man, wo die Zahl eingesetzt wird.
+  const rueckwaerts=(A,D,E,z,x='x')=>{
+    const w=(z-E)/A,u=Math.sqrt(w),q=D?'('+x+addN(-D)+')^2':x+'^2',strich=s=>'\\quad | '+s,wurzel=strich('\\sqrt{\\phantom{x}}');
+    const zeile=(g,s)=>M('{'+g+'}')+' '+M(s);   // Umbruch nur vor dem Strich, nie mitten in der Gleichung
+    const zeilen=[zeile(N(z)+'='+sp(A,D,E,x),strich((E<0?'+':'-')+N(Math.abs(E))))];
+    zeilen.push(zeile(N(z-E)+'='+coef(A)+q,A===1?wurzel:strich(':'+par(A))));
+    if(A!==1)zeilen.push(zeile(N(w)+'='+q,wurzel));
+    zeilen.push(D?zeile('\\pm '+N(u)+'='+x+addN(-D),strich((D<0?'-':'+')+N(Math.abs(D)))):M('\\pm '+N(u)+'='+x));
+    for(const i of [1,2])zeilen.push(M(x+'_'+i+'='+(D?N(D)+(i===1?'-':'+')+N(u)+'=':'')+N(D+(i===1?-u:u))));
+    return zeilen;
+  };
   const grid=(t,curves,points=[],options={})=>({...t,graph:{mode:'extra',curves,points,...options}});
   const tab=(t,xs)=>({...t,table:{xs,ys:xs.map(f),holes:[],filled:true},show:20});
   const square=M(coef(a)+'(x^2'+addN(-2*d)+'x'+addN(d*d)+'-'+N(d*d)+')'+addN(c));
@@ -83,34 +94,34 @@ function vertiefung(R,typ,l,tr){
     }
     case 'E15':case 'F10':case 'F11':case 'F12':{
       const u=typ==='F12'?d:r,v=typ==='F12'?d:s,x=v+1,y=a*(x-u)*(x-v),given=typ==='E15'||typ==='F10';
-      return out((typ==='F12'?'Doppelte Nullstelle '+M('x='+d):'Nullstellen '+roots(u,v))+', '+(given?M('a='+N(a)):M(pt(x,y,'P')))+'. Gib '+(typ==='E15'?'die Produktform':'die allgemeine Form')+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),...typ==='E15'?[]:[eq(nf(a,-a*(u+v),a*u*v))]);
+      return out('Eine Parabel hat die '+(typ==='F12'?'doppelte Nullstelle '+M('x='+d):'Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v)))+(given?'. Es gilt '+M('a='+N(a)):' und geht durch '+M(pt(x,y,'P')))+'. Gib '+(typ==='E15'?'die Produktform':'die allgemeine Form')+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),...typ==='E15'?[]:[eq(nf(a,-a*(u+v),a*u*v))]);
     }
-    case 'F03':return out('Bestimme e mit '+P(d+k)+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
-    case 'F04':return out('Finde alle d mit '+P(d+k)+'.\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
+    case 'F03':return out('Der Graph geht durch den Punkt '+P(d+k)+'. Bestimme '+M('e')+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
+    case 'F04':return out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+P(d+k)+'?\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
     case 'F07':return tab(out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Die äußeren Werte sind gleich.',vertex,M(N(f(d+1))+'=a'+addN(e)),normal),xs);
     case 'F08':case 'F09':case 'F13':{
       const j=l?U:0, known=typ==='F08',few=typ==='F13'&&pos, X=known||few?[j,j+1]:[j,j+1,j+2];
       const m=f(j+1)-f(j), w=f(j+2)-f(j+1);
-      const q=(typ==='F13'?'Ist die Parabel eindeutig? Begründe.':'Bestimme die allgemeine Form.')+'\n'+X.map(P).join(', ')+(known?', '+M('a='+N(a)):'');
+      const q='Eine Parabel geht durch '+X.slice(0,-1).map(P).join(', ')+' und '+P(X.at(-1))+'. '+(known?'Es gilt '+M('a='+N(a))+'. ':'')+(typ==='F13'?'Ist sie dadurch eindeutig festgelegt? Begründe.':'Bestimme die allgemeine Form.');
       if(few)return out(q,false,'Nein. Beide Terme passen:',fun,eq(nf(a+4,b-4*(2*j+1),c+4*j*(j+1))),'Die Differenz verschwindet an beiden Stellen.');
       return out(q,typ==='F13'?true:[a,b,c],...typ==='F13'?['Ja, drei verschiedene Stellen und ein quadratischer Term.']:[],
         M('f(x)=ax^2+bx+c'),...X.map(x=>M(N(f(x))+'='+(x?coef(x*x)+'a'+(x<0?'':'+')+coef(x)+'b+':'')+'c')),'Subtrahiere die Nachbargleichungen.',M(N(m)+'='+coef(2*j+1)+'a+b'),...known?[]:[M(N(w)+'='+coef(2*j+3)+'a+b'),M('2a='+N(w-m)+',\\ a='+N(a))],M('b='+N(m)+'-'+par((2*j+1)*a)+'='+N(b)),M('c='+N(f(j))+'-'+par(a*j*j+b*j)+'='+N(c)),fun);
     }
-    case 'F14':return out('Bestimme b für die Nullstelle '+M('x='+d)+'.\n'+eq(nf(a,0,-a*d*d-k*d)+'+bx'),k,M('0='+N(-k*d)+'+b\\cdot '+par(d)),M('b='+k));
+    case 'F14':return out('Die Funktion hat die Nullstelle '+M('x='+d)+'. Bestimme '+M('b')+'.\n'+eq(nf(a,0,-a*d*d-k*d)+'+bx'),k,M('0='+N(-k*d)+'+b\\cdot '+par(d)),M('b='+k));
     case 'G05':case 'G06':{
       const same=typ==='G05',B=same?a:-a,L=same?b+k:b+4*a*d,C=same?c-k*d:c-2*a*r*s, X=same?[d]:[r,s];
       const lines=[];
       if(same)lines.push(M('0='+lin(k,-k*d)),M('x='+d));else pq(2*a,b-L,c-C,lines);
       return out('Berechne die Schnittpunkte.\n'+fun+'\n'+eq(nf(B,L,C),'g'),X.map(x=>[x,f(x)]),M('f(x)=g(x)'),...lines,...X.map(x=>M('f('+x+')='+N(f(x)))+', '+P(x)));
     }
-    case 'G09':return out('Wo liegt der Graph über '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],M(sp(1,d,0)+'='+k*k),roots(r,s),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
+    case 'G09':return out('Für welche '+M('x')+' liegt der Graph oberhalb der Geraden '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],'Schnittstellen mit der Geraden:',...rueckwaerts(a,d,e,e+a*k*k),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
     case 'H02':case 'H04':case 'H06':case 'H07':case 'H14':{
       const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
       giv.J=J;
       const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+arch+'\n';
-      if(typ==='H02')return out('Ein symmetrischer Bogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Wähle Achsen und gib Fußpunkte und Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
-      if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
-      if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,M(sp(1,D,0)+'='+k*k),roots(D-k,D+k),M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
+      if(typ==='H02')return out('Ein symmetrischer Brückenbogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Lege selbst ein Koordinatensystem fest. Gib dann die beiden Fußpunkte und den Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
+      if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],'Der höchste Punkt ist der Scheitelpunkt:',M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
+      if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,'Setze die Höhe '+M(N(z))+' für '+M('f(x)')+' ein:',...rueckwaerts(-J,D,H,z),'Die Breite ist der Abstand der beiden Stellen:',M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
       if(typ==='H07'){
         // [J, halbe Breite des Bogens, Abstand der näheren und der entscheidenden Kante von der Mitte]:
         // Maße wie bei echten Schwertransporten, 2 bis 6 m breit und 2 bis 6 m hoch. Negativ: beide Kanten auf einer Seite.
@@ -135,19 +146,22 @@ function vertiefung(R,typ,l,tr){
       }
       const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2;
       const err=int(1,5)/10;giv.err=err;
-      return out(info+'Bei '+M('x='+B)+' m misst man '+M(N(y(B)+err))+' m. Passt das bis auf 0,3 m?',err<=.3,M('f('+B+')='+N(y(B)))+' m','Abweichung '+M(N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
+      return out(info+'Bei '+M('x='+B)+' misst man eine Höhe von '+M(N(y(B)+err))+' m. Weicht die Funktion dort um höchstens 0,3 m von der Messung ab?',err<=.3,'Höhe nach der Funktion:',M('f('+B+')='+N(-J)+'\\cdot '+(D?'('+B+'-'+D+')':B)+'^2+'+N(H)+'='+N(y(B)))+' m','Abweichung: '+M(N(y(B)+err)+'-'+N(y(B))+'='+N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
     }
     case 'H10':{
-      const t=(n+k)/4, dt=k/4;
-      return out('Flughöhe in m nach t Sekunden:\n'+M('h(t)='+sp(-5,t,5*t*t,'t'))+'. Wann werden '+M(N(5*(t*t-dt*dt)))+' m erreicht?',[t-dt,t+dt],M('(t-'+N(t)+')^2='+N(dt*dt)),M('t='+N(t)+'\\pm '+N(dt)),'Nach '+M(N(t-dt))+' s und '+M(N(t+dt))+' s.');
+      // Glatte Zeiten: Basis ganze Sekunden beim Steigen, sonst halbe. So bleiben die Höhen im Kopf rechenbar.
+      const dt=((k-1)%5+1)/2, t=(l?((n-1)%6+1)/2:(n-1)%3+1)+dt;
+      const ziel=5*(t*t-dt*dt),ball=5*t*t<=25;   // über 25 m passt kein geworfener Ball mehr
+      return out((ball?'Ein Ball fliegt bei '+M('t=0')+' vom Boden aus nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+' am Boden. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,t,5*t*t,'t'))+'.\nNach wie vielen Sekunden ist '+(ball?'er':'sie')+' genau '+M(N(ziel))+' m hoch?',[t-dt,t+dt],
+        'Setze die Zielhöhe '+M(N(ziel))+' für '+M('h(t)')+' ein:',...rueckwaerts(-5,t,5*t*t,ziel,'t'),'Beim Steigen nach '+M(N(t-dt))+' s und beim Sinken nach '+M(N(t+dt))+' s.');
     }
     case 'H11':{
       const lines=[];pq(1,k,-n*(n+k),lines);
-      return out('Ein Rechteck hat '+n*(n+k)+' cm² Fläche. Eine Seite ist '+k+' cm länger. Bestimme beide Seiten.',[n,n+k],M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
+      return out('Ein Rechteck hat einen Flächeninhalt von '+n*(n+k)+' cm². Eine Seite ist '+k+' cm länger als die andere. Wie lang sind die beiden Seiten?',[n,n+k],'Kürzere Seite '+M('x')+', längere Seite '+M('x+'+k)+':',M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
     }
     case 'H12':{
       const w=2*n+k;
-      return out('Mit '+4*w+' m Zaun werden drei Seiten eines Rechtecks an einer Mauer eingezäunt. Bestimme die Maße für die größte Fläche.',[w,2*w,2*w*w],M('0<x<'+2*w),M('A(x)=x('+4*w+'-2x)'),M('='+sp(-2,w,2*w*w)),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
+      return out('Mit '+4*w+' m Zaun soll ein rechteckiges Beet an einer Mauer eingezäunt werden. An der Mauer ist kein Zaun nötig. Bei welchen Seitenlängen ist die Fläche am größten?',[w,2*w,2*w*w],'Zwei Seiten sind '+M('x')+' lang, die dritte '+M(4*w+'-2x')+'.',M('0<x<'+2*w),M('A(x)=x\\cdot('+4*w+'-2x)'),M('=-2x^2+'+4*w+'x'),M('=-2(x^2-'+2*w+'x)'),M('=-2((x-'+w+')^2-'+w*w+')'),M('='+sp(-2,w,2*w*w)),M(pt(w,2*w*w,'S')),'Dritte Seite: '+M(4*w+'-2\\cdot '+w+'='+2*w),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
     }
     case 'I04':{
       const high=a<0,z=pos?e:e+(high?-1:1);

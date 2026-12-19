@@ -58,6 +58,7 @@
 .show-lsg~.eyes{display:none}
 .eyes button{display:flex;align-items:center;justify-content:center;background:#eff1f4;color:#545f70}
 .eyes button svg{width:75%;stroke:currentColor}
+.pens button{display:flex;align-items:center;justify-content:center}.pens button svg{width:80%}
 .eyes button.letter{width:30px;border-radius:8px;font:bold 12px system-ui;gap:2px}
 .eyes button.letter svg{width:15px}
 .eyes button:hover,.eyes button[aria-pressed=true]{color:white}

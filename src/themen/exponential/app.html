@@ -227,7 +227,7 @@ function applyView(){
 /*@include shared/skizze.js*/
 /*@include themen/exponential/skizzen.js*/
 function helpFig(t,done){
-  const s=skizzeE(t,done);if(s)return MTH.figHTML(s.svg);
+  const s=skizzeE(t,done);if(s)return MTH.figHTML(s.svg)+(done&&s.schluss?'<p>'+s.schluss+'</p>':'');
   if(!t.graph)return t.table?MTH.figHTML('',null,tableHTML(t,done)):'';
   const {svg,data}=figure(t,done);
   return MTH.figHTML(svg,done&&data.xs.length?data:null,tableHTML(t,done));

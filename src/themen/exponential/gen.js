@@ -154,6 +154,7 @@ function task(R,typ,l,tr,k){
   let c=0,n=level(2,3,4),q,sol=[],ans,graph,table,extra={};
   const root=(n,s)=>'\\sqrt'+(n===2?'':'['+n+']')+'{'+s+'}';
   const textRate=()=>pct(Math.abs(100*(b-1)))+(b>1?' mehr':' weniger');
+  const prozent=()=>pct(Math.abs(100*(b-1))),zuab=()=>b>1?'zu':'ab',anders=()=>b>1?'größer':'kleiner';
   const f=x=>round(a*b**x+c);
   const formula=()=>M(term(a,b,c));
   const result=(answer,...lines)=>{ans=answer;sol=lines;};
@@ -166,7 +167,7 @@ function task(R,typ,l,tr,k){
       a=base?100:20*int(2,12);
       b=hard?pick([.5,.8,1.25,2]):1+pick([-1,1])*int(1,8)*(base?.1:.05);
       const end=f(1),diff=end-a;
-      q=`Von ${num(a)} auf ${num(end)} Punkte. Bestimme die absolute und die prozentuale Änderung.${hard?' Vergleiche mit dem Rückweg.':''}`;
+      q=`Ein Punktestand ändert sich von ${num(a)} auf ${num(end)} Punkte. Bestimme die absolute und die prozentuale Änderung.${hard?' Um wie viel Prozent ändert er sich, wenn er danach wieder auf den alten Stand zurückgeht?':''}`;
       result([diff,round(100*(b-1))],M(N(end)+'-'+a+'='+N(diff)),M('\\frac{'+N(diff)+'}{'+a+'}='+N(b-1))+' entspricht '+rate(b)+'.');
       if(hard){ans.push(round(100*(1/b-1)));sol.push('Rückweg mit Grundwert '+num(end)+':',M('\\frac{'+N(-diff)+'}{'+N(end)+'}='+N(1/b-1))+' entspricht '+rate(1/b)+'.')}
       break;
@@ -182,9 +183,9 @@ function task(R,typ,l,tr,k){
         result(round((b-1)*100),M(N(b)+'-1='+N(b-1)),direction(b)+' um '+pct(p)+'.');
       }else{
         const change=b>1?'steigt':'sinkt';
-        q=`Der Wert ${change} um ${pct(p)} oder ${p>100?'steigt':'sinkt'} auf ${pct(p)}. Gib jeweils den Faktor an.`;
+        q=`Ein Wert ${change} um ${pct(p)}. Ein anderer Wert ${p>100?'steigt':'sinkt'} auf ${pct(p)}. Gib jeweils den Faktor an.`;
         result([b,p/100],'Um '+pct(p)+': '+factor(),'Auf '+pct(p)+': '+M('b='+N(p)+'/100='+N(p/100)));
-        if(hard){q+=' Danach halbiert er sich. Gib auch die Gesamtfaktoren an.'; sol.push('Beide Faktoren halbieren:',num(b/2)+' bzw. '+num(p/200));ans.push(b/2,p/200)}
+        if(hard){q+=' Danach halbieren sich beide Werte. Gib auch die Gesamtfaktoren an.'; sol.push('Beide Faktoren halbieren:',num(b/2)+' bzw. '+num(p/200));ans.push(b/2,p/200)}
       }
       break;
     }
@@ -192,8 +193,8 @@ function task(R,typ,l,tr,k){
       const linear=!!int(0,1),p=pick([5,10,20,25,50]);
       a=20*int(1,10);b=1+p/100;
       const amount=a*p/100;
-      q=`Ein Archiv mit ${a} MB wächst täglich um ${linear?(hard?p+' % des ursprünglichen Umfangs':amount+' MB'):p+' % des aktuellen Umfangs'}. Linear oder exponentiell? Begründe.`;
-      if(!base)q+=' Berechne den Wert nach zwei Tagen.';
+      q=`Ein Archiv mit ${a} MB wächst täglich um ${linear?(hard?p+' % des ursprünglichen Umfangs':amount+' MB'):p+' % des aktuellen Umfangs'}. Wächst es linear oder exponentiell? Begründe.`;
+      if(!base)q+=' Berechne den Umfang nach zwei Tagen.';
       result([linear,linear?a+2*amount:f(2)],linear?'Jeden Tag kommen '+amount+' MB dazu.':'Jeden Tag gilt der Faktor '+num(b)+'.',linear?'Fester Zuwachs, also linear.':'Fester Faktor, also exponentiell.');
       if(!base)sol.push((linear?calc(a+'+2'+mul+amount,ans[1]):powLine(a,b,2))+' MB');
       break;
@@ -204,7 +205,7 @@ function task(R,typ,l,tr,k){
       tab(base?[0,1,2]:[0,1,2,3]);
       if(mode!==1)table.ys=table.xs.map(x=>a+h*(mode===0?x:x*x));
       const delta=table.ys.slice(1).map((v,j)=>v-table.ys[j]);
-      q='Linear, exponentiell oder keines von beiden? Begründe mit der Tabelle.';
+      q='Ändern sich die Werte in der Tabelle linear, exponentiell oder keines von beiden? Begründe.';
       result(mode,'Differenzen: '+delta.map(num).join(', ')+'.',mode===1?'Alle Quotienten sind '+num(b)+'.':mode===0?'Die Differenzen sind gleich.':'Auch die Quotienten sind verschieden.', ['Linear.','Exponentiell.','Keines von beiden.'][mode]);
       if(mode===2)sol.splice(1,1,...[0,1,2].map(j=>calc(table.ys[j+1]+'/'+table.ys[j],table.ys[j+1]/table.ys[j])));
       break;
@@ -214,21 +215,21 @@ function task(R,typ,l,tr,k){
       tab([0,1,2,3]);table.ys=table.ys.map(cents);
       const bad=int(0,1)?int(base?1:2,3):0;
       if(bad)table.ys[bad]=round(table.ys[bad]+(hard?.01:1));
-      q='Prüfe alle Werte für '+M('b='+N(b))+'.'+(!base?' Runde auf Hundertstel.':'')+(hard?' Korrigiere einen möglichen Fehler.':'');
+      q='Die Werte in der Tabelle sollen sich in jedem Schritt mit dem Faktor '+M('b='+N(b))+' ändern. Prüfe alle Werte.'+(!base?' Runde auf Hundertstel.':'')+(hard?' Korrigiere den Fehler, falls es einen gibt.':'');
       result(bad,...[1,2,3].map(x=>powLine(a,b,x)),bad?'Fehler bei '+M('x='+bad)+'.':'Alle Werte passen.');
       break;
     }
     case 'A08':{
       const start=hard?int(1,5):0;
       if(base)b=int(2,5);
-      q=M('B('+start+')='+a)+'. Pro Runde '+textRate()+'. Gib die Regel für den nächsten Wert und den direkten Term ab Runde '+start+' an.';
+      q='In Runde '+start+' beträgt ein Bestand '+M('B('+start+')='+a)+'. Er nimmt in jeder Runde um '+prozent()+' '+zuab()+'. Gib die Regel für den nächsten Wert und den direkten Term für '+M('B(n)')+' an.';
       extra={start};result([a,b,start],factor(),M('B(n+1)='+N(b)+mul+'B(n)'),M('B(n)='+a+mul+exp(b,'n'+sign(-start))));
       break;
     }
     case 'A09':{
       n=base?2:hard&&tr?int(8,15):int(2,hard?4:3);
       if(!detail)b=pick([.2,.3,.4,.5,.6,.7,.8,.9,1.1,1.2,1.3,1.4,1.5,1.6,1.8,2]);
-      q=`Je Schritt ${textRate()}. Wie groß ist die gesamte prozentuale Änderung nach ${n} Schritten?`;
+      q=`Ein Bestand nimmt in jedem Schritt um ${prozent()} ${zuab()}. Um wie viel Prozent hat er sich nach ${n} Schritten insgesamt geändert?`;
       const change=100*(b**n-1);
       result(change,factor(),calc(exp(b,n),b**n),calc('('+exp(b,n)+'-1)'+mul+'100',change)+' %');
       break;
@@ -238,7 +239,7 @@ function task(R,typ,l,tr,k){
       const gain=Math.round(a*(b-1)),bad=base?3:int(1,3);
       const u=bad===1?gain+10:gain,v=a+u+(bad===2?10:0),w=bad===3?v+gain:v*b;
       extra={bad,u,v,w};
-      q=`Zweimal ${textRate()} ab ${a} Punkten. Finde die erste falsche Zeile und korrigiere die Rechnung.\n1. Zuwachs: ${num(u)}\n2. Nach Runde 1: ${num(v)}\n3. Nach Runde 2: ${num(w)}`;
+      q=`Ein Punktestand von ${a} Punkten steigt in zwei Runden jeweils um ${prozent()}. Finde die erste falsche Zeile und korrigiere die Rechnung.\n1. Zuwachs: ${num(u)}\n2. Nach Runde 1: ${num(v)}\n3. Nach Runde 2: ${num(w)}`;
       result([bad,f(2)],'Zeile '+bad+': '+['','Der Prozentsatz wurde falsch berechnet.','Der Zuwachs wurde falsch addiert.','Die zweite Runde hat einen neuen Grundwert.'][bad],M(a+mul+N(b-1)+'='+gain),M(a+'+'+gain+'='+N(f(1))),M(N(f(1))+mul+N(b)+'='+N(f(2))));
       break;
     }
@@ -261,10 +262,10 @@ function task(R,typ,l,tr,k){
       if(typ==='B03')b=base?.5:1-int(3,36)/(hard?1000:100);
       extra={year,period};
       if(typ==='B04'){
-        q='Die Fläche in m² wird durch '+formula()+' beschrieben. Ein Schritt dauert '+period+(period===1?' Jahr.':' Jahre.')+' Deute a und b.';
+        q='Die Größe einer Fläche in m² wird durch '+formula()+' beschrieben. Ein Schritt dauert '+period+(period===1?' Jahr.':' Jahre.')+' Was bedeuten die Zahlen '+num(a)+' und '+num(b)+' für die Fläche?';
         result([a,b],M('f(0)='+a)+', anfangs '+a+' m².',M('b='+N(b))+', also '+textRate()+' pro Schritt.', 'Ein Schritt dauert '+period+(period===1?' Jahr.':' Jahre.'));
       }else{
-        q=`Eine Fläche beträgt ${year} genau ${a} m². ${period===1?'Jedes Jahr':'Alle '+period+' Jahre'} sind es ${textRate()}. Stelle die Funktion auf. ${base?'Ein Jahr ist ein Schritt.':'Lege die Einheit von x fest.'}`;
+        q=`Eine Fläche ist im Jahr ${year} genau ${a} m² groß. Sie wird ${period===1?'jedes Jahr':'alle '+period+' Jahre'} um ${prozent()} ${anders()}. Stelle die Funktionsgleichung auf. ${base?'Ein Schritt ist ein Jahr.':'Gib auch an, wofür '+M('x')+' steht.'}`;
         result([a,b],'Start im Jahr '+year+', '+M('a='+a)+'.','Ein Schritt entspricht '+period+(period===1?' Jahr.':' Jahren.'),factor(),formula());
       }
       break;
@@ -274,7 +275,7 @@ function task(R,typ,l,tr,k){
       if(!detail){a=16*int(2,12);b=pick([.5,1.5,2]);}
       if(typ==='B05'){
         if(hard&&tr){n=int(25,60);b=pick([1.02,1.015,.98,.995]);}
-        q=`Anfangs ${a} ml, täglich ${textRate()}. Wie viele ml sind es nach ${n} ${n===1?"Tag":"Tagen"}?`;
+        q=`In einem Behälter sind zu Beginn ${a} ml Flüssigkeit. Die Menge nimmt jeden Tag um ${prozent()} ${zuab()}. Wie viele Milliliter sind es nach ${n} ${n===1?"Tag":"Tagen"}?`;
         result(f(n),factor(),formula(),powLine(a,b,n)+' ml');
       }else if(typ==='B06'){
         const year=int(2005,2020),strict=hard&&!!int(0,1);
@@ -282,27 +283,27 @@ function task(R,typ,l,tr,k){
         const exact=a*b**n;
         const limit=hard&&k?exact:Math.max(1,Math.floor(exact)+pick([0,1]));
         extra={year,strict,limit};
-        q=`${year} waren es ${a} m². Pro Jahr ${textRate()}. Sind es ${year+n} ${strict?'mehr als':'mindestens'} ${num(limit)} m²?`;
+        q=`Eine Fläche war im Jahr ${year} genau ${a} m² groß. Sie wird jedes Jahr um ${prozent()} ${anders()}. Ist sie im Jahr ${year+n} ${strict?'mehr als':'mindestens'} ${num(limit)} m² groß?`;
         const yes=strict?exact>limit:exact>=limit;
         result(yes,M('x='+ (year+n)+'-'+year+'='+n),factor(),powLine(a,b,n)+' m²',yes?'Ja, die Bedingung ist erfüllt.':'Nein, die Bedingung ist nicht erfüllt.');
       }else if(typ==='B07'){
         const j=base?0:hard?n-1:1;
         extra={j};
-        q=formula()+'. Bestimme die Änderung '+(hard?'im '+n+'. Schritt.':'von '+M('x='+j)+' bis '+M('x='+n)+'.');
+        q=formula()+'. Berechne, um wie viel sich der Wert '+(hard?'im '+n+'. Schritt ändert, also ':'')+'von '+M('x='+j)+' bis '+M('x='+n)+(hard?'.':' ändert.');
         result(round(f(n)-f(j)),powLine(a,b,j),powLine(a,b,n),calc('f('+n+')-f('+j+')',f(n)-f(j)));
       }else if(typ==='B08'){
         b=detail?pick([.8,1.2,1.1]):b;n=Math.min(n,4);
-        q='Nach '+n+(n===1?' Tag':' Tagen')+' sind es '+num(f(n))+' l. Täglich '+textRate()+'. Wie viel war es zu Beginn?';
+        q='Die Wassermenge in einem Becken nimmt jeden Tag um '+prozent()+' '+zuab()+'. Nach '+n+(n===1?' Tag':' Tagen')+' sind es '+num(f(n))+' Liter. Wie viele Liter waren es zu Beginn?';
         result(a,factor(),M(N(f(n))+'=a'+mul+exp(b,n)),M('a=\\frac{'+N(f(n))+'}{'+exp(b,n)+'}='+a)+' l');
       }else if(typ==='B09'){
         n=base?2:hard?4:3;
         b=detail?pick([.8,.9,1.1,1.2]):pick([.5,1.5,2]);a=100*int(1,8);
-        q=`Von ${a} auf ${num(f(n))} Einheiten in ${n} gleichen Schritten. Bestimme die konstante prozentuale Änderung je Schritt.`;
+        q=`Ein Bestand ändert sich in ${n} Schritten von ${a} auf ${num(f(n))} Einheiten. Die prozentuale Änderung ist in jedem Schritt gleich. Wie groß ist sie?`;
         result(round((b-1)*100),M('b^'+n+'='+N(f(n))+'/'+a+'='+N(b**n)),M('b='+root(n,N(b**n))+'='+N(b)),'Je Schritt '+rate(b)+'.');
       }else{
         n=base?2:hard?3:2;b=pick([.5,.8,.9,1.1,1.2,1.5,2]);const hour=int(1,4);
         extra={hour};
-        q=`In ${(base?1:n)*hour} h gilt der Faktor ${num(base?b:b**n)}. Bestimme den Faktor und die Rate für ${(base?n:1)*hour} h.`;
+        q=`Ein Bestand ändert sich exponentiell. In ${(base?1:n)*hour} h ändert er sich mit dem Faktor ${num(base?b:b**n)}. Bestimme den Faktor und die prozentuale Änderung für ${(base?n:1)*hour} h.`;
         result(base?b**n:b,base?M('b='+exp(b,n)+'='+N(b**n)):M('b='+root(n,N(b**n))+'='+N(b)),'Änderung um '+rate(base?b**n:b)+'.');
       }
       break;
@@ -316,7 +317,7 @@ function task(R,typ,l,tr,k){
         const T=int(1,3),j=hard?T:0;
         b=b**(1/T);extra={T,j};
         plot([0,T,2*T],'curve',unit);
-        q='Lies die '+(down?'Halbwertszeit':'Verdopplungszeit')+' ab. Beginne bei '+M('x='+j)+' (Zeit in h).';
+        q='Der Graph zeigt einen Bestand nach '+M('x')+' Stunden. Lies die '+(down?'Halbwertszeit':'Verdopplungszeit')+' ab. Beginne bei '+M('x='+j)+'.';
         result(T,'Von '+point(j,f(j))+' bis '+point(j+T,f(j+T))+'.',M('T='+(j+T)+'-'+j+'='+T)+' h');
       }else if(typ==='C04'){
         a=int(2,20)*4;b=base?2:pick([1.5,2,.5]);
@@ -329,7 +330,7 @@ function task(R,typ,l,tr,k){
       }else if(typ==='E02'){
         const j=hard?2:1;
         plot([0,j],'curve',unit);
-        q='Bestimme die Exponentialfunktion ohne Verschiebung aus den markierten Punkten.';
+        q='Der Graph gehört zu einer Funktion der Form '+M('f(x)=a'+mul+'b^x')+'. Bestimme die Funktionsgleichung mit den markierten Punkten.';
         result([a,b],M('a=f(0)='+a),M('b'+(hard?'^2':'')+'='+N(f(j))+'/'+a+'='+N(b**j)));
         if(hard)sol.push(M('b=\\sqrt{'+N(b*b)+'}='+N(b)));
         sol.push(formula());
@@ -337,7 +338,7 @@ function task(R,typ,l,tr,k){
         const xs=[0,1,2,3];
         if(typ==='C03'){
           tab(xs,base?[]:hard?[1,2,3]:[2,3]);plot(xs,'dotsDraw',unit);
-          q=formula()+'. '+(base?'':'Ergänze die Tabelle. ')+'Zeichne die Werte für ganze Runden von 0 bis 3.';
+          q=formula()+'. '+(base?'':'Ergänze die Tabelle. ')+'Die Funktion gibt den Bestand nach '+M('x')+' Runden an. Zeichne die Punkte für die Runden 0 bis 3.';
           result(table.ys,...table.hidden.map(x=>powLine(a,b,x)),'Nur Punkte eintragen. Zwischenrunden gibt es hier nicht.');
         }else{
           n=int(0,3);plot(xs,'dots',unit);
@@ -355,16 +356,16 @@ function task(R,typ,l,tr,k){
       if(typ==='G09'&&hard&&int(0,5)===0)n=0;
       const limit=hard&&typ!=='F02'?f(n):(f(n-1)+f(n))/2;
       extra={limit,strict};
-      const story='Anfangs '+a+' l, je Runde '+textRate()+'. ';
+      const story='In einem Becken sind zu Beginn '+a+' Liter Wasser. Die Menge nimmt in jeder Runde um '+prozent()+' '+zuab()+'. ';
       if(typ==='F01'){
-        q=story+'Wann sind es erstmals '+word+' '+num(limit)+' l? Formuliere nur den Ansatz.';
+        q=story+'In welcher Runde sind es zum ersten Mal '+word+' '+num(limit)+' Liter? Stelle nur die Ungleichung auf.';
         result([a,b,rel,limit],factor(),formula(),M(a+mul+exp(b,'x')+rel+N(limit)),'Gesucht ist die kleinste ganze Zahl '+M('x\\ge0')+'.');
       }else if(typ==='F02'){
-        q=formula()+'. Grenze die Lösung von '+M('f(x)='+N(limit))+' durch zwei benachbarte ganze Zahlen ein.';
+        q=formula()+'. Zwischen welchen zwei benachbarten ganzen Zahlen liegt die Lösung von '+M('f(x)='+N(limit))+'?';
         result([n-1,n],powLine(a,b,n-1),powLine(a,b,n),M((n-1)+'<x<'+n));
       }else{
         const first=n+(hard&&strict?1:0);
-        q=story+'Wann sind es erstmals '+word+' '+num(limit)+' l? Prüfe ab Runde 0.';
+        q=story+'In welcher Runde sind es zum ersten Mal '+word+' '+num(limit)+' Liter? Beginne mit Runde 0.';
         result(first,M('f(x)'+rel+N(limit)),formula(),...(first?[powLine(a,b,first-1)+' l']:[]),powLine(a,b,first)+' l','Erstmals in Runde '+first+'.');
       }
       break;
@@ -372,14 +373,16 @@ function task(R,typ,l,tr,k){
     case 'G02':{
       const T=int(1,8);n=int(2,level(3,4,5));a=int(2,10)*32;b=pick([.5,2]);
       extra={T};
-      q='Anfangs '+a+' mg. '+(b===2?'Verdopplungszeit':'Halbwertszeit')+' '+T+' h. Wie viel nach '+(hard?60*T*n+' min':T*n+' h')+'?';
-      result(f(n),...(hard?[num(60*T*n)+' min entsprechen '+num(T*n)+' h.']:[]),M('x='+T*n+'/'+T+'='+n)+' Perioden',formula(),powLine(a,b,n)+' mg');
+      const zeit=hard?60*T*n+' Minuten':T*n+' Stunden';
+      q=b===2?'Eine Bakterienkultur wiegt zu Beginn '+a+' mg. Ihre Verdopplungszeit beträgt '+T+' h. Wie viel Milligramm wiegt sie nach '+zeit+'?'
+        :'Von einem Stoff sind zu Beginn '+a+' mg vorhanden. Seine Halbwertszeit beträgt '+T+' h. Wie viel Milligramm sind nach '+zeit+' noch übrig?';
+      result(f(n),...(hard?[num(60*T*n)+' min entsprechen '+num(T*n)+' h.']:[]),'So oft wird '+(b===2?'verdoppelt':'halbiert')+': '+M('x='+T*n+':'+T+'='+n),formula(),powLine(a,b,n)+' mg');
       break;
     }
     case 'C02':{
       b=pick(base?[0,1,2,3,4,-2,-3]:[0,1,.5,-.5,1.5,-1,2,-2,.25,1.05]);
       a=hard?pick([0,-3,-1,2,3]):int(1,8);
-      q=M('a='+a)+', '+M('b='+N(b))+'. Liefert '+M('f(x)=a'+mul+'b^x')+' auf ganz ℝ eine nicht konstante Exponentialfunktion? Begründe.';
+      q='Setze '+M('a='+a)+' und '+M('b='+N(b))+' in '+M('f(x)=a'+mul+'b^x')+' ein. Entsteht eine Exponentialfunktion, die für alle '+M('x')+' definiert und nicht konstant ist? Begründe.';
       result(b>0&&b!==1&&a!==0,b<0?'Bei x = 0,5 wäre eine Wurzel aus einer negativen Zahl nötig.':b===0?'Bei x = −1 müsste man durch null teilen.':a===0||b===1?'Der Term hat immer denselben Wert.':'Die Basis ist positiv und ungleich 1. Der Vorfaktor ist ungleich null.');
       sol.push(ans?'Ja.':'Nein.');break;
     }
@@ -432,7 +435,7 @@ function task(R,typ,l,tr,k){
       a=8*int(1,6)*(hard&&k?-1:1);b=pick([.5,2,1.5]);c=hard?int(-9,9):0;
       const j=base?0:1,h=hard?2:1,u=f(j)-c,v=f(j+h)-c;
       extra={j,h};
-      q='Bestimme die Exponentialfunktion durch '+point(j,f(j),'P')+' und '+point(j+h,f(j+h),'Q')+' mit Asymptote '+M('y='+c)+'.';
+      q='Der Graph einer Exponentialfunktion geht durch '+point(j,f(j),'P')+' und '+point(j+h,f(j+h),'Q')+'. Er hat die Asymptote '+M('y='+c)+'. Bestimme die Funktionsgleichung.';
       result([a,b,c],...(c?['Nach Abzug von '+num(c)+' bleiben '+num(u)+' und '+num(v)+'.']:[]),M('b'+(h===2?'^2':'')+'=\\frac{'+N(v)+'}{'+N(u)+'}='+N(b**h)));
       if(h===2)sol.push(M('b=\\sqrt{'+N(b*b)+'}='+N(b)));
       sol.push(j?M('a=\\frac{'+N(u)+'}{'+N(b)+'}='+a):M('a='+a)+', da '+M(exp(b,0)+'=1')+' ist.',formula(),powLine(a,b,j+h,c));
@@ -473,7 +476,7 @@ function task(R,typ,l,tr,k){
           q='Berechne '+M(L)+' mit Basiswechsel.';
           result(value,M(L+'='+quotient),calc(quotient,value));
         }else{
-          q=formula()+'. '+(time?'x in h, y in mg. Wann sind es ab dem Start genau '+num(target)+' mg?':'Löse '+M('f(x)='+N(target))+'.');
+          q=formula()+'. '+(time?'Die Funktion gibt die Menge eines Stoffs in mg nach '+M('x')+' Stunden an. Nach wie vielen Stunden sind es genau '+num(target)+' mg?':'Löse '+M('f(x)='+N(target))+'.');
           result(value,M(N(a)+mul+exp(b,'x')+'='+N(target-c)),M(exp(b,'x')+'='+N(z)));
           if(value===null)sol.push('Eine Potenz mit positiver Basis wird nie null. Das Ziel ist unerreichbar.');
           else if(tr)sol.push(M('x='+L),calc('x='+quotient,value)+(time?' h':''));
@@ -496,7 +499,7 @@ function context(R,l,tr,H){
   const f=x=>a*b**x,n=l+2,limit=f(n),strict=l===2;
   const word=up?(strict?'mehr als':'mindestens'):(strict?'weniger als':'höchstens');
   const first=n+Number(strict),model=M(term(a,b)),m=f(2)+R.int(0,1);
-  const title=name+' · '+a+U+' zu Beginn, '+every+' '+String(Math.abs(100*(b-1)))+' %'+(up?' mehr':' weniger');
+  const title=name+': Zu Beginn sind es '+a+U+', '+every+' werden es '+String(Math.abs(100*(b-1)))+' % '+(up?'mehr':'weniger')+'.';
   const part=(typ,q,ans,...sol)=>({typ,q,l,story:title,giv:{a,b,c:0,n,limit,strict,m},ans,sol,context:true});
   const p=part(up?'B02':'B03','Stelle die Funktion auf. Dabei ist x die Zeit in '+after+'.',[a,b],M('a='+a),M('b=1'+sign(b-1)+'='+N(b)),model);
   const check=part('B06','Gemessen wurden '+num(m)+U+' nach 2 '+after+'. Passt das genau zur Funktion?',m===f(2),powLine(a,b,2)+U,m===f(2)?'Die Messung passt.':'Nein, die Messung weicht um 1 ab.');

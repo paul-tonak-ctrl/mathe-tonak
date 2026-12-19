@@ -11,7 +11,7 @@ module.exports = function () {
     const a = zu(t, false), b = zu(t, true); count++; da[name] = (da[name] || 0) + 1;
     const err = m => { if (++bad < 12) console.log('FALSCH Skizze', name, m, t.q); };
     if (/NaN|undefined|Infinity/.test(a.svg + a.text + b.svg + b.text)) err('kaputt');
-    const offen = labels(a.svg), fertig = labels(b.svg), q = new Set(zahlen(t.q).concat('0', '1', name === 'L11.2' ? '100' : '0'));
+    const offen = labels(a.svg), fertig = labels(b.svg), q = new Set(zahlen(t.q).concat('0', '1', name === 'L11.2' ? '100' : '0', ...(/^G0[4568]$/.test(name) ? ['50', '100', '200'] : [])));   // 100 % = Anfang, 50 % = halb, 200 % = doppelt
     if (!offen.some(s => s.includes('?'))) err('nichts gesucht');
     if (fertig.some(s => s.includes('?'))) err('am Ende noch offen');
     offen.flatMap(zahlen).forEach(n => { if (!q.has(n)) err('verrät ' + n); });
@@ -19,7 +19,7 @@ module.exports = function () {
   };
   for (const l of [0, 1, 2]) for (let i = 0; i < 400; i++) {
     for (const id of ['H02', 'H03', 'H04', 'H05', 'H06', 'H11', 'H12', 'H14']) { const t = Q.oneTask(id, l, false, i), v = t.ans;
-      check(id, t, zuQ, id === 'H03' ? [v.d, v.e, t.giv.w + v.d] : id === 'H05' ? [v.height] : id === 'H06' ? [v] : id === 'H14' ? [t.giv.err, +t.sol[0].split('=')[1].replace('{,}', '.').replace(/[^\d.]/g, '')] : v); }
+      check(id, t, zuQ, id === 'H03' ? [v.d, v.e, t.giv.w + v.d] : id === 'H05' ? [v.height] : id === 'H06' ? [v] : id === 'H14' ? [t.giv.err, +t.sol[1].split('=').pop().replace('{,}', '.').replace(/[^\d.]/g, '')] : v); }
     const t = L.oneTask('Q10', l, i % 2 === 1, i); if (zuL(t)) check('Q10.' + t.giv.v, t, zuL, t.giv.v === 1 ? [+t.ans.x.toFixed(2)] : t.giv.v === 2 ? [t.ans.y] : [t.ans.x, t.ans.y]);
     for (const id of ['H08', 'H09', 'H10']) { const f = Q.oneTask(id, l, false, i), a = f.ans; check(id, f, zuQ, id === 'H10' ? a : id === 'H09' ? [a.t] : l ? [a.d, a.e, a.gain] : [a.d, a.e]); }
     for (const id of ['G02', 'G03', 'G04', 'G05', 'G06', 'G08']) { const e = E.oneTask(id, l, i % 2 === 1, i); check(id, e, zuE, [+(id === 'G03' ? e.ans[3] : e.ans).toFixed(id === 'G02' || id === 'G03' ? 4 : 2)]); }

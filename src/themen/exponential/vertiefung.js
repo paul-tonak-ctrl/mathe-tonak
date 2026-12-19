@@ -17,12 +17,12 @@ return function vertiefung(R,typ,l,tr){
   switch(typ){
     case 'B11':{
       const rate=tr?n:l===0?10:25, B=1+rate/100,capital=tr?A:n*[100,64,256][l],t=j+1,end=capital*B**t;
-      return out(capital+' € zu '+rate+' % Jahreszins mit jährlicher Gutschrift. Bestimme Endkapital und Zinsertrag nach '+t+' Jahren.',[end,end-capital],
+      return out(capital+' € werden zu '+rate+' % Zinsen pro Jahr angelegt. Die Zinsen werden jedes Jahr gutgeschrieben. Berechne das Endkapital und die gesamten Zinsen nach '+t+' Jahren.',[end,end-capital],
         M('b='+N(B)),calc('K='+capital+mul+power(B,t),end)+' €',calc('Z=K-'+capital,end-capital)+' €');
     }
     case 'B12':{
       const row=n+j, col=['C','D','E'][l],B=1+(l===2?-1:1)*n/100;
-      return out('In B'+row+' steht '+A+', in '+col+'2 der Faktor '+num(B)+'. Gib für B'+(row+1)+' eine kopierbare Formel an. Was steht eine Zeile darunter?',A*B**2,
+      return out('In einer Tabellenkalkulation steht in Zelle B'+row+' der Wert '+A+' und in '+col+'2 der Faktor '+num(B)+'. In B'+(row+1)+' soll der nächste Wert stehen. Gib eine Formel an, die man nach unten kopieren kann. Welcher Wert steht dann in B'+(row+2)+'?',A*B**2,
         'Faktor mit absolutem Bezug festhalten.','=B'+row+'*＄'+col+'＄2',calc('B_{'+(row+2)+'}='+A+mul+power(B,2),A*B**2));
     }
     case 'C01':{
@@ -33,17 +33,17 @@ return function vertiefung(R,typ,l,tr){
       const B=l===0?2:l===1?1.5:1.25,y=int(1,3),up=int(0,1),base=up?B:1/B;
       giv.up=up;const X=up?[0,1,2]:[-2,-1,0], Y=X.map(x=>y*base**x);
       const opts=[M(term(y,B)),M('g(x)='+lead(y)+power(B,'-x'))];
-      return grid(table(out('Welcher Term gehört zur Tabelle? Ordne beide zu. A durchgezogen, B gestrichelt.\n'+opts.join(', '),[y,base],M('a='+y),'Die Tabelle '+(up?'steigt und gehört zu f.':'fällt und gehört zu g.'),'A gehört zu '+(c>0?'f, B zu g.':'g, B zu f.')),X,Y),
+      return grid(table(out('Welcher Term gehört zur Tabelle? Ordne dann beiden Termen ihren Graphen zu. Graph A ist durchgezogen, Graph B gestrichelt.\n'+opts.join(', '),[y,base],M('a='+y),'Die Tabelle '+(up?'steigt und gehört zu f.':'fällt und gehört zu g.'),'A gehört zu '+(c>0?'f, B zu g.':'g, B zu f.')),X,Y),
         (c>0?[B,1/B]:[1/B,B]).map(v=>['exp',y,v,0]),X.map((x,i)=>[x,Y[i]]),{maxY:12});
     }
     case 'C10':{
       const x=j+int(0,3),v=m**x,y=x**m;giv.x=x;
-      return out('Vergleiche bei '+M('x='+x)+' und benenne beide Funktionstypen.\n'+M('f(x)='+power(m,'x'))+', '+M('g(x)=x^{'+m+'}'),[v,y],
+      return out('Vergleiche die beiden Funktionswerte an der Stelle '+M('x='+x)+'. Um welche Arten von Funktionen handelt es sich?\n'+M('f(x)='+power(m,'x'))+', '+M('g(x)=x^{'+m+'}'),[v,y],
         'f exponentiell, g Potenzfunktion.',M('f('+x+')='+v),M('g('+x+')='+y),M('f('+x+')'+(v===y?'=':v>y?'>':'<')+'g('+x+')'));
     }
     case 'C11':{
       const anti=c>0,X=[1,2,3,4],u=24*n*j,Y=X.map(x=>anti?u/x:u*2**(1-x));
-      return table(out('Ist die Abnahme exponentiell oder antiproportional? Begründe.',anti,
+      return table(out('Nehmen die Werte in der Tabelle exponentiell oder antiproportional ab? Begründe.',anti,
         anti?'Produkte aus x und y:':'Quotienten aufeinanderfolgender Werte:',anti?X.map((x,i)=>x+' · '+Y[i]+' = '+u).join('\n'):'Alle drei Quotienten sind 0,5.',
         anti?'Antiproportional.':'Exponentiell.'),X,Y);
     }
@@ -55,17 +55,17 @@ return function vertiefung(R,typ,l,tr){
       const step={D06:(c<0?'Spiegelung an der x-Achse. ':'')+'Faktor der Streckung: '+k+'.',D07:'Asymptote '+M('y='+C),D08:M(power(B,'x'+sign(shift))+'='+power(B,shift)+mul+power(B,'x')),D09:M(power(m,'-x')+'=(\\frac1{'+m+'})^x'),D10:M('b='+power(B,j+1)+'='+N(base))+', Streckfaktor '+M('\\frac1{'+(j+1)+'}')}[typ];
       return out(original+'. '+instruction,[A,base,C],step,typ==='D09'?M('g(x)='+lead(n)+'(\\frac1{'+m+'})^x'):M(term(A,base,C).replace('f(','g(')));
     }
-    case 'D12':return out('Weise den Änderungsfaktor für '+(j+k)+' Schritte nach.\n'+F,b**(j+k),M('\\frac{f(x+'+(j+k)+')}{f(x)}=\\frac{'+power(b,'x+'+(j+k))+'}{'+power(b,'x')+'}'),M('='+power(b,j+k)));
-    case 'E03':return out('Bestimme die Basis mit '+point(j,f(j),'P')+'.\n'+M('f(x)='+a+mul+'b^x'),b,M('b^{'+j+'}='+ratio(f(j),a)+'='+N(b**j)),M('b='+N(b)));
+    case 'D12':return out('Mit welchem Faktor ändert sich der Funktionswert in '+(j+k)+' Schritten? Weise ihn allgemein nach.\n'+F,b**(j+k),M('\\frac{f(x+'+(j+k)+')}{f(x)}=\\frac{'+power(b,'x+'+(j+k))+'}{'+power(b,'x')+'}'),M('='+power(b,j+k)));
+    case 'E03':return out('Der Graph geht durch '+point(j,f(j),'P')+'. Bestimme die Basis '+M('b')+'.\n'+M('f(x)='+a+mul+'b^x'),b,M('b^{'+j+'}='+ratio(f(j),a)+'='+N(b**j)),M('b='+N(b)));
     case 'E05':case 'E06':case 'E07':{
       const C=typ==='E05'?0:c,y=a+C,Y=f(1)+C,v=f(j+1)+(c>0?0:1);
-      const q=point(0,y,'P')+', '+point(1,Y,'Q')+'. ';
-      if(typ==='E05')return out(q+'Passt '+point(j+1,v,'R')+' zum Modell ohne Verschiebung?',v===f(j+1),...lines(a,f(1)),F,val(j+1),v===f(j+1)?'Ja.':'Nein.');
+      const q='Der Graph einer Exponentialfunktion geht durch '+point(0,y,'P')+' und '+point(1,Y,'Q')+'. ';
+      if(typ==='E05')return out(q+'Er ist nicht verschoben. Liegt auch '+point(j+1,v,'R')+' darauf?',v===f(j+1),...lines(a,f(1)),F,val(j+1),v===f(j+1)?'Ja.':'Nein.');
       const known=typ==='E07';
-      return out(q+'Bestimme den Term mit '+(known?'Basis '+num(b):'Asymptote '+M('y='+C))+'.',[a,b,C],
+      return out(q+(known?'Die Basis ist '+num(b):'Die Asymptote ist '+M('y='+C))+'. Bestimme die Funktionsgleichung.',[a,b,C],
         ...known?[M('a+c='+N(y)),M(N(b)+'a+c='+N(Y)),M(N(b-1)+'a='+N(Y-y)),M('a='+a+',\\ c='+C)]:['Verschiebung abziehen: '+num(a)+' und '+num(f(1))+'.',...lines(a,f(1))],M(term(a,b,C)));
     }
-    case 'E08':return out(F+' beschreibt den Bestand nach x Stunden. Lege den Zeitnullpunkt '+j+' h später. Gib den neuen Term an.',[f(j),b],val(j),'Der Faktor bleibt '+num(b)+'.',M(term(f(j),b).replace('f(','g(')));
+    case 'E08':return out(F+' beschreibt den Bestand nach '+M('x')+' Stunden. Die Zeit soll erst '+j+' h später ab null gezählt werden. Gib den neuen Term an.',[f(j),b],val(j),'Der Faktor bleibt '+num(b)+'.',M(term(f(j),b).replace('f(','g(')));
     case 'F06':{
       const div=l===1||l===2&&c<0;
       return out('Fasse zusammen und berechne.\n'+M(log(m,u)+(div?'-':'+')+log(m,w)),div?z-j:z+j,M(div?'\\log_{'+m+'}('+ratio(u,w)+')':log(m,u*w)),M('='+z+(div?'-':'+')+j+'='+N(div?z-j:z+j)));
@@ -86,13 +86,13 @@ return function vertiefung(R,typ,l,tr){
     }
     case 'F14':case 'G10':{
       const t=typ==='G10',B=l===2?1.5:2,D=B*2,T=n*2**z;
-      return out(t?'Zwei Bestände nach x Tagen:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'. Wann sind sie gleich groß? Gib den Bestand an.':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,M('('+ratio(D,B)+')^x='+ratio(T,n)),M('2^x='+2**z),M('x='+log(2,2**z)+'='+z)+(t?' Tage':''),...t?[M('f('+z+')='+N(n*D**z))]:[]);
+      return out(t?'Zwei Bestände werden nach '+M('x')+' Tagen durch diese Funktionen beschrieben:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'.\nNach wie vielen Tagen sind sie gleich groß? Wie groß sind sie dann?':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,M('('+ratio(D,B)+')^x='+ratio(T,n)),M('2^x='+2**z),M('x='+log(2,2**z)+'='+z)+(t?' Tage':''),...t?[M('f('+z+')='+N(n*D**z))]:[]);
     }
     case 'G03':case 'G06':{
       const B=c>0?2:.5,T=typ==='G06'?period:n,rate=100*(B**(1/T)-1);
-      const q=(B>1?'Verdopplungszeit':'Halbwertszeit')+' '+T+' h. ';
-      if(typ==='G03')return out(q+'Anfangs '+A+' mg. Stelle das Modell für x Stunden auf und berechne den Bestand nach '+j*T+' h.',[A,T,B,A*B**j],M('f(x)='+A+mul+power(B,'x/'+T)),M('f('+j*T+')='+A+mul+power(B,j)+'='+N(A*B**j))+' mg');
-      return out(q+'Berechne die prozentuale Änderung pro Stunde.',rate,M('b^{'+T+'}='+N(B)),M('b='+power(B,'1/'+T)),(tr?calc('100(b-1)',rate):M('100('+power(B,'1/'+T)+'-1)'))+' %');
+      const stoff=B<1,q=stoff?'Die Halbwertszeit eines Stoffs beträgt '+T+' h. ':'Die Verdopplungszeit einer Bakterienkultur beträgt '+T+' h. ';
+      if(typ==='G03')return out(q+'Zu Beginn sind es '+A+' mg. Stelle die Funktionsgleichung für die Menge nach '+M('x')+' Stunden auf. Berechne dann die Menge nach '+j*T+' Stunden.',[A,T,B,A*B**j],M('f(x)='+A+mul+power(B,'x/'+T)),M('f('+j*T+')='+A+mul+power(B,j)+'='+N(A*B**j))+' mg');
+      return out(q+'Um wie viel Prozent '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'?',rate,M('b^{'+T+'}='+N(B)),M('b='+power(B,'1/'+T)),(tr?calc('100(b-1)',rate):M('100('+power(B,'1/'+T)+'-1)'))+' %');
     }
     case 'G04':case 'G05':{
       const up=typ==='G04',target=up?2:.5,dauer=tr?k:n;
@@ -118,11 +118,11 @@ return function vertiefung(R,typ,l,tr){
     }
     case 'G08':{
       const periods=z,percent=tr&&l?5*n:100*.5**periods,t=n*Math.log2(100/percent);
-      return out('Halbwertszeit '+n+' Jahre. Es bleiben '+pct(percent)+'. Bestimme das Alter.',t,M(power(.5,'t/'+n)+'='+N(percent/100)),calc('t='+n+mul+log(.5,percent/100),t)+' Jahre');
+      return out('Ein Stoff hat eine Halbwertszeit von '+n+' Jahren. In einer Probe sind noch '+pct(percent)+' der Anfangsmenge übrig. Wie alt ist die Probe?',t,M(power(.5,'t/'+n)+'='+N(percent/100)),calc('t='+n+mul+log(.5,percent/100),t)+' Jahre');
     }
     case 'G11':{
       const t=j+1,L=a+n*t;
-      return out('Zwei Kulturen starten bei je '+a+' mg. A gewinnt täglich '+n+' mg, B wächst täglich um 50 %. Stelle beide Modelle auf und vergleiche nach '+t+' Tagen.',[L,a*1.5**t],M('f(x)='+n+'x+'+a),M(term(a,1.5).replace('f(','g(')),M('f('+t+')='+L)+' mg',M('g('+t+')='+N(a*1.5**t))+' mg','B ist größer.');
+      return out('Zwei Bakterienkulturen A und B wiegen zu Beginn je '+a+' mg. Kultur A nimmt jeden Tag um '+n+' mg zu, Kultur B jeden Tag um 50 %. Stelle beide Funktionsgleichungen auf. Welche Kultur wiegt nach '+t+' Tagen mehr?',[L,a*1.5**t],M('f(x)='+n+'x+'+a),M(term(a,1.5).replace('f(','g(')),M('f('+t+')='+L)+' mg',M('g('+t+')='+N(a*1.5**t))+' mg','B ist größer.');
     }
     case 'G12':{
       const x=l+1,B=c>0?2:.5,t=c>0?x:-x,C=int(-1,5),slope=(2**x-1)/t;
@@ -140,21 +140,21 @@ return function vertiefung(R,typ,l,tr){
     case 'H04':return out('Löse '+M('\\log_{'+m+'}(x'+sign(c)+')='+z)+'.',u-c,M('x'+sign(c)+'='+p),M('x='+N(u-c)),'Probe: Argument '+M(u+'>0')+'.');
     case 'I01':{
       const C=c>0?2:1, X=[0,j,j+j+1],Y=[A,A*2**j,A*2**j*C**(j+1)];
-      return table(out('Passt ein exponentielles Modell? x in Stunden.',C===2,M('b_1^{'+j+'}='+2**j+',\\ b_1=2'),M('b_2^{'+(j+1)+'}='+C**(j+1)+',\\ b_2='+C),C===2?'Ja, gleiche Faktoren pro Stunde.':'Nein, die Faktoren unterscheiden sich.'),X,Y);
+      return table(out('Die Tabelle zeigt einen Bestand nach '+M('x')+' Stunden. Kann er exponentiell gewachsen sein? Begründe mit den Faktoren pro Stunde.',C===2,M('b_1^{'+j+'}='+2**j+',\\ b_1=2'),M('b_2^{'+(j+1)+'}='+C**(j+1)+',\\ b_2='+C),C===2?'Ja, gleiche Faktoren pro Stunde.':'Nein, die Faktoren unterscheiden sich.'),X,Y);
     }
     case 'I02':{
       const X=[0,1,2,3],Y=X.map(x=>a*(l?1.5:2)**x),D=Y.slice(1).map((v,i)=>v-Y[i]);
-      return table(out('Berechne die Zuwächse und ihren Faktor.',D,'Jeweils neuer minus alter Bestand:',D.map(num).join(', '),M(ratio(D[1],D[0])+'='+ratio(D[2],D[1])+'='+N(D[1]/D[0]))),X,Y);
+      return table(out('Berechne, um wie viel der Bestand in jedem Schritt zunimmt. Mit welchem Faktor wachsen diese Zunahmen?',D,'Jeweils neuer minus alter Bestand:',D.map(num).join(', '),M(ratio(D[1],D[0])+'='+ratio(D[2],D[1])+'='+N(D[1]/D[0]))),X,Y);
     }
     case 'I03':{
       const B=l?1.5:2,v=B+(c>0?.01:.05),Y=[A,A*B,A*B*v];
-      return table(out('Liegen alle Faktoren höchstens 0,02 von '+num(B)+' entfernt?',c>0,M(ratio(Y[1],Y[0])+'='+N(B)),M(ratio(Y[2],Y[1])+'='+N(v)),c>0?'Ja, Abweichung 0,01.':'Nein, Abweichung 0,05.'),[0,1,2],Y);
+      return table(out('Berechne die Faktoren zwischen benachbarten Werten. Weichen alle höchstens um 0,02 von '+num(B)+' ab?',c>0,M(ratio(Y[1],Y[0])+'='+N(B)),M(ratio(Y[2],Y[1])+'='+N(v)),c>0?'Ja, Abweichung 0,01.':'Nein, Abweichung 0,05.'),[0,1,2],Y);
     }
     case 'I04':case 'I05':{
-      const limit=f(j)+c,t=typ==='I04';
-      return out('Vorhersage in mg nach x Tagen: '+F+'. '+(t?'Nach '+j+' Tagen misst man '+num(limit)+' mg. Passt das bis auf 2 mg?':'Nach '+j+' Tagen sind höchstens '+num(Math.max(.5,limit))+' mg möglich. Ist die Prognose dann noch möglich?'),t?k<=2:c>0,val(j),t?'Abweichung '+k+' mg. '+(k<=2?'Ja.':'Nein.'):c>0?'Ja, sie bleibt unter der Grenze.':'Nein, sie überschreitet die verfügbare Menge.');
+      const limit=f(j)+c,t=typ==='I04',tage=j+(j===1?' Tag':' Tagen');
+      return out('Die Menge eines Stoffs in mg nach '+M('x')+' Tagen soll nach dieser Funktion verlaufen:\n'+F+'.\n'+(t?'Nach '+tage+' misst man '+num(limit)+' mg. Weicht die Vorhersage um höchstens 2 mg davon ab?':'Nach '+tage+' können höchstens '+num(Math.max(.5,limit))+' mg vorhanden sein. Kann die Vorhersage dann stimmen?'),t?k<=2:c>0,val(j),t?'Abweichung '+k+' mg. '+(k<=2?'Ja.':'Nein.'):c>0?'Ja, sie bleibt unter der Grenze.':'Nein, sie überschreitet die verfügbare Menge.');
     }
-    case 'I06':return out('Anfangs '+A+' mg. Erst '+j+' Tage täglich 50 % mehr, dann '+k+' Tage täglich 50 % weniger. Endbestand?',A*1.5**j*.5**k,M('B_1='+A+mul+power(1.5,j)+'='+N(A*1.5**j))+' mg',M('B_2='+N(A*1.5**j)+mul+power(.5,k)+'='+N(A*1.5**j*.5**k))+' mg');
+    case 'I06':return out('Von einem Stoff sind zu Beginn '+A+' mg vorhanden. Zuerst nimmt die Menge '+j+(j===1?' Tag':' Tage')+' lang täglich um 50 % zu, danach '+k+(k===1?' Tag':' Tage')+' lang täglich um 50 % ab. Wie viel Milligramm sind es am Ende?',A*1.5**j*.5**k,M('B_1='+A+mul+power(1.5,j)+'='+N(A*1.5**j))+' mg',M('B_2='+N(A*1.5**j)+mul+power(.5,k)+'='+N(A*1.5**j*.5**k))+' mg');
     default:throw Error(typ);
   }
 };

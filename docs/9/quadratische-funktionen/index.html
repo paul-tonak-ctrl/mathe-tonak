@@ -136,6 +136,7 @@ button,input{font:inherit;color:inherit}
 .show-lsg~.eyes{display:none}
 .eyes button{display:flex;align-items:center;justify-content:center;background:#eff1f4;color:#545f70}
 .eyes button svg{width:75%;stroke:currentColor}
+.pens button{display:flex;align-items:center;justify-content:center}.pens button svg{width:80%}
 .eyes button.letter{width:30px;border-radius:8px;font:bold 12px system-ui;gap:2px}
 .eyes button.letter svg{width:15px}
 .eyes button:hover,.eyes button[aria-pressed=true]{color:white}
@@ -774,6 +775,21 @@ const scale = () => { const p = $('pages').querySelector('.pg'); return p ? p.ge
 /* Das Fragezeichen gehört zur Aufgabe, die Augen zu den einzelnen Rechenfeldern. */
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
 let eyes;
+/* Stift mit Linie: nur bei Aufgaben mit Skizze (view(x).skizze), zwischen Fragezeichen und Auge */
+const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 14.5 4.5 18 8 7.5 18.5H4zM12 7l3.5 3.5M11.5 20.5q2.5-3 4.5-.8t4.5-.7"/></svg>';
+let pens;
+function addPens() {
+  pens.replaceChildren();
+  list.forEach(x => {
+    const w = o.view(x); if (!w.skizze) return;
+    const b = document.createElement('button'), label = 'Skizze zu Aufgabe ' + x.l;
+    b.type = 'button'; b.dataset.l = x.l; b.innerHTML = PEN; b.title = label + ' ansehen'; b.setAttribute('aria-label', label + ' ansehen');
+    b.onclick = () => film({ title: label, head: w.head, skizze: w.skizze });
+    pens.append(b);
+  });
+  hintPen.hidden = !pens.children.length;
+}
+let hintPen;
 function addEyes() {
   eyes.replaceChildren();
   tasks().forEach(e => {
@@ -821,12 +837,14 @@ function place() {
     const parts = group ? [...e.children] : [e];
     const rects = parts.map(p => p.getBoundingClientRect());
     const rows = new Map();
+    const pen = [...pens.children].find(p => p.dataset.l === e.dataset.l);
+    if (pen) { pen.style.left = b.style.left; pen.style.top = (parseFloat(b.style.top) + s + 3) + 'px'; }
     rects.forEach(p => {
       const eye = eyes.children[index++];
       eye.classList.toggle('sm', s < 24);
       eye.classList.toggle('letter', group);
       eye.style.left = b.style.left;
-      eye.style.top = (parseFloat(b.style.top) + s + 3) + 'px';
+      eye.style.top = (parseFloat(b.style.top) + (s + 3) * (pen ? 2 : 1)) + 'px';
       // Bei engen Tabellenzeilen liegen die beiden Knöpfe an gegenüberliegenden Rändern.
       if (tr) {
         eye.style.left = (r.right - z.left + 5) + 'px';
@@ -879,7 +897,7 @@ function reset() {
   close(false); const all = o.items(); list = tasks().map(e => all.find(x => x.l === e.dataset.l)).filter(Boolean);   // Reihenfolge wie auf dem Blatt
   layer.innerHTML = tasks().map(e => `<button type="button" data-l="${e.dataset.l}" aria-pressed="false" aria-label="Hilfe zu Aufgabe ${e.dataset.l}">${ICON}</button>`).join('');
   $('chips').innerHTML = list.map(x => `<button type="button" data-l="${x.l}" aria-pressed="false">${x.l}</button>`).join('');
-  addEyes();
+  addEyes(); addPens();
   place();
 }
 
@@ -938,6 +956,9 @@ function init(opt) {
   o = opt;
   layer = document.createElement('div'); layer.className = 'qs'; $('pgwrap').appendChild(layer);
   eyes = document.createElement('div'); eyes.className = 'qs eyes'; $('pgwrap').appendChild(eyes);
+  pens = document.createElement('div'); pens.className = 'qs pens'; $('pgwrap').appendChild(pens);
+  hintPen = document.createElement('span'); hintPen.innerHTML = ' ' + PEN + ' Der Stift zeigt dir eine Skizze zur Aufgabe.'; hintPen.hidden = true;
+  document.querySelector('.hint').append(hintPen);
   document.querySelector('.hint').insertAdjacentHTML('beforeend', ' ' + EYE + ' Mit dem Auge zeigst oder verbirgst du eine einzelne Lösung.');
   const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
   layer.onclick = go; $('chips').onclick = go;
@@ -2123,6 +2144,17 @@ function vertiefung(R,typ,l,tr){
   const fun=eq(nf(a,b,c)), vertex=M(pt(d,e,'S')), normal=eq(sp(a,d,e));
   const P=x=>M(pt(x,f(x))), seq=xs=>xs.map(N).join('; ').replaceAll('{,}',',');
   const giv={a,d,e,n,k}, out=(q,ans,...sol)=>({typ,l,q,ans,sol,giv,extraTask:true});
+  // Rechenweg zu z = A(x − D)² + E, eine Umformung je Zeile. So sieht man, wo die Zahl eingesetzt wird.
+  const rueckwaerts=(A,D,E,z,x='x')=>{
+    const w=(z-E)/A,u=Math.sqrt(w),q=D?'('+x+addN(-D)+')^2':x+'^2',strich=s=>'\\quad | '+s,wurzel=strich('\\sqrt{\\phantom{x}}');
+    const zeile=(g,s)=>M('{'+g+'}')+' '+M(s);   // Umbruch nur vor dem Strich, nie mitten in der Gleichung
+    const zeilen=[zeile(N(z)+'='+sp(A,D,E,x),strich((E<0?'+':'-')+N(Math.abs(E))))];
+    zeilen.push(zeile(N(z-E)+'='+coef(A)+q,A===1?wurzel:strich(':'+par(A))));
+    if(A!==1)zeilen.push(zeile(N(w)+'='+q,wurzel));
+    zeilen.push(D?zeile('\\pm '+N(u)+'='+x+addN(-D),strich((D<0?'-':'+')+N(Math.abs(D)))):M('\\pm '+N(u)+'='+x));
+    for(const i of [1,2])zeilen.push(M(x+'_'+i+'='+(D?N(D)+(i===1?'-':'+')+N(u)+'=':'')+N(D+(i===1?-u:u))));
+    return zeilen;
+  };
   const grid=(t,curves,points=[],options={})=>({...t,graph:{mode:'extra',curves,points,...options}});
   const tab=(t,xs)=>({...t,table:{xs,ys:xs.map(f),holes:[],filled:true},show:20});
   const square=M(coef(a)+'(x^2'+addN(-2*d)+'x'+addN(d*d)+'-'+N(d*d)+')'+addN(c));
@@ -2196,34 +2228,34 @@ function vertiefung(R,typ,l,tr){
     }
     case 'E15':case 'F10':case 'F11':case 'F12':{
       const u=typ==='F12'?d:r,v=typ==='F12'?d:s,x=v+1,y=a*(x-u)*(x-v),given=typ==='E15'||typ==='F10';
-      return out((typ==='F12'?'Doppelte Nullstelle '+M('x='+d):'Nullstellen '+roots(u,v))+', '+(given?M('a='+N(a)):M(pt(x,y,'P')))+'. Gib '+(typ==='E15'?'die Produktform':'die allgemeine Form')+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),...typ==='E15'?[]:[eq(nf(a,-a*(u+v),a*u*v))]);
+      return out('Eine Parabel hat die '+(typ==='F12'?'doppelte Nullstelle '+M('x='+d):'Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v)))+(given?'. Es gilt '+M('a='+N(a)):' und geht durch '+M(pt(x,y,'P')))+'. Gib '+(typ==='E15'?'die Produktform':'die allgemeine Form')+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),...typ==='E15'?[]:[eq(nf(a,-a*(u+v),a*u*v))]);
     }
-    case 'F03':return out('Bestimme e mit '+P(d+k)+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
-    case 'F04':return out('Finde alle d mit '+P(d+k)+'.\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
+    case 'F03':return out('Der Graph geht durch den Punkt '+P(d+k)+'. Bestimme '+M('e')+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
+    case 'F04':return out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+P(d+k)+'?\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
     case 'F07':return tab(out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Die äußeren Werte sind gleich.',vertex,M(N(f(d+1))+'=a'+addN(e)),normal),xs);
     case 'F08':case 'F09':case 'F13':{
       const j=l?U:0, known=typ==='F08',few=typ==='F13'&&pos, X=known||few?[j,j+1]:[j,j+1,j+2];
       const m=f(j+1)-f(j), w=f(j+2)-f(j+1);
-      const q=(typ==='F13'?'Ist die Parabel eindeutig? Begründe.':'Bestimme die allgemeine Form.')+'\n'+X.map(P).join(', ')+(known?', '+M('a='+N(a)):'');
+      const q='Eine Parabel geht durch '+X.slice(0,-1).map(P).join(', ')+' und '+P(X.at(-1))+'. '+(known?'Es gilt '+M('a='+N(a))+'. ':'')+(typ==='F13'?'Ist sie dadurch eindeutig festgelegt? Begründe.':'Bestimme die allgemeine Form.');
       if(few)return out(q,false,'Nein. Beide Terme passen:',fun,eq(nf(a+4,b-4*(2*j+1),c+4*j*(j+1))),'Die Differenz verschwindet an beiden Stellen.');
       return out(q,typ==='F13'?true:[a,b,c],...typ==='F13'?['Ja, drei verschiedene Stellen und ein quadratischer Term.']:[],
         M('f(x)=ax^2+bx+c'),...X.map(x=>M(N(f(x))+'='+(x?coef(x*x)+'a'+(x<0?'':'+')+coef(x)+'b+':'')+'c')),'Subtrahiere die Nachbargleichungen.',M(N(m)+'='+coef(2*j+1)+'a+b'),...known?[]:[M(N(w)+'='+coef(2*j+3)+'a+b'),M('2a='+N(w-m)+',\\ a='+N(a))],M('b='+N(m)+'-'+par((2*j+1)*a)+'='+N(b)),M('c='+N(f(j))+'-'+par(a*j*j+b*j)+'='+N(c)),fun);
     }
-    case 'F14':return out('Bestimme b für die Nullstelle '+M('x='+d)+'.\n'+eq(nf(a,0,-a*d*d-k*d)+'+bx'),k,M('0='+N(-k*d)+'+b\\cdot '+par(d)),M('b='+k));
+    case 'F14':return out('Die Funktion hat die Nullstelle '+M('x='+d)+'. Bestimme '+M('b')+'.\n'+eq(nf(a,0,-a*d*d-k*d)+'+bx'),k,M('0='+N(-k*d)+'+b\\cdot '+par(d)),M('b='+k));
     case 'G05':case 'G06':{
       const same=typ==='G05',B=same?a:-a,L=same?b+k:b+4*a*d,C=same?c-k*d:c-2*a*r*s, X=same?[d]:[r,s];
       const lines=[];
       if(same)lines.push(M('0='+lin(k,-k*d)),M('x='+d));else pq(2*a,b-L,c-C,lines);
       return out('Berechne die Schnittpunkte.\n'+fun+'\n'+eq(nf(B,L,C),'g'),X.map(x=>[x,f(x)]),M('f(x)=g(x)'),...lines,...X.map(x=>M('f('+x+')='+N(f(x)))+', '+P(x)));
     }
-    case 'G09':return out('Wo liegt der Graph über '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],M(sp(1,d,0)+'='+k*k),roots(r,s),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
+    case 'G09':return out('Für welche '+M('x')+' liegt der Graph oberhalb der Geraden '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],'Schnittstellen mit der Geraden:',...rueckwaerts(a,d,e,e+a*k*k),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
     case 'H02':case 'H04':case 'H06':case 'H07':case 'H14':{
       const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
       giv.J=J;
       const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+arch+'\n';
-      if(typ==='H02')return out('Ein symmetrischer Bogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Wähle Achsen und gib Fußpunkte und Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
-      if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
-      if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,M(sp(1,D,0)+'='+k*k),roots(D-k,D+k),M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
+      if(typ==='H02')return out('Ein symmetrischer Brückenbogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Lege selbst ein Koordinatensystem fest. Gib dann die beiden Fußpunkte und den Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
+      if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],'Der höchste Punkt ist der Scheitelpunkt:',M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
+      if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,'Setze die Höhe '+M(N(z))+' für '+M('f(x)')+' ein:',...rueckwaerts(-J,D,H,z),'Die Breite ist der Abstand der beiden Stellen:',M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
       if(typ==='H07'){
         // [J, halbe Breite des Bogens, Abstand der näheren und der entscheidenden Kante von der Mitte]:
         // Maße wie bei echten Schwertransporten, 2 bis 6 m breit und 2 bis 6 m hoch. Negativ: beide Kanten auf einer Seite.
@@ -2248,19 +2280,22 @@ function vertiefung(R,typ,l,tr){
       }
       const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2;
       const err=int(1,5)/10;giv.err=err;
-      return out(info+'Bei '+M('x='+B)+' m misst man '+M(N(y(B)+err))+' m. Passt das bis auf 0,3 m?',err<=.3,M('f('+B+')='+N(y(B)))+' m','Abweichung '+M(N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
+      return out(info+'Bei '+M('x='+B)+' misst man eine Höhe von '+M(N(y(B)+err))+' m. Weicht die Funktion dort um höchstens 0,3 m von der Messung ab?',err<=.3,'Höhe nach der Funktion:',M('f('+B+')='+N(-J)+'\\cdot '+(D?'('+B+'-'+D+')':B)+'^2+'+N(H)+'='+N(y(B)))+' m','Abweichung: '+M(N(y(B)+err)+'-'+N(y(B))+'='+N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
     }
     case 'H10':{
-      const t=(n+k)/4, dt=k/4;
-      return out('Flughöhe in m nach t Sekunden:\n'+M('h(t)='+sp(-5,t,5*t*t,'t'))+'. Wann werden '+M(N(5*(t*t-dt*dt)))+' m erreicht?',[t-dt,t+dt],M('(t-'+N(t)+')^2='+N(dt*dt)),M('t='+N(t)+'\\pm '+N(dt)),'Nach '+M(N(t-dt))+' s und '+M(N(t+dt))+' s.');
+      // Glatte Zeiten: Basis ganze Sekunden beim Steigen, sonst halbe. So bleiben die Höhen im Kopf rechenbar.
+      const dt=((k-1)%5+1)/2, t=(l?((n-1)%6+1)/2:(n-1)%3+1)+dt;
+      const ziel=5*(t*t-dt*dt),ball=5*t*t<=25;   // über 25 m passt kein geworfener Ball mehr
+      return out((ball?'Ein Ball fliegt bei '+M('t=0')+' vom Boden aus nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+' am Boden. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,t,5*t*t,'t'))+'.\nNach wie vielen Sekunden ist '+(ball?'er':'sie')+' genau '+M(N(ziel))+' m hoch?',[t-dt,t+dt],
+        'Setze die Zielhöhe '+M(N(ziel))+' für '+M('h(t)')+' ein:',...rueckwaerts(-5,t,5*t*t,ziel,'t'),'Beim Steigen nach '+M(N(t-dt))+' s und beim Sinken nach '+M(N(t+dt))+' s.');
     }
     case 'H11':{
       const lines=[];pq(1,k,-n*(n+k),lines);
-      return out('Ein Rechteck hat '+n*(n+k)+' cm² Fläche. Eine Seite ist '+k+' cm länger. Bestimme beide Seiten.',[n,n+k],M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
+      return out('Ein Rechteck hat einen Flächeninhalt von '+n*(n+k)+' cm². Eine Seite ist '+k+' cm länger als die andere. Wie lang sind die beiden Seiten?',[n,n+k],'Kürzere Seite '+M('x')+', längere Seite '+M('x+'+k)+':',M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
     }
     case 'H12':{
       const w=2*n+k;
-      return out('Mit '+4*w+' m Zaun werden drei Seiten eines Rechtecks an einer Mauer eingezäunt. Bestimme die Maße für die größte Fläche.',[w,2*w,2*w*w],M('0<x<'+2*w),M('A(x)=x('+4*w+'-2x)'),M('='+sp(-2,w,2*w*w)),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
+      return out('Mit '+4*w+' m Zaun soll ein rechteckiges Beet an einer Mauer eingezäunt werden. An der Mauer ist kein Zaun nötig. Bei welchen Seitenlängen ist die Fläche am größten?',[w,2*w,2*w*w],'Zwei Seiten sind '+M('x')+' lang, die dritte '+M(4*w+'-2x')+'.',M('0<x<'+2*w),M('A(x)=x\\cdot('+4*w+'-2x)'),M('=-2x^2+'+4*w+'x'),M('=-2(x^2-'+2*w+'x)'),M('=-2((x-'+w+')^2-'+w*w+')'),M('='+sp(-2,w,2*w*w)),M(pt(w,2*w*w,'S')),'Dritte Seite: '+M(4*w+'-2\\cdot '+w+'='+2*w),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
     }
     case 'I04':{
       const high=a<0,z=pos?e:e+(high?-1:1);
@@ -2628,13 +2663,13 @@ function task(R,typ,l,tr,k=0){
       const x=int(1,w-1),y=f(x);
       extra={w,x};
       if(typ==='H03'){
-        q='Ein Parabelbogen ist '+M(N(2*w))+' m breit. Die Enden liegen '+(baseY?M(N(baseY))+' m über dem Boden':'am Boden')+', die Spitze liegt '+M(N(e))+' m hoch. Der Ursprung liegt am Boden '+(d?'links am Bogen.':'unter der Spitze.')+' Bestimme die Gleichung.';
+        q='Ein parabelförmiger Brückenbogen ist '+M(N(2*w))+' m breit. Seine Enden liegen '+(baseY?M(N(baseY))+' m über dem Boden':'am Boden')+', seine höchste Stelle liegt '+M(N(e))+' m hoch. Der Ursprung des Koordinatensystems liegt am Boden '+(d?'am linken Ende des Bogens.':'genau unter der höchsten Stelle.')+' Bestimme die Funktionsgleichung.';
         const u=d+w;
         sol=[M(S()+',\\quad '+pt(u,baseY,'P'))];solveA(u,baseY);
         sol.push(M('D='+range(d-w,d+w))+' (in m)');ans={a,d,e};
       }else{
         const road=advanced?int(1,3)/4:0;
-        q='Bogenhöhe in m ab Boden, Mitte bei '+M('x=0')+': '+M('h(x)='+term())+'. '+(base?'':'Der Bogen ist '+M(N(2*w))+' m breit. ')+(advanced?'Die Fahrbahn liegt '+M(N(road))+' m hoch. ':'')+'Wie hoch ist der freie Raum '+M(N(base?x:w-x))+' m '+(base?'rechts der Mitte':'vom rechten Rand')+(advanced?' in cm?':' in m?');
+        q='Die Höhe eines Brückenbogens über dem Boden in Metern ist\n'+M('h(x)='+term())+'.\nDie Mitte des Bogens liegt bei '+M('x=0')+'. '+(base?'':'Der Bogen ist '+M(N(2*w))+' m breit. ')+(advanced?'Die Fahrbahn liegt '+M(N(road))+' m über dem Boden. ':'')+(base?'Betrachte die Stelle '+M(N(x))+' m rechts von der Mitte. ':'Betrachte die Stelle '+M(N(w-x))+' m vor dem rechten Ende. ')+(advanced?'Wie viele Zentimeter liegt der Bogen dort über der Fahrbahn?':'Wie hoch ist der Bogen dort?');
         if(!base)sol.push(M('x='+N(w)+'-'+N(w-x)+'='+N(x)));
         sol.push(M('h('+N(x)+')='+insert(x)+'='+N(y)));
         if(advanced)sol.push(M('('+N(y)+'-'+N(road)+')\\cdot100='+N((y-road)*100)));
@@ -2649,18 +2684,19 @@ function task(R,typ,l,tr,k=0){
       e=typ==='H08'?5*d*d+int(1,3):5*(d+(base?0:int(1,2)))**2+target;
       const ht=advanced&&typ==='H08'||typ==='H09'?nf(a,-2*a*d,f(0),'t'):sp(a,d,e,'t');
       const ball=e<=25,er=ball?'er':'sie';   // über 25 m passt kein geworfener Ball mehr
-      q=(ball?'Ein Ball':'Eine Modellrakete')+' fliegt ab '+M('t=0')+'. Höhe in m nach '+M('t')+' Sekunden:\n'+M('h(t)='+ht)+'.\n';
+      q=(ball?'Ein Ball fliegt ab '+M('t=0')+' nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+'. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+ht)+'.\n';
       if(typ==='H08'){
-        q+='Wann und wie hoch ist '+er+' am höchsten?'+(!base?' Wie viel höher als beim Start?':'');
+        q+='Nach wie vielen Sekunden ist '+er+' am höchsten? Wie hoch ist '+er+' dann?'+(!base?' Um wie viele Meter ist das höher als beim Start?':'');
         if(advanced)sol.push(M('h(t)=-5(t^2'+addN(-2*d)+'t)'+addN(f(0))),M('=-5((t-'+N(d)+')^2-'+N(d*d)+')'+addN(f(0))),M('='+sp(a,d,e,'t')));
-        sol.push(M(S()),'Nach '+M(N(d))+' s auf '+M(N(e))+' m.');
-        if(!base)sol.push(M('h(0)='+N(f(0))), 'Gewinn: '+M(N(e)+'-'+N(f(0))+'='+N(e-f(0)))+' m');
+        sol.push('Der höchste Punkt ist der Scheitelpunkt:',M(S()),'Nach '+M(N(d))+' s auf '+M(N(e))+' m.');
+        if(!base)sol.push('Höhe beim Start, also für '+M('t=0')+':',M('h(0)='+(advanced?'':'-5\\cdot(0-'+N(d)+')^2+'+N(e)+'=')+N(f(0))), 'Unterschied: '+M(N(e)+'-'+N(f(0))+'='+N(e-f(0)))+' m');
         ans={d,e,gain:e-f(0)};
       }else{
-        q+=target?'Wann erreicht '+er+' beim Sinken '+M(N(target))+' m?':'Wann landet '+er+' wieder am Boden?';
-        sol.push(M('h(t)='+N(target)));
+        q+=target?'Nach wie vielen Sekunden ist '+er+' beim Sinken noch '+M(N(target))+' m hoch?':'Nach wie vielen Sekunden landet '+er+(base?' wieder':'')+' am Boden?';
+        sol.push(target?'Setze die Zielhöhe '+M(N(target))+' für '+M('h(t)')+' ein:':'Am Boden ist die Höhe null. Setze 0 für '+M('h(t)')+' ein:');
+        if(target)sol.push(M(N(target)+'='+ht+'\\quad | -'+N(target)));
         const ts=pq(a,-2*a*d,f(0)-target,sol,'t');
-        sol.push(base?'Null ist die Startzeit.':'Negative Zeit entfällt.','Nach '+M(N(ts[0]))+' s.');
+        sol.push(base?'Bei null Sekunden ist der Start.':'Eine negative Zeit gibt es hier nicht.','Nach '+M(N(ts[0]))+' s.');
         extra={target};ans={t:ts[0]};
       }
       break;
@@ -3231,13 +3267,19 @@ function zeitstrahl(b, fertig) {
     text: text(`der Anfangswert, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am Ende da ist.`,
       /min/.test(b.ende) ? 'Die Zeiten haben verschiedene Einheiten. Was rechnest du zuerst um? Wie oft passt die eine Zeit in die andere?' : b.n === 1 ? 'Wie viele Schritte sind es bis zum Ende?' : `Wie oft passen ${z(b.T)} h in die gesamte Zeit?`) };
 }
-/* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. b: { oben: { dauer, was }, unten: { dauer, offen, was } mit [Gesuchtem] in Klammern, dann, gegeben, gesucht, fest: unten ist sicher kürzer } */
+/* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. Links und rechts an den Pfeilen steht, wie viel Prozent da sind.
+   b: { oben: { dauer, was, offen, prozent }, unten: { dauer, offen, was, prozent }, gegeben, gesucht, dann, schluss: Satz zur fertigen Skizze, fest: unten ist sicher kürzer };
+   [Gesuchtes] in Klammern. oben.offen: Prozent am Ende werden vor der Rechnung als „? %“ gezeigt; ohne prozent steht dort nichts */
 function spannen(b, fertig) {
-  const A = 30, k = 270 / Math.max(b.oben.dauer, b.unten.dauer), zeile = (fertig ? b.unten.was : b.unten.offen).replace(/\[(.*?)\]/, `<tspan fill="${C.rot}">$1</tspan>`), w = fertig ? [b.oben.dauer * k, b.unten.dauer * k] : b.fest ? [270, 100] : [150, 270];
-  let h = strich(A, 24, A, 140, C.boden, 2.5) + t(A + 2, 160, 'Anfang', { a: 'start', c: C.grau, g: 15 });
-  h += t(A + 10, 46, b.oben.was, { c: C.gruen, f: 1 }) + quer(62, A, A + Math.max(w[0], 12), C.gruen) + t(A + 10, 106, zeile, { c: C.gruen, f: 1 });
-  h += fertig || b.fest ? quer(122, A, A + Math.max(w[1], 12), C.rot) : strich(A, 122, A + w[1], 122, C.rot, 2.2, 1);
-  return { svg: svg(158, `Zwei Zeitspannen mit demselben Anfang. ${b.oben.was}. ${(fertig ? b.unten.was : b.unten.offen).replace(/[[\]]/g, '')}.`, h),
+  const A = 66, W = 206, k = W / Math.max(b.oben.dauer, b.unten.dauer), w = (fertig ? [b.oben.dauer * k, b.unten.dauer * k] : b.fest ? [W, 80] : [112, W]).map(x => Math.max(x, 15));
+  const zeile = (fertig ? b.unten.was : b.unten.offen).replace(/\[(.*?)\]/, `<tspan fill="${C.rot}">$1</tspan>`), ende = fertig ? b.oben.prozent : b.oben.offen ? '? %' : b.oben.prozent;
+  const reihe = (y, e, was, farbe, pfeil, proz, pf) => t(A, y - 20, was, { c: C.gruen, f: 1 }) + strich(A, y - 11, A, y + 11, C.boden, 2.5) + pfeil
+    + t(A - 8, y + 6, '100 %', { a: 'end', c: C.gruen, f: 1 }) + (proz ? strich(A + e, y - 11, A + e, y + 11, C.boden, 2.5) + t(A + e + 8, y + 6, proz, { c: pf, f: 1 }) : '');
+  let h = reihe(56, w[0], b.oben.was, C.gruen, quer(56, A, A + w[0], C.gruen), ende, b.oben.offen ? C.rot : C.gruen);
+  h += reihe(124, w[1], zeile, C.rot, fertig || b.fest ? quer(124, A, A + w[1], C.rot) : strich(A, 124, A + w[1], 124, C.rot, 2.2, 1), b.unten.prozent, C.gruen);
+  h += t(A - 8, 152, 'Anfang', { a: 'end', c: C.grau, g: 15 }) + t(A + 4, 152, 'Länge der Pfeile = Zeit', { c: C.grau, g: 15 });
+  return { svg: svg(152, `Zwei Zeitspannen mit demselben Anfang bei 100 Prozent. ${b.oben.was}. ${(fertig ? b.unten.was : b.unten.offen).replace(/[[\]]/g, '')}.`, h),
+    schluss: 'Die Längen der Pfeile passen jetzt zu den Zeiten. ' + (b.schluss || ''),
     text: text(b.gegeben, b.gesucht, b.dann, b.fest ? 'Die Skizze ist nicht maßstabsgetreu.' : 'Die Skizze ist nicht maßstabsgetreu. Welche Zeit länger ist, zeigt erst deine Rechnung.') };
 }
 return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel, flug, zeitstrahl, spannen };

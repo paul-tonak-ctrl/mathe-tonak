@@ -115,6 +115,11 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Kasten „So gehst du vor“ passt immer zu den Aufgaben auf dem Blatt.** #6 und #8: Texte je Aufgabentyp in `src/themen/<slug>/kasten.js`, Aufbau in `shared/kasten.js`. Ein Typ auf dem Blatt: alle Schritte. Mehrere Typen: je Aufgabe die erste Zeile. Dieselben Schritte zeigt „Erklären lassen“.
 - **Stellen für Wertetabellen nachvollziehbar wählen:** Scheitelpunkt und je zwei Stellen links und rechts im Abstand 1, bei steilen Parabeln 0,5. Keine Vorgaben wie x = −1,75.
 
+## Aufgabentexte und Rechenwege (alle Themen, Paul 19.12.2026)
+
+- **Aufgaben in ganzen Sätzen**, nie im Telegrammstil („Anfangs 128 mg. Wie viel nach 2 h?“). Der Text sagt, worum es geht, was gegeben ist, was x oder t bedeutet, und endet mit einer klaren Frage oder Anweisung. Wörter wie „Periode“ oder „Modell“ nur, wenn sie erklärt sind.
+- **Rechenwege vollständig:** Das Einsetzen steht als eigene Zeile da, danach je Zeile eine Umformung mit Strich, am Ende der Satz mit dem Ergebnis. Was der Tipp ankündigt („Setze die Zielhöhe ein“), muss im Rechenweg zu sehen sein. Für z = a(x − d)² + e gibt es `rueckwaerts` in `quadratische-funktionen/vertiefung.js`.
+
 ## Auswahl der Aufgaben (Paul, 18.12.2026)
 
 - Ein System für alle Themen: **„Was möchtest du üben?“** mit höchstens sieben Knöpfen, zuerst „Gemischt“, darunter aufklappbar **„Genauer auswählen“** mit den Aufgabentypen nur dieses Bereichs. Danach Schwierigkeit, Hilfsmittel, Anzahl. Keine Kürzel wie G und H.
@@ -148,7 +153,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Ist das Skizzieren oder die Wahl der Achsen selbst die Aufgabe, zeigt die Hilfe nur die Situation ohne Achsen bzw. ohne Verlauf.
 - Bei Höhe über Zeit (Wurf, Rakete) keine Flugbahn zeichnen, sondern den Graphen mit beschrifteter t-Achse: Sonst wird die Kurve mit dem Weg verwechselt.
 - Die Maße der Aufgabe müssen in der Wirklichkeit vorkommen können, die Skizze macht Unsinn sofort sichtbar.
-- Ort: in der Hilfe als „Skizze ansehen“ (`skizze` in `view`) und neben „Lösung in Schritten“, damit Aufgabe und Rechnung sichtbar bleiben; „Skizze vergrößern“ öffnet das große Fenster. Schrift im SVG so groß, dass sie bei 240 px Breite lesbar ist. Neue Skizzen mit dem Baustein `MTZ` bauen (`src/shared/skizze.js`: Maßpfeile, Punkte, Brückenbogen, Zaun), je Thema verbindet `skizzen.js` Aufgabe und Skizze. `test/shared/skizze.js` prüft, dass vor der Rechnung nur Zahlen aus dem Aufgabentext im Bild stehen und am Ende alle Ergebnisse. Welche Aufgaben noch eine Skizze brauchen, steht in `ROADMAP.md`.
+- Ort: direkt am Blatt über den **Stift zwischen „?“ und Auge** (nur bei Aufgaben mit Skizze, öffnet das große Fenster), in der Hilfe als „Skizze ansehen“ (`skizze` in `view`) und neben „Lösung in Schritten“, damit Aufgabe und Rechnung sichtbar bleiben; „Skizze vergrößern“ öffnet das große Fenster. Schrift im SVG so groß, dass sie bei 240 px Breite lesbar ist. Neue Skizzen mit dem Baustein `MTZ` bauen (`src/shared/skizze.js`: Maßpfeile, Punkte, Brückenbogen, Zaun), je Thema verbindet `skizzen.js` Aufgabe und Skizze. `test/shared/skizze.js` prüft, dass vor der Rechnung nur Zahlen aus dem Aufgabentext im Bild stehen und am Ende alle Ergebnisse. Welche Aufgaben noch eine Skizze brauchen, steht in `ROADMAP.md`.
 
 ## Didaktische Regeln (Terme und Rechenregeln)
 
