@@ -4,6 +4,10 @@
 
 Ziel ist, dass Lernende dieselbe Parabel in Tabelle, Zeichnung, Gleichung und Situation wiedererkennen und ihre Ergebnisse prüfen können. Die erste neue Übung sollte drei Fragen am selben Graphen auseinanderhalten. Liegt P auf der Parabel? Wo schneidet sie die y-Achse? Wo liegen ihre Nullstellen?
 
+## Variante B · 19.12.2026
+
+Klasse 9 hat unter #8b jetzt 88 Lernziele und acht Experimente. Zu den ersten 40 Typen kommen 48 hinzu. Die fünf neuen Experimente behandeln quadratische Ergänzung mit Flächen, Schrittregel, Linearfaktoren, Schnittpunkte zweier Parabeln und Flächenoptimierung. Das [Aufgabenregister](aufgabenregister.md) ordnet jedem Katalogeintrag seinen aktuellen Status zu. Die erste Auswahl unten dokumentiert den Ausgangsstand.
+
 ## Umgesetzt in der ersten Auswahl
 
 Eine eigene Seite für Klasse 9 schützt die bisherige Auswahl in Klasse 10. Unter #8 sind 40 Lernziele der Stufe G in Basis, Standard und Experte einzeln wählbar. Dazu gehören auch Aufgaben, die bestehende Generatoren liefern können. In den übrigen 63 Katalogeinträgen sind sowohl spätere Erweiterungen als auch bewusst zurückgestellte Methoden enthalten.

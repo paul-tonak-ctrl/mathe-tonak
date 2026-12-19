@@ -323,7 +323,7 @@ var MT_THEMEN = {
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
@@ -331,7 +331,7 @@ var MT_THEMEN = {
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution, Horner-Schema', fertig: true, version: 1, eingefroren: false },
         { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Rechtwinklige und allgemeine Dreiecke, Sinus- und Kosinussatz', fertig: false },
         { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
-        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 1, eingefroren: false }
+        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 2, eingefroren: false }
       ] },
       { titel: 'Grundlagen', text: 'Wiederholung aus den Klassen 7 bis 9 – das brauchst du in jedem Thema', themen: [
         { id: 2, slug: 'terme',      titel: 'Terme und Rechenregeln',              text: 'Brüche, Klammern, Ausklammern, binomische Formeln, Bruchterme, Potenzen und Wurzeln, Termwerte', fertig: true, version: 1, eingefroren: false },
@@ -673,6 +673,7 @@ function draw(spec) {
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
+  if(spec.axes===false){axes='';labs='';}
   let clip = '', top = '';
   for (const g of spec.graphs || []) {
     const a = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max);

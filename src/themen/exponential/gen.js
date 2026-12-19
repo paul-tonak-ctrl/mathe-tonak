@@ -1,13 +1,12 @@
-/* Klasse 10 · #6. Die Reihenfolge ist Teil der Blattnummer.
-   9 Bereiche (0–5 ohne, 6–8 mit Logarithmus) + 45 Einzeltypen, je 24 Einstellungen und 770 Varianten. */
+/* #6b · 9 Bereiche + 88 Einzeltypen. Alte Reihenfolge bis alt beibehalten. */
 var MT = (function(){
 'use strict';
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Prozent und Wachstum','Bestände und Raten','Tabellen und Graphen','Ziel durch Probieren','Eigenschaften','Gemischt mit Logarithmus','Logarithmus','Gleichungen lösen'];
-const CNT=[4,6,8,12],VAR=770,types=[],byId={};
-function add(block,id,name,tip,method,trap){
+const CNT=[4,6,8,12],VAR=429,types=[],byId={};
+function add(block,id,name,tip,method,trap,film=-1){
   const t={block,id,name,tip,method,trap,choice:blocks.length+types.length};
-  types.push(t);byId[id]=t;
+  t.film=film; types.push(t); byId[id]=t;
 }
 add(1,'A01','Absolute und relative Änderung','Welche Zahl war zuerst da?','Ziehe den Anfangswert vom Endwert ab. Teile diese Änderung durch den Anfangswert.','In der Gegenrichtung ändert sich der Grundwert.');
 add(1,'A02','Von Prozent zum Faktor','Beginne mit 100 Prozent.','Addiere die Zunahme oder ziehe den Verlust ab. Teile durch 100.','Der Verlust ist nicht der Rest.');
@@ -55,6 +54,59 @@ add(7,'F05','Basiswechsel','Teile zwei Logarithmen derselben Basis.','Der Logari
 add(8,'F08','Exponent bestimmen','Isoliere die Potenz durch Division.','Logarithmiere beide Seiten und löse dann nach x auf.','Bei einer Basis unter 1 ist ihr Logarithmus negativ.');
 add(8,'G07','Zeit bis zum Ziel','Kann der Bestand den Zielwert erreichen?','Ziehe die Verschiebung ab, teile durch a und logarithmiere.','Ein negativer Zeitpunkt liegt vor dem Start.');
 
+
+const alt=types.slice();
+add(2,"B11","Zinseszins und Ertrag","Wie groß ist der jährliche Faktor?","Potenziere den Faktor und multipliziere mit dem Startkapital.","Ziehe für den Ertrag das Startkapital wieder ab.",8);
+add(2,"B12","Tabellenkalkulation","Welche Zelle enthält den letzten Bestand?","Multipliziere ihn mit dem Faktor. Fixiere dessen Zelladresse mit Dollarzeichen und kopiere die Formel nach unten.","Nur der Bezug zum Bestand soll mitwandern.");
+add(3,"C01","Exponentialterme erkennen","Wo steht die Variable?","Bei einer Exponentialfunktion steht x im Exponenten einer festen positiven Basis ungleich eins.","Eine feste Hochzahl über x gehört zur Potenzfunktion.");
+add(3,"C09","Term, Tabelle und Graph","Vergleiche die Startwerte.","Bestimme den Faktor aus zwei aufeinanderfolgenden Werten und prüfe den Verlauf.","Beachte die Skalierung der Achsen.");
+add(3,"C10","Potenz oder Exponentialfunktion?","Achte auf Basis und Hochzahl.","Berechne für beide Funktionen Werte an denselben Stellen und vergleiche.","Die Reihenfolge kann sich ändern.");
+add(3,"C11","Zwei Arten der Abnahme","Vergleiche Quotienten und Produkte.","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Fallende Werte allein entscheiden nichts.");
+add(5,"D06","In y-Richtung strecken oder spiegeln","Vergleiche Werte an derselben Stelle.","Bestimme den Faktor als Quotienten der Funktionswerte.","Ein negatives Vorzeichen spiegelt an der x-Achse.",2);
+add(5,"D07","Nach oben oder unten verschieben","Was wird zu jedem Funktionswert addiert?","Verschiebe die waagerechte Asymptote um denselben Betrag.","Die Basis bleibt gleich.",2);
+add(5,"D08","Verschiebung als Faktor","Zerlege den Exponenten.","Nutze $b^{x+h}=b^h\\cdot b^x$.","Bei einer Verschiebung nach rechts ist h negativ.",2);
+add(5,"D09","Spiegelung an der y-Achse","Ersetze x durch sein Gegenteil.","Schreibe $b^{-x}$ als Potenz mit dem Kehrwert der Basis.","Der Startwert ändert sich nicht.",2);
+add(5,"D10","Streckung in x-Richtung","Was steht vor x im Exponenten?","Schreibe $b^{kx}=(b^k)^x$.","Die horizontale Streckung hat den Faktor $1/k$.");
+add(5,"D12","Faktor für mehrere Schritte","Vergleiche zwei Werte im Abstand h.","Teile den späteren durch den früheren Wert und kürze gemeinsame Faktoren.","Der Faktor pro Schritt wird potenziert.");
+add(2,"E03","Basis aus einem Punkt","Setze den Punkt ein.","Teile durch den Startwert und ziehe die passende Wurzel.","Die Basis muss positiv sein.");
+add(3,"E05","Dritten Punkt prüfen","Bestimme zuerst die Funktion aus zwei Punkten.","Berechne mit ihr den Wert an der dritten Stelle.","Vergleiche vor dem Runden.");
+add(5,"E06","Asymptote und zwei Punkte","Lies die Verschiebung an der Asymptote ab.","Ziehe sie von beiden Funktionswerten ab und berechne erst dann den Faktor.","Addiere die Verschiebung im fertigen Term wieder.");
+add(5,"E07","Vorfaktor und Verschiebung","Setze beide Punkte ein.","Subtrahiere die Gleichungen, um die Verschiebung zu eliminieren.","Der Wert an der Stelle null ist die Summe aus Vorfaktor und Verschiebung.");
+add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor?","Setze den bisherigen Zeitpunkt ein und nutze den Wert als neuen Anfangswert.","Der Faktor pro Zeiteinheit bleibt gleich.");
+add(7,"F06","Logarithmengesetze","Vergleiche zuerst die Basen.","Bei gleicher Basis wird eine Summe von Logarithmen zum Logarithmus eines Produkts, eine Differenz zum Logarithmus eines Quotienten.","Die Argumente müssen positiv sein.",3);
+add(8,"F07","Basen angleichen","Schreibe beide Seiten als Potenzen derselben Zahl.","Vergleiche dann die Exponenten und löse die lineare Gleichung.","Achte beim Potenzieren auf die Klammern.");
+add(8,"F09","Nullstelle berechnen","Setze den Funktionswert gleich null.","Isoliere die Potenz und bestimme den Exponenten.","Eine positive Basis liefert nur positive Potenzwerte.",3);
+add(8,"F10","Lösbarkeit prüfen","Isoliere die Potenz.","Prüfe, ob die rechte Seite positiv ist.","Auch null ist als Potenzwert ausgeschlossen.");
+add(8,"F11","Potenzprodukte und Quotienten","Bringe alles auf dieselbe Basis.","Addiere beim Multiplizieren die Exponenten, beim Dividieren subtrahiere sie.","Bei einer Differenz gehören Klammern um den zweiten Exponenten.");
+add(8,"F12","Exponentialpotenz ausklammern","Suche die gemeinsame Potenz.","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Teile erst danach durch den Klammerwert.");
+add(8,"F13","Substitution","Entdecke das Quadrat einer Potenz.","Ersetze die Potenz durch u und nutze die pq-Formel. Löse danach für jeden positiven Wert von u nach x auf.","Negative Werte für u entfallen.",3);
+add(8,"F14","Verschiedene Basen","Teile durch eine der Potenzen.","Fasse den Quotienten als eine Potenz zusammen und bestimme den Exponenten.","Teile auch die Vorfaktoren.",6);
+add(2,"G03","Modell aus der Periodendauer","Wie viele Perioden sind vergangen?","Teile die Zeit durch die Dauer einer Periode. Nutze das Ergebnis als Exponenten von zwei oder einem Halb.","Zeit und Periodendauer brauchen dieselbe Einheit.",4);
+add(7,"G04","Verdopplungszeit berechnen","Bilde den Wachstumsfaktor.","Setze die Potenz gleich zwei und bestimme die Zeit mit dem Logarithmus.","Der Anfangswert kürzt sich heraus.",4);
+add(7,"G05","Halbwertszeit berechnen","Wie viel bleibt pro Schritt übrig?","Setze die Potenz gleich einem Halb und löse mit dem Logarithmus.","Der Faktor ist eins minus Verlustrate.",4);
+add(2,"G06","Rate aus der Periodendauer","Welcher Faktor gilt für eine ganze Periode?","Ziehe die Wurzel mit der Periodendauer als Wurzelexponenten. Ziehe dann eins ab.","Gib die relative Änderung in Prozent an.",4);
+add(7,"G08","Alter aus Restanteil","Wandle den Prozentwert in einen Anteil um.","Bestimme die Anzahl der Halbwertszeiten und multipliziere mit der Dauer einer Periode.","Nutze den Restanteil und nicht den verlorenen Anteil.",4);
+add(8,"G10","Zwei Wachstumsmodelle","Wann sind beide Bestände gleich?","Setze die Terme gleich und teile die Potenzen. Bestimme Zeit und gemeinsamen Bestand.","Prüfe das Ergebnis in beiden Modellen.",6);
+add(3,"G11","Linear und exponentiell vergleichen","Welche Größe bleibt pro Schritt gleich?","Stelle beide Terme auf und vergleiche ihre Werte zum selben Zeitpunkt.","Ein fester Zuwachs ist kein fester Faktor.",5);
+add(3,"G12","Schnitt mit einer Geraden","Suche alle Kreuzungen im Bild.","Lies jeweils beide Koordinaten ab und prüfe sie mit den Termen.","Beachte den dargestellten Ausschnitt.",5);
+add(7,"H01","Umkehrfunktion bestimmen","Vertausche Eingabe und Ausgabe.","Isoliere die Potenz und nutze den Logarithmus zur Basis der Funktion.","Das Argument des Logarithmus muss positiv sein.",7);
+add(7,"H02","Umkehrgraph zeichnen","Markiere die Gerade mit Steigung eins durch den Ursprung.","Vertausche bei jedem Punkt die beiden Koordinaten und verbinde die Bildpunkte zu einer Kurve.","Aus der waagerechten Asymptote wird eine senkrechte.",7);
+add(7,"H03","Eigenschaften der Umkehrfunktion","Welche Werte nimmt die ursprüngliche Funktion an?","Vertausche Definitionsmenge und Wertemenge. Die Monotonierichtung bleibt erhalten.","Die Grenze des Wertebereichs gehört nicht dazu.",7);
+add(7,"H04","Logarithmusgleichung lösen","Was ist die Basis?","Schreibe die Gleichung als Potenzgleichung und löse nach x auf.","Prüfe, ob das Argument positiv ist.",7);
+add(3,"I01","Ungleiche Zeitabstände","Bestimme die Dauer jedes Abschnitts.","Berechne aus jedem Quotienten mit der passenden Wurzel den Faktor pro Zeiteinheit.","Vergleiche nur Faktoren für gleich lange Zeiträume.");
+add(2,"I02","Bestand und Zuwachs","Bilde die Differenz benachbarter Bestände.","Vergleiche die Zuwächse durch Division.","Ein konstanter Faktor bedeutet veränderliche Zuwächse.",8);
+add(3,"I03","Messreihe beurteilen","Sind die Zeitabstände gleich?","Berechne die Quotienten und vergleiche sie mit dem erlaubten Bereich.","Messwerte müssen nicht exakt passen.");
+add(2,"I04","Prognose überprüfen","Berechne die Vorhersage.","Vergleiche die absolute Abweichung mit der Toleranz.","Der Prüfwert dient nicht zur Bestimmung des Modells.");
+add(2,"I05","Grenzen einer Prognose","Welche natürliche Grenze gibt es?","Vergleiche die Vorhersage mit der verfügbaren Menge und begründe die Grenze des Modells.","Ein rechnerisch richtiger Wert kann unrealistisch sein.");
+add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den Endbestand der ersten Phase als Startwert der zweiten.","Addiere die Prozentsätze nicht.");
+
+// Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
+function previous(code){
+  const V=770;
+  if(!/^\d{6}$/.test(code)||+code>=(blocks.length+alt.length)*24*V)return null;
+  const i=Math.floor(+code/V);
+  return {choice:Math.floor(i/24),d:Math.floor(i/8)%3,tr:!!(i&4),c:i%4,seed:+code%V,previous:code};
+}
 function encode(s){
   const cfg=((s.choice*3+s.d)*2+Number(s.tr))*4+s.c;
   return String(cfg*VAR+s.seed).padStart(6,'0');
@@ -78,7 +130,10 @@ const round=v=>Math.round(v*1e8)/1e8;
 const series=(a,b,xs,c=0)=>xs.map(x=>round(a*b**x+c));
 const lead=a=>a===1?'':a===-1?'-':N(a)+mul;
 const powLine=(a,b,x,c=0)=>calc('f('+N(x)+')='+lead(a)+exp(b,N(x))+sign(c),a*b**x+c);
+/*@include themen/exponential/vertiefung.js*/
+const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({M,N,num,term,sign,lead,exp,point,calc,pct,mul});
 function task(R,typ,l,tr,k){
+  if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
   const pick=a=>R.pick(a),int=(a,b)=>R.int(a,b),level=(...a)=>a[l];
   const base=l===0,hard=l===2,detail=tr&&!base;
   let a=int(2,12)*level(10,20,40),b=pick(base?[.5,2,1.5]:detail?[1.08,1.12,.85,.94]:[.5,1.5,2,1.25]);
@@ -439,9 +494,11 @@ function context(R,l,tr,H){
 }
 /* Bereiche der gemischten Blätter: 0 ohne, 6 mit Logarithmus */
 const MIX={0:[1,2,3,4],6:[1,2,3,5,7,8]};
-function poolFor(b){return types.filter(t=>MIX[b]?MIX[b].includes(t.block):t.block===b)}
+function poolFor(b,pool=types){return pool.filter(t=>MIX[b]?MIX[b].includes(t.block):t.block===b)}
+const allTypes=types;
 function makeSheet(s){
-  const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
+  const types=s.previous?alt:allTypes;
+  const code=s.previous||encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
   const single=types[s.choice-blocks.length],mix=MIX[s.choice];
   // Ab acht Aufgaben auf etwa jedem zweiten gemischten Blatt eine Situation in vier Teilen.
   const story=mix&&n>=8&&R.f()<.5,size=n/2-(story?2:0);
@@ -451,9 +508,9 @@ function makeSheet(s){
     const areas=R.shuffle(mix.slice());
     // Mit Logarithmus gehört immer eine Exponentialgleichung dazu.
     if(s.choice===6)areas.sort((u,v)=>(v===8)-(u===8));
-    for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>t.block===areas[i%areas.length]&&!order.includes(t))));
+    for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>t.block===areas[i%areas.length]&&!order.includes(t)&&(s.previous||i!==0||s.choice!==6||['F08','G07','F09','G10','F14'].includes(t.id)))));
   }else{
-    const pool=single?[single]:poolFor(s.choice);
+    const pool=single?[single]:poolFor(s.choice,types);
     while(order.length<size)order.push(...R.shuffle(pool.slice()));
     order.length=size;
   }
@@ -477,6 +534,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,poolFor,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N};
+return {previous,types,byId,blocks,poolFor,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N};
 })();
 if(typeof module!=='undefined')module.exports=MT;

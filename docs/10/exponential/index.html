@@ -279,7 +279,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#6-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#6b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
 </aside>
 
@@ -294,7 +294,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 </div>
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
-<div class="ani" id="ani"><b class="t">Animationen</b><button>Plus oder mal?</button><button>Grenze erreichen</button><button>Kurve verändern</button><button>Was ist der Logarithmus?</button></div>
+<div class="ani" id="ani"><b class="t">Animationen</b><button>Plus oder mal?</button><button>Grenze erreichen</button><button>Kurve verändern</button><button>Was ist der Logarithmus?</button><button>Verdopplung und Halbwertszeit</button><button>Zwei Prognosen</button><button>Zwei Wachstumsmodelle</button><button>Umkehrgraph</button><button>Zinseszins</button></div>
 <details class="yf"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> <i>y</i> oder <i>f</i>(<i>x</i>): Was ist der Unterschied?</summary>
 <p>Beides bedeutet dasselbe: den Wert, der beim Einsetzen von <i>x</i> herauskommt. Auf den Blättern kommt mal die eine, mal die andere Schreibweise vor.</p>
 <p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
@@ -333,7 +333,7 @@ var MT_THEMEN = {
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
@@ -341,7 +341,7 @@ var MT_THEMEN = {
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution, Horner-Schema', fertig: true, version: 1, eingefroren: false },
         { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Rechtwinklige und allgemeine Dreiecke, Sinus- und Kosinussatz', fertig: false },
         { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
-        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 1, eingefroren: false }
+        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 2, eingefroren: false }
       ] },
       { titel: 'Grundlagen', text: 'Wiederholung aus den Klassen 7 bis 9 – das brauchst du in jedem Thema', themen: [
         { id: 2, slug: 'terme',      titel: 'Terme und Rechenregeln',              text: 'Brüche, Klammern, Ausklammern, binomische Formeln, Bruchterme, Potenzen und Wurzeln, Termwerte', fertig: true, version: 1, eingefroren: false },
@@ -683,6 +683,7 @@ function draw(spec) {
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
+  if(spec.axes===false){axes='';labs='';}
   let clip = '', top = '';
   for (const g of spec.graphs || []) {
     const a = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max);
@@ -1951,16 +1952,15 @@ if (typeof module !== 'undefined') module.exports = MTT;
 
 </script>
 <script>
-/* Klasse 10 · #6. Die Reihenfolge ist Teil der Blattnummer.
-   9 Bereiche (0–5 ohne, 6–8 mit Logarithmus) + 45 Einzeltypen, je 24 Einstellungen und 770 Varianten. */
+/* #6b · 9 Bereiche + 88 Einzeltypen. Alte Reihenfolge bis alt beibehalten. */
 var MT = (function(){
 'use strict';
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Prozent und Wachstum','Bestände und Raten','Tabellen und Graphen','Ziel durch Probieren','Eigenschaften','Gemischt mit Logarithmus','Logarithmus','Gleichungen lösen'];
-const CNT=[4,6,8,12],VAR=770,types=[],byId={};
-function add(block,id,name,tip,method,trap){
+const CNT=[4,6,8,12],VAR=429,types=[],byId={};
+function add(block,id,name,tip,method,trap,film=-1){
   const t={block,id,name,tip,method,trap,choice:blocks.length+types.length};
-  types.push(t);byId[id]=t;
+  t.film=film; types.push(t); byId[id]=t;
 }
 add(1,'A01','Absolute und relative Änderung','Welche Zahl war zuerst da?','Ziehe den Anfangswert vom Endwert ab. Teile diese Änderung durch den Anfangswert.','In der Gegenrichtung ändert sich der Grundwert.');
 add(1,'A02','Von Prozent zum Faktor','Beginne mit 100 Prozent.','Addiere die Zunahme oder ziehe den Verlust ab. Teile durch 100.','Der Verlust ist nicht der Rest.');
@@ -2008,6 +2008,59 @@ add(7,'F05','Basiswechsel','Teile zwei Logarithmen derselben Basis.','Der Logari
 add(8,'F08','Exponent bestimmen','Isoliere die Potenz durch Division.','Logarithmiere beide Seiten und löse dann nach x auf.','Bei einer Basis unter 1 ist ihr Logarithmus negativ.');
 add(8,'G07','Zeit bis zum Ziel','Kann der Bestand den Zielwert erreichen?','Ziehe die Verschiebung ab, teile durch a und logarithmiere.','Ein negativer Zeitpunkt liegt vor dem Start.');
 
+
+const alt=types.slice();
+add(2,"B11","Zinseszins und Ertrag","Wie groß ist der jährliche Faktor?","Potenziere den Faktor und multipliziere mit dem Startkapital.","Ziehe für den Ertrag das Startkapital wieder ab.",8);
+add(2,"B12","Tabellenkalkulation","Welche Zelle enthält den letzten Bestand?","Multipliziere ihn mit dem Faktor. Fixiere dessen Zelladresse mit Dollarzeichen und kopiere die Formel nach unten.","Nur der Bezug zum Bestand soll mitwandern.");
+add(3,"C01","Exponentialterme erkennen","Wo steht die Variable?","Bei einer Exponentialfunktion steht x im Exponenten einer festen positiven Basis ungleich eins.","Eine feste Hochzahl über x gehört zur Potenzfunktion.");
+add(3,"C09","Term, Tabelle und Graph","Vergleiche die Startwerte.","Bestimme den Faktor aus zwei aufeinanderfolgenden Werten und prüfe den Verlauf.","Beachte die Skalierung der Achsen.");
+add(3,"C10","Potenz oder Exponentialfunktion?","Achte auf Basis und Hochzahl.","Berechne für beide Funktionen Werte an denselben Stellen und vergleiche.","Die Reihenfolge kann sich ändern.");
+add(3,"C11","Zwei Arten der Abnahme","Vergleiche Quotienten und Produkte.","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Fallende Werte allein entscheiden nichts.");
+add(5,"D06","In y-Richtung strecken oder spiegeln","Vergleiche Werte an derselben Stelle.","Bestimme den Faktor als Quotienten der Funktionswerte.","Ein negatives Vorzeichen spiegelt an der x-Achse.",2);
+add(5,"D07","Nach oben oder unten verschieben","Was wird zu jedem Funktionswert addiert?","Verschiebe die waagerechte Asymptote um denselben Betrag.","Die Basis bleibt gleich.",2);
+add(5,"D08","Verschiebung als Faktor","Zerlege den Exponenten.","Nutze $b^{x+h}=b^h\\cdot b^x$.","Bei einer Verschiebung nach rechts ist h negativ.",2);
+add(5,"D09","Spiegelung an der y-Achse","Ersetze x durch sein Gegenteil.","Schreibe $b^{-x}$ als Potenz mit dem Kehrwert der Basis.","Der Startwert ändert sich nicht.",2);
+add(5,"D10","Streckung in x-Richtung","Was steht vor x im Exponenten?","Schreibe $b^{kx}=(b^k)^x$.","Die horizontale Streckung hat den Faktor $1/k$.");
+add(5,"D12","Faktor für mehrere Schritte","Vergleiche zwei Werte im Abstand h.","Teile den späteren durch den früheren Wert und kürze gemeinsame Faktoren.","Der Faktor pro Schritt wird potenziert.");
+add(2,"E03","Basis aus einem Punkt","Setze den Punkt ein.","Teile durch den Startwert und ziehe die passende Wurzel.","Die Basis muss positiv sein.");
+add(3,"E05","Dritten Punkt prüfen","Bestimme zuerst die Funktion aus zwei Punkten.","Berechne mit ihr den Wert an der dritten Stelle.","Vergleiche vor dem Runden.");
+add(5,"E06","Asymptote und zwei Punkte","Lies die Verschiebung an der Asymptote ab.","Ziehe sie von beiden Funktionswerten ab und berechne erst dann den Faktor.","Addiere die Verschiebung im fertigen Term wieder.");
+add(5,"E07","Vorfaktor und Verschiebung","Setze beide Punkte ein.","Subtrahiere die Gleichungen, um die Verschiebung zu eliminieren.","Der Wert an der Stelle null ist die Summe aus Vorfaktor und Verschiebung.");
+add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor?","Setze den bisherigen Zeitpunkt ein und nutze den Wert als neuen Anfangswert.","Der Faktor pro Zeiteinheit bleibt gleich.");
+add(7,"F06","Logarithmengesetze","Vergleiche zuerst die Basen.","Bei gleicher Basis wird eine Summe von Logarithmen zum Logarithmus eines Produkts, eine Differenz zum Logarithmus eines Quotienten.","Die Argumente müssen positiv sein.",3);
+add(8,"F07","Basen angleichen","Schreibe beide Seiten als Potenzen derselben Zahl.","Vergleiche dann die Exponenten und löse die lineare Gleichung.","Achte beim Potenzieren auf die Klammern.");
+add(8,"F09","Nullstelle berechnen","Setze den Funktionswert gleich null.","Isoliere die Potenz und bestimme den Exponenten.","Eine positive Basis liefert nur positive Potenzwerte.",3);
+add(8,"F10","Lösbarkeit prüfen","Isoliere die Potenz.","Prüfe, ob die rechte Seite positiv ist.","Auch null ist als Potenzwert ausgeschlossen.");
+add(8,"F11","Potenzprodukte und Quotienten","Bringe alles auf dieselbe Basis.","Addiere beim Multiplizieren die Exponenten, beim Dividieren subtrahiere sie.","Bei einer Differenz gehören Klammern um den zweiten Exponenten.");
+add(8,"F12","Exponentialpotenz ausklammern","Suche die gemeinsame Potenz.","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Teile erst danach durch den Klammerwert.");
+add(8,"F13","Substitution","Entdecke das Quadrat einer Potenz.","Ersetze die Potenz durch u und nutze die pq-Formel. Löse danach für jeden positiven Wert von u nach x auf.","Negative Werte für u entfallen.",3);
+add(8,"F14","Verschiedene Basen","Teile durch eine der Potenzen.","Fasse den Quotienten als eine Potenz zusammen und bestimme den Exponenten.","Teile auch die Vorfaktoren.",6);
+add(2,"G03","Modell aus der Periodendauer","Wie viele Perioden sind vergangen?","Teile die Zeit durch die Dauer einer Periode. Nutze das Ergebnis als Exponenten von zwei oder einem Halb.","Zeit und Periodendauer brauchen dieselbe Einheit.",4);
+add(7,"G04","Verdopplungszeit berechnen","Bilde den Wachstumsfaktor.","Setze die Potenz gleich zwei und bestimme die Zeit mit dem Logarithmus.","Der Anfangswert kürzt sich heraus.",4);
+add(7,"G05","Halbwertszeit berechnen","Wie viel bleibt pro Schritt übrig?","Setze die Potenz gleich einem Halb und löse mit dem Logarithmus.","Der Faktor ist eins minus Verlustrate.",4);
+add(2,"G06","Rate aus der Periodendauer","Welcher Faktor gilt für eine ganze Periode?","Ziehe die Wurzel mit der Periodendauer als Wurzelexponenten. Ziehe dann eins ab.","Gib die relative Änderung in Prozent an.",4);
+add(7,"G08","Alter aus Restanteil","Wandle den Prozentwert in einen Anteil um.","Bestimme die Anzahl der Halbwertszeiten und multipliziere mit der Dauer einer Periode.","Nutze den Restanteil und nicht den verlorenen Anteil.",4);
+add(8,"G10","Zwei Wachstumsmodelle","Wann sind beide Bestände gleich?","Setze die Terme gleich und teile die Potenzen. Bestimme Zeit und gemeinsamen Bestand.","Prüfe das Ergebnis in beiden Modellen.",6);
+add(3,"G11","Linear und exponentiell vergleichen","Welche Größe bleibt pro Schritt gleich?","Stelle beide Terme auf und vergleiche ihre Werte zum selben Zeitpunkt.","Ein fester Zuwachs ist kein fester Faktor.",5);
+add(3,"G12","Schnitt mit einer Geraden","Suche alle Kreuzungen im Bild.","Lies jeweils beide Koordinaten ab und prüfe sie mit den Termen.","Beachte den dargestellten Ausschnitt.",5);
+add(7,"H01","Umkehrfunktion bestimmen","Vertausche Eingabe und Ausgabe.","Isoliere die Potenz und nutze den Logarithmus zur Basis der Funktion.","Das Argument des Logarithmus muss positiv sein.",7);
+add(7,"H02","Umkehrgraph zeichnen","Markiere die Gerade mit Steigung eins durch den Ursprung.","Vertausche bei jedem Punkt die beiden Koordinaten und verbinde die Bildpunkte zu einer Kurve.","Aus der waagerechten Asymptote wird eine senkrechte.",7);
+add(7,"H03","Eigenschaften der Umkehrfunktion","Welche Werte nimmt die ursprüngliche Funktion an?","Vertausche Definitionsmenge und Wertemenge. Die Monotonierichtung bleibt erhalten.","Die Grenze des Wertebereichs gehört nicht dazu.",7);
+add(7,"H04","Logarithmusgleichung lösen","Was ist die Basis?","Schreibe die Gleichung als Potenzgleichung und löse nach x auf.","Prüfe, ob das Argument positiv ist.",7);
+add(3,"I01","Ungleiche Zeitabstände","Bestimme die Dauer jedes Abschnitts.","Berechne aus jedem Quotienten mit der passenden Wurzel den Faktor pro Zeiteinheit.","Vergleiche nur Faktoren für gleich lange Zeiträume.");
+add(2,"I02","Bestand und Zuwachs","Bilde die Differenz benachbarter Bestände.","Vergleiche die Zuwächse durch Division.","Ein konstanter Faktor bedeutet veränderliche Zuwächse.",8);
+add(3,"I03","Messreihe beurteilen","Sind die Zeitabstände gleich?","Berechne die Quotienten und vergleiche sie mit dem erlaubten Bereich.","Messwerte müssen nicht exakt passen.");
+add(2,"I04","Prognose überprüfen","Berechne die Vorhersage.","Vergleiche die absolute Abweichung mit der Toleranz.","Der Prüfwert dient nicht zur Bestimmung des Modells.");
+add(2,"I05","Grenzen einer Prognose","Welche natürliche Grenze gibt es?","Vergleiche die Vorhersage mit der verfügbaren Menge und begründe die Grenze des Modells.","Ein rechnerisch richtiger Wert kann unrealistisch sein.");
+add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den Endbestand der ersten Phase als Startwert der zweiten.","Addiere die Prozentsätze nicht.");
+
+// Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
+function previous(code){
+  const V=770;
+  if(!/^\d{6}$/.test(code)||+code>=(blocks.length+alt.length)*24*V)return null;
+  const i=Math.floor(+code/V);
+  return {choice:Math.floor(i/24),d:Math.floor(i/8)%3,tr:!!(i&4),c:i%4,seed:+code%V,previous:code};
+}
 function encode(s){
   const cfg=((s.choice*3+s.d)*2+Number(s.tr))*4+s.c;
   return String(cfg*VAR+s.seed).padStart(6,'0');
@@ -2031,7 +2084,153 @@ const round=v=>Math.round(v*1e8)/1e8;
 const series=(a,b,xs,c=0)=>xs.map(x=>round(a*b**x+c));
 const lead=a=>a===1?'':a===-1?'-':N(a)+mul;
 const powLine=(a,b,x,c=0)=>calc('f('+N(x)+')='+lead(a)+exp(b,N(x))+sign(c),a*b**x+c);
+// Exakte Potenzen bei Blättern ohne Rechner. Bei Messwerten erst am Schluss runden.
+function neueAufgaben({M,N,num,term,sign,lead,exp,point,calc,pct,mul}){
+return function vertiefung(R,typ,l,tr){
+  const {int,pick}=R, n=int(2,15+l), k=int(1,3+l);
+  const a=8*n,b=pick([[2,.5],[1.5,2,.5],[.5,1.25,1.5,2]][l]), c=R.sign()*k;
+  const m=int(2,5), j=l+1, z=int(1,typ==='F13'?3:4);
+  const f=x=>a*b**x, F=M(term(a,b)), giv={a,b,c,n,k,m,z,tr};
+  const out=(q,ans,...sol)=>({typ,l,q,ans,sol,giv,extraTask:true});
+  const grid=(t,curves,points,opts={})=>({...t,graph:{mode:'extra',curves,points,...opts}});
+  const table=(t,xs,ys)=>({...t,table:{xs,ys,hidden:[]}});
+  const log=(B,x)=>'\\log_{'+N(B)+'}('+N(x)+')';
+  const power=(B,x)=>exp(B,String(x)), ratio=(x,y)=>'\\frac{'+N(x)+'}{'+N(y)+'}';
+  const p=power(m,z), u=m**z, w=m**j, A=n*100;
+  const period=j+int(1,8);giv.period=period;
+  const lines=(x,y)=>[M('b='+ratio(y,x)+'='+N(y/x)),M('a='+N(x))];
+  const val=(x)=>M('f('+x+')='+N(f(x)));
+  switch(typ){
+    case 'B11':{
+      const rate=tr?n:l===0?10:25, B=1+rate/100,capital=tr?A:n*[100,64,256][l],t=j+1,end=capital*B**t;
+      return out(capital+' € zu '+rate+' % Jahreszins mit jährlicher Gutschrift. Bestimme Endkapital und Zinsertrag nach '+t+' Jahren.',[end,end-capital],
+        M('b='+N(B)),calc('K='+capital+mul+power(B,t),end)+' €',calc('Z=K-'+capital,end-capital)+' €');
+    }
+    case 'B12':{
+      const row=n+j, col=['C','D','E'][l],B=1+(l===2?-1:1)*n/100;
+      return out('In B'+row+' steht '+A+', in '+col+'2 der Faktor '+num(B)+'. Gib für B'+(row+1)+' eine kopierbare Formel an. Was steht eine Zeile darunter?',A*B**2,
+        'Faktor mit absolutem Bezug festhalten.','=B'+row+'*＄'+col+'＄2',calc('B_{'+(row+2)+'}='+A+mul+power(B,2),A*B**2));
+    }
+    case 'C01':{
+      const terms=R.shuffle([term(n,b,l?c:0).slice(5),n+'x^'+m+sign(l?c:0),l===2?'('+n+'x)^2':n+'x']);
+      return out('Welcher Term ist exponentiell? Begründe.\n'+terms.map(M).join(', '),b,'Nur bei '+M(term(n,b,l?c:0))+' steht x im Exponenten einer festen Basis.',M('b='+N(b)));
+    }
+    case 'C09':{
+      const B=l===0?2:l===1?1.5:1.25,y=int(1,3),up=int(0,1),base=up?B:1/B;
+      giv.up=up;const X=up?[0,1,2]:[-2,-1,0], Y=X.map(x=>y*base**x);
+      const opts=[M(term(y,B)),M('g(x)='+lead(y)+power(B,'-x'))];
+      return grid(table(out('Welcher Term gehört zur Tabelle? Ordne beide zu. A durchgezogen, B gestrichelt.\n'+opts.join(', '),[y,base],M('a='+y),'Die Tabelle '+(up?'steigt und gehört zu f.':'fällt und gehört zu g.'),'A gehört zu '+(c>0?'f, B zu g.':'g, B zu f.')),X,Y),
+        (c>0?[B,1/B]:[1/B,B]).map(v=>['exp',y,v,0]),X.map((x,i)=>[x,Y[i]]),{maxY:12});
+    }
+    case 'C10':{
+      const x=j+int(0,3),v=m**x,y=x**m;giv.x=x;
+      return out('Vergleiche bei '+M('x='+x)+' und benenne beide Funktionstypen.\n'+M('f(x)='+power(m,'x'))+', '+M('g(x)=x^{'+m+'}'),[v,y],
+        'f exponentiell, g Potenzfunktion.',M('f('+x+')='+v),M('g('+x+')='+y),M('f('+x+')'+(v===y?'=':v>y?'>':'<')+'g('+x+')'));
+    }
+    case 'C11':{
+      const anti=c>0,X=[1,2,3,4],u=24*n*j,Y=X.map(x=>anti?u/x:u*2**(1-x));
+      return table(out('Ist die Abnahme exponentiell oder antiproportional? Begründe.',anti,
+        anti?'Produkte aus x und y:':'Quotienten aufeinanderfolgender Werte:',anti?X.map((x,i)=>x+' · '+Y[i]+' = '+u).join('\n'):'Alle drei Quotienten sind 0,5.',
+        anti?'Antiproportional.':'Exponentiell.'),X,Y);
+    }
+    case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':{
+      const B=typ==='D09'?m:typ==='D08'&&b>1?2:b, original=M(term(n,B)), shift=typ==='D08'?Math.sign(c)*j:0;
+      const A=typ==='D06'?n*c:typ==='D08'?n*B**shift:n, C=typ==='D07'?c:0;
+      const base=typ==='D09'?1/m:typ==='D10'?B**(j+1):B;
+      const instruction={D06:'Multipliziere alle Funktionswerte mit '+num(c)+'. Beschreibe die Wirkung.',D07:'Verschiebe um '+k+' nach '+(c>0?'oben':'unten')+'. Gib auch die Asymptote an.',D08:'Ersetze x durch '+M('x'+sign(shift))+'. Schreibe die Verschiebung als Faktor.',D09:'Spiegle an der y-Achse. Gib die neue Basis an.',D10:'Ersetze x durch '+M((j+1)+'x')+'. Bestimme Basis und horizontale Streckung.'}[typ];
+      const step={D06:(c<0?'Spiegelung an der x-Achse. ':'')+'Faktor der Streckung: '+k+'.',D07:'Asymptote '+M('y='+C),D08:M(power(B,'x'+sign(shift))+'='+power(B,shift)+mul+power(B,'x')),D09:M(power(m,'-x')+'=(\\frac1{'+m+'})^x'),D10:M('b='+power(B,j+1)+'='+N(base))+', Streckfaktor '+M('\\frac1{'+(j+1)+'}')}[typ];
+      return out(original+'. '+instruction,[A,base,C],step,typ==='D09'?M('g(x)='+lead(n)+'(\\frac1{'+m+'})^x'):M(term(A,base,C).replace('f(','g(')));
+    }
+    case 'D12':return out('Weise den Änderungsfaktor für '+(j+k)+' Schritte nach.\n'+F,b**(j+k),M('\\frac{f(x+'+(j+k)+')}{f(x)}=\\frac{'+power(b,'x+'+(j+k))+'}{'+power(b,'x')+'}'),M('='+power(b,j+k)));
+    case 'E03':return out('Bestimme die Basis mit '+point(j,f(j),'P')+'.\n'+M('f(x)='+a+mul+'b^x'),b,M('b^{'+j+'}='+ratio(f(j),a)+'='+N(b**j)),M('b='+N(b)));
+    case 'E05':case 'E06':case 'E07':{
+      const C=typ==='E05'?0:c,y=a+C,Y=f(1)+C,v=f(j+1)+(c>0?0:1);
+      const q=point(0,y,'P')+', '+point(1,Y,'Q')+'. ';
+      if(typ==='E05')return out(q+'Passt '+point(j+1,v,'R')+' zum Modell ohne Verschiebung?',v===f(j+1),...lines(a,f(1)),F,val(j+1),v===f(j+1)?'Ja.':'Nein.');
+      const known=typ==='E07';
+      return out(q+'Bestimme den Term mit '+(known?'Basis '+num(b):'Asymptote '+M('y='+C))+'.',[a,b,C],
+        ...known?[M('a+c='+N(y)),M(N(b)+'a+c='+N(Y)),M(N(b-1)+'a='+N(Y-y)),M('a='+a+',\\ c='+C)]:['Verschiebung abziehen: '+num(a)+' und '+num(f(1))+'.',...lines(a,f(1))],M(term(a,b,C)));
+    }
+    case 'E08':return out(F+' beschreibt den Bestand nach x Stunden. Lege den Zeitnullpunkt '+j+' h später. Gib den neuen Term an.',[f(j),b],val(j),'Der Faktor bleibt '+num(b)+'.',M(term(f(j),b).replace('f(','g(')));
+    case 'F06':{
+      const div=l===1||l===2&&c<0;
+      return out('Fasse zusammen und berechne.\n'+M(log(m,u)+(div?'-':'+')+log(m,w)),div?z-j:z+j,M(div?'\\log_{'+m+'}('+ratio(u,w)+')':log(m,u*w)),M('='+z+(div?'-':'+')+j+'='+N(div?z-j:z+j)));
+    }
+    case 'F07':return out('Löse durch Basisangleichung.\n'+M(power(m*m,'x'+sign(c))+'='+power(m,2*z)),z-c,M(power(m,'2(x'+sign(c)+')')+'='+power(m,2*z)),M('2(x'+sign(c)+')='+2*z),M('x='+N(z-c)));
+    case 'F09':case 'F10':{
+      const target=typ==='F10'&&c<0?(k%2?0:-u):u;
+      return out((typ==='F10'?'Prüfe, ob eine Nullstelle existiert.':'Berechne die Nullstelle.')+'\n'+M(term(n,m,-n*target)),target>0?z:null,M('0='+lead(n)+power(m,'x')+sign(-n*target)),M(power(m,'x')+'='+N(target)),target>0?M('x='+log(m,u)+'='+z):'Keine, die Potenz ist immer positiv.');
+    }
+    case 'F11':{
+      const div=l===1||l===2&&c<0;
+      return out('Vereinfache zu einer Potenz.\n'+M(power(m,'x'+sign(c))+(div?' : ':mul)+power(m,'x+'+j)),div?[0,c-j]:[2,c+j],M('x'+sign(c)+(div?'-':'+')+'(x+'+j+')='+ (div?N(c-j):'2x'+sign(c+j))),M(power(m,div?c-j:'2x'+sign(c+j))));
+    }
+    case 'F12':return out('Löse durch Ausklammern.\n'+M(power(m,'x+'+j)+'+'+power(m,'x')+'='+(w+1)*u),z,M(power(m,'x')+'('+w+'+1)='+(w+1)*u),M(power(m,'x')+'='+u),M('x='+z));
+    case 'F13':{
+      const v=l===2&&c<0?-1:1,mid=(u+v)/2;
+      return out('Löse durch Substitution.\n'+M('0='+power(m,'2x')+sign(-u-v)+mul+power(m,'x')+sign(u*v)),v>0?[z,0]:[z],M('u='+power(m,'x')+'>0'),M('0=u^2'+sign(-u-v).replace(/^-1$/,'-')+'u'+sign(u*v)),M('u_{1,2}='+N(mid)+'\\pm\\sqrt{'+N(mid*mid-u*v)+'}'),M('u_1='+u+',\\ u_2='+v),M(power(m,'x')+'='+u+'\\Rightarrow x_1='+z),v>0?M(power(m,'x')+'=1\\Rightarrow x_2=0'):'Der negative Wert entfällt.');
+    }
+    case 'F14':case 'G10':{
+      const t=typ==='G10',B=l===2?1.5:2,D=B*2,T=n*2**z;
+      return out(t?'Zwei Bestände nach x Tagen:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'. Wann sind sie gleich groß? Gib den Bestand an.':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,M('('+ratio(D,B)+')^x='+ratio(T,n)),M('2^x='+2**z),M('x='+log(2,2**z)+'='+z)+(t?' Tage':''),...t?[M('f('+z+')='+N(n*D**z))]:[]);
+    }
+    case 'G03':case 'G06':{
+      const B=c>0?2:.5,T=typ==='G06'?period:n,rate=100*(B**(1/T)-1);
+      const q=(B>1?'Verdopplungszeit':'Halbwertszeit')+' '+T+' h. ';
+      if(typ==='G03')return out(q+'Anfangs '+A+' mg. Stelle das Modell für x Stunden auf und berechne den Bestand nach '+j*T+' h.',[A,T,B,A*B**j],M('f(x)='+A+mul+power(B,'x/'+T)),M('f('+j*T+')='+A+mul+power(B,j)+'='+N(A*B**j))+' mg');
+      return out(q+'Berechne die prozentuale Änderung pro Stunde.',rate,M('b^{'+T+'}='+N(B)),M('b='+power(B,'1/'+T)),(tr?calc('100(b-1)',rate):M('100('+power(B,'1/'+T)+'-1)'))+' %');
+    }
+    case 'G04':case 'G05':{
+      const up=typ==='G04',target=up?2:.5,B=tr?1+(up?1:-1)*n*j/100:target**(l?2:1), t=Math.log(target)/Math.log(B),dauer=tr?k:n;
+      return out('Der Bestand '+(up?'steigt':'sinkt')+' in jeweils '+dauer+' h exponentiell um '+pct(Math.abs(100*(B-1)))+'. Berechne die '+(up?'Verdopplungszeit.':'Halbwertszeit.'),dauer*t,M('b='+N(B)),M(power(B,'t/'+dauer)+'='+N(target)),calc('t='+dauer+mul+log(B,target),dauer*t)+' h');
+    }
+    case 'G08':{
+      const periods=z,percent=tr&&l?5*n:100*.5**periods,t=n*Math.log2(100/percent);
+      return out('Halbwertszeit '+n+' Jahre. Es bleiben '+pct(percent)+'. Bestimme das Alter.',t,M(power(.5,'t/'+n)+'='+N(percent/100)),calc('t='+n+mul+log(.5,percent/100),t)+' Jahre');
+    }
+    case 'G11':{
+      const t=j+1,L=a+n*t;
+      return out('Zwei Kulturen starten bei je '+a+' mg. A gewinnt täglich '+n+' mg, B wächst täglich um 50 %. Stelle beide Modelle auf und vergleiche nach '+t+' Tagen.',[L,a*1.5**t],M('f(x)='+n+'x+'+a),M(term(a,1.5).replace('f(','g(')),M('f('+t+')='+L)+' mg',M('g('+t+')='+N(a*1.5**t))+' mg','B ist größer.');
+    }
+    case 'G12':{
+      const x=l+1,B=c>0?2:.5,t=c>0?x:-x,C=int(-1,5),slope=(2**x-1)/t;
+      return grid(out('Lies alle Schnittpunkte ab und prüfe sie.\n'+M(term(1,B,C))+'\n'+M('g(x)='+ratio(2**x-1,t)+'x'+sign(1+C)),[[0,1+C],[t,2**x+C]],M('f(0)=g(0)='+(1+C)),M('f('+t+')=g('+t+')='+(2**x+C)),point(0,1+C,'S_1')+', '+point(t,2**x+C,'S_2')),[['exp',1,B,C],['line',slope,1+C]],[[0,1+C],[t,2**x+C]],{maxY:14});
+    }
+    case 'H01':case 'H03':{
+      const C=l?c:0;
+      if(typ==='H03')return out('Nenne Definitionsmenge, Wertemenge und Monotonie der Umkehrfunktion.\n'+M(term(a,b,C)),[C,b>1],'Ursprüngliche Werte: alle Zahlen größer als '+num(C)+'.',M('D=('+C+';\\infty),\\ W=\\mathbb R'),b>1?'Streng steigend.':'Streng fallend.');
+      return out('Bestimme die Umkehrfunktion und ihren Definitionsbereich.\n'+M(term(a,b,C)),[a,b,C],M('x='+lead(a)+power(b,'y')+sign(C)),M(power(b,'y')+'=\\frac{x'+sign(-C)+'}{'+a+'}'),M('f^{-1}(x)=\\log_{'+N(b)+'}(\\frac{x'+sign(-C)+'}{'+a+'})'),M('x>'+C));
+    }
+    case 'H02':{
+      const B=c>0?2:.5,C=int(-2,1),A=pick(l===2?[.5,.75,1,1.25]:[.5,1,1.25]),pts=[-1,0,1].map(x=>[A*B**x+C,x]);
+      return grid(out('Zeichne den Umkehrgraphen zu '+M(term(A,B,C))+'.',pts,'Vertausche die Koordinaten:',...pts.map(([y,x])=>point(x,y)+' → '+point(y,x)),'Asymptote '+M('x='+C)),[['exp',A,B,C],['log',A,B,C]],pts,{inverse:true});
+    }
+    case 'H04':return out('Löse '+M('\\log_{'+m+'}(x'+sign(c)+')='+z)+'.',u-c,M('x'+sign(c)+'='+p),M('x='+N(u-c)),'Probe: Argument '+M(u+'>0')+'.');
+    case 'I01':{
+      const C=c>0?2:1, X=[0,j,j+j+1],Y=[A,A*2**j,A*2**j*C**(j+1)];
+      return table(out('Passt ein exponentielles Modell? x in Stunden.',C===2,M('b_1^{'+j+'}='+2**j+',\\ b_1=2'),M('b_2^{'+(j+1)+'}='+C**(j+1)+',\\ b_2='+C),C===2?'Ja, gleiche Faktoren pro Stunde.':'Nein, die Faktoren unterscheiden sich.'),X,Y);
+    }
+    case 'I02':{
+      const X=[0,1,2,3],Y=X.map(x=>a*(l?1.5:2)**x),D=Y.slice(1).map((v,i)=>v-Y[i]);
+      return table(out('Berechne die Zuwächse und ihren Faktor.',D,'Jeweils neuer minus alter Bestand:',D.map(num).join(', '),M(ratio(D[1],D[0])+'='+ratio(D[2],D[1])+'='+N(D[1]/D[0]))),X,Y);
+    }
+    case 'I03':{
+      const B=l?1.5:2,v=B+(c>0?.01:.05),Y=[A,A*B,A*B*v];
+      return table(out('Liegen alle Faktoren höchstens 0,02 von '+num(B)+' entfernt?',c>0,M(ratio(Y[1],Y[0])+'='+N(B)),M(ratio(Y[2],Y[1])+'='+N(v)),c>0?'Ja, Abweichung 0,01.':'Nein, Abweichung 0,05.'),[0,1,2],Y);
+    }
+    case 'I04':case 'I05':{
+      const limit=f(j)+c,t=typ==='I04';
+      return out('Vorhersage in mg nach x Tagen: '+F+'. '+(t?'Nach '+j+' Tagen misst man '+num(limit)+' mg. Passt das bis auf 2 mg?':'Nach '+j+' Tagen sind höchstens '+num(Math.max(.5,limit))+' mg möglich. Ist die Prognose dann noch möglich?'),t?k<=2:c>0,val(j),t?'Abweichung '+k+' mg. '+(k<=2?'Ja.':'Nein.'):c>0?'Ja, sie bleibt unter der Grenze.':'Nein, sie überschreitet die verfügbare Menge.');
+    }
+    case 'I06':return out('Anfangs '+A+' mg. Erst '+j+' Tage täglich 50 % mehr, dann '+k+' Tage täglich 50 % weniger. Endbestand?',A*1.5**j*.5**k,M('B_1='+A+mul+power(1.5,j)+'='+N(A*1.5**j))+' mg',M('B_2='+N(A*1.5**j)+mul+power(.5,k)+'='+N(A*1.5**j*.5**k))+' mg');
+    default:throw Error(typ);
+  }
+};
+}
+if(typeof module!=='undefined')module.exports=neueAufgaben;
+const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({M,N,num,term,sign,lead,exp,point,calc,pct,mul});
 function task(R,typ,l,tr,k){
+  if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
   const pick=a=>R.pick(a),int=(a,b)=>R.int(a,b),level=(...a)=>a[l];
   const base=l===0,hard=l===2,detail=tr&&!base;
   let a=int(2,12)*level(10,20,40),b=pick(base?[.5,2,1.5]:detail?[1.08,1.12,.85,.94]:[.5,1.5,2,1.25]);
@@ -2392,9 +2591,11 @@ function context(R,l,tr,H){
 }
 /* Bereiche der gemischten Blätter: 0 ohne, 6 mit Logarithmus */
 const MIX={0:[1,2,3,4],6:[1,2,3,5,7,8]};
-function poolFor(b){return types.filter(t=>MIX[b]?MIX[b].includes(t.block):t.block===b)}
+function poolFor(b,pool=types){return pool.filter(t=>MIX[b]?MIX[b].includes(t.block):t.block===b)}
+const allTypes=types;
 function makeSheet(s){
-  const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
+  const types=s.previous?alt:allTypes;
+  const code=s.previous||encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
   const single=types[s.choice-blocks.length],mix=MIX[s.choice];
   // Ab acht Aufgaben auf etwa jedem zweiten gemischten Blatt eine Situation in vier Teilen.
   const story=mix&&n>=8&&R.f()<.5,size=n/2-(story?2:0);
@@ -2404,9 +2605,9 @@ function makeSheet(s){
     const areas=R.shuffle(mix.slice());
     // Mit Logarithmus gehört immer eine Exponentialgleichung dazu.
     if(s.choice===6)areas.sort((u,v)=>(v===8)-(u===8));
-    for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>t.block===areas[i%areas.length]&&!order.includes(t))));
+    for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>t.block===areas[i%areas.length]&&!order.includes(t)&&(s.previous||i!==0||s.choice!==6||['F08','G07','F09','G10','F14'].includes(t.id)))));
   }else{
-    const pool=single?[single]:poolFor(s.choice);
+    const pool=single?[single]:poolFor(s.choice,types);
     while(order.length<size)order.push(...R.shuffle(pool.slice()));
     order.length=size;
   }
@@ -2430,7 +2631,7 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,poolFor,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N};
+return {previous,types,byId,blocks,poolFor,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N};
 })();
 if(typeof module!=='undefined')module.exports=MT;
 
@@ -2440,11 +2641,11 @@ if(typeof module!=='undefined')module.exports=MT;
 const {$,esc,seg}=MTC;
 const THEMA=6, BASE='../../';                 // Themen-Kennung in der Blattnummer (src/themen.js)
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
-const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 3-482193
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,st.previous?1:VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
   {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
-const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
+const fest=s=>esc(s).replaceAll('＄','$').replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-exponential10-2';
@@ -2520,6 +2721,7 @@ var KASTEN = {
   G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$: $b$ hoch wie viel ergibt $z$?', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
 };
 if (typeof module !== 'undefined') module.exports = KASTEN;
+for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
 /* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
    Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
    Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
@@ -2546,7 +2748,7 @@ function controls(){
   $('anl').checked=anl;
 }
 function regen(){
-  view='A';st.seed=random();
+  view='A';delete st.previous;st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl,log}))}catch(e){}
   controls();build();
 }
@@ -2568,7 +2770,26 @@ function tableHTML(t,show=false){
     return '<td><span class="'+(blank?'lv'+(show?' v':''):'')+'">'+K(MT.N(v))+'</span></td>';
   }).join('')+'</tr>').join('')}</table>`;
 }
+// Zusätzliche Zeichnungen. Reine Daten im Blatt, erst beim Anzeigen zu Kurven machen.
+function weitereFigur(t,solution){
+  const {curves,points,blank,noAxes,inverse,maxY}=t.graph;
+  const x={min:-3.5,max:3.5,box:2}, y=maxY?{min:-2,max:maxY,step:2,box:2}:{min:-5,max:5,box:2};
+  const graphs=curves.flatMap(([p,u,v,w],i)=>{
+    if(!solution&&(blank||inverse&&i))return [];
+    const f=p==='line'?x=>u*x+v:p==='abs'?x=>w*Math.abs(x-u)+v:
+      p==='exp'?x=>u*v**x+w:p==='log'?x=>Math.log((x-w)/u)/Math.log(v):
+      p===0?x=>u*x+v:x=>p*(x-u)**2+v;
+    return [{f,dash:!!i}];
+  });
+  const lines=inverse&&solution?[{x1:-3,y1:-3,x2:3,y2:3,dash:true}]:[];
+  const svg=MTK.draw({x,y,graphs,lines,lsg:solution,axes:!noAxes||solution,
+    points:solution?points.map(([x,y])=>({x,y})):[]}).svg;
+  const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([x,y])=>'$('+MT.N(x)+'|'+MT.N(y)+')$'),
+    say:i=>'Punkt '+data.names[i]};
+  return {svg,data};
+}
 function figure(t,solution){
+  if(t.graph?.mode==="extra")return weitereFigur(t,solution);
   const {a,b,c}=t.giv,{mode,step,points}=t.graph;
   const draw=mode==='draw',dots=mode.startsWith('dots');
   const x=draw?{min:-3.5,max:3.5,box:2}:{min:-.5,max:6.5,box:2};
@@ -2738,7 +2959,7 @@ function bind(t,el){
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
-  const i=/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1;
+  const i=b.film>=0?b.film:/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1;
   return {head:text((t.story?t.story+'\n':'')+t.q),typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',

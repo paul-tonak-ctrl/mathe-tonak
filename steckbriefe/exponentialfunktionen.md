@@ -28,6 +28,10 @@ Eine Pflanze ist anfangs 20 cm hoch. Im Modell wächst sie jede Woche um 10 % ih
 
 **Lösung.** Nach einer Woche ist die Pflanze 22 cm hoch. 10 % von 22 cm sind 2,2 cm. Der Prozentsatz bleibt gleich, die Höhe am Anfang jeder Woche ändert sich.
 
+## Variante B · 19.12.2026
+
+Klasse 10 hat unter #6b jetzt 88 Lernziele und neun Experimente. Zu den ersten 45 Typen kommen 43 hinzu. Die fünf neuen Experimente behandeln Verdopplung und Halbwertszeit, lineare und exponentielle Prognosen, zwei Wachstumsmodelle, den Umkehrgraphen und Zinseszins. Das [Aufgabenregister](aufgabenregister.md) ordnet jedem Katalogeintrag seinen aktuellen Status zu. Die erste Auswahl unten dokumentiert den Ausgangsstand.
+
 ## Umgesetzt in der ersten Auswahl
 
 Unter #6 sind 45 Lernziele einzeln in Basis, Standard und Experte wählbar. Auf der Seite fragt „Kennst du den Logarithmus schon?“ nach „Noch nicht“ oder „Ja“ statt G und H (Paul, 18.12.2026). „Eigenschaften“ braucht keinen Logarithmus und steht deshalb beim ersten Teil, kommt aber wegen der Verschiebung + c nur auf den gemischten Blättern mit Logarithmus vor. Die Seite startet mit sechs Teilaufgaben auf Standard mit Taschenrechner. Gemischte Blätter wechseln die Bereiche ab. Ab acht Teilaufgaben enthält etwa jedes zweite eine Situation in vier Teilen (Bakterien, Algen, Videokanal, Medikament, Schadstoff, Autowert). Ohne Taschenrechner rechnet der Basiswechsel mit Logarithmen, die im Kopf gehen. Blatt #6-902440 zeigt die Rekonstruktion aus zwei Punkten und der Asymptote. Die übrigen 56 Typen bleiben im Katalog für den anschließenden Ausbau.

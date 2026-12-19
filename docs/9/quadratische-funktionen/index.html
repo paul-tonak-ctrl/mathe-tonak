@@ -276,7 +276,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#8-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#8b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
 </aside>
 
@@ -291,7 +291,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 </div>
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
-<div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button></div>
+<div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button><button>Quadratische Ergänzung</button><button>Schrittregel</button><button>Linearfaktoren</button><button>Zwei Parabeln</button><button>Fläche maximieren</button></div>
 <details class="yf"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> <i>y</i> oder <i>f</i>(<i>x</i>): Was ist der Unterschied?</summary>
 <p>Beides bedeutet dasselbe: den Wert, der beim Einsetzen von <i>x</i> herauskommt. Auf den Blättern kommt mal die eine, mal die andere Schreibweise vor.</p>
 <p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
@@ -330,7 +330,7 @@ var MT_THEMEN = {
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 1, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
@@ -338,7 +338,7 @@ var MT_THEMEN = {
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution, Horner-Schema', fertig: true, version: 1, eingefroren: false },
         { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Rechtwinklige und allgemeine Dreiecke, Sinus- und Kosinussatz', fertig: false },
         { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
-        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 1, eingefroren: false }
+        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 2, eingefroren: false }
       ] },
       { titel: 'Grundlagen', text: 'Wiederholung aus den Klassen 7 bis 9 – das brauchst du in jedem Thema', themen: [
         { id: 2, slug: 'terme',      titel: 'Terme und Rechenregeln',              text: 'Brüche, Klammern, Ausklammern, binomische Formeln, Bruchterme, Potenzen und Wurzeln, Termwerte', fertig: true, version: 1, eingefroren: false },
@@ -680,6 +680,7 @@ function draw(spec) {
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
+  if(spec.axes===false){axes='';labs='';}
   let clip = '', top = '';
   for (const g of spec.graphs || []) {
     const a = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max);
@@ -1948,20 +1949,18 @@ if (typeof module !== 'undefined') module.exports = MTT;
 
 </script>
 <script>
-/* Klasse 9 · Quadratische Funktionen. Nummern bleiben unabhängig von #3 und #7.
-   Auswahl 0 = gemischt, 1..6 = Bereich, 7..46 = Einzeltyp in fester Reihenfolge.
-   47 × 3 Stufen × 2 Hilfsmittel × 4 Längen × 880 Varianten = 992640 Nummern. */
+/* #8b · 7 Bereiche + 88 Einzeltypen. Alte Reihenfolge bis alt beibehalten. */
 var MT = (function () {
 'use strict';
 const TT = typeof MTT !== 'undefined' ? MTT : require('../../shared/terme.js');
-const CNT = [4,6,8,12], VAR = 880;
+const CNT = [4,6,8,12], VAR=438;
 const blocks = ['Gemischt','Zeichnen und Ablesen','Verschieben und Strecken','Eigenschaften','Nullstellen','Gleichung aufstellen','Schnittpunkte'];
 /* Häufige Grundaufgaben kommen in gemischten Blättern doppelt so oft dran. */
 const KERN = ['A10','B09','C01','B05','B06','A09','B07','C08','C10','E07','C09','F05','F06','G01','G03'];
 const types = [], byId = {};
-function add(block,id,name,tip,method,trap) {
+function add(block,id,name,tip,method,trap,film=-1) {
   const type = {block,id,name,choice:blocks.length+types.length,tip,method,trap};
-  types.push(type); byId[id]=type;
+  type.film=film; types.push(type); byId[id]=type;
 }
 add(3,'A02','Quadratische Terme erkennen','Löse zuerst die Klammern auf.','Fasse die Potenzen zusammen und prüfe den Faktor vor $x^2$.','Zwei quadratische Summanden können sich aufheben.');
 add(1,'A04','Tabelle der Normalparabel','Setze jeden Wert mit Vorzeichen ein.','Quadriere die Zahl. Vergleiche gegenüberliegende Stellen.','Das Quadrat einer negativen Zahl ist positiv.');
@@ -2004,9 +2003,67 @@ add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine 
 add(3,'H08','Höchster Punkt','Suche den Scheitelpunkt der Flugbahn.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
 add(4,'H09','Landung und Zielhöhe','Setze die Zielhöhe für $h(t)$ ein.','Löse mit der pq-Formel und prüfe die Zeiten am Modell.','Der Flug beginnt erst bei null Sekunden.');
 
+
+const alt=types.slice();
+add(3,"A01","Flächenwachstum","Wie viele Seiten ändern sich?","Multipliziere Länge und Breite jeweils mit dem Streckfaktor.","Die Fläche wächst mit dem Quadrat des Faktors.");
+add(1,"A03","Parabeln erkennen","Suche eine Symmetrieachse.","Vergleiche die Änderung der Steigung und den Verlauf beider Äste.","Ein Knick ist kein runder Tiefpunkt.");
+add(1,"A07","Zweite Differenzen","Sind die x-Abstände gleich?","Bilde die Differenzen benachbarter Werte und dann noch einmal deren Differenzen.","Bei einer Parabel ist die zweite Differenz konstant und ungleich null.");
+add(1,"B08","Skizzieren mit der Schrittregel","Beginne beim Scheitelpunkt.","Gehe jeweils eins nach rechts und der Reihe nach $a,3a,5a$ nach oben oder unten.","Spiegle alle Punkte an der Symmetrieachse.",4);
+add(1,"B10","Achsen ergänzen","Wo liegt der Scheitelpunkt im Bild?","Gehe von dort die beiden Koordinaten zum Ursprung zurück.","Beachte die Vorzeichen bei beiden Wegen.");
+add(1,"B11","Graphen und Terme zuordnen","Vergleiche die Öffnung.","Bestimme den Scheitelpunkt und prüfe den Abstand einen Schritt daneben.","Ordne jedem Graphen genau einen Term zu.");
+add(2,"B12","Parabel verschieben","Verschiebe zuerst den Scheitelpunkt.","Setze seine neuen Koordinaten in die Scheitelpunktform ein.","Der Streckfaktor bleibt gleich.",0);
+add(2,"B13","Achsenspiegelung","Welche Koordinate wechselt das Vorzeichen?","An der x-Achse wechselt der Funktionswert das Vorzeichen, an der y-Achse die Stelle.","An der x-Achse kehrt sich auch die Öffnung um.",0);
+add(3,"C07","Extrema im Intervall","Liegt der Scheitelpunkt im Intervall?","Vergleiche die Randwerte und gegebenenfalls den Wert am Scheitelpunkt.","Nenne auch die zugehörigen Stellen.");
+add(5,"D01","Koeffizienten bestimmen","Ordne nach fallenden Potenzen.","Lies in $ax^2+bx+c$ die Faktoren mit Vorzeichen ab.","Fehlende Summanden haben den Faktor null.");
+add(5,"D03","Quadratische Ergänzung","Klammere den Faktor vor dem Quadrat zuerst aus.","Halbiere den Faktor vor $x$ in der Klammer. Addiere und subtrahiere sein Quadrat.","Multipliziere die Korrektur mit dem ausgeklammerten Faktor.",3);
+add(3,"D04","Scheitelpunkt aus Koeffizienten","Lies a und b mit Vorzeichen ab.","Berechne $d=-b/(2a)$ und setze d in den Term ein.","Der konstante Summand ist der y-Achsenabschnitt.",3);
+add(2,"D05","Einfluss von b und c","Setze zuerst null ein.","Vergleiche die y-Achsenabschnitte und die Symmetrieachsen $x=-b/(2a)$.","Bei festem a hängt die Achse nur von b ab.");
+add(5,"D06","Gleichwertige Terme","Bringe alle Terme in dieselbe Form.","Multipliziere aus und vergleiche alle drei Koeffizienten.","Ein übereinstimmender Punkt reicht nicht.");
+add(5,"D07","Umformungsfehler finden","Prüfe das Quadrat der Klammer.","Vergleiche die konstante Zahl vor und nach dem Umformen.","Berücksichtige den Faktor vor der Klammer.",3);
+add(5,"D08","Geeignete Form wählen","Was sollst du ablesen?","Nutze die allgemeine Form für den y-Achsenabschnitt, die Produktform für Nullstellen und die Scheitelpunktform für das Extremum.","Begründe die Wahl mit dem gesuchten Wert.");
+add(4,"E03","Wurzelziehen","Isoliere das Quadrat.","Teile durch den Faktor vor dem Quadrat und ziehe die Wurzel.","Beachte beide Vorzeichen.");
+add(4,"E04","Nullstellen aus der Scheitelpunktform","Stelle das Quadrat frei.","Ziehe die Wurzel mit beiden Vorzeichen und löse nach x auf.","Verschiebe beide Lösungen um denselben Wert.");
+add(4,"E05","Ausklammern","Jeder Summand enthält x.","Klammere x aus und setze jeden Faktor einzeln gleich null.","Teilst du durch x, verlierst du eine Lösung.",5);
+add(4,"E06","Satz vom Nullprodukt","Ist das Produkt gleich null?","Setze jeden Faktor einzeln gleich null und löse beide Gleichungen.","Eine Summe darfst du so nicht zerlegen.",5);
+add(4,"E09","Nullstellen durch Ergänzen","Normiere die Gleichung.","Ergänze auf beiden Seiten das Quadrat des halben linearen Koeffizienten.","Ziehe die Wurzel mit beiden Vorzeichen.",3);
+add(4,"E10","Anzahl per pq-Formel","Teile zuerst durch a.","Prüfe das Vorzeichen von $(p/2)^2-q$ in der pq-Formel.","Bei null fallen beide Lösungen zusammen.");
+add(4,"E12","Lösungsweg auswählen","Prüfe die Struktur vor dem Ausmultiplizieren.","Suche ein Produkt, ein einzelnes Quadrat oder einen gemeinsamen Faktor. Sonst hilft die pq-Formel.","Begründe den kürzesten Weg.");
+add(4,"E14","Nullstelle eingrenzen","Beginne mit zwei benachbarten ganzen Zahlen.","Teste feinere Schritte und suche einen Vorzeichenwechsel.","Beide Grenzen müssen auf derselben Seite der Symmetrieachse liegen.");
+add(4,"E15","Linearfaktorform","Jede Nullstelle liefert einen Faktor.","Bilde zu jeder Nullstelle r die Klammer $(x-r)$.","Behalte den Leitkoeffizienten bei.",5);
+add(5,"F03","Vertikale Verschiebung","Setze die Koordinaten des Punktes ein.","Ziehe den Wert des quadratischen Teils vom gegebenen Funktionswert ab.","Setze die Stelle mit Vorzeichen ein.");
+add(5,"F04","Horizontale Verschiebung","Setze den gegebenen Punkt ein.","Isoliere das Quadrat und löse nach d auf.","Es kann zwei mögliche Achsen geben.");
+add(5,"F07","Term aus Tabelle","Suche gleiche Funktionswerte.","Ihre Mitte liefert die Achse. Lies den Scheitelpunkt ab und nutze einen weiteren Punkt für a.","Prüfe den Term mit einem dritten Wert.");
+add(5,"F08","Zwei Punkte und bekanntes a","Ziehe an beiden Punkten den quadratischen Anteil ab.","Bestimme aus den Restwerten wie bei einer Geraden b und c.","Benutze zwei verschiedene Stellen.");
+add(5,"F09","Parabel durch drei Punkte","Setze die drei Punkte in $ax^2+bx+c$ ein.","Eliminiere c durch Subtraktion. Löse dann das System für a und b.","Setze zum Schluss rückwärts ein.");
+add(5,"F10","Aus Nullstellen und a","Bilde zu jeder Nullstelle einen Faktor.","Multipliziere die Faktoren mit a und löse die Klammern auf.","Prüfe beide Nullstellen.",5);
+add(5,"F11","Zwei Nullstellen und ein Punkt","Schreibe zuerst die Produktform mit a.","Setze den dritten Punkt ein und teile durch das Klammerprodukt.","Der dritte Punkt darf keine der Nullstellen sein.",5);
+add(5,"F12","Doppelte Nullstelle","Die Parabel berührt die x-Achse.","Die doppelte Nullstelle liefert den Scheitelpunkt. Setze den weiteren Punkt ein.","Der Funktionswert am Scheitelpunkt ist null.",5);
+add(5,"F13","Eindeutigkeit prüfen","Wie viele verschiedene Stellen sind bekannt?","Drei Punkte mit verschiedenen Stellen legen höchstens eine Parabel fest. Prüfe, ob sie auf einer Geraden liegen.","Bei mehreren Möglichkeiten genügen zwei Gegenbeispiele.");
+add(5,"F14","Fehlender Koeffizient","An der Nullstelle ist der Funktionswert null.","Setze die Nullstelle ein und isoliere den fehlenden Faktor.","Prüfe das Ergebnis durch Einsetzen.");
+add(6,"G05","Parabeln mit gleichem a","Setze beide Terme gleich.","Die quadratischen Anteile fallen weg. Löse die lineare Gleichung.","Setze die Stelle für die zweite Koordinate ein.",6);
+add(6,"G06","Parabeln mit verschiedenem a","Setze beide Terme gleich.","Bringe alles auf eine Seite und bestimme die Nullstellen der Differenz.","Berechne zu jeder Stelle den gemeinsamen Wert.",6);
+add(6,"G09","Oberhalb einer Grenze","Bestimme zuerst die Schnittstellen mit der Grenze.","Teste zwischen den Schnittstellen und außerhalb jeweils einen Wert.","Bei einer strengen Ungleichung zählen die Randpunkte nicht mit.");
+add(1,"H01","Graph zur Situation","Achte auf Start und Ende.","Prüfe, ob die Höhe zuerst wächst oder fällt und wo sie maximal ist.","Nur der Verlauf während des Flugs zählt.");
+add(2,"H02","Koordinaten im Modell","Nutze die Symmetrie.","Wähle einen Ursprung und lege beide Achsen sowie die Einheit fest.","Alle Punkte müssen zum gleichen Ursprung passen.",2);
+add(3,"H04","Kennwerte deuten","Welche Größe steht auf welcher Achse?","Lies am Scheitelpunkt den Ort und die maximale Höhe ab.","Nenne zu jeder Größe die Einheit.",2);
+add(6,"H06","Breite in einer Höhe","Setze die Zielhöhe ein.","Bestimme beide Schnittstellen und bilde ihre Differenz.","Der Abstand zur Mitte ist nur die halbe Breite.",2);
+add(6,"H07","Passt das Fahrzeug?","Prüfe beide oberen Ecken.","Setze beide Randstellen ein und vergleiche die niedrigere Höhe mit der Fahrzeughöhe.","Die Höhe in der Mitte allein genügt nicht.",2);
+add(4,"H10","Zweimal auf Zielhöhe","Setze die Zielhöhe ein.","Löse die quadratische Gleichung und prüfe beide Zeiten.","Beachte Start und Ende des Flugs.");
+add(5,"H11","Geometrie als Gleichung","Bezeichne die kürzere Seite mit x.","Drücke die längere Seite durch x aus und nutze die Flächenformel.","Negative Längen entfallen.");
+add(3,"H12","Fläche maximieren","Drücke eine Seite durch die andere aus.","Stelle den Flächenterm auf und bringe ihn in Scheitelpunktform.","Prüfe die zulässigen Längen.",7);
+add(3,"H14","Modell überprüfen","Welche Stelle wurde gemessen?","Vergleiche den Modellwert mit dem Messwert und berechne den absoluten Fehler.","Vergleiche mit der vorgegebenen Toleranz.");
+add(3,"I04","Aussagen prüfen","Was müsste für alle x gelten?","Argumentiere mit der Scheitelpunktform oder finde ein Gegenbeispiel.","Ein einzelnes bestätigendes Beispiel ist kein Beweis.");
+
+// Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
+function previous(code){
+  const V=880;
+  if(!/^\d{6}$/.test(code)||+code>=(blocks.length+alt.length)*24*V)return null;
+  const i=Math.floor(+code/V);
+  return {choice:Math.floor(i/24),d:Math.floor(i/8)%3,tr:!!(i&4),c:i%4,seed:+code%V,previous:code};
+}
 const encode=s=>String(((((s.choice*3+s.d)*2+Number(s.tr))*4+s.c)*VAR)+s.seed).padStart(6,'0');
 function decode(code){
-  if(!/^\d{6}$/.test(code)||+code>=992640)return null;
+  if(!/^\d{6}$/.test(code)||+code>=(blocks.length+types.length)*24*VAR)return null;
   const n=Math.floor(+code/VAR);
   return {choice:Math.floor(n/24),d:Math.floor(n/8)%3,tr:!!(n&4),c:n%4,seed:+code%VAR};
 }
@@ -2048,7 +2105,150 @@ function pq(a,b,c,sol,x='x'){
   return xs;
 }
 
+// Wird in gen.js eingebunden. Nutzt dessen Term- und Zahlenformatierung.
+function neueAufgaben({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq}){
+// Variante B. Die Parameter werden aus gut prüfbaren Punkten und Nullstellen konstruiert.
+function vertiefung(R,typ,l,tr){
+  const {int,pick,sign}=R, n=int(2,9+l), k=int(1,5+l), h=sign()*int(1,4+l);
+  const a=pick([['E03','E05','F12'].includes(typ)?[1,2,3]:[1],[1,-1,2],[-2,.5,-.5,3]][l]), d=h, e=sign()*n;
+  const b=-2*a*d, c=a*d*d+e, f=x=>a*(x-d)**2+e;
+  const r=d-k,s=d+k, prod=(u,v,A=1)=>coef(A)+'(x'+addN(-u)+')(x'+addN(-v)+')';
+  const roots=(u,v)=>M('x_1='+N(u)+',\\quad x_2='+N(v));
+  const fun=eq(nf(a,b,c)), vertex=M(pt(d,e,'S')), normal=eq(sp(a,d,e));
+  const P=x=>M(pt(x,f(x))), seq=xs=>xs.map(N).join('; ').replaceAll('{,}',',');
+  const giv={a,d,e,n,k}, out=(q,ans,...sol)=>({typ,l,q,ans,sol,giv,extraTask:true});
+  const grid=(t,curves,points=[],options={})=>({...t,graph:{mode:'extra',curves,points,...options}});
+  const tab=(t,xs)=>({...t,table:{xs,ys:xs.map(f),holes:[],filled:true},show:20});
+  const square=M(coef(a)+'(x^2'+addN(-2*d)+'x'+addN(d*d)+'-'+N(d*d)+')'+addN(c));
+  const xs=[d-2,d-1,d,d+1,d+2], delta=vs=>vs.slice(1).map((y,i)=>y-vs[i]);
+  const U=int(1,2)*sign(), V=int(1,3)*sign(), A=pick([[1,-1],[.5,-.5],[-1.5,1.5]][l]);
+  const pos=R.int(0,1), order=(x,y)=>pos?[y,x]:[x,y];
+  Object.assign(giv,{U,V,A,pos});
+  switch(typ){
+    case 'A01':{
+      const m=l===0?2:l===1?k+1:k/2+1;
+      return out('Ein Rechteck ist '+n+' cm lang und '+k+' cm breit. Beide Seiten werden mit '+M(N(m))+' multipliziert. Berechne die neue Fläche und ihren Faktor gegenüber vorher.',
+        [n*k*m*m,m*m],M('A='+n+'\\cdot '+k+'='+n*k)+' cm²',M('A_{neu}='+N(m*n)+'\\cdot '+N(m*k)+'='+N(n*k*m*m))+' cm²','Faktor '+M(par(m)+'^2='+N(m*m)));
+    }
+    case 'A03':case 'B11':case 'H01':{
+      const story=typ==='H01',match=typ==='B11', z=story?-Math.abs(A):A;
+      const one=[z,U,V],two=match?[-z,-U,-V]:story?[0,U,V]:l===0?[0,U,V]:['abs',U,V,-z];
+      const terms=order(M(sp(z,U,V)),M(sp(-z,-U,-V)));
+      let q=story?'Eine Kugel steigt beim Wurf und fällt wieder. Welcher Verlauf passt um den höchsten Punkt? Begründe.':
+        match?'Ordne die Terme den Graphen zu.\n'+terms.join(' und '):'Welcher Graph ist eine Parabel? Begründe.';
+      const name=pos&&!match?'B':'A';
+      q+=' A ist durchgezogen, B gestrichelt.';
+      return grid(out(q,name,match?'Prüfe Öffnung und Scheitelpunkt.':story?'Die Steigung wechselt von positiv zu negativ.':'Die Parabel hat zwei symmetrische, gekrümmte Äste.',
+        match?'A gehört zu '+M(sp(z,U,V))+', B zu '+M(sp(-z,-U,-V))+'.':'Graph '+name+' hat den Scheitelpunkt '+M(pt(U,V,'S'))+'.'),match?[one,two]:order(one,two));
+    }
+    case 'A07':{
+      const vs=xs.map(f),D=delta(vs);
+      return tab(out('Prüfe die Tabelle mit zweiten Differenzen. Gib a an.',2*a,'Differenzen: '+seq(D),'Zweite Differenzen: '+seq(delta(D)),M('2a='+N(2*a))+' ist konstant. Also '+M('a='+N(a))+'.'),xs);
+    }
+    case 'B08':{
+      const y=-Math.sign(A)*Math.abs(V), pts=[-2,-1,0,1,2].map(j=>[U+j,y+A*j*j]).filter(p=>Math.abs(p[1])<=5);
+      return grid(out('Skizziere mit der Schrittregel.\n'+eq(sp(A,U,y)),pts,M(pt(U,y,'S')),'Änderungen: '+seq([A,3*A,5*A])+'.','Spiegle an '+M('x='+U)+'.'),[[A,U,y]],pts,{blank:true});
+    }
+    case 'B10':return grid(out('Ergänze die Achsen zu '+eq(sp(A,U,V))+'. Ein Kästchen entspricht 0,5.',[U,V],M(pt(U,V,'S')),'Vom Scheitelpunkt zum Ursprung: '+horiz(-U)+', '+vert(-V)+'.'),[[A,U,V]],[[U,V]],{noAxes:true});
+    case 'B12':return out(normal+'. Verschiebe um '+horiz(U)+' und '+vert(V)+'. Gib den neuen Term an.',[a,d+U,e+V],vertex,M(pt(d+U,e+V,'S_{neu}')),eq(sp(a,d+U,e+V)));
+    case 'B13':{
+      const X=pos?1:-1,Y=-X;
+      return out((l===2?fun:normal)+'. Spiegle an der '+(pos?'x':'y')+'-Achse. Gib den Term an.',[a*Y,d*X,e*Y],...l===2?[square,normal]:[],vertex,M(pt(d*X,e*Y,'S_{neu}')),eq(sp(a*Y,d*X,e*Y)));
+    }
+    case 'C07':{
+      const L=l===2&&pos?d+1:d-k,H=d+k+1,T=L>d?[L,H]:[L,d,H],ys=T.map(f);
+      return out('Bestimme Minimum und Maximum mit Stellen auf '+M(range(L,H))+'.\n'+(l===2?fun:normal),[Math.min(...ys),Math.max(...ys)],vertex+(L>d?' liegt außerhalb.':' liegt im Intervall.'),...T.map(x=>M('f('+x+')='+N(f(x)))),...['Minimum','Maximum'].map((w,i)=>w+' bei '+M(pt(T[ys.indexOf(i?Math.max(...ys):Math.min(...ys))],i?Math.max(...ys):Math.min(...ys)))));
+    }
+    case 'D01':return out('Bestimme a, b und c.\n'+(l===0?fun:l===1?normal:eq(nf(a,0,c)+'+'+par(b)+'x')),[a,b,c],fun,M('a='+N(a)+',\\ b='+N(b)+',\\ c='+N(c)));
+    case 'D03':return out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+fun,[a,d,e],M(coef(a)+'(x^2'+addN(-2*d)+'x)'+addN(c)),square,normal,vertex);
+    case 'D04':return out('Berechne den Scheitelpunkt direkt aus den Koeffizienten.\n'+fun,[d,e],M('d=\\frac{'+N(-b)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+d+')='+N(e)),vertex);
+    case 'D05':{
+      const B=pos?-b:b,C=pos?c:c+k;
+      return out('Vergleiche Achsen und y-Achsenabschnitte.\n'+fun+'\n'+eq(nf(a,B,C),'g'),[d,c,-B/(2*a),C],M('x=-b/(2a)'),M('f{:}\\ x='+d+',\\ f(0)='+N(c)),M('g{:}\\ x='+N(-B/(2*a))+',\\ g(0)='+N(C)),pos?'Nur die Achse wechselt die Seite, der Abschnitt bleibt.':'Die Achse bleibt. Der Abschnitt wächst um '+k+'.');
+    }
+    case 'D06':return out('Welcher Term ist gleichwertig zu '+M(sp(a,d,e))+'? Begründe.\n'+order(M(nf(a,b,c)),M(nf(a,-b,c))).join(' oder '),[a,b,c],M(coef(a)+'(x^2'+addN(-2*d)+'x+'+d*d+')'+addN(e)),fun,'Der '+(pos?'zweite':'erste')+' Term passt.');
+    case 'D07':return out('Korrigiere die Umformung.\n'+fun+'\n'+M('='+sp(a,d,e+k)),e,'Die Konstante rechts ist '+M(N(c+k))+' statt '+M(N(c))+'.',square,normal);
+    case 'D08':{
+      const j=int(0,2),z=a*r*s;giv.j=j;
+      return out('Was eignet sich zum Ablesen '+['der Nullstellen','des Scheitelpunkts','des y-Achsenabschnitts'][j]+'? Begründe und lies ab.\n'+R.shuffle([prod(r,s,a),sp(a,d,-a*k*k),nf(a,b,z)]).map(M).join('\n'),[[r,s],[d,-a*k*k],z][j],['Produktform, denn jeder Faktor kann null werden.','Scheitelpunktform, denn das Quadrat wird bei d null.','Allgemeine Form, denn bei null bleibt nur die Konstante.'][j],[roots(r,s),M(pt(d,-a*k*k,'S')),M('f(0)='+N(z))][j]);
+    }
+    case 'E03':case 'E04':case 'E05':case 'E06':case 'E12':{
+      const id=typ==='E12'?pick(['E03','E04','E05','E06']):typ;
+      const u=id==='E03'?0:d, p=id==='E05'?0:u-k,w=id==='E05'?d:u+k;
+      const t=id==='E05'?nf(a,-a*w,0):id==='E06'?prod(p,w,a):sp(a,u,-a*k*k);
+      const lines=id==='E05'?['Klammere x aus.',M('0='+coef(a)+'x(x'+addN(-w)+')')]:id==='E06'?['Nullprodukt, da zwei Faktoren vorliegen.',M('0=x'+addN(-p))+' oder '+M('0=x'+addN(-w))]:['Nur ein Quadrat. Isoliere es.',M(sp(1,u,0)+'='+k*k),M('x='+(u?u:'')+'\\pm '+k)];
+      return out('Bestimme die Nullstellen.'+(typ==='E12'?' Begründe dein Verfahren.':'')+'\n'+eq(t),[p,w],...lines,roots(p,w));
+    }
+    case 'E09':return out('Bestimme die Nullstellen durch quadratische Ergänzung.\n'+eq(nf(a,b,a*r*s)),[r,s],M('0='+nf(1,-2*d,r*s)),M(nf(1,-2*d,d*d)+'='+N(-r*s)+'+'+d*d),M(sp(1,d,0)+'='+k*k),roots(r,s));
+    case 'E10':{
+      const D=pick([-k,0,k]);giv.D=D;
+      return out('Wie viele reelle Nullstellen gibt es? Nutze die pq-Formel.\n'+eq(nf(a,b,a*(d*d-D))),1+Math.sign(D),M('0='+nf(1,-2*d,d*d-D)),M('R='+par(d)+'^2-'+par(d*d-D)+'='+N(D)),['Keine Nullstelle.','Eine doppelte Nullstelle.','Zwei Nullstellen.'][1+Math.sign(D)]);
+    }
+    case 'E14':{
+      const z=n*n+1+(k-1)%(2*n), scale=10**l, lo=Math.floor(Math.sqrt(z)*scale)/scale,hi=lo+1/scale;
+      return out('Grenze die positive Nullstelle bis auf '+M(N(1/scale))+' ein.\n'+eq(nf(1,0,-z)),[lo,hi],...Array.from({length:l+1},(_,i)=>{const x=Math.floor(Math.sqrt(z)*10**i)/10**i;return M(N(x)+'^2<'+z+'<'+N(x+10**-i)+'^2')}),M(N(lo)+'<x<'+N(hi)));
+    }
+    case 'E15':case 'F10':case 'F11':case 'F12':{
+      const u=typ==='F12'?d:r,v=typ==='F12'?d:s,x=v+1,y=a*(x-u)*(x-v),given=typ==='E15'||typ==='F10';
+      return out((typ==='F12'?'Doppelte Nullstelle '+M('x='+d):'Nullstellen '+roots(u,v))+', '+(given?M('a='+N(a)):M(pt(x,y,'P')))+'. Gib '+(typ==='E15'?'die Produktform':'die allgemeine Form')+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),...typ==='E15'?[]:[eq(nf(a,-a*(u+v),a*u*v))]);
+    }
+    case 'F03':return out('Bestimme e mit '+P(d+k)+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
+    case 'F04':return out('Finde alle d mit '+P(d+k)+'.\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
+    case 'F07':return tab(out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Die äußeren Werte sind gleich.',vertex,M(N(f(d+1))+'=a'+addN(e)),normal),xs);
+    case 'F08':case 'F09':case 'F13':{
+      const j=l?U:0, known=typ==='F08',few=typ==='F13'&&pos, X=known||few?[j,j+1]:[j,j+1,j+2];
+      const m=f(j+1)-f(j), w=f(j+2)-f(j+1);
+      const q=(typ==='F13'?'Ist die Parabel eindeutig? Begründe.':'Bestimme die allgemeine Form.')+'\n'+X.map(P).join(', ')+(known?', '+M('a='+N(a)):'');
+      if(few)return out(q,false,'Nein. Beide Terme passen:',fun,eq(nf(a+4,b-4*(2*j+1),c+4*j*(j+1))),'Die Differenz verschwindet an beiden Stellen.');
+      return out(q,typ==='F13'?true:[a,b,c],...typ==='F13'?['Ja, drei verschiedene Stellen und ein quadratischer Term.']:[],
+        M('f(x)=ax^2+bx+c'),...X.map(x=>M(N(f(x))+'='+(x?coef(x*x)+'a'+(x<0?'':'+')+coef(x)+'b+':'')+'c')),'Subtrahiere die Nachbargleichungen.',M(N(m)+'='+coef(2*j+1)+'a+b'),...known?[]:[M(N(w)+'='+coef(2*j+3)+'a+b'),M('2a='+N(w-m)+',\\ a='+N(a))],M('b='+N(m)+'-'+par((2*j+1)*a)+'='+N(b)),M('c='+N(f(j))+'-'+par(a*j*j+b*j)+'='+N(c)),fun);
+    }
+    case 'F14':return out('Bestimme b für die Nullstelle '+M('x='+d)+'.\n'+eq(nf(a,0,-a*d*d-k*d)+'+bx'),k,M('0='+N(-k*d)+'+b\\cdot '+par(d)),M('b='+k));
+    case 'G05':case 'G06':{
+      const same=typ==='G05',B=same?a:-a,L=same?b+k:b+4*a*d,C=same?c-k*d:c-2*a*r*s, X=same?[d]:[r,s];
+      const lines=[];
+      if(same)lines.push(M('0='+lin(k,-k*d)),M('x='+d));else pq(2*a,b-L,c-C,lines);
+      return out('Berechne die Schnittpunkte.\n'+fun+'\n'+eq(nf(B,L,C),'g'),X.map(x=>[x,f(x)]),M('f(x)=g(x)'),...lines,...X.map(x=>M('f('+x+')='+N(f(x)))+', '+P(x)));
+    }
+    case 'G09':return out('Wo liegt der Graph über '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],M(sp(1,d,0)+'='+k*k),roots(r,s),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
+    case 'H02':case 'H04':case 'H06':case 'H07':case 'H14':{
+      const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
+      giv.J=J;
+      const info='Bogen in m, x waagerecht, Boden bei Höhe null.\n'+arch+'\n';
+      if(typ==='H02')return out('Ein symmetrischer Bogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Wähle Achsen und gib Fußpunkte und Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
+      if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
+      if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,M(sp(1,D,0)+'='+k*k),roots(D-k,D+k),M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
+      const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2,top=y(B)+(pos?.5:-.5);
+      if(typ==='H07')return out(info+'Ein rechteckiger Transport ist '+M(N(top))+' m hoch und reicht von '+M('x='+L)+' bis '+M('x='+B)+'. Passt er?',top<=y(B),M('f('+L+')='+N(y(L)))+' m',M('f('+B+')='+N(y(B)))+' m',top<=y(B)?'Ja, beide Ecken passen.':'Nein, rechts ist es zu eng.');
+      const err=int(1,5)/10;giv.err=err;
+      return out(info+'Bei '+M('x='+B)+' m misst man '+M(N(y(B)+err))+' m. Passt das bis auf 0,3 m?',err<=.3,M('f('+B+')='+N(y(B)))+' m','Abweichung '+M(N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
+    }
+    case 'H10':{
+      const t=(n+k)/4, dt=k/4;
+      return out('Flughöhe in m nach t Sekunden:\n'+M('h(t)='+sp(-5,t,5*t*t,'t'))+'. Wann werden '+M(N(5*(t*t-dt*dt)))+' m erreicht?',[t-dt,t+dt],M('(t-'+N(t)+')^2='+N(dt*dt)),M('t='+N(t)+'\\pm '+N(dt)),'Nach '+M(N(t-dt))+' s und '+M(N(t+dt))+' s.');
+    }
+    case 'H11':{
+      const lines=[];pq(1,k,-n*(n+k),lines);
+      return out('Ein Rechteck hat '+n*(n+k)+' cm² Fläche. Eine Seite ist '+k+' cm länger. Bestimme beide Seiten.',[n,n+k],M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
+    }
+    case 'H12':{
+      const w=2*n+k;
+      return out('Mit '+4*w+' m Zaun werden drei Seiten eines Rechtecks an einer Mauer eingezäunt. Bestimme die Maße für die größte Fläche.',[w,2*w,2*w*w],M('0<x<'+2*w),M('A(x)=x('+4*w+'-2x)'),M('='+sp(-2,w,2*w*w)),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
+    }
+    case 'I04':{
+      const high=a<0,z=pos?e:e+(high?-1:1);
+      return out('Gilt für alle x die Aussage '+M('f(x)'+(high?'\\le ':'\\ge ')+N(z))+'? Begründe.\n'+(l===2?fun:normal),!!pos,normal,vertex,pos?'Ja, der quadratische Anteil ist immer '+(high?'nicht positiv.':'nicht negativ.'):'Nein. Gegenbeispiel: '+M('f('+d+')='+N(e))+'.');
+    }
+    default:throw Error(typ);
+  }
+}
+
+return vertiefung;
+}
+if(typeof module!=='undefined')module.exports=neueAufgaben;
+const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq});
 function task(R,typ,l,tr,k=0){
+  if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
   const {int,pick,sign}=R, advanced=l===2, base=l===0;
   const nz=(n=4)=>sign()*int(1,n), half=()=>sign()*(int(0,3)+.5);
   let show;   // gedruckte Lösungszeilen bei Wertetabellen
@@ -2443,8 +2643,10 @@ function task(R,typ,l,tr,k=0){
   return {typ,l,q,sol,giv:{a,d,e,...extra},ans,graph,table,show};
 }
 
+const allTypes=types;
 function makeSheet(s){
-  const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
+  const types=s.previous?alt:allTypes;
+  const code=s.previous||encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
   const single=types[s.choice-blocks.length], mixed=!s.choice;
   const order=[];
   if(single)while(order.length<n/2)order.push(single);
@@ -2473,13 +2675,13 @@ function makeSheet(s){
   for(const type of order){
     const typ=type.id,items=[];
     // Im gemischten Blatt bereitet Teil a die einzige Anwendung in b vor.
-    const intro=mixed&&({H03:'F05',H05:'A08',H08:'C06',H09:'E07'})[typ];
+    const intro=mixed&&({H03:'F05',H05:'A08',H08:'C06',H09:'E07'})[typ] || (mixed && typ.startsWith('H') ? ({1:'A10',2:'B05',3:'C06',4:'E04',5:'D03',6:'G09'})[type.block]:null);
     for(let i=0;i<2;i++){
       let t,key,fn;
       for(let j=0;j<120;j++){
         t=task(R,intro&&i===0?intro:typ,s.d,s.tr,i);
         // Zufällige Grenzen, die gar nicht im Auftrag stehen, sind keine neue Aufgabe.
-        key=JSON.stringify([t.q,t.graph&&[t.giv.a,t.giv.d,t.giv.e,t.graph],t.table]);
+        key=JSON.stringify([t.q,t.extraTask?t.graph:t.graph&&[t.giv.a,t.giv.d,t.giv.e,t.graph],t.table]);
         // Beim Zeichnen möglichst jedes Mal eine andere Parabel, nicht nur andere x-Werte.
         if(t.graph?.mode==='draw')fn='f'+[Math.abs(t.giv.a),t.giv.d,t.giv.e];else fn=null;
         if(!seen.has(key)&&(!fn||j>60||!seen.has(fn)))break;
@@ -2493,7 +2695,7 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
+return {previous,types,byId,blocks,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
 })();
 if(typeof module!=='undefined')module.exports=MT;
 
@@ -2503,7 +2705,7 @@ if(typeof module!=='undefined')module.exports=MT;
 const {$,esc,seg}=MTC;
 const THEMA=8, BASE='../../';                 // Themen-Kennung in der Blattnummer (src/themen.js)
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
-const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 3-482193
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,st.previous?1:VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
   {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
@@ -2577,6 +2779,7 @@ var KASTEN = {
   H09: d => [d === 2 ? 'Setze $h(t)$ gleich der gesuchten Höhe und bringe alles auf eine Seite.' : 'Am Boden ist die Höhe null. Setze also $h(t)=0$.', 'Teile durch $-5$ und löse mit der pq-Formel.', 'Nur eine Zeit nach dem Start ist sinnvoll.']
 };
 if (typeof module !== 'undefined') module.exports = KASTEN;
+for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
 /* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
    Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
    Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
@@ -2600,7 +2803,7 @@ function controls(){
   $('anl').checked=anl;
 }
 function regen(){
-  view='A';st.seed=random();
+  view='A';delete st.previous;st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
   controls();build();
 }
@@ -2618,12 +2821,31 @@ function tableHTML(t,show=false){
   if(!t.table)return '';
   const {xs,ys,free,holes}=t.table;
   return `<table class="wt eng gap">${[xs,ys].map((vs,i)=>'<tr><td>'+K(i?'y':'x')+'</td>'+vs.map((v,j)=>{
-    const blank=i?!holes.includes(j):free||holes.includes(j);
+    const blank=!t.table.filled&&(i?!holes.includes(j):free||holes.includes(j));
     const size=xs.length===7&&String(v).length>5?' style="font-size:7pt"':'';
     return '<td><span'+size+' class="'+(blank?'lv'+(show?' v':''):'')+'">'+K(MT.N(v))+'</span></td>';
   }).join('')+'</tr>').join('')}</table>`;
 }
+// Zusätzliche Zeichnungen. Reine Daten im Blatt, erst beim Anzeigen zu Kurven machen.
+function weitereFigur(t,solution){
+  const {curves,points,blank,noAxes,inverse,maxY}=t.graph;
+  const x={min:-3.5,max:3.5,box:2}, y=maxY?{min:-2,max:maxY,step:2,box:2}:{min:-5,max:5,box:2};
+  const graphs=curves.flatMap(([p,u,v,w],i)=>{
+    if(!solution&&(blank||inverse&&i))return [];
+    const f=p==='line'?x=>u*x+v:p==='abs'?x=>w*Math.abs(x-u)+v:
+      p==='exp'?x=>u*v**x+w:p==='log'?x=>Math.log((x-w)/u)/Math.log(v):
+      p===0?x=>u*x+v:x=>p*(x-u)**2+v;
+    return [{f,dash:!!i}];
+  });
+  const lines=inverse&&solution?[{x1:-3,y1:-3,x2:3,y2:3,dash:true}]:[];
+  const svg=MTK.draw({x,y,graphs,lines,lsg:solution,axes:!noAxes||solution,
+    points:solution?points.map(([x,y])=>({x,y})):[]}).svg;
+  const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([x,y])=>'$('+MT.N(x)+'|'+MT.N(y)+')$'),
+    say:i=>'Punkt '+data.names[i]};
+  return {svg,data};
+}
 function figure(t,solution){
+  if(t.graph?.mode==="extra")return weitereFigur(t,solution);
   const {a,d,e}=t.giv,{mode,scale,m,n,hideLine,second,target,given,points}=t.graph;
   const f=x=>a*(x-d)**2+e, graphs=[], lines=[];
   const x={min:-3.5*scale,max:3.5*scale,step:scale,box:2};
@@ -2800,7 +3022,7 @@ function bind(t,el){
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
-  const i=/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
+  const i=b.film>=0?b.film:/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
   return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',

@@ -1,6 +1,7 @@
 /* Animationen Quadratische Funktionen: Parabel verändern, Schnittpunkte, Durchfahrt. Aufbau siehe shared/experiment.js.
    Alle Werte gehören zu eigenen Beispielen, nie zur aktuellen Aufgabe. */
 /*@include shared/experiment.js*/
+/*@include shared/lernkurve.js*/
 if (typeof module !== 'undefined') { var MTE = require('../../shared/experiment.js'); }
 var MTA = (function () {
 'use strict';
@@ -132,7 +133,60 @@ const durchfahrt = {
       ok: v => near(v.u, u), tipp: v => v.u > u ? 'Hier stößt die rechte Ecke an den Bogen.' : 'Es geht noch weiter nach rechts.' };
   } };
 
-const liste = [parabel, schnitte, durchfahrt];
+
+const {film,bild}=(typeof module==='undefined'?lernkurve:require('../../shared/lernkurve.js'))(MTE);
+const feld=(X,Y,x,y,w,h,col)=>'<rect x="'+X(x)+'" y="'+Y(y+h)+'" width="'+(X(x+w)-X(x))+'" height="'+(Y(y)-Y(y+h))+'" fill="'+col+'" fill-opacity=".26" stroke="'+col+'" stroke-width="3"/>';
+const ergaenzen=film('Streifenbreite',[0,1,2,3,4],['Grundquadrat','zwei Streifen'],
+  p=>'$x^2'+(p?' + '+z(2*p)+'x':'')+'=(x'+pm(p)+')^2'+pm(-p*p)+'$',
+  p=>bild([-1,9],[-1,9],[],[4+p,4,x=>x-4],{
+    hinter:(X,Y)=>feld(X,Y,0,0,4,4,C.blau)+feld(X,Y,4,0,p,4,C.gruen)+feld(X,Y,0,4,4,p,C.gruen)+feld(X,Y,4,4,p,p,C.rot),
+    marken:[{x:2,y:2,t:'x²',pos:'o'},...(p?[{x:4+p/2,y:4+p/2,t:s(p*p),col:C.rot,pos:'u'}]:[])]}),
+  p=>'Die beiden grünen Streifen sind je '+s(p)+' breit. Das orange Eckstück hat Fläche '+s(p*p)+'. Ziehe es nach rechts. Was musst du wieder abziehen?',
+  [[0,'Das blaue Quadrat hat Seitenlänge x. Im Bild ist x gleich 4.'],[1,'Verteile 2x auf zwei Streifen der Breite 1. Im großen Quadrat fehlt die Ecke.'],[2,'Für 4x ist jeder Streifen 2 breit. Die zusätzliche Ecke hat Fläche 4. Ziehe diese wieder ab.'],[3,'Für 6x ergänzt du 9. Die Hälfte des Faktors vor x ist die Streifenbreite.']],
+  p=>'Ergänze $x^2+'+2*p+'x$ zu einem Quadrat. Stelle die passende Streifenbreite ein.',
+  ()=> 'Verteile den Faktor vor x gleichmäßig auf zwei Streifen.');
+
+const schritte=film('Abstand',[0,1,2,3,4],['Normalparabel','Höhenschritte'],
+  p=>'$f(x)=x^2,\\quad f('+z(p)+')='+z(p*p)+'$',
+  p=>{
+    const lines=[];
+    for(let i=0;i<p;i++){
+      const b=Math.min(i+1,p);
+      lines.push({x1:i,y1:i*i,x2:b,y2:i*i,col:C.gruen,w:5},{x1:b,y1:i*i,x2:b,y2:b*b,col:C.gruen,w:6});
+    }
+    return bild([-5,5],[-2,18,2],[x=>x*x],[p,p*p],{lines,vor:(X,Y)=>'<circle cx="'+X(-p)+'" cy="'+Y(p*p)+'" r="10" fill="'+C.rot+'"/>'});
+  },p=>'Bei Abstand '+s(p)+' ist die Höhe '+s(p*p)+'. '+(p?'Der letzte Schritt nach oben misst '+s(2*p-1)+'.':'Beginne im Scheitelpunkt.')+' Links gilt dieselbe Regel.',
+  [[0,'Beginne im Scheitelpunkt.'],[1,'Eine Einheit nach rechts, eine nach oben.'],[2,'Noch eine nach rechts, diesmal drei nach oben. Die Höhe ist jetzt 4.'],[3,'Der nächste Höhensprung beträgt fünf. Die ungeraden Zahlen liefern die Quadratzahlen.']],
+  p=>'Bei welchem Abstand beträgt der letzte Höhensprung '+(2*p-1)+'?',
+  ()=> 'Vergleiche zwei benachbarte Quadratzahlen.');
+
+const faktoren=film('Zweite Nullstelle',[-2,-1,0,1,2,3],['Produkt','Symmetrieachse'],
+  p=>'$f(x)=(x+2)(x'+pm(-p)+')$',
+  p=>bild([-5,5],[-8,4], [x=>(x+2)*(x-p)],[p,0],{lines:[{x:(p-2)/2,col:C.gruen,dash:true}],marken:[{x:-2,y:0,t:'x₁',pos:'lo'},{x:p,y:0,t:'x₂',pos:'ru',col:C.rot}]}),
+  p=>'Die erste Nullstelle bleibt bei −2. Die zweite liegt bei '+s(p)+'. Die Symmetrieachse verläuft genau in der Mitte bei '+s((p-2)/2)+'.',
+  [[-2,'Beide Faktoren sind gleich. Die Parabel berührt die x-Achse.'],[0,'Ziehe die zweite Nullstelle in den Ursprung. Der zweite Faktor ist jetzt x.'],[2,'Die Nullstellen liegen symmetrisch zum Ursprung. Die y-Achse ist die Symmetrieachse.']],
+  p=>'Lege die Symmetrieachse auf $x='+z((p-2)/2)+'$.',
+  ()=> 'Spiegle die feste Nullstelle an der gesuchten Achse.');
+
+const paar=film('Höhe von g',[-2,0,1,2,3,4],['f nach oben','g nach unten'],
+  p=>'$f(x)=x^2,\\quad g(x)=-x^2'+pm(p)+'$',
+  p=>bild([-5,5],[-4,6],[x=>x*x,x=>p-x*x],[0,p,(x,y)=>y],{
+    marken:(p>0?[-1,1]:p===0?[0]:[]).map((w,i)=>({x:w*Math.sqrt(p/2),y:p/2,t:'S'+(i?'₂':'₁'),pos:i?'ro':'lo'}))}),
+  p=>p<0?'Keine gemeinsamen Punkte. g liegt überall unter f.':p===0?'Beide berühren sich im Ursprung.':'Gleichsetzen ergibt $2x^2='+z(p)+'$. Beide Schnittpunkte liegen auf Höhe '+s(p/2)+'.',
+  [[-2,'Die Graphen sind getrennt. Ziehe den Scheitelpunkt von g nach oben.'],[0,'Im Ursprung stimmen beide Höhen erstmals überein.'],[2,'Jetzt entstehen zwei Schnittpunkte. Die x-Werte sind entgegengesetzt.'],[4,'Beide Schnittpunkte wandern nach außen und nach oben.']],
+  p=>'Stelle die gemeinsame Höhe '+s(p/2)+' der Schnittpunkte ein.',
+  ()=> 'Addiere die beiden Funktionsterme. Die Quadrate fallen weg.');
+
+const flaeche=film('Tiefe in m',[1,2,3,4,5,6,7,8,9],['Fläche in m²','Grundriss in m'],
+  p=>'$A(x)=x(20-2x)$',
+  p=>bild([-1,11,1,2],[-10,60,10,3],[x=>x*(20-2*x)],[p,p*(20-2*p)],{
+    lines:[{x:p,dash:true}],hinter:(X,Y)=>feld(X,Y,0,0,(20-2*p)/2,p*10/3,C.gruen)}),
+  p=>'Tiefe '+s(p)+' m, Breite '+s(20-2*p)+' m. Fläche '+s(p*(20-2*p))+' m². Im grünen Grundriss entspricht ein Kästchen 1 m.',
+  [[1,'20 m Zaun reichen für drei Seiten. Die vierte Seite liegt an der Mauer. Der Punkt zeigt die Fläche.'],[3,'Jeder Meter mehr Tiefe kostet zwei Meter Breite. Die Fläche wächst zunächst.'],[5,'Der Scheitelpunkt liegt bei 5. Mit 5 m Tiefe und 10 m Breite sind es 50 m².'],[7,'Jetzt geht mehr Breite verloren, als die zusätzliche Tiefe ausgleicht.']],
+  p=>'Finde die Tiefe bei einer Grundstücksbreite von '+(20-2*p)+' m.',
+  ()=> 'Ziehe die Breite von 20 ab. Der Rest reicht für zwei gleich lange Seiten.');
+
+const liste = [parabel, schnitte, durchfahrt, ergaenzen, schritte, faktoren, paar, flaeche];
 return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, par, schnitt, platz, bogen };
 })();
 if (typeof module !== 'undefined') module.exports = MTA;

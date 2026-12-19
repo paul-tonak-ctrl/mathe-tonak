@@ -51,7 +51,7 @@
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#%ID%-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
 </aside>
 
@@ -66,7 +66,7 @@
 </div>
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
-<div class="ani" id="ani"><b class="t">Animationen</b><button>Plus oder mal?</button><button>Grenze erreichen</button><button>Kurve verändern</button><button>Was ist der Logarithmus?</button></div>
+<div class="ani" id="ani"><b class="t">Animationen</b><button>Plus oder mal?</button><button>Grenze erreichen</button><button>Kurve verändern</button><button>Was ist der Logarithmus?</button><button>Verdopplung und Halbwertszeit</button><button>Zwei Prognosen</button><button>Zwei Wachstumsmodelle</button><button>Umkehrgraph</button><button>Zinseszins</button></div>
 /*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
@@ -97,11 +97,11 @@
 const {$,esc,seg}=MTC;
 const THEMA=%ID%, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
-const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 3-482193
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,st.previous?1:VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
   {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
-const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
+const fest=s=>esc(s).replaceAll('＄','$').replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-exponential10-2';
@@ -118,6 +118,7 @@ const block=()=>single()?.block||st.choice;
 const title=()=>single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/exponential/kasten.js*/
+for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
 /*@include shared/kasten.js*/
 function controls(){
   // Gemischt gibt es mit und ohne Logarithmus, „Ziel durch Probieren“ nur ohne. Die übrigen Bereiche gehören zu beiden.
@@ -131,7 +132,7 @@ function controls(){
   $('anl').checked=anl;
 }
 function regen(){
-  view='A';st.seed=random();
+  view='A';delete st.previous;st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl,log}))}catch(e){}
   controls();build();
 }
@@ -153,7 +154,9 @@ function tableHTML(t,show=false){
     return '<td><span class="'+(blank?'lv'+(show?' v':''):'')+'">'+K(MT.N(v))+'</span></td>';
   }).join('')+'</tr>').join('')}</table>`;
 }
+/*@include shared/weitere-figur.js*/
 function figure(t,solution){
+  if(t.graph?.mode==="extra")return weitereFigur(t,solution);
   const {a,b,c}=t.giv,{mode,step,points}=t.graph;
   const draw=mode==='draw',dots=mode.startsWith('dots');
   const x=draw?{min:-3.5,max:3.5,box:2}:{min:-.5,max:6.5,box:2};
@@ -232,7 +235,7 @@ function bind(t,el){
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
-  const i=/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1;
+  const i=b.film>=0?b.film:/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1;
   return {head:text((t.story?t.story+'\n':'')+t.q),typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',

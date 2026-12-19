@@ -107,6 +107,7 @@ function draw(spec) {
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
+  if(spec.axes===false){axes='';labs='';}
   let clip = '', top = '';
   for (const g of spec.graphs || []) {
     const a = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max);

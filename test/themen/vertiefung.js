@@ -1,0 +1,130 @@
+// Gegenproben für die beiden Erweiterungen. Alle alten Stichproben bleiben unverändert.
+const assert=require('node:assert/strict');
+const katex=require('../../docs/katex/katex.min.js');
+const seen=new Set();
+function eq(x,y){
+  if(Array.isArray(y)){
+    assert.equal(x.length,y.length);
+    return y.forEach((v,i)=>eq(x[i],v));
+  }
+  if(typeof y==='number')assert(typeof x==='number'&&Math.abs(x-y)<1e-6,x+' statt '+y);
+  else assert.equal(x,y);
+}
+function check(t,quad){
+  const {typ,q,sol,giv,ans:v,l,table,graph}=t;
+  for(const s of [q,...sol]){
+    assert(s&&!/undefined|NaN|Infinity|Scheitel(?!punkt)|\+-|--/.test(s),s);
+    const formulas=[...s.matchAll(/\$((?:\\\$|[^$])+?)\$(?![A-Z]\d)/g)];
+    if(typ!=='B12')assert.equal(s.split('$').length%2,1);
+    for(const [,tex] of formulas)if(!seen.has(tex)){
+      katex.renderToString(tex,{strict:'error',throwOnError:true});seen.add(tex);
+    }
+  }
+  const {a,b,c,n,k,d,e,U,V,A,pos,m,z,tr}=giv;
+  const r=d-k,s=d+k, f=x=>a*(x-d)**2+e, j=l+1;
+  if(quad){
+    if(table)eq(table.ys,table.xs.map(f));
+    switch(typ){
+      case 'A01':{const factor=[2,k+1,1+k/2][l];return eq(v,[factor*n*(factor*k),factor**2])}
+      case 'A03':case 'H01':case 'B11':return eq(graph.curves[v==='A'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
+      case 'A07':return eq(v,f(1)-2*f(0)+f(-1));
+      case 'B08':assert(v.length>=3);return v.forEach(([x,y])=>eq(y,A*(x-U)**2-Math.sign(A)*Math.abs(V)));
+      case 'B10':return eq(v,graph.curves[0].slice(1));
+      case 'B12':case 'B13':return [-2,1,3].forEach(x=>eq(v[0]*(x-v[1])**2+v[2],typ==='B12'?f(x-U)+V:pos?-f(x):f(-x)));
+      case 'C07':{const ys=Array.from({length:2*k+2},(_,i)=>d-k+i).filter(x=>l!==2||!pos||x>d).map(f);return eq(v,[Math.min(...ys),Math.max(...ys)])}
+      case 'D01':case 'D06':case 'F08':case 'F09':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
+      case 'D03':case 'F07':return eq(v,[a,d,e]);
+      case 'D04':return eq(v,[d,f(d)]);
+      case 'D05':return eq(v,[d,f(0),pos?-d:d,f(0)+(pos?0:k)]);
+      case 'D07':return eq(v,f(d));
+      case 'D08':return eq(v,[[r,s],[d,-a*k*k],a*r*s][giv.j]);
+      case 'E03':case 'E04':case 'E05':case 'E06':case 'E12':{
+        const line=q.split('\n').pop().split('=')[1].slice(0,-1).replaceAll('{,}', '.')
+          .replace(/^-([x(])/,'-1*$1').replaceAll('^2','**2').replace(/([\d)])(?=[x(])/g,'$1*');
+        assert(/^[x\d.*()+-]+$/.test(line));assert.notEqual(...v);
+        return v.forEach(x=>eq(Function('x','return '+line)(x),0));
+      }
+      case 'E09':return v.forEach(x=>eq(f(x),e+a*k*k));
+      case 'E10':return eq(v,1+Math.sign(4*a*a*d*d-4*a*a*(d*d-giv.D)));
+      case 'E14':{const Z=+q.match(/\^2-(\d+)/)[1];assert(v[0]**2<Z&&v[1]**2>Z);return eq(v[1]-v[0],10**-l)}
+      case 'E15':case 'F10':case 'F11':case 'F12':return eq(v,[a,typ==='F12'?d:r,typ==='F12'?d:s]);
+      case 'F03':return eq(v,f(s)-a*k*k);
+      case 'F04':return v.forEach(x=>eq(a*(s-x)**2+e,f(s)));
+      case 'F13':return eq(v,(q.match(/\|/g)||[]).length===3);
+      case 'F14':return eq(a*d*d+v*d-a*d*d-k*d,0);
+      case 'G05':case 'G06':return v.forEach(([x,y])=>{eq(y,f(x));eq(y,typ==='G05'?f(x)+k*(x-d):f(x)-2*a*(x-r)*(x-s))});
+      case 'G09':return eq(v,[r,s,f(s+1)>f(s)]);
+      case 'H02':return eq(v,[k+2,(k+2)**2*giv.J]);
+      case 'H04':return eq(v,[l?n:0,(k+2)**2*giv.J]);
+      case 'H06':return eq(v/2,k);
+      case 'H07':return eq(v,!pos);
+      case 'H10':return v.forEach(t=>eq(5*t*((n+k)/2-t),5*((n+k)**2-k*k)/16));
+      case 'H11':eq(v[1]-v[0],k);return eq(v[0]*v[1],n*(n+k));
+      case 'H12':eq(2*v[0]+v[1],4*(2*n+k));eq(v[2],v[0]*v[1]);return eq(v[1],2*v[0]);
+      case 'H14':return eq(v,giv.err<=.3);
+      case 'I04':return eq(v,!!pos);
+      default:assert.fail(typ);
+    }
+  }
+  const F=x=>a*b**x,u=m**z;
+  switch(typ){
+    case 'B11':{let K=tr?100*n:n*[100,64,256][l],y=K;for(let i=0;i<=j;i++)y+=y*(tr?n:l?25:10)/100;return eq(v,[y,y-K])}
+    case 'B12':return eq(v,n*100*(1+(l===2?-n:n)/100)**2);
+    case 'C01':return eq(v,b);
+    case 'C09':return table.xs.forEach((x,i)=>eq(v[0]*v[1]**x,table.ys[i]));
+    case 'C10':return eq(v,[m**giv.x,giv.x**m]);
+    case 'C11':return eq(v,table.ys.every((y,i)=>y*table.xs[i]===table.ys[0]));
+    case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':return [-1,0,1].forEach(x=>eq(v[0]*v[1]**x+v[2],({D06:c*n*b**x,D07:n*b**x+c,D08:n*(b>1?2:b)**(x+Math.sign(c)*j),D09:n*m**(-x),D10:n*b**((j+1)*x)})[typ]));
+    case 'D12':return eq(v,F(j+k+1)/F(1));
+    case 'E03':return eq(a*v**j,F(j));
+    case 'E05':return eq(v,c>0);
+    case 'E06':case 'E07':return [0,1,2].forEach(x=>eq(v[0]*v[1]**x+v[2],F(x)+c));
+    case 'E08':return eq(v[0]*v[1],F(j+1));
+    case 'F06':return eq(m**v,l===1||l===2&&c<0?u/m**j:u*m**j);
+    case 'F07':return eq((m*m)**(v+c),u*u);
+    case 'F09':case 'F10':return typ==='F10'&&c<0?eq(v,null):eq(n*m**v,n*u);
+    case 'F11':return [0,1].forEach(x=>eq(v[0]*x+v[1],x+c+(l===1||l===2&&c<0?-1:1)*(x+j)));
+    case 'F12':return eq(m**(v+j)+m**v,(m**j+1)*u);
+    case 'F13':{const w=l===2&&c<0?-1:1;eq(v.length,w>0?2:1);return v.forEach(x=>eq(m**(2*x)-(u+w)*m**x+u*w,0))}
+    case 'F14':case 'G10':{const t=typ==='G10'?v[0]:v,B=l===2?1.5:2;eq(n*(2*B)**t,n*2**z*B**t);if(typ==='G10')eq(v[1],n*(2*B)**t);return}
+    case 'G03':return eq(v[3],v[0]*v[2]**j);
+    case 'G04':case 'G05':{const target=typ==='G04'?2:.5;return eq((tr?1+(target===2?1:-1)*n*j/100:target**(l?2:1))**(v/(tr?k:n)),target)}
+    case 'G06':return eq((1+v/100)**giv.period,c>0?2:.5);
+    case 'G08':return eq(.5**(v/n),tr&&l?n/20:.5**z);
+    case 'G11':return eq(v,[a+n*(j+1),a*1.5**(j+1)]);
+    case 'G12':return v.forEach(([x,y])=>{eq(y,graph.curves[0][2]**x+graph.curves[0][3]);eq(y,x*graph.curves[1][1]+graph.curves[1][2])});
+    case 'H01':return eq(v,[a,b,l?c:0]);
+    case 'H02':return v.forEach(([y,x])=>{const [,A,B,C]=graph.curves[0];eq(Math.log((y-C)/A)/Math.log(B),x)});
+    case 'H03':return eq(v,[l?c:0,F(1)>F(0)]);
+    case 'H04':return eq(v+c,u);
+    case 'I01':return eq(v,table.ys[2]===table.ys[0]*2**table.xs[2]);
+    case 'I02':return eq(v,table.ys.slice(1).map((y,i)=>y-table.ys[i]));
+    case 'I03':return eq(v,Math.abs(table.ys[2]/table.ys[1]-table.ys[1]/table.ys[0])<=.02);
+    case 'I04':return eq(v,Math.abs(c)<=2);
+    case 'I05':return eq(v,F(j)<=Math.max(.5,F(j)+c));
+    case 'I06':return eq(v,n*100*3**j/2**(j+k));
+    default:assert.fail(typ);
+  }
+}
+module.exports=check;
+module.exports.alt=(MT,slug)=>{
+  const quad=slug!=='exponential';
+  const register=require('fs').readFileSync(require.resolve('../../steckbriefe/aufgabenregister.md'),'utf8').split(/^## /m)[quad?1:2];
+  const rows=register.split(/\r?\n/).filter(s=>/^\| [A-I]\d\d /.test(s));
+  assert.equal(new Set(rows.map(s=>s.split('|')[1])).size,quad?103:101);
+  assert.equal(rows.filter(s=>s.includes('Umgesetzt · B')).length,quad?48:43);
+  for(const t of MT.types){
+    assert(rows.some(s=>s.startsWith('| '+t.id+' |')&&s.includes('Umgesetzt')&&s.includes('→ '+t.name+' |')),t.id);
+    assert(t.film<(quad?8:9));
+    if(!rows.some(s=>s.startsWith('| '+t.id+' |')&&s.includes('Umgesetzt · B')))continue;
+    for(let d=0;d<3;d++){
+      const items=MT.makeSheet({choice:t.choice,d,c:3,tr:false,seed:42}).groups.flatMap(g=>g.items);
+      assert.equal(new Set(items.map(x=>JSON.stringify([x.q.replaceAll('f(x)','y'),x.table,x.graph?.curves]))).size,12,t.id);
+    }
+  }
+  const snap=require('../snapshots/'+slug+'-v1.json');
+  for(const [code,hash] of Object.entries(snap)){
+    const sheet=MT.makeSheet(MT.previous(code));
+    assert.equal(require('crypto').createHash('sha1').update(JSON.stringify(sheet)).digest('hex').slice(0,12),hash,slug+' '+code);
+  }
+};

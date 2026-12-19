@@ -1,17 +1,15 @@
-/* Klasse 9 · Quadratische Funktionen. Nummern bleiben unabhängig von #3 und #7.
-   Auswahl 0 = gemischt, 1..6 = Bereich, 7..46 = Einzeltyp in fester Reihenfolge.
-   47 × 3 Stufen × 2 Hilfsmittel × 4 Längen × 880 Varianten = 992640 Nummern. */
+/* #8b · 7 Bereiche + 88 Einzeltypen. Alte Reihenfolge bis alt beibehalten. */
 var MT = (function () {
 'use strict';
 const TT = typeof MTT !== 'undefined' ? MTT : require('../../shared/terme.js');
-const CNT = [4,6,8,12], VAR = 880;
+const CNT = [4,6,8,12], VAR=438;
 const blocks = ['Gemischt','Zeichnen und Ablesen','Verschieben und Strecken','Eigenschaften','Nullstellen','Gleichung aufstellen','Schnittpunkte'];
 /* Häufige Grundaufgaben kommen in gemischten Blättern doppelt so oft dran. */
 const KERN = ['A10','B09','C01','B05','B06','A09','B07','C08','C10','E07','C09','F05','F06','G01','G03'];
 const types = [], byId = {};
-function add(block,id,name,tip,method,trap) {
+function add(block,id,name,tip,method,trap,film=-1) {
   const type = {block,id,name,choice:blocks.length+types.length,tip,method,trap};
-  types.push(type); byId[id]=type;
+  type.film=film; types.push(type); byId[id]=type;
 }
 add(3,'A02','Quadratische Terme erkennen','Löse zuerst die Klammern auf.','Fasse die Potenzen zusammen und prüfe den Faktor vor $x^2$.','Zwei quadratische Summanden können sich aufheben.');
 add(1,'A04','Tabelle der Normalparabel','Setze jeden Wert mit Vorzeichen ein.','Quadriere die Zahl. Vergleiche gegenüberliegende Stellen.','Das Quadrat einer negativen Zahl ist positiv.');
@@ -54,9 +52,67 @@ add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine 
 add(3,'H08','Höchster Punkt','Suche den Scheitelpunkt der Flugbahn.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
 add(4,'H09','Landung und Zielhöhe','Setze die Zielhöhe für $h(t)$ ein.','Löse mit der pq-Formel und prüfe die Zeiten am Modell.','Der Flug beginnt erst bei null Sekunden.');
 
+
+const alt=types.slice();
+add(3,"A01","Flächenwachstum","Wie viele Seiten ändern sich?","Multipliziere Länge und Breite jeweils mit dem Streckfaktor.","Die Fläche wächst mit dem Quadrat des Faktors.");
+add(1,"A03","Parabeln erkennen","Suche eine Symmetrieachse.","Vergleiche die Änderung der Steigung und den Verlauf beider Äste.","Ein Knick ist kein runder Tiefpunkt.");
+add(1,"A07","Zweite Differenzen","Sind die x-Abstände gleich?","Bilde die Differenzen benachbarter Werte und dann noch einmal deren Differenzen.","Bei einer Parabel ist die zweite Differenz konstant und ungleich null.");
+add(1,"B08","Skizzieren mit der Schrittregel","Beginne beim Scheitelpunkt.","Gehe jeweils eins nach rechts und der Reihe nach $a,3a,5a$ nach oben oder unten.","Spiegle alle Punkte an der Symmetrieachse.",4);
+add(1,"B10","Achsen ergänzen","Wo liegt der Scheitelpunkt im Bild?","Gehe von dort die beiden Koordinaten zum Ursprung zurück.","Beachte die Vorzeichen bei beiden Wegen.");
+add(1,"B11","Graphen und Terme zuordnen","Vergleiche die Öffnung.","Bestimme den Scheitelpunkt und prüfe den Abstand einen Schritt daneben.","Ordne jedem Graphen genau einen Term zu.");
+add(2,"B12","Parabel verschieben","Verschiebe zuerst den Scheitelpunkt.","Setze seine neuen Koordinaten in die Scheitelpunktform ein.","Der Streckfaktor bleibt gleich.",0);
+add(2,"B13","Achsenspiegelung","Welche Koordinate wechselt das Vorzeichen?","An der x-Achse wechselt der Funktionswert das Vorzeichen, an der y-Achse die Stelle.","An der x-Achse kehrt sich auch die Öffnung um.",0);
+add(3,"C07","Extrema im Intervall","Liegt der Scheitelpunkt im Intervall?","Vergleiche die Randwerte und gegebenenfalls den Wert am Scheitelpunkt.","Nenne auch die zugehörigen Stellen.");
+add(5,"D01","Koeffizienten bestimmen","Ordne nach fallenden Potenzen.","Lies in $ax^2+bx+c$ die Faktoren mit Vorzeichen ab.","Fehlende Summanden haben den Faktor null.");
+add(5,"D03","Quadratische Ergänzung","Klammere den Faktor vor dem Quadrat zuerst aus.","Halbiere den Faktor vor $x$ in der Klammer. Addiere und subtrahiere sein Quadrat.","Multipliziere die Korrektur mit dem ausgeklammerten Faktor.",3);
+add(3,"D04","Scheitelpunkt aus Koeffizienten","Lies a und b mit Vorzeichen ab.","Berechne $d=-b/(2a)$ und setze d in den Term ein.","Der konstante Summand ist der y-Achsenabschnitt.",3);
+add(2,"D05","Einfluss von b und c","Setze zuerst null ein.","Vergleiche die y-Achsenabschnitte und die Symmetrieachsen $x=-b/(2a)$.","Bei festem a hängt die Achse nur von b ab.");
+add(5,"D06","Gleichwertige Terme","Bringe alle Terme in dieselbe Form.","Multipliziere aus und vergleiche alle drei Koeffizienten.","Ein übereinstimmender Punkt reicht nicht.");
+add(5,"D07","Umformungsfehler finden","Prüfe das Quadrat der Klammer.","Vergleiche die konstante Zahl vor und nach dem Umformen.","Berücksichtige den Faktor vor der Klammer.",3);
+add(5,"D08","Geeignete Form wählen","Was sollst du ablesen?","Nutze die allgemeine Form für den y-Achsenabschnitt, die Produktform für Nullstellen und die Scheitelpunktform für das Extremum.","Begründe die Wahl mit dem gesuchten Wert.");
+add(4,"E03","Wurzelziehen","Isoliere das Quadrat.","Teile durch den Faktor vor dem Quadrat und ziehe die Wurzel.","Beachte beide Vorzeichen.");
+add(4,"E04","Nullstellen aus der Scheitelpunktform","Stelle das Quadrat frei.","Ziehe die Wurzel mit beiden Vorzeichen und löse nach x auf.","Verschiebe beide Lösungen um denselben Wert.");
+add(4,"E05","Ausklammern","Jeder Summand enthält x.","Klammere x aus und setze jeden Faktor einzeln gleich null.","Teilst du durch x, verlierst du eine Lösung.",5);
+add(4,"E06","Satz vom Nullprodukt","Ist das Produkt gleich null?","Setze jeden Faktor einzeln gleich null und löse beide Gleichungen.","Eine Summe darfst du so nicht zerlegen.",5);
+add(4,"E09","Nullstellen durch Ergänzen","Normiere die Gleichung.","Ergänze auf beiden Seiten das Quadrat des halben linearen Koeffizienten.","Ziehe die Wurzel mit beiden Vorzeichen.",3);
+add(4,"E10","Anzahl per pq-Formel","Teile zuerst durch a.","Prüfe das Vorzeichen von $(p/2)^2-q$ in der pq-Formel.","Bei null fallen beide Lösungen zusammen.");
+add(4,"E12","Lösungsweg auswählen","Prüfe die Struktur vor dem Ausmultiplizieren.","Suche ein Produkt, ein einzelnes Quadrat oder einen gemeinsamen Faktor. Sonst hilft die pq-Formel.","Begründe den kürzesten Weg.");
+add(4,"E14","Nullstelle eingrenzen","Beginne mit zwei benachbarten ganzen Zahlen.","Teste feinere Schritte und suche einen Vorzeichenwechsel.","Beide Grenzen müssen auf derselben Seite der Symmetrieachse liegen.");
+add(4,"E15","Linearfaktorform","Jede Nullstelle liefert einen Faktor.","Bilde zu jeder Nullstelle r die Klammer $(x-r)$.","Behalte den Leitkoeffizienten bei.",5);
+add(5,"F03","Vertikale Verschiebung","Setze die Koordinaten des Punktes ein.","Ziehe den Wert des quadratischen Teils vom gegebenen Funktionswert ab.","Setze die Stelle mit Vorzeichen ein.");
+add(5,"F04","Horizontale Verschiebung","Setze den gegebenen Punkt ein.","Isoliere das Quadrat und löse nach d auf.","Es kann zwei mögliche Achsen geben.");
+add(5,"F07","Term aus Tabelle","Suche gleiche Funktionswerte.","Ihre Mitte liefert die Achse. Lies den Scheitelpunkt ab und nutze einen weiteren Punkt für a.","Prüfe den Term mit einem dritten Wert.");
+add(5,"F08","Zwei Punkte und bekanntes a","Ziehe an beiden Punkten den quadratischen Anteil ab.","Bestimme aus den Restwerten wie bei einer Geraden b und c.","Benutze zwei verschiedene Stellen.");
+add(5,"F09","Parabel durch drei Punkte","Setze die drei Punkte in $ax^2+bx+c$ ein.","Eliminiere c durch Subtraktion. Löse dann das System für a und b.","Setze zum Schluss rückwärts ein.");
+add(5,"F10","Aus Nullstellen und a","Bilde zu jeder Nullstelle einen Faktor.","Multipliziere die Faktoren mit a und löse die Klammern auf.","Prüfe beide Nullstellen.",5);
+add(5,"F11","Zwei Nullstellen und ein Punkt","Schreibe zuerst die Produktform mit a.","Setze den dritten Punkt ein und teile durch das Klammerprodukt.","Der dritte Punkt darf keine der Nullstellen sein.",5);
+add(5,"F12","Doppelte Nullstelle","Die Parabel berührt die x-Achse.","Die doppelte Nullstelle liefert den Scheitelpunkt. Setze den weiteren Punkt ein.","Der Funktionswert am Scheitelpunkt ist null.",5);
+add(5,"F13","Eindeutigkeit prüfen","Wie viele verschiedene Stellen sind bekannt?","Drei Punkte mit verschiedenen Stellen legen höchstens eine Parabel fest. Prüfe, ob sie auf einer Geraden liegen.","Bei mehreren Möglichkeiten genügen zwei Gegenbeispiele.");
+add(5,"F14","Fehlender Koeffizient","An der Nullstelle ist der Funktionswert null.","Setze die Nullstelle ein und isoliere den fehlenden Faktor.","Prüfe das Ergebnis durch Einsetzen.");
+add(6,"G05","Parabeln mit gleichem a","Setze beide Terme gleich.","Die quadratischen Anteile fallen weg. Löse die lineare Gleichung.","Setze die Stelle für die zweite Koordinate ein.",6);
+add(6,"G06","Parabeln mit verschiedenem a","Setze beide Terme gleich.","Bringe alles auf eine Seite und bestimme die Nullstellen der Differenz.","Berechne zu jeder Stelle den gemeinsamen Wert.",6);
+add(6,"G09","Oberhalb einer Grenze","Bestimme zuerst die Schnittstellen mit der Grenze.","Teste zwischen den Schnittstellen und außerhalb jeweils einen Wert.","Bei einer strengen Ungleichung zählen die Randpunkte nicht mit.");
+add(1,"H01","Graph zur Situation","Achte auf Start und Ende.","Prüfe, ob die Höhe zuerst wächst oder fällt und wo sie maximal ist.","Nur der Verlauf während des Flugs zählt.");
+add(2,"H02","Koordinaten im Modell","Nutze die Symmetrie.","Wähle einen Ursprung und lege beide Achsen sowie die Einheit fest.","Alle Punkte müssen zum gleichen Ursprung passen.",2);
+add(3,"H04","Kennwerte deuten","Welche Größe steht auf welcher Achse?","Lies am Scheitelpunkt den Ort und die maximale Höhe ab.","Nenne zu jeder Größe die Einheit.",2);
+add(6,"H06","Breite in einer Höhe","Setze die Zielhöhe ein.","Bestimme beide Schnittstellen und bilde ihre Differenz.","Der Abstand zur Mitte ist nur die halbe Breite.",2);
+add(6,"H07","Passt das Fahrzeug?","Prüfe beide oberen Ecken.","Setze beide Randstellen ein und vergleiche die niedrigere Höhe mit der Fahrzeughöhe.","Die Höhe in der Mitte allein genügt nicht.",2);
+add(4,"H10","Zweimal auf Zielhöhe","Setze die Zielhöhe ein.","Löse die quadratische Gleichung und prüfe beide Zeiten.","Beachte Start und Ende des Flugs.");
+add(5,"H11","Geometrie als Gleichung","Bezeichne die kürzere Seite mit x.","Drücke die längere Seite durch x aus und nutze die Flächenformel.","Negative Längen entfallen.");
+add(3,"H12","Fläche maximieren","Drücke eine Seite durch die andere aus.","Stelle den Flächenterm auf und bringe ihn in Scheitelpunktform.","Prüfe die zulässigen Längen.",7);
+add(3,"H14","Modell überprüfen","Welche Stelle wurde gemessen?","Vergleiche den Modellwert mit dem Messwert und berechne den absoluten Fehler.","Vergleiche mit der vorgegebenen Toleranz.");
+add(3,"I04","Aussagen prüfen","Was müsste für alle x gelten?","Argumentiere mit der Scheitelpunktform oder finde ein Gegenbeispiel.","Ein einzelnes bestätigendes Beispiel ist kein Beweis.");
+
+// Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
+function previous(code){
+  const V=880;
+  if(!/^\d{6}$/.test(code)||+code>=(blocks.length+alt.length)*24*V)return null;
+  const i=Math.floor(+code/V);
+  return {choice:Math.floor(i/24),d:Math.floor(i/8)%3,tr:!!(i&4),c:i%4,seed:+code%V,previous:code};
+}
 const encode=s=>String(((((s.choice*3+s.d)*2+Number(s.tr))*4+s.c)*VAR)+s.seed).padStart(6,'0');
 function decode(code){
-  if(!/^\d{6}$/.test(code)||+code>=992640)return null;
+  if(!/^\d{6}$/.test(code)||+code>=(blocks.length+types.length)*24*VAR)return null;
   const n=Math.floor(+code/VAR);
   return {choice:Math.floor(n/24),d:Math.floor(n/8)%3,tr:!!(n&4),c:n%4,seed:+code%VAR};
 }
@@ -98,7 +154,10 @@ function pq(a,b,c,sol,x='x'){
   return xs;
 }
 
+/*@include themen/quadratische-funktionen/vertiefung.js*/
+const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq});
 function task(R,typ,l,tr,k=0){
+  if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
   const {int,pick,sign}=R, advanced=l===2, base=l===0;
   const nz=(n=4)=>sign()*int(1,n), half=()=>sign()*(int(0,3)+.5);
   let show;   // gedruckte Lösungszeilen bei Wertetabellen
@@ -493,8 +552,10 @@ function task(R,typ,l,tr,k=0){
   return {typ,l,q,sol,giv:{a,d,e,...extra},ans,graph,table,show};
 }
 
+const allTypes=types;
 function makeSheet(s){
-  const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
+  const types=s.previous?alt:allTypes;
+  const code=s.previous||encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
   const single=types[s.choice-blocks.length], mixed=!s.choice;
   const order=[];
   if(single)while(order.length<n/2)order.push(single);
@@ -523,13 +584,13 @@ function makeSheet(s){
   for(const type of order){
     const typ=type.id,items=[];
     // Im gemischten Blatt bereitet Teil a die einzige Anwendung in b vor.
-    const intro=mixed&&({H03:'F05',H05:'A08',H08:'C06',H09:'E07'})[typ];
+    const intro=mixed&&({H03:'F05',H05:'A08',H08:'C06',H09:'E07'})[typ] || (mixed && typ.startsWith('H') ? ({1:'A10',2:'B05',3:'C06',4:'E04',5:'D03',6:'G09'})[type.block]:null);
     for(let i=0;i<2;i++){
       let t,key,fn;
       for(let j=0;j<120;j++){
         t=task(R,intro&&i===0?intro:typ,s.d,s.tr,i);
         // Zufällige Grenzen, die gar nicht im Auftrag stehen, sind keine neue Aufgabe.
-        key=JSON.stringify([t.q,t.graph&&[t.giv.a,t.giv.d,t.giv.e,t.graph],t.table]);
+        key=JSON.stringify([t.q,t.extraTask?t.graph:t.graph&&[t.giv.a,t.giv.d,t.giv.e,t.graph],t.table]);
         // Beim Zeichnen möglichst jedes Mal eine andere Parabel, nicht nur andere x-Werte.
         if(t.graph?.mode==='draw')fn='f'+[Math.abs(t.giv.a),t.giv.d,t.giv.e];else fn=null;
         if(!seen.has(key)&&(!fn||j>60||!seen.has(fn)))break;
@@ -543,6 +604,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
+return {previous,types,byId,blocks,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
 })();
 if(typeof module!=='undefined')module.exports=MT;

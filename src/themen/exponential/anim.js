@@ -1,6 +1,7 @@
 /* Animationen Exponentialfunktionen: Plus oder mal, Grenze erreichen, Kurve verändern, Logarithmus als Umkehrung.
    Aufbau siehe shared/experiment.js. Alle Werte gehören zu eigenen Beispielen, nie zur aktuellen Aufgabe. */
 /*@include shared/experiment.js*/
+/*@include shared/lernkurve.js*/
 if (typeof module !== 'undefined') { var MTE = require('../../shared/experiment.js'); }
 var MTA = (function () {
 'use strict';
@@ -146,7 +147,57 @@ const umkehr = {
       ok: v => near(v.x, x), tipp: v => `$${b}^{${v.x}} = ${potenz(b, v.x)}$. Das ist zu ${v.x > x ? 'groß' : 'klein'}.` };
   } };
 
-const liste = [geld, grenze, kurve, umkehr];
+
+const {film,bild}=(typeof module==='undefined'?lernkurve:require('../../shared/lernkurve.js'))(MTE);
+const zeit=film('Periodendauer',[1,2,3,4,5,6],['Verdopplung','Halbierung'],
+  p=>'$8\\cdot 2^{x/'+z(p)+'},\\quad 8\\cdot 0{,}5^{x/'+z(p)+'}$',
+  p=>bild([-1,9],[-2,20,2],[x=>8*2**(x/p),x=>8*.5**(x/p)],[p,16],{lines:[{x:p,dash:true},{y:4,dash:true},{y:16,dash:true}],marken:[{x:p,y:4,t:'4',pos:'ro',col:C.gruen}]}),
+  p=>'Nach '+s(p)+' h sind aus 8 einmal 16 und einmal 4 geworden. Nach '+s(2*p)+' h sind es 32 und 2. Der Exponent zählt die vergangenen Perioden.',
+  [[1,'Beide Modelle starten bei 8. In einer Stunde verdoppelt oder halbiert sich der Bestand.'],[2,'Verdopple die Periodendauer. Für dieselbe Änderung brauchen jetzt beide Modelle doppelt so lange.'],[4,'Nach zwei Stunden ist erst eine halbe Periode vergangen. Lies die Werte ab.']],
+  p=>'Der grüne Bestand soll nach '+2*p+' Stunden von 8 auf 2 sinken. Stelle die Dauer einer Periode ein.',
+  ()=> 'Wie viele Halbierungen führen von 8 zu 2?');
+
+const prognose=film('Tage',[0,1,2,3,4,5,6],['Verdopplung','täglich drei mehr'],
+  p=>'$f(x)=2^x,\\quad g(x)=1+3x$',
+  p=>bild([-1,7,1,3],[-5,70,5,1],[x=>2**x,x=>1+3*x],[p,2**p],{
+    lines:[{x1:p,x2:p,y1:1+3*p,y2:2**p,col:C.rot,w:5}],marken:[{x:p,y:1+3*p,t:'g',col:C.gruen,pos:'lo'}]}),
+  p=>'Am Tag '+s(p)+' liegt die Verdopplung bei '+s(2**p)+', das lineare Modell bei '+s(1+3*p)+'. '+(p===0?'Beide starten gleich.':p<4?'Noch liegt das lineare Modell vorn.':'Jetzt wächst der Vorsprung der Verdopplung.'),
+  [[0,'Beide starten bei eins.'],[1,'Drei dazu ergibt vier. Verdoppeln ergibt erst zwei.'],[3,'Nach drei Tagen liegen die Werte dicht beisammen.'],[4,'Am vierten Tag überholt die Verdopplung das lineare Modell.'],[6,'Die absolute Differenz wächst jetzt schnell.']],
+  p=>'An welchem ganzen Tag beträgt der Unterschied $f(x)-g(x)$ genau '+s(2**p-1-3*p)+'?'+(p===1||p===3?' Suche die '+(p===1?'erste':'letzte')+' passende Stelle.':''),
+  ()=> 'Ziehe den grünen Wert vom blauen ab und prüfe auch die Nachbartage.');
+
+const modelle=film('Startwert von g',[1,2,4,8,16],['f vervierfacht sich','g verdoppelt sich'],
+  p=>'$f(x)=4^x,\\quad g(x)='+z(p)+'\\cdot 2^x$',
+  p=>{
+    const x=Math.log2(p);
+    return bild([-1,5,1,4],[-32,288,32,2],[x=>4**x,x=>p*2**x],[0,p,(x,y)=>y],{
+      lines:[{x,dash:true}],marken:[{x,y:p*p,t:'S',pos:'ro',col:C.rot}]});
+  },
+  p=>'Teile beide Terme durch $2^x$. Übrig bleibt $2^x='+z(p)+'$. Die Modelle treffen sich bei '+s(Math.log2(p))+' und haben dort den Wert '+s(p*p)+'.',
+  [[1,'Beide starten bei eins. Danach wächst f schneller.'],[4,'Mit vierfachem Startwert hat g zwei Schritte Vorsprung. Der Quotient der Wachstumsfaktoren ist zwei.'],[8,'Verdopple den Startwert von g. Der Treffpunkt wandert einen Schritt nach rechts.'],[16,'Nach vier Schritten stimmen beide Bestände bei 256 überein.']],
+  p=>'Beide Bestände sollen sich nach '+Math.log2(p)+' Schritten treffen. Verändere den Startwert von g.',
+  ()=> 'Der Vorsprung muss sich in jedem Schritt halbieren.');
+
+const spiegel=film('Stelle auf f',[-2,-1,0,1,2],['Exponentialfunktion','Umkehrfunktion'],
+  p=>'$f(x)=2^x,\\quad f^{-1}(x)=\\log_2(x)$',
+  p=>bild([-3,6],[-3,6],[x=>2**x,x=>Math.log2(x)],[p,2**p],{
+    lines:[{x1:-3,y1:-3,x2:6,y2:6,dash:true,col:C.grau},{x1:p,y1:2**p,x2:2**p,y2:p,col:C.rot,w:4}],
+    marken:[{x:p,y:2**p,t:'P',pos:'lo'},{x:2**p,y:p,t:'Q',pos:'ru',col:C.gruen}]}),
+  p=>'P('+s(p)+'|'+s(2**p)+') wird zu Q('+s(2**p)+'|'+s(p)+'). Die Punkte liegen spiegelbildlich zur grauen Geraden. Das Argument des Logarithmus bleibt positiv.',
+  [[-2,'Ein negativer Exponent liefert einen positiven Bruch. Vertausche die Koordinaten.'],[0,'Aus P(0|1) wird Q(1|0). Der Logarithmus hat seine Nullstelle bei eins.'],[1,'Die Potenz liefert zwei. Die Umkehrfunktion macht aus zwei wieder eins.'],[2,'Die rote Verbindung steht senkrecht auf der Spiegelachse.']],
+  p=>'Verschiebe P so, dass Q die erste Koordinate '+s(2**p)+' hat.',
+  ()=> 'Die erste Koordinate von Q ist die Höhe von P.');
+
+const zinsen=film('Jahre',[0,1,2,3,4,5,6,7,8],['mit Zinseszins','nur Startkapital verzinst'],
+  p=>'$K(x)=100\\cdot 1{,}1^x$',
+  p=>bild([-1,9],[-20,240,20,1],[x=>100*1.1**x,x=>100+10*x],[p,100*1.1**p],{
+    lines:[{x1:p,x2:p,y1:100+10*p,y2:100*1.1**p,col:C.rot,w:6},{y:100,dash:true}]}),
+  p=>'Nach '+s(p)+' Jahren sind es '+s(100*1.1**p)+' €. Davon sind '+s(100*1.1**p-100)+' € Ertrag. Auf bereits gutgeschriebene Zinsen entfallen '+s(100*1.1**p-100-10*p)+' €.',
+  [[0,'Zu Beginn liegen 100 € auf dem Konto. Der jährliche Zinssatz beträgt hier zur Veranschaulichung 10 %.'],[1,'Im ersten Jahr kommen bei beiden Modellen 10 € dazu.'],[2,'Jetzt werden auch die ersten 10 € Zinsen verzinst. Das bringt einen weiteren Euro.'],[8,'Der rote Abstand zeigt den zusätzlichen Ertrag durch Zinseszins.']],
+  p=>'Nach wie vielen vollen Jahren beträgt der gesamte Zinsertrag gerundet '+s(100*1.1**p-100)+' €?',
+  ()=> 'Zum Ertrag gehören die ursprünglichen 100 € nicht.');
+
+const liste = [geld, grenze, kurve, umkehr, zeit, prognose, modelle, spiegel, zinsen];
 return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, mal, plus, vorn, rest, erste, treff, exp };
 })();
 if (typeof module !== 'undefined') module.exports = MTA;

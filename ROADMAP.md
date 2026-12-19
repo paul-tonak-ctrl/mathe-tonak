@@ -1,6 +1,6 @@
 # mathe-tonak – Arbeitsliste
 
-Stand: 18.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
+Stand: 19.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
 Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss entscheiden oder etwas liefern
 
 ## 1. Themen und Material
@@ -25,7 +25,8 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [x] **Neue Seiten überarbeitet** (18.12.2026) · Wurzelzeichen in den Lösungen, Klammern, realistische Zahlen, ausgewogene Mischung und neue Auswahl „Was möchtest du üben?“ mit „Genauer auswählen“ bei Quadratischen Funktionen (#8) und Exponentialfunktionen (#6)
 - [x] **Pauls Korrekturen zu #6 und #8** (18.12.2026) · Nachvollziehbare Stellen beim Parabelzeichnen, überall „Scheitelpunkt“, je Aufgabe nur y oder f(x) mit Erklärung, Kasten passend zum Aufgabentyp, Frage nach dem Logarithmus statt „Umfang“
 - [ ] **(P)** Neue Auswahl ansehen. Nach dem Okay auf Gleichungen, Terme, Trigonometrische Funktionen und Lineare/quadratische Funktionen übertragen
-- [ ] **Weitere Auswahl** · Die übrigen 63 Katalogeinträge für Klasse 9 und 56 für Klasse 10 nach Unterrichtsbedarf sichten. Bei der Auswahl zurückgestellte Methoden und bereits anderswo geübte Verfahren berücksichtigen.
+- [x] **Variante B · 19.12.2026** · [Register aller 204 Lernziele](steckbriefe/aufgabenregister.md). #8b hat 48 neue Typen und acht Experimente, #6b hat 43 neue Typen und neun Experimente. Beide bieten 88 einzeln wählbare Lernziele. Alte Blätter #8 und #6 bleiben über die vollständige Nummer erreichbar. Stichproben der ersten Version werden gegen die ursprünglichen Schnappschüsse geprüft.
+- [ ] **Spätere Themen** · Bei Analysis, Analytischer Geometrie, Folgen und Stochastik die Vormerkungen und Teilabdeckungen im [Register](steckbriefe/aufgabenregister.md) beachten. Bei offenen Formaten auch die zurückgestellten Modellierungsaufgaben prüfen.
 - [x] **Lineare Funktionen** (Kennung 3, Bereich Grundlagen, Seite `/10/funktionen/`): Typen L1–L12 nach dem Steckbrief (Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“), Koordinatensysteme mit `MTK`, Test rechnet jede Lösung nach und setzt jede Formel mit KaTeX
 - [x] **Lineare Funktionen Klasse 8** (Kennung 7, Seite `/8/lineare-funktionen/`): online seit 15.12.2026, von Paul angesehen. Nutzt Generator und Seite der Funktionen mit (`klasse8()` in `gen.js`, `vorlage` in `src/themen.js`), ohne quadratische Funktionen, Normale und Steigungswinkel.
 - [ ] **(P)** Lineare Funktionen ansehen: Aufgabenauswahl je Stufe, Aussehen der Zeichen- und Ableseaufgaben, Texte der Anwendungsaufgaben

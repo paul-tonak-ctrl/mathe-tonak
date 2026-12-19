@@ -25,6 +25,7 @@ function checkTex(line){
   }
 }
 function check(t,tr){
+  if(t.extraTask)return require("./vertiefung.js")(t,true);
   // Eine Schreibweise je Aufgabe: y = … oder f(x) = …, nie beides. Zum Nachrechnen zurück zu f(x).
   for(const s of [t.q,...t.sol])assert(!/y=f\(/.test(s),'doppelte Schreibweise');
   if(t.y){
@@ -178,18 +179,19 @@ function check(t,tr){
 
 module.exports=function(){
   let count=0,bad=0;
+  require("./vertiefung.js").alt(MT,"quadratische-funktionen");
   for(const t of MT.types)for(let d=0;d<3;d++)for(const tr of [false,true]){
-    const k=KASTEN[t.id],s=typeof k==='function'?k(d,tr):k;
+    const k=KASTEN[t.id]||[t.tip,t.method],s=typeof k==='function'?k(d,tr):k;
     assert(s&&s.length&&s.length<5,'Kasten fehlt: '+t.id);
     for(const l of s.concat(t.tip,t.method,t.trap)){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
     count++;
   }
   for(const g of [0,1].flatMap(seed=>MT.makeSheet({choice:MT.byId.E07.choice,d:1,tr:false,c:3,seed}).groups)){assert.equal(new Set(g.items.map(t=>!!t.y)).size,1);count++}
 
-  assert.equal(new Set(MT.types.map(t=>t.id)).size,40);
+  assert.equal(new Set(MT.types.map(t=>t.id)).size,88);
   for(let n=0;n<1000000;n++){
     const code=String(n).padStart(6,'0'),s=MT.decode(code);
-    if(n>=992640)assert.equal(s,null);else assert.equal(MT.encode(s),code);
+    if(n>=(MT.types.length+MT.blocks.length)*24*MT.VAR)assert.equal(s,null);else assert.equal(MT.encode(s),code);
   }
   for(const t of MT.types)for(let l=0;l<3;l++)for(const tr of [false,true])for(let i=0;i<32;i++){
     const it=MT.oneTask(t.id,l,tr,i);
@@ -197,7 +199,7 @@ module.exports=function(){
     count++;
   }
   for(let choice=0;choice<MT.blocks.length+MT.types.length;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
-    const s={choice,d,c,tr:c%2===1,seed:879};
+    const s={choice,d,c,tr:c%2===1,seed:MT.VAR-1};
     const sheet=MT.makeSheet(s);
     assert.equal(sheet.groups.length*2,MT.CNT[c]);
     assert.deepEqual(MT.decode(sheet.code),s);

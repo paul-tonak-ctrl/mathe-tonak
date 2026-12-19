@@ -12,6 +12,7 @@ function eq(x,y){
 const plain=s=>s.replaceAll('{,}','.');
 const money=v=>Math.sign(v)*Math.floor(Math.abs(v)*100+.5000000001)/100;
 function check(t,render){
+  if(t.extraTask)return require("./vertiefung.js")(t,false);
   // Eine Schreibweise je Aufgabe: y = … oder f(x) = …, nie beides. Zum Nachrechnen zurück zu f(x).
   for(const s of [t.q,...t.sol])assert(!/y=f\(/.test(s),'doppelte Schreibweise');
   if(t.y){
@@ -112,12 +113,13 @@ function check(t,render){
 }
 module.exports=function(){
   let count=0,bad=0;
+  require("./vertiefung.js").alt(MT,"exponential");
   function verify(t,render=false){
     try{check(t,render)}catch(e){if(++bad<=4)console.error(t,e)}count++;
   }
-  assert.equal(new Set(MT.types.map(t=>t.id)).size,45);
+  assert.equal(new Set(MT.types.map(t=>t.id)).size,88);
   for(const t of MT.types)for(let d=0;d<3;d++)for(const tr of [false,true]){
-    const k=KASTEN[t.id],s=typeof k==='function'?k(d,tr):k;
+    const k=KASTEN[t.id]||[t.tip,t.method],s=typeof k==='function'?k(d,tr):k;
     assert(s&&s.length&&s.length<5,'Kasten fehlt: '+t.id);
     for(const l of s.concat(t.tip,t.method,t.trap)){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
     count++;
@@ -126,12 +128,12 @@ module.exports=function(){
 
   for(let i=0;i<1e6;i++){
     const code=String(i).padStart(6,'0'),s=MT.decode(code);
-    if(i<997920)eq(MT.encode(s),code);else eq(s,null);
+    if(i<(MT.types.length+MT.blocks.length)*24*MT.VAR)eq(MT.encode(s),code);else eq(s,null);
   }
   for(const t of MT.types)for(let l=0;l<3;l++)for(const tr of [false,true])for(let i=0;i<64;i++)
     verify(MT.oneTask(t.id,l,tr,i),i<3);
   for(let choice=0;choice<MT.blocks.length+MT.types.length;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
-    const s={choice,d,c,tr:c%2===0,seed:769},sheet=MT.makeSheet(s);
+    const s={choice,d,c,tr:c%2===0,seed:MT.VAR-1},sheet=MT.makeSheet(s);
     assert.deepEqual(MT.decode(sheet.code),s);
     eq(sheet.groups.length*2,MT.CNT[c]);
     for(const g of sheet.groups)for(const t of g.items){
