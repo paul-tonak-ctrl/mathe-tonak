@@ -50,7 +50,7 @@ const nullForm = v => `0 = x^2${near(v.m, 0) ? '' : (v.m > 0 ? ' - ' : ' + ') + 
 /* Rechnung zur eingestellten Geraden; x₁ ist wie im Bild die linke Stelle. Gerundet wird nur die Anzeige. */
 const rechne = v => {
   const { r, xs } = schnitt(v), h = v.m / 2, q = -2 - v.n, gleich = near(v.m, 0), kl = x => x < 0 ? `(${z(x)})` : z(x), g = x => v.m * x + v.n;
-  const L = [['Gleichsetzen', `$f(x) = g(x)$\n$x^2 - 2 = ${gerade(v)}$`]];
+  const L = [['Gleichsetzen', `$f(x) = g(x)$\n$x^2 - 2 = ${gerade(v)}$ | $${gleich ? '+2' : (v.m < 0 ? '+' : '') + gerade({ m: -v.m, n: -v.n })}$`]];
   if (gleich) L.push(['Nach x² umstellen', `$x^2 = ${z(-q)}$` + (xs.length > 1 ? `\n$x_{1,2} = \\pm\\sqrt{${z(-q)}}$` : '')]);
   else L.push(['Alles auf eine Seite', `$${nullForm(v)}$`], ['pq-Formel', `$p = ${z(-v.m)}$ und $q = ${z(q)}$\n$x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$\n$x_{1,2} = ${z(h)} \\pm \\sqrt{${kl(-h)}^2${pm(-q)}}$\n$x_{1,2} = ${z(h)} \\pm \\sqrt{${z(r, 4)}}$`]);
   if (!xs.length) { L.push(['Ergebnis', gleich ? 'Ein Quadrat ist nie negativ. Es gibt keinen Schnittpunkt.' : 'Unter der Wurzel steht eine negative Zahl. Es gibt keinen Schnittpunkt.']); return L; }
@@ -73,14 +73,19 @@ const schnitte = {
       griffe: [{ x: 0, y: v.n, col: C.gruen, zieh: (x, y) => ({ n: y }) }, { x: 3, y: g(3), col: C.gruen, zieh: (x, y) => ({ m: (y - v.n) / 3 }) }] };
   },
   text(v) { const { r, xs } = schnitt(v);
-    return `Gleichsetzen und alles auf eine Seite: $${nullForm(v)}$\nUnter der Wurzel der pq-Formel steht $${z(r, 4)}$.\n` + (xs.length > 1 ? `Das ist positiv, also zwei Schnittpunkte: $x_1 ${gl(xs[0])} ${z(xs[0])}$ und $x_2 ${gl(xs[1])} ${z(xs[1])}$.` : xs.length ? `Die Gerade berührt die Parabel nur bei $x_1 = ${z(xs[0])}$.` : 'Das ist negativ, es gibt keinen Schnittpunkt.') + '\nZiehe die grünen Punkte.'; },
+    return `Gleichsetzen und alles auf eine Seite:\n$${nullForm(v)}$\nUnter der Wurzel der pq-Formel steht $${z(r, 4)}$.\n` + (xs.length > 1 ? `Das ist positiv, also zwei Schnittpunkte: $x_1 ${gl(xs[0])} ${z(xs[0])}$ und $x_2 ${gl(xs[1])} ${z(xs[1])}$.` : xs.length ? `Die Gerade berührt die Parabel nur bei $x_1 = ${z(xs[0])}$.` : 'Das ist negativ, es gibt keinen Schnittpunkt.') + '\nZiehe die grünen Punkte.'; },
   folge: [
-    { v: { n: 2 }, t: 'Die Gerade $g(x) = 2$ schneidet die Parabel zweimal.\nGleichsetzen: $x^2 - 2 = 2$, also $x^2 = 4$. Die Schnittstellen sind $x_1 = -2$ und $x_2 = 2$.' },
-    { v: { n: -1 }, t: 'Die Gerade sinkt, die Schnittpunkte rücken zusammen.\n$x^2 - 2 = -1$, also $x^2 = 1$. Es sind immer noch zwei Lösungen: $x_1 = -1$ und $x_2 = 1$.' },
-    { v: { n: -2 }, t: 'Jetzt berührt die Gerade die Parabel im Scheitelpunkt. Aus zwei Schnittpunkten ist einer geworden.\n$x^2 = 0$ hat nur die Lösung $x_1 = 0$.' },
-    { v: { n: -3 }, t: 'Noch tiefer gibt es keinen gemeinsamen Punkt.\n$x^2 = -1$ hat keine Lösung, weil unter der Wurzel eine negative Zahl steht.' },
-    { v: { m: 1, n: 0 }, t: 'Schräge Geraden gehen genauso: $x^2 - 2 = x$, also $0 = x^2 - x - 2$.\nUnter der Wurzel der pq-Formel steht $(-0{,}5)^2 + 2 = 2{,}25$. Das ist positiv: zwei Schnittpunkte bei $x_1 = -1$ und $x_2 = 2$.' },
-    { v: { m: 2, n: -3 }, t: '$x^2 - 2 = 2x - 3$ ergibt $0 = x^2 - 2x + 1$.\nUnter der Wurzel steht $(-1)^2 - 1 = 0$. Also gibt es nur eine Lösung: Die Gerade berührt die Parabel bei $x_1 = 1$.' }],
+    { v: { n: 2 }, neu: 'Waagerechte Gerade', t: 'Die Gerade $g(x) = 2$ schneidet die Parabel zweimal.\nWo liegen die Schnittpunkte?' },
+    { v: { n: 2 }, t: 'In den Schnittpunkten sind beide Funktionswerte gleich. Deshalb setzt du gleich.', r: ['$x^2 - 2 = 2$ | $+2$'] },
+    { v: { n: 2 }, t: 'Welche Zahlen ergeben quadriert $4$?\nEs gibt zwei Lösungen.', r: ['$x^2 = 4$', '$x_1 = -2$', '$x_2 = 2$'] },
+    { v: { n: -1 }, leer: 1, t: 'Die Gerade sinkt, die Schnittpunkte rücken zusammen.\nEs sind immer noch zwei Lösungen.', r: ['$x^2 - 2 = -1$ | $+2$', '$x^2 = 1$', '$x_1 = -1$', '$x_2 = 1$'] },
+    { v: { n: -2 }, leer: 1, t: 'Jetzt berührt die Gerade die Parabel im Scheitelpunkt.\nAus zwei Schnittpunkten ist einer geworden.', r: ['$x^2 - 2 = -2$ | $+2$', '$x^2 = 0$', '$x_1 = 0$'] },
+    { v: { n: -3 }, leer: 1, t: 'Noch tiefer gibt es keinen gemeinsamen Punkt.\nEin Quadrat ist nie negativ, also gibt es keine Lösung.', r: ['$x^2 - 2 = -3$ | $+2$', '$x^2 = -1$'] },
+    { v: { m: 1, n: 0 }, neu: 'Schräge Gerade', t: 'Schräge Geraden gehen genauso.\nSetze gleich und bringe alles auf eine Seite.', r: ['$x^2 - 2 = x$ | $-x$', '$0 = x^2 - x - 2$'] },
+    { v: { m: 1, n: 0 }, t: 'Jetzt hilft die pq-Formel mit $p = -1$ und $q = -2$.', r: ['$x_{1,2} = 0{,}5 \\pm \\sqrt{(-0{,}5)^2 + 2}$', '$x_{1,2} = 0{,}5 \\pm \\sqrt{2{,}25}$'] },
+    { v: { m: 1, n: 0 }, leer: 1, t: 'Unter der Wurzel steht eine positive Zahl. Also gibt es zwei Schnittpunkte.', r: ['$x_{1,2} = 0{,}5 \\pm 1{,}5$', '$x_1 = 0{,}5 - 1{,}5 = -1$', '$x_2 = 0{,}5 + 1{,}5 = 2$'] },
+    { v: { m: 2, n: -3 }, neu: 'Gerade berührt', t: 'Diese Gerade ist steiler und berührt die Parabel.\nSetze wieder gleich.', r: ['$x^2 - 2 = 2x - 3$ | $-2x + 3$', '$0 = x^2 - 2x + 1$'] },
+    { v: { m: 2, n: -3 }, t: 'Unter der Wurzel steht $0$. Also gibt es nur eine Lösung.', r: ['$x_{1,2} = 1 \\pm \\sqrt{(-1)^2 - 1}$', '$x_{1,2} = 1 \\pm \\sqrt{0}$', '$x_1 = 1$'] }],
   raetsel(zu) {
     const art = aus(zu, [0, 1, 2]), lage = v => schnitt(v).r;
     if (art === 0) { const m = aus(zu, [-2, -1, 1, 2]);

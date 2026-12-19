@@ -37,8 +37,8 @@ const geld = { grund: 10,
     return `Woche $${v.w}$: Blau hat $${z(a)}$ €, Orange $${z(b)}$ €.${near(a, b) ? ' Beide haben gleich viel.' : a > b ? ' Blau liegt vorn.' : ' Orange liegt vorn.'}\n` + (v.w ? `In dieser Woche kamen bei Blau $${z(a - mal(v, v.w - 1))}$ € dazu, bei Orange $${z(v.p)}$ €.\n` : '') + (k ? `Blau liegt ab Woche $${k}$ vorn.` : 'In diesen sechs Wochen holt Blau Orange nicht ein. Später passiert es trotzdem.'); },
   folge: [
     { v: {}, t: 'Zwei Vorschläge für dein Taschengeld, beide starten mit $10$ €.\nOrange: jede Woche $10$ € mehr. Blau: jede Woche $50\\,\\%$ mehr, also mal $1{,}5$.\nWas würdest du nehmen?' },
-    { v: { w: 1 }, t: 'Orange: $10 + 10 = 20$. Blau: $10 \\cdot 1{,}5 = 15$.\nOrange liegt vorn. Der dicke Strich zeigt, wie viel in dieser Woche dazukommt.' },
-    { v: { w: 2 }, t: 'Blau: $15 \\cdot 1{,}5 = 22{,}5$. Orange: $20 + 10 = 30$.\nDie $50\\,\\%$ gehören jetzt zu $15$ €, nicht mehr zu $10$ €. Deshalb kommen bei Blau diesmal $7{,}50$ € dazu statt $5$ €.' },
+    { v: { w: 1 }, t: 'Nach einer Woche:\n$f(1) = 10 \\cdot 1{,}5 = 15$\n$g(1) = 10 + 10 = 20$\nOrange liegt vorn. Der dicke Strich zeigt, wie viel in dieser Woche dazukommt.' },
+    { v: { w: 2 }, t: 'Nach zwei Wochen:\n$f(2) = 15 \\cdot 1{,}5 = 22{,}5$\n$g(2) = 20 + 10 = 30$\nDie $50\\,\\%$ gehören jetzt zu $15$ €, nicht mehr zu $10$ €. Deshalb kommen bei Blau diesmal $7{,}50$ € dazu statt $5$ €.' },
     { v: { w: 3 }, t: 'Bei Blau kommen jetzt $11{,}25$ € dazu. Das ist zum ersten Mal mehr als bei Orange.\nVorn liegt Orange trotzdem noch.' },
     { v: { w: 4 }, t: 'In Woche $4$ überholt Blau: etwa $50{,}63$ € gegen $50$ €.' },
     { v: { w: 6 }, t: 'Nach $6$ Wochen hat Blau etwa $113{,}91$ €, Orange $70$ €.\nImmer plus ergibt gleich hohe Stufen. Immer mal ergibt Stufen, die selbst wachsen. Das ist exponentielles Wachstum.' },
@@ -71,8 +71,8 @@ const grenze = {
     return `Nach $${v.t}$ Stunden: $f(${v.t}) ${gl(y)} ${z(y)}$ mg. Das ist ${zaehlt(v, y) ? '' : 'noch nicht '}${v.unter ? 'unter' : 'höchstens'} $${v.g}$ mg.\n` + (v.kurve ? `Die Kurve erreicht $${v.g}$ mg bei $x ${gl(x)} ${z(x)}$.\n` : '') + (k <= 8 ? `Erste volle Stunde: $${k}$.` : 'In den ersten $8$ Stunden wird die Grenze nicht erreicht.'); },
   folge: [
     { v: {}, t: 'Ein Medikament wird im Körper abgebaut. Am Anfang sind es $80$ mg, jede Stunde halbiert sich die Menge.\nAb welcher vollen Stunde sind es höchstens $20$ mg? Der grüne Bereich zeigt, was zählt.' },
-    { v: { t: 1 }, t: 'Nach $1$ Stunde: $80 \\cdot 0{,}5 = 40$ mg. Das ist noch zu viel.' },
-    { v: { t: 2 }, t: 'Nach $2$ Stunden: $80 \\cdot 0{,}5^2 = 20$ mg. Das sind genau $20$ mg.\n„Höchstens $20$“ schließt die $20$ mit ein. Die Antwort ist also: ab Stunde $2$.' },
+    { v: { t: 1 }, t: 'Nach $1$ Stunde:\n$f(1) = 80 \\cdot 0{,}5 = 40$\nDas ist noch zu viel.' },
+    { v: { t: 2 }, t: 'Nach $2$ Stunden:\n$f(2) = 80 \\cdot 0{,}5^2 = 20$\nDas sind genau $20$ mg. „Höchstens $20$“ schließt die $20$ mit ein.\nDie Antwort ist: ab Stunde $2$.' },
     { v: { t: 3, unter: 1 }, t: 'Bei „unter $20$“ zählt die $20$ nicht mit. Dann reicht Stunde $2$ nicht.\nErst nach $3$ Stunden sind es mit $10$ mg weniger als $20$ mg.\nAchte deshalb genau auf das Wort in der Aufgabe.' },
     { v: { t: 2, g: 30, kurve: 1 }, t: 'Das Medikament wird durchgehend abgebaut, auch zwischen den vollen Stunden. Die Kurve erreicht $30$ mg bei $x \\approx 1{,}42$.\nFür volle Stunden rundest du auf: Nach $1$ Stunde ist es noch zu viel, nach $2$ Stunden passt es.' },
     { v: { t: 5, g: 30, b: .8, kurve: 1 }, t: 'Baut der Körper pro Stunde nur $20\\,\\%$ ab, ist der Faktor $0{,}8$. Die Kurve fällt langsamer.\nNach $4$ Stunden sind es noch etwa $32{,}77$ mg, nach $5$ Stunden etwa $26{,}21$ mg. Also ab Stunde $5$.' }],
@@ -97,12 +97,12 @@ const kurve = {
     return { spec: { x: { min: -5, max: 5, box: 2 }, y: { min: -5, max: 7, box: 2 }, graphs: g, lines: L }, marken: M,
       griffe: [{ x: 0, y: f(0), zieh: (x, y) => ({ a: near(y, v.c) ? v.a : y - v.c }) }, { x: 1, y: f(1), zieh: (x, y) => ({ b: (y - v.c) / v.a }) }, { x: -4, y: v.c, col: C.gruen, zieh: (x, y) => ({ c: y }) }] };
   },
-  text: v => `Startwert $f(0) = a + c = ${z(v.a)}${v.c < 0 ? ` + (${z(v.c)})` : ` + ${z(v.c)}`} = ${z(v.a + v.c)}$, Asymptote $y = ${z(v.c)}$.\nDer Abstand zur Asymptote wird bei jedem Schritt nach rechts mit $${z(v.b)}$ malgenommen. Die Kurve ${(v.b - 1) * v.a > 0 ? 'steigt' : 'fällt'}.\nZiehe an den Punkten oder an der Asymptote.`,
+  text: v => `Der Startwert ist $f(0) = ${z(v.a + v.c)}$. Die Asymptote ist $y = ${z(v.c)}$. Der Abstand zur Asymptote wird bei jedem Schritt nach rechts mit $${z(v.b)}$ malgenommen. Die Kurve ${(v.b - 1) * v.a > 0 ? 'steigt' : 'fällt'}.\nZiehe an den Punkten oder an der Asymptote.`,
   folge: [
     { v: {}, t: 'Das ist $f(x) = 2^x$. Bei $x = 0$ ist $2^0 = 1$, das ist der Startwert.\nBei jedem Schritt nach rechts verdoppelt sich die Höhe. Nach links kommt die Kurve der x-Achse immer näher, erreicht sie aber nie.' },
-    { v: { a: 3 }, t: 'Der Faktor $a = 3$ ist der Startwert: $f(0) = 3 \\cdot 2^0 = 3$.\nEinen Schritt weiter ist es das Doppelte, also $6$.' },
+    { v: { a: 3 }, t: 'Der Faktor $a = 3$ ist der Startwert:\n$f(0) = 3 \\cdot 2^0 = 3$\nEinen Schritt weiter ist es das Doppelte, also $6$.' },
     { v: { a: 3, b: .5 }, t: 'Bei $b = 0{,}5$ halbiert sich die Höhe mit jedem Schritt: $3$, dann $1{,}5$.\nEin Faktor zwischen $0$ und $1$ lässt die Kurve fallen.' },
-    { v: { a: 3, b: .5, c: -2 }, t: 'Mit $c = -2$ rutscht alles um $2$ nach unten. Die Kurve nähert sich jetzt der Geraden $y = -2$. Das ist die Asymptote.\nDer Startwert ist $f(0) = 3 - 2 = 1$, nicht mehr $3$.' },
+    { v: { a: 3, b: .5, c: -2 }, t: 'Mit $c = -2$ rutscht alles um $2$ nach unten. Die Kurve nähert sich jetzt der Geraden $y = -2$. Das ist die Asymptote.\nAuch der Startwert ist kleiner:\n$f(0) = 3 - 2 = 1$' },
     { v: { a: 3, b: .5, c: 1 }, t: 'Mit $c = 1$ liegt die Asymptote bei $y = 1$. Halbiert wird immer nur der Abstand zur Asymptote: erst $3$, dann $1{,}5$.\nDie Höhen selbst sind $4$ und $2{,}5$.' },
     { v: { a: -2, b: .5, c: 3 }, t: 'Bei negativem $a$ liegt die Kurve unter der Asymptote. Der Abstand wird auch hier halbiert: $2$, dann $1$.\nDeshalb steigt die Kurve, obwohl $b$ kleiner als $1$ ist.' }],
   raetsel(zu) {
@@ -133,13 +133,13 @@ const umkehr = {
       } };
   },
   text(v) { const w = potenz(v.b, v.x);
-    return `$${v.b}^{${v.x}} = ${w}$, also $P(${v.x}|${w})$.\nUmgekehrt gefragt: $${v.b}$ hoch wie viel ergibt $${w}$? Antwort: $${logTex(v.b, v.x)} = ${v.x}$, also $Q(${w}|${v.x})$.` + (Math.pow(v.b, v.x) > 9 ? '\nDer Punkt liegt oben außerhalb des Bildes.' : '\nZiehe am Punkt $P$.'); },
+    return `$${v.b}^{${v.x}} = ${w}$\nUmgekehrt: $${v.b}$ hoch wie viel ergibt $${w}$?\n$${logTex(v.b, v.x)} = ${v.x}$\nDie Punkte sind $P(${v.x}|${w})$ und $Q(${w}|${v.x})$.` + (Math.pow(v.b, v.x) > 9 ? '\nDer Punkt liegt oben außerhalb des Bildes.' : ' Ziehe an $P$.'); },
   folge: [
-    { v: { x: 2, k: 0 }, t: 'Blau ist $f(x) = 2^x$. Du gibst die Hochzahl vor und bekommst das Ergebnis: $2^2 = 4$.\nDas ist der Punkt $P(2|4)$.' },
+    { v: { x: 2, k: 0 }, t: 'Blau ist $f(x) = 2^x$. Du gibst die Hochzahl vor und bekommst das Ergebnis:\n$2^2 = 4$\nDas ist der Punkt $P(2|4)$.' },
     { v: { x: 2, k: 1 }, t: 'Jetzt andersherum: $2$ hoch wie viel ergibt $4$? Dabei tauschen $x$ und $y$ die Plätze, aus $P(2|4)$ wird $Q(4|2)$.\nIm Bild klappt die Kurve um die Gerade $y = x$.' },
-    { v: { x: 3, k: 1 }, t: 'Die orange Kurve ist der Logarithmus. $\\log_2(8)$ fragt: $2$ hoch wie viel ergibt $8$?\nWeil $2^3 = 8$ ist, gilt $\\log_2(8) = 3$.' },
-    { v: { x: 0, k: 1 }, t: '$2^0 = 1$, also ist $\\log_2(1) = 0$.\nDas klappt bei jeder Basis. Deshalb geht jede Logarithmuskurve durch $(1|0)$.' },
-    { v: { x: -1, k: 1 }, t: '$2^{-1} = 0{,}5$, also ist $\\log_2(0{,}5) = -1$.\nBei Zahlen zwischen $0$ und $1$ ist der Logarithmus negativ.' },
+    { v: { x: 3, k: 1 }, t: 'Die orange Kurve ist der Logarithmus. $\\log_2(8)$ fragt: $2$ hoch wie viel ergibt $8$?\n$2^3 = 8$\n$\\log_2(8) = 3$' },
+    { v: { x: 0, k: 1 }, t: 'Was passiert bei der Hochzahl $0$?\n$2^0 = 1$\n$\\log_2(1) = 0$\nDas klappt bei jeder Basis. Deshalb geht jede Logarithmuskurve durch $(1|0)$.' },
+    { v: { x: -1, k: 1 }, t: 'Was passiert bei einer negativen Hochzahl?\n$2^{-1} = 0{,}5$\n$\\log_2(0{,}5) = -1$\nBei Zahlen zwischen $0$ und $1$ ist der Logarithmus negativ.' },
     { v: { x: -3, k: 1 }, t: '$2^x$ wird nie $0$ und nie negativ. Deshalb gibt es den Logarithmus nur für Zahlen größer als $0$.\nDie blaue Kurve nähert sich der x-Achse, die orange der y-Achse.' }],
   raetsel(zu) {
     const [b, x] = aus(zu, [[2, -2], [2, -1], [2, 0], [2, 1], [2, 2], [2, 3], [3, -1], [3, 0], [3, 1], [3, 2]]);

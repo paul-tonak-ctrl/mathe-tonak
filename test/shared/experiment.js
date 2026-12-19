@@ -25,10 +25,33 @@ module.exports = function () {
       if (gesehen.has(f)) continue; gesehen.add(f);
       if (/\+ -|- -/.test(f)) err(wo, 'Vorzeichen: ' + f);
       try { katex.renderToString(f, { throwOnError: true, strict: 'error' }); } catch (e) { err(wo, 'Formel ' + f); }
-      if (/^\$\.? (Das )?stimmt nie/.test(t.slice(t.indexOf('$' + f + '$') + f.length + 1))) continue;   // gewollter Widerspruch
+      if (/^\$\.?\s(Das )?stimmt nie/.test(t.slice(t.indexOf('$' + f + '$') + f.length + 1))) continue;   // gewollter Widerspruch
       const teile = f.split(/(=|\\approx)/);
       for (let i = 1; i < teile.length; i += 2) { const a = wert(teile[i - 1]), b = wert(teile[i + 1]); if (a === null || b === null) continue; if (Math.abs(a - b) > (teile[i] === '=' ? 1e-7 : .00501)) err(wo, `falsche Rechnung ${f}`); }
     }
+  }
+  /* Rechenwege stehen untereinander: keine Kette a = b = c im Satz, jede Zeile passt zur vorigen. Eine Lösung x = … erfüllt jede Gleichung darüber,
+     und die Umformung rechts am Strich ist für beide Seiten richtig ausgeführt. */
+  const mitX = (t, x) => wert(t.replace(/([\d}])x/g, '$1 \\cdot x').replace(/x/g, `(${x})`));
+  function weg(wo, t, nie) {
+    count++; let vor = null, alt = null; const G = [], XS = [];
+    for (const l of t.split('\n')) {
+      const Z = E.zeilen(l);
+      if (!Z) { vor = alt = null; for (const [, f] of l.matchAll(/\$([^$]+)\$/g)) if (f.split(/=|\\approx/).length > 2) err(wo, 'Rechenkette mitten im Satz: ' + l); continue; }
+      for (const [a, r, b, op] of Z) {
+        if (!a) { const p = vor && wert(vor), q = wert(b); if (vor === null) err(wo, 'Zeile ohne Anfang: ' + l); else if (p !== null && q !== null && Math.abs(p - q) > (r === '=' ? 1e-7 : .00501)) err(wo, `falsche Kette: ${vor} ${r} ${b}`); }
+        else if (mitX(a, 1) !== null && mitX(b, 1) !== null) {
+          if (alt && r === '=') for (const x of [-1.7, .3, 2.9]) {
+            const o = alt[2], f = y => o.startsWith('{:}') ? y / wert(o.slice(5)) : y + mitX('0' + o, x), p = f(mitX(alt[0], x)), q = f(mitX(alt[1], x)), u = mitX(a, x), w = mitX(b, x);
+            if (!(near(p, u) && near(q, w) || near(p, w) && near(q, u))) err(wo, `Umformung ${alt.join(' ; ')} ergibt nicht ${a} = ${b}`);
+          }
+          G.push([a, b, r]); alt = op ? [a, b, op] : null;
+        } else alt = null;
+        if (r === '=' && /^x(_\d)?$/.test(a) && wert(b) !== null) XS.push(wert(b));
+        vor = b;
+      }
+    }
+    if (!nie) for (const x of XS) for (const [a, b, r] of G) if (r === '=' && /x/.test(a + b) && a !== 'x' && !near(mitX(a, x), mitX(b, x))) err(wo, `x = ${x} erfüllt nicht ${a} = ${b}`);
   }
   function bild(wo, e, v, o, gross) {
     const b = e.bild(v, o), g = E.zeichne(b).svg; count++;
@@ -41,10 +64,15 @@ module.exports = function () {
   for (const [name, A] of [['Linear', G], ['Quadratisch', Q], ['Exponential', X]]) A.liste.forEach((e, i) => {
     const wo = name + ' ' + (i + 1), zu = T.makeRng(11 + i).f, st = E.start(e); let m = null;
     for (const r of e.regler) if (!E.werte(r).some(w => near(w, r.v))) err(wo, 'Startwert ' + r.id);
-    e.folge.forEach((f, j) => { const v = Object.assign({}, st, f.v); text(wo + ' Schritt ' + (j + 1), f.t); m = bild(wo, e, v, { modus: 'zeig' }, m);
+    e.folge.forEach((f, j) => { const v = Object.assign({}, st, f.v); const w = wo + ' Schritt ' + (j + 1); text(w, f.t); weg(w, f.t); m = bild(wo, e, v, { modus: 'zeig', schritt: f }, m); if (f.f) text(w, f.f);
+      if (f.r) { let a = j; while (a > 0 && !e.folge[a].neu && !e.folge[a].leer) a--; const r = e.folge.slice(a, j + 1).flatMap(q => q.r || []).join('\n'), nie = /stimmt nie/.test(f.t); if (!nie) text(w, r); weg(w, r, nie); }
+      if (name === 'Linear') {                                                  // ruhige Vorführung für Klasse 7 und 8
+        const u = j ? Object.assign({}, st, e.folge[j - 1].v) : v, n = e.regler.filter(q => !near(u[q.id], v[q.id])).length;
+        if (n > 1 && !f.neu) err(w, n + ' Werte ändern sich auf einmal'); if (f.t.split('\n').length > 3 || f.t.length > 190) err(w, 'Text zu lang'); if (/Delta/.test(f.t)) err(w, 'Δ statt y₂ − y₁');
+      }
       for (const r of e.regler) if (!E.werte(r).some(w => near(w, v[r.id]))) err(wo, `Schritt ${j + 1}: ${r.id} = ${v[r.id]} nicht einstellbar`); });
     for (const v of alle(e, [], st)) for (const k of e.wahl ? [0, 1, 2, 3] : [0]) { const w = Object.assign({}, v); (e.wahl || []).forEach((q, j) => { w[q.id] = k >> j & 1; });
-      if (k && zu() < .7) continue; text(wo, e.text(w)); text(wo, e.formel(w, 'frei')); text(wo, e.formel(w, 'quiz')); bild(wo, e, w, { modus: 'frei' }, m); if (e.unter) text(wo, e.unter(w)); if (e.rechnung) e.rechnung(w).forEach(r => text(wo + ' Rechnung', r[1])); }
+      if (k && zu() < .7) continue; text(wo, e.text(w)); weg(wo, e.text(w)); text(wo, e.formel(w, 'frei')); text(wo, e.formel(w, 'quiz')); bild(wo, e, w, { modus: 'frei' }, m); if (e.unter) text(wo, e.unter(w)); if (e.rechnung) e.rechnung(w).forEach(r => { text(wo + ' Rechnung', r[1]); weg(wo + ' Rechnung', r[1], /stimmt nie/.test(r[1])); }); }
     for (let n = 0; n < 400; n++) {
       const R = e.raetsel(zu), v0 = Object.assign({}, st, R.v), L = alle(e, R.fest || [], v0); text(wo + ' Rätsel', R.t); text(wo + ' Rätsel', R.lob);
       for (const r of e.regler) if (!E.werte(r).some(w => near(w, v0[r.id]))) err(wo, 'Rätsel beginnt neben dem Regler ' + r.id);

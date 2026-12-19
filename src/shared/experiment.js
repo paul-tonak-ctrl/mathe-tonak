@@ -1,14 +1,19 @@
 /* mathe-tonak · Baustein für Animationen im großen Fenster (MTE), bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen.
    build.js setzt ihn in die anim.js des Themas ein, er lädt deshalb erst beim Klick. Braucht MTK (koord.js).
    MTE.mount(el, E, KM) baut ein Experiment auf, immer mit denselben drei Teilen:
-     Vorführung        E.folge: Schritte { v: Werte, t: Text }; die Werte laufen weich zum nächsten Schritt
+     Vorführung        E.folge: Schritte { v: Werte, t: Text }; die Werte laufen weich zum nächsten Schritt, einer nach dem anderen.
+                       Freiwillig: r: [neue Zeilen der Rechnung] (ältere bleiben stehen, neue sind orange), leer: Rechnung neu beginnen,
+                       neu: Name eines neuen Beispiels (beginnt auch die Rechnung neu), f: andere Formelzeile, z: was im Bild zu sehen ist.
+                       Je Klick nur eine Änderung und höchstens zwei kurze Sätze (Paul, 19.12.2026). Regler sind hier ausgeblendet.
      Selbst probieren  Regler und Griffe im Bild, dazu E.text(v)
      Rätsel            E.raetsel(zufall) -> { t, v: Startwerte, fest: [gesperrte Regler], ziel, auto, lob, ok(v), tipp(v) }
    Ein Experiment:
      regler: [{ id, n: Name, min, max, step | list, v: Start, e: Einheit }],  wahl: [{ id, n, o: [[Wert, Text], …], v }]
-     bild(v, { modus, ziel }) -> { spec für MTK, hinter(X, Y), vor(X, Y), marken: [{ x, y, t, col, pos }], griffe: [{ x, y, col, zieh(x, y) -> Werte }] }
+     bild(v, { modus, ziel, schritt }) -> { spec für MTK, hinter(X, Y), vor(X, Y), marken: [{ x, y, t, col, pos }], griffe: [{ x, y, col, zieh(x, y) -> Werte }] }
      formel(v, modus), text(v), leg: [[Farbe, Text, gestrichelt]], unter(v): HTML unter dem Bild (freiwillig)
      rechnung(v) -> [[Überschrift, Text], …]: Rechnung zum Auf- und Zuklappen unter dem Bild, im Rätsel ausgeblendet (freiwillig)
+   Rechnung in Texten: jede Umformung in eine eigene Zeile, '$2x + 1 = 3$ | $-1$' (rechts die Umformung). Aufeinander folgende Formelzeilen
+   stehen am = ausgerichtet untereinander, Rechenketten a = b = c werden von selbst in Zeilen zerlegt.
    Texte mit $Formeln$. Bild, Text und Tasten haben feste Plätze, damit beim Verstellen nichts wackelt. */
 var MTE = (function () {
 'use strict';
@@ -33,7 +38,7 @@ const CSS = `.ex{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px
 .ex .tabs button{min-height:42px;border:0;border-left:1px solid #2d69af;background:#fff;color:#2d69af;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px}.ex .tabs button:first-child{border-left:0}.ex .tabs button[aria-pressed=true]{background:#2d69af;color:#fff}
 .ex button:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
 .ex .fo{height:2.5em;display:flex;align-items:center;font-size:1.12em;white-space:nowrap;overflow:hidden}
-.ex .tx{height:13em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
+.ex .tx{height:13em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .or{color:${C.rot}}.ex.vor .rg,.ex.vor .wa{display:none}.ex.vor .tx{height:20em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
 .ex .nr{color:#5b6475;font-size:14px;font-weight:600}
 .ex .bt{display:flex;gap:8px;margin:10px 0;min-height:42px}.ex .bt .btn{flex:1 1 0;min-height:42px;padding:6px 10px;font-size:15px}.ex .bt .btn:disabled{opacity:.4}
 .ex .rg{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:0 12px;align-items:center}.ex .rg label{display:contents}.ex .rg input{width:100%;height:36px;margin:0;accent-color:#2d69af;cursor:pointer}.ex .rg output{text-align:right;font-variant-numeric:tabular-nums}.ex .rg .zu{opacity:.4}
@@ -41,19 +46,41 @@ const CSS = `.ex{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px
 .ex table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums;font-size:15px;table-layout:fixed}.ex th:first-child{width:20%;text-align:left}.ex td,.ex th{padding:2px 4px;text-align:center;border:1px solid #c6d3e4}.ex td small{display:block;color:#5b6475;font-size:12px;line-height:1.2}.ex .akt{background:#dcecff;font-weight:700}
 .ex.re .st svg.ks{max-height:calc(100dvh - 200px)}.ex details{grid-column:1/-1;border:1px solid #c6d3e4;border-radius:8px}.ex summary{cursor:pointer;padding:9px 14px;font-weight:600;color:#2d69af}.ex summary:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
 .ex .ze{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 20px;padding:4px 14px 14px;align-items:baseline}.ex .ze>b{font-size:15px;color:#5b6475}.ex .ze p{margin:0 0 5px}.ex .ze p:last-child{margin:0}
-@media(max-width:900px){.ex.re .st svg.ks{max-height:38dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:40dvh}.ex.mit .st svg.ks{max-height:29dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:11.2em;padding:6px 10px}.ex .fo{height:2.1em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:6px 0}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
+@media(max-width:900px){.ex.re .st svg.ks{max-height:38dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:40dvh}.ex.mit .st svg.ks{max-height:29dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:11.2em;padding:6px 10px}.ex.vor .tx{height:17em}.ex .fo{height:2.1em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:6px 0}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
 const strich = (c, da) => `<svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7H33" stroke="${c}" stroke-width="${c === C.ziel ? 10 : 4}"${da ? ' stroke-dasharray="7 5"' : ''}/></svg>`;
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const POS = { ro: [24, -18, 'start'], lo: [-24, -18, 'end'], ru: [24, 42, 'start'], lu: [-24, 42, 'end'], o: [0, -30, 'middle'], u: [0, 54, 'middle'], r: [26, 12, 'start'], l: [-26, 12, 'end'] };
 
+/* Formelzeile in Zeilen [links, Zeichen, rechts, Umformung] zerlegen, getrennt an jedem = oder ≈ außerhalb von Klammern; sonst null */
+function zeilen(t) {
+  const m = t.match(/^\$([^$]+)\$(?: \| \$([^$]+)\$)?$/); if (!m) return null;
+  const teil = [], zei = []; let tief = 0, a = 0, f = m[1];
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === '{') tief++; else if (f[i] === '}') tief--;
+    const r = tief ? '' : f[i] === '=' ? '=' : f.startsWith('\\approx', i) ? '\\approx' : '';
+    if (r) { teil.push(f.slice(a, i).trim()); zei.push(r); i += r.length - 1; a = i + 1; }
+  }
+  if (!zei.length) return null; teil.push(f.slice(a).trim());
+  return zei.map((r, i) => [i ? '' : teil[0], r, teil[i + 1], i === zei.length - 1 ? m[2] || '' : '']);
+}
+/* Text aus Zeilen: Sätze als Absätze, Formelzeilen als ausgerichteter Block; ab der Zeile neu in Orange */
+function satz(L, KM, neu) {
+  let h = '', B = [];
+  const ende = () => { if (!B.length) return;
+    const f = (c, n) => c && n ? `\\textcolor{${C.rot}}{${c}}` : c;
+    h += `<p class="re">${KM('$\\begin{aligned}' + B.map(([l, r, w, o, n]) => `${f(l, n)} &${f(`{}${r} ${w}`, n)}${o ? ` &&${f(`\\mid ${o}`, n)}` : ''}`).join(' \\\\[2pt] ') + '\\end{aligned}$')}</p>`; B = []; };
+  L.forEach((t, i) => { const z = zeilen(t), n = i >= neu; if (z) z.forEach(q => B.push(q.concat(n))); else { ende(); h += `<p${n ? ' class="or"' : ''}>${KM(t)}</p>`; } });
+  ende(); return h;
+}
+
 /* Bild als SVG-Text; was außerhalb des Koordinatensystems liegt, fällt weg, damit die Größe immer gleich bleibt */
-function zeichne(b) {
+function zeichne(b, still) {
   const p = b.spec, ux = p.x.box * 50 / (p.x.step || 1), uy = p.y.box * 50 / (p.y.step || 1), X = x => rund(x * ux, 1), Y = y => rund(-y * uy, 1);
   const drin = q => q.x >= p.x.min - 1e-6 && q.x <= p.x.max + 1e-6 && q.y >= p.y.min - 1e-6 && q.y <= p.y.max + 1e-6;
   let g = MTK.draw(Object.assign({}, p, { points: (p.points || []).filter(drin) })).svg;
   if (b.hinter) g = g.replace('<svg x=', () => b.hinter(X, Y) + '<svg x=');
   let vor = b.vor ? b.vor(X, Y) : '';
-  (b.griffe || []).forEach((h, i) => { if (drin(h)) vor += `<g class="gr" data-g="${i}"><circle cx="${X(h.x)}" cy="${Y(h.y)}" r="52" fill="transparent"/><circle class="hof" cx="${X(h.x)}" cy="${Y(h.y)}" r="30" fill="${h.col || C.rot}" opacity=".2"/><circle cx="${X(h.x)}" cy="${Y(h.y)}" r="14" fill="${h.col || C.rot}" stroke="#fff" stroke-width="4"/></g>`; });
+  (b.griffe || []).forEach((h, i) => { if (drin(h)) vor += `<g class="gr" data-g="${i}"><circle cx="${X(h.x)}" cy="${Y(h.y)}" r="52" fill="transparent"/>${still ? '' : `<circle class="hof" cx="${X(h.x)}" cy="${Y(h.y)}" r="30" fill="${h.col || C.rot}" opacity=".2"/>`}<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="14" fill="${h.col || C.rot}" stroke="#fff" stroke-width="4"/></g>`; });
   for (const m of b.marken || []) if (drin(m)) { const o = POS[m.pos || 'ro']; vor += `<text x="${X(m.x) + o[0]}" y="${Y(m.y) + o[1]}" text-anchor="${o[2]}" fill="${m.col || C.blau}" font-size="36" font-family='KaTeX_Main,"Times New Roman",serif' stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${m.t}</text>`; }
   return { svg: g.replace(/<\/svg>$/, () => vor + '</svg>'), ux, uy };
 }
@@ -72,7 +99,7 @@ function mount(el, E, KM) {
   const taste = (b, t, o) => `<button type="button" class="btn${o ? ' o' : ''}" data-b="${b}">${t}</button>`;
 
   function malen() {
-    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null }); mass = zeichne(bild); $('.st').innerHTML = mass.svg;
+    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null, schritt: modus === 'zeig' ? E.folge[nr] : null }); mass = zeichne(bild, modus === 'zeig'); $('.st').innerHTML = mass.svg;
     if (E.unter) $('.un').innerHTML = E.unter(v);
     for (const r of E.regler) {
       const l = $(`[data-r="${r.id}"]`), i = l.querySelector('input'), t = s(v[r.id]) + (r.e ? ' ' + r.e : '');
@@ -81,33 +108,40 @@ function mount(el, E, KM) {
     }
     for (const w of W) $(`[data-w="${w.id}"]`).querySelectorAll('button').forEach((b, i) => { b.setAttribute('aria-pressed', w.o[i][0] === v[w.id]); b.disabled = ist(w.id); });
   }
-  const abs = t => t.split('\n').map(a => `<p>${KM(a)}</p>`).join('');
+  const abs = t => satz(t.split('\n'), KM);
+  /* Vorführung: Name des Beispiels und die Rechnung bis hierhin */
+  function vorfuehrung() {
+    let a = nr, b = nr; while (a > 0 && !E.folge[a].neu) a--; while (b > a && !E.folge[b].leer) b--;
+    const alt = E.folge.slice(b, nr).flatMap(q => q.r || []), f = E.folge[nr];
+    return `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}${E.folge[a].neu ? ' · ' + E.folge[a].neu : ''}</div>` + abs(f.t) + satz(alt.concat(f.r || []), KM, alt.length);
+  }
   function sagen() {
     if (E.rechnung) { $('details').hidden = modus === 'quiz'; $('.ze').innerHTML = E.rechnung(v).map(r => `<b>${r[0]}</b><div>${abs(r[1])}</div>`).join(''); }
-    $('.fo').innerHTML = `<div>${KM(E.formel(v, modus))}</div>`;
-    $('.tx').innerHTML = modus === 'zeig' ? `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}</div>` + abs(E.folge[nr].t) : modus === 'quiz' ? abs(R.t) + urteil : abs(E.text(v));
+    $('.fo').innerHTML = `<div>${KM(modus === 'zeig' && E.folge[nr].f || E.formel(v, modus))}</div>`;
+    $('.tx').innerHTML = modus === 'zeig' ? vorfuehrung() : modus === 'quiz' ? abs(R.t) + urteil : abs(E.text(v));
   }
   function tasten() {
+    el.classList.toggle('vor', modus === 'zeig');
     el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modus));
     $('.lz').style.visibility = modus === 'quiz' && R.ziel ? 'visible' : 'hidden';
     $('.bt').innerHTML = modus === 'zeig' ? taste('back', 'Zurück', 1) + (nr === E.folge.length - 1 ? taste('frei', 'Selbst probieren') : taste('next', 'Weiter')) : modus === 'quiz' ? taste('check', 'Prüfen') + taste('neu', 'Neues Rätsel', 1) : taste('reset', 'Zurücksetzen', 1);
     if (modus === 'zeig') $('[data-b=back]').disabled = nr === 0;
   }
-  /* weich zu neuen Werten; Schalter springen sofort um */
-  function fahre(ziel) {
-    const me = ++lauf, von = v, bis = Object.assign({}, v, ziel); let t0 = 0;
-    if (ruhig() || E.regler.every(r => near(von[r.id], bis[r.id]))) { v = bis; malen(); return; }
+  /* weich zu neuen Werten, ein Regler nach dem anderen; Schalter springen sofort um, ebenso ein neues Beispiel mit mehreren Änderungen */
+  function fahre(ziel, sprung) {
+    const me = ++lauf, von = v, bis = Object.assign({}, v, ziel), W = E.regler.filter(r => !near(von[r.id], bis[r.id])), n = W.length; let t0 = 0;
+    if (ruhig() || !n || (sprung && n > 1)) { v = bis; malen(); return; }
     const tick = t => {
       if (me !== lauf || !el.isConnected) return;
-      if (!t0) t0 = t; const u = Math.min(1, (t - t0) / 1300), k = u * u * (3 - 2 * u); v = Object.assign({}, bis);
-      if (u < 1) for (const r of E.regler) v[r.id] = von[r.id] + (bis[r.id] - von[r.id]) * k;
-      malen(); if (u < 1) requestAnimationFrame(tick);
+      if (!t0) t0 = t; const u = Math.min(n, (t - t0) / (n > 1 ? 900 : 1300)); v = Object.assign({}, bis);
+      if (u < n) W.forEach((r, i) => { const w = Math.max(0, Math.min(1, u - i)); v[r.id] = von[r.id] + (bis[r.id] - von[r.id]) * w * w * (3 - 2 * w); });
+      malen(); if (u < n) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
   /* Text und Gleichung gehören schon zum Ziel, während sich das Bild noch bewegt */
-  function zu(ziel) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel); }
-  function schritt(n) { nr = n; zu(Object.assign(start(E), E.folge[n].v)); }
+  function zu(ziel, sprung) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel, sprung); }
+  function schritt(n) { const sprung = !!E.folge[Math.max(n, nr)].neu; nr = n; zu(Object.assign(start(E), E.folge[n].v), sprung); $('.tx').scrollTop = 0; }
   function wechsel(m) {
     modus = m; urteil = ''; lauf++;
     if (m === 'zeig') { schritt(0); return; }
@@ -145,6 +179,6 @@ function mount(el, E, KM) {
   st.onpointerup = st.onpointercancel = () => { zug = null; st.classList.remove('zug'); };
   schritt(0);
 }
-return { mount, zeichne, werte, rast, start, C, near, rund, z, s, pm, gl };
+return { mount, zeichne, zeilen, werte, rast, start, C, near, rund, z, s, pm, gl };
 })();
 if (typeof module !== 'undefined') module.exports = MTE;

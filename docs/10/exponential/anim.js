@@ -3,14 +3,19 @@
 /* mathe-tonak · Baustein für Animationen im großen Fenster (MTE), bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen.
    build.js setzt ihn in die anim.js des Themas ein, er lädt deshalb erst beim Klick. Braucht MTK (koord.js).
    MTE.mount(el, E, KM) baut ein Experiment auf, immer mit denselben drei Teilen:
-     Vorführung        E.folge: Schritte { v: Werte, t: Text }; die Werte laufen weich zum nächsten Schritt
+     Vorführung        E.folge: Schritte { v: Werte, t: Text }; die Werte laufen weich zum nächsten Schritt, einer nach dem anderen.
+                       Freiwillig: r: [neue Zeilen der Rechnung] (ältere bleiben stehen, neue sind orange), leer: Rechnung neu beginnen,
+                       neu: Name eines neuen Beispiels (beginnt auch die Rechnung neu), f: andere Formelzeile, z: was im Bild zu sehen ist.
+                       Je Klick nur eine Änderung und höchstens zwei kurze Sätze (Paul, 19.12.2026). Regler sind hier ausgeblendet.
      Selbst probieren  Regler und Griffe im Bild, dazu E.text(v)
      Rätsel            E.raetsel(zufall) -> { t, v: Startwerte, fest: [gesperrte Regler], ziel, auto, lob, ok(v), tipp(v) }
    Ein Experiment:
      regler: [{ id, n: Name, min, max, step | list, v: Start, e: Einheit }],  wahl: [{ id, n, o: [[Wert, Text], …], v }]
-     bild(v, { modus, ziel }) -> { spec für MTK, hinter(X, Y), vor(X, Y), marken: [{ x, y, t, col, pos }], griffe: [{ x, y, col, zieh(x, y) -> Werte }] }
+     bild(v, { modus, ziel, schritt }) -> { spec für MTK, hinter(X, Y), vor(X, Y), marken: [{ x, y, t, col, pos }], griffe: [{ x, y, col, zieh(x, y) -> Werte }] }
      formel(v, modus), text(v), leg: [[Farbe, Text, gestrichelt]], unter(v): HTML unter dem Bild (freiwillig)
      rechnung(v) -> [[Überschrift, Text], …]: Rechnung zum Auf- und Zuklappen unter dem Bild, im Rätsel ausgeblendet (freiwillig)
+   Rechnung in Texten: jede Umformung in eine eigene Zeile, '$2x + 1 = 3$ | $-1$' (rechts die Umformung). Aufeinander folgende Formelzeilen
+   stehen am = ausgerichtet untereinander, Rechenketten a = b = c werden von selbst in Zeilen zerlegt.
    Texte mit $Formeln$. Bild, Text und Tasten haben feste Plätze, damit beim Verstellen nichts wackelt. */
 var MTE = (function () {
 'use strict';
@@ -35,7 +40,7 @@ const CSS = `.ex{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px
 .ex .tabs button{min-height:42px;border:0;border-left:1px solid #2d69af;background:#fff;color:#2d69af;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px}.ex .tabs button:first-child{border-left:0}.ex .tabs button[aria-pressed=true]{background:#2d69af;color:#fff}
 .ex button:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
 .ex .fo{height:2.5em;display:flex;align-items:center;font-size:1.12em;white-space:nowrap;overflow:hidden}
-.ex .tx{height:13em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
+.ex .tx{height:13em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .or{color:${C.rot}}.ex.vor .rg,.ex.vor .wa{display:none}.ex.vor .tx{height:20em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
 .ex .nr{color:#5b6475;font-size:14px;font-weight:600}
 .ex .bt{display:flex;gap:8px;margin:10px 0;min-height:42px}.ex .bt .btn{flex:1 1 0;min-height:42px;padding:6px 10px;font-size:15px}.ex .bt .btn:disabled{opacity:.4}
 .ex .rg{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:0 12px;align-items:center}.ex .rg label{display:contents}.ex .rg input{width:100%;height:36px;margin:0;accent-color:#2d69af;cursor:pointer}.ex .rg output{text-align:right;font-variant-numeric:tabular-nums}.ex .rg .zu{opacity:.4}
@@ -43,19 +48,41 @@ const CSS = `.ex{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px
 .ex table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums;font-size:15px;table-layout:fixed}.ex th:first-child{width:20%;text-align:left}.ex td,.ex th{padding:2px 4px;text-align:center;border:1px solid #c6d3e4}.ex td small{display:block;color:#5b6475;font-size:12px;line-height:1.2}.ex .akt{background:#dcecff;font-weight:700}
 .ex.re .st svg.ks{max-height:calc(100dvh - 200px)}.ex details{grid-column:1/-1;border:1px solid #c6d3e4;border-radius:8px}.ex summary{cursor:pointer;padding:9px 14px;font-weight:600;color:#2d69af}.ex summary:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
 .ex .ze{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 20px;padding:4px 14px 14px;align-items:baseline}.ex .ze>b{font-size:15px;color:#5b6475}.ex .ze p{margin:0 0 5px}.ex .ze p:last-child{margin:0}
-@media(max-width:900px){.ex.re .st svg.ks{max-height:38dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:40dvh}.ex.mit .st svg.ks{max-height:29dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:11.2em;padding:6px 10px}.ex .fo{height:2.1em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:6px 0}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
+@media(max-width:900px){.ex.re .st svg.ks{max-height:38dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:40dvh}.ex.mit .st svg.ks{max-height:29dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:11.2em;padding:6px 10px}.ex.vor .tx{height:17em}.ex .fo{height:2.1em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:6px 0}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
 const strich = (c, da) => `<svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7H33" stroke="${c}" stroke-width="${c === C.ziel ? 10 : 4}"${da ? ' stroke-dasharray="7 5"' : ''}/></svg>`;
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const POS = { ro: [24, -18, 'start'], lo: [-24, -18, 'end'], ru: [24, 42, 'start'], lu: [-24, 42, 'end'], o: [0, -30, 'middle'], u: [0, 54, 'middle'], r: [26, 12, 'start'], l: [-26, 12, 'end'] };
 
+/* Formelzeile in Zeilen [links, Zeichen, rechts, Umformung] zerlegen, getrennt an jedem = oder ≈ außerhalb von Klammern; sonst null */
+function zeilen(t) {
+  const m = t.match(/^\$([^$]+)\$(?: \| \$([^$]+)\$)?$/); if (!m) return null;
+  const teil = [], zei = []; let tief = 0, a = 0, f = m[1];
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === '{') tief++; else if (f[i] === '}') tief--;
+    const r = tief ? '' : f[i] === '=' ? '=' : f.startsWith('\\approx', i) ? '\\approx' : '';
+    if (r) { teil.push(f.slice(a, i).trim()); zei.push(r); i += r.length - 1; a = i + 1; }
+  }
+  if (!zei.length) return null; teil.push(f.slice(a).trim());
+  return zei.map((r, i) => [i ? '' : teil[0], r, teil[i + 1], i === zei.length - 1 ? m[2] || '' : '']);
+}
+/* Text aus Zeilen: Sätze als Absätze, Formelzeilen als ausgerichteter Block; ab der Zeile neu in Orange */
+function satz(L, KM, neu) {
+  let h = '', B = [];
+  const ende = () => { if (!B.length) return;
+    const f = (c, n) => c && n ? `\\textcolor{${C.rot}}{${c}}` : c;
+    h += `<p class="re">${KM('$\\begin{aligned}' + B.map(([l, r, w, o, n]) => `${f(l, n)} &${f(`{}${r} ${w}`, n)}${o ? ` &&${f(`\\mid ${o}`, n)}` : ''}`).join(' \\\\[2pt] ') + '\\end{aligned}$')}</p>`; B = []; };
+  L.forEach((t, i) => { const z = zeilen(t), n = i >= neu; if (z) z.forEach(q => B.push(q.concat(n))); else { ende(); h += `<p${n ? ' class="or"' : ''}>${KM(t)}</p>`; } });
+  ende(); return h;
+}
+
 /* Bild als SVG-Text; was außerhalb des Koordinatensystems liegt, fällt weg, damit die Größe immer gleich bleibt */
-function zeichne(b) {
+function zeichne(b, still) {
   const p = b.spec, ux = p.x.box * 50 / (p.x.step || 1), uy = p.y.box * 50 / (p.y.step || 1), X = x => rund(x * ux, 1), Y = y => rund(-y * uy, 1);
   const drin = q => q.x >= p.x.min - 1e-6 && q.x <= p.x.max + 1e-6 && q.y >= p.y.min - 1e-6 && q.y <= p.y.max + 1e-6;
   let g = MTK.draw(Object.assign({}, p, { points: (p.points || []).filter(drin) })).svg;
   if (b.hinter) g = g.replace('<svg x=', () => b.hinter(X, Y) + '<svg x=');
   let vor = b.vor ? b.vor(X, Y) : '';
-  (b.griffe || []).forEach((h, i) => { if (drin(h)) vor += `<g class="gr" data-g="${i}"><circle cx="${X(h.x)}" cy="${Y(h.y)}" r="52" fill="transparent"/><circle class="hof" cx="${X(h.x)}" cy="${Y(h.y)}" r="30" fill="${h.col || C.rot}" opacity=".2"/><circle cx="${X(h.x)}" cy="${Y(h.y)}" r="14" fill="${h.col || C.rot}" stroke="#fff" stroke-width="4"/></g>`; });
+  (b.griffe || []).forEach((h, i) => { if (drin(h)) vor += `<g class="gr" data-g="${i}"><circle cx="${X(h.x)}" cy="${Y(h.y)}" r="52" fill="transparent"/>${still ? '' : `<circle class="hof" cx="${X(h.x)}" cy="${Y(h.y)}" r="30" fill="${h.col || C.rot}" opacity=".2"/>`}<circle cx="${X(h.x)}" cy="${Y(h.y)}" r="14" fill="${h.col || C.rot}" stroke="#fff" stroke-width="4"/></g>`; });
   for (const m of b.marken || []) if (drin(m)) { const o = POS[m.pos || 'ro']; vor += `<text x="${X(m.x) + o[0]}" y="${Y(m.y) + o[1]}" text-anchor="${o[2]}" fill="${m.col || C.blau}" font-size="36" font-family='KaTeX_Main,"Times New Roman",serif' stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke" pointer-events="none">${m.t}</text>`; }
   return { svg: g.replace(/<\/svg>$/, () => vor + '</svg>'), ux, uy };
 }
@@ -74,7 +101,7 @@ function mount(el, E, KM) {
   const taste = (b, t, o) => `<button type="button" class="btn${o ? ' o' : ''}" data-b="${b}">${t}</button>`;
 
   function malen() {
-    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null }); mass = zeichne(bild); $('.st').innerHTML = mass.svg;
+    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null, schritt: modus === 'zeig' ? E.folge[nr] : null }); mass = zeichne(bild, modus === 'zeig'); $('.st').innerHTML = mass.svg;
     if (E.unter) $('.un').innerHTML = E.unter(v);
     for (const r of E.regler) {
       const l = $(`[data-r="${r.id}"]`), i = l.querySelector('input'), t = s(v[r.id]) + (r.e ? ' ' + r.e : '');
@@ -83,33 +110,40 @@ function mount(el, E, KM) {
     }
     for (const w of W) $(`[data-w="${w.id}"]`).querySelectorAll('button').forEach((b, i) => { b.setAttribute('aria-pressed', w.o[i][0] === v[w.id]); b.disabled = ist(w.id); });
   }
-  const abs = t => t.split('\n').map(a => `<p>${KM(a)}</p>`).join('');
+  const abs = t => satz(t.split('\n'), KM);
+  /* Vorführung: Name des Beispiels und die Rechnung bis hierhin */
+  function vorfuehrung() {
+    let a = nr, b = nr; while (a > 0 && !E.folge[a].neu) a--; while (b > a && !E.folge[b].leer) b--;
+    const alt = E.folge.slice(b, nr).flatMap(q => q.r || []), f = E.folge[nr];
+    return `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}${E.folge[a].neu ? ' · ' + E.folge[a].neu : ''}</div>` + abs(f.t) + satz(alt.concat(f.r || []), KM, alt.length);
+  }
   function sagen() {
     if (E.rechnung) { $('details').hidden = modus === 'quiz'; $('.ze').innerHTML = E.rechnung(v).map(r => `<b>${r[0]}</b><div>${abs(r[1])}</div>`).join(''); }
-    $('.fo').innerHTML = `<div>${KM(E.formel(v, modus))}</div>`;
-    $('.tx').innerHTML = modus === 'zeig' ? `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}</div>` + abs(E.folge[nr].t) : modus === 'quiz' ? abs(R.t) + urteil : abs(E.text(v));
+    $('.fo').innerHTML = `<div>${KM(modus === 'zeig' && E.folge[nr].f || E.formel(v, modus))}</div>`;
+    $('.tx').innerHTML = modus === 'zeig' ? vorfuehrung() : modus === 'quiz' ? abs(R.t) + urteil : abs(E.text(v));
   }
   function tasten() {
+    el.classList.toggle('vor', modus === 'zeig');
     el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modus));
     $('.lz').style.visibility = modus === 'quiz' && R.ziel ? 'visible' : 'hidden';
     $('.bt').innerHTML = modus === 'zeig' ? taste('back', 'Zurück', 1) + (nr === E.folge.length - 1 ? taste('frei', 'Selbst probieren') : taste('next', 'Weiter')) : modus === 'quiz' ? taste('check', 'Prüfen') + taste('neu', 'Neues Rätsel', 1) : taste('reset', 'Zurücksetzen', 1);
     if (modus === 'zeig') $('[data-b=back]').disabled = nr === 0;
   }
-  /* weich zu neuen Werten; Schalter springen sofort um */
-  function fahre(ziel) {
-    const me = ++lauf, von = v, bis = Object.assign({}, v, ziel); let t0 = 0;
-    if (ruhig() || E.regler.every(r => near(von[r.id], bis[r.id]))) { v = bis; malen(); return; }
+  /* weich zu neuen Werten, ein Regler nach dem anderen; Schalter springen sofort um, ebenso ein neues Beispiel mit mehreren Änderungen */
+  function fahre(ziel, sprung) {
+    const me = ++lauf, von = v, bis = Object.assign({}, v, ziel), W = E.regler.filter(r => !near(von[r.id], bis[r.id])), n = W.length; let t0 = 0;
+    if (ruhig() || !n || (sprung && n > 1)) { v = bis; malen(); return; }
     const tick = t => {
       if (me !== lauf || !el.isConnected) return;
-      if (!t0) t0 = t; const u = Math.min(1, (t - t0) / 1300), k = u * u * (3 - 2 * u); v = Object.assign({}, bis);
-      if (u < 1) for (const r of E.regler) v[r.id] = von[r.id] + (bis[r.id] - von[r.id]) * k;
-      malen(); if (u < 1) requestAnimationFrame(tick);
+      if (!t0) t0 = t; const u = Math.min(n, (t - t0) / (n > 1 ? 900 : 1300)); v = Object.assign({}, bis);
+      if (u < n) W.forEach((r, i) => { const w = Math.max(0, Math.min(1, u - i)); v[r.id] = von[r.id] + (bis[r.id] - von[r.id]) * w * w * (3 - 2 * w); });
+      malen(); if (u < n) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }
   /* Text und Gleichung gehören schon zum Ziel, während sich das Bild noch bewegt */
-  function zu(ziel) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel); }
-  function schritt(n) { nr = n; zu(Object.assign(start(E), E.folge[n].v)); }
+  function zu(ziel, sprung) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel, sprung); }
+  function schritt(n) { const sprung = !!E.folge[Math.max(n, nr)].neu; nr = n; zu(Object.assign(start(E), E.folge[n].v), sprung); $('.tx').scrollTop = 0; }
   function wechsel(m) {
     modus = m; urteil = ''; lauf++;
     if (m === 'zeig') { schritt(0); return; }
@@ -147,7 +181,7 @@ function mount(el, E, KM) {
   st.onpointerup = st.onpointercancel = () => { zug = null; st.classList.remove('zug'); };
   schritt(0);
 }
-return { mount, zeichne, werte, rast, start, C, near, rund, z, s, pm, gl };
+return { mount, zeichne, zeilen, werte, rast, start, C, near, rund, z, s, pm, gl };
 })();
 if (typeof module !== 'undefined') module.exports = MTE;
 // Experimente mit einem veränderlichen Wert und einem Griff im Bild.
@@ -212,8 +246,8 @@ const geld = { grund: 10,
     return `Woche $${v.w}$: Blau hat $${z(a)}$ €, Orange $${z(b)}$ €.${near(a, b) ? ' Beide haben gleich viel.' : a > b ? ' Blau liegt vorn.' : ' Orange liegt vorn.'}\n` + (v.w ? `In dieser Woche kamen bei Blau $${z(a - mal(v, v.w - 1))}$ € dazu, bei Orange $${z(v.p)}$ €.\n` : '') + (k ? `Blau liegt ab Woche $${k}$ vorn.` : 'In diesen sechs Wochen holt Blau Orange nicht ein. Später passiert es trotzdem.'); },
   folge: [
     { v: {}, t: 'Zwei Vorschläge für dein Taschengeld, beide starten mit $10$ €.\nOrange: jede Woche $10$ € mehr. Blau: jede Woche $50\\,\\%$ mehr, also mal $1{,}5$.\nWas würdest du nehmen?' },
-    { v: { w: 1 }, t: 'Orange: $10 + 10 = 20$. Blau: $10 \\cdot 1{,}5 = 15$.\nOrange liegt vorn. Der dicke Strich zeigt, wie viel in dieser Woche dazukommt.' },
-    { v: { w: 2 }, t: 'Blau: $15 \\cdot 1{,}5 = 22{,}5$. Orange: $20 + 10 = 30$.\nDie $50\\,\\%$ gehören jetzt zu $15$ €, nicht mehr zu $10$ €. Deshalb kommen bei Blau diesmal $7{,}50$ € dazu statt $5$ €.' },
+    { v: { w: 1 }, t: 'Nach einer Woche:\n$f(1) = 10 \\cdot 1{,}5 = 15$\n$g(1) = 10 + 10 = 20$\nOrange liegt vorn. Der dicke Strich zeigt, wie viel in dieser Woche dazukommt.' },
+    { v: { w: 2 }, t: 'Nach zwei Wochen:\n$f(2) = 15 \\cdot 1{,}5 = 22{,}5$\n$g(2) = 20 + 10 = 30$\nDie $50\\,\\%$ gehören jetzt zu $15$ €, nicht mehr zu $10$ €. Deshalb kommen bei Blau diesmal $7{,}50$ € dazu statt $5$ €.' },
     { v: { w: 3 }, t: 'Bei Blau kommen jetzt $11{,}25$ € dazu. Das ist zum ersten Mal mehr als bei Orange.\nVorn liegt Orange trotzdem noch.' },
     { v: { w: 4 }, t: 'In Woche $4$ überholt Blau: etwa $50{,}63$ € gegen $50$ €.' },
     { v: { w: 6 }, t: 'Nach $6$ Wochen hat Blau etwa $113{,}91$ €, Orange $70$ €.\nImmer plus ergibt gleich hohe Stufen. Immer mal ergibt Stufen, die selbst wachsen. Das ist exponentielles Wachstum.' },
@@ -246,8 +280,8 @@ const grenze = {
     return `Nach $${v.t}$ Stunden: $f(${v.t}) ${gl(y)} ${z(y)}$ mg. Das ist ${zaehlt(v, y) ? '' : 'noch nicht '}${v.unter ? 'unter' : 'höchstens'} $${v.g}$ mg.\n` + (v.kurve ? `Die Kurve erreicht $${v.g}$ mg bei $x ${gl(x)} ${z(x)}$.\n` : '') + (k <= 8 ? `Erste volle Stunde: $${k}$.` : 'In den ersten $8$ Stunden wird die Grenze nicht erreicht.'); },
   folge: [
     { v: {}, t: 'Ein Medikament wird im Körper abgebaut. Am Anfang sind es $80$ mg, jede Stunde halbiert sich die Menge.\nAb welcher vollen Stunde sind es höchstens $20$ mg? Der grüne Bereich zeigt, was zählt.' },
-    { v: { t: 1 }, t: 'Nach $1$ Stunde: $80 \\cdot 0{,}5 = 40$ mg. Das ist noch zu viel.' },
-    { v: { t: 2 }, t: 'Nach $2$ Stunden: $80 \\cdot 0{,}5^2 = 20$ mg. Das sind genau $20$ mg.\n„Höchstens $20$“ schließt die $20$ mit ein. Die Antwort ist also: ab Stunde $2$.' },
+    { v: { t: 1 }, t: 'Nach $1$ Stunde:\n$f(1) = 80 \\cdot 0{,}5 = 40$\nDas ist noch zu viel.' },
+    { v: { t: 2 }, t: 'Nach $2$ Stunden:\n$f(2) = 80 \\cdot 0{,}5^2 = 20$\nDas sind genau $20$ mg. „Höchstens $20$“ schließt die $20$ mit ein.\nDie Antwort ist: ab Stunde $2$.' },
     { v: { t: 3, unter: 1 }, t: 'Bei „unter $20$“ zählt die $20$ nicht mit. Dann reicht Stunde $2$ nicht.\nErst nach $3$ Stunden sind es mit $10$ mg weniger als $20$ mg.\nAchte deshalb genau auf das Wort in der Aufgabe.' },
     { v: { t: 2, g: 30, kurve: 1 }, t: 'Das Medikament wird durchgehend abgebaut, auch zwischen den vollen Stunden. Die Kurve erreicht $30$ mg bei $x \\approx 1{,}42$.\nFür volle Stunden rundest du auf: Nach $1$ Stunde ist es noch zu viel, nach $2$ Stunden passt es.' },
     { v: { t: 5, g: 30, b: .8, kurve: 1 }, t: 'Baut der Körper pro Stunde nur $20\\,\\%$ ab, ist der Faktor $0{,}8$. Die Kurve fällt langsamer.\nNach $4$ Stunden sind es noch etwa $32{,}77$ mg, nach $5$ Stunden etwa $26{,}21$ mg. Also ab Stunde $5$.' }],
@@ -272,12 +306,12 @@ const kurve = {
     return { spec: { x: { min: -5, max: 5, box: 2 }, y: { min: -5, max: 7, box: 2 }, graphs: g, lines: L }, marken: M,
       griffe: [{ x: 0, y: f(0), zieh: (x, y) => ({ a: near(y, v.c) ? v.a : y - v.c }) }, { x: 1, y: f(1), zieh: (x, y) => ({ b: (y - v.c) / v.a }) }, { x: -4, y: v.c, col: C.gruen, zieh: (x, y) => ({ c: y }) }] };
   },
-  text: v => `Startwert $f(0) = a + c = ${z(v.a)}${v.c < 0 ? ` + (${z(v.c)})` : ` + ${z(v.c)}`} = ${z(v.a + v.c)}$, Asymptote $y = ${z(v.c)}$.\nDer Abstand zur Asymptote wird bei jedem Schritt nach rechts mit $${z(v.b)}$ malgenommen. Die Kurve ${(v.b - 1) * v.a > 0 ? 'steigt' : 'fällt'}.\nZiehe an den Punkten oder an der Asymptote.`,
+  text: v => `Der Startwert ist $f(0) = ${z(v.a + v.c)}$. Die Asymptote ist $y = ${z(v.c)}$. Der Abstand zur Asymptote wird bei jedem Schritt nach rechts mit $${z(v.b)}$ malgenommen. Die Kurve ${(v.b - 1) * v.a > 0 ? 'steigt' : 'fällt'}.\nZiehe an den Punkten oder an der Asymptote.`,
   folge: [
     { v: {}, t: 'Das ist $f(x) = 2^x$. Bei $x = 0$ ist $2^0 = 1$, das ist der Startwert.\nBei jedem Schritt nach rechts verdoppelt sich die Höhe. Nach links kommt die Kurve der x-Achse immer näher, erreicht sie aber nie.' },
-    { v: { a: 3 }, t: 'Der Faktor $a = 3$ ist der Startwert: $f(0) = 3 \\cdot 2^0 = 3$.\nEinen Schritt weiter ist es das Doppelte, also $6$.' },
+    { v: { a: 3 }, t: 'Der Faktor $a = 3$ ist der Startwert:\n$f(0) = 3 \\cdot 2^0 = 3$\nEinen Schritt weiter ist es das Doppelte, also $6$.' },
     { v: { a: 3, b: .5 }, t: 'Bei $b = 0{,}5$ halbiert sich die Höhe mit jedem Schritt: $3$, dann $1{,}5$.\nEin Faktor zwischen $0$ und $1$ lässt die Kurve fallen.' },
-    { v: { a: 3, b: .5, c: -2 }, t: 'Mit $c = -2$ rutscht alles um $2$ nach unten. Die Kurve nähert sich jetzt der Geraden $y = -2$. Das ist die Asymptote.\nDer Startwert ist $f(0) = 3 - 2 = 1$, nicht mehr $3$.' },
+    { v: { a: 3, b: .5, c: -2 }, t: 'Mit $c = -2$ rutscht alles um $2$ nach unten. Die Kurve nähert sich jetzt der Geraden $y = -2$. Das ist die Asymptote.\nAuch der Startwert ist kleiner:\n$f(0) = 3 - 2 = 1$' },
     { v: { a: 3, b: .5, c: 1 }, t: 'Mit $c = 1$ liegt die Asymptote bei $y = 1$. Halbiert wird immer nur der Abstand zur Asymptote: erst $3$, dann $1{,}5$.\nDie Höhen selbst sind $4$ und $2{,}5$.' },
     { v: { a: -2, b: .5, c: 3 }, t: 'Bei negativem $a$ liegt die Kurve unter der Asymptote. Der Abstand wird auch hier halbiert: $2$, dann $1$.\nDeshalb steigt die Kurve, obwohl $b$ kleiner als $1$ ist.' }],
   raetsel(zu) {
@@ -308,13 +342,13 @@ const umkehr = {
       } };
   },
   text(v) { const w = potenz(v.b, v.x);
-    return `$${v.b}^{${v.x}} = ${w}$, also $P(${v.x}|${w})$.\nUmgekehrt gefragt: $${v.b}$ hoch wie viel ergibt $${w}$? Antwort: $${logTex(v.b, v.x)} = ${v.x}$, also $Q(${w}|${v.x})$.` + (Math.pow(v.b, v.x) > 9 ? '\nDer Punkt liegt oben außerhalb des Bildes.' : '\nZiehe am Punkt $P$.'); },
+    return `$${v.b}^{${v.x}} = ${w}$\nUmgekehrt: $${v.b}$ hoch wie viel ergibt $${w}$?\n$${logTex(v.b, v.x)} = ${v.x}$\nDie Punkte sind $P(${v.x}|${w})$ und $Q(${w}|${v.x})$.` + (Math.pow(v.b, v.x) > 9 ? '\nDer Punkt liegt oben außerhalb des Bildes.' : ' Ziehe an $P$.'); },
   folge: [
-    { v: { x: 2, k: 0 }, t: 'Blau ist $f(x) = 2^x$. Du gibst die Hochzahl vor und bekommst das Ergebnis: $2^2 = 4$.\nDas ist der Punkt $P(2|4)$.' },
+    { v: { x: 2, k: 0 }, t: 'Blau ist $f(x) = 2^x$. Du gibst die Hochzahl vor und bekommst das Ergebnis:\n$2^2 = 4$\nDas ist der Punkt $P(2|4)$.' },
     { v: { x: 2, k: 1 }, t: 'Jetzt andersherum: $2$ hoch wie viel ergibt $4$? Dabei tauschen $x$ und $y$ die Plätze, aus $P(2|4)$ wird $Q(4|2)$.\nIm Bild klappt die Kurve um die Gerade $y = x$.' },
-    { v: { x: 3, k: 1 }, t: 'Die orange Kurve ist der Logarithmus. $\\log_2(8)$ fragt: $2$ hoch wie viel ergibt $8$?\nWeil $2^3 = 8$ ist, gilt $\\log_2(8) = 3$.' },
-    { v: { x: 0, k: 1 }, t: '$2^0 = 1$, also ist $\\log_2(1) = 0$.\nDas klappt bei jeder Basis. Deshalb geht jede Logarithmuskurve durch $(1|0)$.' },
-    { v: { x: -1, k: 1 }, t: '$2^{-1} = 0{,}5$, also ist $\\log_2(0{,}5) = -1$.\nBei Zahlen zwischen $0$ und $1$ ist der Logarithmus negativ.' },
+    { v: { x: 3, k: 1 }, t: 'Die orange Kurve ist der Logarithmus. $\\log_2(8)$ fragt: $2$ hoch wie viel ergibt $8$?\n$2^3 = 8$\n$\\log_2(8) = 3$' },
+    { v: { x: 0, k: 1 }, t: 'Was passiert bei der Hochzahl $0$?\n$2^0 = 1$\n$\\log_2(1) = 0$\nDas klappt bei jeder Basis. Deshalb geht jede Logarithmuskurve durch $(1|0)$.' },
+    { v: { x: -1, k: 1 }, t: 'Was passiert bei einer negativen Hochzahl?\n$2^{-1} = 0{,}5$\n$\\log_2(0{,}5) = -1$\nBei Zahlen zwischen $0$ und $1$ ist der Logarithmus negativ.' },
     { v: { x: -3, k: 1 }, t: '$2^x$ wird nie $0$ und nie negativ. Deshalb gibt es den Logarithmus nur für Zahlen größer als $0$.\nDie blaue Kurve nähert sich der x-Achse, die orange der y-Achse.' }],
   raetsel(zu) {
     const [b, x] = aus(zu, [[2, -2], [2, -1], [2, 0], [2, 1], [2, 2], [2, 3], [3, -1], [3, 0], [3, 1], [3, 2]]);
