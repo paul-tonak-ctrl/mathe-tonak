@@ -27,6 +27,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/terme.js` | Baustein Terme (`MTT`): kleine Termsprache (→ TeX und Zahlenwert), Generatoren T1–T13 und „Fehler finden“, Erklärungen (`EXPL`), Kasten-Regeln (`BOX`), `check` rechnet jede Zeile an Zufallsstellen nach. Liefert das Thema Terme und das Grundlagen-Training der anderen Themen; geprüft von `test/shared/terme.js` |
 | `src/shared/kasten.js`, `y-oder-f.html` | Kasten „So gehst du vor“ passend zu den Aufgaben; Erklärung zu y und f(x) über dem Blatt |
 | `src/shared/auswahl.js` | Auswahl in zwei Schritten (Bereich, dann freiwillig ein Aufgabentyp); bisher Quadratische Funktionen und Exponentialfunktionen |
+| `src/shared/skizze.js` | Baustein Skizzen zu Sachaufgaben (`MTZ`), dazu `src/themen/<slug>/skizzen.js`; geprüft von `test/shared/skizze.js` |
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
@@ -145,7 +146,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Ist das Skizzieren oder die Wahl der Achsen selbst die Aufgabe, zeigt die Hilfe nur die Situation ohne Achsen bzw. ohne Verlauf.
 - Bei Höhe über Zeit (Wurf, Rakete) keine Flugbahn zeichnen, sondern den Graphen mit beschrifteter t-Achse: Sonst wird die Kurve mit dem Weg verwechselt.
 - Die Maße der Aufgabe müssen in der Wirklichkeit vorkommen können, die Skizze macht Unsinn sofort sichtbar.
-- Ort: in der Hilfe als „Skizze ansehen“ (`skizze` in `view`) und neben „Lösung in Schritten“, damit Aufgabe und Rechnung sichtbar bleiben; „Skizze vergrößern“ öffnet das große Fenster. Schrift im SVG so groß, dass sie bei 240 px Breite lesbar ist. Muster: `src/themen/quadratische-funktionen/bruecke.js`, Test in `test/themen/vertiefung.js`. Welche Aufgaben noch eine Skizze brauchen, steht in `ROADMAP.md`.
+- Ort: in der Hilfe als „Skizze ansehen“ (`skizze` in `view`) und neben „Lösung in Schritten“, damit Aufgabe und Rechnung sichtbar bleiben; „Skizze vergrößern“ öffnet das große Fenster. Schrift im SVG so groß, dass sie bei 240 px Breite lesbar ist. Neue Skizzen mit dem Baustein `MTZ` bauen (`src/shared/skizze.js`: Maßpfeile, Punkte, Brückenbogen, Zaun), je Thema verbindet `skizzen.js` Aufgabe und Skizze. `test/shared/skizze.js` prüft, dass vor der Rechnung nur Zahlen aus dem Aufgabentext im Bild stehen und am Ende alle Ergebnisse. Welche Aufgaben noch eine Skizze brauchen, steht in `ROADMAP.md`.
 
 ## Didaktische Regeln (Terme und Rechenregeln)
 

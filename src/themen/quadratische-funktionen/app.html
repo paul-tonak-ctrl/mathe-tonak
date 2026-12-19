@@ -229,7 +229,7 @@ function applyView(){
 
 /*@include shared/animation-laden.js*/
 function helpFig(t,done){
-  if(t.bruecke)return MTH.figHTML(brueckenBild(t.bruecke,done));
+  const s=skizzeZu(t,done);if(s)return MTH.figHTML(s.svg);
   if(!t.graph)return t.table?MTH.figHTML('',null,tableHTML(t,done)):'';
   const {svg,data}=figure(t,done);
   return MTH.figHTML(svg,done&&data.xs.length?data:null,tableHTML(t,done));
@@ -238,13 +238,15 @@ function bind(t,el){
   if(!t.graph||!t.graph.points.length)return;
   MTH.bind(el.querySelector('.fig'),figure(t,true).data,null,'Tippe auf einen Punkt.');
 }
+/*@include shared/skizze.js*/
 /*@include themen/quadratische-funktionen/bruecke.js*/
+/*@include themen/quadratische-funktionen/skizzen.js*/
 const aufgabentext=t=>t.einstieg?t.einstieg+'\n'+t.q:t.q;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=b.film>=0?b.film:/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
-  return {head:text(aufgabentext(t)),skizze:t.bruecke?()=>brueckenSkizze(t):null,typ:b.name+' · '+DIFF[st.d],
+  return {head:text(aufgabentext(t)),skizze:skizzeZu(t)&&(()=>{const s=skizzeZu(t);return MTH.figHTML(s.svg)+s.text}),typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},

@@ -356,7 +356,9 @@ function skizze(t){
     +'$y$: Höhe'+(g.v===0?' $= \\,?$':' $= '+z(g.h).replace(',','{,}')+'\\text{ m}$');
   return MTH.figHTML(svg)+`<p style="margin:4px 0">${KM(cap).replace(/&lt;br&gt;/g,'<br>')}</p>`;
 }
-const skHTML=t=>t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
+/*@include shared/skizze.js*/
+/*@include themen/funktionen/skizzen.js*/
+const skHTML=(t,done)=>skizzeQ10(t)?MTH.figHTML(skizzeQ10(t,done).svg):t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
 const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':t.kind==='plot'?'So sieht es aus':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
 /* Zeichnen ohne Wertetabelle (L15) und Graphen verstehen (L18–L21): kleine Schritte, das Bild wächst mit; am Ende dazu, was auf dem Lösungsblatt steht */
 function srHTML(t,sr,k,done){
@@ -402,16 +404,17 @@ const filmOf=t=>FILM[t.typ+t.v]??FILM[t.typ]??-1;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]||MTT.EXPL[x.g.type]);
   const t=x.t,id=t.typ,fi=filmOf(t),draw=t.kind==='draw',bl=draw?null:MTB.bild(t),sr=MTB.schritte(t),kopf=e=>(e.kontext?SA(KM(e.kontext).replace(/\n/g,'<br>'))+'<br>':TXT(e)?SA(KM(TXT(e)))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
-  return {head:t.v===undefined?SA(KM(TY(id).txt))+(t.q?'<br>'+qHTML(t):''):kopf(t),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id+(id==='L17'?'':t.v===undefined?'':t.v)+(t.kontext?'abcd'[t.k]:'')],tip:TIP(t),
+  const sk=skizzeQ10(t);
+  return {skizze:sk&&(()=>MTH.figHTML(sk.svg)+sk.text),head:t.v===undefined?SA(KM(TY(id).txt))+(t.q?'<br>'+qHTML(t):''):kopf(t),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id+(id==='L17'?'':t.v===undefined?'':t.v)+(t.kontext?'abcd'[t.k]:'')],tip:TIP(t),
     n:draw?t.tab.xs.length+1:sr?sr.length:t.sol.length,
     step:(k,done)=>sr?srHTML(t,sr,k,done)+(done?bildHTML(bl,t):''):draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
-      :skHTML(t)+(t.ks&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t)+(t.tab?lueckHTML(t):''):''),
+      :skHTML(t,done)+(t.ks&&!done?MTH.figHTML(MTK.draw(t.ks.a).svg):'')+(k?`<div class="sol">${solHTML(t.sol.slice(0,k))}</div>`:'')+(done?bildHTML(bl,t)+(t.tab?lueckHTML(t):''):''),
     shown:(k,done,el)=>{const fig=el.querySelector('.fig');
       if(!draw){if(done)bindBild(bl,el)}
       else if(done)MTH.bind(fig,figOf(t,true),null,HINT(t));
       else if(k)fig.querySelector('.cap').innerHTML=MTH.show(fig,figOf(t),{p:k-1})},
     fresh:()=>{const e=MT.oneTask(id,st.d,st.tr,Math.floor(Math.random()*1e6),t.v,t.k);e.kind=e.kind||t.kind;return e},
-    ex:e=>(e.v===undefined?`<p>${SA(KM(TY(id).txt))}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`:`<div>${kopf(e)}</div>`)+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+skHTML(e)+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)+(e.tab?lueckHTML(e):'')),
+    ex:e=>(e.v===undefined?`<p>${SA(KM(TY(id).txt))}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`:`<div>${kopf(e)}</div>`)+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+skHTML(e,true)+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)+(e.tab?lueckHTML(e):'')),
     exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
       const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},HINT(e))},
     whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'||id==='L23'?2:1;st.seed=zufall();controls();build()},

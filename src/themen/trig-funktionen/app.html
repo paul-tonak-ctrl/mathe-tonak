@@ -337,16 +337,18 @@ const TIPP='Tippe auf einen Punkt des Graphen.';
 /* Animationen (anim.js): erst beim ersten Klick laden, damit die Seite schnell bleibt */
 let animJS=null;
 const loadAnim=()=>animJS||(animJS=new Promise((ok,err)=>{const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{animJS=null;s.remove();err()};document.head.appendChild(s)}));
+/*@include shared/skizze.js*/
+/*@include themen/trig-funktionen/skizzen.js*/
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]);
   const t=x.t,id=t.typ,p=x.p,kind=TY(id).kind,E=EXPL[id];
   const v={head:p?KM(t.q)+'<br>'+KM(p.txt):KM(txt(id))+'<br>'+KM(t.q),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:E,
     fresh:()=>MT.oneTask(id,st.d,Math.floor(Math.random()*1e6)),
     whole:()=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR);controls();build()}};
-  if(kind==='model'){const rows=p.ks?[]:fein(p.sol);
-    return Object.assign(v,{n:p.ks?1:rows.length,step:(k,done)=>p.ks?svg(done?p.ks.l:p.ks.a):sol(rows.slice(0,k)),
+  if(kind==='model'){const rows=p.ks?[]:fein(p.sol),sk=skizzeRad(t),gl=sk&&/gleichung/i.test(p.txt),rad=(e,f)=>skizzeRad(e)?MTH.figHTML(skizzeRad(e,f).svg):'';
+    return Object.assign(v,{skizze:sk&&(()=>MTH.figHTML(sk.svg)+sk.text),n:p.ks?1:rows.length,step:(k,done)=>p.ks?svg(done?p.ks.l:p.ks.a):(gl?rad(t,done):'')+sol(rows.slice(0,k)),
       tip:p.ks?'Höchsten und tiefsten Wert als waagerechte Linien einzeichnen, genau dazwischen die Mittellinie. Danach auf der Zeitachse die Dauer einer Wiederholung abtragen.':/gleichung/i.test(p.txt)?E.s[0]:E.s[3],
-      ex:e=>`<p>${KM(e.q)}</p>`+e.parts.map((q,i)=>`<p><b>${ABC[i]})</b> ${KM(q.txt)}</p>`+(q.ks?svg(q.ks.l):sol(fein(q.sol)))).join('')})}
+      ex:e=>`<p>${KM(e.q)}</p>`+rad(e,true)+e.parts.map((q,i)=>`<p><b>${ABC[i]})</b> ${KM(q.txt)}</p>`+(q.ks?svg(q.ks.l):sol(fein(q.sol)))).join('')})}
   v.animT=kind==='calc'?'Vom Einheitskreis zu den Lösungen':'Was machen a, b, c und d?';
   v.anim=el=>loadAnim().then(()=>{if(el.isConnected)MTA.mount(el,t,KM)});
   const kopf=e=>`<p>${KM(txt(id))}<br>${KM(e.q)}</p>`;

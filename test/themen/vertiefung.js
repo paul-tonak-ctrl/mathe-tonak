@@ -1,7 +1,7 @@
 // Gegenproben für die beiden Erweiterungen. Alle alten Stichproben bleiben unverändert.
 const assert=require('node:assert/strict');
 const katex=require('../../docs/katex/katex.min.js');
-const bild=Function(require('fs').readFileSync(require.resolve('../../src/themen/quadratische-funktionen/bruecke.js'),'utf8')+';return brueckenBild')();
+const bild=Function('MTZ',require('fs').readFileSync(require.resolve('../../src/themen/quadratische-funktionen/bruecke.js'),'utf8')+';return brueckenBild')(require('../../src/shared/skizze.js'));
 const seen=new Set();
 function eq(x,y){
   if(Array.isArray(y)){
