@@ -7,7 +7,8 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 
 - [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
 - [x] **Lineare Gleichungssysteme rechnen** · Klasse 8, #9. Gleichsetzen, Einsetzen, Addition, Subtraktion und separat drei Variablen. Beispiel #9-312522 enthält alle drei Wege für drei Variablen.
-- [ ] **(P)** Einordnung in Klasse 8 und Rechenwege prüfen. Weitere LGS-Lernziele aus dem Steckbrief sind offen (grafisches Lösen, Sonderfälle, Modellierung und Fehleraufgaben).
+- [x] **LGS #9b** · Gleichsetzen und Einsetzen separat, Geraden zeichnen und ablesen, Lösungsanzahl und Restgleichung, Sachaufgaben mit Eintrittskarten, Fahrzeugen und Tarifen. Alte Nummern #9 bleiben gültig.
+- [ ] **(P)** Einordnung in Klasse 8 und Rechenwege prüfen. Weitere LGS-Lernziele aus dem Steckbrief sind offen (Zahlenpaare prüfen, Verfahren wählen, Fehler finden und Geschichten erfinden).
 
 - [ ] **Steckbriefe für Schülerinnen und Schüler** · Ältere Themenbeschreibungen schrittweise in `steckbriefe/` zusammenführen. Daraus je Thema kurze Lernhilfen mit Beispiel, typischem Fehler, Selbsttest und passenden Übungsblättern entwickeln. Ein erster Entwurf steht im [Steckbrief Exponentialfunktionen](steckbriefe/exponentialfunktionen.md#beispiel-für-eine-schülerfassung).
 - [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt f(x) = a · bˣ oder y = a · bˣ, je Aufgabe nur eines. Die Verschiebung + c erst bei Bedarf einführen.

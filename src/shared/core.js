@@ -2,6 +2,8 @@
 var MTC = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
+// Ab #9b müssen auch auf anderen Themenseiten Buchstaben eingegeben werden können.
+if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */

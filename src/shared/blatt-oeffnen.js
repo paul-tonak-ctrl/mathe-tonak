@@ -5,8 +5,8 @@ function openNr(raw){
   if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
     if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
     return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}
-  if(p.ver!==VER)return 'Diese Blattnummer gibt es nicht.';   // ältere Versionen: alten Generator nachladen (CLAUDE.md, Versionen)
-  const s=MT.decode(p.code);if(!s)return 'Diese Blattnummer gibt es nicht.';
+  const s=p.id===null||p.ver===VER?MT.decode(p.code):p.ver===1&&MT.previous?.(p.code);
+  if(!s)return 'Diese Blattnummer gibt es nicht.';
   st=s;controls();build();return 'Blatt #'+NR()+' geöffnet.';
 }
 $('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};

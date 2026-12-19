@@ -325,7 +325,7 @@ var MT_THEMEN = {
     { k: 8, titel: 'Klasse 8', bereiche: [
       { titel: 'Themen der Klasse 8', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 7, slug: 'lineare-funktionen', titel: 'Lineare Funktionen', text: 'Steigung, Graph zeichnen, Funktionsgleichung aufstellen, Nullstelle, Schnittpunkt, Sachaufgaben', fertig: true, version: 1, eingefroren: false, vorlage: 'funktionen' },
-        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Gleichsetzen, Einsetzen, Addieren und Subtrahieren. Auch mit drei Variablen.', fertig: true, version: 1, eingefroren: false }
+        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false }
       ] }
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
@@ -381,6 +381,8 @@ if (typeof module !== 'undefined') module.exports = MT_THEMEN;
 var MTC = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
+// Ab #9b müssen auch auf anderen Themenseiten Buchstaben eingegeben werden können.
+if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */

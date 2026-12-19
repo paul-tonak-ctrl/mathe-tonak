@@ -24,6 +24,10 @@
 .pg .tq.tx{display:grid;grid-template-columns:6mm 1fr}
 .pg .system{display:grid;grid-template-columns:8mm 1fr;align-items:baseline}
 .pg .ls>div{white-space:nowrap}
+.pg .ks2{margin-bottom:2mm}
+.pg .ks2 .kl,.show-lsg .pg .ks2 .ka{display:none}
+.show-lsg .pg .ks2 .kl{display:block}
+.pg .tq.tx{align-items:start}
 .pg .g4>div{display:flex;flex-direction:column}
 .pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
 </style>
@@ -34,15 +38,15 @@
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
-  <p class="note">„Gemischt“ enthält nur Systeme mit zwei Variablen.</p>
+  <h3>Was möchtest du üben?</h3><div id="sArt" class="seg"></div>
+  <h3 id="focusTitle">Schwerpunkt</h3><div id="sB" class="seg"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
   <h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="numeric" maxlength="10" placeholder="#%ID%-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
 </aside>
 
@@ -73,11 +77,13 @@
 /*@include themen.js*/
 /*@include shared/core.js*/
 /*@include shared/sheet.js*/
+/*@include shared/koord.js*/
 /*@include shared/hilfe.js*/
 /*@include shared/terme.js*/
 
 </script>
 <script>
+/*@include themen/lgs/gen-v1.js*/
 /*GEN*/
 </script>
 <script>
@@ -85,14 +91,14 @@
 const {$,esc,seg}=MTC;
 const THEMA=%ID%, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
-const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,st.previous?1:VER);
 const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
   {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
 const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
-const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-lgs-1';
+const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-lgs-2';
 const random=()=>Math.floor(Math.random()*MT.VAR);
 let st={choice:0,d:1,tr:false,c:1,seed:random()},view='A',anl=true,sheet=null;
 try{
@@ -103,12 +109,20 @@ try{
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
 const block=()=>single()?.block||st.choice;
-const title=()=>single()?.name||MT.blocks[st.choice];
+const title=()=>st.previous&&Math.floor(+st.previous/(2976*24))===1?'Gleichsetzen und Einsetzen':
+  single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/lgs/kasten.js*/
 /*@include shared/kasten.js*/
 function controls(){
-  auswahl(MT.blocks.map((n,i)=>[i,n]));
+  const b=block(),area=b<7?0:b;
+  seg('sArt',['Zwei Variablen','Drei Variablen','Sachaufgaben'],()=>[0,7,8].indexOf(area),i=>{
+    st.choice=[0,7,8][i];regen();
+  });
+  auswahl(MT.blocks.slice(0,7).map((n,i)=>[i,n]));
+  $('sB').style.display=area?'none':'';
+  $('focusTitle').hidden=!!area;
+  if(b===1||b===2)$('bTyp').hidden=true;
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
@@ -116,6 +130,7 @@ function controls(){
   $('anl').checked=anl;
 }
 function regen(){
+  delete st.previous;
   view='A';st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
   controls();build();
@@ -130,6 +145,37 @@ $('anl').onchange=e=>{
 // erst am Zeilenumbruch trennen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche
 const text=s=>s.split('\n').map(KM).join('<br>');
 const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
+function picture(t,solution){
+  const {lines,x,y,read}=t.graph;
+  const curves=read||solution?lines:[];
+  return MTK.draw({
+    x:{min:-7,max:7},y:{min:-6,max:6},
+    graphs:curves.flatMap((l,i)=>l.x===undefined?[{f:u=>l.m*u+l.b,dash:i===1}]:[]),
+    lines:curves.filter(l=>l.x!==undefined),
+    points:solution?[{x,y,label:'S',pos:lines[0].x!==undefined?(lines[1].m>0?'lo':'ro'):x<0?'l':'r'}]:[],lsg:solution
+  }).svg;
+}
+function drawing(t){
+  return t.graph?'<div class="ks2"><div class="ka">'+picture(t,false)+'</div><div class="kl">'+picture(t,true)+'</div></div>':'';
+}
+function graphData(t){
+  const {x,y,lines}=t.graph;
+  return {x:{min:-7,max:7},y:{min:-6,max:6},xs:[x],ys:[y],names:['Schnittpunkt'],
+    say:()=>`$S(${x}|${y})$ liegt auf beiden Geraden.`,
+    lines:lines.flatMap((l,i)=>l.m===undefined?[]:[{m:l.m,n:l.b,name:i?'II':'I'}])};
+}
+function helpGraph(t,done){
+  return t.graph?MTH.figHTML(picture(t,done),done?graphData(t):null):'';
+}
+function bindGraph(t,el){
+  if(t.graph)MTH.bind(el.querySelector('.fig'),graphData(t),null,'Klicke auf den Schnittpunkt oder eine Gerade.');
+}
+function sheetClick(e,x){
+  if(view!=='L'||!x?.t?.graph||MTH.scale()<.7)return false;
+  const data=graphData(x.t),hit=MTH.hit(e,data,50);
+  if(!hit)return false;
+  MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),data,hit);return true;
+}
 /*@include shared/funktionen-messen.js*/
 /*@include shared/funktionen-balance.js*/
 function growers(it,extra){
@@ -145,11 +191,11 @@ function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   if(it.k==='row'){
-    const system=t=>t.q.split('\n').map(line=>{
+    const system=t=>t.graph?.read?'I durchgezogen, II gestrichelt':!t.q.startsWith('I $')?text(t.q):'<div class="system">'+t.q.split('\n').map(line=>{
       const [label,formula]=line.split('$');
       return '<span>'+esc(label)+'</span><span>'+K(formula)+'</span>';
-    }).join('');
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div class="system">${system(t)}</div></div>${field(80,t.html)}</div>`).join('')}</div>`;
+    }).join('')+'</div>';
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${system(t)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
     `<div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm;margin-bottom:${3+(it.gap||0)}mm">${it.g.items.map((x,i)=>`<div style="width:${it.w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${field(it.w,x.html,true)}</div>`).join('')}</div>`;
@@ -189,16 +235,18 @@ function helpView(x){
   const t=x.t,b=MT.byId[t.typ];
   return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:'Prüfe beide Seiten jeder Gleichung.'},
-    n:t.sol.length,step:k=>'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
+    n:t.sol.length,step:(k,done)=>helpGraph(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
+    shown:(k,done,el)=>{if(done)bindGraph(t,el)},
     fresh:()=>{
       let u;
-      do{u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6))}while(u.q===t.q);
+      do{u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6))}while(u.q===t.q&&JSON.stringify(u.graph)===JSON.stringify(t.graph));
       return u;
     },
-    ex:u=>text(u.q)+'<div class="sol">'+solHTML(u.sol)+'</div>',
+    ex:u=>text(u.q)+helpGraph(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
+    exShown:bindGraph,
     whole:()=>{st.choice=b.choice;regen()}};
 }
-MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 /*@include shared/blatt-oeffnen.js*/
 }
 </script>

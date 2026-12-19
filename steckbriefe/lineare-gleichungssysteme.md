@@ -6,11 +6,15 @@ Wann erfüllt ein Paar beide Gleichungen? Die Klasse prüft zuerst Zahlenpaare, 
 
 ## Umgesetzte Rechenverfahren · Klasse 8 · #9
 
-Auf der [lokalen Themenseite](http://localhost:8080/8/lgs/) übt „Gemischt“ die vier Verfahren mit zwei Variablen. Alle Systeme haben genau eine ganzzahlige Lösung. Der Lösungsweg endet mit der Probe in jeder Ausgangsgleichung.
+Auf der [lokalen Themenseite](http://localhost:8080/8/lgs/) stehen zwei Variablen, drei Variablen und Sachaufgaben zur Auswahl. „Gemischt“ enthält Aufgaben mit zwei Variablen aus den verschiedenen Bereichen einschließlich Sachaufgaben. Gleichsetzen und Einsetzen haben eigene Knöpfe. Neue Blätter beginnen mit #9b. Ältere Blätter lassen sich über die vollständige Nummer #9-… öffnen. Die sechs Ziffern allein beziehen sich auf die aktuelle Version.
 
 | Auswahl | Genauer auswählen | Beispiel |
 |---|---|---|
-| Gleichsetzen und Einsetzen | Gleichsetzungsverfahren oder Einsetzungsverfahren | C1 und C2 |
+| Gleichsetzungsverfahren | C1 | [#9b-055020](http://localhost:8080/8/lgs/?nr=9b-055020) |
+| Einsetzungsverfahren | C2 | [#9b-095004](http://localhost:8080/8/lgs/?nr=9b-095004) |
+| Grafisch lösen | Schnittpunkt und Gleichungen ablesen oder selbst zeichnen | [#9b-214956](http://localhost:8080/8/lgs/?nr=9b-214956) |
+| Sonderfälle | Lage der Geraden und Restgleichung deuten. Jedes reine Bereichsblatt enthält alle drei Lösungszahlen. | [#9b-254940](http://localhost:8080/8/lgs/?nr=9b-254940) |
+| Sachaufgaben | Kino, Fahrzeuge, Radverleih. Bei Fahrzeugen auf Experte auch unmögliche Anzahlen prüfen. | [#9b-334908](http://localhost:8080/8/lgs/?nr=9b-334908) |
 | Additionsverfahren | x oder y beseitigen | [#9-169674, 1a](http://localhost:8080/8/lgs/?nr=9-169674) · 2I + II |
 | Subtraktionsverfahren | x oder y beseitigen | [#9-241098, 1a](http://localhost:8080/8/lgs/?nr=9-241098) · 2I − II |
 | Drei Variablen | Nur subtrahieren, beide Verfahren kombinieren oder nur addieren | [#9-312522, Aufgaben 1 bis 3](http://localhost:8080/8/lgs/?nr=9-312522) |
@@ -31,4 +35,4 @@ Auf der [lokalen Themenseite](http://localhost:8080/8/lgs/) übt „Gemischt“ 
 
 Für den Einstieg mit F eignen sich A1–A3, B1–B3, E1 und E2. Für G kommen C1–C3, D1–D3 und E3 hinzu. Basis, Standard und Experte verändern die Anforderungen innerhalb jedes Lernziels.
 
-**Offen für Paul.** Passt die Zuordnung zu Klasse 8 mit Wiederholung in Klasse 9? Die Bereiche A, B, D und E sind als eigene Aufgaben noch offen.
+**Offen für Paul.** Passt die Zuordnung zu Klasse 8 mit Wiederholung in Klasse 9? A1–A3, D1, D2 und E2 sind als eigene Aufgaben noch offen.
