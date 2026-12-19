@@ -1,6 +1,6 @@
 # Aufgabenregister für Klasse 9 und 10
 
-Stand der Variante B. Jede Nummer gilt innerhalb eines Themas. Die 85 bisherigen und 91 neuen Lernziele sind einzeln über „Genauer auswählen“ erreichbar. Alle 176 bieten Basis, Standard und Experte. Die Spalte „Bereich“ nennt den Knopf der Seite. Bei #6b benötigen „Logarithmus“ und „Gleichungen lösen“ die Auswahl „Ja“. Die Katalogbezeichnungen beschreiben die Lernziele, die Knopfnamen stehen in der letzten Spalte.
+Stand der Variante B. Jede Nummer gilt innerhalb eines Themas. Die 85 bisherigen und 91 neuen Lernziele sind einzeln über „Genauer auswählen“ erreichbar. 175 Typen bieten Basis, Standard und Experte. Die Substitution bei Exponentialgleichungen gibt es ausschließlich auf der Stufe Experte. Die Spalte „Bereich“ nennt den Knopf der Seite. Bei #6b benötigen „Logarithmus“ und „Gleichungen lösen“ die Auswahl „Ja“. Die Katalogbezeichnungen beschreiben die Lernziele, die Knopfnamen stehen in der letzten Spalte.
 
 Die übrigen 28 Einträge bleiben mit Begründung erhalten. Bei einer Teilabdeckung ist vermerkt, was noch fehlt. Beim Planen von Analysis, Stochastik und anderen Themen zuerst die Verweise hier prüfen. Die Entscheidung „Oberstufe“ ist eine Vormerkung, keine Festlegung auf ein Halbjahr.
 
@@ -197,7 +197,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | F10 | Lösbarkeit einer Exponentialgleichung prüfen | Umgesetzt · B | Gleichungen lösen → Lösbarkeit prüfen |
 | F11 | Potenzprodukte und Quotienten vereinfachen | Umgesetzt · B | Gleichungen lösen → Potenzprodukte und Quotienten |
 | F12 | Gemeinsame Exponentialpotenz ausklammern | Umgesetzt · B | Gleichungen lösen → Exponentialpotenz ausklammern |
-| F13 | Substitution zur quadratischen Gleichung | Umgesetzt · B | Gleichungen lösen → Substitution |
+| F13 | Substitution zur quadratischen Gleichung | Umgesetzt · B · nur Experte | Gleichungen lösen → Substitution |
 | F14 | Unterschiedliche Basen mit variablen Exponenten | Umgesetzt · B | Gleichungen lösen → Verschiedene Basen |
 | G01 | Verdopplungs- oder Halbwertszeit ablesen | Umgesetzt | Ziel durch Probieren → Periodendauer ablesen |
 | G02 | Mit ganzen Verdopplungen oder Halbierungen rechnen | Umgesetzt | Ziel durch Probieren → Ganze Perioden |

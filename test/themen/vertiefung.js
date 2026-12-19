@@ -94,10 +94,10 @@ function check(t,quad){
     case 'F09':case 'F10':return typ==='F10'&&c<0?eq(v,null):eq(n*m**v,n*u);
     case 'F11':return [0,1].forEach(x=>eq(v[0]*x+v[1],x+c+(l===1||l===2&&c<0?-1:1)*(x+j)));
     case 'F12':return eq(m**(v+j)+m**v,(m**j+1)*u);
-    case 'F13':{const w=l===2&&c<0?-1:1;eq(v.length,w>0?2:1);return v.forEach(x=>eq(m**(2*x)-(u+w)*m**x+u*w,0))}
+    case 'F13':{eq(l,2);const w=l===2&&c<0?-1:1;eq(v.length,w>0?2:1);return v.forEach(x=>eq(m**(2*x)-(u+w)*m**x+u*w,0))}
     case 'F14':case 'G10':{const t=typ==='G10'?v[0]:v,B=l===2?1.5:2;eq(n*(2*B)**t,n*2**z*B**t);if(typ==='G10')eq(v[1],n*(2*B)**t);return}
     case 'G03':return eq(v[3],v[0]*v[2]**j);
-    case 'G04':case 'G05':{const target=typ==='G04'?2:.5;return eq((tr?1+(target===2?1:-1)*n*j/100:target**(l?2:1))**(v/(tr?k:n)),target)}
+    case 'G04':case 'G05':{assert(sol.length>=8&&sol.some(s=>s.includes('Zeitabschnitte')));const target=typ==='G04'?2:.5;return eq((tr?1+(target===2?1:-1)*n*j/100:target**(l?2:1))**(v/(tr?k:n)),target)}
     case 'G06':return eq((1+v/100)**giv.period,c>0?2:.5);
     case 'G08':return eq(.5**(v/n),tr&&l?n/20:.5**z);
     case 'G11':return eq(v,[a+n*(j+1),a*1.5**(j+1)]);
@@ -126,7 +126,7 @@ module.exports.alt=(MT,slug)=>{
     assert(rows.some(s=>s.startsWith('| '+t.id+' |')&&s.includes('Umgesetzt')&&s.includes('→ '+t.name+' |')),t.id);
     assert(t.film<(quad?8:9));
     if(!rows.some(s=>s.startsWith('| '+t.id+' |')&&s.includes('Umgesetzt · B')))continue;
-    for(let d=0;d<3;d++){
+    for(let d=t.nurExperte?2:0;d<3;d++){
       const items=MT.makeSheet({choice:t.choice,d,c:3,tr:false,seed:42}).groups.flatMap(g=>g.items);
       assert.equal(new Set(items.map(x=>JSON.stringify([x.q.replaceAll('f(x)','y'),x.table,x.graph?.curves]))).size,12,t.id);
     }

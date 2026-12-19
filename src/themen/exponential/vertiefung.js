@@ -95,8 +95,26 @@ return function vertiefung(R,typ,l,tr){
       return out(q+'Berechne die prozentuale Änderung pro Stunde.',rate,M('b^{'+T+'}='+N(B)),M('b='+power(B,'1/'+T)),(tr?calc('100(b-1)',rate):M('100('+power(B,'1/'+T)+'-1)'))+' %');
     }
     case 'G04':case 'G05':{
-      const up=typ==='G04',target=up?2:.5,B=tr?1+(up?1:-1)*n*j/100:target**(l?2:1), t=Math.log(target)/Math.log(B),dauer=tr?k:n;
-      return out('Der Bestand '+(up?'steigt':'sinkt')+' in jeweils '+dauer+' h exponentiell um '+pct(Math.abs(100*(B-1)))+'. Berechne die '+(up?'Verdopplungszeit.':'Halbwertszeit.'),dauer*t,M('b='+N(B)),M(power(B,'t/'+dauer)+'='+N(target)),calc('t='+dauer+mul+log(B,target),dauer*t)+' h');
+      const up=typ==='G04',target=up?2:.5,dauer=tr?k:n;
+      const B=tr?1+(up?1:-1)*n*j/100:target**(l?2:1);
+      const anteil=Math.abs(B-1),zeit=dauer*Math.log(target)/Math.log(B);
+      const name=up?'Verdopplungszeit':'Halbwertszeit';
+      const frage='Ein Bestand '+(up?'wächst':'sinkt')+' exponentiell. In '+dauer+' h '+(up?'nimmt er um ':'verliert er ')+pct(100*anteil)+(up?' zu.':' seines Wertes.')+' Berechne die '+name+'.';
+      const perioden=dauer===1?'t':'\\frac{t}{'+dauer+'}';
+      const L=log(B,target);
+      const weg=[
+        'Faktor für '+dauer+' h: '+M('b=1'+(up?'+':'-')+N(anteil)+'='+N(B)),
+        'In '+M('t')+' Stunden vergehen '+M(perioden)+' Zeitabschnitte von je '+dauer+' h.',
+        up?'Der Bestand soll doppelt so groß sein.':'Gesucht ist die Zeit, nach der noch 50 % übrig sind.',
+        M(power(B,perioden)+'='+N(target)),
+        'Bestimme den Exponenten mit dem Logarithmus.',
+        M(perioden+'='+L)
+      ];
+      if(dauer!==1)weg.push(M('t='+dauer+mul+L));
+      if(tr)weg.push(calc('t='+(dauer===1?'':dauer+mul)+'\\frac{\\ln('+N(target)+')}{\\ln('+N(B)+')}',zeit)+' h');
+      else weg.push('Denn '+M(power(B,N(zeit/dauer))+'='+N(target))+'.');
+      weg.push('Die '+name+' beträgt '+(Math.abs(zeit-Math.round(zeit*100)/100)>1e-8?'rund ':'')+M(N(Math.round(zeit*100)/100)+'\\,\\mathrm{h}')+'.');
+      return out(frage,zeit,...weg);
     }
     case 'G08':{
       const periods=z,percent=tr&&l?5*n:100*.5**periods,t=n*Math.log2(100/percent);

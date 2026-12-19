@@ -126,19 +126,28 @@ module.exports=function(){
   }
   for(const g of [0,1].flatMap(seed=>MT.makeSheet({choice:MT.byId.E04.choice,d:1,tr:false,c:3,seed}).groups)){assert.equal(new Set(g.items.map(t=>!!t.y)).size,1);count++}
 
+  const sub=MT.byId.F13;
+  for(const d of [0,1]){
+    assert.throws(()=>MT.oneTask('F13',d,false,1),/Experte/);
+    assert.throws(()=>MT.makeSheet({choice:sub.choice,d,tr:true,c:0,seed:1}),/Experte/);
+    for(const choice of [0,6,8])assert(!MT.poolFor(choice,d).includes(sub));
+  }
+  assert(MT.poolFor(8,2).includes(sub));
   for(let i=0;i<1e6;i++){
     const code=String(i).padStart(6,'0'),s=MT.decode(code);
+    if(s?.choice===sub.choice)eq(s.d,2);
     if(i<(MT.types.length+MT.blocks.length)*24*MT.VAR)eq(MT.encode(s),code);else eq(s,null);
   }
-  for(const t of MT.types)for(let l=0;l<3;l++)for(const tr of [false,true])for(let i=0;i<64;i++)
+  for(const t of MT.types)for(let l=t.nurExperte?2:0;l<3;l++)for(const tr of [false,true])for(let i=0;i<64;i++)
     verify(MT.oneTask(t.id,l,tr,i),i<3);
   for(let choice=0;choice<MT.blocks.length+MT.types.length;choice++)for(let d=0;d<3;d++)for(let c=0;c<4;c++){
+    if(choice===sub.choice&&d!==2)continue;
     const s={choice,d,c,tr:c%2===0,seed:MT.VAR-1},sheet=MT.makeSheet(s);
     assert.deepEqual(MT.decode(sheet.code),s);
     eq(sheet.groups.length*2,MT.CNT[c]);
     for(const g of sheet.groups)for(const t of g.items){
       if(choice>=MT.blocks.length)eq(MT.byId[t.typ].choice,choice);
-      else if(!t.context)assert(MT.poolFor(choice).includes(MT.byId[t.typ]));
+      else if(!t.context)assert(MT.poolFor(choice,d).includes(MT.byId[t.typ]));
       verify(t,t.context);
     }
     if([0,6].includes(choice)&&!sheet.groups.some(g=>g.title)&&c<2)assert.equal(new Set(sheet.groups.map(g=>MT.byId[g.typ].block)).size,sheet.groups.length);

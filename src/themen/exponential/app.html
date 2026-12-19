@@ -121,11 +121,12 @@ const title=()=>single()?.name||MT.blocks[st.choice];
 for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
 /*@include shared/kasten.js*/
 function controls(){
+  if(single()?.nurExperte&&st.d!==2)st.choice=single().block;
   // Gemischt gibt es mit und ohne Logarithmus, „Ziel durch Probieren“ nur ohne. Die übrigen Bereiche gehören zu beiden.
   if(block()>=6)log=true;else if(!(block()%4))log=false;
   seg('sU',['Noch nicht','Ja'],()=>+log,i=>{log=!!i;st.choice=i?6:0;regen()});
   auswahl((log?[6,1,2,3,5,7,8]:[0,1,2,3,4,5]).map(i=>[i,i===6?'Gemischt':MT.blocks[i]]));
-  seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
+  seg('sD',DIFF,()=>st.d,i=>{if(single()?.nurExperte&&i!==2)st.choice=single().block;st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});

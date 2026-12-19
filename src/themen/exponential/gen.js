@@ -107,14 +107,27 @@ function previous(code){
   const i=Math.floor(+code/V);
   return {choice:Math.floor(i/24),d:Math.floor(i/8)%3,tr:!!(i&4),c:i%4,seed:+code%V,previous:code};
 }
+// Substitution gibt es nur in Experte. Die beiden bisherigen Nummernbereiche
+// bleiben als zusätzliche Expertenvarianten für vollständige Blattnummern lesbar.
+byId.F13.nurExperte=true;
+const erlaubt=(t,d)=>!t.nurExperte||d===2;
 function encode(s){
+  if(s.choice===byId.F13.choice){
+    if(s.d!==2)throw RangeError('Substitution nur in Experte');
+    s={...s,d:(2+Math.floor(s.seed/VAR))%3,seed:s.seed%VAR};
+  }
   const cfg=((s.choice*3+s.d)*2+Number(s.tr))*4+s.c;
   return String(cfg*VAR+s.seed).padStart(6,'0');
 }
 function decode(code){
   if(!/^\d{6}$/.test(code)||+code>=(blocks.length+types.length)*24*VAR)return null;
   const v=Math.floor(+code/VAR);
-  return {choice:Math.floor(v/24),d:Math.floor(v/8)%3,tr:!!(v&4),c:v%4,seed:+code%VAR};
+  const s={choice:Math.floor(v/24),d:Math.floor(v/8)%3,tr:!!(v&4),c:v%4,seed:+code%VAR};
+  if(s.choice===byId.F13.choice && s.d<2){
+    s.seed+=(s.d+1)*VAR;
+    s.d=2;
+  }
+  return s;
 }
 const N=v=>String(+v.toFixed(8)).replace('.','{,}');
 const M=s=>'$'+s+'$', num=v=>M(N(v)), pct=p=>M(N(p)+'\\,\\%');
@@ -133,6 +146,7 @@ const powLine=(a,b,x,c=0)=>calc('f('+N(x)+')='+lead(a)+exp(b,N(x))+sign(c),a*b**
 /*@include themen/exponential/vertiefung.js*/
 const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({M,N,num,term,sign,lead,exp,point,calc,pct,mul});
 function task(R,typ,l,tr,k){
+  if(!erlaubt(byId[typ],l))throw RangeError("Substitution nur in Experte");
   if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
   const pick=a=>R.pick(a),int=(a,b)=>R.int(a,b),level=(...a)=>a[l];
   const base=l===0,hard=l===2,detail=tr&&!base;
@@ -494,7 +508,7 @@ function context(R,l,tr,H){
 }
 /* Bereiche der gemischten Blätter: 0 ohne, 6 mit Logarithmus */
 const MIX={0:[1,2,3,4],6:[1,2,3,5,7,8]};
-function poolFor(b,pool=types){return pool.filter(t=>MIX[b]?MIX[b].includes(t.block):t.block===b)}
+function poolFor(b,d=2,pool=types){return pool.filter(t=>erlaubt(t,d)&&(MIX[b]?MIX[b].includes(t.block):t.block===b))}
 const allTypes=types;
 function makeSheet(s){
   const types=s.previous?alt:allTypes;
@@ -508,9 +522,9 @@ function makeSheet(s){
     const areas=R.shuffle(mix.slice());
     // Mit Logarithmus gehört immer eine Exponentialgleichung dazu.
     if(s.choice===6)areas.sort((u,v)=>(v===8)-(u===8));
-    for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>t.block===areas[i%areas.length]&&!order.includes(t)&&(s.previous||i!==0||s.choice!==6||['F08','G07','F09','G10','F14'].includes(t.id)))));
+    for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>erlaubt(t,s.d)&&t.block===areas[i%areas.length]&&!order.includes(t)&&(s.previous||i!==0||s.choice!==6||['F08','G07','F09','G10','F14'].includes(t.id)))));
   }else{
-    const pool=single?[single]:poolFor(s.choice,types);
+    const pool=single?[single]:poolFor(s.choice,s.d,types);
     while(order.length<size)order.push(...R.shuffle(pool.slice()));
     order.length=size;
   }
