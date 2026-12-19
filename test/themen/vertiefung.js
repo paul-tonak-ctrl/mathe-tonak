@@ -12,7 +12,7 @@ function eq(x,y){
 }
 function check(t,quad){
   const {typ,q,sol,giv,ans:v,l,table,graph}=t;
-  for(const s of [q,...sol]){
+  for(const s of [...t.einstieg?[t.einstieg]:[],q,...sol]){
     assert(s&&!/undefined|NaN|Infinity|Scheitel(?!punkt)|\+-|--/.test(s),s);
     const formulas=[...s.matchAll(/\$((?:\\\$|[^$])+?)\$(?![A-Z]\d)/g)];
     if(typ!=='B12')assert.equal(s.split('$').length%2,1);
@@ -57,7 +57,16 @@ function check(t,quad){
       case 'H02':return eq(v,[k+2,(k+2)**2*giv.J]);
       case 'H04':return eq(v,[l?n:0,(k+2)**2*giv.J]);
       case 'H06':return eq(v/2,k);
-      case 'H07':return eq(v,!pos);
+      case 'H07':{
+        const {mitte,halb,hoehe,links,rechts,fahrzeug}=t.bruecke;
+        assert(t.einstieg.includes('Fahrbahn')&&q.includes('linke Kante'));
+        const wert=x=>hoehe*(1-((x-mitte)/halb)**2);
+        const niedrig=Math.min(wert(links),wert(rechts));
+        assert(links<rechts&&links>=mitte-halb&&rechts<=mitte+halb);
+        assert(fahrzeug>0&&sol.length>=6);
+        eq(v,niedrig>=fahrzeug);
+        return eq(Math.abs(niedrig-fahrzeug),.5);
+      }
       case 'H10':return v.forEach(t=>eq(5*t*((n+k)/2-t),5*((n+k)**2-k*k)/16));
       case 'H11':eq(v[1]-v[0],k);return eq(v[0]*v[1],n*(n+k));
       case 'H12':eq(2*v[0]+v[1],4*(2*n+k));eq(v[2],v[0]*v[1]);return eq(v[1],2*v[0]);

@@ -14,6 +14,8 @@
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
 /*@include shared/sheet.css*/
+.pg .bruecke .ls .katex{white-space:nowrap}
+.pg .einstieg{line-height:1.35;margin:1mm 0 2mm}
 .pg .rw{align-items:stretch}
 .pg .tk{display:flex;flex-direction:column}
 .pg .tq.tx{height:auto;min-height:7mm;display:block;flex:1 0 auto;padding:.8mm 0 1.6mm;line-height:1.35}
@@ -98,7 +100,7 @@ const NR=()=>MTC.fmtNr(THEMA,sheet.code,st.previous?1:VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
   {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
-const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
+const fest=s=>esc(s).replace(/^ m\b/,'\u00a0m').replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-quadratisch9-2';
@@ -189,7 +191,8 @@ function headHTML(){
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
-  if(it.k==='row')return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa">${ABC[i]})&nbsp;${text(t.q)}</div>${tableHTML(t)}${graphHTML(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+  const intro=it.k==='row'&&it.g.items.every(t=>t.einstieg)?it.g.items[0].einstieg:'';
+  if(it.k==='row')return h+(intro?'<div class="einstieg sa">'+text(intro)+'</div>':'')+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk${t.bruecke?' bruecke':''}" data-l="${t.label}"><div class="tq tx sa">${ABC[i]})&nbsp;${text(intro?t.q:aufgabentext(t))}</div>${tableHTML(t)}${graphHTML(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
     `<div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm;margin-bottom:${3+(it.gap||0)}mm">${it.g.items.map((x,i)=>`<div style="width:${it.w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${field(it.w,x.html,true)}</div>`).join('')}</div>`;
 }
@@ -207,7 +210,7 @@ function build(){
       t.html=solHTML(lines);
     });
     const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
-    return {k:'row',g,n,first:true,need,fh:Math.max(g.items[0].graph?20:30,need)};
+    return {k:'row',g,n,first:true,need,fh:Math.max(g.items.some(t=>t.bruecke)?60:g.items[0].graph?20:30,need)};
   });
   for(const g of sheet.grund.concat(sheet.mehr))g.min=20;
   /*@include shared/funktionen-aufteilen.js*/
@@ -234,11 +237,13 @@ function bind(t,el){
   if(!t.graph||!t.graph.points.length)return;
   MTH.bind(el.querySelector('.fig'),figure(t,true).data,null,'Tippe auf einen Punkt.');
 }
+/*@include themen/quadratische-funktionen/bruecke.js*/
+const aufgabentext=t=>t.einstieg?t.einstieg+'\n'+t.q:t.q;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=b.film>=0?b.film:/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
-  return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
+  return {head:text(aufgabentext(t)),skizze:t.bruecke?()=>brueckenSkizze(t):null,typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},
@@ -248,7 +253,7 @@ function helpView(x){
         if(u.q!==t.q||JSON.stringify([u.graph,u.table])!==JSON.stringify([t.graph,t.table]))break;
       }return u;
     },
-    ex:u=>text(u.q)+helpFig(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
+    ex:u=>text(aufgabentext(u))+helpFig(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
     exShown:bind,whole:()=>{st.choice=b.choice;regen()},
     animT:films[i]?.textContent,anim:i<0?null:el=>mount(el,i)};
 }

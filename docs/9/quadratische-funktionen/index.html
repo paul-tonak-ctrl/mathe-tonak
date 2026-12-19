@@ -242,6 +242,8 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 .pg svg.ks{display:block}
 .pg .ft{position:absolute;left:20mm;right:20mm;bottom:7mm;font-size:8pt;color:#777;text-align:center}
 @media print{@page{size:A4;margin:0}body{margin:0;background:#fff}.pg{page-break-after:always;break-after:page}}
+.pg .bruecke .ls .katex{white-space:nowrap}
+.pg .einstieg{line-height:1.35;margin:1mm 0 2mm}
 .pg .rw{align-items:stretch}
 .pg .tk{display:flex;flex-direction:column}
 .pg .tq.tx{height:auto;min-height:7mm;display:block;flex:1 0 auto;padding:.8mm 0 1.6mm;line-height:1.35}
@@ -884,7 +886,7 @@ function reset() {
 function card(mode) {
   const btn = (m, n) => `<button type="button" class="btn o" data-m="${m}" aria-pressed="${m === mode}">${n}</button>`, E = v.expl, done = step > v.n;
   let h = `<div class="card"><div><b>Aufgabe ${cur}:</b> ${v.head}</div><span class="typ">${v.typ}</span><div class="pick">`
-    + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + (v.anim ? btn('a', 'Animation ansehen') : '') + '</div>';
+    + (v.skizze ? btn('bild', 'Skizze ansehen') : '') + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + (v.anim ? btn('a', 'Animation ansehen') : '') + '</div>';
   const KB = s => s.split('\n').map(z => o.KM(z)).join('<br>');           // \n im Erklärtext = neue Zeile (z. B. Formeln untereinander)
   if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${KB(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + KB(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${KB(E.a)}</p>` : ''}${v.note || ''}</div>`;
   if (mode === 's') h += `<div class="out"><div class="tip"><b>So fängst du an:</b> ${o.KM(v.tip || E.s[0])}</div>${v.step(step - 1, done)}</div>`
@@ -907,9 +909,11 @@ function film(f) {
   dlg.innerHTML = `<div class="fi"><div class="fh"><div><h4 id="fiT">${f.title || 'Animation'}</h4>${f.head ? `<div class="fa">${f.head}</div>` : ''}</div><button type="button" class="btn o fx">Schließen</button></div><div class="anim"><p>Wird geladen …</p></div></div>`;
   dlg.showModal();
   const e = dlg.querySelector('.anim');
+  if (f.skizze) { e.innerHTML = f.skizze(); return; }
   Promise.resolve().then(() => f.anim(e)).catch(() => { e.innerHTML = '<p>Die Animation konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.</p>'; });
 }
 function choose(m) {
+  if (m === 'bild' && v.skizze) { film({ title: 'Skizze zu Aufgabe ' + cur, skizze: v.skizze }); return; }
   if (m === 'a') { film({ title: v.animT, head: `<b>Aufgabe ${cur}:</b> ${v.head}`, anim: v.anim }); return; }
   if (m === 'w') { v.whole(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (m === 'b') ex = v.fresh();
@@ -2214,12 +2218,25 @@ function vertiefung(R,typ,l,tr){
     case 'H02':case 'H04':case 'H06':case 'H07':case 'H14':{
       const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
       giv.J=J;
-      const info='Bogen in m, x waagerecht, Boden bei Höhe null.\n'+arch+'\n';
+      const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+arch+'\n';
       if(typ==='H02')return out('Ein symmetrischer Bogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Wähle Achsen und gib Fußpunkte und Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
       if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
       if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,M(sp(1,D,0)+'='+k*k),roots(D-k,D+k),M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
       const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2,top=y(B)+(pos?.5:-.5);
-      if(typ==='H07')return out(info+'Ein rechteckiger Transport ist '+M(N(top))+' m hoch und reicht von '+M('x='+L)+' bis '+M('x='+B)+'. Passt er?',top<=y(B),M('f('+L+')='+N(y(L)))+' m',M('f('+B+')='+N(y(B)))+' m',top<=y(B)?'Ja, beide Ecken passen.':'Nein, rechts ist es zu eng.');
+      if(typ==='H07'){
+        const einstieg='Ein Schwertransport soll unter einer Brücke hindurchfahren. Von vorn betrachtet bilden Fahrzeug und Ladung ein Rechteck. Die Funktion gibt die Höhe des Brückenbogens über der Fahrbahn an. Dabei ist $x$ die waagerechte Position. Beide Größen sind in Metern angegeben.';
+        const q=arch+'\nDer Transport ist '+M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.';
+        const frage='Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
+        const hoehe=x=>M('f('+x+')='+N(-J)+'\\cdot '+(D?'('+x+'-'+D+')':par(x))+'^2+'+N(H))+'\n'+M('='+N(y(x)))+' m';
+        const frei=Math.min(y(L),y(B))-top;
+        const t=out(q+'\n'+frage,frei>=0,'Prüfe die Höhe an beiden Außenkanten.',hoehe(L),hoehe(B),
+          'Die kleinste Durchfahrtshöhe beträgt '+M(N(Math.min(y(L),y(B))))+' m.',
+          M(N(Math.min(y(L),y(B)))+'-'+N(top)+'='+N(frei))+' m',
+          frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
+        t.einstieg=einstieg;
+        t.bruecke={mitte:D,halb:k+2,hoehe:H,links:L,rechts:B,fahrzeug:top};
+        return t;
+      }
       const err=int(1,5)/10;giv.err=err;
       return out(info+'Bei '+M('x='+B)+' m misst man '+M(N(y(B)+err))+' m. Passt das bis auf 0,3 m?',err<=.3,M('f('+B+')='+N(y(B)))+' m','Abweichung '+M(N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
     }
@@ -2709,7 +2726,7 @@ const NR=()=>MTC.fmtNr(THEMA,sheet.code,st.previous?1:VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
   {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
-const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
+const fest=s=>esc(s).replace(/^ m\b/,'\u00a0m').replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-quadratisch9-2';
@@ -2918,7 +2935,8 @@ function headHTML(){
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
-  if(it.k==='row')return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa">${ABC[i]})&nbsp;${text(t.q)}</div>${tableHTML(t)}${graphHTML(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+  const intro=it.k==='row'&&it.g.items.every(t=>t.einstieg)?it.g.items[0].einstieg:'';
+  if(it.k==='row')return h+(intro?'<div class="einstieg sa">'+text(intro)+'</div>':'')+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk${t.bruecke?' bruecke':''}" data-l="${t.label}"><div class="tq tx sa">${ABC[i]})&nbsp;${text(intro?t.q:aufgabentext(t))}</div>${tableHTML(t)}${graphHTML(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
     `<div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm;margin-bottom:${3+(it.gap||0)}mm">${it.g.items.map((x,i)=>`<div style="width:${it.w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${field(it.w,x.html,true)}</div>`).join('')}</div>`;
 }
@@ -2936,7 +2954,7 @@ function build(){
       t.html=solHTML(lines);
     });
     const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
-    return {k:'row',g,n,first:true,need,fh:Math.max(g.items[0].graph?20:30,need)};
+    return {k:'row',g,n,first:true,need,fh:Math.max(g.items.some(t=>t.bruecke)?60:g.items[0].graph?20:30,need)};
   });
   for(const g of sheet.grund.concat(sheet.mehr))g.min=20;
     const gb=sheet.grund.concat(sheet.mehr).map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});
@@ -3019,11 +3037,45 @@ function bind(t,el){
   if(!t.graph||!t.graph.points.length)return;
   MTH.bind(el.querySelector('.fig'),figure(t,true).data,null,'Tippe auf einen Punkt.');
 }
+// Der Kontrollpunkt der quadratischen Bézierkurve liegt doppelt so hoch wie der Scheitelpunkt.
+// Die Skizze nutzt nur Angaben aus der Frage, keine berechneten Randhöhen oder Lösungswerte.
+function brueckenSkizze(t){
+  const {mitte,halb,hoehe,links,rechts,fahrzeug}=t.bruecke;
+  const X=x=>320+260*(x-mitte)/halb;
+  const L=X(links),R=X(rechts),H=270*fahrzeug/hoehe,Y=320-H;
+  const zahl=n=>String(n).replace('.',',').replace('-','−');
+  const kante=(x,w,seite)=>`
+    <path d="M${x} ${Y-26}V344" stroke="#ae460e" stroke-width="2" stroke-dasharray="6 5"/>
+    <circle cx="${x}" cy="${Y}" r="8" fill="#c8430a" stroke="white" stroke-width="3"/>
+    <text x="${x}" y="369">${seite}</text>
+    <text x="${x}" y="396">x = ${zahl(w)}</text>`;
+  return `<div style="max-width:820px;margin:auto">
+    <p>Der Bogen über der Fahrbahn wird durch ${KM(t.q.split('\n')[0])} beschrieben.</p>
+    <svg viewBox="0 0 640 410" style="display:block;width:100%;max-height:54dvh;background:#fff" role="img"
+      aria-label="Brückenbogen und Fahrzeug von vorn. Die markierten oberen Ecken liegen bei x gleich ${zahl(links)} und ${zahl(rechts)}. Fahrzeughöhe ${zahl(fahrzeug)} Meter.">
+      <g font-family="system-ui,sans-serif" text-anchor="middle" font-size="22" fill="#132f51">
+        <path d="M60 320 Q320 -220 580 320" stroke="#d8e6f5" stroke-width="20" fill="none"/>
+        <path d="M60 320 Q320 -220 580 320" stroke="#164983" stroke-width="5" fill="none"/>
+        <text x="320" y="28">Brückenbogen</text>
+        <rect x="${L}" y="${Y}" width="${R-L}" height="${H}" rx="1" fill="#c7e9e3" fill-opacity=".72" stroke="#14685b" stroke-width="3"/>
+        <path d="M22 320H618" stroke="#354658" stroke-width="5"/>
+        <path d="M607 312L620 320L607 328" stroke="#354658" stroke-width="4" fill="none"/>
+        <text x="620" y="301" font-style="italic">x</text>
+        ${kante(L,links,'links')}${kante(R,rechts,'rechts')}
+        <path d="M${(L+R)/2} ${Y}V${Math.min(190,Y-38)}" stroke="#14685b" stroke-width="2"/>
+        <text x="${(L+R)/2}" y="${Math.min(180,Y-48)}" font-weight="600" fill="#14685b" stroke="white" stroke-width="6" paint-order="stroke">Höhe ${zahl(fahrzeug)} m</text>
+      </g>
+    </svg>
+    <p>Das grüne Rechteck zeigt den Schwertransport. Die Fahrbahn liegt auf Höhe null. Die Achsen sind unterschiedlich skaliert.</p>
+    <p><b>Tipp</b> Setze die beiden markierten x-Werte einzeln in die Gleichung ein. Welche der beiden Höhen entscheidet, ob der Transport durchpasst?</p>
+  </div>`;
+}
+const aufgabentext=t=>t.einstieg?t.einstieg+'\n'+t.q:t.q;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=b.film>=0?b.film:/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
-  return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
+  return {head:text(aufgabentext(t)),skizze:t.bruecke?()=>brueckenSkizze(t):null,typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},
@@ -3033,7 +3085,7 @@ function helpView(x){
         if(u.q!==t.q||JSON.stringify([u.graph,u.table])!==JSON.stringify([t.graph,t.table]))break;
       }return u;
     },
-    ex:u=>text(u.q)+helpFig(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
+    ex:u=>text(aufgabentext(u))+helpFig(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
     exShown:bind,whole:()=>{st.choice=b.choice;regen()},
     animT:films[i]?.textContent,anim:i<0?null:el=>mount(el,i)};
 }

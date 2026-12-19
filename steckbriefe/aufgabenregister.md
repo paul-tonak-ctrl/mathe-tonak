@@ -106,7 +106,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | H04 | Kennwerte im Sachzusammenhang deuten | Umgesetzt · B | Eigenschaften → Kennwerte deuten |
 | H05 | Höhe oder Länge an einer Stelle berechnen | Umgesetzt | Eigenschaften → Höhe am Bogen |
 | H06 | Breite auf vorgegebener Höhe bestimmen | Umgesetzt · B | Schnittpunkte → Breite in einer Höhe |
-| H07 | Prüfen, ob ein Rechteck unter ein Profil passt | Umgesetzt · B | Schnittpunkte → Passt das Fahrzeug? |
+| H07 | Prüfen, ob ein Rechteck unter ein Profil passt | Umgesetzt · B · mit Skizze | Schnittpunkte → Passt das Fahrzeug? |
 | H08 | Scheitelpunkt einer Flugbahn deuten | Umgesetzt | Eigenschaften → Höchster Punkt |
 | H09 | Endzeit oder Reichweite durch eine Nullstelle bestimmen | Umgesetzt | Nullstellen → Landung und Zielhöhe |
 | H10 | Eine Schwelle zweimal erreichen | Umgesetzt · B | Nullstellen → Zweimal auf Zielhöhe |

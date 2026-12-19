@@ -107,12 +107,25 @@ function vertiefung(R,typ,l,tr){
     case 'H02':case 'H04':case 'H06':case 'H07':case 'H14':{
       const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
       giv.J=J;
-      const info='Bogen in m, x waagerecht, Boden bei Höhe null.\n'+arch+'\n';
+      const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+arch+'\n';
       if(typ==='H02')return out('Ein symmetrischer Bogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Wähle Achsen und gib Fußpunkte und Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
       if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
       if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,M(sp(1,D,0)+'='+k*k),roots(D-k,D+k),M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
       const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2,top=y(B)+(pos?.5:-.5);
-      if(typ==='H07')return out(info+'Ein rechteckiger Transport ist '+M(N(top))+' m hoch und reicht von '+M('x='+L)+' bis '+M('x='+B)+'. Passt er?',top<=y(B),M('f('+L+')='+N(y(L)))+' m',M('f('+B+')='+N(y(B)))+' m',top<=y(B)?'Ja, beide Ecken passen.':'Nein, rechts ist es zu eng.');
+      if(typ==='H07'){
+        const einstieg='Ein Schwertransport soll unter einer Brücke hindurchfahren. Von vorn betrachtet bilden Fahrzeug und Ladung ein Rechteck. Die Funktion gibt die Höhe des Brückenbogens über der Fahrbahn an. Dabei ist $x$ die waagerechte Position. Beide Größen sind in Metern angegeben.';
+        const q=arch+'\nDer Transport ist '+M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.';
+        const frage='Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
+        const hoehe=x=>M('f('+x+')='+N(-J)+'\\cdot '+(D?'('+x+'-'+D+')':par(x))+'^2+'+N(H))+'\n'+M('='+N(y(x)))+' m';
+        const frei=Math.min(y(L),y(B))-top;
+        const t=out(q+'\n'+frage,frei>=0,'Prüfe die Höhe an beiden Außenkanten.',hoehe(L),hoehe(B),
+          'Die kleinste Durchfahrtshöhe beträgt '+M(N(Math.min(y(L),y(B))))+' m.',
+          M(N(Math.min(y(L),y(B)))+'-'+N(top)+'='+N(frei))+' m',
+          frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
+        t.einstieg=einstieg;
+        t.bruecke={mitte:D,halb:k+2,hoehe:H,links:L,rechts:B,fahrzeug:top};
+        return t;
+      }
       const err=int(1,5)/10;giv.err=err;
       return out(info+'Bei '+M('x='+B)+' m misst man '+M(N(y(B)+err))+' m. Passt das bis auf 0,3 m?',err<=.3,M('f('+B+')='+N(y(B)))+' m','Abweichung '+M(N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
     }
