@@ -137,6 +137,16 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
 - „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
 
+## Skizzen zu Sachaufgaben (alle Themen, Paul 19.12.2026)
+
+- **Bei jeder neuen oder geänderten Sachaufgabe die Skizze gleich mitdenken.** Immer mit Skizze: Lage, Längen und Höhen in einer Figur (Brückenbogen, Zaun an einer Mauer, Rechteck mit unbekannter Seite, Steigung, Riesenrad, Wasserstand), dazu alle Aufgaben zu Dreiecken, Körpern und zur Lage im Raum. Keine Skizze: Kosten, Tarife, Prozente, reine Anzahlen. Dort helfen Tabelle, Graph oder Zeitstrahl mehr.
+- **Planfigur:** Die Skizze zeigt, was gegeben (grün) und was gesucht (orange, mit „?“) ist, und zwar genau an der Stelle, die in die Rechnung eingesetzt wird. Wörter und Zahlen stimmen mit dem Aufgabentext überein.
+- **Sie verrät nie das Ergebnis.** Würde man die Antwort am Bild sehen (passt oder passt nicht, größer oder kleiner), wird diese Größe nicht maßstabsgetreu gezeichnet, und das steht darunter. Die maßstäbliche Skizze mit den berechneten Werten erscheint erst am Ende der Lösung.
+- Ist das Skizzieren oder die Wahl der Achsen selbst die Aufgabe, zeigt die Hilfe nur die Situation ohne Achsen bzw. ohne Verlauf.
+- Bei Höhe über Zeit (Wurf, Rakete) keine Flugbahn zeichnen, sondern den Graphen mit beschrifteter t-Achse: Sonst wird die Kurve mit dem Weg verwechselt.
+- Die Maße der Aufgabe müssen in der Wirklichkeit vorkommen können, die Skizze macht Unsinn sofort sichtbar.
+- Ort: in der Hilfe als „Skizze ansehen“ (`skizze` in `view`) und neben „Lösung in Schritten“, damit Aufgabe und Rechnung sichtbar bleiben; „Skizze vergrößern“ öffnet das große Fenster. Schrift im SVG so groß, dass sie bei 240 px Breite lesbar ist. Muster: `src/themen/quadratische-funktionen/bruecke.js`, Test in `test/themen/vertiefung.js`. Welche Aufgaben noch eine Skizze brauchen, steht in `ROADMAP.md`.
+
 ## Didaktische Regeln (Terme und Rechenregeln)
 
 Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“ (https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT). Pauls Festlegungen vom 13.12.2026:

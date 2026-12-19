@@ -180,6 +180,7 @@ button,input{font:inherit;color:inherit}
 
 /* Animation im großen Fenster, immer hell wie das Blatt; der Platz für die Bildlaufleiste bleibt frei, damit nichts wackelt */
 .film{--ak:#2d69af;box-sizing:border-box;width:min(1320px,96vw);max-width:none;max-height:calc(100dvh - 24px);margin:12px auto auto;padding:0;border:0;border-radius:12px;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+.film .gross{max-width:min(760px,90dvh);margin:auto}.film .gross .fig{max-width:none}
 .film::backdrop{background:rgba(10,14,22,.65)}
 .film .fi{padding:14px 18px 16px}.film .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}
 .film .fh h4{font-size:20px;margin:0 0 2px}.film .fa{font-size:15px}.film .fx{flex:none;min-height:40px;padding:4px 14px}
@@ -889,6 +890,7 @@ function card(mode) {
   let h = `<div class="card"><div><b>Aufgabe ${cur}:</b> ${v.head}</div><span class="typ">${v.typ}</span><div class="pick">`
     + (v.skizze ? btn('bild', 'Skizze ansehen') : '') + (E ? btn('e', 'Erklären lassen') : '') + (v.n ? btn('s', 'Lösung in Schritten') : '') + (v.fresh ? btn('b', 'Zweites Beispiel') : '') + (v.whole ? btn('w', 'Ganzes Arbeitsblatt') : '') + (v.anim ? btn('a', 'Animation ansehen') : '') + '</div>';
   const KB = s => s.split('\n').map(z => o.KM(z)).join('<br>');           // \n im Erklärtext = neue Zeile (z. B. Formeln untereinander)
+  if (mode === 'bild') h += `<div class="out">${v.skizze()}<div class="row"><button type="button" class="btn o" data-m="gross">Skizze vergrößern</button></div></div>`;
   if (mode === 'e') h += `<div class="out"><h4>${v.eh || 'Worum geht es?'}</h4><p>${KB(E.e)}</p><h4>So gehst du vor</h4><ol>${E.s.map(s => '<li>' + KB(s) + '</li>').join('')}</ol>${E.a ? `<h4>Achtung</h4><p>${KB(E.a)}</p>` : ''}${v.note || ''}</div>`;
   if (mode === 's') h += `<div class="out"><div class="tip"><b>So fängst du an:</b> ${o.KM(v.tip || E.s[0])}</div>${v.step(step - 1, done)}</div>`
     + (done ? '' : '<div class="pick"><button type="button" class="btn" data-m="next">Nächster Schritt</button><button type="button" class="btn o" data-m="all">Ganze Lösung zeigen</button></div>');
@@ -910,11 +912,11 @@ function film(f) {
   dlg.innerHTML = `<div class="fi"><div class="fh"><div><h4 id="fiT">${f.title || 'Animation'}</h4>${f.head ? `<div class="fa">${f.head}</div>` : ''}</div><button type="button" class="btn o fx">Schließen</button></div><div class="anim"><p>Wird geladen …</p></div></div>`;
   dlg.showModal();
   const e = dlg.querySelector('.anim');
-  if (f.skizze) { e.innerHTML = f.skizze(); return; }
+  if (f.skizze) { e.innerHTML = `<div class="gross">${f.skizze()}</div>`; return; }
   Promise.resolve().then(() => f.anim(e)).catch(() => { e.innerHTML = '<p>Die Animation konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.</p>'; });
 }
 function choose(m) {
-  if (m === 'bild' && v.skizze) { film({ title: 'Skizze zu Aufgabe ' + cur, skizze: v.skizze }); return; }
+  if (m === 'gross') { film({ title: 'Skizze zu Aufgabe ' + cur, skizze: v.skizze }); return; }
   if (m === 'a') { film({ title: v.animT, head: `<b>Aufgabe ${cur}:</b> ${v.head}`, anim: v.anim }); return; }
   if (m === 'w') { v.whole(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (m === 'b') ex = v.fresh();

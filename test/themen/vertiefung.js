@@ -1,6 +1,7 @@
 // Gegenproben für die beiden Erweiterungen. Alle alten Stichproben bleiben unverändert.
 const assert=require('node:assert/strict');
 const katex=require('../../docs/katex/katex.min.js');
+const bild=Function(require('fs').readFileSync(require.resolve('../../src/themen/quadratische-funktionen/bruecke.js'),'utf8')+';return brueckenBild')();
 const seen=new Set();
 function eq(x,y){
   if(Array.isArray(y)){
@@ -65,6 +66,14 @@ function check(t,quad){
         assert(links<rechts&&links>=mitte-halb&&rechts<=mitte+halb);
         assert(fahrzeug>0&&sol.length>=6);
         eq(v,niedrig>=fahrzeug);
+        // Maße wie im Straßenverkehr, und die Skizze verrät vor der Rechnung weder das Ergebnis noch die Höhen.
+        assert(fahrzeug>=2&&fahrzeug<=6.5&&rechts-links>=2&&rechts-links<=6,JSON.stringify(t.bruecke));
+        const form=x=>bild({...t.bruecke,fahrzeug:x},false).replace(/[\d,]+ m(?= hoch|<)/g,'H');
+        assert.equal(form(niedrig+.5),form(niedrig-.5));
+        assert.equal((bild(t.bruecke,false).match(/>\? m</g)||[]).length,2);
+        const fertig=bild(t.bruecke,true);
+        assert(!/NaN|undefined|\?/.test(fertig));
+        [wert(links),wert(rechts),fahrzeug].forEach(x=>assert(fertig.includes('>'+String(+x.toFixed(4)).replace('.',',')+' m<')));
         return eq(Math.abs(niedrig-fahrzeug),.5);
       }
       case 'H10':return v.forEach(t=>eq(5*t*((n+k)/2-t),5*((n+k)**2-k*k)/16));

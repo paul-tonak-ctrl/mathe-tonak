@@ -102,6 +102,7 @@
 
 /* Animation im großen Fenster, immer hell wie das Blatt; der Platz für die Bildlaufleiste bleibt frei, damit nichts wackelt */
 .film{--ak:#2d69af;box-sizing:border-box;width:min(1320px,96vw);max-width:none;max-height:calc(100dvh - 24px);margin:12px auto auto;padding:0;border:0;border-radius:12px;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+.film .gross{max-width:min(760px,90dvh);margin:auto}.film .gross .fig{max-width:none}
 .film::backdrop{background:rgba(10,14,22,.65)}
 .film .fi{padding:14px 18px 16px}.film .fh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:8px}
 .film .fh h4{font-size:20px;margin:0 0 2px}.film .fa{font-size:15px}.film .fx{flex:none;min-height:40px;padding:4px 14px}

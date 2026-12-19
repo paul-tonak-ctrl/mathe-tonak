@@ -96,7 +96,7 @@ add(1,"H01","Graph zur Situation","Achte auf Start und Ende.","Prüfe, ob die H�
 add(2,"H02","Koordinaten im Modell","Nutze die Symmetrie.","Wähle einen Ursprung und lege beide Achsen sowie die Einheit fest.","Alle Punkte müssen zum gleichen Ursprung passen.",2);
 add(3,"H04","Kennwerte deuten","Welche Größe steht auf welcher Achse?","Lies am Scheitelpunkt den Ort und die maximale Höhe ab.","Nenne zu jeder Größe die Einheit.",2);
 add(6,"H06","Breite in einer Höhe","Setze die Zielhöhe ein.","Bestimme beide Schnittstellen und bilde ihre Differenz.","Der Abstand zur Mitte ist nur die halbe Breite.",2);
-add(6,"H07","Passt das Fahrzeug?","Prüfe beide oberen Ecken.","Setze beide Randstellen ein und vergleiche die niedrigere Höhe mit der Fahrzeughöhe.","Die Höhe in der Mitte allein genügt nicht.",2);
+add(6,"H07","Passt das Fahrzeug?","Berechne die Höhe des Bogens über beiden Kanten.","Setze dafür beide x-Werte ein. Vergleiche die kleinere Höhe mit der Höhe des Transports.","Die Höhe in der Mitte allein genügt nicht.",2);
 add(4,"H10","Zweimal auf Zielhöhe","Setze die Zielhöhe ein.","Löse die quadratische Gleichung und prüfe beide Zeiten.","Beachte Start und Ende des Flugs.");
 add(5,"H11","Geometrie als Gleichung","Bezeichne die kürzere Seite mit x.","Drücke die längere Seite durch x aus und nutze die Flächenformel.","Negative Längen entfallen.");
 add(3,"H12","Fläche maximieren","Drücke eine Seite durch die andere aus.","Stelle den Flächenterm auf und bringe ihn in Scheitelpunktform.","Prüfe die zulässigen Längen.",7);

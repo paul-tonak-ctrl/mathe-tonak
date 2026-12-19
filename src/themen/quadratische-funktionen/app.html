@@ -14,7 +14,7 @@
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
 /*@include shared/sheet.css*/
-.pg .bruecke .ls .katex{white-space:nowrap}
+.pg .bruecke .ls .katex,.out .sol .katex{white-space:nowrap}
 .pg .einstieg{line-height:1.35;margin:1mm 0 2mm}
 .pg .rw{align-items:stretch}
 .pg .tk{display:flex;flex-direction:column}
@@ -229,6 +229,7 @@ function applyView(){
 
 /*@include shared/animation-laden.js*/
 function helpFig(t,done){
+  if(t.bruecke)return MTH.figHTML(brueckenBild(t.bruecke,done));
   if(!t.graph)return t.table?MTH.figHTML('',null,tableHTML(t,done)):'';
   const {svg,data}=figure(t,done);
   return MTH.figHTML(svg,done&&data.xs.length?data:null,tableHTML(t,done));
