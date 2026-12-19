@@ -13,8 +13,8 @@ module.exports = function () {
   const near = (a, b) => Math.abs(a - b) < 1e-7, gesehen = new Set();
   /* Rechnungen der Form … = … bzw. ≈ … in einem Text unabhängig nachrechnen, soweit sie nur aus Zahlen bestehen */
   const wert = t => {
-    const j = t.replace(/\{,\}/g, '.').replace(/\\left|\\right/g, '').replace(/\\cdot/g, '*').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, '(($1)**.5)')
-      .replace(/\\log_\{?(\d+)\}?\(([^()]*)\)/g, '(Math.log($2)/Math.log($1))').replace(/\^\{([^{}]*)\}/g, '**($1)').replace(/\^(\d+)/g, '**$1').replace(/^\s*-\s*([\d.]+)\*\*/, '-1*$1**').trim();
+    const j = t.replace(/\{,\}/g, '.').replace(/\\left|\\right/g, '').replace(/\\cdot/g, '*').replace(/(\d) : (?=\d)/g, '$1/').replace(/\)\s*\(/g, ')*(').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, '(($1)**.5)')
+      .replace(/\\log_\{?(\d+)\}?\(([^()]*)\)/g, '(Math.log($2)/Math.log($1))').replace(/\^\{([^{}]*)\}/g, '**($1)').replace(/\^(\d+)/g, '**$1').replace(/^\s*-\s*([\d.]+|\([^()]*\))\*\*/, '-1*$1**').trim();
     return /^(?:[\d.()+\-*/\s]|Math\.log)+$/.test(j) ? Function('return ' + j)() : null;
   };
   function text(wo, t) {
@@ -63,16 +63,19 @@ module.exports = function () {
   const alle = (e, fest, v) => e.regler.filter(r => !fest.includes(r.id)).reduce((L, r) => L.flatMap(x => E.werte(r).map(w => Object.assign({}, x, { [r.id]: w }))), [v]);
   for (const [name, A] of [['Linear', G], ['Quadratisch', Q], ['Exponential', X]]) A.liste.forEach((e, i) => {
     const wo = name + ' ' + (i + 1), zu = T.makeRng(11 + i).f, st = E.start(e); let m = null;
+    const worum = v => { const t = typeof e.worum === 'function' ? e.worum(v) : e.worum; if (!t || t.length < 60 || t.length > 260) err(wo, 'Kasten „Darum geht es“ fehlt oder ist zu lang: ' + t); else text(wo + ' Kasten', t); };
     for (const r of e.regler) if (!E.werte(r).some(w => near(w, r.v))) err(wo, 'Startwert ' + r.id);
     e.folge.forEach((f, j) => { const v = Object.assign({}, st, f.v); const w = wo + ' Schritt ' + (j + 1); text(w, f.t); weg(w, f.t); m = bild(wo, e, v, { modus: 'zeig', schritt: f }, m); if (f.f) text(w, f.f);
       if (f.r) { let a = j; while (a > 0 && !e.folge[a].neu && !e.folge[a].leer) a--; const r = e.folge.slice(a, j + 1).flatMap(q => q.r || []).join('\n'), nie = /stimmt nie/.test(f.t); if (!nie) text(w, r); weg(w, r, nie); }
-      if (name === 'Linear') {                                                  // ruhige Vorführung für Klasse 7 und 8
+      if (f.d) { text(w, f.d); weg(w, f.d); if (!E.bewegt(e, j)) err(w, 'Text d ohne Bewegung'); if (f.d.length > 190) err(w, 'Text d zu lang'); }
+      if (!j && !f.neu && name !== 'Linear') err(w, 'ohne Name');
+      {                                                                         // ruhige Vorführung: je Klick nur eine Änderung, kurze Texte
         const u = j ? Object.assign({}, st, e.folge[j - 1].v) : v, n = e.regler.filter(q => !near(u[q.id], v[q.id])).length;
         if (n > 1 && !f.neu) err(w, n + ' Werte ändern sich auf einmal'); if (f.t.split('\n').length > 3 || f.t.length > 190) err(w, 'Text zu lang'); if (/Delta/.test(f.t)) err(w, 'Δ statt y₂ − y₁');
       }
       for (const r of e.regler) if (!E.werte(r).some(w => near(w, v[r.id]))) err(wo, `Schritt ${j + 1}: ${r.id} = ${v[r.id]} nicht einstellbar`); });
     for (const v of alle(e, [], st)) for (const k of e.wahl ? [0, 1, 2, 3] : [0]) { const w = Object.assign({}, v); (e.wahl || []).forEach((q, j) => { w[q.id] = k >> j & 1; });
-      if (k && zu() < .7) continue; text(wo, e.text(w)); weg(wo, e.text(w)); text(wo, e.formel(w, 'frei')); text(wo, e.formel(w, 'quiz')); bild(wo, e, w, { modus: 'frei' }, m); if (e.unter) text(wo, e.unter(w)); if (e.rechnung) e.rechnung(w).forEach(r => { text(wo + ' Rechnung', r[1]); weg(wo + ' Rechnung', r[1], /stimmt nie/.test(r[1])); }); }
+      if (k && zu() < .7) continue; worum(w); text(wo, e.text(w)); weg(wo, e.text(w)); text(wo, e.formel(w, 'frei')); text(wo, e.formel(w, 'quiz')); bild(wo, e, w, { modus: 'frei' }, m); if (e.unter) text(wo, e.unter(w)); if (e.rechnung) e.rechnung(w).forEach(r => { text(wo + ' Rechnung', r[1]); weg(wo + ' Rechnung', r[1], /stimmt nie/.test(r[1])); }); }
     for (let n = 0; n < 400; n++) {
       const R = e.raetsel(zu), v0 = Object.assign({}, st, R.v), L = alle(e, R.fest || [], v0); text(wo + ' Rätsel', R.t); text(wo + ' Rätsel', R.lob);
       for (const r of e.regler) if (!E.werte(r).some(w => near(w, v0[r.id]))) err(wo, 'Rätsel beginnt neben dem Regler ' + r.id);
@@ -80,6 +83,9 @@ module.exports = function () {
       if (n < 40) L.filter(v => !R.ok(v)).slice(0, 60).forEach(v => text(wo + ' Tipp', R.tipp(v))); bild(wo, e, v0, { modus: 'quiz', ziel: R.ziel }, m);
     }
   });
+  /* Verdopplung, Halbwertszeit und Zinseszins unabhängig nachrechnen: Jahr für Jahr bzw. Periode für Periode */
+  for (let p = 1; p <= 6; p++) { let K = 1000; for (let j = 0; j <= 30; j++) { count++; if (Math.abs(K - X.konto({ p }, j)) > 1e-6) err('Zinseszins', `Jahr ${j}, ${p} %`); K += K * p / 100; } }
+  for (let T = 1; T <= 4; T++) { let a = 4, b = 64; for (let t = 0; t <= 12; t += T) { count++; if (!near(a, X.menge({ art: 0, T }, t)) || !near(b, X.menge({ art: 1, T }, t))) err('Verdopplung', `T = ${T}, t = ${t}`); a *= 2; b /= 2; } }
   /* Rechnung der Modelle */
   for (let i = -8; i <= 8; i++) for (const m of [-2, -.5, 0, 1, 1.5]) { const { xs, r } = Q.schnitt({ m, n: i / 2 }); count++; for (const x of xs) if (!near(x * x - 2, m * x + i / 2)) err('Schnittpunkte', 'Schnittstelle ' + x); if (r < -1e-9 ? xs.length : !xs.length) err('Schnittpunkte', 'Anzahl'); }
   /* Aufklappbare Rechnung: die gedruckten Punkte liegen auf beiden Graphen und sind vollständig */

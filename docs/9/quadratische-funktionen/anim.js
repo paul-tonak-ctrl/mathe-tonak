@@ -7,9 +7,13 @@
                        Freiwillig: r: [neue Zeilen der Rechnung] (ältere bleiben stehen, neue sind orange), leer: Rechnung neu beginnen,
                        neu: Name eines neuen Beispiels (beginnt auch die Rechnung neu), f: andere Formelzeile, z: was im Bild zu sehen ist.
                        Je Klick nur eine Änderung und höchstens zwei kurze Sätze (Paul, 19.12.2026). Regler sind hier ausgeblendet.
+                       Erst lesen, dann schauen: „Weiter“ ändert nur den Text. Bewegt sich etwas, startet es erst mit „Im Bild zeigen“;
+                       danach erscheinen die Rechnung r und der Text d (was man jetzt sieht). t kündigt also an, d erklärt das Ergebnis.
+                       Ein neues Beispiel (neu) mit mehreren Änderungen oder gleich: 1 steht sofort da.
      Selbst probieren  Regler und Griffe im Bild, dazu E.text(v)
      Rätsel            E.raetsel(zufall) -> { t, v: Startwerte, fest: [gesperrte Regler], ziel, auto, lob, ok(v), tipp(v) }
    Ein Experiment:
+     worum: Text oder v -> Text, steht in allen drei Teilen oben: Situation in Alltagssprache, was die Farben bedeuten, was gesucht ist
      regler: [{ id, n: Name, min, max, step | list, v: Start, e: Einheit }],  wahl: [{ id, n, o: [[Wert, Text], …], v }]
      bild(v, { modus, ziel, schritt }) -> { spec für MTK, hinter(X, Y), vor(X, Y), marken: [{ x, y, t, col, pos }], griffe: [{ x, y, col, zieh(x, y) -> Werte }] }
      formel(v, modus), text(v), leg: [[Farbe, Text, gestrichelt]], unter(v): HTML unter dem Bild (freiwillig)
@@ -32,23 +36,28 @@ const stelle = (r, v) => { const L = werte(r); let b = 0; L.forEach((w, i) => { 
 const rast = (r, v) => werte(r)[stelle(r, v)];
 const start = E => Object.fromEntries(E.regler.concat(E.wahl || []).map(r => [r.id, r.v]));
 
+/* Ist der Teil k des Bildes in diesem Schritt schon zu sehen? (Feld z) */
+const sieht = (o, k) => !o || !o.schritt || o.schritt.z === undefined || o.schritt.z.includes(k);
+
 const CSS = `.ex{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px 26px;align-items:start;font-size:16px;line-height:1.45}
-.ex .st svg.ks{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 150px);margin:auto}.ex.mit .st svg.ks{max-height:calc(100dvh - 270px)}
+.ex .st svg.ks{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 215px);margin:auto}.ex.mit .st svg.ks{max-height:calc(100dvh - 335px)}
+.ex .wo{grid-column:1/-1;background:#fdf4ee;border-left:4px solid ${C.rot};border-radius:0 8px 8px 0;padding:7px 12px}.ex .wo b{color:${C.rot}}
+.ex .st{border-radius:6px}.ex.an .st{outline:3px solid ${C.rot};outline-offset:2px}.ex .bt .zei{background:${C.rot};border-color:${C.rot};color:#fff}
 .ex .leg{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0 0 6px}.ex .leg>span{display:inline-flex;align-items:center;gap:8px}.ex .leg>span>svg{width:34px;height:14px}
 .ex .gr{cursor:grab;touch-action:none}.ex .gr:hover .hof{opacity:.35}.ex .st.zug,.ex .st.zug *{cursor:grabbing!important}
 .ex .tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2d69af;border-radius:9px;overflow:hidden;margin-bottom:10px}
 .ex .tabs button{min-height:42px;border:0;border-left:1px solid #2d69af;background:#fff;color:#2d69af;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px}.ex .tabs button:first-child{border-left:0}.ex .tabs button[aria-pressed=true]{background:#2d69af;color:#fff}
 .ex button:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
-.ex .fo{height:2.5em;display:flex;align-items:center;font-size:1.12em;white-space:nowrap;overflow:hidden}
-.ex .tx{height:13em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .or{color:${C.rot}}.ex.vor .rg,.ex.vor .wa{display:none}.ex.vor .tx{height:20em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
+.ex .fo{height:2.5em;display:flex;align-items:center;font-size:1.12em;white-space:nowrap;overflow:hidden}.ex .fo>div{flex:none}
+.ex .tx{height:13.4em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .or{color:${C.rot}}.ex.vor .rg,.ex.vor .wa{display:none}.ex.vor .tx{height:20em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
 .ex .nr{color:#5b6475;font-size:14px;font-weight:600}
 .ex .bt{display:flex;gap:8px;margin:10px 0;min-height:42px}.ex .bt .btn{flex:1 1 0;min-height:42px;padding:6px 10px;font-size:15px}.ex .bt .btn:disabled{opacity:.4}
 .ex .rg{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:0 12px;align-items:center}.ex .rg label{display:contents}.ex .rg input{width:100%;height:36px;margin:0;accent-color:#2d69af;cursor:pointer}.ex .rg output{text-align:right;font-variant-numeric:tabular-nums}.ex .rg .zu{opacity:.4}
 .ex .wa{display:flex;align-items:center;gap:8px;margin-top:8px}.ex .wa>span{flex:1 1 0}.ex .wa button{min-height:36px;padding:4px 12px;font:inherit;font-size:15px;border:1px solid #2d69af;border-radius:8px;background:#fff;color:#2d69af;cursor:pointer}.ex .wa button[aria-pressed=true]{background:#2d69af;color:#fff}.ex .wa button:disabled{opacity:.45;cursor:default}
 .ex table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums;font-size:15px;table-layout:fixed}.ex th:first-child{width:20%;text-align:left}.ex td,.ex th{padding:2px 4px;text-align:center;border:1px solid #c6d3e4}.ex td small{display:block;color:#5b6475;font-size:12px;line-height:1.2}.ex .akt{background:#dcecff;font-weight:700}
-.ex.re .st svg.ks{max-height:calc(100dvh - 200px)}.ex details{grid-column:1/-1;border:1px solid #c6d3e4;border-radius:8px}.ex summary{cursor:pointer;padding:9px 14px;font-weight:600;color:#2d69af}.ex summary:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
+.ex.re .st svg.ks{max-height:calc(100dvh - 265px)}.ex details{grid-column:1/-1;border:1px solid #c6d3e4;border-radius:8px}.ex summary{cursor:pointer;padding:9px 14px;font-weight:600;color:#2d69af}.ex summary:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
 .ex .ze{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 20px;padding:4px 14px 14px;align-items:baseline}.ex .ze>b{font-size:15px;color:#5b6475}.ex .ze p{margin:0 0 5px}.ex .ze p:last-child{margin:0}
-@media(max-width:900px){.ex.re .st svg.ks{max-height:38dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:40dvh}.ex.mit .st svg.ks{max-height:29dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:11.2em;padding:6px 10px}.ex.vor .tx{height:17em}.ex .fo{height:2.1em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:6px 0}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
+@media(max-width:900px){.ex .wo{font-size:14px;line-height:1.35;padding:5px 10px}.ex.re .st svg.ks{max-height:33dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:34dvh}.ex.mit .st svg.ks{max-height:27dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:13em;padding:6px 10px}.ex.vor .tx{height:16.9em}.ex .fo{height:1.9em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:0;padding:6px 0;position:sticky;bottom:0;background:#fff;z-index:2}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
 const strich = (c, da) => `<svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7H33" stroke="${c}" stroke-width="${c === C.ziel ? 10 : 4}"${da ? ' stroke-dasharray="7 5"' : ''}/></svg>`;
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const POS = { ro: [24, -18, 'start'], lo: [-24, -18, 'end'], ru: [24, 42, 'start'], lu: [-24, 42, 'end'], o: [0, -30, 'middle'], u: [0, 54, 'middle'], r: [26, 12, 'start'], l: [-26, 12, 'end'] };
@@ -87,12 +96,19 @@ function zeichne(b, still) {
   return { svg: g.replace(/<\/svg>$/, () => vor + '</svg>'), ux, uy };
 }
 
+/* Ändert Schritt n etwas im Bild, das erst nach dem Lesen gezeigt wird? */
+function bewegt(E, n) {
+  const f = E.folge[n], g = E.folge[n - 1]; if (!g || f.gleich) return false;
+  const a = Object.assign(start(E), g.v), b = Object.assign(start(E), f.v), k = E.regler.filter(r => !near(a[r.id], b[r.id])).length;
+  return f.neu ? k === 1 : k > 0 || f.z !== g.z || (E.wahl || []).some(w => a[w.id] !== b[w.id]);
+}
+
 function mount(el, E, KM) {
   if (!document.getElementById('exCss')) { const c = document.createElement('style'); c.id = 'exCss'; c.textContent = CSS; document.head.appendChild(c); }
-  let v = start(E), modus = 'zeig', nr = 0, R = null, lauf = 0, bild, mass, urteil = '';
+  let v = start(E), modus = 'zeig', nr = 0, R = null, lauf = 0, offen = false, fertig = null, bild, mass, urteil = '';
   const W = E.wahl || [];
   el.classList.add('ex'); if (E.unter) el.classList.add('mit'); if (E.rechnung) el.classList.add('re');
-  el.innerHTML = `<div><div class="leg">${E.leg.map(l => `<span>${strich(l[0], l[2])}<i style="font-style:normal">${KM(l[1])}</i></span>`).join('')}<span class="lz" style="visibility:hidden">${strich(C.ziel)}<b>gesuchter Graph</b></span></div><div class="st"></div><div class="un"></div></div>
+  el.innerHTML = `<div class="wo"></div><div><div class="leg">${E.leg.map(l => `<span>${strich(l[0], l[2])}<i style="font-style:normal">${KM(l[1])}</i></span>`).join('')}<span class="lz" style="visibility:hidden">${strich(C.ziel)}<b>gesuchter Graph</b></span></div><div class="st"></div><div class="un"></div></div>
   <div><div class="tabs">${[['zeig', 'Vorführung'], ['frei', 'Selbst probieren'], ['quiz', 'Rätsel']].map(t => `<button type="button" data-m="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div class="fo"></div><div class="tx" aria-live="polite"></div><div class="bt"></div>
   <div class="rg">${E.regler.map(r => `<label data-r="${r.id}"><span>${KM(r.n)}</span><input type="range" min="0" max="${werte(r).length - 1}" step="1" aria-label="${r.n.replace(/\$/g, '')}"><output></output></label>`).join('')}</div>
@@ -101,7 +117,7 @@ function mount(el, E, KM) {
   const taste = (b, t, o) => `<button type="button" class="btn${o ? ' o' : ''}" data-b="${b}">${t}</button>`;
 
   function malen() {
-    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null, schritt: modus === 'zeig' ? E.folge[nr] : null }); mass = zeichne(bild, modus === 'zeig'); $('.st').innerHTML = mass.svg;
+    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null, schritt: modus === 'zeig' ? E.folge[offen ? nr - 1 : nr] : null }); mass = zeichne(bild, modus === 'zeig'); $('.st').innerHTML = mass.svg;
     if (E.unter) $('.un').innerHTML = E.unter(v);
     for (const r of E.regler) {
       const l = $(`[data-r="${r.id}"]`), i = l.querySelector('input'), t = s(v[r.id]) + (r.e ? ' ' + r.e : '');
@@ -115,37 +131,52 @@ function mount(el, E, KM) {
   function vorfuehrung() {
     let a = nr, b = nr; while (a > 0 && !E.folge[a].neu) a--; while (b > a && !E.folge[b].leer) b--;
     const alt = E.folge.slice(b, nr).flatMap(q => q.r || []), f = E.folge[nr];
-    return `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}${E.folge[a].neu ? ' · ' + E.folge[a].neu : ''}</div>` + abs(f.t) + satz(alt.concat(f.r || []), KM, alt.length);
+    return `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}${E.folge[a].neu ? ' · ' + E.folge[a].neu : ''}</div>` + abs(f.t) + satz(alt.concat(offen || fertig ? [] : f.r || []), KM, alt.length) + (f.d && !offen && !fertig ? `<div class="da">${abs(f.d)}</div>` : '');
   }
   function sagen() {
     if (E.rechnung) { $('details').hidden = modus === 'quiz'; $('.ze').innerHTML = E.rechnung(v).map(r => `<b>${r[0]}</b><div>${abs(r[1])}</div>`).join(''); }
-    $('.fo').innerHTML = `<div>${KM(modus === 'zeig' && E.folge[nr].f || E.formel(v, modus))}</div>`;
+    const f = modus === 'zeig' ? E.folge[offen ? nr - 1 : nr].f : undefined;
+    $('.fo').innerHTML = `<div>${KM(f === undefined ? E.formel(v, modus) : f)}</div>`;
+    const fo = $('.fo'), fi = fo.firstChild; fo.style.fontSize = ''; if (fo.scrollWidth > fo.clientWidth) fo.style.fontSize = Math.floor(112 * fo.clientWidth / fi.offsetWidth - 1) / 100 + 'em';   // lange Gleichungen kleiner
+    $('.wo').innerHTML = '<b>Darum geht es:</b> ' + KM(typeof E.worum === 'function' ? E.worum(v) : E.worum);
     $('.tx').innerHTML = modus === 'zeig' ? vorfuehrung() : modus === 'quiz' ? abs(R.t) + urteil : abs(E.text(v));
   }
   function tasten() {
     el.classList.toggle('vor', modus === 'zeig');
     el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modus));
     $('.lz').style.visibility = modus === 'quiz' && R.ziel ? 'visible' : 'hidden';
-    $('.bt').innerHTML = modus === 'zeig' ? taste('back', 'Zurück', 1) + (nr === E.folge.length - 1 ? taste('frei', 'Selbst probieren') : taste('next', 'Weiter')) : modus === 'quiz' ? taste('check', 'Prüfen') + taste('neu', 'Neues Rätsel', 1) : taste('reset', 'Zurücksetzen', 1);
-    if (modus === 'zeig') $('[data-b=back]').disabled = nr === 0;
+    const fokus = $('.bt').contains(document.activeElement);
+    $('.bt').innerHTML = modus === 'zeig' ? taste('back', 'Zurück', 1) + (offen ? taste('zeigen', 'Im Bild zeigen') : nr === E.folge.length - 1 && !fertig ? taste('frei', 'Selbst probieren') : taste('next', 'Weiter')) : modus === 'quiz' ? taste('check', 'Prüfen') + taste('neu', 'Neues Rätsel', 1) : taste('reset', 'Zurücksetzen', 1);
+    if (modus === 'zeig') { $('[data-b=back]').disabled = nr === 0; if (offen) $('[data-b=zeigen]').classList.add('zei'); }
+    if (fokus) $('.bt button:last-child').focus();
   }
-  /* weich zu neuen Werten, ein Regler nach dem anderen; Schalter springen sofort um, ebenso ein neues Beispiel mit mehreren Änderungen */
-  function fahre(ziel, sprung) {
+  /* weich zu neuen Werten, ein Regler nach dem anderen; Schalter springen sofort um */
+  function fahre(ziel, ende) {
     const me = ++lauf, von = v, bis = Object.assign({}, v, ziel), W = E.regler.filter(r => !near(von[r.id], bis[r.id])), n = W.length; let t0 = 0;
-    if (ruhig() || !n || (sprung && n > 1)) { v = bis; malen(); return; }
+    if (ruhig() || !n) { v = bis; malen(); if (ende) ende(); return; }
     const tick = t => {
       if (me !== lauf || !el.isConnected) return;
-      if (!t0) t0 = t; const u = Math.min(n, (t - t0) / (n > 1 ? 900 : 1300)); v = Object.assign({}, bis);
+      if (!t0) t0 = t; const u = Math.min(n, (t - t0) / (n > 1 ? 900 : 1600)); v = Object.assign({}, bis);
       if (u < n) W.forEach((r, i) => { const w = Math.max(0, Math.min(1, u - i)); v[r.id] = von[r.id] + (bis[r.id] - von[r.id]) * w * w * (3 - 2 * w); });
-      malen(); if (u < n) requestAnimationFrame(tick);
+      malen(); if (u < n) requestAnimationFrame(tick); else if (ende) ende();
     };
     requestAnimationFrame(tick);
   }
   /* Text und Gleichung gehören schon zum Ziel, während sich das Bild noch bewegt */
-  function zu(ziel, sprung) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel, sprung); }
-  function schritt(n) { const sprung = !!E.folge[Math.max(n, nr)].neu; nr = n; zu(Object.assign(start(E), E.folge[n].v), sprung); $('.tx').scrollTop = 0; }
+  function zu(ziel) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel); }
+  const stand = n => Object.assign(start(E), E.folge[n].v);
+  /* Vorführung: Text zuerst; was sich im Bild ändert, kommt erst mit zeigen() */
+  function schritt(n, zurueck) {
+    lauf++; fertig = null; el.classList.remove('an'); nr = n; offen = !zurueck && bewegt(E, n); v = stand(offen ? n - 1 : n);
+    malen(); sagen(); tasten(); $('.tx').scrollTop = 0;
+  }
+  function zeigen() {
+    offen = false; el.classList.add('an');
+    fertig = () => { lauf++; fertig = null; el.classList.remove('an'); v = stand(nr); malen(); sagen(); tasten(); $('.tx').scrollTop = 999; };
+    if (!ruhig()) tasten(); fahre(stand(nr), fertig);
+  }
   function wechsel(m) {
-    modus = m; urteil = ''; lauf++;
+    modus = m; urteil = ''; lauf++; offen = false; fertig = null; el.classList.remove('an');
     if (m === 'zeig') { schritt(0); return; }
     if (m === 'quiz') { let n, i = 0; do n = E.raetsel(Math.random); while (R && n.t === R.t && JSON.stringify(n.ziel) === JSON.stringify(R.ziel) && ++i < 20); R = n; v = Object.assign(start(E), R.v); }
     else { v = Object.assign({}, v); for (const r of E.regler) v[r.id] = rast(r, v[r.id]); }          // mitten in der Bewegung übernommen
@@ -157,13 +188,14 @@ function mount(el, E, KM) {
     for (const k in neu) if (!ist(k)) { const r = E.regler.find(q => q.id === k); v[k] = r ? rast(r, neu[k]) : neu[k]; }
     urteil = modus === 'quiz' && R.auto && R.ok(v) ? richtig() : ''; malen(); sagen(); if (urteil) unten();
   }
-  const richtig = () => `<p class="ja">Richtig! ${R.lob ? KM(R.lob) : ''}</p>`, unten = () => { $('.tx').scrollTop = 999; };
+  const richtig = () => `<p class="ja">Richtig!</p>${R.lob ? abs(R.lob) : ''}`, unten = () => { $('.tx').scrollTop = 999; };
   el.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.m) { if (b.dataset.m !== modus) wechsel(b.dataset.m); }
     else if (b.dataset.o) setzen({ [b.parentNode.dataset.w]: W.find(q => q.id === b.parentNode.dataset.w).o[+b.dataset.o][0] });
-    else if (b.dataset.b === 'next') schritt(nr + 1);
-    else if (b.dataset.b === 'back') schritt(nr - 1);
+    else if (b.dataset.b === 'zeigen') zeigen();
+    else if (b.dataset.b === 'next') { if (fertig) fertig(); else schritt(nr + 1); }            // während der Bewegung: gleich ans Ende
+    else if (b.dataset.b === 'back') schritt(nr - 1, true);
     else if (b.dataset.b === 'frei') wechsel('frei');
     else if (b.dataset.b === 'neu') wechsel('quiz');
     else if (b.dataset.b === 'reset') zu(start(E));
@@ -181,31 +213,33 @@ function mount(el, E, KM) {
   st.onpointerup = st.onpointercancel = () => { zug = null; st.classList.remove('zug'); };
   schritt(0);
 }
-return { mount, zeichne, zeilen, werte, rast, start, C, near, rund, z, s, pm, gl };
+return { mount, zeichne, zeilen, bewegt, sieht, werte, rast, start, C, near, rund, z, s, pm, gl };
 })();
 if (typeof module !== 'undefined') module.exports = MTE;
-// Experimente mit einem veränderlichen Wert und einem Griff im Bild.
+// Experimente mit einem veränderlichen Wert und einem Griff im Bild. schritte: {p, t, d, r, neu, f, z} wie in experiment.js,
+// mehr: worum und andere Felder des Experiments; extras.bis zeichnet die Kurven nur bis zu dieser Stelle.
 function lernkurve(MTE){
   const {C,near}=MTE;
   function bild(x,y,kurven,punkt,extras={}){
-    const achse=([min,max,step=1,box=2])=>({min,max,step,box});
-    const graphs=kurven.map((f,i)=>({f,col:i?C.gruen:C.blau,dash:!!i,w:6}));
+    const achse=([min,max,step=1,box=2,name])=>({min,max,step,box,...(name?{name}:{})});
+    const graphs=kurven.map((f,i)=>({f,col:i?C.gruen:C.blau,dash:!!i,w:6,...(extras.bis===undefined?{}:{from:Math.max(0,x[0]),to:Math.max(.02,extras.bis)})}));
     const [u,v,zieh=x=>x]=punkt;
-    const {lines=[],...rest}=extras;
+    const {lines=[],bis,...rest}=extras;
     return {spec:{x:achse(x),y:achse(y),graphs,lines},
       griffe:[{x:u,y:v,zieh:(x,y)=>({p:zieh(x,y)})}],...rest};
   }
-  function film(name,list,leg,formel,zeichnen,text,schritte,frage,tipp){
+  function film(name,list,leg,formel,zeichnen,text,schritte,frage,tipp,mehr){
     return {
       regler:[{id:'p',n:name,list,v:list[0]}],
       leg:leg.map((t,i)=>[i?C.gruen:C.blau,t,i]),
-      formel:({p})=>formel(p),bild:({p})=>zeichnen(p),text:({p})=>text(p),
-      folge:schritte.map(([p,t])=>({v:{p},t})),
+      formel:({p})=>formel(p),bild:({p},o)=>zeichnen(p,o),text:({p})=>text(p),
+      folge:schritte.map(({p,...rest})=>({v:{p},...rest})),
       raetsel(zu){
         const ziel=list[1+Math.floor(zu()*(list.length-1))];
         return {v:{p:list[0]},t:frage(ziel),ok:({p})=>near(p,ziel),
-          tipp:({p})=>tipp(p,ziel),lob:'Richtig! '+text(ziel)};
-      }
+          tipp:({p})=>tipp(p,ziel),lob:text(ziel).replace(/\s*(Ziehe|Wann ist)[^.?]*[.?]/g,'')};
+      },
+      ...mehr
     };
   }
   return {film,bild};
@@ -214,7 +248,7 @@ if(typeof module!=='undefined')module.exports=lernkurve;
 if (typeof module !== 'undefined') { var MTE = require('../../shared/experiment.js'); }
 var MTA = (function () {
 'use strict';
-const { C, near, rund, z, s, pm, gl } = MTE;
+const { C, near, rund, z, s, pm, gl, sieht } = MTE;
 const aus = (zufall, l) => l[Math.floor(zufall() * l.length)];
 const vorz = a => near(a, 1) ? '' : near(a, -1) ? '-' : z(a);
 
@@ -224,13 +258,14 @@ const parTex = v => `${vorz(v.a)}${near(v.d, 0) ? 'x^2' : `(x${pm(-v.d)})^2`}${p
 const oeff = a => `${a > 0 ? 'nach oben' : 'nach unten'} geöffnet${near(Math.abs(a), 1) ? '' : Math.abs(a) < 1 ? ' und breiter als die Normalparabel' : ' und schmaler als die Normalparabel'}`;
 const hoch = a => `$${z(Math.abs(a))}$ ${a > 0 ? 'nach oben' : 'nach unten'}`;
 const parabel = {
+  worum: 'Die Scheitelpunktform heißt $f(x) = a(x - d)^2 + e$. Hier siehst du, was jede der drei Zahlen mit der Parabel macht. Grau bleibt zum Vergleich die Normalparabel stehen.',
   regler: [{ id: 'a', n: '$a$', list: [-2, -1.5, -1, -.5, .5, 1, 1.5, 2], v: 1 }, { id: 'd', n: '$d$', min: -3, max: 3, step: .5, v: 0 }, { id: 'e', n: '$e$', min: -3, max: 4, step: .5, v: 0 }],
   leg: [[C.blau, 'deine Parabel'], [C.grau, 'Normalparabel $x^2$', 1]],
   formel: v => `$f(x) = ${parTex(v)}$`,
   bild(v, o) {
     const f = par(v), g = [{ f: x => x * x, col: C.grau, dash: true }, { f, col: C.blau, w: 7 }], L = [{ x: v.d, dash: true, col: '#2d69af', w: 3 }], M = [{ x: v.d, y: v.e, t: 'S', pos: v.a > 0 && !near(v.e, 0) ? 'lu' : 'lo', col: C.rot }];
     if (o.ziel) g.unshift({ f: par(o.ziel), col: C.ziel, w: 18 });
-    else {                                                                    // von S aus 1 nach rechts, a nach oben
+    else if (sieht(o, 'd')) {                                                 // von S aus 1 nach rechts, a nach oben
       L.push({ x1: v.d, y1: v.e, x2: v.d + 1, y2: v.e, col: C.rot, w: 6 }, { x1: v.d + 1, y1: v.e, x2: v.d + 1, y2: v.e + v.a, col: C.rot, w: 6 });
       M.push({ x: v.d + 1, y: v.e + v.a / 2, t: s(v.a), pos: 'r', col: C.rot });
     }
@@ -238,13 +273,17 @@ const parabel = {
   },
   text: v => `Scheitelpunkt $S(${z(v.d)}|${z(v.e)})$, ${oeff(v.a)}.\nVon $S$ aus $1$ nach rechts geht es ${hoch(v.a)}, bei $2$ nach rechts ${hoch(4 * v.a)}.\nZiehe am Punkt $S$ oder benutze die Regler.`,
   folge: [
-    { v: {}, t: 'Das ist die Normalparabel $f(x) = x^2$. Ihr tiefster Punkt ist der Scheitelpunkt $S(0|0)$.\nVon $S$ aus geht es $1$ nach rechts und $1$ nach oben. Bei $2$ nach rechts sind es $4$ nach oben.' },
-    { v: { e: 2 }, t: 'Jetzt kommt überall $2$ dazu: Die ganze Parabel rutscht um $2$ nach oben. Der Scheitelpunkt ist $S(0|2)$.\nDie Form bleibt gleich.' },
-    { v: { d: 2 }, t: 'In der Klammer steht $x - 2$. Trotzdem rutscht die Parabel nach rechts.\nDer Grund: Die Klammer ist bei $x = 2$ null. Dort liegt jetzt der Scheitelpunkt $S(2|0)$.' },
-    { v: { d: -2 }, t: 'Bei $x + 2$ ist die Klammer für $x = -2$ null. Die Parabel rutscht also nach links, der Scheitelpunkt ist $S(-2|0)$.' },
-    { v: { a: .5 }, t: 'Der Faktor $a = 0{,}5$ halbiert jede Höhe. Von $S$ aus $1$ nach rechts geht es nur noch $0{,}5$ nach oben.\nDie Parabel wird breiter.' },
-    { v: { a: -1 }, t: 'Bei negativem $a$ klappt die Parabel nach unten. Der Scheitelpunkt ist jetzt der höchste Punkt.' },
-    { v: { a: -.5, d: 1, e: 3 }, t: 'Alles zusammen: Den Scheitelpunkt $S(1|3)$ liest du direkt ab, bei $d$ dreht sich das Vorzeichen um.\nDanach sagt $a = -0{,}5$, wie es von $S$ aus weitergeht: $1$ nach rechts, $0{,}5$ nach unten.' }],
+    { v: {}, z: '', neu: 'Normalparabel', t: 'Das ist die Normalparabel $f(x) = x^2$.\nIhr tiefster Punkt heißt Scheitelpunkt. Er liegt bei $S(0|0)$.' },
+    { v: {}, t: 'Gehe von $S$ aus $1$ nach rechts. Wie weit geht es nach oben bis zur Parabel?', d: 'Genau $1$ nach oben. Das zeigt der orange Strich.' },
+    { v: { e: 2 }, neu: 'Was macht e?', t: 'Wir rechnen zu jedem Wert $2$ dazu. Was passiert mit der Parabel?', d: 'Sie rutscht um $2$ nach oben. Der Scheitelpunkt ist jetzt $S(0|2)$. Die Form bleibt gleich.' },
+    { v: {}, gleich: 1, neu: 'Was macht d?', t: 'Wir beginnen wieder mit der Normalparabel. Gleich steht $x - 2$ in der Klammer.\nIn welche Richtung rutscht die Parabel wohl?' },
+    { v: { d: 2 }, t: 'Jetzt ist es $f(x) = (x - 2)^2$.', d: 'Sie rutscht um $2$ nach rechts. Denn bei $x = 2$ ist die Klammer $0$, dort liegt der Scheitelpunkt $S(2|0)$.' },
+    { v: { d: -2 }, t: 'Und bei $f(x) = (x + 2)^2$?', d: 'Jetzt ist die Klammer bei $x = -2$ gleich $0$. Die Parabel liegt links, ihr Scheitelpunkt ist $S(-2|0)$.' },
+    { v: {}, gleich: 1, neu: 'Was macht a?', t: 'Noch einmal die Normalparabel. Gleich nehmen wir jeden Wert mal $0{,}5$.' },
+    { v: { a: .5 }, t: 'Gehe von $S$ aus $1$ nach rechts. Wie weit geht es jetzt nach oben?', d: 'Nur noch $0{,}5$. Die Parabel ist breiter geworden.' },
+    { v: { a: -1 }, t: 'Was passiert, wenn $a$ negativ ist?', d: 'Die Parabel ist nach unten geöffnet. Der Scheitelpunkt ist jetzt der höchste Punkt.' },
+    { v: { a: -.5, d: 1, e: 3 }, neu: 'Alles zusammen', t: 'Lies zuerst den Scheitelpunkt ab: $S(1|3)$.\nBei der Zahl in der Klammer dreht sich das Vorzeichen um.' },
+    { v: { a: -.5, d: 1, e: 3 }, t: 'Dann schaust du auf $a = -0{,}5$.\nVon $S$ aus geht es $1$ nach rechts und $0{,}5$ nach unten.' }],
   raetsel(zu) {
     let g; do g = { a: aus(zu, [-2, -1, -1, -.5, .5, 1, 2]), d: aus(zu, [-3, -2, -1, 0, 1, 2, 3]), e: aus(zu, [-2, -1, 0, 1, 2, 3]) }; while (near(g.d, 0) && near(g.e, 0));
     return { t: 'Stelle $a$, $d$ und $e$ so ein, dass deine blaue Parabel genau auf der breiten orangen liegt.', v: {}, ziel: g, auto: true, lob: `Das ist $f(x) = ${parTex(g)}$.`,
@@ -270,6 +309,7 @@ const rechne = v => {
   return L;
 };
 const schnitte = {
+  worum: 'Eine Gerade kann eine Parabel in zwei Punkten schneiden, in einem Punkt berühren oder gar nicht treffen. Durch Gleichsetzen findest du es heraus.',
   rechnung: rechne,
   regler: [{ id: 'm', n: 'Steigung $m$', min: -2, max: 2, step: .5, v: 0 }, { id: 'n', n: 'Höhe $n$', min: -4, max: 4, step: .25, v: 2 }],
   leg: [[C.blau, '$f(x) = x^2 - 2$'], [C.gruen, '$g(x) = mx + n$']],
@@ -312,6 +352,7 @@ const schnitte = {
 const bogen = x => 4 - x * x / 4;
 const platz = v => { const l = v.u - v.b / 2, r = v.u + v.b / 2; return { l, r, eng: Math.abs(l) > Math.abs(r) + 1e-9 ? l : r, frei: Math.min(bogen(l), bogen(r)) - v.h }; };
 const durchfahrt = {
+  worum: v => `Ein Fahrzeug soll durch einen Torbogen fahren. Es ist $${z(v.b)}$ m breit und $${z(v.h)}$ m hoch. Der Bogen hat die Form einer Parabel. Passt das Fahrzeug durch?`,
   regler: [{ id: 'u', n: 'Nach rechts', min: -2.5, max: 2.5, step: .25, v: 0, e: 'm' }, { id: 'b', n: 'Breite', min: 1.5, max: 3, step: .5, v: 2, e: 'm' }, { id: 'h', n: 'Höhe', min: 2, max: 4, step: .25, v: 3, e: 'm' }],
   leg: [[C.blau, 'Bogen'], [C.rot, 'Höhe des Bogens über den Ecken', 1]],
   formel: () => '$h(x) = -0{,}25x^2 + 4$ · Maße in m',
@@ -331,12 +372,14 @@ const durchfahrt = {
   text(v) { const p = platz(v), x = p.eng, f = Math.abs(p.frei);
     return (near(v.u, 0) ? `Die oberen Ecken liegen bei $x = ${z(p.l)}$ und $x = ${z(p.r)}$.` : `Entscheidend ist die Ecke bei $x = ${z(x)}$, dort ist der Bogen niedriger.`) + `\n$h(${z(x)}) ${gl(bogen(x))} ${z(bogen(x))}$, das Fahrzeug ist $${z(v.h)}$ m hoch.\n` + (near(f, 0) ? 'Es passt genau, ohne Spielraum.' : p.frei > 0 ? `Es passt, ${near(f, rund(f)) ? '' : 'etwa '}$${z(f)}$ m sind frei.` : `Es passt nicht, ${near(f, rund(f)) ? '' : 'etwa '}$${z(f)}$ m fehlen.`) + '\nZiehe das Fahrzeug am Punkt oben.'; },
   folge: [
-    { v: {}, t: 'Passt das Fahrzeug durch den Bogen? Es ist $2$ m breit und $3$ m hoch.\nIn der Mitte ist der Bogen $4$ m hoch. Entscheidend sind aber die oberen Ecken, denn zum Rand hin wird der Bogen niedriger.' },
-    { v: {}, t: 'Das Fahrzeug fährt genau in der Mitte. Also liegen die Ecken bei $x = -1$ und $x = 1$.\n$h(1) = -0{,}25 \\cdot 1^2 + 4 = 3{,}75$\nDort ist der Bogen höher als $3$ m, es passt.' },
-    { v: { u: 1 }, t: 'Fährt es $1$ m weiter rechts, liegt die rechte Ecke bei $x = 2$.\n$h(2) = -0{,}25 \\cdot 2^2 + 4 = 3$\nDas ist genau die Höhe des Fahrzeugs. Es passt ohne Spielraum.' },
-    { v: { u: 1.5 }, t: 'Noch weiter rechts liegt die Ecke bei $x = 2{,}5$.\n$h(2{,}5) \\approx 2{,}44$\nDer Bogen ist dort niedriger als $3$ m: Es passt nicht.' },
-    { v: { h: 3.5 }, t: 'Zurück in der Mitte, aber mit höherer Ladung: $3{,}5$ m.\nWegen $h(1) = 3{,}75$ bleiben noch $0{,}25$ m Platz.' },
-    { v: { h: 3.5, b: 3 }, t: 'Ein breiteres Fahrzeug hat seine Ecken weiter außen, hier bei $x = 1{,}5$.\n$h(1{,}5) \\approx 3{,}44$\nBei $3{,}5$ m Höhe passt es nicht mehr. Setze also immer die Stelle der Ecke ein, nicht die Mitte.' }],
+    { v: {}, neu: 'In der Mitte', t: 'Das Fahrzeug fährt genau in der Mitte. Dort ist der Bogen $4$ m hoch.\nEng wird es aber nicht in der Mitte, sondern an den oberen Ecken.' },
+    { v: {}, t: 'Wo liegen die Ecken? Das Fahrzeug ist $2$ m breit, also $1$ m nach links und $1$ m nach rechts.\nDie rechte Ecke liegt bei $x = 1$.' },
+    { v: {}, t: 'Wie hoch ist der Bogen über dieser Ecke? Setze $1$ für $x$ ein.', r: ['$h(1) = -0{,}25 \\cdot 1^2 + 4$', '$= 3{,}75$'] },
+    { v: {}, t: 'Der Bogen ist dort $3{,}75$ m hoch, das Fahrzeug nur $3$ m. Es passt durch.' },
+    { v: { u: 1 }, neu: 'Weiter rechts', t: 'Jetzt fährt es $1$ m weiter rechts. Die rechte Ecke liegt dann bei $x = 2$.', r: ['$h(2) = -0{,}25 \\cdot 2^2 + 4$', '$= 3$'], d: 'Der Bogen ist dort genauso hoch wie das Fahrzeug. Es passt ganz knapp.' },
+    { v: { u: 1.5 }, leer: 1, t: 'Noch einen halben Meter weiter. Die Ecke liegt jetzt bei $x = 2{,}5$.', r: ['$h(2{,}5) = -0{,}25 \\cdot 2{,}5^2 + 4$', '$\\approx 2{,}44$'], d: 'Der Bogen ist dort niedriger als $3$ m. Das Fahrzeug passt nicht durch.' },
+    { v: { h: 3.5 }, neu: 'Mit Ladung', t: 'Das Fahrzeug fährt wieder in der Mitte, ist aber $3{,}5$ m hoch. Über der Ecke ist der Bogen $3{,}75$ m hoch.\nEs passt noch, $0{,}25$ m bleiben frei.' },
+    { v: { h: 3.5, b: 3 }, t: 'Jetzt ist es auch noch breiter, nämlich $3$ m. Die rechte Ecke liegt dann bei $x = 1{,}5$.', r: ['$h(1{,}5) = -0{,}25 \\cdot 1{,}5^2 + 4$', '$\\approx 3{,}44$'], d: 'Das ist niedriger als $3{,}5$ m, es passt nicht. Setze immer die Stelle der Ecke ein, nicht die Mitte.' }],
   raetsel(zu) {
     const b = aus(zu, [1.5, 2, 2.5, 3]);
     if (zu() < .5) { const u = aus(zu, [0, 0, .5, 1]), x = u + b / 2, h = Math.floor(bogen(x) * 4 + 1e-9) / 4;
@@ -347,60 +390,100 @@ const durchfahrt = {
       ok: v => near(v.u, u), tipp: v => v.u > u ? 'Hier stößt die rechte Ecke an den Bogen.' : 'Es geht noch weiter nach rechts.' };
   } };
 
+/* ---------- 4 Quadratische Ergänzung ---------- */
+const { film, bild } = (typeof module === 'undefined' ? lernkurve : require('../../shared/lernkurve.js'))(MTE);
+const feld = (X, Y, x, y, w, h, col) => '<rect x="' + X(x) + '" y="' + Y(y + h) + '" width="' + (X(x + w) - X(x)) + '" height="' + (Y(y) - Y(y + h)) + '" fill="' + col + '" fill-opacity=".26" stroke="' + col + '" stroke-width="3"/>';
+const ergTex = p => p ? `$x^2 + ${z(2 * p)}x = (x${pm(p)})^2${pm(-p * p)}$` : '$x^2$';
+const ergaenzen = film('Streifenbreite', [0, 1, 2, 3, 4], ['Quadrat $x^2$', 'zwei gleiche Streifen'], ergTex,
+  (p, o) => { const e = sieht(o, 'e'); return bild([-1, 9], [-1, 9], [], [4 + p, 4, x => x - 4], {
+    hinter: (X, Y) => feld(X, Y, 0, 0, 4, 4, C.blau) + feld(X, Y, 4, 0, p, 4, C.gruen) + feld(X, Y, 0, 4, 4, p, C.gruen) + (e ? feld(X, Y, 4, 4, p, p, C.rot) : ''),
+    marken: [{ x: 2, y: 2, t: 'x²', pos: 'o' }].concat(p > .4 ? [{ x: 4 + p / 2, y: 0, t: s(p), pos: 'u', col: C.gruen }] : [], e && p > .6 ? [{ x: 4 + p / 2, y: 4 + p / 2 - .3, t: s(p * p), col: C.rot, pos: 'o' }] : []) }); },
+  p => p ? `Die Hälfte von $${2 * p}$ ist $${p}$. So breit ist jeder grüne Streifen.\nDie orange Ecke kommt dazu und wird wieder abgezogen:\n$${p} \\cdot ${p} = ${p * p}$\nZiehe am Punkt.` : 'Das ist nur das Quadrat $x^2$. Ziehe am Punkt, um zwei Streifen anzulegen.',
+  [{ p: 0, z: '', neu: 'Beispiel x² + 4x', t: 'Das blaue Quadrat hat die Seitenlänge $x$. Seine Fläche ist $x^2$.' },
+    { p: 2, z: '', f: '$x^2 + 4x$', t: 'Jetzt kommt $4x$ dazu. Wir teilen $4x$ in zwei gleiche Streifen auf.', r: ['$4x = 2x + 2x$'], d: 'Jeder grüne Streifen ist $x$ lang und $2$ breit.' },
+    { p: 2, f: '$x^2 + 4x$', leer: 1, t: 'Das sieht schon fast aus wie ein großes Quadrat. Was fehlt noch?', r: ['$2 \\cdot 2 = 4$'], d: 'Oben rechts fehlt eine Ecke. Sie ist $2$ lang und $2$ breit.' },
+    { p: 2, f: '$x^2 + 4x$', leer: 1, t: 'Mit der Ecke ist es ein Quadrat mit der Seitenlänge $x + 2$.', r: ['$x^2 + 4x + 4 = (x + 2)^2$ | $-4$'] },
+    { p: 2, t: 'Die $4$ gehörte aber gar nicht zu unserem Term. Deshalb ziehen wir sie wieder ab.', r: ['$x^2 + 4x = (x + 2)^2 - 4$'] },
+    { p: 3, neu: 'Beispiel x² + 6x', f: '$x^2 + 6x$', t: 'Wie breit ist ein Streifen bei $6x$?', r: ['$6 : 2 = 3$'], d: 'Du nimmst immer die Hälfte der Zahl vor $x$.' },
+    { p: 3, leer: 1, t: 'Die Ecke ist dann $3$ lang und $3$ breit. Sie kommt dazu und wird wieder abgezogen.', r: ['$3 \\cdot 3 = 9$', '$x^2 + 6x = (x + 3)^2 - 9$'] }],
+  p => `Aus $x^2 + ${2 * p}x$ soll ein Quadrat werden. Wie breit muss jeder Streifen sein?`,
+  () => 'Noch nicht. Teile die Zahl vor $x$ durch $2$.',
+  { worum: 'Aus einem Term wie $x^2 + 4x$ soll ein Quadrat wie $(x + 2)^2$ werden. Das brauchst du für die Scheitelpunktform. Im Bild siehst du, was dazu noch fehlt.' });
 
-const {film,bild}=(typeof module==='undefined'?lernkurve:require('../../shared/lernkurve.js'))(MTE);
-const feld=(X,Y,x,y,w,h,col)=>'<rect x="'+X(x)+'" y="'+Y(y+h)+'" width="'+(X(x+w)-X(x))+'" height="'+(Y(y)-Y(y+h))+'" fill="'+col+'" fill-opacity=".26" stroke="'+col+'" stroke-width="3"/>';
-const ergaenzen=film('Streifenbreite',[0,1,2,3,4],['Grundquadrat','zwei Streifen'],
-  p=>'$x^2'+(p?' + '+z(2*p)+'x':'')+'=(x'+pm(p)+')^2'+pm(-p*p)+'$',
-  p=>bild([-1,9],[-1,9],[],[4+p,4,x=>x-4],{
-    hinter:(X,Y)=>feld(X,Y,0,0,4,4,C.blau)+feld(X,Y,4,0,p,4,C.gruen)+feld(X,Y,0,4,4,p,C.gruen)+feld(X,Y,4,4,p,p,C.rot),
-    marken:[{x:2,y:2,t:'x²',pos:'o'},...(p?[{x:4+p/2,y:4+p/2,t:s(p*p),col:C.rot,pos:'u'}]:[])]}),
-  p=>'Die beiden grünen Streifen sind je '+s(p)+' breit. Das orange Eckstück hat Fläche '+s(p*p)+'. Ziehe es nach rechts. Was musst du wieder abziehen?',
-  [[0,'Das blaue Quadrat hat Seitenlänge x. Im Bild ist x gleich 4.'],[1,'Verteile 2x auf zwei Streifen der Breite 1. Im großen Quadrat fehlt die Ecke.'],[2,'Für 4x ist jeder Streifen 2 breit. Die zusätzliche Ecke hat Fläche 4. Ziehe diese wieder ab.'],[3,'Für 6x ergänzt du 9. Die Hälfte des Faktors vor x ist die Streifenbreite.']],
-  p=>'Ergänze $x^2+'+2*p+'x$ zu einem Quadrat. Stelle die passende Streifenbreite ein.',
-  ()=> 'Verteile den Faktor vor x gleichmäßig auf zwei Streifen.');
+/* ---------- 5 Schrittregel ---------- */
+const schritte = film('Schritte nach rechts', [0, 1, 2, 3, 4], ['Normalparabel', 'Schritte'],
+  () => '$f(x) = x^2$',
+  (p, o) => { const L = []; for (let i = 0; i < p; i++) { const b = Math.min(i + 1, p); L.push({ x1: i, y1: i * i, x2: b, y2: i * i, col: C.gruen, w: 5 }, { x1: b, y1: i * i, x2: b, y2: b * b, col: C.gruen, w: 6 }); }
+    return bild([-5, 5], [-2, 18, 2], [x => x * x], [p, p * p], { lines: L, marken: Number.isInteger(p) && p && !(o && o.modus === 'quiz') ? [{ x: p, y: p * p - p + .5, t: s(2 * p - 1), pos: 'r', col: C.gruen }] : [],
+      vor: (X, Y) => sieht(o, 'l') && p ? `<circle cx="${X(-p)}" cy="${Y(p * p)}" r="12" fill="${C.rot}" stroke="#fff" stroke-width="3"/>` : '' }); },
+  p => p ? `Nach $${p}$ ${p === 1 ? 'Schritt' : 'Schritten'} nach rechts ist die Höhe:\n$f(${p}) = ${p}^2 = ${p * p}$\nDer letzte Schritt ging $${2 * p - 1}$ nach oben. Links ist die Parabel genauso hoch.` : 'Beginne im Scheitelpunkt. Ziehe den Punkt nach rechts.',
+  [{ p: 0, z: '', neu: 'Schritt für Schritt', t: 'Beginne im Scheitelpunkt $S(0|0)$.' },
+    { p: 1, z: '', t: 'Gehe $1$ nach rechts. Wie weit geht es nach oben?', r: ['$f(1) = 1^2 = 1$'], d: 'Es geht $1$ nach oben.' },
+    { p: 2, z: '', leer: 1, t: 'Gehe noch einmal $1$ nach rechts. Geht es wieder $1$ nach oben?', r: ['$f(2) = 2^2 = 4$'], d: 'Nein. Die Höhe springt von $1$ auf $4$, also geht es $3$ nach oben.' },
+    { p: 3, z: '', leer: 1, t: 'Und beim nächsten Schritt?', r: ['$f(3) = 3^2 = 9$'], d: 'Von $4$ auf $9$ sind es $5$ nach oben.' },
+    { p: 3, z: '', leer: 1, t: 'So kannst du es dir merken: immer $1$ nach rechts, und dann nacheinander $1$, $3$, $5$, $7$ nach oben.' },
+    { p: 3, t: 'Die linke Seite bekommst du geschenkt. Die Parabel ist symmetrisch.', d: 'Links liegt auf derselben Höhe ein Spiegelpunkt.' }],
+  p => `Der letzte Schritt ging $${2 * p - 1}$ nach oben. Wie viele Schritte nach rechts waren es insgesamt?`,
+  p => p ? `Noch nicht. Beim Schritt $${p}$ geht es $${2 * p - 1}$ nach oben.` : 'Gehe zuerst einen Schritt nach rechts.',
+  { worum: 'So zeichnest du eine Normalparabel ohne Wertetabelle: Du beginnst im Scheitelpunkt und gehst immer $1$ nach rechts. Wie weit geht es dann nach oben?' });
 
-const schritte=film('Abstand',[0,1,2,3,4],['Normalparabel','Höhenschritte'],
-  p=>'$f(x)=x^2,\\quad f('+z(p)+')='+z(p*p)+'$',
-  p=>{
-    const lines=[];
-    for(let i=0;i<p;i++){
-      const b=Math.min(i+1,p);
-      lines.push({x1:i,y1:i*i,x2:b,y2:i*i,col:C.gruen,w:5},{x1:b,y1:i*i,x2:b,y2:b*b,col:C.gruen,w:6});
-    }
-    return bild([-5,5],[-2,18,2],[x=>x*x],[p,p*p],{lines,vor:(X,Y)=>'<circle cx="'+X(-p)+'" cy="'+Y(p*p)+'" r="10" fill="'+C.rot+'"/>'});
-  },p=>'Bei Abstand '+s(p)+' ist die Höhe '+s(p*p)+'. '+(p?'Der letzte Schritt nach oben misst '+s(2*p-1)+'.':'Beginne im Scheitelpunkt.')+' Links gilt dieselbe Regel.',
-  [[0,'Beginne im Scheitelpunkt.'],[1,'Eine Einheit nach rechts, eine nach oben.'],[2,'Noch eine nach rechts, diesmal drei nach oben. Die Höhe ist jetzt 4.'],[3,'Der nächste Höhensprung beträgt fünf. Die ungeraden Zahlen liefern die Quadratzahlen.']],
-  p=>'Bei welchem Abstand beträgt der letzte Höhensprung '+(2*p-1)+'?',
-  ()=> 'Vergleiche zwei benachbarte Quadratzahlen.');
+/* ---------- 6 Linearfaktoren ---------- */
+const klm = p => near(p, 0) ? 'x' : `(x${pm(-p)})`, mitte = p => (p - 2) / 2;
+const faktoren = film('Zweite Nullstelle', [-2, -1, 0, 1, 2, 3], ['Parabel', 'Symmetrieachse'],
+  p => `$f(x) = (x + 2) \\cdot ${klm(p)}$`,
+  (p, o) => bild([-5, 5], [-8, 4], [x => (x + 2) * (x - p)], [p, 0], { lines: sieht(o, 'a') ? [{ x: mitte(p), col: C.gruen, dash: true }] : [],
+    marken: near(p, -2) ? [{ x: -2, y: 0, t: 'x₁ = x₂', pos: 'lo' }] : [].concat(sieht(o, '1') ? [{ x: -2, y: 0, t: 'x₁', pos: 'lo' }] : [], sieht(o, '2') ? [{ x: p, y: 0, t: 'x₂', pos: 'ro', col: C.rot }] : []) }),
+  p => `Die erste Klammer ist $0$ bei $x_1 = -2$, ${near(p, 0) ? 'der zweite Faktor' : 'die zweite Klammer'} bei $x_2 = ${p}$.\nDie Symmetrieachse liegt in der Mitte bei $x = ${z(mitte(p))}$.\nZiehe am Punkt.`,
+  [{ p: 2, z: '', neu: 'Nullstellen ablesen', t: 'Wo schneidet die Parabel die x-Achse? Dort ist der Funktionswert $0$.', r: ['$0 = (x + 2) \\cdot (x - 2)$'] },
+    { p: 2, z: '1', leer: 1, t: 'Ein Produkt ist $0$, wenn eine der Klammern $0$ ist. Wir nehmen zuerst die linke Klammer.', r: ['$0 = x + 2$ | $-2$', '$x = -2$'], d: 'Das ist die erste Nullstelle $x_1$.' },
+    { p: 2, z: '12', leer: 1, t: 'Jetzt die rechte Klammer.', r: ['$0 = x - 2$ | $+2$', '$x = 2$'], d: 'Das ist die zweite Nullstelle $x_2$. Das Vorzeichen dreht sich also jedes Mal um.' },
+    { p: 2, leer: 1, t: 'Die Symmetrieachse liegt genau in der Mitte zwischen beiden Nullstellen.', r: ['$\\frac{-2 + 2}{2} = 0$'], d: 'Hier ist es die y-Achse. Auf dieser Achse liegt auch der Scheitelpunkt.' },
+    { p: 0, neu: 'Andere Nullstelle', t: 'Wir verschieben die zweite Nullstelle zu $0$. Statt der Klammer steht dann nur noch $x$ da.', r: ['$\\frac{-2 + 0}{2} = -1$'], d: 'Die Symmetrieachse liegt jetzt bei $x = -1$.' },
+    { p: -2, neu: 'Doppelte Nullstelle', t: 'Was passiert, wenn beide Klammern gleich sind?', d: 'Dann gibt es nur eine Nullstelle. Die Parabel berührt die x-Achse dort nur.' }],
+  p => `Verschiebe $x_2$ so, dass die Symmetrieachse bei $x = ${z(mitte(p))}$ liegt.`,
+  p => `Noch nicht. Jetzt liegt die Mitte zwischen $-2$ und $${p}$ bei $${z(mitte(p))}$.`,
+  { worum: 'Steht eine Funktion als Produkt da, zum Beispiel $f(x) = (x + 2) \\cdot (x - 2)$, kannst du die Nullstellen ablesen. Wie das geht, siehst du hier.' });
 
-const faktoren=film('Zweite Nullstelle',[-2,-1,0,1,2,3],['Produkt','Symmetrieachse'],
-  p=>'$f(x)=(x+2)(x'+pm(-p)+')$',
-  p=>bild([-5,5],[-8,4], [x=>(x+2)*(x-p)],[p,0],{lines:[{x:(p-2)/2,col:C.gruen,dash:true}],marken:[{x:-2,y:0,t:'x₁',pos:'lo'},{x:p,y:0,t:'x₂',pos:'ru',col:C.rot}]}),
-  p=>'Die erste Nullstelle bleibt bei −2. Die zweite liegt bei '+s(p)+'. Die Symmetrieachse verläuft genau in der Mitte bei '+s((p-2)/2)+'.',
-  [[-2,'Beide Faktoren sind gleich. Die Parabel berührt die x-Achse.'],[0,'Ziehe die zweite Nullstelle in den Ursprung. Der zweite Faktor ist jetzt x.'],[2,'Die Nullstellen liegen symmetrisch zum Ursprung. Die y-Achse ist die Symmetrieachse.']],
-  p=>'Lege die Symmetrieachse auf $x='+z((p-2)/2)+'$.',
-  ()=> 'Spiegle die feste Nullstelle an der gesuchten Achse.');
+/* ---------- 7 Zwei Parabeln ---------- */
+const paarTex = p => near(p, 0) ? '-x^2' : '-x^2' + pm(p), wurz = p => Math.sqrt(p / 2);
+const paar = film('Höhe von $g$', [-2, 0, 2, 4], ['Blau: $f(x) = x^2$', 'Grün: $g(x)$'],
+  p => `Blau: $f(x) = x^2$ \u2003 Grün: $g(x) = ${paarTex(p)}$`,
+  (p, o) => bild([-5, 5], [-4, 6], [x => x * x, x => p - x * x], [0, p, (x, y) => y], {
+    marken: (sieht(o, 's') ? p > .3 ? [-1, 1] : near(p, 0) ? [0] : [] : []).map((w, i) => ({ x: w * wurz(p), y: p / 2, t: near(p, 0) ? 'S' : 'S' + (i ? '₂' : '₁'), pos: i ? 'ro' : 'lo', col: C.rot })) }),
+  p => p < 0 ? `Gleichsetzen und umformen:\n$x^2 = ${z(p / 2)}$\nEin Quadrat ist nie negativ. Es gibt keinen Schnittpunkt.` : near(p, 0) ? 'Gleichsetzen und umformen:\n$x^2 = 0$\nBeide Parabeln berühren sich im Ursprung.' : `Gleichsetzen und umformen:\n$x^2 = ${z(p / 2)}$\n$x_1 = -${near(wurz(p), rund(wurz(p))) ? z(wurz(p)) : `\\sqrt{${z(p / 2)}}`}$\n$x_2 = ${near(wurz(p), rund(wurz(p))) ? z(wurz(p)) : `\\sqrt{${z(p / 2)}}`}$\nBeide Schnittpunkte liegen auf der Höhe $${z(p / 2)}$.`,
+  [{ p: 2, z: '', neu: 'Schnittpunkte berechnen', t: 'Blau ist nach oben geöffnet, Grün nach unten.\nWo treffen sich die beiden Parabeln?' },
+    { p: 2, z: '', t: 'In einem Schnittpunkt haben beide denselben Wert. Deshalb setzt du gleich.', r: ['$x^2 = -x^2 + 2$ | $+x^2$'] },
+    { p: 2, z: '', t: 'Addiere auf beiden Seiten $x^2$.', r: ['$2x^2 = 2$ | ${:}\\,2$'] },
+    { p: 2, z: '', t: 'Teile beide Seiten durch $2$.', r: ['$x^2 = 1$'] },
+    { p: 2, z: '', t: 'Welche Zahlen ergeben quadriert $1$? Es gibt zwei.', r: ['$x_1 = -1$', '$x_2 = 1$'] },
+    { p: 2, leer: 1, t: 'Die Höhe bekommst du, wenn du in $f(x)$ einsetzt.', r: ['$f(-1) = (-1)^2 = 1$', '$f(1) = 1^2 = 1$'], d: 'Die Schnittpunkte sind $S_1(-1|1)$ und $S_2(1|1)$.' },
+    { p: 0, neu: 'Nur ein Punkt', t: 'Wir schieben die grüne Parabel nach unten.', r: ['$x^2 = 0$', '$x = 0$'], d: 'Jetzt berühren sich beide nur noch in einem Punkt.' },
+    { p: -2, neu: 'Kein Schnittpunkt', t: 'Wir schieben sie noch weiter nach unten.', r: ['$x^2 = -x^2 - 2$ | $+x^2$', '$2x^2 = -2$ | ${:}\\,2$', '$x^2 = -1$'], d: 'Ein Quadrat ist nie negativ. Es gibt keinen Schnittpunkt.' }],
+  p => `Beide Schnittpunkte sollen auf der Höhe $${z(p / 2)}$ liegen. Verschiebe die grüne Parabel.`.replace('Beide Schnittpunkte sollen auf der Höhe $0$ liegen', 'Die Parabeln sollen sich nur berühren'),
+  p => p < 0 ? 'Jetzt gibt es gar keinen Schnittpunkt. Schiebe Grün nach oben.' : `Noch nicht. Jetzt liegen die gemeinsamen Punkte auf der Höhe $${z(p / 2)}$.`,
+  { worum: 'Zwei Parabeln können sich in zwei Punkten schneiden, in einem Punkt berühren oder gar nicht treffen. Wie findest du das heraus?' });
 
-const paar=film('Höhe von g',[-2,0,1,2,3,4],['f nach oben','g nach unten'],
-  p=>'$f(x)=x^2,\\quad g(x)=-x^2'+pm(p)+'$',
-  p=>bild([-5,5],[-4,6],[x=>x*x,x=>p-x*x],[0,p,(x,y)=>y],{
-    marken:(p>0?[-1,1]:p===0?[0]:[]).map((w,i)=>({x:w*Math.sqrt(p/2),y:p/2,t:'S'+(i?'₂':'₁'),pos:i?'ro':'lo'}))}),
-  p=>p<0?'Keine gemeinsamen Punkte. g liegt überall unter f.':p===0?'Beide berühren sich im Ursprung.':'Gleichsetzen ergibt $2x^2='+z(p)+'$. Beide Schnittpunkte liegen auf Höhe '+s(p/2)+'.',
-  [[-2,'Die Graphen sind getrennt. Ziehe den Scheitelpunkt von g nach oben.'],[0,'Im Ursprung stimmen beide Höhen erstmals überein.'],[2,'Jetzt entstehen zwei Schnittpunkte. Die x-Werte sind entgegengesetzt.'],[4,'Beide Schnittpunkte wandern nach außen und nach oben.']],
-  p=>'Stelle die gemeinsame Höhe '+s(p/2)+' der Schnittpunkte ein.',
-  ()=> 'Addiere die beiden Funktionsterme. Die Quadrate fallen weg.');
-
-const flaeche=film('Tiefe in m',[1,2,3,4,5,6,7,8,9],['Fläche in m²','Grundriss in m'],
-  p=>'$A(x)=x(20-2x)$',
-  p=>bild([-1,11,1,2],[-10,60,10,3],[x=>x*(20-2*x)],[p,p*(20-2*p)],{
-    lines:[{x:p,dash:true}],hinter:(X,Y)=>feld(X,Y,0,0,(20-2*p)/2,p*10/3,C.gruen)}),
-  p=>'Tiefe '+s(p)+' m, Breite '+s(20-2*p)+' m. Fläche '+s(p*(20-2*p))+' m². Im grünen Grundriss entspricht ein Kästchen 1 m.',
-  [[1,'20 m Zaun reichen für drei Seiten. Die vierte Seite liegt an der Mauer. Der Punkt zeigt die Fläche.'],[3,'Jeder Meter mehr Tiefe kostet zwei Meter Breite. Die Fläche wächst zunächst.'],[5,'Der Scheitelpunkt liegt bei 5. Mit 5 m Tiefe und 10 m Breite sind es 50 m².'],[7,'Jetzt geht mehr Breite verloren, als die zusätzliche Tiefe ausgleicht.']],
-  p=>'Finde die Tiefe bei einer Grundstücksbreite von '+(20-2*p)+' m.',
-  ()=> 'Ziehe die Breite von 20 ab. Der Rest reicht für zwei gleich lange Seiten.');
+/* ---------- 8 Fläche maximieren ---------- */
+const beet = p => p * (20 - 2 * p);
+const flaeche = film('Tiefe', [1, 2, 3, 4, 5, 6, 7, 8, 9], ['Fläche des Beets in m²'],
+  () => '$A(x) = x \\cdot (20 - 2x)$',
+  (p, o) => bild([0, 11, 1, 2, 'Tiefe in m'], [0, 60, 10, 2, 'Fläche in m²'], sieht(o, 'k') ? [beet] : [], [p, beet(p)], { lines: [{ x1: p, x2: p, y1: 0, y2: beet(p), col: C.rot, dash: true, w: 4 }], marken: [{ x: p, y: beet(p), t: s(beet(p)) + ' m²', pos: 'ro', col: C.blau }] }),
+  p => `Das Beet ist $${p}$ m tief. Für die Breite bleiben $${20 - 2 * p}$ m Zaun.\n$A(${p}) = ${p} \\cdot ${20 - 2 * p} = ${beet(p)}$\nZiehe am Punkt. Wann ist die Fläche am größten?`,
+  [{ p: 1, z: '', neu: 'Das Beet', f: '', t: 'Unter dem Bild siehst du das Beet von oben. Es ist $1$ m tief.\nFür zwei Seiten brauchst du je $1$ m Zaun. Der Rest ist die Breite.', r: ['$20 - 2 \\cdot 1 = 18$'] },
+    { p: 1, z: '', f: '', t: 'Die Fläche ist Tiefe mal Breite. Der Punkt im Bild zeigt dir die Fläche.', r: ['$1 \\cdot 18 = 18$'] },
+    { p: 3, z: '', f: '', leer: 1, t: 'Wir machen das Beet $3$ m tief. Für die Breite bleibt dann weniger Zaun.', r: ['$20 - 2 \\cdot 3 = 14$', '$3 \\cdot 14 = 42$'], d: 'Die Fläche ist trotzdem größer geworden.' },
+    { p: 5, z: '', f: '', leer: 1, t: 'Wir gehen weiter auf $5$ m Tiefe.', r: ['$20 - 2 \\cdot 5 = 10$', '$5 \\cdot 10 = 50$'], d: 'Wieder ist die Fläche größer.' },
+    { p: 7, z: '', f: '', leer: 1, t: 'Geht das immer so weiter? Wir probieren $7$ m.', r: ['$20 - 2 \\cdot 7 = 6$', '$7 \\cdot 6 = 42$'], d: 'Nein. Jetzt ist das Beet zu schmal und die Fläche wird kleiner.' },
+    { p: 7, z: '', neu: 'Als Funktion', f: '', t: 'Nenne die Tiefe $x$. Dann ist die Breite $20 - 2x$.\nDie Fläche ist Tiefe mal Breite.', r: ['$A(x) = x \\cdot (20 - 2x)$'] },
+    { p: 7, t: 'Das ist eine quadratische Funktion. Wie sieht ihr Graph aus?', d: 'Es ist eine nach unten geöffnete Parabel. Der höchste Punkt ist der Scheitelpunkt.' },
+    { p: 5, leer: 1, t: 'Wo liegt der Scheitelpunkt? Die Fläche ist $0$ bei $x = 0$ und bei $x = 10$. Er liegt in der Mitte.', r: ['$\\frac{0 + 10}{2} = 5$'], d: 'Bei $5$ m Tiefe und $10$ m Breite ist das Beet am größten: $50$ m².' }],
+  p => `Das Beet soll $${20 - 2 * p}$ m breit sein. Wie tief ist es dann?`,
+  p => `Noch nicht. Bei $${p}$ m Tiefe bleiben $${20 - 2 * p}$ m für die Breite.`,
+  { worum: 'Ein Beet liegt an einer Mauer. Für die drei anderen Seiten hast du zusammen $20$ m Zaun. Wie tief muss das Beet sein, damit es möglichst groß ist?',
+    unter({ p }) { const w = (20 - 2 * p) * 14, h = p * 9, x = 160 - w / 2, t = (a, b, c, e) => `<text x="${rund(a, 1)}" y="${rund(b, 1)}" text-anchor="${c}" font-size="13" fill="#222">${e}</text>`;
+      return `<svg viewBox="0 0 320 112" style="display:block;margin:6px auto 0;height:112px;max-width:100%" role="img" aria-label="Beet von oben"><rect x="10" y="0" width="300" height="9" fill="#a8866a"/><rect x="${rund(x, 1)}" y="9" width="${rund(w, 1)}" height="${rund(h, 1)}" fill="#cfe6dd" stroke="${C.gruen}" stroke-width="3"/>${t(160, 22 + h, 'middle', 'Breite ' + s(20 - 2 * p) + ' m')}${t(x - 6, 13 + h / 2, 'end', s(p) + ' m')}${t(314, 9, 'end', '')}${t(12, 22, 'start', 'Mauer')}</svg>`; } });
 
 const liste = [parabel, schnitte, durchfahrt, ergaenzen, schritte, faktoren, paar, flaeche];
-return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, par, schnitt, platz, bogen };
+return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, par, schnitt, platz, bogen, beet };
 })();
 if (typeof module !== 'undefined') module.exports = MTA;

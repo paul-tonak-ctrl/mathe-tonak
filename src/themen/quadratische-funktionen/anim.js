@@ -5,7 +5,7 @@
 if (typeof module !== 'undefined') { var MTE = require('../../shared/experiment.js'); }
 var MTA = (function () {
 'use strict';
-const { C, near, rund, z, s, pm, gl } = MTE;
+const { C, near, rund, z, s, pm, gl, sieht } = MTE;
 const aus = (zufall, l) => l[Math.floor(zufall() * l.length)];
 const vorz = a => near(a, 1) ? '' : near(a, -1) ? '-' : z(a);
 
@@ -15,13 +15,14 @@ const parTex = v => `${vorz(v.a)}${near(v.d, 0) ? 'x^2' : `(x${pm(-v.d)})^2`}${p
 const oeff = a => `${a > 0 ? 'nach oben' : 'nach unten'} geöffnet${near(Math.abs(a), 1) ? '' : Math.abs(a) < 1 ? ' und breiter als die Normalparabel' : ' und schmaler als die Normalparabel'}`;
 const hoch = a => `$${z(Math.abs(a))}$ ${a > 0 ? 'nach oben' : 'nach unten'}`;
 const parabel = {
+  worum: 'Die Scheitelpunktform heißt $f(x) = a(x - d)^2 + e$. Hier siehst du, was jede der drei Zahlen mit der Parabel macht. Grau bleibt zum Vergleich die Normalparabel stehen.',
   regler: [{ id: 'a', n: '$a$', list: [-2, -1.5, -1, -.5, .5, 1, 1.5, 2], v: 1 }, { id: 'd', n: '$d$', min: -3, max: 3, step: .5, v: 0 }, { id: 'e', n: '$e$', min: -3, max: 4, step: .5, v: 0 }],
   leg: [[C.blau, 'deine Parabel'], [C.grau, 'Normalparabel $x^2$', 1]],
   formel: v => `$f(x) = ${parTex(v)}$`,
   bild(v, o) {
     const f = par(v), g = [{ f: x => x * x, col: C.grau, dash: true }, { f, col: C.blau, w: 7 }], L = [{ x: v.d, dash: true, col: '#2d69af', w: 3 }], M = [{ x: v.d, y: v.e, t: 'S', pos: v.a > 0 && !near(v.e, 0) ? 'lu' : 'lo', col: C.rot }];
     if (o.ziel) g.unshift({ f: par(o.ziel), col: C.ziel, w: 18 });
-    else {                                                                    // von S aus 1 nach rechts, a nach oben
+    else if (sieht(o, 'd')) {                                                 // von S aus 1 nach rechts, a nach oben
       L.push({ x1: v.d, y1: v.e, x2: v.d + 1, y2: v.e, col: C.rot, w: 6 }, { x1: v.d + 1, y1: v.e, x2: v.d + 1, y2: v.e + v.a, col: C.rot, w: 6 });
       M.push({ x: v.d + 1, y: v.e + v.a / 2, t: s(v.a), pos: 'r', col: C.rot });
     }
@@ -29,13 +30,17 @@ const parabel = {
   },
   text: v => `Scheitelpunkt $S(${z(v.d)}|${z(v.e)})$, ${oeff(v.a)}.\nVon $S$ aus $1$ nach rechts geht es ${hoch(v.a)}, bei $2$ nach rechts ${hoch(4 * v.a)}.\nZiehe am Punkt $S$ oder benutze die Regler.`,
   folge: [
-    { v: {}, t: 'Das ist die Normalparabel $f(x) = x^2$. Ihr tiefster Punkt ist der Scheitelpunkt $S(0|0)$.\nVon $S$ aus geht es $1$ nach rechts und $1$ nach oben. Bei $2$ nach rechts sind es $4$ nach oben.' },
-    { v: { e: 2 }, t: 'Jetzt kommt überall $2$ dazu: Die ganze Parabel rutscht um $2$ nach oben. Der Scheitelpunkt ist $S(0|2)$.\nDie Form bleibt gleich.' },
-    { v: { d: 2 }, t: 'In der Klammer steht $x - 2$. Trotzdem rutscht die Parabel nach rechts.\nDer Grund: Die Klammer ist bei $x = 2$ null. Dort liegt jetzt der Scheitelpunkt $S(2|0)$.' },
-    { v: { d: -2 }, t: 'Bei $x + 2$ ist die Klammer für $x = -2$ null. Die Parabel rutscht also nach links, der Scheitelpunkt ist $S(-2|0)$.' },
-    { v: { a: .5 }, t: 'Der Faktor $a = 0{,}5$ halbiert jede Höhe. Von $S$ aus $1$ nach rechts geht es nur noch $0{,}5$ nach oben.\nDie Parabel wird breiter.' },
-    { v: { a: -1 }, t: 'Bei negativem $a$ klappt die Parabel nach unten. Der Scheitelpunkt ist jetzt der höchste Punkt.' },
-    { v: { a: -.5, d: 1, e: 3 }, t: 'Alles zusammen: Den Scheitelpunkt $S(1|3)$ liest du direkt ab, bei $d$ dreht sich das Vorzeichen um.\nDanach sagt $a = -0{,}5$, wie es von $S$ aus weitergeht: $1$ nach rechts, $0{,}5$ nach unten.' }],
+    { v: {}, z: '', neu: 'Normalparabel', t: 'Das ist die Normalparabel $f(x) = x^2$.\nIhr tiefster Punkt heißt Scheitelpunkt. Er liegt bei $S(0|0)$.' },
+    { v: {}, t: 'Gehe von $S$ aus $1$ nach rechts. Wie weit geht es nach oben bis zur Parabel?', d: 'Genau $1$ nach oben. Das zeigt der orange Strich.' },
+    { v: { e: 2 }, neu: 'Was macht e?', t: 'Wir rechnen zu jedem Wert $2$ dazu. Was passiert mit der Parabel?', d: 'Sie rutscht um $2$ nach oben. Der Scheitelpunkt ist jetzt $S(0|2)$. Die Form bleibt gleich.' },
+    { v: {}, gleich: 1, neu: 'Was macht d?', t: 'Wir beginnen wieder mit der Normalparabel. Gleich steht $x - 2$ in der Klammer.\nIn welche Richtung rutscht die Parabel wohl?' },
+    { v: { d: 2 }, t: 'Jetzt ist es $f(x) = (x - 2)^2$.', d: 'Sie rutscht um $2$ nach rechts. Denn bei $x = 2$ ist die Klammer $0$, dort liegt der Scheitelpunkt $S(2|0)$.' },
+    { v: { d: -2 }, t: 'Und bei $f(x) = (x + 2)^2$?', d: 'Jetzt ist die Klammer bei $x = -2$ gleich $0$. Die Parabel liegt links, ihr Scheitelpunkt ist $S(-2|0)$.' },
+    { v: {}, gleich: 1, neu: 'Was macht a?', t: 'Noch einmal die Normalparabel. Gleich nehmen wir jeden Wert mal $0{,}5$.' },
+    { v: { a: .5 }, t: 'Gehe von $S$ aus $1$ nach rechts. Wie weit geht es jetzt nach oben?', d: 'Nur noch $0{,}5$. Die Parabel ist breiter geworden.' },
+    { v: { a: -1 }, t: 'Was passiert, wenn $a$ negativ ist?', d: 'Die Parabel ist nach unten geöffnet. Der Scheitelpunkt ist jetzt der höchste Punkt.' },
+    { v: { a: -.5, d: 1, e: 3 }, neu: 'Alles zusammen', t: 'Lies zuerst den Scheitelpunkt ab: $S(1|3)$.\nBei der Zahl in der Klammer dreht sich das Vorzeichen um.' },
+    { v: { a: -.5, d: 1, e: 3 }, t: 'Dann schaust du auf $a = -0{,}5$.\nVon $S$ aus geht es $1$ nach rechts und $0{,}5$ nach unten.' }],
   raetsel(zu) {
     let g; do g = { a: aus(zu, [-2, -1, -1, -.5, .5, 1, 2]), d: aus(zu, [-3, -2, -1, 0, 1, 2, 3]), e: aus(zu, [-2, -1, 0, 1, 2, 3]) }; while (near(g.d, 0) && near(g.e, 0));
     return { t: 'Stelle $a$, $d$ und $e$ so ein, dass deine blaue Parabel genau auf der breiten orangen liegt.', v: {}, ziel: g, auto: true, lob: `Das ist $f(x) = ${parTex(g)}$.`,
@@ -61,6 +66,7 @@ const rechne = v => {
   return L;
 };
 const schnitte = {
+  worum: 'Eine Gerade kann eine Parabel in zwei Punkten schneiden, in einem Punkt berühren oder gar nicht treffen. Durch Gleichsetzen findest du es heraus.',
   rechnung: rechne,
   regler: [{ id: 'm', n: 'Steigung $m$', min: -2, max: 2, step: .5, v: 0 }, { id: 'n', n: 'Höhe $n$', min: -4, max: 4, step: .25, v: 2 }],
   leg: [[C.blau, '$f(x) = x^2 - 2$'], [C.gruen, '$g(x) = mx + n$']],
@@ -103,6 +109,7 @@ const schnitte = {
 const bogen = x => 4 - x * x / 4;
 const platz = v => { const l = v.u - v.b / 2, r = v.u + v.b / 2; return { l, r, eng: Math.abs(l) > Math.abs(r) + 1e-9 ? l : r, frei: Math.min(bogen(l), bogen(r)) - v.h }; };
 const durchfahrt = {
+  worum: v => `Ein Fahrzeug soll durch einen Torbogen fahren. Es ist $${z(v.b)}$ m breit und $${z(v.h)}$ m hoch. Der Bogen hat die Form einer Parabel. Passt das Fahrzeug durch?`,
   regler: [{ id: 'u', n: 'Nach rechts', min: -2.5, max: 2.5, step: .25, v: 0, e: 'm' }, { id: 'b', n: 'Breite', min: 1.5, max: 3, step: .5, v: 2, e: 'm' }, { id: 'h', n: 'Höhe', min: 2, max: 4, step: .25, v: 3, e: 'm' }],
   leg: [[C.blau, 'Bogen'], [C.rot, 'Höhe des Bogens über den Ecken', 1]],
   formel: () => '$h(x) = -0{,}25x^2 + 4$ · Maße in m',
@@ -122,12 +129,14 @@ const durchfahrt = {
   text(v) { const p = platz(v), x = p.eng, f = Math.abs(p.frei);
     return (near(v.u, 0) ? `Die oberen Ecken liegen bei $x = ${z(p.l)}$ und $x = ${z(p.r)}$.` : `Entscheidend ist die Ecke bei $x = ${z(x)}$, dort ist der Bogen niedriger.`) + `\n$h(${z(x)}) ${gl(bogen(x))} ${z(bogen(x))}$, das Fahrzeug ist $${z(v.h)}$ m hoch.\n` + (near(f, 0) ? 'Es passt genau, ohne Spielraum.' : p.frei > 0 ? `Es passt, ${near(f, rund(f)) ? '' : 'etwa '}$${z(f)}$ m sind frei.` : `Es passt nicht, ${near(f, rund(f)) ? '' : 'etwa '}$${z(f)}$ m fehlen.`) + '\nZiehe das Fahrzeug am Punkt oben.'; },
   folge: [
-    { v: {}, t: 'Passt das Fahrzeug durch den Bogen? Es ist $2$ m breit und $3$ m hoch.\nIn der Mitte ist der Bogen $4$ m hoch. Entscheidend sind aber die oberen Ecken, denn zum Rand hin wird der Bogen niedriger.' },
-    { v: {}, t: 'Das Fahrzeug fährt genau in der Mitte. Also liegen die Ecken bei $x = -1$ und $x = 1$.\n$h(1) = -0{,}25 \\cdot 1^2 + 4 = 3{,}75$\nDort ist der Bogen höher als $3$ m, es passt.' },
-    { v: { u: 1 }, t: 'Fährt es $1$ m weiter rechts, liegt die rechte Ecke bei $x = 2$.\n$h(2) = -0{,}25 \\cdot 2^2 + 4 = 3$\nDas ist genau die Höhe des Fahrzeugs. Es passt ohne Spielraum.' },
-    { v: { u: 1.5 }, t: 'Noch weiter rechts liegt die Ecke bei $x = 2{,}5$.\n$h(2{,}5) \\approx 2{,}44$\nDer Bogen ist dort niedriger als $3$ m: Es passt nicht.' },
-    { v: { h: 3.5 }, t: 'Zurück in der Mitte, aber mit höherer Ladung: $3{,}5$ m.\nWegen $h(1) = 3{,}75$ bleiben noch $0{,}25$ m Platz.' },
-    { v: { h: 3.5, b: 3 }, t: 'Ein breiteres Fahrzeug hat seine Ecken weiter außen, hier bei $x = 1{,}5$.\n$h(1{,}5) \\approx 3{,}44$\nBei $3{,}5$ m Höhe passt es nicht mehr. Setze also immer die Stelle der Ecke ein, nicht die Mitte.' }],
+    { v: {}, neu: 'In der Mitte', t: 'Das Fahrzeug fährt genau in der Mitte. Dort ist der Bogen $4$ m hoch.\nEng wird es aber nicht in der Mitte, sondern an den oberen Ecken.' },
+    { v: {}, t: 'Wo liegen die Ecken? Das Fahrzeug ist $2$ m breit, also $1$ m nach links und $1$ m nach rechts.\nDie rechte Ecke liegt bei $x = 1$.' },
+    { v: {}, t: 'Wie hoch ist der Bogen über dieser Ecke? Setze $1$ für $x$ ein.', r: ['$h(1) = -0{,}25 \\cdot 1^2 + 4$', '$= 3{,}75$'] },
+    { v: {}, t: 'Der Bogen ist dort $3{,}75$ m hoch, das Fahrzeug nur $3$ m. Es passt durch.' },
+    { v: { u: 1 }, neu: 'Weiter rechts', t: 'Jetzt fährt es $1$ m weiter rechts. Die rechte Ecke liegt dann bei $x = 2$.', r: ['$h(2) = -0{,}25 \\cdot 2^2 + 4$', '$= 3$'], d: 'Der Bogen ist dort genauso hoch wie das Fahrzeug. Es passt ganz knapp.' },
+    { v: { u: 1.5 }, leer: 1, t: 'Noch einen halben Meter weiter. Die Ecke liegt jetzt bei $x = 2{,}5$.', r: ['$h(2{,}5) = -0{,}25 \\cdot 2{,}5^2 + 4$', '$\\approx 2{,}44$'], d: 'Der Bogen ist dort niedriger als $3$ m. Das Fahrzeug passt nicht durch.' },
+    { v: { h: 3.5 }, neu: 'Mit Ladung', t: 'Das Fahrzeug fährt wieder in der Mitte, ist aber $3{,}5$ m hoch. Über der Ecke ist der Bogen $3{,}75$ m hoch.\nEs passt noch, $0{,}25$ m bleiben frei.' },
+    { v: { h: 3.5, b: 3 }, t: 'Jetzt ist es auch noch breiter, nämlich $3$ m. Die rechte Ecke liegt dann bei $x = 1{,}5$.', r: ['$h(1{,}5) = -0{,}25 \\cdot 1{,}5^2 + 4$', '$\\approx 3{,}44$'], d: 'Das ist niedriger als $3{,}5$ m, es passt nicht. Setze immer die Stelle der Ecke ein, nicht die Mitte.' }],
   raetsel(zu) {
     const b = aus(zu, [1.5, 2, 2.5, 3]);
     if (zu() < .5) { const u = aus(zu, [0, 0, .5, 1]), x = u + b / 2, h = Math.floor(bogen(x) * 4 + 1e-9) / 4;
@@ -138,60 +147,100 @@ const durchfahrt = {
       ok: v => near(v.u, u), tipp: v => v.u > u ? 'Hier stößt die rechte Ecke an den Bogen.' : 'Es geht noch weiter nach rechts.' };
   } };
 
+/* ---------- 4 Quadratische Ergänzung ---------- */
+const { film, bild } = (typeof module === 'undefined' ? lernkurve : require('../../shared/lernkurve.js'))(MTE);
+const feld = (X, Y, x, y, w, h, col) => '<rect x="' + X(x) + '" y="' + Y(y + h) + '" width="' + (X(x + w) - X(x)) + '" height="' + (Y(y) - Y(y + h)) + '" fill="' + col + '" fill-opacity=".26" stroke="' + col + '" stroke-width="3"/>';
+const ergTex = p => p ? `$x^2 + ${z(2 * p)}x = (x${pm(p)})^2${pm(-p * p)}$` : '$x^2$';
+const ergaenzen = film('Streifenbreite', [0, 1, 2, 3, 4], ['Quadrat $x^2$', 'zwei gleiche Streifen'], ergTex,
+  (p, o) => { const e = sieht(o, 'e'); return bild([-1, 9], [-1, 9], [], [4 + p, 4, x => x - 4], {
+    hinter: (X, Y) => feld(X, Y, 0, 0, 4, 4, C.blau) + feld(X, Y, 4, 0, p, 4, C.gruen) + feld(X, Y, 0, 4, 4, p, C.gruen) + (e ? feld(X, Y, 4, 4, p, p, C.rot) : ''),
+    marken: [{ x: 2, y: 2, t: 'x²', pos: 'o' }].concat(p > .4 ? [{ x: 4 + p / 2, y: 0, t: s(p), pos: 'u', col: C.gruen }] : [], e && p > .6 ? [{ x: 4 + p / 2, y: 4 + p / 2 - .3, t: s(p * p), col: C.rot, pos: 'o' }] : []) }); },
+  p => p ? `Die Hälfte von $${2 * p}$ ist $${p}$. So breit ist jeder grüne Streifen.\nDie orange Ecke kommt dazu und wird wieder abgezogen:\n$${p} \\cdot ${p} = ${p * p}$\nZiehe am Punkt.` : 'Das ist nur das Quadrat $x^2$. Ziehe am Punkt, um zwei Streifen anzulegen.',
+  [{ p: 0, z: '', neu: 'Beispiel x² + 4x', t: 'Das blaue Quadrat hat die Seitenlänge $x$. Seine Fläche ist $x^2$.' },
+    { p: 2, z: '', f: '$x^2 + 4x$', t: 'Jetzt kommt $4x$ dazu. Wir teilen $4x$ in zwei gleiche Streifen auf.', r: ['$4x = 2x + 2x$'], d: 'Jeder grüne Streifen ist $x$ lang und $2$ breit.' },
+    { p: 2, f: '$x^2 + 4x$', leer: 1, t: 'Das sieht schon fast aus wie ein großes Quadrat. Was fehlt noch?', r: ['$2 \\cdot 2 = 4$'], d: 'Oben rechts fehlt eine Ecke. Sie ist $2$ lang und $2$ breit.' },
+    { p: 2, f: '$x^2 + 4x$', leer: 1, t: 'Mit der Ecke ist es ein Quadrat mit der Seitenlänge $x + 2$.', r: ['$x^2 + 4x + 4 = (x + 2)^2$ | $-4$'] },
+    { p: 2, t: 'Die $4$ gehörte aber gar nicht zu unserem Term. Deshalb ziehen wir sie wieder ab.', r: ['$x^2 + 4x = (x + 2)^2 - 4$'] },
+    { p: 3, neu: 'Beispiel x² + 6x', f: '$x^2 + 6x$', t: 'Wie breit ist ein Streifen bei $6x$?', r: ['$6 : 2 = 3$'], d: 'Du nimmst immer die Hälfte der Zahl vor $x$.' },
+    { p: 3, leer: 1, t: 'Die Ecke ist dann $3$ lang und $3$ breit. Sie kommt dazu und wird wieder abgezogen.', r: ['$3 \\cdot 3 = 9$', '$x^2 + 6x = (x + 3)^2 - 9$'] }],
+  p => `Aus $x^2 + ${2 * p}x$ soll ein Quadrat werden. Wie breit muss jeder Streifen sein?`,
+  () => 'Noch nicht. Teile die Zahl vor $x$ durch $2$.',
+  { worum: 'Aus einem Term wie $x^2 + 4x$ soll ein Quadrat wie $(x + 2)^2$ werden. Das brauchst du für die Scheitelpunktform. Im Bild siehst du, was dazu noch fehlt.' });
 
-const {film,bild}=(typeof module==='undefined'?lernkurve:require('../../shared/lernkurve.js'))(MTE);
-const feld=(X,Y,x,y,w,h,col)=>'<rect x="'+X(x)+'" y="'+Y(y+h)+'" width="'+(X(x+w)-X(x))+'" height="'+(Y(y)-Y(y+h))+'" fill="'+col+'" fill-opacity=".26" stroke="'+col+'" stroke-width="3"/>';
-const ergaenzen=film('Streifenbreite',[0,1,2,3,4],['Grundquadrat','zwei Streifen'],
-  p=>'$x^2'+(p?' + '+z(2*p)+'x':'')+'=(x'+pm(p)+')^2'+pm(-p*p)+'$',
-  p=>bild([-1,9],[-1,9],[],[4+p,4,x=>x-4],{
-    hinter:(X,Y)=>feld(X,Y,0,0,4,4,C.blau)+feld(X,Y,4,0,p,4,C.gruen)+feld(X,Y,0,4,4,p,C.gruen)+feld(X,Y,4,4,p,p,C.rot),
-    marken:[{x:2,y:2,t:'x²',pos:'o'},...(p?[{x:4+p/2,y:4+p/2,t:s(p*p),col:C.rot,pos:'u'}]:[])]}),
-  p=>'Die beiden grünen Streifen sind je '+s(p)+' breit. Das orange Eckstück hat Fläche '+s(p*p)+'. Ziehe es nach rechts. Was musst du wieder abziehen?',
-  [[0,'Das blaue Quadrat hat Seitenlänge x. Im Bild ist x gleich 4.'],[1,'Verteile 2x auf zwei Streifen der Breite 1. Im großen Quadrat fehlt die Ecke.'],[2,'Für 4x ist jeder Streifen 2 breit. Die zusätzliche Ecke hat Fläche 4. Ziehe diese wieder ab.'],[3,'Für 6x ergänzt du 9. Die Hälfte des Faktors vor x ist die Streifenbreite.']],
-  p=>'Ergänze $x^2+'+2*p+'x$ zu einem Quadrat. Stelle die passende Streifenbreite ein.',
-  ()=> 'Verteile den Faktor vor x gleichmäßig auf zwei Streifen.');
+/* ---------- 5 Schrittregel ---------- */
+const schritte = film('Schritte nach rechts', [0, 1, 2, 3, 4], ['Normalparabel', 'Schritte'],
+  () => '$f(x) = x^2$',
+  (p, o) => { const L = []; for (let i = 0; i < p; i++) { const b = Math.min(i + 1, p); L.push({ x1: i, y1: i * i, x2: b, y2: i * i, col: C.gruen, w: 5 }, { x1: b, y1: i * i, x2: b, y2: b * b, col: C.gruen, w: 6 }); }
+    return bild([-5, 5], [-2, 18, 2], [x => x * x], [p, p * p], { lines: L, marken: Number.isInteger(p) && p && !(o && o.modus === 'quiz') ? [{ x: p, y: p * p - p + .5, t: s(2 * p - 1), pos: 'r', col: C.gruen }] : [],
+      vor: (X, Y) => sieht(o, 'l') && p ? `<circle cx="${X(-p)}" cy="${Y(p * p)}" r="12" fill="${C.rot}" stroke="#fff" stroke-width="3"/>` : '' }); },
+  p => p ? `Nach $${p}$ ${p === 1 ? 'Schritt' : 'Schritten'} nach rechts ist die Höhe:\n$f(${p}) = ${p}^2 = ${p * p}$\nDer letzte Schritt ging $${2 * p - 1}$ nach oben. Links ist die Parabel genauso hoch.` : 'Beginne im Scheitelpunkt. Ziehe den Punkt nach rechts.',
+  [{ p: 0, z: '', neu: 'Schritt für Schritt', t: 'Beginne im Scheitelpunkt $S(0|0)$.' },
+    { p: 1, z: '', t: 'Gehe $1$ nach rechts. Wie weit geht es nach oben?', r: ['$f(1) = 1^2 = 1$'], d: 'Es geht $1$ nach oben.' },
+    { p: 2, z: '', leer: 1, t: 'Gehe noch einmal $1$ nach rechts. Geht es wieder $1$ nach oben?', r: ['$f(2) = 2^2 = 4$'], d: 'Nein. Die Höhe springt von $1$ auf $4$, also geht es $3$ nach oben.' },
+    { p: 3, z: '', leer: 1, t: 'Und beim nächsten Schritt?', r: ['$f(3) = 3^2 = 9$'], d: 'Von $4$ auf $9$ sind es $5$ nach oben.' },
+    { p: 3, z: '', leer: 1, t: 'So kannst du es dir merken: immer $1$ nach rechts, und dann nacheinander $1$, $3$, $5$, $7$ nach oben.' },
+    { p: 3, t: 'Die linke Seite bekommst du geschenkt. Die Parabel ist symmetrisch.', d: 'Links liegt auf derselben Höhe ein Spiegelpunkt.' }],
+  p => `Der letzte Schritt ging $${2 * p - 1}$ nach oben. Wie viele Schritte nach rechts waren es insgesamt?`,
+  p => p ? `Noch nicht. Beim Schritt $${p}$ geht es $${2 * p - 1}$ nach oben.` : 'Gehe zuerst einen Schritt nach rechts.',
+  { worum: 'So zeichnest du eine Normalparabel ohne Wertetabelle: Du beginnst im Scheitelpunkt und gehst immer $1$ nach rechts. Wie weit geht es dann nach oben?' });
 
-const schritte=film('Abstand',[0,1,2,3,4],['Normalparabel','Höhenschritte'],
-  p=>'$f(x)=x^2,\\quad f('+z(p)+')='+z(p*p)+'$',
-  p=>{
-    const lines=[];
-    for(let i=0;i<p;i++){
-      const b=Math.min(i+1,p);
-      lines.push({x1:i,y1:i*i,x2:b,y2:i*i,col:C.gruen,w:5},{x1:b,y1:i*i,x2:b,y2:b*b,col:C.gruen,w:6});
-    }
-    return bild([-5,5],[-2,18,2],[x=>x*x],[p,p*p],{lines,vor:(X,Y)=>'<circle cx="'+X(-p)+'" cy="'+Y(p*p)+'" r="10" fill="'+C.rot+'"/>'});
-  },p=>'Bei Abstand '+s(p)+' ist die Höhe '+s(p*p)+'. '+(p?'Der letzte Schritt nach oben misst '+s(2*p-1)+'.':'Beginne im Scheitelpunkt.')+' Links gilt dieselbe Regel.',
-  [[0,'Beginne im Scheitelpunkt.'],[1,'Eine Einheit nach rechts, eine nach oben.'],[2,'Noch eine nach rechts, diesmal drei nach oben. Die Höhe ist jetzt 4.'],[3,'Der nächste Höhensprung beträgt fünf. Die ungeraden Zahlen liefern die Quadratzahlen.']],
-  p=>'Bei welchem Abstand beträgt der letzte Höhensprung '+(2*p-1)+'?',
-  ()=> 'Vergleiche zwei benachbarte Quadratzahlen.');
+/* ---------- 6 Linearfaktoren ---------- */
+const klm = p => near(p, 0) ? 'x' : `(x${pm(-p)})`, mitte = p => (p - 2) / 2;
+const faktoren = film('Zweite Nullstelle', [-2, -1, 0, 1, 2, 3], ['Parabel', 'Symmetrieachse'],
+  p => `$f(x) = (x + 2) \\cdot ${klm(p)}$`,
+  (p, o) => bild([-5, 5], [-8, 4], [x => (x + 2) * (x - p)], [p, 0], { lines: sieht(o, 'a') ? [{ x: mitte(p), col: C.gruen, dash: true }] : [],
+    marken: near(p, -2) ? [{ x: -2, y: 0, t: 'x₁ = x₂', pos: 'lo' }] : [].concat(sieht(o, '1') ? [{ x: -2, y: 0, t: 'x₁', pos: 'lo' }] : [], sieht(o, '2') ? [{ x: p, y: 0, t: 'x₂', pos: 'ro', col: C.rot }] : []) }),
+  p => `Die erste Klammer ist $0$ bei $x_1 = -2$, ${near(p, 0) ? 'der zweite Faktor' : 'die zweite Klammer'} bei $x_2 = ${p}$.\nDie Symmetrieachse liegt in der Mitte bei $x = ${z(mitte(p))}$.\nZiehe am Punkt.`,
+  [{ p: 2, z: '', neu: 'Nullstellen ablesen', t: 'Wo schneidet die Parabel die x-Achse? Dort ist der Funktionswert $0$.', r: ['$0 = (x + 2) \\cdot (x - 2)$'] },
+    { p: 2, z: '1', leer: 1, t: 'Ein Produkt ist $0$, wenn eine der Klammern $0$ ist. Wir nehmen zuerst die linke Klammer.', r: ['$0 = x + 2$ | $-2$', '$x = -2$'], d: 'Das ist die erste Nullstelle $x_1$.' },
+    { p: 2, z: '12', leer: 1, t: 'Jetzt die rechte Klammer.', r: ['$0 = x - 2$ | $+2$', '$x = 2$'], d: 'Das ist die zweite Nullstelle $x_2$. Das Vorzeichen dreht sich also jedes Mal um.' },
+    { p: 2, leer: 1, t: 'Die Symmetrieachse liegt genau in der Mitte zwischen beiden Nullstellen.', r: ['$\\frac{-2 + 2}{2} = 0$'], d: 'Hier ist es die y-Achse. Auf dieser Achse liegt auch der Scheitelpunkt.' },
+    { p: 0, neu: 'Andere Nullstelle', t: 'Wir verschieben die zweite Nullstelle zu $0$. Statt der Klammer steht dann nur noch $x$ da.', r: ['$\\frac{-2 + 0}{2} = -1$'], d: 'Die Symmetrieachse liegt jetzt bei $x = -1$.' },
+    { p: -2, neu: 'Doppelte Nullstelle', t: 'Was passiert, wenn beide Klammern gleich sind?', d: 'Dann gibt es nur eine Nullstelle. Die Parabel berührt die x-Achse dort nur.' }],
+  p => `Verschiebe $x_2$ so, dass die Symmetrieachse bei $x = ${z(mitte(p))}$ liegt.`,
+  p => `Noch nicht. Jetzt liegt die Mitte zwischen $-2$ und $${p}$ bei $${z(mitte(p))}$.`,
+  { worum: 'Steht eine Funktion als Produkt da, zum Beispiel $f(x) = (x + 2) \\cdot (x - 2)$, kannst du die Nullstellen ablesen. Wie das geht, siehst du hier.' });
 
-const faktoren=film('Zweite Nullstelle',[-2,-1,0,1,2,3],['Produkt','Symmetrieachse'],
-  p=>'$f(x)=(x+2)(x'+pm(-p)+')$',
-  p=>bild([-5,5],[-8,4], [x=>(x+2)*(x-p)],[p,0],{lines:[{x:(p-2)/2,col:C.gruen,dash:true}],marken:[{x:-2,y:0,t:'x₁',pos:'lo'},{x:p,y:0,t:'x₂',pos:'ru',col:C.rot}]}),
-  p=>'Die erste Nullstelle bleibt bei −2. Die zweite liegt bei '+s(p)+'. Die Symmetrieachse verläuft genau in der Mitte bei '+s((p-2)/2)+'.',
-  [[-2,'Beide Faktoren sind gleich. Die Parabel berührt die x-Achse.'],[0,'Ziehe die zweite Nullstelle in den Ursprung. Der zweite Faktor ist jetzt x.'],[2,'Die Nullstellen liegen symmetrisch zum Ursprung. Die y-Achse ist die Symmetrieachse.']],
-  p=>'Lege die Symmetrieachse auf $x='+z((p-2)/2)+'$.',
-  ()=> 'Spiegle die feste Nullstelle an der gesuchten Achse.');
+/* ---------- 7 Zwei Parabeln ---------- */
+const paarTex = p => near(p, 0) ? '-x^2' : '-x^2' + pm(p), wurz = p => Math.sqrt(p / 2);
+const paar = film('Höhe von $g$', [-2, 0, 2, 4], ['Blau: $f(x) = x^2$', 'Grün: $g(x)$'],
+  p => `Blau: $f(x) = x^2$ \u2003 Grün: $g(x) = ${paarTex(p)}$`,
+  (p, o) => bild([-5, 5], [-4, 6], [x => x * x, x => p - x * x], [0, p, (x, y) => y], {
+    marken: (sieht(o, 's') ? p > .3 ? [-1, 1] : near(p, 0) ? [0] : [] : []).map((w, i) => ({ x: w * wurz(p), y: p / 2, t: near(p, 0) ? 'S' : 'S' + (i ? '₂' : '₁'), pos: i ? 'ro' : 'lo', col: C.rot })) }),
+  p => p < 0 ? `Gleichsetzen und umformen:\n$x^2 = ${z(p / 2)}$\nEin Quadrat ist nie negativ. Es gibt keinen Schnittpunkt.` : near(p, 0) ? 'Gleichsetzen und umformen:\n$x^2 = 0$\nBeide Parabeln berühren sich im Ursprung.' : `Gleichsetzen und umformen:\n$x^2 = ${z(p / 2)}$\n$x_1 = -${near(wurz(p), rund(wurz(p))) ? z(wurz(p)) : `\\sqrt{${z(p / 2)}}`}$\n$x_2 = ${near(wurz(p), rund(wurz(p))) ? z(wurz(p)) : `\\sqrt{${z(p / 2)}}`}$\nBeide Schnittpunkte liegen auf der Höhe $${z(p / 2)}$.`,
+  [{ p: 2, z: '', neu: 'Schnittpunkte berechnen', t: 'Blau ist nach oben geöffnet, Grün nach unten.\nWo treffen sich die beiden Parabeln?' },
+    { p: 2, z: '', t: 'In einem Schnittpunkt haben beide denselben Wert. Deshalb setzt du gleich.', r: ['$x^2 = -x^2 + 2$ | $+x^2$'] },
+    { p: 2, z: '', t: 'Addiere auf beiden Seiten $x^2$.', r: ['$2x^2 = 2$ | ${:}\\,2$'] },
+    { p: 2, z: '', t: 'Teile beide Seiten durch $2$.', r: ['$x^2 = 1$'] },
+    { p: 2, z: '', t: 'Welche Zahlen ergeben quadriert $1$? Es gibt zwei.', r: ['$x_1 = -1$', '$x_2 = 1$'] },
+    { p: 2, leer: 1, t: 'Die Höhe bekommst du, wenn du in $f(x)$ einsetzt.', r: ['$f(-1) = (-1)^2 = 1$', '$f(1) = 1^2 = 1$'], d: 'Die Schnittpunkte sind $S_1(-1|1)$ und $S_2(1|1)$.' },
+    { p: 0, neu: 'Nur ein Punkt', t: 'Wir schieben die grüne Parabel nach unten.', r: ['$x^2 = 0$', '$x = 0$'], d: 'Jetzt berühren sich beide nur noch in einem Punkt.' },
+    { p: -2, neu: 'Kein Schnittpunkt', t: 'Wir schieben sie noch weiter nach unten.', r: ['$x^2 = -x^2 - 2$ | $+x^2$', '$2x^2 = -2$ | ${:}\\,2$', '$x^2 = -1$'], d: 'Ein Quadrat ist nie negativ. Es gibt keinen Schnittpunkt.' }],
+  p => `Beide Schnittpunkte sollen auf der Höhe $${z(p / 2)}$ liegen. Verschiebe die grüne Parabel.`.replace('Beide Schnittpunkte sollen auf der Höhe $0$ liegen', 'Die Parabeln sollen sich nur berühren'),
+  p => p < 0 ? 'Jetzt gibt es gar keinen Schnittpunkt. Schiebe Grün nach oben.' : `Noch nicht. Jetzt liegen die gemeinsamen Punkte auf der Höhe $${z(p / 2)}$.`,
+  { worum: 'Zwei Parabeln können sich in zwei Punkten schneiden, in einem Punkt berühren oder gar nicht treffen. Wie findest du das heraus?' });
 
-const paar=film('Höhe von g',[-2,0,1,2,3,4],['f nach oben','g nach unten'],
-  p=>'$f(x)=x^2,\\quad g(x)=-x^2'+pm(p)+'$',
-  p=>bild([-5,5],[-4,6],[x=>x*x,x=>p-x*x],[0,p,(x,y)=>y],{
-    marken:(p>0?[-1,1]:p===0?[0]:[]).map((w,i)=>({x:w*Math.sqrt(p/2),y:p/2,t:'S'+(i?'₂':'₁'),pos:i?'ro':'lo'}))}),
-  p=>p<0?'Keine gemeinsamen Punkte. g liegt überall unter f.':p===0?'Beide berühren sich im Ursprung.':'Gleichsetzen ergibt $2x^2='+z(p)+'$. Beide Schnittpunkte liegen auf Höhe '+s(p/2)+'.',
-  [[-2,'Die Graphen sind getrennt. Ziehe den Scheitelpunkt von g nach oben.'],[0,'Im Ursprung stimmen beide Höhen erstmals überein.'],[2,'Jetzt entstehen zwei Schnittpunkte. Die x-Werte sind entgegengesetzt.'],[4,'Beide Schnittpunkte wandern nach außen und nach oben.']],
-  p=>'Stelle die gemeinsame Höhe '+s(p/2)+' der Schnittpunkte ein.',
-  ()=> 'Addiere die beiden Funktionsterme. Die Quadrate fallen weg.');
-
-const flaeche=film('Tiefe in m',[1,2,3,4,5,6,7,8,9],['Fläche in m²','Grundriss in m'],
-  p=>'$A(x)=x(20-2x)$',
-  p=>bild([-1,11,1,2],[-10,60,10,3],[x=>x*(20-2*x)],[p,p*(20-2*p)],{
-    lines:[{x:p,dash:true}],hinter:(X,Y)=>feld(X,Y,0,0,(20-2*p)/2,p*10/3,C.gruen)}),
-  p=>'Tiefe '+s(p)+' m, Breite '+s(20-2*p)+' m. Fläche '+s(p*(20-2*p))+' m². Im grünen Grundriss entspricht ein Kästchen 1 m.',
-  [[1,'20 m Zaun reichen für drei Seiten. Die vierte Seite liegt an der Mauer. Der Punkt zeigt die Fläche.'],[3,'Jeder Meter mehr Tiefe kostet zwei Meter Breite. Die Fläche wächst zunächst.'],[5,'Der Scheitelpunkt liegt bei 5. Mit 5 m Tiefe und 10 m Breite sind es 50 m².'],[7,'Jetzt geht mehr Breite verloren, als die zusätzliche Tiefe ausgleicht.']],
-  p=>'Finde die Tiefe bei einer Grundstücksbreite von '+(20-2*p)+' m.',
-  ()=> 'Ziehe die Breite von 20 ab. Der Rest reicht für zwei gleich lange Seiten.');
+/* ---------- 8 Fläche maximieren ---------- */
+const beet = p => p * (20 - 2 * p);
+const flaeche = film('Tiefe', [1, 2, 3, 4, 5, 6, 7, 8, 9], ['Fläche des Beets in m²'],
+  () => '$A(x) = x \\cdot (20 - 2x)$',
+  (p, o) => bild([0, 11, 1, 2, 'Tiefe in m'], [0, 60, 10, 2, 'Fläche in m²'], sieht(o, 'k') ? [beet] : [], [p, beet(p)], { lines: [{ x1: p, x2: p, y1: 0, y2: beet(p), col: C.rot, dash: true, w: 4 }], marken: [{ x: p, y: beet(p), t: s(beet(p)) + ' m²', pos: 'ro', col: C.blau }] }),
+  p => `Das Beet ist $${p}$ m tief. Für die Breite bleiben $${20 - 2 * p}$ m Zaun.\n$A(${p}) = ${p} \\cdot ${20 - 2 * p} = ${beet(p)}$\nZiehe am Punkt. Wann ist die Fläche am größten?`,
+  [{ p: 1, z: '', neu: 'Das Beet', f: '', t: 'Unter dem Bild siehst du das Beet von oben. Es ist $1$ m tief.\nFür zwei Seiten brauchst du je $1$ m Zaun. Der Rest ist die Breite.', r: ['$20 - 2 \\cdot 1 = 18$'] },
+    { p: 1, z: '', f: '', t: 'Die Fläche ist Tiefe mal Breite. Der Punkt im Bild zeigt dir die Fläche.', r: ['$1 \\cdot 18 = 18$'] },
+    { p: 3, z: '', f: '', leer: 1, t: 'Wir machen das Beet $3$ m tief. Für die Breite bleibt dann weniger Zaun.', r: ['$20 - 2 \\cdot 3 = 14$', '$3 \\cdot 14 = 42$'], d: 'Die Fläche ist trotzdem größer geworden.' },
+    { p: 5, z: '', f: '', leer: 1, t: 'Wir gehen weiter auf $5$ m Tiefe.', r: ['$20 - 2 \\cdot 5 = 10$', '$5 \\cdot 10 = 50$'], d: 'Wieder ist die Fläche größer.' },
+    { p: 7, z: '', f: '', leer: 1, t: 'Geht das immer so weiter? Wir probieren $7$ m.', r: ['$20 - 2 \\cdot 7 = 6$', '$7 \\cdot 6 = 42$'], d: 'Nein. Jetzt ist das Beet zu schmal und die Fläche wird kleiner.' },
+    { p: 7, z: '', neu: 'Als Funktion', f: '', t: 'Nenne die Tiefe $x$. Dann ist die Breite $20 - 2x$.\nDie Fläche ist Tiefe mal Breite.', r: ['$A(x) = x \\cdot (20 - 2x)$'] },
+    { p: 7, t: 'Das ist eine quadratische Funktion. Wie sieht ihr Graph aus?', d: 'Es ist eine nach unten geöffnete Parabel. Der höchste Punkt ist der Scheitelpunkt.' },
+    { p: 5, leer: 1, t: 'Wo liegt der Scheitelpunkt? Die Fläche ist $0$ bei $x = 0$ und bei $x = 10$. Er liegt in der Mitte.', r: ['$\\frac{0 + 10}{2} = 5$'], d: 'Bei $5$ m Tiefe und $10$ m Breite ist das Beet am größten: $50$ m².' }],
+  p => `Das Beet soll $${20 - 2 * p}$ m breit sein. Wie tief ist es dann?`,
+  p => `Noch nicht. Bei $${p}$ m Tiefe bleiben $${20 - 2 * p}$ m für die Breite.`,
+  { worum: 'Ein Beet liegt an einer Mauer. Für die drei anderen Seiten hast du zusammen $20$ m Zaun. Wie tief muss das Beet sein, damit es möglichst groß ist?',
+    unter({ p }) { const w = (20 - 2 * p) * 14, h = p * 9, x = 160 - w / 2, t = (a, b, c, e) => `<text x="${rund(a, 1)}" y="${rund(b, 1)}" text-anchor="${c}" font-size="13" fill="#222">${e}</text>`;
+      return `<svg viewBox="0 0 320 112" style="display:block;margin:6px auto 0;height:112px;max-width:100%" role="img" aria-label="Beet von oben"><rect x="10" y="0" width="300" height="9" fill="#a8866a"/><rect x="${rund(x, 1)}" y="9" width="${rund(w, 1)}" height="${rund(h, 1)}" fill="#cfe6dd" stroke="${C.gruen}" stroke-width="3"/>${t(160, 22 + h, 'middle', 'Breite ' + s(20 - 2 * p) + ' m')}${t(x - 6, 13 + h / 2, 'end', s(p) + ' m')}${t(314, 9, 'end', '')}${t(12, 22, 'start', 'Mauer')}</svg>`; } });
 
 const liste = [parabel, schnitte, durchfahrt, ergaenzen, schritte, faktoren, paar, flaeche];
-return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, par, schnitt, platz, bogen };
+return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, par, schnitt, platz, bogen, beet };
 })();
 if (typeof module !== 'undefined') module.exports = MTA;

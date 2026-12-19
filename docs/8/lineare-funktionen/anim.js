@@ -8,9 +8,13 @@
                        Freiwillig: r: [neue Zeilen der Rechnung] (ältere bleiben stehen, neue sind orange), leer: Rechnung neu beginnen,
                        neu: Name eines neuen Beispiels (beginnt auch die Rechnung neu), f: andere Formelzeile, z: was im Bild zu sehen ist.
                        Je Klick nur eine Änderung und höchstens zwei kurze Sätze (Paul, 19.12.2026). Regler sind hier ausgeblendet.
+                       Erst lesen, dann schauen: „Weiter“ ändert nur den Text. Bewegt sich etwas, startet es erst mit „Im Bild zeigen“;
+                       danach erscheinen die Rechnung r und der Text d (was man jetzt sieht). t kündigt also an, d erklärt das Ergebnis.
+                       Ein neues Beispiel (neu) mit mehreren Änderungen oder gleich: 1 steht sofort da.
      Selbst probieren  Regler und Griffe im Bild, dazu E.text(v)
      Rätsel            E.raetsel(zufall) -> { t, v: Startwerte, fest: [gesperrte Regler], ziel, auto, lob, ok(v), tipp(v) }
    Ein Experiment:
+     worum: Text oder v -> Text, steht in allen drei Teilen oben: Situation in Alltagssprache, was die Farben bedeuten, was gesucht ist
      regler: [{ id, n: Name, min, max, step | list, v: Start, e: Einheit }],  wahl: [{ id, n, o: [[Wert, Text], …], v }]
      bild(v, { modus, ziel, schritt }) -> { spec für MTK, hinter(X, Y), vor(X, Y), marken: [{ x, y, t, col, pos }], griffe: [{ x, y, col, zieh(x, y) -> Werte }] }
      formel(v, modus), text(v), leg: [[Farbe, Text, gestrichelt]], unter(v): HTML unter dem Bild (freiwillig)
@@ -33,23 +37,28 @@ const stelle = (r, v) => { const L = werte(r); let b = 0; L.forEach((w, i) => { 
 const rast = (r, v) => werte(r)[stelle(r, v)];
 const start = E => Object.fromEntries(E.regler.concat(E.wahl || []).map(r => [r.id, r.v]));
 
+/* Ist der Teil k des Bildes in diesem Schritt schon zu sehen? (Feld z) */
+const sieht = (o, k) => !o || !o.schritt || o.schritt.z === undefined || o.schritt.z.includes(k);
+
 const CSS = `.ex{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px 26px;align-items:start;font-size:16px;line-height:1.45}
-.ex .st svg.ks{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 150px);margin:auto}.ex.mit .st svg.ks{max-height:calc(100dvh - 270px)}
+.ex .st svg.ks{display:block;width:100%!important;height:auto!important;max-height:calc(100dvh - 215px);margin:auto}.ex.mit .st svg.ks{max-height:calc(100dvh - 335px)}
+.ex .wo{grid-column:1/-1;background:#fdf4ee;border-left:4px solid ${C.rot};border-radius:0 8px 8px 0;padding:7px 12px}.ex .wo b{color:${C.rot}}
+.ex .st{border-radius:6px}.ex.an .st{outline:3px solid ${C.rot};outline-offset:2px}.ex .bt .zei{background:${C.rot};border-color:${C.rot};color:#fff}
 .ex .leg{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0 0 6px}.ex .leg>span{display:inline-flex;align-items:center;gap:8px}.ex .leg>span>svg{width:34px;height:14px}
 .ex .gr{cursor:grab;touch-action:none}.ex .gr:hover .hof{opacity:.35}.ex .st.zug,.ex .st.zug *{cursor:grabbing!important}
 .ex .tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2d69af;border-radius:9px;overflow:hidden;margin-bottom:10px}
 .ex .tabs button{min-height:42px;border:0;border-left:1px solid #2d69af;background:#fff;color:#2d69af;font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:4px}.ex .tabs button:first-child{border-left:0}.ex .tabs button[aria-pressed=true]{background:#2d69af;color:#fff}
 .ex button:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
-.ex .fo{height:2.5em;display:flex;align-items:center;font-size:1.12em;white-space:nowrap;overflow:hidden}
-.ex .tx{height:13em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .or{color:${C.rot}}.ex.vor .rg,.ex.vor .wa{display:none}.ex.vor .tx{height:20em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
+.ex .fo{height:2.5em;display:flex;align-items:center;font-size:1.12em;white-space:nowrap;overflow:hidden}.ex .fo>div{flex:none}
+.ex .tx{height:13.4em;overflow:hidden auto;border-left:4px solid #2d69af;background:#f1f6fc;border-radius:0 8px 8px 0;padding:8px 12px;box-sizing:border-box}.ex .tx p{margin:0 0 .5em}.ex .or{color:${C.rot}}.ex.vor .rg,.ex.vor .wa{display:none}.ex.vor .tx{height:20em}.ex .tx .ja{color:${C.gruen};font-weight:600}.ex .tx .nein{color:${C.warn}}
 .ex .nr{color:#5b6475;font-size:14px;font-weight:600}
 .ex .bt{display:flex;gap:8px;margin:10px 0;min-height:42px}.ex .bt .btn{flex:1 1 0;min-height:42px;padding:6px 10px;font-size:15px}.ex .bt .btn:disabled{opacity:.4}
 .ex .rg{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:0 12px;align-items:center}.ex .rg label{display:contents}.ex .rg input{width:100%;height:36px;margin:0;accent-color:#2d69af;cursor:pointer}.ex .rg output{text-align:right;font-variant-numeric:tabular-nums}.ex .rg .zu{opacity:.4}
 .ex .wa{display:flex;align-items:center;gap:8px;margin-top:8px}.ex .wa>span{flex:1 1 0}.ex .wa button{min-height:36px;padding:4px 12px;font:inherit;font-size:15px;border:1px solid #2d69af;border-radius:8px;background:#fff;color:#2d69af;cursor:pointer}.ex .wa button[aria-pressed=true]{background:#2d69af;color:#fff}.ex .wa button:disabled{opacity:.45;cursor:default}
 .ex table{border-collapse:collapse;width:100%;margin-top:8px;font-variant-numeric:tabular-nums;font-size:15px;table-layout:fixed}.ex th:first-child{width:20%;text-align:left}.ex td,.ex th{padding:2px 4px;text-align:center;border:1px solid #c6d3e4}.ex td small{display:block;color:#5b6475;font-size:12px;line-height:1.2}.ex .akt{background:#dcecff;font-weight:700}
-.ex.re .st svg.ks{max-height:calc(100dvh - 200px)}.ex details{grid-column:1/-1;border:1px solid #c6d3e4;border-radius:8px}.ex summary{cursor:pointer;padding:9px 14px;font-weight:600;color:#2d69af}.ex summary:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
+.ex.re .st svg.ks{max-height:calc(100dvh - 265px)}.ex details{grid-column:1/-1;border:1px solid #c6d3e4;border-radius:8px}.ex summary{cursor:pointer;padding:9px 14px;font-weight:600;color:#2d69af}.ex summary:focus-visible{outline:3px solid #c8430a;outline-offset:-3px}
 .ex .ze{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 20px;padding:4px 14px 14px;align-items:baseline}.ex .ze>b{font-size:15px;color:#5b6475}.ex .ze p{margin:0 0 5px}.ex .ze p:last-child{margin:0}
-@media(max-width:900px){.ex.re .st svg.ks{max-height:38dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:40dvh}.ex.mit .st svg.ks{max-height:29dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:11.2em;padding:6px 10px}.ex.vor .tx{height:17em}.ex .fo{height:2.1em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:6px 0}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
+@media(max-width:900px){.ex .wo{font-size:14px;line-height:1.35;padding:5px 10px}.ex.re .st svg.ks{max-height:33dvh}.ex .ze{grid-template-columns:minmax(0,1fr);gap:2px}.ex .ze>div{margin-bottom:8px}.ex{grid-template-columns:minmax(0,1fr);gap:6px;font-size:15px}.ex .st svg.ks{max-height:34dvh}.ex.mit .st svg.ks{max-height:27dvh}.ex .leg{font-size:13px;gap:0 14px;margin-bottom:2px}.ex .tx{height:13em;padding:6px 10px}.ex.vor .tx{height:16.9em}.ex .fo{height:1.9em}.ex .tabs{margin-bottom:4px}.ex .bt{margin:0;padding:6px 0;position:sticky;bottom:0;background:#fff;z-index:2}.ex .rg input{height:32px}.ex table{font-size:12px;margin-top:3px}.ex td small{font-size:10px}.ex .wa{margin-top:4px}}`;
 const strich = (c, da) => `<svg viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7H33" stroke="${c}" stroke-width="${c === C.ziel ? 10 : 4}"${da ? ' stroke-dasharray="7 5"' : ''}/></svg>`;
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const POS = { ro: [24, -18, 'start'], lo: [-24, -18, 'end'], ru: [24, 42, 'start'], lu: [-24, 42, 'end'], o: [0, -30, 'middle'], u: [0, 54, 'middle'], r: [26, 12, 'start'], l: [-26, 12, 'end'] };
@@ -88,12 +97,19 @@ function zeichne(b, still) {
   return { svg: g.replace(/<\/svg>$/, () => vor + '</svg>'), ux, uy };
 }
 
+/* Ändert Schritt n etwas im Bild, das erst nach dem Lesen gezeigt wird? */
+function bewegt(E, n) {
+  const f = E.folge[n], g = E.folge[n - 1]; if (!g || f.gleich) return false;
+  const a = Object.assign(start(E), g.v), b = Object.assign(start(E), f.v), k = E.regler.filter(r => !near(a[r.id], b[r.id])).length;
+  return f.neu ? k === 1 : k > 0 || f.z !== g.z || (E.wahl || []).some(w => a[w.id] !== b[w.id]);
+}
+
 function mount(el, E, KM) {
   if (!document.getElementById('exCss')) { const c = document.createElement('style'); c.id = 'exCss'; c.textContent = CSS; document.head.appendChild(c); }
-  let v = start(E), modus = 'zeig', nr = 0, R = null, lauf = 0, bild, mass, urteil = '';
+  let v = start(E), modus = 'zeig', nr = 0, R = null, lauf = 0, offen = false, fertig = null, bild, mass, urteil = '';
   const W = E.wahl || [];
   el.classList.add('ex'); if (E.unter) el.classList.add('mit'); if (E.rechnung) el.classList.add('re');
-  el.innerHTML = `<div><div class="leg">${E.leg.map(l => `<span>${strich(l[0], l[2])}<i style="font-style:normal">${KM(l[1])}</i></span>`).join('')}<span class="lz" style="visibility:hidden">${strich(C.ziel)}<b>gesuchter Graph</b></span></div><div class="st"></div><div class="un"></div></div>
+  el.innerHTML = `<div class="wo"></div><div><div class="leg">${E.leg.map(l => `<span>${strich(l[0], l[2])}<i style="font-style:normal">${KM(l[1])}</i></span>`).join('')}<span class="lz" style="visibility:hidden">${strich(C.ziel)}<b>gesuchter Graph</b></span></div><div class="st"></div><div class="un"></div></div>
   <div><div class="tabs">${[['zeig', 'Vorführung'], ['frei', 'Selbst probieren'], ['quiz', 'Rätsel']].map(t => `<button type="button" data-m="${t[0]}">${t[1]}</button>`).join('')}</div>
   <div class="fo"></div><div class="tx" aria-live="polite"></div><div class="bt"></div>
   <div class="rg">${E.regler.map(r => `<label data-r="${r.id}"><span>${KM(r.n)}</span><input type="range" min="0" max="${werte(r).length - 1}" step="1" aria-label="${r.n.replace(/\$/g, '')}"><output></output></label>`).join('')}</div>
@@ -102,7 +118,7 @@ function mount(el, E, KM) {
   const taste = (b, t, o) => `<button type="button" class="btn${o ? ' o' : ''}" data-b="${b}">${t}</button>`;
 
   function malen() {
-    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null, schritt: modus === 'zeig' ? E.folge[nr] : null }); mass = zeichne(bild, modus === 'zeig'); $('.st').innerHTML = mass.svg;
+    bild = E.bild(v, { modus, ziel: modus === 'quiz' && R ? R.ziel : null, schritt: modus === 'zeig' ? E.folge[offen ? nr - 1 : nr] : null }); mass = zeichne(bild, modus === 'zeig'); $('.st').innerHTML = mass.svg;
     if (E.unter) $('.un').innerHTML = E.unter(v);
     for (const r of E.regler) {
       const l = $(`[data-r="${r.id}"]`), i = l.querySelector('input'), t = s(v[r.id]) + (r.e ? ' ' + r.e : '');
@@ -116,37 +132,52 @@ function mount(el, E, KM) {
   function vorfuehrung() {
     let a = nr, b = nr; while (a > 0 && !E.folge[a].neu) a--; while (b > a && !E.folge[b].leer) b--;
     const alt = E.folge.slice(b, nr).flatMap(q => q.r || []), f = E.folge[nr];
-    return `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}${E.folge[a].neu ? ' · ' + E.folge[a].neu : ''}</div>` + abs(f.t) + satz(alt.concat(f.r || []), KM, alt.length);
+    return `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}${E.folge[a].neu ? ' · ' + E.folge[a].neu : ''}</div>` + abs(f.t) + satz(alt.concat(offen || fertig ? [] : f.r || []), KM, alt.length) + (f.d && !offen && !fertig ? `<div class="da">${abs(f.d)}</div>` : '');
   }
   function sagen() {
     if (E.rechnung) { $('details').hidden = modus === 'quiz'; $('.ze').innerHTML = E.rechnung(v).map(r => `<b>${r[0]}</b><div>${abs(r[1])}</div>`).join(''); }
-    $('.fo').innerHTML = `<div>${KM(modus === 'zeig' && E.folge[nr].f || E.formel(v, modus))}</div>`;
+    const f = modus === 'zeig' ? E.folge[offen ? nr - 1 : nr].f : undefined;
+    $('.fo').innerHTML = `<div>${KM(f === undefined ? E.formel(v, modus) : f)}</div>`;
+    const fo = $('.fo'), fi = fo.firstChild; fo.style.fontSize = ''; if (fo.scrollWidth > fo.clientWidth) fo.style.fontSize = Math.floor(112 * fo.clientWidth / fi.offsetWidth - 1) / 100 + 'em';   // lange Gleichungen kleiner
+    $('.wo').innerHTML = '<b>Darum geht es:</b> ' + KM(typeof E.worum === 'function' ? E.worum(v) : E.worum);
     $('.tx').innerHTML = modus === 'zeig' ? vorfuehrung() : modus === 'quiz' ? abs(R.t) + urteil : abs(E.text(v));
   }
   function tasten() {
     el.classList.toggle('vor', modus === 'zeig');
     el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modus));
     $('.lz').style.visibility = modus === 'quiz' && R.ziel ? 'visible' : 'hidden';
-    $('.bt').innerHTML = modus === 'zeig' ? taste('back', 'Zurück', 1) + (nr === E.folge.length - 1 ? taste('frei', 'Selbst probieren') : taste('next', 'Weiter')) : modus === 'quiz' ? taste('check', 'Prüfen') + taste('neu', 'Neues Rätsel', 1) : taste('reset', 'Zurücksetzen', 1);
-    if (modus === 'zeig') $('[data-b=back]').disabled = nr === 0;
+    const fokus = $('.bt').contains(document.activeElement);
+    $('.bt').innerHTML = modus === 'zeig' ? taste('back', 'Zurück', 1) + (offen ? taste('zeigen', 'Im Bild zeigen') : nr === E.folge.length - 1 && !fertig ? taste('frei', 'Selbst probieren') : taste('next', 'Weiter')) : modus === 'quiz' ? taste('check', 'Prüfen') + taste('neu', 'Neues Rätsel', 1) : taste('reset', 'Zurücksetzen', 1);
+    if (modus === 'zeig') { $('[data-b=back]').disabled = nr === 0; if (offen) $('[data-b=zeigen]').classList.add('zei'); }
+    if (fokus) $('.bt button:last-child').focus();
   }
-  /* weich zu neuen Werten, ein Regler nach dem anderen; Schalter springen sofort um, ebenso ein neues Beispiel mit mehreren Änderungen */
-  function fahre(ziel, sprung) {
+  /* weich zu neuen Werten, ein Regler nach dem anderen; Schalter springen sofort um */
+  function fahre(ziel, ende) {
     const me = ++lauf, von = v, bis = Object.assign({}, v, ziel), W = E.regler.filter(r => !near(von[r.id], bis[r.id])), n = W.length; let t0 = 0;
-    if (ruhig() || !n || (sprung && n > 1)) { v = bis; malen(); return; }
+    if (ruhig() || !n) { v = bis; malen(); if (ende) ende(); return; }
     const tick = t => {
       if (me !== lauf || !el.isConnected) return;
-      if (!t0) t0 = t; const u = Math.min(n, (t - t0) / (n > 1 ? 900 : 1300)); v = Object.assign({}, bis);
+      if (!t0) t0 = t; const u = Math.min(n, (t - t0) / (n > 1 ? 900 : 1600)); v = Object.assign({}, bis);
       if (u < n) W.forEach((r, i) => { const w = Math.max(0, Math.min(1, u - i)); v[r.id] = von[r.id] + (bis[r.id] - von[r.id]) * w * w * (3 - 2 * w); });
-      malen(); if (u < n) requestAnimationFrame(tick);
+      malen(); if (u < n) requestAnimationFrame(tick); else if (ende) ende();
     };
     requestAnimationFrame(tick);
   }
   /* Text und Gleichung gehören schon zum Ziel, während sich das Bild noch bewegt */
-  function zu(ziel, sprung) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel, sprung); }
-  function schritt(n) { const sprung = !!E.folge[Math.max(n, nr)].neu; nr = n; zu(Object.assign(start(E), E.folge[n].v), sprung); $('.tx').scrollTop = 0; }
+  function zu(ziel) { const alt = v; v = ziel; sagen(); tasten(); v = alt; fahre(ziel); }
+  const stand = n => Object.assign(start(E), E.folge[n].v);
+  /* Vorführung: Text zuerst; was sich im Bild ändert, kommt erst mit zeigen() */
+  function schritt(n, zurueck) {
+    lauf++; fertig = null; el.classList.remove('an'); nr = n; offen = !zurueck && bewegt(E, n); v = stand(offen ? n - 1 : n);
+    malen(); sagen(); tasten(); $('.tx').scrollTop = 0;
+  }
+  function zeigen() {
+    offen = false; el.classList.add('an');
+    fertig = () => { lauf++; fertig = null; el.classList.remove('an'); v = stand(nr); malen(); sagen(); tasten(); $('.tx').scrollTop = 999; };
+    if (!ruhig()) tasten(); fahre(stand(nr), fertig);
+  }
   function wechsel(m) {
-    modus = m; urteil = ''; lauf++;
+    modus = m; urteil = ''; lauf++; offen = false; fertig = null; el.classList.remove('an');
     if (m === 'zeig') { schritt(0); return; }
     if (m === 'quiz') { let n, i = 0; do n = E.raetsel(Math.random); while (R && n.t === R.t && JSON.stringify(n.ziel) === JSON.stringify(R.ziel) && ++i < 20); R = n; v = Object.assign(start(E), R.v); }
     else { v = Object.assign({}, v); for (const r of E.regler) v[r.id] = rast(r, v[r.id]); }          // mitten in der Bewegung übernommen
@@ -158,13 +189,14 @@ function mount(el, E, KM) {
     for (const k in neu) if (!ist(k)) { const r = E.regler.find(q => q.id === k); v[k] = r ? rast(r, neu[k]) : neu[k]; }
     urteil = modus === 'quiz' && R.auto && R.ok(v) ? richtig() : ''; malen(); sagen(); if (urteil) unten();
   }
-  const richtig = () => `<p class="ja">Richtig! ${R.lob ? KM(R.lob) : ''}</p>`, unten = () => { $('.tx').scrollTop = 999; };
+  const richtig = () => `<p class="ja">Richtig!</p>${R.lob ? abs(R.lob) : ''}`, unten = () => { $('.tx').scrollTop = 999; };
   el.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.m) { if (b.dataset.m !== modus) wechsel(b.dataset.m); }
     else if (b.dataset.o) setzen({ [b.parentNode.dataset.w]: W.find(q => q.id === b.parentNode.dataset.w).o[+b.dataset.o][0] });
-    else if (b.dataset.b === 'next') schritt(nr + 1);
-    else if (b.dataset.b === 'back') schritt(nr - 1);
+    else if (b.dataset.b === 'zeigen') zeigen();
+    else if (b.dataset.b === 'next') { if (fertig) fertig(); else schritt(nr + 1); }            // während der Bewegung: gleich ans Ende
+    else if (b.dataset.b === 'back') schritt(nr - 1, true);
     else if (b.dataset.b === 'frei') wechsel('frei');
     else if (b.dataset.b === 'neu') wechsel('quiz');
     else if (b.dataset.b === 'reset') zu(start(E));
@@ -182,13 +214,13 @@ function mount(el, E, KM) {
   st.onpointerup = st.onpointercancel = () => { zug = null; st.classList.remove('zug'); };
   schritt(0);
 }
-return { mount, zeichne, zeilen, werte, rast, start, C, near, rund, z, s, pm, gl };
+return { mount, zeichne, zeilen, bewegt, sieht, werte, rast, start, C, near, rund, z, s, pm, gl };
 })();
 if (typeof module !== 'undefined') module.exports = MTE;
 if (typeof module !== 'undefined') { var MTE = require('../../shared/experiment.js'); }
 var MTA = (function () {
 'use strict';
-const { C, near, rund, z, s, pm, gl } = MTE;
+const { C, near, rund, z, s, pm, gl, sieht } = MTE;
 const aus = (zufall, l) => l[Math.floor(zufall() * l.length)];
 const vorz = a => near(a, 1) ? '' : near(a, -1) ? '-' : z(a);
 const lin = (m, n) => near(m, 0) ? z(n) : vorz(m) + 'x' + pm(n);
@@ -203,11 +235,11 @@ const linBr = (p, q, n, nq) => { const m = br(p, q); return p === 0 ? br(n, nq |
 /* Umformung rechts neben der Gleichung: + oder − auf beiden Seiten, Teilen */
 const weg = (a, x) => `${a > 0 ? '-' : '+'}${x ? vorz(Math.abs(a)) + 'x' : z(Math.abs(a))}`;
 const durch = a => `{:}\\,${kl(a)}`;
-const sieht = (o, k) => !o.schritt || o.schritt.z === undefined || o.schritt.z.includes(k);   // was in diesem Schritt zu sehen ist
 const weit = y => `$${z(Math.abs(y))}$ ${y < 0 ? 'nach unten' : 'nach oben'}`;
 
 /* ---------- 1 m und n verändern ---------- */
 const gerade = {
+  worum: 'Die Gleichung einer Geraden hat immer die Form $f(x) = mx + n$. Hier siehst du, was die Zahlen $m$ und $n$ mit der Geraden machen.',
   regler: [{ id: 'm', n: 'Steigung $m$', min: -3, max: 3, step: .5, v: 1 }, { id: 'n', n: 'y-Achsenabschnitt $n$', min: -4, max: 4, step: .5, v: 0 }],
   leg: [[C.blau, 'deine Gerade'], [C.rot, 'Steigungsdreieck']],
   formel: v => `$f(x) = ${lin(v.m, v.n)}$`,
@@ -242,6 +274,7 @@ const gerade = {
 /* ---------- 2 Gerade zeichnen ---------- */
 const teil = (k, i) => Math.max(0, Math.min(1, k - i));                        // wie weit Schritt i + 1 schon gezeichnet ist
 const zeichnen = {
+  worum: 'Aus einer Gleichung soll eine Gerade werden. Dafür brauchst du nur den Startpunkt auf der y-Achse und die Steigung.',
   regler: [{ id: 'k', n: 'Schritt', min: 0, max: 4, step: 1, v: 4 }, { id: 'n', n: '$n$', min: -4, max: 4, step: 1, v: 1 }, { id: 'q', n: 'nach rechts', min: 1, max: 4, step: 1, v: 3 }, { id: 'p', n: 'nach oben', min: -4, max: 4, step: 1, v: 2 }],
   leg: [[C.blau, 'Gerade'], [C.rot, 'Steigungsdreieck'], [C.grau, 'rückwärts', 1]],
   formel: (v, modus) => modus === 'quiz' ? '$f(x) = mx + n$' : `$f(x) = ${linBr(v.p, v.q, v.n)}$`,
@@ -301,6 +334,7 @@ const geradeAB = v => {
     ['Probe mit B', `$f(${v.c}) = ${m} \\cdot ${kl(v.c)}${brPm(N, dx)} = ${v.d}$`]];
 };
 const punkte = {
+  worum: 'Eine Gerade geht durch zwei Punkte $A$ und $B$. Gesucht ist, wie steil sie ist. Das sagt dir die Steigung $m$.',
   rechnung: geradeAB,
   regler: [{ id: 'a', n: '$x_1$', v: 1 }, { id: 'b', n: '$y_1$', v: -1 }, { id: 'c', n: '$x_2$', v: 3 }, { id: 'd', n: '$y_2$', v: 3 }].map(r => Object.assign({ min: -4, max: 4, step: 1 }, r)),
   leg: [[C.blau, 'Gerade durch $A$ und $B$'], [C.rot, 'Steigungsdreieck']],
@@ -350,6 +384,7 @@ const wertAn = v => v.m * v.x + v.n, null0 = v => -v.n / v.m;
 /* Funktionswert mit eingesetzter Zahl, z. B. f(2) = 0,5 · 2 + 1 = 2 */
 const ein = (name, m, n, x) => { const y = m * x + n, knapp = near(m, 0) || (near(m, 1) && near(n, 0)); return `${name}(${z(x)}) ${knapp ? '' : `= ${near(m, 1) ? z(x) : near(m, -1) ? '-' + kl(x) : `${z(m)} \\cdot ${kl(x)}`}${pm(n)} `}${gl(y)} ${z(y)}`; };
 const nullstelle = {
+  worum: 'An einer Geraden kannst du zwei Fragen stellen: Welcher Wert gehört zu einem $x$? Und welches $x$ gehört zu einem Wert?',
   rechnung(v) {
     const L = [['Funktionswert', `$${ein('f', v.m, v.n, v.x)}$`]];
     if (near(v.m, 0)) { L.push(['Nullstelle', near(v.n, 0) ? 'Die Gerade liegt auf der x-Achse. Jede Stelle ist eine Nullstelle.' : `$0 = ${z(v.n)}$ stimmt nie. Es gibt keine Nullstelle.`]); return L; }
@@ -407,6 +442,7 @@ const nullstelle = {
 const fw = x => x + 1, gw = (v, x) => v.m * x + v.n, sx = v => near(v.m, 1) ? null : (v.n - 1) / (1 - v.m);
 const lage = v => near(v.n, 1) ? 'Beide Gleichungen sind gleich. Es ist dieselbe Gerade.' : 'Gleiche Steigung, aber verschiedenes $n$: Die Geraden sind parallel. Es gibt keinen Schnittpunkt.';
 const schnitt = {
+  worum: 'Gesucht ist der Punkt, in dem sich zwei Geraden schneiden. Dort haben beide für dasselbe $x$ denselben Wert.',
   rechnung(v) {
     const x = sx(v), k = 1 - v.m, gl0 = near(v.m, 0), L = [['Gleichsetzen', '$f(x) = g(x)$']], erste = `$x + 1 = ${lin(v.m, v.n)}$ | $${gl0 ? '-1' : weg(v.m, 1)}$\n`;
     if (x === null) { L.push(['Nach x auflösen', erste + (near(v.n, 1) ? '$1 = 1$\nDas stimmt immer. Es ist dieselbe Gerade.' : `$1 = ${z(v.n)}$\nDas stimmt nie. Es gibt keinen Schnittpunkt.`)]); return L; }
@@ -459,6 +495,7 @@ const schnitt = {
 /* ---------- 6 Kerze ---------- */
 const hoehe = (v, t) => Math.max(0, v.h - v.r * t), ende = v => v.h / v.r;
 const kerze = {
+  worum: v => `Eine Kerze ist am Anfang $${z(v.h)}$ cm hoch. Jede Stunde wird sie $${z(v.r)}$ cm kürzer. Wann ist sie abgebrannt?`,
   rechnung(v) { const e = ende(v), y = hoehe(v, v.t);
     return [['Gleichung aufstellen', `Anfangshöhe: $n = ${z(v.h)}$\nJede Stunde weniger: $m = ${z(-v.r)}$\n$f(x) = ${lin(-v.r, v.h)}$`],
       [`Höhe nach ${s(v.t)} h`, v.t > e + 1e-9 ? 'Die Kerze ist schon abgebrannt. Die Gleichung gilt hier nicht mehr.' : `$f(${z(v.t)}) = ${z(-v.r)} \\cdot ${z(v.t)} + ${z(v.h)} ${gl(y)} ${z(y)}$`],

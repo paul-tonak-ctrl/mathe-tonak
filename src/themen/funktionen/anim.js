@@ -5,7 +5,7 @@
 if (typeof module !== 'undefined') { var MTE = require('../../shared/experiment.js'); }
 var MTA = (function () {
 'use strict';
-const { C, near, rund, z, s, pm, gl } = MTE;
+const { C, near, rund, z, s, pm, gl, sieht } = MTE;
 const aus = (zufall, l) => l[Math.floor(zufall() * l.length)];
 const vorz = a => near(a, 1) ? '' : near(a, -1) ? '-' : z(a);
 const lin = (m, n) => near(m, 0) ? z(n) : vorz(m) + 'x' + pm(n);
@@ -20,11 +20,11 @@ const linBr = (p, q, n, nq) => { const m = br(p, q); return p === 0 ? br(n, nq |
 /* Umformung rechts neben der Gleichung: + oder − auf beiden Seiten, Teilen */
 const weg = (a, x) => `${a > 0 ? '-' : '+'}${x ? vorz(Math.abs(a)) + 'x' : z(Math.abs(a))}`;
 const durch = a => `{:}\\,${kl(a)}`;
-const sieht = (o, k) => !o.schritt || o.schritt.z === undefined || o.schritt.z.includes(k);   // was in diesem Schritt zu sehen ist
 const weit = y => `$${z(Math.abs(y))}$ ${y < 0 ? 'nach unten' : 'nach oben'}`;
 
 /* ---------- 1 m und n verändern ---------- */
 const gerade = {
+  worum: 'Die Gleichung einer Geraden hat immer die Form $f(x) = mx + n$. Hier siehst du, was die Zahlen $m$ und $n$ mit der Geraden machen.',
   regler: [{ id: 'm', n: 'Steigung $m$', min: -3, max: 3, step: .5, v: 1 }, { id: 'n', n: 'y-Achsenabschnitt $n$', min: -4, max: 4, step: .5, v: 0 }],
   leg: [[C.blau, 'deine Gerade'], [C.rot, 'Steigungsdreieck']],
   formel: v => `$f(x) = ${lin(v.m, v.n)}$`,
@@ -59,6 +59,7 @@ const gerade = {
 /* ---------- 2 Gerade zeichnen ---------- */
 const teil = (k, i) => Math.max(0, Math.min(1, k - i));                        // wie weit Schritt i + 1 schon gezeichnet ist
 const zeichnen = {
+  worum: 'Aus einer Gleichung soll eine Gerade werden. Dafür brauchst du nur den Startpunkt auf der y-Achse und die Steigung.',
   regler: [{ id: 'k', n: 'Schritt', min: 0, max: 4, step: 1, v: 4 }, { id: 'n', n: '$n$', min: -4, max: 4, step: 1, v: 1 }, { id: 'q', n: 'nach rechts', min: 1, max: 4, step: 1, v: 3 }, { id: 'p', n: 'nach oben', min: -4, max: 4, step: 1, v: 2 }],
   leg: [[C.blau, 'Gerade'], [C.rot, 'Steigungsdreieck'], [C.grau, 'rückwärts', 1]],
   formel: (v, modus) => modus === 'quiz' ? '$f(x) = mx + n$' : `$f(x) = ${linBr(v.p, v.q, v.n)}$`,
@@ -118,6 +119,7 @@ const geradeAB = v => {
     ['Probe mit B', `$f(${v.c}) = ${m} \\cdot ${kl(v.c)}${brPm(N, dx)} = ${v.d}$`]];
 };
 const punkte = {
+  worum: 'Eine Gerade geht durch zwei Punkte $A$ und $B$. Gesucht ist, wie steil sie ist. Das sagt dir die Steigung $m$.',
   rechnung: geradeAB,
   regler: [{ id: 'a', n: '$x_1$', v: 1 }, { id: 'b', n: '$y_1$', v: -1 }, { id: 'c', n: '$x_2$', v: 3 }, { id: 'd', n: '$y_2$', v: 3 }].map(r => Object.assign({ min: -4, max: 4, step: 1 }, r)),
   leg: [[C.blau, 'Gerade durch $A$ und $B$'], [C.rot, 'Steigungsdreieck']],
@@ -167,6 +169,7 @@ const wertAn = v => v.m * v.x + v.n, null0 = v => -v.n / v.m;
 /* Funktionswert mit eingesetzter Zahl, z. B. f(2) = 0,5 · 2 + 1 = 2 */
 const ein = (name, m, n, x) => { const y = m * x + n, knapp = near(m, 0) || (near(m, 1) && near(n, 0)); return `${name}(${z(x)}) ${knapp ? '' : `= ${near(m, 1) ? z(x) : near(m, -1) ? '-' + kl(x) : `${z(m)} \\cdot ${kl(x)}`}${pm(n)} `}${gl(y)} ${z(y)}`; };
 const nullstelle = {
+  worum: 'An einer Geraden kannst du zwei Fragen stellen: Welcher Wert gehört zu einem $x$? Und welches $x$ gehört zu einem Wert?',
   rechnung(v) {
     const L = [['Funktionswert', `$${ein('f', v.m, v.n, v.x)}$`]];
     if (near(v.m, 0)) { L.push(['Nullstelle', near(v.n, 0) ? 'Die Gerade liegt auf der x-Achse. Jede Stelle ist eine Nullstelle.' : `$0 = ${z(v.n)}$ stimmt nie. Es gibt keine Nullstelle.`]); return L; }
@@ -224,6 +227,7 @@ const nullstelle = {
 const fw = x => x + 1, gw = (v, x) => v.m * x + v.n, sx = v => near(v.m, 1) ? null : (v.n - 1) / (1 - v.m);
 const lage = v => near(v.n, 1) ? 'Beide Gleichungen sind gleich. Es ist dieselbe Gerade.' : 'Gleiche Steigung, aber verschiedenes $n$: Die Geraden sind parallel. Es gibt keinen Schnittpunkt.';
 const schnitt = {
+  worum: 'Gesucht ist der Punkt, in dem sich zwei Geraden schneiden. Dort haben beide für dasselbe $x$ denselben Wert.',
   rechnung(v) {
     const x = sx(v), k = 1 - v.m, gl0 = near(v.m, 0), L = [['Gleichsetzen', '$f(x) = g(x)$']], erste = `$x + 1 = ${lin(v.m, v.n)}$ | $${gl0 ? '-1' : weg(v.m, 1)}$\n`;
     if (x === null) { L.push(['Nach x auflösen', erste + (near(v.n, 1) ? '$1 = 1$\nDas stimmt immer. Es ist dieselbe Gerade.' : `$1 = ${z(v.n)}$\nDas stimmt nie. Es gibt keinen Schnittpunkt.`)]); return L; }
@@ -276,6 +280,7 @@ const schnitt = {
 /* ---------- 6 Kerze ---------- */
 const hoehe = (v, t) => Math.max(0, v.h - v.r * t), ende = v => v.h / v.r;
 const kerze = {
+  worum: v => `Eine Kerze ist am Anfang $${z(v.h)}$ cm hoch. Jede Stunde wird sie $${z(v.r)}$ cm kürzer. Wann ist sie abgebrannt?`,
   rechnung(v) { const e = ende(v), y = hoehe(v, v.t);
     return [['Gleichung aufstellen', `Anfangshöhe: $n = ${z(v.h)}$\nJede Stunde weniger: $m = ${z(-v.r)}$\n$f(x) = ${lin(-v.r, v.h)}$`],
       [`Höhe nach ${s(v.t)} h`, v.t > e + 1e-9 ? 'Die Kerze ist schon abgebrannt. Die Gleichung gilt hier nicht mehr.' : `$f(${z(v.t)}) = ${z(-v.r)} \\cdot ${z(v.t)} + ${z(v.h)} ${gl(y)} ${z(y)}$`],
