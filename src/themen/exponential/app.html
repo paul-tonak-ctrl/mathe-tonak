@@ -219,15 +219,7 @@ function applyView(){
 }
 /*@include shared/blatt-pdf.js*/
 
-const films=[...$('ani').querySelectorAll('button')];
-let script;
-function mount(el,i){
-  if(!script)script=new Promise((ok,fail)=>{
-    const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{script=null;s.remove();fail()};document.head.appendChild(s);
-  });
-  return script.then(()=>{if(el.isConnected)MTA.mount(el,i,KM)});
-}
-films.forEach((b,i)=>b.onclick=()=>MTH.film({title:b.textContent,anim:el=>mount(el,i)}));
+/*@include shared/animation-laden.js*/
 function helpFig(t,done){
   if(!t.graph)return t.table?MTH.figHTML('',null,tableHTML(t,done)):'';
   const {svg,data}=figure(t,done);

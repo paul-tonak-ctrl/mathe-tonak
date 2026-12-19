@@ -61,6 +61,7 @@ Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss 
 - [~] Kleine **Animationen** in der Hilfe („Animation ansehen“): Trigonometrische Funktionen fertig als Vorschau, Allgemeine Form (S1, S2) und Einheitskreis → Lösungen (S3, S4). **(P)** ansehen
 - [x] **Rechnung in der Animation „Schnittpunkte“** (18.12.2026) · Zum Auf- und Zuklappen, passt sich der eingestellten Geraden an, im Rätsel ausgeblendet (`rechnung` in `experiment.js`)
 - [x] **Animationen überarbeitet** (18.12.2026) · Quadratische Funktionen (Parabel verändern, Schnittpunkte, Durchfahrt) und Exponentialfunktionen (Plus oder mal?, Grenze erreichen, Kurve verändern, Was ist der Logarithmus?) mit Vorführung, Selbst probieren und Rätsel. **(P)** ansehen
+- [x] **Animationen Lineare Funktionen** (19.12.2026) · Klasse 8 und 10: m und n verändern, Gerade zeichnen, Steigung aus zwei Punkten, Funktionswert und Nullstelle, Schnittpunkt zweier Geraden, Kerze. Über dem Blatt und in der Hilfe zur passenden Aufgabe. Noch ohne Animation: Normale, Steigung in Prozent, Steigungswinkel. **(P)** ansehen
 - [ ] Weitere Animationen aus Pauls Material: Modellieren (S5); Riesenrad, Bogenmaß und die übrigen eher auf einer eigenen Seite zum Entdecken
 - [x] Gleichungen: zu breite Lösungszeilen werden im Feld etwas kleiner gesetzt (14.12.2026)
 - [x] Quadratische Funktionen: bei „Zeichnen und Ablesen“ mit 12 Aufgaben bleibt manchmal ein Viertel einer Seite frei (Paul: in Ordnung)

@@ -328,7 +328,7 @@ var MT_THEMEN = {
     { k: 8, titel: 'Klasse 8', bereiche: [
       { titel: 'Themen der Klasse 8', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 7, slug: 'lineare-funktionen', titel: 'Lineare Funktionen', text: 'Steigung, Graph zeichnen, Funktionsgleichung aufstellen, Nullstelle, Schnittpunkt, Sachaufgaben', fertig: true, version: 1, eingefroren: false, vorlage: 'funktionen' },
-        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Gleichsetzen, Einsetzen, Addieren und Subtrahieren. Auch mit drei Variablen.', fertig: true, version: 1, eingefroren: false }
+        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false }
       ] }
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
@@ -384,6 +384,8 @@ if (typeof module !== 'undefined') module.exports = MT_THEMEN;
 var MTC = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
+// Ab #9b müssen auch auf anderen Themenseiten Buchstaben eingegeben werden können.
+if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
@@ -2714,6 +2716,7 @@ async function doPDF(mode,btn){
 }
 $('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.currentTarget);
 
+/* Animationen mit shared/experiment.js: Knöpfe über dem Blatt; anim.js lädt erst beim ersten Klick. Braucht $, KM, MTH. */
 const films=[...$('ani').querySelectorAll('button')];
 let script;
 function mount(el,i){
@@ -2766,8 +2769,8 @@ function openNr(raw){
   if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
     if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
     return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}
-  if(p.ver!==VER)return 'Diese Blattnummer gibt es nicht.';   // ältere Versionen: alten Generator nachladen (CLAUDE.md, Versionen)
-  const s=MT.decode(p.code);if(!s)return 'Diese Blattnummer gibt es nicht.';
+  const s=p.id===null||p.ver===VER?MT.decode(p.code):p.ver===1&&MT.previous?.(p.code);
+  if(!s)return 'Diese Blattnummer gibt es nicht.';
   st=s;controls();build();return 'Blatt #'+NR()+' geöffnet.';
 }
 $('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};

@@ -30,8 +30,8 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
-| `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
-| `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen; geprüft von `test/shared/anim.js` |
+| `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
+| `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Klasse 8 Lineare Funktionen nutzt die `anim.js` aus `funktionen/` mit; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
 | `build.js` | Baut `docs/index.html` und `docs/<klasse>/<slug>/index.html` für jedes fertige Thema; setzt `/*@include …*/`, `/*GEN*/`, `%BASE%`, `%PDF%` ein |
 | `docs/` | Fertige Website, dazu gemeinsam `katex/` (KaTeX 0.16.47 + Schriften) und `lib/` (pdf-lib, nur noch für die lokalen Umfrage-Skripte in `material/`, die Website lädt es nicht) |

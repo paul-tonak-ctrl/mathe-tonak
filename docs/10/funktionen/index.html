@@ -193,7 +193,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 @keyframes mkin{from{opacity:0}}
 @media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
 .out .schr{margin:8px 0;padding-left:22px}.out .schr li{margin:7px 0}.out .schr li:last-child{font-weight:600}.out .schr .sol{margin:2px 0}   /* Lösung in kleinen Schritten (L15), der neue Schritt ist fett */
-.seg[hidden]{display:none}.pan h3[hidden]+.seg[hidden]+h3{margin-top:0}                 /* Klasse 8: ohne Auswahl der Funktionsart */
+.seg[hidden],.ani[hidden]{display:none}.pan h3[hidden]+.seg[hidden]+h3{margin-top:0}                 /* Klasse 8: ohne Auswahl der Funktionsart */
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
@@ -298,6 +298,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 </div>
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle, auf die Punkte und auf Geraden klicken.</span></p>
+<div class="ani" id="ani"><b class="t">Animationen</b><button>m und n verändern</button><button>Gerade zeichnen</button><button>Steigung aus zwei Punkten</button><button>Funktionswert und Nullstelle</button><button>Schnittpunkt zweier Geraden</button><button>Kerze</button></div>
 <details class="yf"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> <i>y</i> oder <i>f</i>(<i>x</i>): Was ist der Unterschied?</summary>
 <p>Beides bedeutet dasselbe: den Wert, der beim Einsetzen von <i>x</i> herauskommt. Auf den Blättern kommt mal die eine, mal die andere Schreibweise vor.</p>
 <p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
@@ -331,7 +332,7 @@ var MT_THEMEN = {
     { k: 8, titel: 'Klasse 8', bereiche: [
       { titel: 'Themen der Klasse 8', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 7, slug: 'lineare-funktionen', titel: 'Lineare Funktionen', text: 'Steigung, Graph zeichnen, Funktionsgleichung aufstellen, Nullstelle, Schnittpunkt, Sachaufgaben', fertig: true, version: 1, eingefroren: false, vorlage: 'funktionen' },
-        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Gleichsetzen, Einsetzen, Addieren und Subtrahieren. Auch mit drei Variablen.', fertig: true, version: 1, eingefroren: false }
+        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false }
       ] }
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
@@ -387,6 +388,8 @@ if (typeof module !== 'undefined') module.exports = MT_THEMEN;
 var MTC = (function () {
 'use strict';
 const $ = id => document.getElementById(id);
+// Ab #9b müssen auch auf anderen Themenseiten Buchstaben eingegeben werden können.
+if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
@@ -4474,6 +4477,7 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function applyView(){
+  $('ani').hidden=(st.ty?artOf(st.ty):st.art)===2;            // Blätter nur mit Parabeln: keine Animationen zu Geraden
   MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.items[0].ks));
   $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
@@ -4646,9 +4650,22 @@ const TIPN={
 };
 /* ausgefüllte Tabelle am Ende des Lösungswegs (L13) */
 const lueckHTML=t=>t.typ==='L13'?`<h4>Ausgefüllt</h4><div class="fig"><div class="pg">${tabHTML(t,1)}</div></div>`:'';
+/* Animationen mit shared/experiment.js: Knöpfe über dem Blatt; anim.js lädt erst beim ersten Klick. Braucht $, KM, MTH. */
+const films=[...$('ani').querySelectorAll('button')];
+let script;
+function mount(el,i){
+  if(!script)script=new Promise((ok,fail)=>{
+    const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{script=null;s.remove();fail()};document.head.appendChild(s);
+  });
+  return script.then(()=>{if(el.isConnected)MTA.mount(el,i,KM)});
+}
+films.forEach((b,i)=>b.onclick=()=>MTH.film({title:b.textContent,anim:el=>mount(el,i)}));
+/* Animation zur Aufgabe: Nummer des Knopfs, Varianten (L14graph) gehen vor. Keine für Parabeln, Normale, Prozent und Winkel */
+const FILM={L1:0,L2:1,L3:0,L4:2,L5:2,L6:3,L7:3,L8:4,L9p:0,L12:5,L13:3,L13tabelle:2,L13aenderung:2,L14:2,L14graph:0,L15:1,L15punkte:2,L16:0,L16linear:-1,L16nullst:3,L16ws:2,L17:5,L18:0,L19:3,L20:0,L21:4,L22:2,L23:4,L24:2,L24loesen:3};
+const filmOf=t=>FILM[t.typ+t.v]??FILM[t.typ]??-1;
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,GEXPL[x.g.type]||MTT.EXPL[x.g.type]);
-  const t=x.t,id=t.typ,draw=t.kind==='draw',bl=draw?null:MTB.bild(t),sr=MTB.schritte(t),kopf=e=>(e.kontext?SA(KM(e.kontext).replace(/\n/g,'<br>'))+'<br>':TXT(e)?SA(KM(TXT(e)))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
+  const t=x.t,id=t.typ,fi=filmOf(t),draw=t.kind==='draw',bl=draw?null:MTB.bild(t),sr=MTB.schritte(t),kopf=e=>(e.kontext?SA(KM(e.kontext).replace(/\n/g,'<br>'))+'<br>':TXT(e)?SA(KM(TXT(e)))+'<br>':'')+(e.kontext?'<b>'+ABC[e.k]+')</b> ':'')+qHTML(e)+(e.kind==='tab'?`<div class="tabk"><div class="pg">${tabHTML(e)}</div></div>`:'');
   return {head:t.v===undefined?SA(KM(TY(id).txt))+(t.q?'<br>'+qHTML(t):''):kopf(t),typ:esc(TY(id).name)+' · '+DIFF[st.d],expl:EXPL[id+(id==='L17'?'':t.v===undefined?'':t.v)+(t.kontext?'abcd'[t.k]:'')],tip:TIP(t),
     n:draw?t.tab.xs.length+1:sr?sr.length:t.sol.length,
     step:(k,done)=>sr?srHTML(t,sr,k,done)+(done?bildHTML(bl,t):''):draw?drawHTML(t,k,done)+(done?`<p class="fin">${FIN[id]}</p>`:'')
@@ -4661,7 +4678,8 @@ function helpView(x){
     ex:e=>(e.v===undefined?`<p>${SA(KM(TY(id).txt))}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`:`<div>${kopf(e)}</div>`)+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+skHTML(e)+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)+(e.tab?lueckHTML(e):'')),
     exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
       const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},HINT(e))},
-    whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'||id==='L23'?2:1;st.seed=zufall();controls();build()}};
+    whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'||id==='L23'?2:1;st.seed=zufall();controls();build()},
+    animT:films[fi]?.textContent,anim:fi<0?null:el=>mount(el,fi)};
 }
 /* Klick auf dem Lösungsblatt in Wertetabelle, auf einen Punkt oder die Gerade: direkt dort zeigen (auf dem Handy zu klein, dort öffnet sich die Hilfe) */
 function sheetClick(e,x){
@@ -4682,8 +4700,8 @@ function openNr(raw){
   if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
     if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
     return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}
-  if(p.ver!==VER)return 'Diese Blattnummer gibt es nicht.';   // ältere Versionen: alten Generator nachladen (CLAUDE.md, Versionen)
-  const s=MT.decode(p.code);if(!s)return 'Diese Blattnummer gibt es nicht.';
+  const s=p.id===null||p.ver===VER?MT.decode(p.code):p.ver===1&&MT.previous?.(p.code);
+  if(!s)return 'Diese Blattnummer gibt es nicht.';
   st=s;controls();build();return 'Blatt #'+NR()+' geöffnet.';
 }
 $('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};

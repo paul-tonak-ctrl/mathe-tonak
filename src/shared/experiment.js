@@ -1,4 +1,4 @@
-/* mathe-tonak · Baustein für Animationen im großen Fenster (MTE), bisher Quadratische Funktionen und Exponentialfunktionen.
+/* mathe-tonak · Baustein für Animationen im großen Fenster (MTE), bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen.
    build.js setzt ihn in die anim.js des Themas ein, er lädt deshalb erst beim Klick. Braucht MTK (koord.js).
    MTE.mount(el, E, KM) baut ein Experiment auf, immer mit denselben drei Teilen:
      Vorführung        E.folge: Schritte { v: Werte, t: Text }; die Werte laufen weich zum nächsten Schritt
@@ -7,7 +7,7 @@
    Ein Experiment:
      regler: [{ id, n: Name, min, max, step | list, v: Start, e: Einheit }],  wahl: [{ id, n, o: [[Wert, Text], …], v }]
      bild(v, { modus, ziel }) -> { spec für MTK, hinter(X, Y), vor(X, Y), marken: [{ x, y, t, col, pos }], griffe: [{ x, y, col, zieh(x, y) -> Werte }] }
-     formel(v), text(v), leg: [[Farbe, Text, gestrichelt]], unter(v): HTML unter dem Bild (freiwillig)
+     formel(v, modus), text(v), leg: [[Farbe, Text, gestrichelt]], unter(v): HTML unter dem Bild (freiwillig)
      rechnung(v) -> [[Überschrift, Text], …]: Rechnung zum Auf- und Zuklappen unter dem Bild, im Rätsel ausgeblendet (freiwillig)
    Texte mit $Formeln$. Bild, Text und Tasten haben feste Plätze, damit beim Verstellen nichts wackelt. */
 var MTE = (function () {
@@ -84,7 +84,7 @@ function mount(el, E, KM) {
   const abs = t => t.split('\n').map(a => `<p>${KM(a)}</p>`).join('');
   function sagen() {
     if (E.rechnung) { $('details').hidden = modus === 'quiz'; $('.ze').innerHTML = E.rechnung(v).map(r => `<b>${r[0]}</b><div>${abs(r[1])}</div>`).join(''); }
-    $('.fo').innerHTML = `<div>${KM(E.formel(v))}</div>`;
+    $('.fo').innerHTML = `<div>${KM(E.formel(v, modus))}</div>`;
     $('.tx').innerHTML = modus === 'zeig' ? `<div class="nr">Schritt ${nr + 1} von ${E.folge.length}</div>` + abs(E.folge[nr].t) : modus === 'quiz' ? abs(R.t) + urteil : abs(E.text(v));
   }
   function tasten() {
