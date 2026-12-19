@@ -49,7 +49,7 @@ add(6,'G03','Gerade und Parabel','Setze $f(x)=g(x)$.','Löse die Differenzgleich
 add(6,'G04','Lage der Geraden','Wie viele gemeinsame Punkte gibt es?','Untersuche die Differenz beider Terme oder zähle am Bild.','Bei genau einem gemeinsamen Punkt ist die Gerade Tangente.');
 add(5,'H03','Brückenbogen aufstellen','Markiere Mitte und beide Enden.','Setze den Scheitelpunkt und einen Endpunkt in die Scheitelpunktform ein.','Die Spannweite ist doppelt so groß wie der Abstand zur Mitte.');
 add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine x-Koordinate um und setze sie ein.','Die Entfernung vom Rand ist nicht der Abstand zur Mitte.');
-add(3,'H08','Höchster Punkt','Suche den Scheitelpunkt der Flugbahn.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
+add(3,'H08','Höchster Punkt','Suche den Scheitelpunkt des Graphen.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
 add(4,'H09','Landung und Zielhöhe','Setze die Zielhöhe für $h(t)$ ein.','Löse mit der pq-Formel und prüfe die Zeiten am Modell.','Der Flug beginnt erst bei null Sekunden.');
 
 

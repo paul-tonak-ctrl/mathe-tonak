@@ -1,7 +1,7 @@
 /* mathe-tonak · Baustein Skizzen zu Sachaufgaben (MTZ). Regeln: AGENTS.md, „Skizzen zu Sachaufgaben“.
    Grün = gegeben, Orange = gesucht. Ohne fertig steht überall „?“, wo gerechnet wird; mit fertig stehen dort die Ergebnisse.
    Werkzeuge: svg, t (Text), hoch und quer (Maßpfeile), punkt, strich, bogen (Brücke), text (Erklärung darunter).
-   Fertige Skizzen: zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel. Jede liefert { svg, text }. Geprüft von test/shared/skizze.js. */
+   Fertige Skizzen: zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel, flug (Graph über der Zeit), zeitstrahl, spannen. Jede liefert { svg, text }. Geprüft von test/shared/skizze.js. */
 var MTZ = (function () {
 'use strict';
 const C = { gruen: '#14685b', rot: '#b03c08', grau: '#4a5768', boden: '#354658', blau: '#2d69af' };
@@ -131,6 +131,65 @@ function winkel(b, fertig) {
   return { svg: svg(200, (b.strasse ? 'Straße' : 'Gerade') + ' mit Steigungsdreieck und Steigungswinkel α an der Waagerechten.', h),
     text: text(W ? `die Steigung: ${b.unten}${b.einheit} nach rechts, ${z(b.seite)}${b.einheit} nach oben.` : 'der Winkel α zwischen Gerade und x-Achse.', W ? 'der Winkel α.' : 'die Höhe m im Steigungsdreieck, wenn du 1 nach rechts gehst.', 'tan α ist die Höhe geteilt durch die waagerechte Strecke. Rechnest du mit tan oder mit tan⁻¹?') };
 }
-return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel };
+/* Höhe über der Zeit (Wurf, Rakete): der Graph, nicht die Flugbahn.
+   b: { start: Anfangshöhe, gipfel: { t, h } (gesucht), gewinn: Höhengewinn gesucht, stumm: Anfangshöhe weder gegeben noch gefragt, ziel: Höhe, zeiten: [Zeiten zur Zielhöhe] } */
+function flug(b, fertig) {
+  const L = 40, o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, m = b.start ? 138 : 151, w = 262 - m;
+  const hy = u => G - S * (1 - ((u - m) / w) ** 2), anteil = v => G - S * v, y0 = hy(L), za = b.zeiten && b.ziel ? (b.zeiten.length > 1 ? .6 : .18) : 0;
+  const zeit = (v, n) => 't' + n + ' ' + (fertig ? (Math.abs(v - +v.toFixed(2)) > 1e-9 ? '≈ ' : '= ') + z(+v.toFixed(2)) + ' s' : '= ?');
+  let h = pfad(`M${L} ${G}V18M${L - 5} 26L${L} 17L${L + 5} 26`, C.boden, 2.5) + pfad(`M${L} ${G}H332M325 ${G - 5}L333 ${G}L325 ${G + 5}`, C.boden, 2.5) + t(50, 27, 'h in m', { g: 15 }) + t(332, G - 9, 't in s', { a: 'end', g: 15 });
+  h += pfad(`M${L} ${r(y0)}Q${r((L + 262) / 2)} ${r(y0 - 2 * S * (m - L) / w * (262 - L) / (2 * w))} 262 ${G}`, C.blau, 3.5);
+  const unten = (u, v, n = '') => t(u, G + 24, zeit(v, n), { a: 'middle', ...o });
+  if (b.gipfel) {
+    h += hoch(m, G - S, G, C.rot) + punkt(m, G - S, C.rot) + t(m + 10, 117, (fertig ? z(b.gipfel.h) : '?') + ' m', o) + unten(m, b.gipfel.t);
+    if (b.gewinn) h += strich(m, G - S, 276, G - S, C.grau, 1.5, 1) + strich(L, y0, 276, y0, C.grau, 1.5, 1) + hoch(270, G - S, y0, C.rot) + t(278, 100, (fertig ? z(b.gipfel.h - b.start) : '?') + ' m', o);
+  }
+  if (b.stumm) h += t(50, G - 10, 'Start', { c: C.grau, g: 15 }) + punkt(L, y0, C.grau);
+  else if (b.start) {
+    const f = b.gewinn ? o : g;
+    h += hoch(52, y0, G, f.c) + t(61, y0 + 19, (b.gewinn && !fertig ? '?' : z(b.start)) + ' m', f) + punkt(L, y0, f.c);
+  } else h += punkt(L, G, C.gruen);
+  if (b.zeiten) {
+    const y = anteil(za), us = b.zeiten.map((v, i) => m + (b.zeiten.length > 1 && !i ? -1 : 1) * w * Math.sqrt(1 - za));
+    if (za) h += strich(L, y, 284, y, C.gruen, 2, 1) + (us.length > 1 ? t(m, y - 8, z(b.ziel) + ' m', { a: 'middle', ...g }) : t(264, y - 7, z(b.ziel) + ' m', g));
+    us.forEach((u, i) => { h += (za ? strich(u, y, u, G, C.rot, 2, 1) : '') + punkt(u, y, C.rot) + unten(u, b.zeiten[i], us.length > 1 ? '₁₂'[i] : ''); });
+  }
+  const zwei = b.zeiten && b.zeiten.length > 1;
+  return { svg: svg(214, 'Graph der Höhe über der Zeit. ' + (b.gipfel ? 'Markiert ist der höchste Punkt.' : zwei ? 'Markiert sind zwei Zeitpunkte mit derselben Höhe.' : za ? 'Markiert ist der Zeitpunkt, zu dem die Zielhöhe beim Sinken erreicht wird.' : 'Markiert ist die Landung.'), h),
+    text: text(b.gipfel ? (b.start && !b.gewinn && !b.stumm ? 'die Höhe beim Start.' : '') : za ? (b.start ? 'die Höhe beim Start und die Höhe, die erreicht werden soll.' : 'die Höhe, die erreicht werden soll.') : b.start ? 'die Höhe beim Start. Am Boden ist die Höhe 0 m.' : 'Start und Landung am Boden. Dort ist die Höhe 0 m.',
+      b.gipfel ? 'der höchste Punkt: wann er erreicht wird und wie hoch er liegt.' + (b.gewinn ? ' Dazu die Höhe beim Start und der Unterschied der beiden Höhen.' : '') : zwei ? 'die beiden Zeitpunkte, einmal beim Steigen und einmal beim Sinken.' : za ? 'der Zeitpunkt, zu dem die Höhe beim Sinken erreicht wird.' : 'der Zeitpunkt der Landung.',
+      b.gipfel ? 'Wie heißt dieser Punkt bei einer Parabel?' + (b.gewinn ? ' Welche Zahl setzt du beim Start für t ein?' : '') : 'Welche Zahl setzt du für h(t) ein?' + (zwei ? '' : ' Die Gleichung hat zwei Lösungen. Welche passt zur Aufgabe?'),
+      'Das ist der Graph, nicht der Weg durch die Luft: Nach rechts läuft die Zeit. Das Bild ist nicht maßstabsgetreu.') };
+}
+/* Zeitstrahl mit Halbierungen oder Verdopplungen. Vorher steht nicht da, wie oft. b: { a: Anfangswert, T, n: Perioden, b: 2 oder 0.5, ende: Zeitangabe der Aufgabe } */
+function zeitstrahl(b, fertig) {
+  const L = 78, R = fertig ? 310 : 296, A = 112, o = { a: 'middle', c: C.rot, f: 1 }, g = { a: 'middle', c: C.gruen, f: 1 }, auf = b.b > 1, kurz = fertig || b.n === 1;
+  const schritt = (x, e, s) => pfad(`M${r(x + 3)} ${A - 10}Q${r((x + e) / 2)} ${A - 66} ${r(e - 3)} ${A - 10}`, C.gruen) + pfad(`M${r(e - 11)} ${A - 14}L${r(e - 3)} ${A - 10}L${r(e - 3)} ${A - 20}`, C.gruen) + t((x + e) / 2, A - 46, s, { ...g, g: 15 });
+  const marke = (x, zeit, wert, fz, fw) => strich(x, A - 6, x, A + 6, C.boden, 2.5) + t(x, A + 26, zeit, { ...fz, g: fertig ? 14 : 16 }) + t(x, A + 52, wert, { ...fw, g: fertig ? 14 : 16 });
+  const wort = auf ? 'verdoppelt' : 'halbiert';
+  let h = pfad(`M${L - 8} ${A}H${kurz ? R + 18 : 190}`, C.boden, 2.5) + (kurz ? '' : strich(190, A, 258, A, C.boden, 2.5, 1) + pfad(`M258 ${A}H${R + 18}`, C.boden, 2.5)) + pfad(`M${R + 12} ${A - 5}L${R + 20} ${A}L${R + 12} ${A + 5}`, C.boden, 2.5);
+  h += t(6, A + 26, 'Zeit', { c: C.grau, g: 14 }) + t(6, A + 52, 'in mg', { c: C.grau, g: 14 });
+  if (fertig) for (let i = 0; i <= b.n; i++) {
+    const x = L + (R - L) * i / b.n;
+    h += marke(x, z(i * b.T) + ' h', z(b.a * b.b ** i), g, i ? o : g) + (i < b.n ? schritt(x, L + (R - L) * (i + 1) / b.n, auf ? '· 2' : ': 2') : '');
+  } else {
+    h += marke(L, '0 h', z(b.a), g, g);
+    if (b.n === 1) h += schritt(L, R, wort) + marke(R, b.ende, '?', g, o);
+    else h += schritt(L, 168, wort) + marke(168, z(b.T) + ' h', '?', g, o) + t(232, A - 22, 'wie oft?', { ...o, g: 15 }) + marke(R, b.ende, '?', g, o);
+  }
+  return { svg: svg(172, `Zeitstrahl: Nach jeweils ${z(b.T)} Stunden hat sich der Bestand ${wort}. Am Anfang sind es ${z(b.a)} Milligramm.`, h),
+    text: text(`der Anfangswert, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am Ende da ist.`,
+      /min/.test(b.ende) ? 'Die Zeiten haben verschiedene Einheiten. Was rechnest du zuerst um? Wie oft passt die eine Zeit in die andere?' : b.n === 1 ? 'Wie viele Schritte sind es bis zum Ende?' : `Wie oft passen ${z(b.T)} h in die gesamte Zeit?`) };
+}
+/* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. b: { oben: { dauer, was }, unten: { dauer, offen, was } mit [Gesuchtem] in Klammern, dann, gegeben, gesucht, fest: unten ist sicher kürzer } */
+function spannen(b, fertig) {
+  const A = 30, k = 270 / Math.max(b.oben.dauer, b.unten.dauer), zeile = (fertig ? b.unten.was : b.unten.offen).replace(/\[(.*?)\]/, `<tspan fill="${C.rot}">$1</tspan>`), w = fertig ? [b.oben.dauer * k, b.unten.dauer * k] : b.fest ? [270, 100] : [150, 270];
+  let h = strich(A, 24, A, 140, C.boden, 2.5) + t(A + 2, 160, 'Anfang', { a: 'start', c: C.grau, g: 15 });
+  h += t(A + 10, 46, b.oben.was, { c: C.gruen, f: 1 }) + quer(62, A, A + Math.max(w[0], 12), C.gruen) + t(A + 10, 106, zeile, { c: C.gruen, f: 1 });
+  h += fertig || b.fest ? quer(122, A, A + Math.max(w[1], 12), C.rot) : strich(A, 122, A + w[1], 122, C.rot, 2.2, 1);
+  return { svg: svg(158, `Zwei Zeitspannen mit demselben Anfang. ${b.oben.was}. ${(fertig ? b.unten.was : b.unten.offen).replace(/[[\]]/g, '')}.`, h),
+    text: text(b.gegeben, b.gesucht, b.dann, b.fest ? 'Die Skizze ist nicht maßstabsgetreu.' : 'Die Skizze ist nicht maßstabsgetreu. Welche Zeit länger ist, zeigt erst deine Rechnung.') };
+}
+return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel, flug, zeitstrahl, spannen };
 })();
 if (typeof module !== 'undefined') module.exports = MTZ;

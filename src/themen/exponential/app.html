@@ -224,7 +224,10 @@ function applyView(){
 /*@include shared/blatt-pdf.js*/
 
 /*@include shared/animation-laden.js*/
+/*@include shared/skizze.js*/
+/*@include themen/exponential/skizzen.js*/
 function helpFig(t,done){
+  const s=skizzeE(t,done);if(s)return MTH.figHTML(s.svg);
   if(!t.graph)return t.table?MTH.figHTML('',null,tableHTML(t,done)):'';
   const {svg,data}=figure(t,done);
   return MTH.figHTML(svg,done&&data.xs.length?data:null,tableHTML(t,done));
@@ -238,6 +241,7 @@ function helpView(x){
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=b.film>=0?b.film:/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1;
   return {head:text((t.story?t.story+'\n':'')+t.q),typ:b.name+' · '+DIFF[st.d],
+    skizze:skizzeE(t)&&(()=>{const s=skizzeE(t);return MTH.figHTML(s.svg)+s.text}),
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},

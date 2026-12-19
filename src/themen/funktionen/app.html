@@ -358,7 +358,7 @@ function skizze(t){
 }
 /*@include shared/skizze.js*/
 /*@include themen/funktionen/skizzen.js*/
-const skHTML=(t,done)=>skizzeF(t)?MTH.figHTML(skizzeF(t,done).svg):t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
+const skHTML=(t,done)=>done&&t.typ==='Q10'&&t.giv.v<2?'':skizzeF(t)?MTH.figHTML(skizzeF(t,done).svg):t.typ==='L10'?`<h4>Skizze</h4>${skizze(t)}<p class="fin" style="font-size:13px">Nicht maßstabsgetreu: Echte Straßen sind viel flacher.</p>`:'';
 const bildHTML=(b,t)=>b?`<h4>${t.kind==='read'?'Nachprüfen':t.kind==='plot'?'So sieht es aus':'Im Bild'}</h4>${MTH.figHTML(MTK.draw(b.spec).svg,b.f)}`:'';
 /* Zeichnen ohne Wertetabelle (L15) und Graphen verstehen (L18–L21): kleine Schritte, das Bild wächst mit; am Ende dazu, was auf dem Lösungsblatt steht */
 function srHTML(t,sr,k,done){
