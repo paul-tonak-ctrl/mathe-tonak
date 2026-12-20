@@ -142,9 +142,12 @@ button,input{font:inherit;color:inherit}
 .eyes button.letter{width:30px;border-radius:8px;font:bold 12px system-ui;gap:2px}
 .eyes button.letter svg{width:15px}
 .eyes button:hover,.eyes button[aria-pressed=true]{color:white}
+/* nur der erste Schritt ist zu sehen: halb gefüllt */
+.eyes button[aria-pressed=mixed]{background:linear-gradient(#e3edf9 50%,#9fc3ea 50%);color:#0f2a78}.eyes button[aria-pressed=mixed] svg{stroke:currentColor}
 /* Nur im Bildschirmblatt. PDF und Druck verwenden ausschließlich die globale Ansicht. */
 @media screen{
   #pages .einzeln .ls,#pages .einzeln .ks2 .kl{display:block}
+  #pages:not(.show-lsg) .anfang .ls>div:nth-child(n+2){visibility:hidden}
   #pages .einzeln .ks2 .ka{display:none}
   #pages .einzeln .fd::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6)}
   #pages .einzeln .hn,#pages .einzeln .lv,#pages .einzeln .lk i{visibility:visible}
@@ -781,6 +784,8 @@ const scale = () => { const p = $('pages').querySelector('.pg'); return p ? p.ge
 
 /* Das Fragezeichen gehört zur Aufgabe, die Augen zu den einzelnen Rechenfeldern. */
 const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+/* Kurze Aufgaben a) bis d): erster Klick = nur die erste Zeile, zweiter = ganze Lösung, dritter = ausblenden.
+   Bei einer einzigen Zeile und bei „Fehler finden“ (.ff) kommt sofort alles. */
 let eyes;
 /* Stift mit Linie: nur bei Aufgaben mit Skizze (view(x).skizze), zwischen Fragezeichen und Auge */
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 14.5 4.5 18 8 7.5 18.5H4zM12 7l3.5 3.5M11.5 20.5q2.5-3 4.5-.8t4.5-.7"/></svg>';
@@ -796,7 +801,7 @@ function addPens() {
   });
   hintPen.hidden = !pens.children.length;
 }
-let hintPen;
+let hintPen, hintStufen;
 function addEyes() {
   eyes.replaceChildren();
   tasks().forEach(e => {
@@ -804,25 +809,33 @@ function addEyes() {
     const parts = group ? [...e.children] : [e];
     parts.forEach((part, i) => {
       const letter = group ? 'abcd'[i] : '';
-      const label = 'Lösung zu Aufgabe ' + e.dataset.l + letter;
+      const name = 'Aufgabe ' + e.dataset.l + letter, ls = part.querySelector('.ls');
+      const stufen = group && !e.classList.contains('ff') && ls && ls.children.length > 1;
+      let stufe = 0;                                        // 0 zu, 1 erster Schritt, 2 alles
+      const klick = () => stufe === 2 ? 'Lösung zu ' + name + ' ausblenden' : stufe === 1 ? 'Ganze Lösung zu ' + name + ' anzeigen' : (stufen ? 'Ersten Schritt zu ' : 'Lösung zu ') + name + ' anzeigen';
       const b = document.createElement('button');
       b.type = 'button';
       b.innerHTML = EYE + letter;
-      b.setAttribute('aria-label', label);
-      b.setAttribute('aria-pressed', 'false');
-      b.title = label + ' anzeigen';
+      const zeigen = () => {
+        part.classList.toggle('einzeln', stufe > 0);
+        part.classList.toggle('anfang', stufe === 1);
+        b.setAttribute('aria-pressed', stufe === 1 ? 'mixed' : String(stufe === 2));
+        b.setAttribute('aria-label', b.title = klick());
+      };
+      zeigen();
       b.onclick = () => {
         const pages = $('pages');
         // Alle Felder synchron wie auf dem Lösungsblatt messen, bevor der Browser zeichnet.
         pages.classList.add('show-lsg');
         try { MTS.fillSol('pages'); } finally { pages.classList.remove('show-lsg'); }
-        const visible = part.classList.toggle('einzeln');
-        b.setAttribute('aria-pressed', visible);
-        b.title = label + (visible ? ' ausblenden' : ' anzeigen');
+        stufe = stufe === 2 ? 0 : stufen ? stufe + 1 : 2;
+        zeigen();
       };
+      if (stufen) b.dataset.stufen = '';
       eyes.append(b);
     });
   });
+  hintStufen.hidden = !eyes.querySelector('[data-stufen]');
 }
 
 /* ---------- „?“ neben jeder Aufgabe ---------- */
@@ -967,6 +980,8 @@ function init(opt) {
   hintPen = document.createElement('span'); hintPen.innerHTML = ' ' + PEN + ' Der Stift zeigt dir eine Skizze zur Aufgabe.'; hintPen.hidden = true;
   document.querySelector('.hint').append(hintPen);
   document.querySelector('.hint').insertAdjacentHTML('beforeend', ' ' + EYE + ' Mit dem Auge zeigst oder verbirgst du eine einzelne Lösung.');
+  hintStufen = document.createElement('span'); hintStufen.textContent = ' Steht ein Buchstabe dabei, zeigt der erste Klick nur den ersten Schritt, der zweite die ganze Lösung.'; hintStufen.hidden = true;
+  document.querySelector('.hint').append(hintStufen);
   const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
   layer.onclick = go; $('chips').onclick = go;
   $('pages').addEventListener('click', e => {

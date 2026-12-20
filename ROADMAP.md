@@ -113,6 +113,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [~] Eintippen und Testen für Nullprodukt, Umstellen, Ausklammern und Substitution, dazu „Gemischt“ (20.12.2026). **(P)** Tipps ansehen
 - [ ] Üben, Verstehen, Testen auf andere Themen übertragen
 - [x] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
+- [x] **Auge in Stufen** (20.12.2026) – Grundlagen-Training und Terme: erst der erste Schritt, dann die ganze Lösung
 - [x] **Einzellösungen am Blatt** (18.12.2026) – Mit dem Auge lässt sich jede Teilaufgabe unabhängig kontrollieren, auch im Grundlagen-Training. „Neues Blatt“ startet ohne Lösungen. Druck und PDF folgen der gewählten Blattansicht.
 - [x] **Hilfe direkt am Blatt** in allen drei Themen: „?“ an jeder Aufgabe (auch Grundlagen-Training), Lösung in Schritten, Wertetabelle ↔ Punkt
 - [x] Steigungsdreieck, Nullstelle, Schnittpunkt und Lösungen der Sinusgleichungen in der Hilfe anklickbar

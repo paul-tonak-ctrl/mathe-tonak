@@ -64,9 +64,12 @@
 .eyes button.letter{width:30px;border-radius:8px;font:bold 12px system-ui;gap:2px}
 .eyes button.letter svg{width:15px}
 .eyes button:hover,.eyes button[aria-pressed=true]{color:white}
+/* nur der erste Schritt ist zu sehen: halb gefüllt */
+.eyes button[aria-pressed=mixed]{background:linear-gradient(#e3edf9 50%,#9fc3ea 50%);color:#0f2a78}.eyes button[aria-pressed=mixed] svg{stroke:currentColor}
 /* Nur im Bildschirmblatt. PDF und Druck verwenden ausschließlich die globale Ansicht. */
 @media screen{
   #pages .einzeln .ls,#pages .einzeln .ks2 .kl{display:block}
+  #pages:not(.show-lsg) .anfang .ls>div:nth-child(n+2){visibility:hidden}
   #pages .einzeln .ks2 .ka{display:none}
   #pages .einzeln .fd::before{content:"";position:absolute;inset:0;background:rgba(255,255,255,.6)}
   #pages .einzeln .hn,#pages .einzeln .lv,#pages .einzeln .lk i{visibility:visible}
