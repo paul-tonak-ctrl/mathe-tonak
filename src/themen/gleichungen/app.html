@@ -10,6 +10,7 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
 /* Polynomdivision in der Hilfe (schmale Spalte: etwas kleiner, notfalls seitlich schieben) */
 .sol .pd{display:grid;justify-content:start;row-gap:.25em;margin:.3em 0 .6em;font-size:.85em;overflow-x:auto;max-width:100%}
 .sol .pd>span{text-align:right;padding-left:.3em;white-space:nowrap}
@@ -35,21 +36,25 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Gleichungen lösen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+<div class="weg"><b id="wegT">Üben</b><div class="seg" id="sWeg" role="group" aria-labelledby="wegT"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Verfahren</h3><div class="seg" id="sV"></div>
+  <div class="nurdig"><h3>Verfahren</h3><div class="seg"><button type="button" aria-pressed="true">pq-Formel</button></div><p class="note">Die anderen Verfahren gibt es bisher nur auf Papier.</p></div>
+  <div class="nurpap"><h3>Verfahren</h3><div class="seg" id="sV"></div>
   <div id="bW"><h3>Indirektes Verfahren</h3><div class="seg" id="sW"></div></div>
-  <h3>Aufgabenart</h3><div class="seg" id="sF"></div>
+  <h3>Aufgabenart</h3><div class="seg" id="sF"></div></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
-  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <div class="nurpap anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#1-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
-  <div class="msg" id="mOpen"></div>
+  <div class="msg" id="mOpen"></div></div>
 </aside>
 
 <main>
+<section class="ei nurdig" id="ei" aria-label="Aufgabe am Bildschirm"></section>
+<div class="nurpap">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -61,9 +66,9 @@
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help nurpap" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -81,6 +86,8 @@
 </script>
 <script>
 /*GEN*/
+/*@include shared/eintippen.js*/
+/*@include themen/gleichungen/eintippen.js*/
 </script>
 <script>
 {
@@ -116,7 +123,7 @@ function controls(){
   $('anl').checked=anl;
 }
 function save(){try{localStorage.setItem('mathe-tonak-gl',JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
-function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
+function regen(newSeed){if(dig){save();controls();ei.null();return}if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
 /* split: im breiten Feld steht die (letzte) Polynomdivision links, der Rest rechts daneben.
@@ -338,6 +345,18 @@ function helpView(x){
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(sheet.tasks.map(t=>({l:t.label,t})),sheet.grund.map(g=>({l:g.l,g})))});
 
+/* ---------- Üben am Bildschirm: Antwort eintippen, bisher nur pq-Formel (Paul, 20.12.2026) ---------- */
+let dig=false;
+const ei=MTI.start({box:$('ei'),KM,
+  neu(){const t=MT.oneTask('P',st.d,st.tr,Math.floor(Math.random()*1e6)),f=t.kind==='f';
+    return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,
+      text:f?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.',
+      hinweis:'Rechne auf Papier und tippe dein Ergebnis ein. Die Reihenfolge ist egal.'+(st.d<2?'':st.tr?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':' Bleibt eine Wurzel stehen, schreibe sie mit dem Knopf √, zum Beispiel 4+√3.')}},
+  pruefe:(a,n,ein)=>MTPQ.pruefe(a.t,a.tr,n,ein),
+  loesung:a=>solHTML(MT.solveTask(a.t,a.tr))});
+function weg(i){if(i===(dig?1:0)&&sheet)return;dig=i===1;MTH.close();document.documentElement.classList.toggle('dig',dig);wegCtl();if(dig)ei.null();else{controls();build()}}
+const wegCtl=()=>seg('sWeg',['Auf Papier','Am Bildschirm'],()=>dig?1:0,weg);
+
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl=e.target.checked;save();build()};
@@ -354,10 +373,12 @@ function openNr(raw){
 }
 $('fOpen').onsubmit=e=>{e.preventDefault();$('mOpen').textContent=openNr($('iCode').value)};
 window.__mt={pdf:async m=>{const b=await makePDF(m);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)},set:o=>{st=Object.assign(st,o);controls();build()},view:m=>{view=m;controls();applyView()}};
-MTC.themeCtl();controls();
+MTC.themeCtl();controls();wegCtl();
 /* Link mit Blattnummer (z. B. aus der Startseite oder einem QR-Code): ?nr=1-482193 öffnet genau dieses Blatt */
-{const q=new URLSearchParams(location.search).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
+const AUF=location.search;
+{const q=new URLSearchParams(AUF).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
+if(new URLSearchParams(AUF).get('ueben')==='bildschirm')weg(1);   // ?ueben=bildschirm öffnet gleich das Üben am Bildschirm
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
 }

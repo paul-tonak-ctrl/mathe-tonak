@@ -31,6 +31,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
+| `src/shared/eintippen.js`, `eintippen.css` | Baustein „Antwort eintippen“ (`MTI`): Umschalter „Auf Papier / Am Bildschirm“, Eingaben lesen, Hilfe in vier Stufen. Das Thema liefert Aufgabe, Prüfung und Lösungsweg (`src/themen/gleichungen/eintippen.js`, `MTPQ`); geprüft von `test/shared/eintippen.js` |
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
 | `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Klasse 8 Lineare Funktionen nutzt die `anim.js` aus `funktionen/` mit; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
@@ -145,6 +146,15 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Anklickbar in der Hilfe: Scheitelpunkt, Nullstelle, Schnittpunkt, gegebene Punkte, Steigungsdreieck (wandert an der Geraden entlang), Lösungen einer Sinusgleichung, markante Punkte der Sinuskurve.
 - Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
 - „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
+
+## Üben am Bildschirm (Paul, 20.12.2026)
+
+- Ziel je Thema drei Bereiche: **Verstehen** (Animationen, Erklärungen), **Üben** (Auf Papier oder Am Bildschirm), **Testen** (Eintippen ohne Hilfe, Auswertung am Ende). Bisher gibt es nur „Üben“ mit dem Umschalter über den Einstellungen, zuerst bei Gleichungen lösen mit der pq-Formel. Verstehen und Testen erst anzeigen, wenn sie fertig sind.
+- Eingetippt wird nie auf dem Arbeitsblatt. Gerechnet wird auf Papier, eingetippt nur das Ergebnis. Nichts wird gespeichert oder verschickt.
+- **Hilfe in vier Stufen:** stimmt noch nicht → Tipp → Fehlerstelle erklären → ganzer Lösungsweg. Der Schüler klickt jede Stufe selbst an. Macht er einen anderen Fehler, beginnt die Hilfe wieder beim ersten Tipp.
+- Der Tipp passt zum Fehler: `falsch` in `MTPQ` rechnet typische Fehler nach (Vorzeichen von p oder q, nicht geteilt, p nicht halbiert, Wurzel vergessen) und vergleicht. Passt keiner, hilft die Probe oder der erste Schritt. Tipps nennen nie die Lösungen.
+- Richtige Zahl in falscher Form (nicht ausgerechnet, falsch gerundet, gerundet statt mit Wurzel) ist kein Fehler, sondern ein Hinweis. Die Anzahl der Lösungen (zwei, eine, keine) wählt der Schüler selbst, die Reihenfolge ist egal.
+- `?ueben=bildschirm` öffnet die Seite gleich in dieser Ansicht.
 
 ## Skizzen zu Sachaufgaben (alle Themen, Paul 19.12.2026)
 
