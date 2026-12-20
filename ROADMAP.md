@@ -3,6 +3,15 @@
 Stand: 19.12.2026 · Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig.
 Zeichen: `[ ]` offen · `[~]` begonnen · `[x]` erledigt · **(P)** = Paul muss entscheiden oder etwas liefern
 
+## Übergabe für den nächsten Chat · 19.12.2026
+
+Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073` enthalten. Die Sitzungsprotokolle werden zum Weiterarbeiten nicht benötigt.
+
+- **Umfang** · Variante B (`2f4180e`) ergänzt 48 quadratische und 43 exponentielle Aufgabentypen sowie je fünf Experimente. Das [Aufgabenregister](steckbriefe/aufgabenregister.md) führt alle 204 Katalogziele, darunter 176 auswählbare Typen und 28 begründete Rückstellungen oder Verweise. Bei der Planung der Oberstufe diese Verweise prüfen.
+- **Pauls Rückmeldung** · Die Durchfahrt braucht vollständige Sätze, Rechenplatz und eine aufgabenbezogene Skizze. Bei der Halbwertszeit bleibt der Ansatz mit t geteilt durch die Dauer des Zeitabschnitts. Die Hilfe erklärt jetzt die Zwischenschritte. Nur die Substitution bei Exponentialgleichungen ist auf Experte beschränkt. Der Umkehrgraph wurde positiv beurteilt. Die weitere didaktische Sichtung bleibt offen.
+- **Stand der Prüfung** · Nach `c833e0f` und `cb582dc` bestanden 1.080.343 Prüfungen. Die Browserprüfung umfasste auch 390 px, Hilfen und beide PDFs. Dieser Lauf ging den späteren Änderungen an Skizzen, Rechenwegen und Animationen voraus. Maßgeblich sind inzwischen die Regeln in `AGENTS.md` und die gemeinsame Skizzenhilfe mit MTZ.
+- **Beim Wiedereinstieg** · Bei der Übergabe war die kürzere Animationszeile mit „Alle anzeigen“ noch als lokale Änderung vorhanden. Zuerst Git-Stand und aktuelle Änderungen prüfen. Falls noch offen, die Auswahl bei Gemischt, Bereich und Einzeltyp sowie das Aufklappen auf Laptop und Handy prüfen. Die zugehörigen Quellen sind `src/shared/animation-laden.js`, `src/shared/hilfe.css` und die Themenseiten für Funktionen, Parabeln und Exponentialfunktionen.
+
 ## 1. Themen und Material
 
 - [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
