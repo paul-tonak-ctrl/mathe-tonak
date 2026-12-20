@@ -183,23 +183,26 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(typ==='H07'){
         // [J, halbe Breite des Bogens, Abstand der näheren und der entscheidenden Kante von der Mitte]:
         // Maße wie bei echten Schwertransporten, 2 bis 6 m breit und 2 bis 6 m hoch. Negativ: beide Kanten auf einer Seite.
-        const [J,halb,nah,fern]=(v=>v[(k+(5+l)*Math.abs(h))%v.length])([
+        const [J,halb,nah0,fern]=(v=>v[(k+(5+l)*Math.abs(h))%v.length])([
           [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
-          [[.5,3,0,2],[.5,4,1,3],[.25,4,0,2],[.25,5,-1,3],[.25,5,1,3],[.25,6,0,4],[.25,6,2,4]],
-          [[.125,6,1,3],[.125,6,2,3],[.125,7,0,4],[.125,7,2,4],[.125,8,1,5],[.25,5,0,3],[.25,5,2,3],[.25,6,1,4]]][l]);
+          [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
+          [[.125,7,1,3],[.125,7,1,5],[.125,8,0,4],[.25,5,1,3],[.25,5,-1,3],[.25,6,0,4],[.25,6,2,4],[.25,4,0,2],[.2,5,2,3],[.2,6,2,4],[.2,6,1,4]]][l]);
+        // Standard: Nur die Breite steht da, der Ursprung liegt in der Mitte oder am linken Ende. Experte: versetzt, mit vorgeschriebenem Abstand nach oben.
+        const D=l===2?n:l&&int(0,1)?halb:0,nah=nah0,abstand=l===2?pick([.4,.5,.6]):0,spiel=abstand?abstand+(pos?-1:1)*pick([.1,.2]):pos?-.5:.5;giv.abstand=abstand;
         // Mal entscheidet die linke, mal die rechte Kante.
-        const H=J*halb*halb,arch=eq(sp(-J,D,H)),L=h>0?D-nah:D-fern,B=h>0?D+fern:D+nah,y=x=>H-J*(x-D)**2,top=J*(halb**2-fern**2)+(pos?.5:-.5);
+        const H=J*halb*halb,arch=eq(sp(-J,D,H)),L=h>0?D-nah:D-fern,B=h>0?D+fern:D+nah,y=x=>H-J*(x-D)**2,top=+(J*(halb**2-fern**2)-spiel).toFixed(6);
         const einstieg='Ein Schwertransport soll unter einer Brücke hindurchfahren. Von vorn betrachtet bilden Fahrzeug und Ladung ein Rechteck. Die Funktion gibt die Höhe des Brückenbogens über der Fahrbahn an. Dabei ist $x$ die waagerechte Position. Beide Größen sind in Metern angegeben.';
-        const q=arch+'\nDer Transport ist '+M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.';
-        const frage='Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
+        const q=arch+'\nDer Transport ist '+(l===1?M(N(B-L))+' m breit und '+M(N(top))+' m hoch. Er fährt genau durch die Mitte des Bogens.':M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.'+(abstand?' Nach oben müssen überall mindestens '+M(N(abstand))+' m frei bleiben.':''));
+        const frage=abstand?'Darf der Transport an dieser Stelle hindurchfahren? Begründe rechnerisch.':l?'Passt der Transport unter der Brücke hindurch? Begründe rechnerisch.':'Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
         const hoehe=x=>M('f('+x+')='+N(-J)+'\\cdot '+(D?'('+x+'-'+D+')':par(x))+'^2+'+N(H))+'\n'+M('='+N(y(x)))+' m';
-        const frei=Math.min(y(L),y(B))-top;
-        const t=out(q+'\n'+frage,frei>=0,'Höhe des Bogens über beiden Kanten:',hoehe(L),hoehe(B),
+        const frei=+(Math.min(y(L),y(B))-top).toFixed(6);
+        const vorab=l===1?['Halbe Breite: '+M(N(B-L)+':2='+fern)+' m','Kanten: '+(D?M('x='+D+'-'+fern+'='+L)+' und '+M('x='+D+'+'+fern+'='+B):M('x='+L)+' und '+M('x='+B))]:[];
+        const t=out(q+'\n'+frage,frei>=abstand,...vorab,'Höhe des Bogens über beiden Kanten:',hoehe(L),hoehe(B),
           'Die kleinste Durchfahrtshöhe beträgt '+M(N(Math.min(y(L),y(B))))+' m.',
           M(N(Math.min(y(L),y(B)))+'-'+N(top)+'='+N(frei))+' m',
-          frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
+          abstand?(frei>=abstand?'Ja, er darf fahren. '+M(N(frei))+' m sind mehr':'Nein, er darf nicht fahren. '+M(N(frei))+' m sind weniger')+' als '+M(N(abstand))+' m.':frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
         t.einstieg=einstieg;
-        t.bruecke={mitte:D,halb,hoehe:H,links:L,rechts:B,fahrzeug:top};
+        t.bruecke={mitte:D,halb,hoehe:H,links:L,rechts:B,fahrzeug:top,...l===1?{breite:B-L}:{},...abstand?{abstand}:{}};
         return t;
       }
       const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2;

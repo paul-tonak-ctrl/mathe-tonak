@@ -2405,23 +2405,26 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(typ==='H07'){
         // [J, halbe Breite des Bogens, Abstand der näheren und der entscheidenden Kante von der Mitte]:
         // Maße wie bei echten Schwertransporten, 2 bis 6 m breit und 2 bis 6 m hoch. Negativ: beide Kanten auf einer Seite.
-        const [J,halb,nah,fern]=(v=>v[(k+(5+l)*Math.abs(h))%v.length])([
+        const [J,halb,nah0,fern]=(v=>v[(k+(5+l)*Math.abs(h))%v.length])([
           [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
-          [[.5,3,0,2],[.5,4,1,3],[.25,4,0,2],[.25,5,-1,3],[.25,5,1,3],[.25,6,0,4],[.25,6,2,4]],
-          [[.125,6,1,3],[.125,6,2,3],[.125,7,0,4],[.125,7,2,4],[.125,8,1,5],[.25,5,0,3],[.25,5,2,3],[.25,6,1,4]]][l]);
+          [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
+          [[.125,7,1,3],[.125,7,1,5],[.125,8,0,4],[.25,5,1,3],[.25,5,-1,3],[.25,6,0,4],[.25,6,2,4],[.25,4,0,2],[.2,5,2,3],[.2,6,2,4],[.2,6,1,4]]][l]);
+        // Standard: Nur die Breite steht da, der Ursprung liegt in der Mitte oder am linken Ende. Experte: versetzt, mit vorgeschriebenem Abstand nach oben.
+        const D=l===2?n:l&&int(0,1)?halb:0,nah=nah0,abstand=l===2?pick([.4,.5,.6]):0,spiel=abstand?abstand+(pos?-1:1)*pick([.1,.2]):pos?-.5:.5;giv.abstand=abstand;
         // Mal entscheidet die linke, mal die rechte Kante.
-        const H=J*halb*halb,arch=eq(sp(-J,D,H)),L=h>0?D-nah:D-fern,B=h>0?D+fern:D+nah,y=x=>H-J*(x-D)**2,top=J*(halb**2-fern**2)+(pos?.5:-.5);
+        const H=J*halb*halb,arch=eq(sp(-J,D,H)),L=h>0?D-nah:D-fern,B=h>0?D+fern:D+nah,y=x=>H-J*(x-D)**2,top=+(J*(halb**2-fern**2)-spiel).toFixed(6);
         const einstieg='Ein Schwertransport soll unter einer Brücke hindurchfahren. Von vorn betrachtet bilden Fahrzeug und Ladung ein Rechteck. Die Funktion gibt die Höhe des Brückenbogens über der Fahrbahn an. Dabei ist $x$ die waagerechte Position. Beide Größen sind in Metern angegeben.';
-        const q=arch+'\nDer Transport ist '+M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.';
-        const frage='Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
+        const q=arch+'\nDer Transport ist '+(l===1?M(N(B-L))+' m breit und '+M(N(top))+' m hoch. Er fährt genau durch die Mitte des Bogens.':M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.'+(abstand?' Nach oben müssen überall mindestens '+M(N(abstand))+' m frei bleiben.':''));
+        const frage=abstand?'Darf der Transport an dieser Stelle hindurchfahren? Begründe rechnerisch.':l?'Passt der Transport unter der Brücke hindurch? Begründe rechnerisch.':'Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
         const hoehe=x=>M('f('+x+')='+N(-J)+'\\cdot '+(D?'('+x+'-'+D+')':par(x))+'^2+'+N(H))+'\n'+M('='+N(y(x)))+' m';
-        const frei=Math.min(y(L),y(B))-top;
-        const t=out(q+'\n'+frage,frei>=0,'Höhe des Bogens über beiden Kanten:',hoehe(L),hoehe(B),
+        const frei=+(Math.min(y(L),y(B))-top).toFixed(6);
+        const vorab=l===1?['Halbe Breite: '+M(N(B-L)+':2='+fern)+' m','Kanten: '+(D?M('x='+D+'-'+fern+'='+L)+' und '+M('x='+D+'+'+fern+'='+B):M('x='+L)+' und '+M('x='+B))]:[];
+        const t=out(q+'\n'+frage,frei>=abstand,...vorab,'Höhe des Bogens über beiden Kanten:',hoehe(L),hoehe(B),
           'Die kleinste Durchfahrtshöhe beträgt '+M(N(Math.min(y(L),y(B))))+' m.',
           M(N(Math.min(y(L),y(B)))+'-'+N(top)+'='+N(frei))+' m',
-          frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
+          abstand?(frei>=abstand?'Ja, er darf fahren. '+M(N(frei))+' m sind mehr':'Nein, er darf nicht fahren. '+M(N(frei))+' m sind weniger')+' als '+M(N(abstand))+' m.':frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
         t.einstieg=einstieg;
-        t.bruecke={mitte:D,halb,hoehe:H,links:L,rechts:B,fahrzeug:top};
+        t.bruecke={mitte:D,halb,hoehe:H,links:L,rechts:B,fahrzeug:top,...l===1?{breite:B-L}:{},...abstand?{abstand}:{}};
         return t;
       }
       const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2;
@@ -3332,6 +3335,7 @@ var KASTEN = {
   G04: d => [d ? 'Berechne die gemeinsamen Punkte: Setze beide Terme gleich und löse mit der pq-Formel.' : 'Schau am Bild, wie viele gemeinsame Punkte Gerade und Parabel haben.', ...(d ? ['Jede Lösung ist die Stelle eines gemeinsamen Punkts. So siehst du, wie viele es sind.'] : []), 'Zwei gemeinsame Punkte: Sekante. Ein gemeinsamer Punkt: Tangente. Kein gemeinsamer Punkt: Passante.'],
   H03: ['Schreibe die Spitze als Scheitelpunkt $S(d|e)$ und ein Ende des Bogens als Punkt auf.', 'Setze beide in $a(x-d)^2+e$ ein und löse nach $a$ auf.', 'Vom Scheitelpunkt bis zum Ende ist es nur die halbe Breite.'],
   H05: d => [d ? 'Die Mitte liegt bei $x=0$. Rechne den Abstand vom Rand zuerst in eine Stelle $x$ um.' : 'Die Mitte liegt bei $x=0$. Der Abstand von der Mitte ist dein $x$-Wert.', 'Setze $x$ in $h(x)$ ein, das Ergebnis ist die Höhe.', ...(d === 2 ? ['Ziehe die Höhe der Fahrbahn ab und rechne in cm um.'] : [])],
+  H07: d => [...(d === 1 ? ['Halbiere die Breite. So weit liegt jede Kante von der Mitte entfernt.'] : []), 'Setze die $x$-Werte beider Kanten ein. Das sind die Höhen des Bogens dort.', (d === 1 ? 'Beide Höhen sind gleich, weil der Transport genau in der Mitte fährt.' : 'Die kleinere Höhe entscheidet.') + ' Ziehe die Höhe des Transports ab.', ...(d === 2 ? ['Vergleiche den Platz nach oben mit dem vorgeschriebenen Abstand.'] : [])],
   H08: d => ['Der höchste Punkt ist der Scheitelpunkt: Die erste Koordinate ist die Zeit, die zweite die Höhe.', ...(d === 2 ? ['Forme $h(t)$ dafür in die Scheitelpunktform um.'] : []), ...(d ? ['Die Höhe beim Start ist $h(0)$. Ziehe sie von der größten Höhe ab.'] : [])],
   H09: d => [d === 2 ? 'Setze $h(t)$ gleich der gesuchten Höhe und bringe alles auf eine Seite.' : 'Am Boden ist die Höhe null. Setze also $h(t)=0$.', 'Teile durch $-5$ und löse mit der pq-Formel.', 'Nur eine Zeit nach dem Start ist sinnvoll.']
 };
@@ -4209,25 +4213,29 @@ function brueckenBild(b,fertig){
   const X=x=>MTZ.X((x-b.mitte)/b.halb),Y=h=>G-S*h/b.hoehe;
   const L=X(b.links),R=X(b.rechts),yl=Y(m.l),yr=Y(m.r),weit=R-L>=96;
   const top=fertig?Y(b.fahrzeug):G-Math.min(62,.6*(G-Math.max(yl,yr)));
+  // Nur die Breite ist gegeben (Standard): Die Kanten sind dann mit gesucht.
+  const offen=b.breite&&!fertig;
   // Kanten nah beieinander: Beschriftung nach außen setzen
   const kante=(x,y,w,h,links)=>{
     const a=weit?'middle':links?'end':'start',u=weit?x:x+(links?7:-7);
     return strich(x,G,x,y,C.rot,3)+punkt(x,y,C.rot)+t(x+(links?-7:7),y-9,(fertig?z(h):'?')+' m',{a:links?'end':'start',f:1,c:C.rot})
-      +strich(x,G,x,G+7,C.boden,2)+t(u,G+22,'x = '+z(w),{a})+t(u,G+40,links?'linke Kante':'rechte Kante',{a,g:15,c:C.grau});
+      +strich(x,G,x,G+7,C.boden,2)+t(u,G+22,'x = '+(offen?'?':z(w)),offen?{a,f:1,c:C.rot}:{a})+t(u,G+40,links?'linke Kante':'rechte Kante',{a,g:15,c:C.grau});
   };
   const rad=x=>`<rect x="${MTZ.r(x)}" y="${G-9}" width="11" height="9" rx="2" fill="${C.boden}"/>`;
   const platz=b.mitte-b.links>b.rechts-b.mitte?R+17:L-17;            // Höhenmaß auf der freieren Seite
   const mass=weit?[L+20,L+29,'start']:[platz,platz+(platz>R?8:-8),platz>R?'start':'end'];
-  const sagen=`Brückenbogen von vorn, darunter der Transport zwischen x = ${z(b.links)} und x = ${z(b.rechts)}, ${z(b.fahrzeug)} m hoch. `
+  const sagen=`Brückenbogen von vorn, darunter der Transport ${offen?`, ${z(b.breite)} m breit und genau in der Mitte,`:`zwischen x = ${z(b.links)} und x = ${z(b.rechts)},`} ${z(b.fahrzeug)} m hoch. `
     +(fertig?`Bogenhöhe links ${z(m.l)} m, rechts ${z(m.r)} m.`:'Gesucht sind die Bogenhöhen über der linken und der rechten Kante.');
-  return MTZ.svg(232,sagen,MTZ.bogen()
+  return MTZ.svg(b.breite?266:b.abstand?256:232,sagen,MTZ.bogen()
     +`<rect x="${MTZ.r(L)}" y="${MTZ.r(top)}" width="${MTZ.r(R-L)}" height="${MTZ.r(G-top)}" fill="#bfe3dc" fill-opacity=".8" stroke="${C.gruen}" stroke-width="2"/>`
     +rad(L+6)+rad(R-17)+MTZ.achse()+kante(L,yl,b.links,m.l,true)+kante(R,yr,b.rechts,m.r,false)
+    +(b.breite?strich(L,G+46,L,G+60,C.gruen,1.5)+strich(R,G+46,R,G+60,C.gruen,1.5)+MTZ.quer(G+53,L,R,C.gruen)+t((L+R)/2,G+74,z(b.breite)+' m',{a:'middle',f:1,c:C.gruen,w:1}):'')
+    +(b.abstand?t(22,G+64,'nach oben frei: '+(fertig?z(m.frei)+' m, ':'')+'mindestens '+z(b.abstand)+' m',{c:C.gruen,f:1,g:15}):'')
     +hoch(mass[0],top,G,C.gruen)+t(mass[1],weit?(top+G)/2+6:G-13,z(b.fahrzeug)+' m',{a:mass[2],f:1,c:C.gruen,w:1}));
 }
-const brueckenText=MTZ.text('die Höhe des Transports und die Lage seiner beiden Kanten.',
-  'die Höhe des Bogens genau über jeder Kante. Setze dafür beide x-Werte in die Gleichung ein.',
-  'Welche der beiden Höhen entscheidet, ob der Transport durchpasst?',
+const brueckenText=b=>MTZ.text(b.breite?'die Breite und die Höhe des Transports. Er fährt genau in der Mitte.':'die Höhe des Transports und die Lage seiner beiden Kanten'+(b.abstand?', dazu der Abstand, der nach oben frei bleiben muss.':'.'),
+  (b.breite?'die x-Werte der beiden Kanten und ':'')+'die Höhe des Bogens genau über jeder Kante. Setze dafür beide x-Werte in die Gleichung ein.',
+  b.breite?'Wie weit ist es von der Mitte bis zu jeder Kante?':'Welche der beiden Höhen entscheidet, ob der Transport '+(b.abstand?'genug Abstand hat?':'durchpasst?'),
   'Die Höhen sind nicht maßstabsgetreu. Ob der Transport passt, zeigt erst deine Rechnung.');
 // Zu jeder Sachaufgabe mit Skizze die passenden Angaben für MTZ (shared/skizze.js). null: keine Skizze.
 // Quadrat mit gesuchter Seite (H11 Basis)
@@ -4251,7 +4259,7 @@ function rahmenBild(b,fertig){
 }
 function skizzeZu(t,fertig){
   const g=t.giv;
-  if(t.bruecke)return {svg:brueckenBild(t.bruecke,fertig),text:brueckenText};
+  if(t.bruecke)return {svg:brueckenBild(t.bruecke,fertig),text:brueckenText(t.bruecke)};
   switch(t.typ){
     case 'H12':{
       if(t.l===2)return MTZ.zaun(g.Z,fertig,'Mauer',{x:g.x,y:g.Z-3*g.x});

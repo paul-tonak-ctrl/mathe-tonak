@@ -114,12 +114,17 @@ function check(t,quad){
       case 'H06':return eq(v/2,k);
       case 'H07':{
         const {mitte,halb,hoehe,links,rechts,fahrzeug}=t.bruecke;
-        assert(t.einstieg.includes('Fahrbahn')&&q.includes('linke Kante'));
+        assert(t.einstieg.includes('Fahrbahn'));assert.equal(q.includes('linke Kante'),l!==1);
+        const text=q.replace(/\{,\}/g,'.'),zahl=r=>+text.match(r)[1];eq(zahl(/([\d.]+)\$ m hoch/),fahrzeug);
+        // Standard nennt nur die Breite, Experte dazu einen Abstand nach oben.
+        if(l===1){eq(zahl(/([\d.]+)\$ m breit/),rechts-links);eq(links+rechts,2*mitte);assert(sol.some(s=>s.includes(':2=')))}
+        else{eq(zahl(/linke Kante liegt bei \$x=([-\d.]+)/),links);eq(zahl(/die rechte bei \$x=([-\d.]+)/),rechts)}
+        const abstand=l===2?zahl(/mindestens \$([\d.]+)/):0;
         const wert=x=>hoehe*(1-((x-mitte)/halb)**2);
         const niedrig=Math.min(wert(links),wert(rechts));
         assert(links<rechts&&links>=mitte-halb&&rechts<=mitte+halb);
         assert(fahrzeug>0&&sol.length>=6);
-        eq(v,niedrig>=fahrzeug);
+        eq(v,niedrig-fahrzeug>=abstand-1e-9);assert.equal(v,sol.at(-1).startsWith('Ja'));
         // Maße wie im Straßenverkehr, und die Skizze verrät vor der Rechnung weder das Ergebnis noch die Höhen.
         assert(fahrzeug>=2&&fahrzeug<=6.5&&rechts-links>=2&&rechts-links<=6,JSON.stringify(t.bruecke));
         const form=x=>bild({...t.bruecke,fahrzeug:x},false).replace(/[\d,]+ m(?= hoch|<)/g,'H');
@@ -128,6 +133,9 @@ function check(t,quad){
         const fertig=bild(t.bruecke,true);
         assert(!/NaN|undefined|\?/.test(fertig));
         [wert(links),wert(rechts),fahrzeug].forEach(x=>assert(fertig.includes('>'+String(+x.toFixed(4)).replace('.',',')+' m<')));
+        if(l===1)assert(bild(t.bruecke,false).includes('x = ?'));
+        // Experte: Höhe genug ist immer da, nur der Abstand entscheidet.
+        if(l===2)return assert(niedrig>fahrzeug&&Math.abs(niedrig-fahrzeug-abstand)>.09);
         return eq(Math.abs(niedrig-fahrzeug),.5);
       }
       case 'H10':{

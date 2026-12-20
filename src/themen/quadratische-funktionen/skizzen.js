@@ -20,7 +20,7 @@ function rahmenBild(b,fertig){
 }
 function skizzeZu(t,fertig){
   const g=t.giv;
-  if(t.bruecke)return {svg:brueckenBild(t.bruecke,fertig),text:brueckenText};
+  if(t.bruecke)return {svg:brueckenBild(t.bruecke,fertig),text:brueckenText(t.bruecke)};
   switch(t.typ){
     case 'H12':{
       if(t.l===2)return MTZ.zaun(g.Z,fertig,'Mauer',{x:g.x,y:g.Z-3*g.x});
