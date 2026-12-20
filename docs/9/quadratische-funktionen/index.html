@@ -2336,7 +2336,40 @@ function vertiefung(R,typ,l,tr,teil=0){
     case 'F03':return out('Der Graph geht durch den Punkt '+P(d+k)+'. Bestimme '+M('e')+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
     case 'F04':return out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+P(d+k)+'?\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
     case 'F07':return tab(out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Die äußeren Werte sind gleich.',vertex,M(N(f(d+1))+'=a'+addN(e)),normal),xs);
-    case 'F08':case 'F09':case 'F13':{
+    case 'F09':{
+      const w=pick([[1,-1,2],[1,-1,2,-2],[1,-1,2]][l]),X=pick([[[-1,0,1]],[[1,2,3],[2,3,4],[-3,-2,-1]],[[0,1,2],[1,2,3],[-2,-1,0]]][l]);
+      let v,z;const g=x=>w*x*x+v*x+z;
+      do{v=sign()*int(1,5);z=sign()*int(1,5)}while(X.some(x=>Math.abs(g(x))>16));
+      const Q=(x,y,i)=>M(pt(x,y,'ABC'[i]));
+      const zeile=(x,y)=>M(N(y)+'='+(x?coef(x*x)+'a'+(x<0?'':'+')+coef(x)+'b+':'')+'c'),start=M('f(x)=ax^2+bx+c'),fertig=eq(nf(w,v,z));
+      const liste=p=>p.slice(0,-1).map(([x,y],i)=>Q(x,y,i)).join(', ')+' und '+Q(...p[2],2);
+      // Standard: zweimal subtrahieren, dann rückwärts einsetzen.
+      const schritte=X=>{
+        const [p,q,r]=X,m1=g(q)-g(p),m2=g(r)-g(q);
+        return [start,...X.map(x=>zeile(x,g(x))),'Zweite minus erste Gleichung:',M(N(m1)+'='+coef(p+q)+'a+b'),'Dritte minus zweite Gleichung:',M(N(m2)+'='+coef(q+r)+'a+b'),
+          'Beides voneinander abziehen:',M(N(m2-m1)+'=2a,\\quad a='+N(w)),M(N(m1)+'='+N((p+q)*w)+'+b,\\quad b='+N(v)),M(N(g(p))+'='+N(w*p*p)+addN(v*p)+'+c,\\quad c='+N(z)),fertig];
+      };
+      const punkte=X=>X.map(x=>[x,g(x)]);
+      if(l<2){
+        const q='Eine Parabel geht durch '+liste(punkte(X))+'. Bestimme die allgemeine Form.';
+        if(l)return out(q,[w,v,z],...schritte(X));
+        return {...out(q,[w,v,z],start,'Punkt $B$ einsetzen: '+M('c='+N(z)),'Punkte $A$ und $C$ einsetzen:',M(N(g(-1))+'=a-b'+addN(z)+'\\quad | '+(z<0?'+':'-')+Math.abs(z)),M(N(g(1))+'=a+b'+addN(z)+'\\quad | '+(z<0?'+':'-')+Math.abs(z)),
+          M(N(w-v)+'=a-b'),M(N(w+v)+'=a+b'),'Beide Gleichungen addieren:',M(N(2*w)+'=2a,\\quad a='+N(w)),M(N(w+v)+'='+N(w)+'+b,\\quad b='+N(v)),fertig),tip:'Bei welchem Punkt fallen $a$ und $b$ beim Einsetzen weg?'};
+      }
+      // Experte: a) vielleicht auf einer Geraden, b) vielleicht zweimal derselbe x-Wert. Beides kann auch gut gehen.
+      const tip='Haben zwei Punkte denselben $x$-Wert? Liegen alle drei auf einer Geraden?',auftrag=p=>'Gibt es eine quadratische Funktion, deren Graph durch '+liste(p)+' geht? Wenn ja, gib die allgemeine Form an. Wenn nein, begründe.';
+      const fall=int(0,2)?1+teil%2:0;giv.fall=fall;
+      if(fall===2){
+        const x=sign()*int(1,3),y=int(-3,3),p=pick([[0,1,2],[0,2,1],[2,0,1]]).map(i=>[[x,y],[x,y+int(2,4)],[x+sign()*int(1,2),y+sign()*int(1,3)]][i]),[i,j]=[0,1,2].filter(i=>p[i][0]===x);
+        return {...out(auftrag(p),false,'$'+'ABC'[i]+'$ und $'+'ABC'[j]+'$ haben denselben $x$-Wert '+M(N(x))+', aber verschiedene $y$-Werte.','Eine Funktion hat zu jedem $x$-Wert nur einen $y$-Wert.','Nein, es gibt keine solche Funktion.'),tip};
+      }
+      const steig=([x1,y1],[x2,y2],n)=>M('m_{'+n+'}=\\frac{'+N(y2)+'-'+par(y1)+'}{'+N(x2)+'-'+par(x1)+'}='+N((y2-y1)/(x2-x1)));
+      const p=fall?pick([[0,1,3],[-1,1,2],[1,2,4],[-2,0,1],[-1,0,2]]).map(x=>[x,v*x+z]):punkte(X);
+      const kopf=['Steigung von Punkt zu Punkt:',steig(p[0],p[1],'AB'),steig(p[1],p[2],'BC')];
+      if(fall)return {...out(auftrag(p),false,...kopf,'Beide Steigungen sind gleich. Die drei Punkte liegen auf einer Geraden.','Nein. Eine Parabel trifft eine Gerade höchstens zweimal.'),tip};
+      return {...out(auftrag(p),[w,v,z],...kopf,'Die Steigungen sind verschieden, also liegen die Punkte nicht auf einer Geraden. Ja, es gibt eine Parabel.',...schritte(p.map(x=>x[0]))),tip};
+    }
+    case 'F08':case 'F13':{
       const j=l?U:0, known=typ==='F08',few=typ==='F13'&&pos, X=known||few?[j,j+1]:[j,j+1,j+2];
       const m=f(j+1)-f(j), w=f(j+2)-f(j+1);
       const q='Eine Parabel geht durch '+X.slice(0,-1).map(P).join(', ')+' und '+P(X.at(-1))+'. '+(known?'Es gilt '+M('a='+N(a))+'. ':'')+(typ==='F13'?'Ist sie dadurch eindeutig festgelegt? Begründe.':'Bestimme die allgemeine Form.');
@@ -3292,6 +3325,7 @@ var KASTEN = {
   H10: d => d ? ['Setze die Höhe für $h(t)$ ein und löse nach $t$ auf. Du bekommst zwei Zeiten.', 'Zwischen diesen beiden Zeiten liegt der Graph höher.', d === 2 ? 'Prüfe, welchen Teil davon die Kamera filmt. Ziehe dann Anfang und Ende voneinander ab.' : 'Die Dauer ist der Unterschied der beiden Zeiten.'] : ['Suche die Höhe auf der senkrechten Achse und gehe waagerecht zum Graphen.', 'Gehe von beiden Schnittpunkten senkrecht nach unten und lies die Zeiten ab.'],
   H11: d => [['Die Fläche eines Quadrats ist Seite mal Seite, also $x^2$.', 'Setze sie gleich der gegebenen Fläche und ziehe die Wurzel.'], ['Die kürzere Seite heißt $x$. Schreibe die längere mit $x$ auf.', 'Länge mal Breite ist die Fläche. Bringe alles auf eine Seite und löse mit der pq-Formel.'], ['Der Rahmen hat die Breite $x$. Breite und Höhe wachsen beide um $2x$.', 'Breite mal Höhe ist die ganze Fläche. Löse die Klammern auf, bringe alles auf eine Seite und löse mit der pq-Formel.']][d].concat('Eine Länge ist nie negativ.'),
   H12: d => [['Die größte Fläche steht am Scheitelpunkt $S(d|e)$: $d$ ist die Stelle, $e$ die Fläche.', 'Berechne die dritte Seite: ganzer Zaun minus die beiden gleichen Seiten.'], ['Nenne die beiden gleichen Seiten $x$. Schreibe die dritte Seite mit $x$ auf.', 'Multipliziere die Seiten und bringe den Term in Scheitelpunktform.', 'Der Scheitelpunkt zeigt die beste Länge und die größte Fläche.'], ['Drei Zäune sind gleich lang und heißen $x$. Schreibe den vierten mit $x$ auf.', 'Der Scheitelpunkt liegt in der Mitte zwischen den Nullstellen von $A(x)$.', 'Liegt er nicht bei einer ganzen Zahl, vergleiche die ganzen Zahlen links und rechts davon.']][d],
+  F09: d => d === 2 ? ['Vergleiche die $x$-Werte. Bei gleichem $x$ und verschiedenem $y$ gibt es keine Funktion.', 'Berechne die Steigung von Punkt zu Punkt. Ist sie gleich, liegen die Punkte auf einer Geraden, und es gibt keine Parabel.', 'Sonst setze die Punkte in $ax^2+bx+c$ ein und löse die drei Gleichungen.'] : ['Setze jeden Punkt in $ax^2+bx+c$ ein. Das ergibt drei Gleichungen.', ...(d ? ['Subtrahiere zweimal, dann fällt $c$ weg. Subtrahiere noch einmal, dann fällt $b$ weg.', 'Setze $a$ und dann $b$ rückwärts ein.'] : ['Der Punkt mit $x=0$ liefert sofort $c$.', 'Addiere die beiden anderen Gleichungen, dann fällt $b$ weg.'])],
   G01: d => [...(d ? ['Zeichne die Gerade ein: Start auf der y-Achse, dann die Steigung abtragen.'] : ['Suche die Stellen, an denen sich Gerade und Parabel treffen.']), 'Lies an jedem Schnittpunkt $x$ und $y$ ab und schreibe ihn als Punkt auf.'],
   G02: ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.'],
   G03: ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],

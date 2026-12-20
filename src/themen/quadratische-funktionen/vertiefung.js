@@ -114,7 +114,40 @@ function vertiefung(R,typ,l,tr,teil=0){
     case 'F03':return out('Der Graph geht durch den Punkt '+P(d+k)+'. Bestimme '+M('e')+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
     case 'F04':return out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+P(d+k)+'?\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
     case 'F07':return tab(out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Die äußeren Werte sind gleich.',vertex,M(N(f(d+1))+'=a'+addN(e)),normal),xs);
-    case 'F08':case 'F09':case 'F13':{
+    case 'F09':{
+      const w=pick([[1,-1,2],[1,-1,2,-2],[1,-1,2]][l]),X=pick([[[-1,0,1]],[[1,2,3],[2,3,4],[-3,-2,-1]],[[0,1,2],[1,2,3],[-2,-1,0]]][l]);
+      let v,z;const g=x=>w*x*x+v*x+z;
+      do{v=sign()*int(1,5);z=sign()*int(1,5)}while(X.some(x=>Math.abs(g(x))>16));
+      const Q=(x,y,i)=>M(pt(x,y,'ABC'[i]));
+      const zeile=(x,y)=>M(N(y)+'='+(x?coef(x*x)+'a'+(x<0?'':'+')+coef(x)+'b+':'')+'c'),start=M('f(x)=ax^2+bx+c'),fertig=eq(nf(w,v,z));
+      const liste=p=>p.slice(0,-1).map(([x,y],i)=>Q(x,y,i)).join(', ')+' und '+Q(...p[2],2);
+      // Standard: zweimal subtrahieren, dann rückwärts einsetzen.
+      const schritte=X=>{
+        const [p,q,r]=X,m1=g(q)-g(p),m2=g(r)-g(q);
+        return [start,...X.map(x=>zeile(x,g(x))),'Zweite minus erste Gleichung:',M(N(m1)+'='+coef(p+q)+'a+b'),'Dritte minus zweite Gleichung:',M(N(m2)+'='+coef(q+r)+'a+b'),
+          'Beides voneinander abziehen:',M(N(m2-m1)+'=2a,\\quad a='+N(w)),M(N(m1)+'='+N((p+q)*w)+'+b,\\quad b='+N(v)),M(N(g(p))+'='+N(w*p*p)+addN(v*p)+'+c,\\quad c='+N(z)),fertig];
+      };
+      const punkte=X=>X.map(x=>[x,g(x)]);
+      if(l<2){
+        const q='Eine Parabel geht durch '+liste(punkte(X))+'. Bestimme die allgemeine Form.';
+        if(l)return out(q,[w,v,z],...schritte(X));
+        return {...out(q,[w,v,z],start,'Punkt $B$ einsetzen: '+M('c='+N(z)),'Punkte $A$ und $C$ einsetzen:',M(N(g(-1))+'=a-b'+addN(z)+'\\quad | '+(z<0?'+':'-')+Math.abs(z)),M(N(g(1))+'=a+b'+addN(z)+'\\quad | '+(z<0?'+':'-')+Math.abs(z)),
+          M(N(w-v)+'=a-b'),M(N(w+v)+'=a+b'),'Beide Gleichungen addieren:',M(N(2*w)+'=2a,\\quad a='+N(w)),M(N(w+v)+'='+N(w)+'+b,\\quad b='+N(v)),fertig),tip:'Bei welchem Punkt fallen $a$ und $b$ beim Einsetzen weg?'};
+      }
+      // Experte: a) vielleicht auf einer Geraden, b) vielleicht zweimal derselbe x-Wert. Beides kann auch gut gehen.
+      const tip='Haben zwei Punkte denselben $x$-Wert? Liegen alle drei auf einer Geraden?',auftrag=p=>'Gibt es eine quadratische Funktion, deren Graph durch '+liste(p)+' geht? Wenn ja, gib die allgemeine Form an. Wenn nein, begründe.';
+      const fall=int(0,2)?1+teil%2:0;giv.fall=fall;
+      if(fall===2){
+        const x=sign()*int(1,3),y=int(-3,3),p=pick([[0,1,2],[0,2,1],[2,0,1]]).map(i=>[[x,y],[x,y+int(2,4)],[x+sign()*int(1,2),y+sign()*int(1,3)]][i]),[i,j]=[0,1,2].filter(i=>p[i][0]===x);
+        return {...out(auftrag(p),false,'$'+'ABC'[i]+'$ und $'+'ABC'[j]+'$ haben denselben $x$-Wert '+M(N(x))+', aber verschiedene $y$-Werte.','Eine Funktion hat zu jedem $x$-Wert nur einen $y$-Wert.','Nein, es gibt keine solche Funktion.'),tip};
+      }
+      const steig=([x1,y1],[x2,y2],n)=>M('m_{'+n+'}=\\frac{'+N(y2)+'-'+par(y1)+'}{'+N(x2)+'-'+par(x1)+'}='+N((y2-y1)/(x2-x1)));
+      const p=fall?pick([[0,1,3],[-1,1,2],[1,2,4],[-2,0,1],[-1,0,2]]).map(x=>[x,v*x+z]):punkte(X);
+      const kopf=['Steigung von Punkt zu Punkt:',steig(p[0],p[1],'AB'),steig(p[1],p[2],'BC')];
+      if(fall)return {...out(auftrag(p),false,...kopf,'Beide Steigungen sind gleich. Die drei Punkte liegen auf einer Geraden.','Nein. Eine Parabel trifft eine Gerade höchstens zweimal.'),tip};
+      return {...out(auftrag(p),[w,v,z],...kopf,'Die Steigungen sind verschieden, also liegen die Punkte nicht auf einer Geraden. Ja, es gibt eine Parabel.',...schritte(p.map(x=>x[0]))),tip};
+    }
+    case 'F08':case 'F13':{
       const j=l?U:0, known=typ==='F08',few=typ==='F13'&&pos, X=known||few?[j,j+1]:[j,j+1,j+2];
       const m=f(j+1)-f(j), w=f(j+2)-f(j+1);
       const q='Eine Parabel geht durch '+X.slice(0,-1).map(P).join(', ')+' und '+P(X.at(-1))+'. '+(known?'Es gilt '+M('a='+N(a))+'. ':'')+(typ==='F13'?'Ist sie dadurch eindeutig festgelegt? Begründe.':'Bestimme die allgemeine Form.');

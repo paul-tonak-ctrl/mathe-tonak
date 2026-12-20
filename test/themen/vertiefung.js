@@ -67,7 +67,7 @@ function check(t,quad){
         if(l===1)assert(!sortiert,term);
         return;
       }
-      case 'D06':case 'F08':case 'F09':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
+      case 'D06':case 'F08':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
       case 'D03':case 'F07':return eq(v,[a,d,e]);
       case 'D04':return eq(v,[d,f(d)]);
       case 'D05':return eq(v,[d,f(0),pos?-d:d,f(0)+(pos?0:k)]);
@@ -85,6 +85,17 @@ function check(t,quad){
       case 'E15':case 'F10':case 'F11':case 'F12':return eq(v,[a,typ==='F12'?d:r,typ==='F12'?d:s]);
       case 'F03':return eq(v,f(s)-a*k*k);
       case 'F04':return v.forEach(x=>eq(a*(s-x)**2+e,f(s)));
+      case 'F09':{
+        // Nur mit den gedruckten Punkten nachrechnen.
+        const p=[...q.replace(/\{,\}/g,'.').matchAll(/[ABC]\(([^|]+)\|([^)]+)\)/g)].map(m=>[+m[1],+m[2]]),X=p.map(u=>u[0]),text=sol.join(' ');
+        assert.equal(p.length,3);assert(p.flat().every(Number.isInteger));
+        if(v)p.forEach(([x,y])=>eq(v[0]*x*x+v[1]*x+v[2],y));
+        if(l===0)return eq(X,[-1,0,1]);
+        if(l===1)return assert(v&&!X.includes(0));
+        const doppelt=new Set(X).size<3,gerade=(p[1][1]-p[0][1])*(X[2]-X[0])===(p[2][1]-p[0][1])*(X[1]-X[0]);
+        assert(q.startsWith('Gibt es'));assert.equal(!!v,!doppelt&&!gerade);assert(!v||v[0]);
+        return assert(text.includes(v?'Ja,':'Nein')&&text.includes('denselben')===doppelt&&text.includes('auf einer Geraden. Nein')===(gerade&&!doppelt),text);
+      }
       case 'F13':return eq(v,(q.match(/\|/g)||[]).length===3);
       case 'F14':return eq(a*d*d+v*d-a*d*d-k*d,0);
       case 'G05':case 'G06':return v.forEach(([x,y])=>{eq(y,f(x));eq(y,typ==='G05'?f(x)+k*(x-d):f(x)-2*a*(x-r)*(x-s))});
