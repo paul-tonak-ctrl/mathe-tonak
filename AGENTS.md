@@ -110,6 +110,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 ## Schreibweise und Kasten (alle Themen, Paul 18.12.2026)
 
+- **Nie „Äste“** (Paul, 20.12.2026). Stattdessen: „Die Parabel ist nach oben geöffnet“ und „S liegt unter der x-Achse“.
 - Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“.
 - **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
 - Über dem Blatt erklärt „y oder f(x): Was ist der Unterschied?“ (`shared/y-oder-f.html`), dass beides dasselbe ist. Kommt auf dem Blatt y vor, steht es auch im Kasten.
@@ -155,6 +156,9 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Bei der pq-Formel gibt es die Animation „Zwei, eine oder keine Lösung?“ (`gleichungen/anim.js`): Die Parabel wird nur nach oben geschoben, dazu die Zahl unter der Wurzel. Mehr nicht, eine Fassung mit Mitte und Abstand war Paul zu schwer (20.12.2026). **Animationen zeigen einen einzigen Gedanken.**
 - **Testen**: dieselben Aufgaben ohne Hilfe, 3, 5 oder 8, die Aufgabenarten gleichmäßig gemischt. Bis zur Abgabe sind die Einstellungen gesperrt. Danach stehen da: Anzahl richtig, was noch zu üben ist, und je Aufgabe Antwort, Erklärung und Lösungsweg. Keine Note, nichts wird gespeichert.
 - Eintippen (Am Bildschirm und Testen) gibt es für Nullprodukt, Umstellen, Ausklammern, pq-Formel und Substitution, einzeln oder gemischt (`antworten.js`, `MTA4`; pq-Formel in `MTPQ`). Nicht für das indirekte Verfahren. Richtig, aber nicht ausgerechnet oder ungenau gerundet, zählt im Test als „Fast richtig“ (Paul ist einverstanden).
+- **Test abgeben** geht von jeder Aufgabe aus. Sind noch Aufgaben leer, steht da zuerst, welche (Paul, 20.12.2026).
+- **Tipps nennen die Zahlen und Wörter der Aufgabe** (Paul, 20.12.2026), etwa „Haben f und g bei x = 1 beide den y-Wert −3?“ statt „Welche Höhen vergleichst du?“. Bei Quadratische Funktionen stehen die ersten Tipps in `TIPP` (`antworten.js`). Der Lösungsweg am Bildschirm hat dort zu jedem Schritt einen Satz (`wegHTML`).
+- **Sekante, Tangente, Passante:** Immer erst die gemeinsamen Punkte berechnen (gleichsetzen, pq-Formel), dann aus ihrer Anzahl den Namen folgern (Paul, 20.12.2026).
 - Eingetippt wird nie auf dem Arbeitsblatt. Gerechnet wird auf Papier, eingetippt nur das Ergebnis. Nichts wird gespeichert oder verschickt.
 - **Hilfe in vier Stufen:** stimmt noch nicht → Tipp → Fehlerstelle erklären → ganzer Lösungsweg. Der Schüler klickt jede Stufe selbst an. Macht er einen anderen Fehler, beginnt die Hilfe wieder beim ersten Tipp.
 - Der Tipp passt zum Fehler: `falsch` in `MTPQ` rechnet typische Fehler nach (Vorzeichen von p oder q, nicht geteilt, p nicht halbiert, Wurzel vergessen) und vergleicht. Passt keiner, hilft die Probe oder der erste Schritt. Tipps nennen nie die Lösungen.

@@ -89,6 +89,7 @@ module.exports = function () {
   /* pq-Formel: die eingezeichneten Lösungen sind wirklich die Nullstellen von x² − 4x + q */
   for (let q = 0; q <= 7; q++) { count++; const xs = PQ.loesungen(q), D = 16 - 4 * q; if (xs.length !== (D < 0 ? 0 : D ? 2 : 1) || xs.some(x => !near(x * x - 4 * x + q, 0)) || xs[1] > xs[0]) err('pq-Formel', `q = ${q}`); }
   /* Rechnung der Modelle */
+  for (const a of [1, -1]) for (let e = -4; e <= 4; e++) { count++; const xs = Q.nullst({ a, e }), D = -e / a; if (xs.length !== (D < 0 ? 0 : D ? 2 : 1) || xs.some(x => !near(a * (x - 1) ** 2 + e, 0))) err('Anzahl der Nullstellen', `a = ${a}, e = ${e}`); }
   for (let i = -8; i <= 8; i++) for (const m of [-2, -.5, 0, 1, 1.5]) { const { xs, r } = Q.schnitt({ m, n: i / 2 }); count++; for (const x of xs) if (!near(x * x - 2, m * x + i / 2)) err('Schnittpunkte', 'Schnittstelle ' + x); if (r < -1e-9 ? xs.length : !xs.length) err('Schnittpunkte', 'Anzahl'); }
   /* Aufklappbare Rechnung: die gedruckten Punkte liegen auf beiden Graphen und sind vollständig */
   for (let m = -2; m <= 2; m += .5) for (let n = -4; n <= 4; n += .25) {

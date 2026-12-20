@@ -240,7 +240,38 @@ const flaeche = film('Tiefe', [1, 2, 3, 4, 5, 6, 7, 8, 9], ['Fläche des Beets i
     unter({ p }) { const w = (20 - 2 * p) * 14, h = p * 9, x = 160 - w / 2, t = (a, b, c, e) => `<text x="${rund(a, 1)}" y="${rund(b, 1)}" text-anchor="${c}" font-size="13" fill="#222">${e}</text>`;
       return `<svg viewBox="0 0 320 112" style="display:block;margin:6px auto 0;height:112px;max-width:100%" role="img" aria-label="Beet von oben"><rect x="10" y="0" width="300" height="9" fill="#a8866a"/><rect x="${rund(x, 1)}" y="9" width="${rund(w, 1)}" height="${rund(h, 1)}" fill="#cfe6dd" stroke="${C.gruen}" stroke-width="3"/>${t(160, 22 + h, 'middle', 'Breite ' + s(20 - 2 * p) + ' m')}${t(x - 6, 13 + h / 2, 'end', s(p) + ' m')}${t(314, 9, 'end', '')}${t(12, 22, 'start', 'Mauer')}</svg>`; } });
 
-const liste = [parabel, schnitte, durchfahrt, ergaenzen, schritte, faktoren, paar, flaeche];
-return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, par, schnitt, platz, bogen, beet };
+/* ---------- 9 Anzahl der Nullstellen ---------- */
+const nullst = v => near(v.e, 0) ? [1] : v.a * v.e > 0 ? [] : [1 - Math.sqrt(Math.abs(v.e)), 1 + Math.sqrt(Math.abs(v.e))];
+const ZAHL = ['keine Nullstelle', 'eine Nullstelle', 'zwei Nullstellen'];
+const anzahl = {
+  worum: 'Eine Nullstelle ist eine Stelle, an der die Parabel die x-Achse trifft. Es gibt zwei, eine oder keine. Du brauchst dafür nur den Scheitelpunkt $S$ und die Öffnung.',
+  regler: [{ id: 'e', n: 'Höhe von $S$', min: -4, max: 4, step: 1, v: -4 }],
+  wahl: [{ id: 'a', n: 'Öffnung', o: [[1, 'nach oben'], [-1, 'nach unten']], v: 1 }],
+  leg: [[C.blau, 'Parabel'], [C.rot, 'Nullstellen']],
+  formel: v => `$f(x) = ${parTex({ a: v.a, d: 1, e: v.e })}$`,
+  bild(v, o) {
+    const xs = sieht(o, 'n') ? nullst(v) : [];
+    return { spec: { x: { min: -4, max: 6, box: 2 }, y: { min: -5, max: 5, box: 2 }, graphs: [{ f: par({ a: v.a, d: 1, e: v.e }), col: C.blau, w: 7 }], lines: [] },
+      marken: [{ x: 1, y: v.e, t: 'S', pos: v.a > 0 ? 'u' : 'o', col: C.blau }],
+      vor: (X, Y) => xs.map(x => `<circle cx="${X(x)}" cy="${Y(0)}" r="14" fill="${C.rot}" stroke="#fff" stroke-width="3"/>`).join(''), griffe: [{ x: 1, y: v.e, col: C.blau, zieh: (x, y) => ({ e: y }) }] };
+  },
+  text(v) { return `$S$ liegt ${near(v.e, 0) ? 'auf der x-Achse' : v.e > 0 ? 'über der x-Achse' : 'unter der x-Achse'}.\nDie Parabel ist nach ${v.a > 0 ? 'oben' : 'unten'} geöffnet.\nEs gibt ${ZAHL[nullst(v).length]}.\nZiehe am Punkt $S$.`; },
+  folge: [
+    { v: {}, z: '', neu: 'Nach oben geöffnet', t: '$S$ liegt unter der x-Achse. Die Parabel ist nach oben geöffnet.\nWie oft trifft sie die x-Achse?' },
+    { v: {}, t: 'Suche die Punkte, in denen die Parabel die x-Achse schneidet.', d: 'Einer liegt links von $S$, einer rechts. Es gibt zwei Nullstellen.' },
+    { v: { e: 0 }, t: 'Jetzt schieben wir die Parabel nach oben, bis $S$ auf der x-Achse liegt.', d: 'Sie berührt die x-Achse nur noch in $S$. Es gibt eine Nullstelle.' },
+    { v: { e: 2 }, t: 'Wir schieben sie noch weiter nach oben.', d: '$S$ ist der tiefste Punkt und liegt schon über der x-Achse. Es gibt keine Nullstelle.' },
+    { v: { a: -1, e: 2 }, z: '', neu: 'Nach unten geöffnet', t: '$S$ liegt wieder über der x-Achse. Diese Parabel ist aber nach unten geöffnet.\nWie oft trifft sie die x-Achse?' },
+    { v: { a: -1, e: 2 }, t: 'Suche wieder die Punkte auf der x-Achse.', d: 'Auch hier liegt einer links und einer rechts von $S$. Es gibt zwei Nullstellen.' },
+    { v: { a: -1, e: -2 }, t: 'Jetzt schieben wir $S$ unter die x-Achse.', d: '$S$ ist der höchste Punkt und liegt schon unter der x-Achse. Es gibt keine Nullstelle.' }],
+  raetsel(zu) {
+    const a = aus(zu, [1, -1]), n = aus(zu, [0, 1, 2]), e = aus(zu, [-3, -2, -1, 0, 1, 2, 3].filter(e => nullst({ a, e }).length !== n));
+    return { t: `Die Parabel ist nach ${a > 0 ? 'oben' : 'unten'} geöffnet. Verschiebe $S$ so, dass es ${['keine Nullstelle', 'genau eine Nullstelle', 'zwei Nullstellen'][n]} gibt.`, v: { a, e }, fest: ['a'], lob: `Jetzt gibt es ${ZAHL[n]}.`,
+      ok: v => v.a === a && nullst(v).length === n, tipp: v => `Noch nicht. Hier gibt es ${ZAHL[nullst(v).length]}. Schiebe $S$ weiter nach ${(nullst(v).length > n) === (a > 0) ? 'oben' : 'unten'}.` };
+  }
+};
+
+const liste = [parabel, schnitte, durchfahrt, ergaenzen, schritte, faktoren, paar, flaeche, anzahl];
+return { mount: (el, i, KM) => MTE.mount(el, liste[i], KM), liste, par, schnitt, nullst, platz, bogen, beet };
 })();
 if (typeof module !== 'undefined') module.exports = MTA;

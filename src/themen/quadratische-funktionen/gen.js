@@ -30,23 +30,23 @@ add(3,'C02','Spiegelpunkt','Wie weit liegt der Punkt von der Achse entfernt?','G
 add(3,'C03','Achse aus zwei Punkten','Beide Punkte liegen auf derselben Höhe.','Bilde den Mittelwert der beiden verschiedenen x-Koordinaten.','Die Höhe des Scheitelpunkts ist dadurch noch nicht festgelegt.');
 add(5,'F01','Normalbreite ablesen','Lies den Scheitelpunkt ab.','Prüfe die Öffnung und setze $a=1$ oder $a=-1$ ein.','Achte auf halbe Einheiten.');
 add(5,'F06','Gleichung aus dem Graphen','Suche S und einen weiteren Gitterpunkt.','Teile den Höhenunterschied durch das Quadrat des waagerechten Abstands.','Der Abstand wird vom Scheitelpunkt aus gemessen.');
-add(3,'C04','Monotonie','Wo wechselt die Richtung?','Lies beide Äste von links nach rechts und beschränke die Intervalle auf $D$.','Bei Öffnung nach unten steigt der linke Ast.');
+add(3,'C04','Monotonie','Wo wechselt die Richtung?','Lies die Parabel von links nach rechts und beschränke die Intervalle auf $D$.','Bei Öffnung nach unten steigt die Parabel links vom Scheitelpunkt.');
 add(3,'C05','Definitions- und Wertebereich','Welche x-Werte sind erlaubt?','Bestimme die erreichbaren Höhen am Scheitelpunkt und an den Rändern.','Ein offener Randpunkt gehört nicht zum Intervall.');
 add(3,'C06','Extremwert','Suche den Scheitelpunkt.','Das Vorzeichen vor dem Quadrat entscheidet über Maximum oder Minimum.','Stelle und Wert sind zwei verschiedene Angaben.');
 add(3,'C08','Schnitt mit der y-Achse','Welche x-Koordinate hat jeder Punkt auf der y-Achse?','Prüfe, ob null erlaubt ist. Berechne dann $f(0)$.','Der Schnitt mit der y-Achse ist im Allgemeinen keine Nullstelle.');
 add(4,'C09','Stellen zu einem Funktionswert','Setze den Wert für $f(x)$ ein.','Forme zur normierten Gleichung um und verwende die pq-Formel.','Prüfe beide Stellen auf Zulässigkeit.');
 add(3,'C10','Eigenschaften verbinden','Suche den Scheitelpunkt und die Öffnung.','Ergänze Achse, Achsenschnitte und erreichbare Höhen, soweit verlangt.','Rechne jeden Achsenschnitt einzeln nach.');
 add(5,'D02','Ausmultiplizieren','Löse zuerst das Quadrat mit der binomischen Formel auf.','Verteile den Vorfaktor auf alle Glieder und fasse zusammen.','Vergiss das gemischte Glied nicht.');
-add(4,'E01','Anzahl der Nullstellen','Vergleiche die Höhe des Scheitelpunkts mit der gesuchten Höhe.','Überlege, in welche Richtung sich die Äste vom Scheitelpunkt entfernen.','Eine Berührung zählt als eine Stelle.');
+add(4,'E01','Anzahl der Nullstellen','Liegt der Scheitelpunkt über, unter oder auf der gesuchten Höhe?','Prüfe dann, ob die Parabel nach oben oder nach unten geöffnet ist.','Berührt die Parabel die x-Achse nur, ist das eine Nullstelle.');
 add(4,'E02','Nullstellen prüfen','Setze die vermutete Nullstelle ein.','Vergleiche das Ergebnis mit null und kontrolliere gegebenenfalls die zweite Stelle.','Gerundete Zahlen können einen kleinen Rest lassen.');
 add(4,'E07','pq-Formel','Bringe alles auf eine Seite.','Teile durch den Faktor vor $x^2$ und setze $p$ und $q$ mit Vorzeichen ein.','Eine negative Zahl unter der Wurzel bedeutet keine reelle Lösung.');
 add(4,'E13','Grafisch lösen','Zeichne die gesuchte Höhe als waagerechte Gerade ein.','Lies die Stellen unter den Schnittpunkten ab.','Gesucht sind die x-Koordinaten.');
 add(5,'F02','Faktor aus einem Punkt','Setze beide Koordinaten ein.','Teile die Höhe durch das Quadrat der Stelle, sofern diese nicht null ist.','Bei $x=0$ musst du die Bedingung gesondert prüfen.');
 add(5,'F05','Scheitelpunkt und Punkt','Setze die Koordinaten des Scheitelpunkts in die Scheitelpunktform ein.','Setze dann den weiteren Punkt ein und löse nach $a$ auf.','Ziehe zuerst die Höhe des Scheitelpunkts ab.');
 add(6,'G01','Schnitte ablesen','Suche Stellen mit gleicher Höhe.','Lies an jeder Begegnung beide Koordinaten ab.','Berücksichtige die Skalierung.');
-add(6,'G02','Gemeinsamer Punkt','Setze die Stelle in beide Funktionen ein.','Vergleiche beide Ergebnisse mit der angegebenen Höhe.','Gleiche Ergebnisse allein reichen nicht aus.');
+add(6,'G02','Gemeinsamer Punkt','Setze die Stelle in beide Funktionen ein.','Vergleiche beide Ergebnisse mit der angegebenen Höhe.','Es reicht nicht, dass beide Ergebnisse gleich sind. Sie müssen auch der $y$-Wert von $P$ sein.');
 add(6,'G03','Gerade und Parabel','Setze $f(x)=g(x)$.','Löse die Differenzgleichung mit der pq-Formel und setze die Stellen in die Gerade ein.','Berechne die Höhe vor dem Runden.');
-add(6,'G04','Lage der Geraden','Wie viele gemeinsame Punkte gibt es?','Untersuche die Differenz beider Terme oder zähle am Bild.','Bei genau einem gemeinsamen Punkt ist die Gerade Tangente.');
+add(6,'G04','Lage der Geraden','Wie viele gemeinsame Punkte haben Gerade und Parabel?','Setze beide Terme gleich und löse die Gleichung. Am Bild kannst du die Punkte zählen.','Bei genau einem gemeinsamen Punkt ist die Gerade Tangente.');
 add(5,'H03','Brückenbogen aufstellen','Markiere Mitte und beide Enden.','Setze den Scheitelpunkt und einen Endpunkt in die Scheitelpunktform ein.','Die Spannweite ist doppelt so groß wie der Abstand zur Mitte.');
 add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine x-Koordinate um und setze sie ein.','Die Entfernung vom Rand ist nicht der Abstand zur Mitte.');
 add(3,'H08','Höchster Punkt','Suche den Scheitelpunkt des Graphen.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
@@ -55,7 +55,7 @@ add(4,'H09','Landung und Zielhöhe','Setze die Zielhöhe für $h(t)$ ein.','Lös
 
 const alt=types.slice();
 add(3,"A01","Flächenwachstum","Wie viele Seiten ändern sich?","Multipliziere Länge und Breite jeweils mit dem Streckfaktor.","Die Fläche wächst mit dem Quadrat des Faktors.");
-add(1,"A03","Parabeln erkennen","Suche eine Symmetrieachse.","Vergleiche die Änderung der Steigung und den Verlauf beider Äste.","Ein Knick ist kein runder Tiefpunkt.");
+add(1,"A03","Parabeln erkennen","Suche eine Symmetrieachse.","Vergleiche die Änderung der Steigung und den Verlauf links und rechts davon.","Ein Knick ist kein runder Tiefpunkt.");
 add(1,"A07","Zweite Differenzen","Sind die x-Abstände gleich?","Bilde die Differenzen benachbarter Werte und dann noch einmal deren Differenzen.","Bei einer Parabel ist die zweite Differenz konstant und ungleich null.");
 add(1,"B08","Skizzieren mit der Schrittregel","Beginne beim Scheitelpunkt.","Gehe jeweils eins nach rechts und der Reihe nach $a,3a,5a$ nach oben oder unten.","Spiegle alle Punkte an der Symmetrieachse.",4);
 add(1,"B10","Achsen ergänzen","Wo liegt der Scheitelpunkt im Bild?","Gehe von dort die beiden Koordinaten zum Ursprung zurück.","Beachte die Vorzeichen bei beiden Wegen.");
@@ -501,7 +501,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         const x=advanced?xs[0]:xs[0]+int(0,1),y=g(x)+(advanced&&int(0,1)?sign():0);
         extra={m,n,x,y};ans={ok:f(x)===y&&g(x)===y};
         q=pair+'\nPrüfe, ob '+M(pt(x,y,'P'))+' auf beiden liegt.';
-        sol=[M('f('+N(x)+')='+N(f(x))),M('g('+N(x)+')='+N(g(x))),ans.ok?'Ja, beide Höhen stimmen.':'Nein, die Höhe passt nicht zu beiden.'];
+        sol=[M('f('+N(x)+')='+N(f(x))),M('g('+N(x)+')='+N(g(x))),ans.ok?'Ja, beide Male kommt '+M(N(y))+' heraus.':'Nein, es kommt nicht beide Male '+M(N(y))+' heraus.'];
       }else if(typ==='G03'){
         q=pair+'\nBerechne die Schnittpunkte.';
         sol=[M(expanded()+'='+lin(m,n))];
@@ -512,9 +512,9 @@ function task(R,typ,l,tr,k=0,v1=false){
         ans={points:pts};
       }else{
         q=(base?'':pair+'\n')+'Ist die Gerade Sekante, Tangente oder Passante? Begründe.'+(advanced?' Gib ggf. den Berührpunkt an.':'');
-        if(!base)sol.push(M('0='+nf(1,-2*u,u*u-r))+' (normiert)',M('R='+par(-u)+'^2-'+par(u*u-r)+'='+N(r)));
-        sol.push(['Kein Schnitt → Passante','Eine Berührung → Tangente','Zwei Schnitte → Sekante'][xs.length]);
-        if(advanced&&r===0)sol.push(M(pt(u,g(u),'B')));
+        if(!base){sol.push(M(expanded()+'='+lin(m,n)));pq(a,-2*a*u,a*(u*u-r),sol)}
+        sol.push(['Kein gemeinsamer Punkt: Die Gerade ist eine Passante.','Ein gemeinsamer Punkt: Die Gerade ist eine Tangente.','Zwei gemeinsame Punkte: Die Gerade ist eine Sekante.'][xs.length]);
+        if(advanced&&r===0)sol.push('Berührpunkt: '+M(pt(u,g(u),'B')));
         ans={count:xs.length};
       }
       break;

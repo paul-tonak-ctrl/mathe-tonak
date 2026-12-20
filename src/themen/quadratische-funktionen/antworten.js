@@ -67,7 +67,7 @@ var TYP = {
   H05: { block: 3, felder: function (t) { return [Z('Höhe: ', t.giv.road ? ' cm' : ' m', 'die Höhe')]; }, soll: function (t) { return [t.ans.height]; },
     fehler: function (t) { var g = t.giv, u = g.road ? 100 : 1; return { werte: [['rand', 0, t.q.indexOf('vor dem') < 0 ? null : (f(g, g.w - g.x) - g.road) * u], ['bahn', 0, g.road ? f(g, g.x) * u : null], ['cm', 0, g.road ? f(g, g.x) - g.road : null]].concat(g.road ? [] : rechenfehler(g, [g.x])) }; } },
   H08: { block: 3, felder: function (t) { var F = [Z('Zeit: ', ' s', 'die Zeit'), Z('Größte Höhe: ', ' m', 'die größte Höhe')]; return start(t) ? F.concat([Z('Unterschied zum Start: ', ' m', 'der Unterschied')]) : F; },
-    soll: function (t) { var r = [t.ans.d, t.ans.e]; return start(t) ? r.concat([t.ans.gain]) : r; }, fehler: function (t) { return { werte: [['tausch', 0, t.ans.e], ['dvorz', 0, -t.ans.d], ['start', 2, t.ans.e - t.ans.gain], ['start', 2, t.ans.e]] }; } },
+    soll: function (t) { var r = [t.ans.d, t.ans.e]; return start(t) ? r.concat([t.ans.gain]) : r; }, fehler: function (t) { return { werte: [['tausch', 0, t.ans.e], ['dvorz', 0, -t.ans.d], ['unterschied', 2, t.ans.e - t.ans.gain], ['unterschied', 2, t.ans.e]] }; } },
   E07: { block: 4, felder: function () { return X('x'); }, anz: anz('Wie viele Nullstellen gibt es?', 'Nullstellen'), soll: function () { return []; }, menge: function (t) { return xy(t.ans.xs); }, fehler: function (t) { var k = poly(t.giv.a, t.giv.d, t.giv.e); return { menge: pq(k[0], k[1], k[2]) }; } },
   C09: { block: 4, felder: function () { return X('x'); }, anz: anz('Wie viele Stellen gibt es?', 'Stellen'), soll: function () { return []; }, menge: function (t) { return xy(t.ans.xs); },
     q: function (t) { var m = /zu \$f\(x\)=([^$]*)\$(?: für (\$[^$]*\$))?/.exec(t.q); return t.q.split('\n')[0] + '\nFür welche $x$ ist $f(x)=' + m[1] + '$?' + (m[2] ? ' Erlaubt sind nur Stellen mit ' + m[2] + '.' : ''); },
@@ -86,7 +86,10 @@ var TYP = {
   D02: { block: 5, felder: T, form: true, soll: function (t) { return [t.ans.coeff]; },
     fehler: function (t) { var a = t.giv.a, d = t.giv.d, e = t.giv.e, k = a * d * d + e, m = -2 * a * d; return { term: [['mitte', [a, 0, k]], ['mitte', [a, 0, -a * d * d + e]], ['nurerster', [a, -2 * d, d * d + e]], ['ealles', [a, m, a * (d * d + e)]], ['mittevorz', [a, -m, k]], ['zwei', [a, m / 2, k]], ['dquadrat', [a, m, -a * d * d + e]]] }; } },
   G01: { block: 6, max: 0, felder: function () { return P('S₁', 'S₁', 1).concat(P('S₂', 'S₂', 2)); }, anz: anz('Wie viele gemeinsame Punkte gibt es?', 'gemeinsamen Punkte'), soll: function () { return []; }, menge: function (t) { return t.ans.points; } },
-  G02: { block: 6, felder: function () { return [W('', JA, 'die Antwort')]; }, q: function (t) { return t.q.replace(/Prüfe, ob (.*) auf beiden liegt\./, function (_, p) { return 'Liegt ' + p + ' auf beiden Graphen?'; }); }, soll: function (t) { return [JA[t.ans.ok ? 0 : 1]]; } },
+  G02: { block: 6, felder: function (t) { var x = de(t.giv.x); return t.l === 2 ? [Z('f(' + x + ') = ', '', 'f(' + x + ')'), Z('g(' + x + ') = ', '', 'g(' + x + ')'), W('Stimmt die Behauptung? ', JA, 'die Antwort')] : [W('', JA, 'die Antwort')]; },
+    q: function (t) { return t.q.replace(/Prüfe, ob (.*) auf beiden liegt\./, function (_, p) { return 'Liegt ' + p + ' auf beiden Graphen?'; }).replace('Was stimmt daran, was nicht?', 'Rechne beide Höhen aus und entscheide.'); },
+    soll: function (t) { var v = t.giv, y = f(v, v.x), a = JA[t.ans.ok ? 0 : 1]; return t.l === 2 ? [y, v.m * v.x + v.n, a] : [a]; },
+    fehler: function (t) { var v = t.giv; return t.l === 2 && v.x < 0 ? { werte: [['minusquadrat', 0, f(v, v.x) - 2 * v.a * v.x * v.x]] } : {}; } },
   G03: { block: 6, felder: function () { return P('S₁', 'S₁', 1).concat(P('S₂', 'S₂', 2)); }, anz: anz('Wie viele Schnittpunkte gibt es?', 'Schnittpunkte'), soll: function () { return []; }, menge: function (t) { return t.ans.points; },
     fehler: function (t) { var g = t.giv, k = poly(g.a, g.d, g.e); return { menge: pq(k[0], k[1] - g.m, k[2] - g.n) }; } },
   G04: { block: 6, felder: function () { return [W('', ['Sekante', 'Tangente', 'Passante'], 'die Antwort')]; }, soll: function (t) { return [['Passante', 'Tangente', 'Sekante'][t.ans.count]]; } }
@@ -121,7 +124,7 @@ var HILFE = {
   rand: ['Von wo aus zählt das $x$ in der Gleichung?', 'Die Mitte liegt bei $x=0$. Der Abstand vom Ende ist also noch nicht dein $x$-Wert.\nRechne halbe Breite minus Abstand vom Ende.', 'Die Stelle $x$ von der Mitte aus bestimmen'],
   bahn: ['Von wo aus sollst du die Höhe angeben?', 'Du hast die Höhe über dem Boden. Ziehe noch die Höhe der Fahrbahn ab.', 'Die Frage genau lesen: Höhe über der Fahrbahn'],
   cm: ['Schau auf die Einheit.', 'Deine Zahl ist in Metern. Gesucht sind Zentimeter. Ein Meter hat $100$ Zentimeter.', 'Meter in Zentimeter umrechnen'],
-  start: ['Gefragt ist der Unterschied. Welche zwei Höhen vergleichst du?', 'Berechne zuerst die Höhe beim Start, also für $t=0$. Ziehe sie dann von der größten Höhe ab.', 'Die Höhe beim Start berücksichtigen'],
+  unterschied: ['Gesucht ist, um wie viele Meter die größte Höhe über der Höhe beim Start liegt.', 'Berechne zuerst die Höhe beim Start, also für $t=0$. Ziehe sie dann von der größten Höhe ab.', 'Die Höhe beim Start berücksichtigen'],
   teilen: ['Steht $x^2$ schon allein? Schau auf die Zahl davor.', 'Die pq-Formel gilt nur für $0=x^2+px+q$. Teile vorher alle Summanden durch die Zahl vor $x^2$.', 'pq-Formel: zuerst durch die Zahl vor $x^2$ teilen'],
   q: ['Welches Vorzeichen hat $q$ unter der Wurzel?', 'Unter der Wurzel steht $\\left(\\frac p2\\right)^2-q$. Ist $q$ negativ, wird daraus plus.\nBeispiel: Für $q=-13$ rechnest du $-(-13)=+13$.', 'pq-Formel: Vorzeichen von $q$ unter der Wurzel'],
   p: ['Schau auf das Vorzeichen der Zahl vor der Wurzel. Dort steht $-\\frac p2$.', 'Vor der Wurzel steht minus $\\frac p2$.\nBeispiel: Für $p=-20$ steht dort $-\\frac{-20}{2}=10$.', 'pq-Formel: Vorzeichen vor der Wurzel'],
@@ -150,9 +153,28 @@ var ABLESEN = { anzahl: ['Zähle zuerst am Bild.', 'Gehe den Graphen von links n
   ywert: ['Die Stellen stimmen. Prüfe die zweite Koordinate.', 'Gehe vom Punkt waagerecht zur y-Achse und lies dort die Höhe ab.'] };
 var amBild = function (t, art) { return AM_BILD[t.typ] && ABLESEN[art]; };
 var kasten = function (t, d) { var k = KA[t.typ]; return typeof k === 'function' ? k(d) : k; };
+/* Tipp, wenn noch nichts eingetippt ist oder kein bekannter Fehler passt: [Tipp, Genauer]. Immer mit den Zahlen und Wörtern der Aufgabe. Ohne Eintrag gilt der Tipp des Aufgabentyps, ohne „Genauer“ der Kasten */
+var TIPP = {
+  C01: function () { return ['Suche zuerst den tiefsten oder höchsten Punkt der Parabel. Das ist der Scheitelpunkt.', 'Scheitelpunkt: der tiefste oder höchste Punkt.\nSchnittpunkt mit der y-Achse: dort ist $x=0$.\nNullstellen: dort trifft die Parabel die x-Achse.']; },
+  A10: function () { return ['Setze die erste Stelle für $x$ ein. Rechne zuerst die Klammer aus, dann das Quadrat.']; },
+  B01: function () { return ['Vergleiche die Zahlen am Ende der beiden Terme.']; },
+  B05: function () { return ['Wo liegt der Scheitelpunkt der neuen Parabel? Bei der Normalparabel liegt er bei $S(0|0)$.']; },
+  B07: function () { return ['Bei welchem $x$ wird die Klammer null?']; },
+  A09: function (t) { var p = t.giv.pts; return [p.length < 2 && t.ans.matches[0].length < 2 ? 'Hat $f$ bei $x=' + M.N(p[0][0]) + '$ den $y$-Wert $' + M.N(p[0][1]) + '$?' : 'Setze den $x$-Wert des Punkts ein. Kommt sein $y$-Wert heraus?']; },
+  C03: function () { return ['Beide Punkte liegen gleich hoch. Welche Stelle liegt genau in der Mitte?']; },
+  H05: function () { return ['Die Mitte des Bogens liegt bei $x=0$. Welches $x$ gehört zur gesuchten Stelle?']; },
+  H09: function (t) { return [t.giv.target ? 'Welche Höhe ist gesucht? Setze sie für $h(t)$ ein.' : 'Welche Höhe hat der Boden? Setze sie für $h(t)$ ein.']; },
+  E01: function () { return ['Liegt der Scheitelpunkt über, unter oder auf der x-Achse?']; },
+  F06: function () { return ['Lies den Scheitelpunkt ab und einen zweiten Punkt, der genau auf dem Gitter liegt.']; },
+  F02: function () { return ['Setze den $x$-Wert und den $y$-Wert von $P$ in die Gleichung ein.']; },
+  G01: function () { return ['Suche die Punkte, die auf der Geraden und auf der Parabel liegen.']; },
+  G02: function (t) { var x = M.N(t.giv.x), y = M.N(t.giv.y); return ['Haben $f$ und $g$ bei $x=' + x + '$ beide den $y$-Wert $' + y + '$?', 'Setze $' + x + '$ für $x$ ein, zuerst in $f(x)$ und dann in $g(x)$.\nKommt beide Male $' + y + '$ heraus, liegt $P$ auf beiden Graphen. Sonst nicht.']; },
+  G03: function () { return ['In einem Schnittpunkt haben $f$ und $g$ denselben $y$-Wert. Setze die beiden Terme gleich.']; },
+  G04: function (t) { return [t.graph ? 'Wie viele gemeinsame Punkte siehst du am Bild?' : 'Berechne die gemeinsamen Punkte. Setze dafür die beiden Terme gleich.']; }
+};
 function hilfe(art, t, d) {
-  var h = amBild(t, art) || HILFE[art];
-  return h ? { tipp: h[0], erkl: h[1] } : { tipp: M.byId[t.typ].tip, erkl: kasten(t, d).join('\n') };
+  var h = amBild(t, art) || HILFE[art] || (TIPP[t.typ] || function () { return [M.byId[t.typ].tip]; })(t);
+  return { tipp: h[0], erkl: h[1] || kasten(t, d).join('\n') };
 }
 
 /* d: Stufe. anzahl: gewählte Anzahl (nur bei Aufgaben mit anz), null = noch nichts eingegeben */

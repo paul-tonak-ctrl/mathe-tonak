@@ -32,7 +32,7 @@ module.exports = function () {
     E07: (t, k) => [[], nullst(k).map(x => [x])], C09: (t, k) => { const m = /zu \$f\(x\)=([^$]+)\$(?:.*x\\([lg])e ([^$]+)\$)?/.exec(t.q); return [[], nullst(k, zahl(m[1])).filter(x => !m[2] || (m[2] === 'g' ? x >= zahl(m[3]) - 1e-9 : x <= zahl(m[3]) + 1e-9)).map(x => [x])]; },
     E13: (t, k) => [[], nullst(k, zahl(/f\(x\)=(-?[\d{},]+)\$/.exec(Q.aufgabe(t).q)[1])).map(x => [x])], E01: (t, k) => [[['keine', 'eine', 'zwei'][nullst(k).length]]],
     F01: (t, k) => [[k]], F06: (t, k) => [[k]], F05: t => { const [[d, e], [x, y]] = punkte(t.q); return [[aus((y - e) / (x - d) ** 2, d, e)]]; }, F02: t => { const [[x, y]] = punkte(t.q); return [[y / x / x]]; }, D02: (t, k) => [[k]],
-    G01: (t, k) => [[], nullst([k[0], k[1] - t.graph.m, k[2] - t.graph.n]).map(x => [x, f(k, x)])], G02: (t, k, g) => [[drauf(k, punkte(t.q)[0]) && drauf(g, punkte(t.q)[0]) ? 'Ja' : 'Nein']],
+    G01: (t, k) => [[], nullst([k[0], k[1] - t.graph.m, k[2] - t.graph.n]).map(x => [x, f(k, x)])], G02: (t, k, g) => [[...(t.l === 2 ? [f(k, punkte(t.q)[0][0]), f(g, punkte(t.q)[0][0])] : []), drauf(k, punkte(t.q)[0]) && drauf(g, punkte(t.q)[0]) ? 'Ja' : 'Nein']],
     G03: (t, k, g) => [[], nullst([k[0], k[1] - g[1], k[2] - g[2]]).map(x => [x, f(g, x)])], G04: (t, k, g) => [[['Passante', 'Tangente', 'Sekante'][nullst([k[0], k[1] - (g ? g[1] : t.graph.m), k[2] - (g ? g[2] : t.graph.n)]).length]]]
   };
   const glatt = v => Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6, komma = v => String(v).replace('.', ',');
@@ -49,7 +49,7 @@ module.exports = function () {
     const P = (k, w) => { const r = Q.pruefe(t, dd, tr, k, w); if (r.art) { arten.add(r.art); [r.text, r.tipp, r.erkl, Q.ueben(t, dd, r.art)].forEach(tex);
       for (const x of soll) if (Array.isArray(x)) for (const y of [r.tipp, r.erkl]) for (const m of y.matchAll(/\$([^$]*x[^$]*)\$/g)) { const g = glied(m[1]); ok(!g || g.k.some((v, i) => Math.abs(v - x[i]) > 1e-9) || /^x\^2$/.test(m[1]), wo, 'Tipp verrät den Term', y); } } return r; };
     if (W.some(x => x === null)) { ok(false, wo, 'nicht schreibbar', soll, menge); continue; }
-    ok(zu === A.felder.filter(x => !x.ab || x.ab <= n).length, wo, 'Feldzahl', zu); ok(P(n, W).ok, wo, 'richtige Antwort abgelehnt', W, P(n, W)); ok(!P(null, []).ok, wo, 'Start');
+    ok(zu === A.felder.filter(x => !x.ab || x.ab <= n).length, wo, 'Feldzahl', zu); ok(P(n, W).ok, wo, 'richtige Antwort abgelehnt', W, P(n, W)); { const r = P(null, []); ok(!r.ok && !Object.values(Q.HILFE).some(h => h[0] === r.tipp) && (id !== 'G02' || punkte(t.q)[0].every(v => r.tipp.includes('$' + String(v).replace('.', '{,}')) || r.tipp.includes('=' + String(v).replace('.', '{,}') + '$'))), wo, 'erster Tipp passt nicht', r.tipp); }
     ok(!P(n, W.map(() => '')).ok || !zu, wo, 'leer'); ok(I.antwortText(A, n, W).length > 1, wo, 'Antworttext');
     for (let i = 0; i < zu; i++) { const w = W.slice(), v = [...soll, ...(menge || []).flat()][i]; w[i] = typeof v === 'string' ? anders[v] : Array.isArray(v) ? W[i] + '+1' : komma(+(v + 1).toFixed(2)); const r = P(n, w); ok(!r.ok && !r.hinweis, wo, 'falsche Antwort akzeptiert', w, r); if (zu > 1 && !menge) ok(/Ein Teil stimmt/.test(r.text), wo, 'Teil richtig', r.text); if (typeof v === 'string') { w[i] = ''; ok(!P(n, w).ok, wo, 'leeres Feld'); } }
     if (Array.isArray(soll[0])) { const [a, b, c] = soll[0], D = -b / 2 / a, e = c - a * D * D, z = `${komma(+a.toFixed(9))}(x${D > 0 ? '-' : '+'}${komma(Math.abs(+D.toFixed(9)))})^2${e < 0 ? '-' : '+'}${komma(Math.abs(+e.toFixed(9)))}`, r = P(0, [z]); ok(id === 'D02' ? r.hinweis : r.ok, wo, 'Scheitelpunktform', z, r); }
@@ -68,7 +68,7 @@ module.exports = function () {
   let t = such('B07', 1, t => t.ans.d === -3); ok(art(t, 1, [3, t.ans.e, -3]) === 'dvorz', 'Vorzeichen d');
   t = such('E07', 0, t => Math.max(...t.ans.xs) === 1 && Math.min(...t.ans.xs) === -3); ok(art(t, 0, [-1, 3]) === 'p', 'Vorzeichen p'); ok(/Eine Angabe stimmt/.test(Q.pruefe(t, 0, false, 2, ['1', '9']).text), 'eine falsch');
   t = such('D02', 0, t => t.giv.d === 2); ok(art(t, 0, ['x^2+' + (4 + t.giv.e)]) === 'mitte', 'Mitte fehlt'); ok(Q.pruefe(t, 0, false, 0, ['(x-2)^2+0' + (t.giv.e < 0 ? t.giv.e : '+' + t.giv.e)]).hinweis, 'nicht ausmultipliziert');
-  t = such('C03', 0, () => true); ok(art(t, 0, [t.giv.u + t.giv.v]) === 'summe' || t.giv.u + t.giv.v === 0, 'Summe'); t = such('H08', 1, t => t.giv.d === 1); ok(art(t, 1, [1, t.ans.e, t.ans.e]) === 'start', 'Unterschied');
+  t = such('C03', 0, () => true); ok(art(t, 0, [t.giv.u + t.giv.v]) === 'summe' || t.giv.u + t.giv.v === 0, 'Summe'); t = such('H08', 1, t => t.giv.d === 1); ok(art(t, 1, [1, t.ans.e, t.ans.e]) === 'unterschied', 'Unterschied');
   t = such('A08', 1, t => t.giv.x - t.giv.d < -2.5 && t.giv.e); ok(art(t, 1, [-t.giv.a * (t.giv.x - t.giv.d) ** 2 + t.giv.e]) === 'minusquadrat', 'Minus quadriert');
   for (const a of ['dvorz', 'evorz', 'tausch', 'avorz', 'q', 'p', 'fehltm', 'anzahl', 'ywert', 'sonst']) if (!['q', 'evorz', 'tausch', 'avorz', 'p'].includes(a)) ok(arten.has(a), 'Fehlerart nie vorgekommen', a);
   /* Test: richtige Anzahl, gut gemischt, nichts doppelt, wiederholbar */

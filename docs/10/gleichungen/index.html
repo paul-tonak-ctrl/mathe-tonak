@@ -255,6 +255,8 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 @media(max-width:600px){.ve-p.q button{grid-template-columns:minmax(0,1fr)}.ve-p.q button>:nth-child(n){grid-column:1}.ff{font-size:20px}}
 .ei-f .fig .pg,.te-f .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ei-f .fig svg,.te-f .fig svg{display:block;width:100%!important;height:auto!important}.ei-f .fig table.wt,.te-f .fig table.wt{width:100%!important}
 .ei-f:has(.fig){overflow:visible;margin-top:14px}.ve #vS{margin-top:14px}
+/* Lösungsweg mit einem Satz zu jedem Schritt */
+.ei .sol .ls+.ls{margin-top:.75em}.ei .sol .ls p{margin:0 0 .15em;color:#4a5363;font-size:.94em;line-height:1.4}
 /* Polynomdivision in der Hilfe (schmale Spalte: etwas kleiner, notfalls seitlich schieben) */
 .sol .pd{display:grid;justify-content:start;row-gap:.25em;margin:.3em 0 .6em;font-size:.85em;overflow-x:auto;max-width:100%}
 .sol .pd>span{text-align:right;padding-left:.3em;white-space:nowrap}
@@ -2834,8 +2836,8 @@ function test(opt) {
     meldung = ''; return true;
   }
   function geh(k) { if (!merke()) return; sicher = false; i = k; zeig(); hin(); }
-  function weiter() {
-    if (i < L.length - 1) return geh(i + 1);
+  function weiter() { if (i < L.length - 1) geh(i + 1); else abgeben(); }
+  function abgeben() {                                      // geht von jeder Aufgabe aus
     if (!merke()) return;
     var o = L.map(function (a, k) { return k; }).filter(function (k) { return stand(k).stand === 'leer'; });
     if (o.length && !sicher) {
@@ -2845,13 +2847,13 @@ function test(opt) {
     phase = 'aus'; opt.laeuft(false); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
   }
   function aufgabe() {
-    var a = L[i], letzte = i === L.length - 1;
+    var a = L[i], letzte = i === L.length - 1, ab = sicher ? 'Trotzdem abgeben' : 'Test abgeben';
     box.innerHTML = '<nav class="te-n" aria-label="Aufgaben des Tests">' + L.map(function (x, k) {
       var da = k !== i && stand(k).stand !== 'leer';
       return '<button type="button" data-k="' + k + '"' + (da ? ' class="da"' : '') + (k === i ? ' aria-current="step"' : '') + ' aria-label="Aufgabe ' + (k + 1) + (da ? ', beantwortet' : '') + '">' + (k + 1) + '</button>';
     }).join('') + '</nav><div class="ei-k"><span>Aufgabe ' + (i + 1) + ' von ' + L.length + '</span></div><p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' +
-      felder(a, letzte ? (sicher ? 'Trotzdem abgeben' : 'Test abgeben') : 'Weiter') + '<div class="ei-r" aria-live="polite">' + (meldung ? '<div class="ei-s">' + Z(meldung) + '</div>' : '') + '</div>' +
-      '<div class="ei-b"><button type="button" class="btn o" data-b="ab">Test abbrechen</button></div>';
+      felder(a, letzte ? ab : 'Weiter') + '<div class="ei-r" aria-live="polite">' + (meldung ? '<div class="ei-s">' + Z(meldung) + '</div>' : '') + '</div>' +
+      '<div class="ei-b">' + (letzte ? '' : '<button type="button" class="btn o" data-b="fertig">' + ab + '</button>') + '<button type="button" class="btn o" data-b="ab">Test abbrechen</button></div>';
     F = verbinde(a, q('form'), A[i], weiter);
   }
   var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
@@ -2879,6 +2881,7 @@ function test(opt) {
     if (b.dataset.k !== undefined) geh(+b.dataset.k);
     else if (b.dataset.d !== undefined) opt.danach[+b.dataset.d][1]();
     else if (b.dataset.b === 'los') los();
+    else if (b.dataset.b === 'fertig') abgeben();
     else if (b.dataset.b === 'ab') anfang();
   };
   return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };

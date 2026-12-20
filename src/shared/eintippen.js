@@ -236,8 +236,8 @@ function test(opt) {
     meldung = ''; return true;
   }
   function geh(k) { if (!merke()) return; sicher = false; i = k; zeig(); hin(); }
-  function weiter() {
-    if (i < L.length - 1) return geh(i + 1);
+  function weiter() { if (i < L.length - 1) geh(i + 1); else abgeben(); }
+  function abgeben() {                                      // geht von jeder Aufgabe aus
     if (!merke()) return;
     var o = L.map(function (a, k) { return k; }).filter(function (k) { return stand(k).stand === 'leer'; });
     if (o.length && !sicher) {
@@ -247,13 +247,13 @@ function test(opt) {
     phase = 'aus'; opt.laeuft(false); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
   }
   function aufgabe() {
-    var a = L[i], letzte = i === L.length - 1;
+    var a = L[i], letzte = i === L.length - 1, ab = sicher ? 'Trotzdem abgeben' : 'Test abgeben';
     box.innerHTML = '<nav class="te-n" aria-label="Aufgaben des Tests">' + L.map(function (x, k) {
       var da = k !== i && stand(k).stand !== 'leer';
       return '<button type="button" data-k="' + k + '"' + (da ? ' class="da"' : '') + (k === i ? ' aria-current="step"' : '') + ' aria-label="Aufgabe ' + (k + 1) + (da ? ', beantwortet' : '') + '">' + (k + 1) + '</button>';
     }).join('') + '</nav><div class="ei-k"><span>Aufgabe ' + (i + 1) + ' von ' + L.length + '</span></div><p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' +
-      felder(a, letzte ? (sicher ? 'Trotzdem abgeben' : 'Test abgeben') : 'Weiter') + '<div class="ei-r" aria-live="polite">' + (meldung ? '<div class="ei-s">' + Z(meldung) + '</div>' : '') + '</div>' +
-      '<div class="ei-b"><button type="button" class="btn o" data-b="ab">Test abbrechen</button></div>';
+      felder(a, letzte ? ab : 'Weiter') + '<div class="ei-r" aria-live="polite">' + (meldung ? '<div class="ei-s">' + Z(meldung) + '</div>' : '') + '</div>' +
+      '<div class="ei-b">' + (letzte ? '' : '<button type="button" class="btn o" data-b="fertig">' + ab + '</button>') + '<button type="button" class="btn o" data-b="ab">Test abbrechen</button></div>';
     F = verbinde(a, q('form'), A[i], weiter);
   }
   var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
@@ -281,6 +281,7 @@ function test(opt) {
     if (b.dataset.k !== undefined) geh(+b.dataset.k);
     else if (b.dataset.d !== undefined) opt.danach[+b.dataset.d][1]();
     else if (b.dataset.b === 'los') los();
+    else if (b.dataset.b === 'fertig') abgeben();
     else if (b.dataset.b === 'ab') anfang();
   };
   return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };

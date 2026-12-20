@@ -42,7 +42,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         match?'Ordne die Terme den Graphen zu.\n'+terms.join(' und '):'Welcher Graph ist eine Parabel? Begründe.';
       const name=pos&&!match?'B':'A';
       q+=' A ist durchgezogen, B gestrichelt.';
-      return grid(out(q,name,match?'Prüfe Öffnung und Scheitelpunkt.':story?'Die Steigung wechselt von positiv zu negativ.':'Die Parabel hat zwei symmetrische, gekrümmte Äste.',
+      return grid(out(q,name,match?'Prüfe Öffnung und Scheitelpunkt.':story?'Die Steigung wechselt von positiv zu negativ.':'Eine Parabel ist rund gebogen und links und rechts vom Scheitelpunkt gleich.',
         match?'A gehört zu '+M(sp(z,U,V))+', B zu '+M(sp(-z,-U,-V))+'.':'Graph '+name+' hat den Scheitelpunkt '+M(pt(U,V,'S'))+'.'),match?[one,two]:order(one,two));
     }
     case 'A07':{
