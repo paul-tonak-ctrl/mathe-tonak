@@ -497,6 +497,20 @@ function task(R,typ,l,tr,k=0,v1=false){
         sol=['Suche gleiche Höhen.',M(points(xs).map(p=>pt(...p)).join(',\\quad '))];
         if(advanced)sol.push('Beide liegen auf Gitterpunkten. Ein Kästchen entspricht 0,5.');
         ans={points:points(xs)};
+      }else if(typ==='G02'&&!v1){
+        // Basis: kleine positive Zahlen. Standard: negative Stelle. Experte: Die Stelle stimmt immer, die Höhe nie.
+        const falsch=!advanced&&int(0,1)?sign()*int(1,2):0;let x,b,c,m,n;
+        do{
+          x=base?int(1,4):advanced?nz(3):-int(1,3);b=base?0:int(-3,3);a=base?1:sign();d=b?-b/(2*a):0;
+          c=base?int(Math.max(-3,1-x*x),3):int(-4,4);e=c-a*d*d;m=base?int(1,3):nz(3);n=f(x)-m*x+falsch;
+        }while(Math.abs(n)>9);
+        const h=x=>m*x+n,y=advanced?f(x)+pick([1,-1,2,-2]):base||int(0,1)?f(x):h(x);
+        extra={m,n,x,y};ans={ok:f(x)===y&&h(x)===y};
+        const mal=k=>Math.abs(k)===1?'':N(Math.abs(k))+'\\cdot ',vor=k=>k<0?'-':'+',p=M(pt(x,y,'P'));
+        q=eq(expanded())+'\n'+eq(lin(m,n),'g')+'\n'+(advanced?pick(['Mia','Ali','Lea','Tom'])+' behauptet: '+p+' ist ein Schnittpunkt beider Graphen. Was stimmt daran, was nicht?':'Prüfe, ob '+p+' auf beiden liegt.');
+        sol=[M('f('+N(x)+')='+(a<0?'-':'')+par(x)+'^2'+(b?vor(b)+mal(b)+par(x):'')+addN(c)+'='+N(f(x))),M('g('+N(x)+')='+(m<0?'-':'')+mal(m)+par(x)+addN(n)+'='+N(h(x))),
+          ...advanced?['Die Stelle stimmt: Bei '+M('x='+N(x))+' haben beide Graphen dieselbe Höhe.','Die Höhe stimmt nicht: Es ist '+M(N(f(x)))+', nicht '+M(N(y))+'. Der Schnittpunkt ist '+M(pt(x,f(x),'S'))+'.']
+          :[ans.ok?'Ja, beide Male kommt '+M(N(y))+' heraus.':'Nein, es kommt nicht beide Male '+M(N(y))+' heraus.']];
       }else if(typ==='G02'){
         const x=advanced?xs[0]:xs[0]+int(0,1),y=g(x)+(advanced&&int(0,1)?sign():0);
         extra={m,n,x,y};ans={ok:f(x)===y&&g(x)===y};

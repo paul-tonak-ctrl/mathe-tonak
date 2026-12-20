@@ -180,7 +180,13 @@ function check(t,tr){
       roots(z.points.map(p=>p[0]),m,n);
       z.points.forEach(([u,w])=>{near(g(u),w);has(point(+u.toFixed(2),+w.toFixed(2)))});
       if(typ==='G03')pq(m,n);break;
-    case 'G02':assert.equal(z.ok,f(x)===y&&g(x)===y);has(z.ok?'Ja':'Nein');break;
+    case 'G02':
+      assert.equal(z.ok,f(x)===y&&g(x)===y);has('='+number(f(x))+'$');has('='+number(g(x))+'$');
+      // Stufen: kleine positive Zahlen, negative Stelle, gleiche Höhe an der Stelle, aber eine andere als behauptet.
+      if(l===0)assert(x>0&&y>0&&a===1&&b===0);
+      if(l===1)assert(x<0&&(f(x)===y||g(x)===y));
+      if(l===2){assert(f(x)===g(x)&&f(x)!==y&&q.includes('behauptet'));has('S'+point(x,f(x)));break}
+      has(z.ok?'Ja':'Nein');break;
     case 'G04':assert.equal(z.count,1+Math.sign((b-m)**2-4*a*(c-n)));has(['Passante','Tangente','Sekante'][z.count]);break;
     case 'H03':{
       const width=+printed.match(/ist \$([\d.]+)\$ m breit/)[1];

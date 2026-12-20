@@ -2832,6 +2832,20 @@ function task(R,typ,l,tr,k=0,v1=false){
         sol=['Suche gleiche Höhen.',M(points(xs).map(p=>pt(...p)).join(',\\quad '))];
         if(advanced)sol.push('Beide liegen auf Gitterpunkten. Ein Kästchen entspricht 0,5.');
         ans={points:points(xs)};
+      }else if(typ==='G02'&&!v1){
+        // Basis: kleine positive Zahlen. Standard: negative Stelle. Experte: Die Stelle stimmt immer, die Höhe nie.
+        const falsch=!advanced&&int(0,1)?sign()*int(1,2):0;let x,b,c,m,n;
+        do{
+          x=base?int(1,4):advanced?nz(3):-int(1,3);b=base?0:int(-3,3);a=base?1:sign();d=b?-b/(2*a):0;
+          c=base?int(Math.max(-3,1-x*x),3):int(-4,4);e=c-a*d*d;m=base?int(1,3):nz(3);n=f(x)-m*x+falsch;
+        }while(Math.abs(n)>9);
+        const h=x=>m*x+n,y=advanced?f(x)+pick([1,-1,2,-2]):base||int(0,1)?f(x):h(x);
+        extra={m,n,x,y};ans={ok:f(x)===y&&h(x)===y};
+        const mal=k=>Math.abs(k)===1?'':N(Math.abs(k))+'\\cdot ',vor=k=>k<0?'-':'+',p=M(pt(x,y,'P'));
+        q=eq(expanded())+'\n'+eq(lin(m,n),'g')+'\n'+(advanced?pick(['Mia','Ali','Lea','Tom'])+' behauptet: '+p+' ist ein Schnittpunkt beider Graphen. Was stimmt daran, was nicht?':'Prüfe, ob '+p+' auf beiden liegt.');
+        sol=[M('f('+N(x)+')='+(a<0?'-':'')+par(x)+'^2'+(b?vor(b)+mal(b)+par(x):'')+addN(c)+'='+N(f(x))),M('g('+N(x)+')='+(m<0?'-':'')+mal(m)+par(x)+addN(n)+'='+N(h(x))),
+          ...advanced?['Die Stelle stimmt: Bei '+M('x='+N(x))+' haben beide Graphen dieselbe Höhe.','Die Höhe stimmt nicht: Es ist '+M(N(f(x)))+', nicht '+M(N(y))+'. Der Schnittpunkt ist '+M(pt(x,f(x),'S'))+'.']
+          :[ans.ok?'Ja, beide Male kommt '+M(N(y))+' heraus.':'Nein, es kommt nicht beide Male '+M(N(y))+' heraus.']];
       }else if(typ==='G02'){
         const x=advanced?xs[0]:xs[0]+int(0,1),y=g(x)+(advanced&&int(0,1)?sign():0);
         extra={m,n,x,y};ans={ok:f(x)===y&&g(x)===y};
@@ -3330,7 +3344,7 @@ var KASTEN = {
   H12: d => [['Die größte Fläche steht am Scheitelpunkt $S(d|e)$: $d$ ist die Stelle, $e$ die Fläche.', 'Berechne die dritte Seite: ganzer Zaun minus die beiden gleichen Seiten.'], ['Nenne die beiden gleichen Seiten $x$. Schreibe die dritte Seite mit $x$ auf.', 'Multipliziere die Seiten und bringe den Term in Scheitelpunktform.', 'Der Scheitelpunkt zeigt die beste Länge und die größte Fläche.'], ['Drei Zäune sind gleich lang und heißen $x$. Schreibe den vierten mit $x$ auf.', 'Der Scheitelpunkt liegt in der Mitte zwischen den Nullstellen von $A(x)$.', 'Liegt er nicht bei einer ganzen Zahl, vergleiche die ganzen Zahlen links und rechts davon.']][d],
   F09: d => d === 2 ? ['Vergleiche die $x$-Werte. Bei gleichem $x$ und verschiedenem $y$ gibt es keine Funktion.', 'Berechne die Steigung von Punkt zu Punkt. Ist sie gleich, liegen die Punkte auf einer Geraden, und es gibt keine Parabel.', 'Sonst setze die Punkte in $ax^2+bx+c$ ein und löse die drei Gleichungen.'] : ['Setze jeden Punkt in $ax^2+bx+c$ ein. Das ergibt drei Gleichungen.', ...(d ? ['Subtrahiere zweimal, dann fällt $c$ weg. Subtrahiere noch einmal, dann fällt $b$ weg.', 'Setze $a$ und dann $b$ rückwärts ein.'] : ['Der Punkt mit $x=0$ liefert sofort $c$.', 'Addiere die beiden anderen Gleichungen, dann fällt $b$ weg.'])],
   G01: d => [...(d ? ['Zeichne die Gerade ein: Start auf der y-Achse, dann die Steigung abtragen.'] : ['Suche die Stellen, an denen sich Gerade und Parabel treffen.']), 'Lies an jedem Schnittpunkt $x$ und $y$ ab und schreibe ihn als Punkt auf.'],
-  G02: ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.'],
+  G02: d => ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.', ...(d === 2 ? ['Kommt beide Male dieselbe andere Zahl heraus, stimmt die Stelle, aber nicht die Höhe.'] : [])],
   G03: ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],
   G04: d => [d ? 'Berechne die gemeinsamen Punkte: Setze beide Terme gleich und löse mit der pq-Formel.' : 'Schau am Bild, wie viele gemeinsame Punkte Gerade und Parabel haben.', ...(d ? ['Jede Lösung ist die Stelle eines gemeinsamen Punkts. So siehst du, wie viele es sind.'] : []), 'Zwei gemeinsame Punkte: Sekante. Ein gemeinsamer Punkt: Tangente. Kein gemeinsamer Punkt: Passante.'],
   H03: ['Schreibe die Spitze als Scheitelpunkt $S(d|e)$ und ein Ende des Bogens als Punkt auf.', 'Setze beide in $a(x-d)^2+e$ ein und löse nach $a$ auf.', 'Vom Scheitelpunkt bis zum Ende ist es nur die halbe Breite.'],
