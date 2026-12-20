@@ -216,6 +216,7 @@ function build(){
   render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function applyView(){
+  filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
   MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.items[0].graph));
   $('pages').classList.toggle('show-lsg',view==='L');
   if(view==='L')MTS.fillSol('pages');
@@ -236,10 +237,13 @@ function bind(t,el){
   if(!t.graph||!t.graph.points.length)return;
   MTH.bind(el.querySelector('.fig'),figure(t,true).data,null,'Tippe auf einen Punkt.');
 }
+/* Animation zur Aufgabe und zum gewählten Bereich: Nummern der Knöpfe über dem Blatt */
+function filmOf(t){const b=MT.byId[t.typ];return b.film>=0?b.film:/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1}
+const FILME={1:[0,8],2:[0,4,8],3:[0,2,5],4:[1,4],5:[2],7:[3,7,4],8:[3,1,6]};
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
-  const i=b.film>=0?b.film:/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1;
+  const i=filmOf(t);
   return {head:text((t.story?t.story+'\n':'')+t.q),typ:b.name+' · '+DIFF[st.d],
     skizze:skizzeE(t)&&(()=>{const s=skizzeE(t);return MTH.figHTML(s.svg)+s.text}),
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,

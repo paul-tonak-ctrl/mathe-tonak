@@ -95,6 +95,8 @@ button,input{font:inherit;color:inherit}
 .ani button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--ak);border-radius:999px;background:var(--panel);color:light-dark(var(--ak),#a9c9f2);font-size:15px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
 .ani button::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--ak) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%23fff'/%3E%3C/svg%3E") center/100% no-repeat}
 .ani button:hover{background:var(--ak);color:#fff}.ani button:hover::before{background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M9 6.5v9l7-4.5z' fill='%232d69af'/%3E%3C/svg%3E")}
+.ani button[hidden]{display:none}.ani .alle{margin-left:auto;padding:6px 8px;border-color:transparent;background:none}.ani .alle::before{width:9px;height:9px;margin:-5px 2px 0;border:solid currentColor;border-width:0 2px 2px 0;border-radius:0;background:none;transform:rotate(45deg)}.ani .alle[aria-expanded=true]::before{margin-top:5px;transform:rotate(225deg)}
+.ani .alle:hover{background:none;color:inherit;text-decoration:underline}.ani .alle:hover::before{background:none}
 .ani button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .hint svg{width:20px;height:20px;border-radius:50%;background:#e3edf9;vertical-align:-5px;margin-right:2px}
 
@@ -4509,6 +4511,7 @@ function grow(page,free){
 }
 function applyView(){
   $('ani').hidden=(st.ty?artOf(st.ty):st.art)===2;            // Blätter nur mit Parabeln: keine Animationen zu Geraden
+  filmWahl(null,[0]);
   MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.items[0].ks));
   $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
@@ -4905,6 +4908,26 @@ function mount(el,i){
   return script.then(()=>{if(el.isConnected)MTA.mount(el,i,KM)});
 }
 films.forEach((b,i)=>b.onclick=()=>MTH.film({title:b.textContent,anim:el=>mount(el,i)}));
+/* Über dem Blatt stehen nur die passenden Animationen, höchstens drei und am Laptop in einer Zeile; „Alle … anzeigen“ klappt den Rest auf.
+   Die Seite liefert filmOf(t) -> Nummer des Knopfs oder -1. feste: Nummern zum gewählten Bereich, wichtigste zuerst; ohne sie (Gemischt, ein Aufgabentyp)
+   zählen die Aufgaben auf dem Blatt, die häufigsten zuerst. sonst: falls keine Aufgabe eine Animation hat */
+const alleBtn=document.createElement('button');let alleAuf=false,passend=[];
+alleBtn.type='button';alleBtn.className='alle';$('ani').append(alleBtn);
+function filmZeile(){
+  const n=passend.length,zeig=k=>films.forEach((b,i)=>b.hidden=!alleAuf&&!passend.slice(0,k).includes(i));
+  alleBtn.hidden=n===films.length;alleBtn.setAttribute('aria-expanded',alleAuf);
+  alleBtn.textContent=alleAuf?'Weniger anzeigen':`Alle ${films.length} anzeigen`;
+  zeig(n);
+  for(let k=n-1;k>1&&!alleAuf&&alleBtn.offsetTop>films.find(b=>!b.hidden).offsetTop+20;k--)zeig(k);
+}
+function filmWahl(feste,sonst){
+  const z=new Map;
+  for(const g of sheet.groups)for(const i of new Set(g.items.map(filmOf)))if(i>=0)z.set(i,(z.get(i)||0)+1);
+  passend=feste||[...z.keys()].sort((a,b)=>z.get(b)-z.get(a)).slice(0,3);
+  if(!passend.length)passend=sonst;
+  filmZeile();
+}
+alleBtn.onclick=()=>{alleAuf=!alleAuf;filmZeile()};
 /* Animation zur Aufgabe: Nummer des Knopfs, Varianten (L14graph) gehen vor. Keine für Parabeln, Normale, Prozent und Winkel */
 const FILM={L1:0,L2:1,L3:0,L4:2,L5:2,L6:3,L7:3,L8:4,L9p:0,L12:5,L13:3,L13tabelle:2,L13aenderung:2,L14:2,L14graph:0,L15:1,L15punkte:2,L16:0,L16linear:-1,L16nullst:3,L16ws:2,L17:5,L18:0,L19:3,L20:0,L21:4,L22:2,L23:4,L24:2,L24loesen:3};
 const filmOf=t=>FILM[t.typ+t.v]??FILM[t.typ]??-1;

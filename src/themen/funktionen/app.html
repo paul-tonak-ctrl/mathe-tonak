@@ -246,6 +246,7 @@ function growers(it,extra){
 /*@include shared/funktionen-wachsen.js*/
 function applyView(){
   $('ani').hidden=(st.ty?artOf(st.ty):st.art)===2;            // Blätter nur mit Parabeln: keine Animationen zu Geraden
+  filmWahl(null,[0]);
   MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.items[0].ks));
   $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());

@@ -220,6 +220,7 @@ function build(){
   render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function applyView(){
+  filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
   MTH.unmark($('pages'));$('hintL').hidden=!(view==='L'&&sheet.groups.some(g=>g.items[0].graph));
   $('pages').classList.toggle('show-lsg',view==='L');
   if(view==='L')MTS.fillSol('pages');
@@ -242,10 +243,13 @@ function bind(t,el){
 /*@include themen/quadratische-funktionen/bruecke.js*/
 /*@include themen/quadratische-funktionen/skizzen.js*/
 const aufgabentext=t=>t.einstieg?t.einstieg+'\n'+t.q:t.q;
+/* Animation zur Aufgabe und zum gewählten Bereich: Nummern der Knöpfe über dem Blatt */
+function filmOf(t){const b=MT.byId[t.typ];return b.film>=0?b.film:/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1}
+const FILME={1:[0,4],2:[0],3:[0,7],4:[1,3,5],5:[0,2,3],6:[1,2,6]};
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
-  const i=b.film>=0?b.film:/^H0[35]$/.test(t.typ)?2:/^(G|E01|E13|C09)/.test(t.typ)?1:/^(B0[1235679]|C0[123456]|F|A05)/.test(t.typ)?0:-1;
+  const i=filmOf(t);
   return {head:text(aufgabentext(t)),skizze:skizzeZu(t)&&(()=>{const s=skizzeZu(t);return MTH.figHTML(s.svg)+s.text}),typ:b.name+' · '+DIFF[st.d],
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',

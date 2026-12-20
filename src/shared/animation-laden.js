@@ -8,3 +8,23 @@ function mount(el,i){
   return script.then(()=>{if(el.isConnected)MTA.mount(el,i,KM)});
 }
 films.forEach((b,i)=>b.onclick=()=>MTH.film({title:b.textContent,anim:el=>mount(el,i)}));
+/* Über dem Blatt stehen nur die passenden Animationen, höchstens drei und am Laptop in einer Zeile; „Alle … anzeigen“ klappt den Rest auf.
+   Die Seite liefert filmOf(t) -> Nummer des Knopfs oder -1. feste: Nummern zum gewählten Bereich, wichtigste zuerst; ohne sie (Gemischt, ein Aufgabentyp)
+   zählen die Aufgaben auf dem Blatt, die häufigsten zuerst. sonst: falls keine Aufgabe eine Animation hat */
+const alleBtn=document.createElement('button');let alleAuf=false,passend=[];
+alleBtn.type='button';alleBtn.className='alle';$('ani').append(alleBtn);
+function filmZeile(){
+  const n=passend.length,zeig=k=>films.forEach((b,i)=>b.hidden=!alleAuf&&!passend.slice(0,k).includes(i));
+  alleBtn.hidden=n===films.length;alleBtn.setAttribute('aria-expanded',alleAuf);
+  alleBtn.textContent=alleAuf?'Weniger anzeigen':`Alle ${films.length} anzeigen`;
+  zeig(n);
+  for(let k=n-1;k>1&&!alleAuf&&alleBtn.offsetTop>films.find(b=>!b.hidden).offsetTop+20;k--)zeig(k);
+}
+function filmWahl(feste,sonst){
+  const z=new Map;
+  for(const g of sheet.groups)for(const i of new Set(g.items.map(filmOf)))if(i>=0)z.set(i,(z.get(i)||0)+1);
+  passend=feste||[...z.keys()].sort((a,b)=>z.get(b)-z.get(a)).slice(0,3);
+  if(!passend.length)passend=sonst;
+  filmZeile();
+}
+alleBtn.onclick=()=>{alleAuf=!alleAuf;filmZeile()};
