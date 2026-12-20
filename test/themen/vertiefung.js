@@ -140,7 +140,12 @@ function check(t,quad){
         if(l===2)assert(v>0&&v<zeiten[1]-zeiten[0]-1e-9,'Kamera schneidet nichts ab');
         return;
       }
-      case 'H11':eq(v[1]-v[0],k);return eq(v[0]*v[1],n*(n+k));
+      case 'H11':{
+        const zahlen=q.match(/\d+/g).map(Number);
+        if(l===0){assert(q.includes('Quadrat '));return eq(v*v,zahlen[0])}
+        if(l===2){const [B,H,F]=zahlen;assert(q.includes('Rahmen')&&v>0);return eq((B+2*v)*(H+2*v),F)}
+        eq(v[1]-v[0],zahlen[1]);return eq(v[0]*v[1],zahlen[0]);
+      }
       case 'H12':eq(2*v[0]+v[1],4*(2*n+k));eq(v[2],v[0]*v[1]);return eq(v[1],2*v[0]);
       case 'H14':return eq(v,giv.err<=.3);
       case 'I04':return eq(v,!!pos);

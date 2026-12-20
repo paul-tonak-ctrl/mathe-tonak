@@ -195,7 +195,20 @@ function vertiefung(R,typ,l,tr,teil=0){
         ...weg,'Gefilmt wird davon nur die Zeit von '+M('t='+N(a0))+' bis '+M('t='+N(b0))+':',M(N(b0)+'-'+N(a0)+'='+N(b0-a0))+' s'),tip:'Wann ist die Höhe erreicht, wann läuft die Kamera?'};
     }
     case 'H11':{
-      const lines=[];pq(1,k,-n*(n+k),lines);
+      // Basis: Quadrat. Standard: feste Differenz der Seiten. Experte: gleich breiter Rahmen um ein Bild.
+      const lines=[];
+      if(l===0){
+        const s=int(3,15);giv.s=s;
+        return {...out('Ein Quadrat mit der Seitenlänge '+M('x')+' hat einen Flächeninhalt von '+s*s+' cm². Stelle eine Gleichung auf und bestimme '+M('x')+'.',s,M('x^2='+s*s+'\\quad | \\sqrt{\\phantom{x}}'),M('x_1='+s+',\\quad x_2=-'+s),'Eine Länge ist positiv. Die Seiten sind '+s+' cm lang.'),tip:'Wie berechnest du die Fläche eines Quadrats?'};
+      }
+      if(l===2){
+        // Die Summe beider Seiten ist durch 4 teilbar, dann steht unter der Wurzel eine Quadratzahl.
+        const [B,H]=pick([[10,14],[12,16],[12,20],[15,25],[16,20],[18,26],[18,30],[24,28],[24,32]]),x=int(1,4),F=(B+2*x)*(H+2*x);
+        Object.assign(giv,{B,H,x,F});pq(4,2*(B+H),B*H-F,lines);
+        return {...out('Ein Bild ist '+B+' cm breit und '+H+' cm hoch. Es bekommt einen Rahmen, der überall gleich breit ist. Bild und Rahmen haben zusammen einen Flächeninhalt von '+F+' cm². Wie breit ist der Rahmen?',x,
+          'Breite des Rahmens: '+M('x')+'. Er kommt an jeder Seite dazu, also zweimal je Richtung:',M('('+B+'+2x)('+H+'+2x)='+F),M(B*H+'+'+2*(B+H)+'x+4x^2='+F+'\\quad | -'+F),...lines,'Nur die positive Lösung passt. Der Rahmen ist '+x+' cm breit.'),tip:'Um wie viel wird das Bild mit dem Rahmen breiter?'};
+      }
+      pq(1,k,-n*(n+k),lines);
       return out('Ein Rechteck hat einen Flächeninhalt von '+n*(n+k)+' cm². Eine Seite ist '+k+' cm länger als die andere. Wie lang sind die beiden Seiten?',[n,n+k],'Kürzere Seite '+M('x')+', längere Seite '+M('x+'+k)+':',M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
     }
     case 'H12':{
