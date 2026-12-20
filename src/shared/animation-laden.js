@@ -8,7 +8,8 @@ function mount(el,i){
   return script.then(()=>{if(el.isConnected)MTA.mount(el,i,KM)});
 }
 films.forEach((b,i)=>b.onclick=()=>MTH.film({title:b.textContent,anim:el=>mount(el,i)}));
-/* Über dem Blatt stehen nur die passenden Animationen, höchstens drei und am Laptop in einer Zeile; „Alle … anzeigen“ klappt den Rest auf.
+/* Über dem Blatt stehen nur die passenden Animationen, höchstens drei und am Laptop in einer Zeile; „Alle 9“ klappt den Rest auf.
+   Reicht der Platz nicht oder ist alles aufgeklappt, steht der Schalter oben rechts neben der Überschrift (Klasse kopf).
    Die Seite liefert filmOf(t) -> Nummer des Knopfs oder -1. feste: Nummern zum gewählten Bereich, wichtigste zuerst; ohne sie (Gemischt, ein Aufgabentyp)
    zählen die Aufgaben auf dem Blatt, die häufigsten zuerst. sonst: falls keine Aufgabe eine Animation hat */
 const alleBtn=document.createElement('button');let alleAuf=false,passend=[];
@@ -16,9 +17,12 @@ alleBtn.type='button';alleBtn.className='alle';$('ani').append(alleBtn);
 function filmZeile(){
   const n=passend.length,zeig=k=>films.forEach((b,i)=>b.hidden=!alleAuf&&!passend.slice(0,k).includes(i));
   alleBtn.hidden=n===films.length;alleBtn.setAttribute('aria-expanded',alleAuf);
-  alleBtn.textContent=alleAuf?'Weniger anzeigen':`Alle ${films.length} anzeigen`;
-  zeig(n);
-  for(let k=n-1;k>1&&!alleAuf&&alleBtn.offsetTop>films.find(b=>!b.hidden).offsetTop+20;k--)zeig(k);
+  alleBtn.textContent=alleAuf?'Weniger':'Alle '+films.length;alleBtn.setAttribute('aria-label',alleAuf?'Weniger Animationen anzeigen':`Alle ${films.length} Animationen anzeigen`);
+  const eng=()=>alleBtn.offsetTop>films.find(b=>!b.hidden).offsetTop+20||films.findLast(b=>!b.hidden).offsetTop>films.find(b=>!b.hidden).offsetTop+20;
+  $('ani').classList.toggle('kopf',alleAuf);zeig(n);
+  if(alleAuf||alleBtn.hidden)return;
+  for(let k=n-1;k>1&&eng();k--)zeig(k);
+  $('ani').classList.toggle('kopf',eng());
 }
 function filmWahl(feste,sonst){
   const z=new Map;
@@ -28,3 +32,4 @@ function filmWahl(feste,sonst){
   filmZeile();
 }
 alleBtn.onclick=()=>{alleAuf=!alleAuf;filmZeile()};
+addEventListener('resize',filmZeile);
