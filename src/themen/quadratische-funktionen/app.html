@@ -168,6 +168,7 @@ function tableHTML(t,show=false){
 /*@include shared/weitere-figur.js*/
 function figure(t,solution){
   if(t.graph?.mode==="extra")return weitereFigur(t,solution);
+  if(t.graph?.mode==='zeit')return zeitFigur(t,solution);
   const {a,d,e}=t.giv,{mode,scale,m,n,hideLine,second,target,given,points}=t.graph;
   const f=x=>a*(x-d)**2+e, graphs=[], lines=[];
   const x={min:-3.5*scale,max:3.5*scale,step:scale,box:2};
@@ -184,6 +185,13 @@ function figure(t,solution){
   const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>u===d&&v===e?'Scheitelpunkt':`$(${MT.N(u)}|${MT.N(v)})$`),
     say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitelpunkt.':v===0?' Hier liegt eine Nullstelle.':'')}};
   return {svg,data};
+}
+/* Höhe über der Zeit zum Ablesen (H10 Basis): Alle gesuchten Werte liegen auf Karolinien. */
+function zeitFigur(t,solution){
+  const {curves:[[a,d,e]],points,ziel}=t.graph,grob=e>50,lang=d>3.5,st=grob?20:10;
+  const x={min:0,max:Math.ceil(2*d),step:lang?2:1,box:2,name:'t'},y={min:0,max:Math.ceil(e/(st/2))*st/2,step:st,box:2,name:'h'};
+  const svg=MTK.draw({x,y,graphs:[{f:x=>a*(x-d)**2+e,from:0,to:2*d}],lines:solution?[{x1:0,y1:ziel,x2:points[1][0],y2:ziel,dash:true},...points.map(([u])=>({x1:u,y1:0,x2:u,y2:ziel,dash:true}))]:[],lsg:solution,points:solution?points.map(([x,y])=>({x,y})):[]}).svg;
+  return {svg,data:{x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u])=>`$t=${MT.N(u)}$`),say:i=>`Nach $${MT.N(points[i][0])}$ s ist die Höhe $${MT.N(ziel)}$ m.`}};
 }
 function graphHTML(t){
   if(!t.graph)return '';

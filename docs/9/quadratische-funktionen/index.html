@@ -2394,11 +2394,25 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out(info+'Bei '+M('x='+B)+' misst man eine Höhe von '+M(N(y(B)+err))+' m. Weicht die Funktion dort um höchstens 0,3 m von der Messung ab?',err<=.3,'Höhe nach der Funktion:',M('f('+B+')='+N(-J)+'\\cdot '+(D?'('+B+'-'+D+')':B)+'^2+'+N(H)+'='+N(y(B)))+' m','Abweichung: '+M(N(y(B)+err)+'-'+N(y(B))+'='+N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
     }
     case 'H10':{
-      // Glatte Zeiten: Basis ganze Sekunden beim Steigen, sonst halbe. So bleiben die Höhen im Kopf rechenbar.
-      const dt=((k-1)%5+1)/2, t=(l?((n-1)%6+1)/2:(n-1)%3+1)+dt;
-      const ziel=5*(t*t-dt*dt),ball=5*t*t<=25;   // über 25 m passt kein geworfener Ball mehr
-      return out((ball?'Ein Ball fliegt bei '+M('t=0')+' vom Boden aus nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+' am Boden. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,t,5*t*t,'t'))+'.\nNach wie vielen Sekunden ist '+(ball?'er':'sie')+' genau '+M(N(ziel))+' m hoch?',[t-dt,t+dt],
-        'Setze die Zielhöhe '+M(N(ziel))+' für '+M('h(t)')+' ein:',...rueckwaerts(-5,t,5*t*t,ziel,'t'),'Beim Steigen nach '+M(N(t-dt))+' s und beim Sinken nach '+M(N(t+dt))+' s.');
+      // Basis: am Graphen ablesen, alle Werte auf Karolinien und deutlich unter dem höchsten Punkt. Standard: Dauer. Experte: Eine Kamera filmt nur einen Teil davon.
+      // Glatte Zeiten in halben Sekunden, so bleiben die Höhen im Kopf rechenbar.
+      const [T,dt]=l===0?pick([[2,1],[2.5,1.5],[3,1],[3,2],[3.5,1.5],[3.5,2.5],[4,2],[4.5,1.5],[4.5,2.5],[4.5,3.5],[5,1],[5,3]])
+        :(v=>[((n-1)%6+1)/2+v,v])(l===1?((k-1)%5+1)/2:((k-1)%4+2)/2);
+      const von=T-dt,bis=T+dt,gipfel=5*T*T,ziel=gipfel-5*dt*dt,ball=gipfel<=25;   // über 25 m passt kein geworfener Ball mehr
+      const er=ball?'er':'sie',ihn=ball?'den Ball':'die Rakete',sek=v=>M(N(v))+' s';
+      Object.assign(giv,{T,ziel,zeiten:[von,bis]});
+      if(l===0){
+        const t=out('Das Bild zeigt die Höhe '+(ball?'eines Balls':'einer Modellrakete')+' nach '+M('t')+' Sekunden. Die Höhe '+M('h')+' ist in Metern angegeben. Nach wie vielen Sekunden ist '+er+' genau '+M(N(ziel))+' m hoch? Lies beide Zeiten ab.',[von,bis],
+          'Suche '+M(N(ziel))+' m auf der senkrechten Achse und gehe waagerecht zum Graphen.','Dort liest du ab: '+M('t_1='+N(von))+' und '+M('t_2='+N(bis))+'.','Beim Steigen nach '+sek(von)+' und beim Sinken nach '+sek(bis)+'.');
+        return {...t,tip:'Auf welcher Achse steht die Höhe?',graph:{mode:'zeit',ziel,curves:[[-5,T,gipfel]],points:[[von,ziel],[bis,ziel]]}};
+      }
+      const start=(ball?'Ein Ball fliegt bei '+M('t=0')+' vom Boden aus nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+' am Boden. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,T,gipfel,'t'))+'.\n';
+      const weg=['Setze die Höhe '+M(N(ziel))+' für '+M('h(t)')+' ein:',...rueckwaerts(-5,T,gipfel,ziel,'t'),'Dazwischen ist '+er+' höher als '+M(N(ziel))+' m.'];
+      if(l===1)return out(start+'Wie viele Sekunden lang ist '+er+' mindestens '+M(N(ziel))+' m hoch?',2*dt,...weg,M(N(bis)+'-'+par(von)+'='+N(2*dt))+' s');
+      const grenze=von+int(1,4*dt-1)/2,a0=pos?grenze:von,b0=pos?bis:grenze;
+      giv.kamera=pos?{ab:grenze}:{bis:grenze};
+      return {...out(start+'Eine Kamera filmt '+(pos?'erst ab '+M('t='+N(grenze)):'vom Start bis '+M('t='+N(grenze)))+'. Wie viele Sekunden lang zeigt sie '+ihn+' in mindestens '+M(N(ziel))+' m Höhe?',b0-a0,
+        ...weg,'Gefilmt wird davon nur die Zeit von '+M('t='+N(a0))+' bis '+M('t='+N(b0))+':',M(N(b0)+'-'+N(a0)+'='+N(b0-a0))+' s'),tip:'Wann ist die Höhe erreicht, wann läuft die Kamera?'};
     }
     case 'H11':{
       const lines=[];pq(1,k,-n*(n+k),lines);
@@ -3249,6 +3263,7 @@ var KASTEN = {
   F05: ['Setze den Scheitelpunkt $S(d|e)$ in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Schreibe am Ende die vollständige Gleichung auf.'],
   D01: d => [...(d === 2 ? ['Löse zuerst die Klammern auf und fasse gleichartige Glieder zusammen.'] : d ? ['Ordne die Glieder: erst $x^2$, dann $x$, dann die Zahl. Nimm das Vorzeichen mit.'] : ['$a$ steht vor $x^2$, $b$ steht vor $x$, $c$ steht allein. Nimm das Vorzeichen mit.']), 'Steht keine Zahl davor, ist der Faktor $1$ oder $-1$.', ...(d ? ['Fehlt ein Glied, ist seine Zahl $0$.'] : [])],
   H02: d => d === 2 ? ['Schreibe für jeden Ursprung den Scheitelpunkt $S(d|e)$ auf.', 'Berechne $a$ mit einem Fußpunkt und setze beides in $a(x-d)^2+e$ ein.', 'Vergleiche die beiden Gleichungen.'] : [d ? 'Lege den Ursprung so, dass der Bogen links und rechts der y-Achse gleich aussieht.' : 'Der Ursprung liegt in der Mitte. Bis zu jedem Fußpunkt ist es die halbe Breite.', 'Die Fußpunkte liegen am Boden, dort ist $y=0$. Der Scheitelpunkt liegt in der Mitte.'],
+  H10: d => d ? ['Setze die Höhe für $h(t)$ ein und löse nach $t$ auf. Du bekommst zwei Zeiten.', 'Zwischen diesen beiden Zeiten liegt der Graph höher.', d === 2 ? 'Prüfe, welchen Teil davon die Kamera filmt. Ziehe dann Anfang und Ende voneinander ab.' : 'Die Dauer ist der Unterschied der beiden Zeiten.'] : ['Suche die Höhe auf der senkrechten Achse und gehe waagerecht zum Graphen.', 'Gehe von beiden Schnittpunkten senkrecht nach unten und lies die Zeiten ab.'],
   G01: d => [...(d ? ['Zeichne die Gerade ein: Start auf der y-Achse, dann die Steigung abtragen.'] : ['Suche die Stellen, an denen sich Gerade und Parabel treffen.']), 'Lies an jedem Schnittpunkt $x$ und $y$ ab und schreibe ihn als Punkt auf.'],
   G02: ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.'],
   G03: ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],
@@ -3663,6 +3678,7 @@ function weitereFigur(t,solution){
 }
 function figure(t,solution){
   if(t.graph?.mode==="extra")return weitereFigur(t,solution);
+  if(t.graph?.mode==='zeit')return zeitFigur(t,solution);
   const {a,d,e}=t.giv,{mode,scale,m,n,hideLine,second,target,given,points}=t.graph;
   const f=x=>a*(x-d)**2+e, graphs=[], lines=[];
   const x={min:-3.5*scale,max:3.5*scale,step:scale,box:2};
@@ -3679,6 +3695,13 @@ function figure(t,solution){
   const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>u===d&&v===e?'Scheitelpunkt':`$(${MT.N(u)}|${MT.N(v)})$`),
     say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitelpunkt.':v===0?' Hier liegt eine Nullstelle.':'')}};
   return {svg,data};
+}
+/* Höhe über der Zeit zum Ablesen (H10 Basis): Alle gesuchten Werte liegen auf Karolinien. */
+function zeitFigur(t,solution){
+  const {curves:[[a,d,e]],points,ziel}=t.graph,grob=e>50,lang=d>3.5,st=grob?20:10;
+  const x={min:0,max:Math.ceil(2*d),step:lang?2:1,box:2,name:'t'},y={min:0,max:Math.ceil(e/(st/2))*st/2,step:st,box:2,name:'h'};
+  const svg=MTK.draw({x,y,graphs:[{f:x=>a*(x-d)**2+e,from:0,to:2*d}],lines:solution?[{x1:0,y1:ziel,x2:points[1][0],y2:ziel,dash:true},...points.map(([u])=>({x1:u,y1:0,x2:u,y2:ziel,dash:true}))]:[],lsg:solution,points:solution?points.map(([x,y])=>({x,y})):[]}).svg;
+  return {svg,data:{x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u])=>`$t=${MT.N(u)}$`),say:i=>`Nach $${MT.N(points[i][0])}$ s ist die Höhe $${MT.N(ziel)}$ m.`}};
 }
 function graphHTML(t){
   if(!t.graph)return '';
@@ -4006,7 +4029,8 @@ function winkel(b, fertig) {
     text: text(W ? `die Steigung: ${b.unten}${b.einheit} nach rechts, ${z(b.seite)}${b.einheit} nach oben.` : 'der Winkel α zwischen Gerade und x-Achse.', W ? 'der Winkel α.' : 'die Höhe m im Steigungsdreieck, wenn du 1 nach rechts gehst.', 'tan α ist die Höhe geteilt durch die waagerechte Strecke. Rechnest du mit tan oder mit tan⁻¹?') };
 }
 /* Höhe über der Zeit (Wurf, Rakete): der Graph, nicht die Flugbahn.
-   b: { start: Anfangshöhe, gipfel: { t, h } (gesucht), gewinn: Höhengewinn gesucht, stumm: Anfangshöhe weder gegeben noch gefragt, ziel: Höhe, zeiten: [Zeiten zur Zielhöhe] } */
+   b: { start: Anfangshöhe, gipfel: { t, h } (gesucht), gewinn: Höhengewinn gesucht, stumm: Anfangshöhe weder gegeben noch gefragt, ziel: Höhe, zeiten: [Zeiten zur Zielhöhe],
+        dauer: gesuchte Dauer zwischen den beiden Zeiten, kamera: { ab } oder { bis }: gefilmt wird nur ein Teil. Im Bild steht die Kamera erst am Ende } */
 function flug(b, fertig) {
   const L = 40, o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, m = b.start ? 138 : 151, w = 262 - m;
   const hy = u => G - S * (1 - ((u - m) / w) ** 2), anteil = v => G - S * v, y0 = hy(L), za = b.zeiten && b.ziel ? (b.zeiten.length > 1 ? .6 : .18) : 0;
@@ -4026,13 +4050,20 @@ function flug(b, fertig) {
   if (b.zeiten) {
     const y = anteil(za), us = b.zeiten.map((v, i) => m + (b.zeiten.length > 1 && !i ? -1 : 1) * w * Math.sqrt(1 - za));
     if (za) h += strich(L, y, 284, y, C.gruen, 2, 1) + (us.length > 1 ? t(m, y - 8, z(b.ziel) + ' m', { a: 'middle', ...g }) : t(264, y - 7, z(b.ziel) + ' m', g));
+    if (b.dauer) {
+      const k = b.kamera, ort = v => us[0] + (us[1] - us[0]) * (v - b.zeiten[0]) / (b.zeiten[1] - b.zeiten[0]);
+      const A = fertig && k && k.ab ? ort(k.ab) : us[0], E = fertig && k && k.bis ? ort(k.bis) : us[1], c = k && !fertig ? C.gruen : C.rot;
+      if (k) h += t(170, G + 48, `Kamera: ${k.ab ? 'ab' : 'vom Start bis'} t = ${z(k.ab || k.bis)} s`, { a: 'middle', ...g }) + (fertig ? strich(k.ab ? A : E, y, k.ab ? A : E, G, C.gruen, 3) : '');
+      if (!k || fertig) h += quer(y + 34, A, E, c);
+      h += t(k && fertig ? (A + E) / 2 : m, y + 56, (k && !fertig ? 'gefilmt: ' : '') + (fertig ? z(b.dauer) : '?') + ' s', { a: 'middle', ...o, w: 1 });
+    }
     us.forEach((u, i) => { h += (za ? strich(u, y, u, G, C.rot, 2, 1) : '') + punkt(u, y, C.rot) + unten(u, b.zeiten[i], us.length > 1 ? '₁₂'[i] : ''); });
   }
   const zwei = b.zeiten && b.zeiten.length > 1;
-  return { svg: svg(214, 'Graph der Höhe über der Zeit. ' + (b.gipfel ? 'Markiert ist der höchste Punkt.' : zwei ? 'Markiert sind zwei Zeitpunkte mit derselben Höhe.' : za ? 'Markiert ist der Zeitpunkt, zu dem die Zielhöhe beim Sinken erreicht wird.' : 'Markiert ist die Landung.'), h),
-    text: text(b.gipfel ? (b.start && !b.gewinn && !b.stumm ? 'die Höhe beim Start.' : '') : za ? (b.start ? 'die Höhe beim Start und die Höhe, die erreicht werden soll.' : 'die Höhe, die erreicht werden soll.') : b.start ? 'die Höhe beim Start. Am Boden ist die Höhe 0 m.' : 'Start und Landung am Boden. Dort ist die Höhe 0 m.',
-      b.gipfel ? 'der höchste Punkt: wann er erreicht wird und wie hoch er liegt.' + (b.gewinn ? ' Dazu die Höhe beim Start und der Unterschied der beiden Höhen.' : '') : zwei ? 'die beiden Zeitpunkte, einmal beim Steigen und einmal beim Sinken.' : za ? 'der Zeitpunkt, zu dem die Höhe beim Sinken erreicht wird.' : 'der Zeitpunkt der Landung.',
-      b.gipfel ? 'Wie heißt dieser Punkt bei einer Parabel?' + (b.gewinn ? ' Welche Zahl setzt du beim Start für t ein?' : '') : 'Welche Zahl setzt du für h(t) ein?' + (zwei ? '' : ' Die Gleichung hat zwei Lösungen. Welche passt zur Aufgabe?'),
+  return { svg: svg(b.kamera ? 236 : 214, 'Graph der Höhe über der Zeit. ' + (b.gipfel ? 'Markiert ist der höchste Punkt.' : zwei ? 'Markiert sind zwei Zeitpunkte mit derselben Höhe.' : za ? 'Markiert ist der Zeitpunkt, zu dem die Zielhöhe beim Sinken erreicht wird.' : 'Markiert ist die Landung.'), h),
+    text: text(b.gipfel ? (b.start && !b.gewinn && !b.stumm ? 'die Höhe beim Start.' : '') : za ? (b.start ? 'die Höhe beim Start und die Höhe, die erreicht werden soll.' : 'die Höhe, die erreicht werden soll' + (b.kamera ? ', und die Zeit, in der die Kamera läuft.' : '.')) : b.start ? 'die Höhe beim Start. Am Boden ist die Höhe 0 m.' : 'Start und Landung am Boden. Dort ist die Höhe 0 m.',
+      b.gipfel ? 'der höchste Punkt: wann er erreicht wird und wie hoch er liegt.' + (b.gewinn ? ' Dazu die Höhe beim Start und der Unterschied der beiden Höhen.' : '') : zwei ? 'die beiden Zeitpunkte, einmal beim Steigen und einmal beim Sinken' + (b.kamera ? ', und wie lange die Kamera davon filmt.' : b.dauer ? ', und die Dauer dazwischen.' : '.') : za ? 'der Zeitpunkt, zu dem die Höhe beim Sinken erreicht wird.' : 'der Zeitpunkt der Landung.',
+      b.gipfel ? 'Wie heißt dieser Punkt bei einer Parabel?' + (b.gewinn ? ' Welche Zahl setzt du beim Start für t ein?' : '') : 'Welche Zahl setzt du für h(t) ein?' + (b.kamera ? ' Läuft die Kamera schon vor dem ersten und noch nach dem zweiten Zeitpunkt?' : zwei ? '' : ' Die Gleichung hat zwei Lösungen. Welche passt zur Aufgabe?'),
       'Das ist der Graph, nicht der Weg durch die Luft: Nach rechts läuft die Zeit. Das Bild ist nicht maßstabsgetreu.') };
 }
 /* Zeitstrahl mit Halbierungen oder Verdopplungen. Vorher steht nicht da, wie oft. b: { a: Anfangswert, T, n: Perioden, b: 2 oder 0.5, ende: Zeitangabe der Aufgabe } */
@@ -4123,8 +4154,9 @@ function skizzeZu(t,fertig){
     case 'H04':return MTZ.hoechster({x:t.l?g.n:0,hoehe:g.J*(g.k+2)**2},fertig);
     case 'H08':return MTZ.flug({start:g.e-5*g.d*g.d,gipfel:{t:g.d,h:g.e},gewinn:/Start/.test(t.q),stumm:!/Start/.test(t.q)},fertig);
     case 'H09':return MTZ.flug({start:g.e-5*g.d*g.d,ziel:g.target,zeiten:[t.ans.t]},fertig);
-    case 'H10':{const m=(t.ans[0]+t.ans[1])/2;return MTZ.flug({start:0,ziel:5*(m*m-(t.ans[1]-m)**2),zeiten:t.ans},fertig)}
     case 'H11':return MTZ.rechteck({flaeche:g.n*(g.n+g.k),k:g.k,x:g.n},fertig);
+    // H10 Basis: Der Graph steht schon in der Aufgabe.
+    case 'H10':return t.l?MTZ.flug({start:0,ziel:g.ziel,zeiten:g.zeiten,dauer:t.ans,kamera:g.kamera},fertig):null;
     case 'H14':{
       const weg=g.k+(t.l?1:0),modell=g.J*((g.k+2)**2-weg**2);
       return MTZ.messung({x:(t.l?g.n:0)+weg,modell,gemessen:modell+g.err},fertig);

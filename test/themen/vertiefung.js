@@ -119,10 +119,26 @@ function check(t,quad){
         [wert(links),wert(rechts),fahrzeug].forEach(x=>assert(fertig.includes('>'+String(+x.toFixed(4)).replace('.',',')+' m<')));
         return eq(Math.abs(niedrig-fahrzeug),.5);
       }
-      case 'H10':zeilen(sol,v);{
-        const [T,E,ziel]=q.replace(/\{,\}/g,'.').match(/\(t-([\d.]+)\)\^2\+([\d.]+)\$[^]*genau \$([\d.]+)\$ m hoch/).slice(1).map(Number);
-        eq(E,5*T*T);assert(v[0]>0&&v[0]<v[1]&&E<=185);assert(q.includes('Ball')===E<=25);if(!l)assert(Number.isInteger(ziel));
-        return v.forEach(x=>eq(-5*(x-T)**2+E,ziel));
+      case 'H10':{
+        const text=q.replace(/\{,\}/g,'.'),ziel=+text.match(/(?:genau|mindestens) \$([\d.]+)\$ m/)[1];
+        if(l===0){
+          // Nur das Bild: Zeiten und Höhe müssen auf Karolinien liegen, der Term steht nicht im Text.
+          assert(!text.includes('h(t)')&&graph.mode==='zeit');
+          const [A,T,E]=graph.curves[0],kx=T>3.5?1:.5,ky=E>50?10:5;
+          eq(A,-5);eq(E,5*T*T);assert.equal(v.length,2);assert(v[0]>0&&v[0]<v[1]&&q.includes('Ball')===E<=25);eq(ziel%ky,0);eq(graph.ziel,ziel);
+          assert(2*T/kx<=14&&E/ky<=13,'Bild zu groß');assert(E-ziel>=ky/2,'zu nah am höchsten Punkt');
+          return v.forEach((x,i)=>{eq(x%kx,0);eq(A*(x-T)**2+E,ziel);eq(graph.points[i],[x,ziel])});
+        }
+        const [T,E]=text.match(/\(t-([\d.]+)\)\^2\+([\d.]+)\$/).slice(1).map(Number),zeiten=[-1,1].map(s=>T+s*Math.sqrt((E-ziel)/5));
+        eq(E,5*T*T);assert(zeiten[0]>0&&E<=185&&q.includes('Ball')===E<=25);eq(giv.zeiten,zeiten);zeilen(sol,zeiten);
+        const ab=text.match(/erst ab \$t=([\d.]+)/),bis=text.match(/vom Start bis \$t=([\d.]+)/);
+        assert.equal(!!(ab||bis),l===2);
+        // Dauer unabhängig durch Abzählen in kleinen Schritten
+        const N=1e4,p=2*T/N;let zeit=0;
+        for(let i=0;i<N;i++){const x=(i+.5)*p;if(-5*(x-T)**2+E>=ziel&&(!ab||x>=+ab[1])&&(!bis||x<=+bis[1]))zeit+=p}
+        assert(Math.abs(zeit-v)<3*p,zeit+' statt '+v);
+        if(l===2)assert(v>0&&v<zeiten[1]-zeiten[0]-1e-9,'Kamera schneidet nichts ab');
+        return;
       }
       case 'H11':eq(v[1]-v[0],k);return eq(v[0]*v[1],n*(n+k));
       case 'H12':eq(2*v[0]+v[1],4*(2*n+k));eq(v[2],v[0]*v[1]);return eq(v[1],2*v[0]);

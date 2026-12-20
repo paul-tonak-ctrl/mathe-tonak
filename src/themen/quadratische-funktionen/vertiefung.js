@@ -174,11 +174,25 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out(info+'Bei '+M('x='+B)+' misst man eine Höhe von '+M(N(y(B)+err))+' m. Weicht die Funktion dort um höchstens 0,3 m von der Messung ab?',err<=.3,'Höhe nach der Funktion:',M('f('+B+')='+N(-J)+'\\cdot '+(D?'('+B+'-'+D+')':B)+'^2+'+N(H)+'='+N(y(B)))+' m','Abweichung: '+M(N(y(B)+err)+'-'+N(y(B))+'='+N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
     }
     case 'H10':{
-      // Glatte Zeiten: Basis ganze Sekunden beim Steigen, sonst halbe. So bleiben die Höhen im Kopf rechenbar.
-      const dt=((k-1)%5+1)/2, t=(l?((n-1)%6+1)/2:(n-1)%3+1)+dt;
-      const ziel=5*(t*t-dt*dt),ball=5*t*t<=25;   // über 25 m passt kein geworfener Ball mehr
-      return out((ball?'Ein Ball fliegt bei '+M('t=0')+' vom Boden aus nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+' am Boden. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,t,5*t*t,'t'))+'.\nNach wie vielen Sekunden ist '+(ball?'er':'sie')+' genau '+M(N(ziel))+' m hoch?',[t-dt,t+dt],
-        'Setze die Zielhöhe '+M(N(ziel))+' für '+M('h(t)')+' ein:',...rueckwaerts(-5,t,5*t*t,ziel,'t'),'Beim Steigen nach '+M(N(t-dt))+' s und beim Sinken nach '+M(N(t+dt))+' s.');
+      // Basis: am Graphen ablesen, alle Werte auf Karolinien und deutlich unter dem höchsten Punkt. Standard: Dauer. Experte: Eine Kamera filmt nur einen Teil davon.
+      // Glatte Zeiten in halben Sekunden, so bleiben die Höhen im Kopf rechenbar.
+      const [T,dt]=l===0?pick([[2,1],[2.5,1.5],[3,1],[3,2],[3.5,1.5],[3.5,2.5],[4,2],[4.5,1.5],[4.5,2.5],[4.5,3.5],[5,1],[5,3]])
+        :(v=>[((n-1)%6+1)/2+v,v])(l===1?((k-1)%5+1)/2:((k-1)%4+2)/2);
+      const von=T-dt,bis=T+dt,gipfel=5*T*T,ziel=gipfel-5*dt*dt,ball=gipfel<=25;   // über 25 m passt kein geworfener Ball mehr
+      const er=ball?'er':'sie',ihn=ball?'den Ball':'die Rakete',sek=v=>M(N(v))+' s';
+      Object.assign(giv,{T,ziel,zeiten:[von,bis]});
+      if(l===0){
+        const t=out('Das Bild zeigt die Höhe '+(ball?'eines Balls':'einer Modellrakete')+' nach '+M('t')+' Sekunden. Die Höhe '+M('h')+' ist in Metern angegeben. Nach wie vielen Sekunden ist '+er+' genau '+M(N(ziel))+' m hoch? Lies beide Zeiten ab.',[von,bis],
+          'Suche '+M(N(ziel))+' m auf der senkrechten Achse und gehe waagerecht zum Graphen.','Dort liest du ab: '+M('t_1='+N(von))+' und '+M('t_2='+N(bis))+'.','Beim Steigen nach '+sek(von)+' und beim Sinken nach '+sek(bis)+'.');
+        return {...t,tip:'Auf welcher Achse steht die Höhe?',graph:{mode:'zeit',ziel,curves:[[-5,T,gipfel]],points:[[von,ziel],[bis,ziel]]}};
+      }
+      const start=(ball?'Ein Ball fliegt bei '+M('t=0')+' vom Boden aus nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+' am Boden. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,T,gipfel,'t'))+'.\n';
+      const weg=['Setze die Höhe '+M(N(ziel))+' für '+M('h(t)')+' ein:',...rueckwaerts(-5,T,gipfel,ziel,'t'),'Dazwischen ist '+er+' höher als '+M(N(ziel))+' m.'];
+      if(l===1)return out(start+'Wie viele Sekunden lang ist '+er+' mindestens '+M(N(ziel))+' m hoch?',2*dt,...weg,M(N(bis)+'-'+par(von)+'='+N(2*dt))+' s');
+      const grenze=von+int(1,4*dt-1)/2,a0=pos?grenze:von,b0=pos?bis:grenze;
+      giv.kamera=pos?{ab:grenze}:{bis:grenze};
+      return {...out(start+'Eine Kamera filmt '+(pos?'erst ab '+M('t='+N(grenze)):'vom Start bis '+M('t='+N(grenze)))+'. Wie viele Sekunden lang zeigt sie '+ihn+' in mindestens '+M(N(ziel))+' m Höhe?',b0-a0,
+        ...weg,'Gefilmt wird davon nur die Zeit von '+M('t='+N(a0))+' bis '+M('t='+N(b0))+':',M(N(b0)+'-'+N(a0)+'='+N(b0-a0))+' s'),tip:'Wann ist die Höhe erreicht, wann läuft die Kamera?'};
     }
     case 'H11':{
       const lines=[];pq(1,k,-n*(n+k),lines);

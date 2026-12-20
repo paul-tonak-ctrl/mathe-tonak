@@ -2066,7 +2066,8 @@ function winkel(b, fertig) {
     text: text(W ? `die Steigung: ${b.unten}${b.einheit} nach rechts, ${z(b.seite)}${b.einheit} nach oben.` : 'der Winkel α zwischen Gerade und x-Achse.', W ? 'der Winkel α.' : 'die Höhe m im Steigungsdreieck, wenn du 1 nach rechts gehst.', 'tan α ist die Höhe geteilt durch die waagerechte Strecke. Rechnest du mit tan oder mit tan⁻¹?') };
 }
 /* Höhe über der Zeit (Wurf, Rakete): der Graph, nicht die Flugbahn.
-   b: { start: Anfangshöhe, gipfel: { t, h } (gesucht), gewinn: Höhengewinn gesucht, stumm: Anfangshöhe weder gegeben noch gefragt, ziel: Höhe, zeiten: [Zeiten zur Zielhöhe] } */
+   b: { start: Anfangshöhe, gipfel: { t, h } (gesucht), gewinn: Höhengewinn gesucht, stumm: Anfangshöhe weder gegeben noch gefragt, ziel: Höhe, zeiten: [Zeiten zur Zielhöhe],
+        dauer: gesuchte Dauer zwischen den beiden Zeiten, kamera: { ab } oder { bis }: gefilmt wird nur ein Teil. Im Bild steht die Kamera erst am Ende } */
 function flug(b, fertig) {
   const L = 40, o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, m = b.start ? 138 : 151, w = 262 - m;
   const hy = u => G - S * (1 - ((u - m) / w) ** 2), anteil = v => G - S * v, y0 = hy(L), za = b.zeiten && b.ziel ? (b.zeiten.length > 1 ? .6 : .18) : 0;
@@ -2086,13 +2087,20 @@ function flug(b, fertig) {
   if (b.zeiten) {
     const y = anteil(za), us = b.zeiten.map((v, i) => m + (b.zeiten.length > 1 && !i ? -1 : 1) * w * Math.sqrt(1 - za));
     if (za) h += strich(L, y, 284, y, C.gruen, 2, 1) + (us.length > 1 ? t(m, y - 8, z(b.ziel) + ' m', { a: 'middle', ...g }) : t(264, y - 7, z(b.ziel) + ' m', g));
+    if (b.dauer) {
+      const k = b.kamera, ort = v => us[0] + (us[1] - us[0]) * (v - b.zeiten[0]) / (b.zeiten[1] - b.zeiten[0]);
+      const A = fertig && k && k.ab ? ort(k.ab) : us[0], E = fertig && k && k.bis ? ort(k.bis) : us[1], c = k && !fertig ? C.gruen : C.rot;
+      if (k) h += t(170, G + 48, `Kamera: ${k.ab ? 'ab' : 'vom Start bis'} t = ${z(k.ab || k.bis)} s`, { a: 'middle', ...g }) + (fertig ? strich(k.ab ? A : E, y, k.ab ? A : E, G, C.gruen, 3) : '');
+      if (!k || fertig) h += quer(y + 34, A, E, c);
+      h += t(k && fertig ? (A + E) / 2 : m, y + 56, (k && !fertig ? 'gefilmt: ' : '') + (fertig ? z(b.dauer) : '?') + ' s', { a: 'middle', ...o, w: 1 });
+    }
     us.forEach((u, i) => { h += (za ? strich(u, y, u, G, C.rot, 2, 1) : '') + punkt(u, y, C.rot) + unten(u, b.zeiten[i], us.length > 1 ? '₁₂'[i] : ''); });
   }
   const zwei = b.zeiten && b.zeiten.length > 1;
-  return { svg: svg(214, 'Graph der Höhe über der Zeit. ' + (b.gipfel ? 'Markiert ist der höchste Punkt.' : zwei ? 'Markiert sind zwei Zeitpunkte mit derselben Höhe.' : za ? 'Markiert ist der Zeitpunkt, zu dem die Zielhöhe beim Sinken erreicht wird.' : 'Markiert ist die Landung.'), h),
-    text: text(b.gipfel ? (b.start && !b.gewinn && !b.stumm ? 'die Höhe beim Start.' : '') : za ? (b.start ? 'die Höhe beim Start und die Höhe, die erreicht werden soll.' : 'die Höhe, die erreicht werden soll.') : b.start ? 'die Höhe beim Start. Am Boden ist die Höhe 0 m.' : 'Start und Landung am Boden. Dort ist die Höhe 0 m.',
-      b.gipfel ? 'der höchste Punkt: wann er erreicht wird und wie hoch er liegt.' + (b.gewinn ? ' Dazu die Höhe beim Start und der Unterschied der beiden Höhen.' : '') : zwei ? 'die beiden Zeitpunkte, einmal beim Steigen und einmal beim Sinken.' : za ? 'der Zeitpunkt, zu dem die Höhe beim Sinken erreicht wird.' : 'der Zeitpunkt der Landung.',
-      b.gipfel ? 'Wie heißt dieser Punkt bei einer Parabel?' + (b.gewinn ? ' Welche Zahl setzt du beim Start für t ein?' : '') : 'Welche Zahl setzt du für h(t) ein?' + (zwei ? '' : ' Die Gleichung hat zwei Lösungen. Welche passt zur Aufgabe?'),
+  return { svg: svg(b.kamera ? 236 : 214, 'Graph der Höhe über der Zeit. ' + (b.gipfel ? 'Markiert ist der höchste Punkt.' : zwei ? 'Markiert sind zwei Zeitpunkte mit derselben Höhe.' : za ? 'Markiert ist der Zeitpunkt, zu dem die Zielhöhe beim Sinken erreicht wird.' : 'Markiert ist die Landung.'), h),
+    text: text(b.gipfel ? (b.start && !b.gewinn && !b.stumm ? 'die Höhe beim Start.' : '') : za ? (b.start ? 'die Höhe beim Start und die Höhe, die erreicht werden soll.' : 'die Höhe, die erreicht werden soll' + (b.kamera ? ', und die Zeit, in der die Kamera läuft.' : '.')) : b.start ? 'die Höhe beim Start. Am Boden ist die Höhe 0 m.' : 'Start und Landung am Boden. Dort ist die Höhe 0 m.',
+      b.gipfel ? 'der höchste Punkt: wann er erreicht wird und wie hoch er liegt.' + (b.gewinn ? ' Dazu die Höhe beim Start und der Unterschied der beiden Höhen.' : '') : zwei ? 'die beiden Zeitpunkte, einmal beim Steigen und einmal beim Sinken' + (b.kamera ? ', und wie lange die Kamera davon filmt.' : b.dauer ? ', und die Dauer dazwischen.' : '.') : za ? 'der Zeitpunkt, zu dem die Höhe beim Sinken erreicht wird.' : 'der Zeitpunkt der Landung.',
+      b.gipfel ? 'Wie heißt dieser Punkt bei einer Parabel?' + (b.gewinn ? ' Welche Zahl setzt du beim Start für t ein?' : '') : 'Welche Zahl setzt du für h(t) ein?' + (b.kamera ? ' Läuft die Kamera schon vor dem ersten und noch nach dem zweiten Zeitpunkt?' : zwei ? '' : ' Die Gleichung hat zwei Lösungen. Welche passt zur Aufgabe?'),
       'Das ist der Graph, nicht der Weg durch die Luft: Nach rechts läuft die Zeit. Das Bild ist nicht maßstabsgetreu.') };
 }
 /* Zeitstrahl mit Halbierungen oder Verdopplungen. Vorher steht nicht da, wie oft. b: { a: Anfangswert, T, n: Perioden, b: 2 oder 0.5, ende: Zeitangabe der Aufgabe } */
