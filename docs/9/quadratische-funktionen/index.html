@@ -2350,11 +2350,21 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out('Berechne die Schnittpunkte.\n'+fun+'\n'+eq(nf(B,L,C),'g'),X.map(x=>[x,f(x)]),M('f(x)=g(x)'),...lines,...X.map(x=>M('f('+x+')='+N(f(x)))+', '+P(x)));
     }
     case 'G09':return out('Für welche '+M('x')+' liegt der Graph oberhalb der Geraden '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],'Schnittstellen mit der Geraden:',...rueckwaerts(a,d,e,e+a*k*k),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
-    case 'H02':case 'H04':case 'H06':case 'H07':case 'H14':{
+    case 'H02':{
+      // Bögen wie echte Brücken: höchstens so hoch wie breit. w ist die halbe Breite.
+      const [w,J]=pick([[3,.25],[3,.5],[4,.125],[4,.25],[4,.5],[5,.2],[5,.1],[6,.125],[6,.25],[7,.25],[8,.125],[8,.25],[9,.1],[10,.05],[10,.1],[10,.2],[12,.125]]),H=J*w*w,m=s=>M(N(s))+' m';
+      const start='Ein symmetrischer Brückenbogen ist '+m(2*w)+' breit und '+m(H)+' hoch. ',boden=M(pt(-w,0))+', '+M(pt(w,0)),spitze=M(pt(0,H,'S'));
+      Object.assign(giv,{w,J,H});
+      if(l===0)return {...out(start+'Der Ursprung des Koordinatensystems liegt am Boden genau in der Mitte. Gib die beiden Fußpunkte und den Scheitelpunkt an.',[w,H],'Von der Mitte bis zu jedem Ende:',M(2*w+':2='+w)+' m',boden,spitze),tip:'Wie weit ist es von der Mitte bis zu einem Ende?'};
+      if(l===1)return out(start+'Lege selbst ein Koordinatensystem fest. Gib dann die beiden Fußpunkte und den Scheitelpunkt an.',[w,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',boden,spitze);
+      return {...out(start+'Lege den Ursprung am Boden einmal in die Mitte und einmal an den linken Fußpunkt. Gib für beide Fälle die Funktionsgleichung an. Was ist gleich, was ändert sich?',[-J,w,H],
+        'Ursprung in der Mitte: '+spitze+', rechter Fußpunkt '+M(pt(w,0)),M('0=a\\cdot '+w+'^2+'+N(H)+'\\quad | -'+N(H)),M(N(-H)+'='+w*w+'a\\quad | :'+w*w),M('a='+N(-J)),eq(sp(-J,0,H)),
+        'Ursprung am linken Fußpunkt: '+M(pt(w,H,'S')),eq(sp(-J,w,H),'g'),'Gleich bleiben '+M('a')+' und die Höhe. Nur die Stelle des Scheitelpunkts ändert sich, von '+M('0')+' zu '+M(w)+'.'),tip:'Wo liegt der Scheitelpunkt in beiden Fällen?'};
+    }
+    case 'H04':case 'H06':case 'H07':case 'H14':{
       const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
       giv.J=J;
       const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+arch+'\n';
-      if(typ==='H02')return out('Ein symmetrischer Brückenbogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Lege selbst ein Koordinatensystem fest. Gib dann die beiden Fußpunkte und den Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
       if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],'Der höchste Punkt ist der Scheitelpunkt:',M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
       if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,'Setze die Höhe '+M(N(z))+' für '+M('f(x)')+' ein:',...rueckwaerts(-J,D,H,z),'Die Breite ist der Abstand der beiden Stellen:',M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
       if(typ==='H07'){
@@ -3238,6 +3248,7 @@ var KASTEN = {
   F02: ['Setze die Koordinaten von $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Quadriere zuerst den $x$-Wert.'],
   F05: ['Setze den Scheitelpunkt $S(d|e)$ in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Schreibe am Ende die vollständige Gleichung auf.'],
   D01: d => [...(d === 2 ? ['Löse zuerst die Klammern auf und fasse gleichartige Glieder zusammen.'] : d ? ['Ordne die Glieder: erst $x^2$, dann $x$, dann die Zahl. Nimm das Vorzeichen mit.'] : ['$a$ steht vor $x^2$, $b$ steht vor $x$, $c$ steht allein. Nimm das Vorzeichen mit.']), 'Steht keine Zahl davor, ist der Faktor $1$ oder $-1$.', ...(d ? ['Fehlt ein Glied, ist seine Zahl $0$.'] : [])],
+  H02: d => d === 2 ? ['Schreibe für jeden Ursprung den Scheitelpunkt $S(d|e)$ auf.', 'Berechne $a$ mit einem Fußpunkt und setze beides in $a(x-d)^2+e$ ein.', 'Vergleiche die beiden Gleichungen.'] : [d ? 'Lege den Ursprung so, dass der Bogen links und rechts der y-Achse gleich aussieht.' : 'Der Ursprung liegt in der Mitte. Bis zu jedem Fußpunkt ist es die halbe Breite.', 'Die Fußpunkte liegen am Boden, dort ist $y=0$. Der Scheitelpunkt liegt in der Mitte.'],
   G01: d => [...(d ? ['Zeichne die Gerade ein: Start auf der y-Achse, dann die Steigung abtragen.'] : ['Suche die Stellen, an denen sich Gerade und Parabel treffen.']), 'Lies an jedem Schnittpunkt $x$ und $y$ ab und schreibe ihn als Punkt auf.'],
   G02: ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.'],
   G03: ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],
@@ -3944,16 +3955,24 @@ function hoechster(b, fertig) {
   return { svg: svg(214, 'Brückenbogen mit seinem höchsten Punkt. ' + (fertig ? `Er liegt bei x = ${z(b.x)} in ${z(b.hoehe)} Meter Höhe.` : 'Gesucht sind die Stelle x und die Höhe.'), h),
     text: text('', 'die Stelle x, an der der Bogen am höchsten ist, und die Höhe dort.', 'Wie heißt dieser Punkt bei einer Parabel? Welche Zahl in der Gleichung gehört zu x, welche zur Höhe?') };
 }
-/* Achsen selbst wählen: vorher nur der Bogen, erst am Ende mit Achsen. b: { weite, hoehe } */
+/* Achsen selbst wählen: vorher nur der Bogen, erst am Ende mit Achsen. b: { weite, hoehe, lage }
+   lage 'mitte': Ursprung gegeben, Achsen von Anfang an. 'beide': Ursprung in der Mitte und am linken Fußpunkt, gesucht ist S in beiden Fällen */
 function achsenWahl(b, fertig) {
-  const o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, w = z(b.weite / 2), M = fertig ? 120 : 170;
-  let h = bogen() + (fertig ? achse() + pfad(`M170 ${G + 6}V16M165 24L170 15L175 24`, C.boden, 2) + t(161, 29, 'y', { a: 'end', i: 1 }) + t(170, G + 24, '0', { a: 'middle' }) + strich(M, G - S, 170, G - S, C.gruen, 1.5, 1) : strich(6, G, 334, G, C.boden, 2.5));
+  const o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, w = z(b.weite / 2), zwei = b.lage === 'beide', da = fertig || b.lage, M = da ? 120 : 170;
+  let h = bogen(0, zwei ? 54 : 22) + (da ? achse() + pfad(`M170 ${G + 6}V16M165 24L170 15L175 24`, C.boden, 2) + t(161, 29, 'y', { a: 'end', i: 1 }) + t(170, G + 24, zwei ? 'Mitte' : '0', { a: 'middle' }) + strich(M, G - S, 170, G - S, C.gruen, 1.5, 1) : strich(6, G, 334, G, C.boden, 2.5));
   h += hoch(M, G - S, G, C.gruen) + t(M + 8, 140, z(b.hoehe) + ' m', { ...g, w: 1 });
   h += strich(42, G, 42, G + 40, C.gruen, 1.2, 1) + strich(298, G, 298, G + 40, C.gruen, 1.2, 1) + quer(G + 38, 42, 298, C.gruen) + t(234, G + 31, z(b.weite) + ' m', { a: 'middle', ...g, w: 1 });
+  if (zwei) {
+    h += pfad(`M42 ${G + 6}V16M37 24L42 15L47 24`, C.boden, 2) + t(33, 29, 'y', { a: 'end', i: 1 }) + t(42, G + 24, 'links', { a: 'middle' }) + punkt(42, G, C.boden) + punkt(170, G, C.boden) + punkt(170, G - S, C.rot);
+    h += t(332, G - S - 10, 'Mitte: ' + (fertig ? `S(0|${z(b.hoehe)})` : 'S(?|?)'), { a: 'end', ...o, g: 15 }) + t(332, G - S + 11, 'links: ' + (fertig ? `S(${w}|${z(b.hoehe)})` : 'S(?|?)'), { a: 'end', ...o, g: 15 });
+    return { svg: svg(234, `Brückenbogen, ${z(b.weite)} Meter breit und ${z(b.hoehe)} Meter hoch, mit einer y-Achse in der Mitte und einer am linken Fußpunkt.`, h),
+      text: text('die Breite, die Höhe und die beiden Stellen für den Ursprung.', 'die Koordinaten des Scheitelpunkts S, einmal ab der Mitte und einmal ab dem linken Fußpunkt gezählt.', 'Welche der beiden Koordinaten von S ändert sich? Was bedeutet das für die Gleichung?') };
+  }
   h += punkt(170, G - S, C.rot) + punkt(42, G, C.rot) + punkt(298, G, C.rot);
   h += t(180, G - S - 8, fertig ? `S(0|${z(b.hoehe)})` : '?', o) + t(52, G - 10, fertig ? `(−${w}|0)` : '?', { ...o, w: 1 }) + t(288, G - 10, fertig ? `(${w}|0)` : '?', { a: 'end', ...o, w: 1 });
-  return { svg: svg(234, `Symmetrischer Brückenbogen ohne Achsen, ${z(b.weite)} Meter breit und ${z(b.hoehe)} Meter hoch.`, h),
-    text: text('die Breite und die Höhe des Bogens.', 'die Koordinaten der drei markierten Punkte. Sie hängen davon ab, wo du die Achsen einzeichnest.', 'Wo muss der Ursprung liegen, damit der Bogen links und rechts der y-Achse gleich aussieht?') };
+  return { svg: svg(234, `Symmetrischer Brückenbogen ${da ? 'mit dem Ursprung in der Mitte am Boden' : 'ohne Achsen'}, ${z(b.weite)} Meter breit und ${z(b.hoehe)} Meter hoch.`, h),
+    text: b.lage ? text('die Breite, die Höhe und der Ursprung 0.', 'die Koordinaten der drei markierten Punkte. Zähle ab dem Ursprung.', 'Wie weit ist es vom Ursprung bis zu einem Fußpunkt?')
+      : text('die Breite und die Höhe des Bogens.', 'die Koordinaten der drei markierten Punkte. Sie hängen davon ab, wo du die Achsen einzeichnest.', 'Wo muss der Ursprung liegen, damit der Bogen links und rechts der y-Achse gleich aussieht?') };
 }
 /* Modell prüfen: gemessene und berechnete Höhe an derselben Stelle. b: { x, gemessen, modell } */
 function messung(b, fertig) {
@@ -4100,7 +4119,7 @@ function skizzeZu(t,fertig){
       return MTZ.stelle({...abstand,x:g.x,anteil:g.x/g.w,hoehe:t.ans.height,einheit:t.l===2?'cm':'m',fahrbahn:g.road,sockel:g.e+g.a*g.w*g.w},fertig);
     }
     case 'H03':return MTZ.aufstellen({weite:2*g.w,spitze:g.e,sockel:g.e+g.a*g.w*g.w,d:g.d},fertig);
-    case 'H02':return MTZ.achsenWahl({weite:2*(g.k+2),hoehe:g.J*(g.k+2)**2},fertig);
+    case 'H02':return MTZ.achsenWahl({weite:2*g.w,hoehe:g.H,lage:['mitte','','beide'][t.l]},fertig);
     case 'H04':return MTZ.hoechster({x:t.l?g.n:0,hoehe:g.J*(g.k+2)**2},fertig);
     case 'H08':return MTZ.flug({start:g.e-5*g.d*g.d,gipfel:{t:g.d,h:g.e},gewinn:/Start/.test(t.q),stumm:!/Start/.test(t.q)},fertig);
     case 'H09':return MTZ.flug({start:g.e-5*g.d*g.d,ziel:g.target,zeiten:[t.ans.t]},fertig);

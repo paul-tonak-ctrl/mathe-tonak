@@ -130,11 +130,21 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out('Berechne die Schnittpunkte.\n'+fun+'\n'+eq(nf(B,L,C),'g'),X.map(x=>[x,f(x)]),M('f(x)=g(x)'),...lines,...X.map(x=>M('f('+x+')='+N(f(x)))+', '+P(x)));
     }
     case 'G09':return out('Für welche '+M('x')+' liegt der Graph oberhalb der Geraden '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],'Schnittstellen mit der Geraden:',...rueckwaerts(a,d,e,e+a*k*k),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
-    case 'H02':case 'H04':case 'H06':case 'H07':case 'H14':{
+    case 'H02':{
+      // Bögen wie echte Brücken: höchstens so hoch wie breit. w ist die halbe Breite.
+      const [w,J]=pick([[3,.25],[3,.5],[4,.125],[4,.25],[4,.5],[5,.2],[5,.1],[6,.125],[6,.25],[7,.25],[8,.125],[8,.25],[9,.1],[10,.05],[10,.1],[10,.2],[12,.125]]),H=J*w*w,m=s=>M(N(s))+' m';
+      const start='Ein symmetrischer Brückenbogen ist '+m(2*w)+' breit und '+m(H)+' hoch. ',boden=M(pt(-w,0))+', '+M(pt(w,0)),spitze=M(pt(0,H,'S'));
+      Object.assign(giv,{w,J,H});
+      if(l===0)return {...out(start+'Der Ursprung des Koordinatensystems liegt am Boden genau in der Mitte. Gib die beiden Fußpunkte und den Scheitelpunkt an.',[w,H],'Von der Mitte bis zu jedem Ende:',M(2*w+':2='+w)+' m',boden,spitze),tip:'Wie weit ist es von der Mitte bis zu einem Ende?'};
+      if(l===1)return out(start+'Lege selbst ein Koordinatensystem fest. Gib dann die beiden Fußpunkte und den Scheitelpunkt an.',[w,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',boden,spitze);
+      return {...out(start+'Lege den Ursprung am Boden einmal in die Mitte und einmal an den linken Fußpunkt. Gib für beide Fälle die Funktionsgleichung an. Was ist gleich, was ändert sich?',[-J,w,H],
+        'Ursprung in der Mitte: '+spitze+', rechter Fußpunkt '+M(pt(w,0)),M('0=a\\cdot '+w+'^2+'+N(H)+'\\quad | -'+N(H)),M(N(-H)+'='+w*w+'a\\quad | :'+w*w),M('a='+N(-J)),eq(sp(-J,0,H)),
+        'Ursprung am linken Fußpunkt: '+M(pt(w,H,'S')),eq(sp(-J,w,H),'g'),'Gleich bleiben '+M('a')+' und die Höhe. Nur die Stelle des Scheitelpunkts ändert sich, von '+M('0')+' zu '+M(w)+'.'),tip:'Wo liegt der Scheitelpunkt in beiden Fällen?'};
+    }
+    case 'H04':case 'H06':case 'H07':case 'H14':{
       const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
       giv.J=J;
       const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+arch+'\n';
-      if(typ==='H02')return out('Ein symmetrischer Brückenbogen ist '+2*(k+2)+' m breit und '+N(H).replace('{,}',',')+' m hoch. Lege selbst ein Koordinatensystem fest. Gib dann die beiden Fußpunkte und den Scheitelpunkt an.',[k+2,H],'Ursprung mittig am Boden. x nach rechts, y nach oben, Einheit 1 m.',M(pt(-k-2,0))+', '+M(pt(k+2,0)),M(pt(0,H,'S')));
       if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],'Der höchste Punkt ist der Scheitelpunkt:',M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
       if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,'Setze die Höhe '+M(N(z))+' für '+M('f(x)')+' ein:',...rueckwaerts(-J,D,H,z),'Die Breite ist der Abstand der beiden Stellen:',M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
       if(typ==='H07'){

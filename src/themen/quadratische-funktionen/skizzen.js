@@ -10,7 +10,7 @@ function skizzeZu(t,fertig){
       return MTZ.stelle({...abstand,x:g.x,anteil:g.x/g.w,hoehe:t.ans.height,einheit:t.l===2?'cm':'m',fahrbahn:g.road,sockel:g.e+g.a*g.w*g.w},fertig);
     }
     case 'H03':return MTZ.aufstellen({weite:2*g.w,spitze:g.e,sockel:g.e+g.a*g.w*g.w,d:g.d},fertig);
-    case 'H02':return MTZ.achsenWahl({weite:2*(g.k+2),hoehe:g.J*(g.k+2)**2},fertig);
+    case 'H02':return MTZ.achsenWahl({weite:2*g.w,hoehe:g.H,lage:['mitte','','beide'][t.l]},fertig);
     case 'H04':return MTZ.hoechster({x:t.l?g.n:0,hoehe:g.J*(g.k+2)**2},fertig);
     case 'H08':return MTZ.flug({start:g.e-5*g.d*g.d,gipfel:{t:g.d,h:g.e},gewinn:/Start/.test(t.q),stumm:!/Start/.test(t.q)},fertig);
     case 'H09':return MTZ.flug({start:g.e-5*g.d*g.d,ziel:g.target,zeiten:[t.ans.t]},fertig);

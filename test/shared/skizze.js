@@ -18,8 +18,8 @@ module.exports = function () {
     erg.forEach(w => { const s = +Math.abs(w).toFixed(4); if (!fertig.flatMap(zahlen).some(n => +n.replace(',', '.') === s)) err('Ergebnis fehlt: ' + s); });
   };
   for (const l of [0, 1, 2]) for (let i = 0; i < 400; i++) {
-    for (const id of ['H02', 'H03', 'H04', 'H05', 'H06', 'H11', 'H12', 'H14']) { const t = Q.oneTask(id, l, false, i), v = t.ans;
-      check(id, t, zuQ, id === 'H03' ? [v.d, v.e, t.giv.w + v.d] : id === 'H05' ? [v.height] : id === 'H06' ? [v] : id === 'H14' ? [t.giv.err, +t.sol[1].split('=').pop().replace('{,}', '.').replace(/[^\d.]/g, '')] : v); }
+    for (const id of ['H02', 'H03', 'H04', 'H05', 'H06', 'H11', 'H12', 'H14']) { const t = Q.oneTask(id, l, false, i), v = [].concat(t.ans);
+      check(id, t, zuQ, id === 'H03' ? [t.ans.d, t.ans.e, t.giv.w + t.ans.d] : id === 'H05' ? [t.ans.height] : id === 'H06' ? v : id === 'H02' && l === 2 ? v.slice(1) : id === 'H14' ? [t.giv.err, +t.sol[1].split('=').pop().replace('{,}', '.').replace(/[^\d.]/g, '')] : v); }
     const t = L.oneTask('Q10', l, i % 2 === 1, i); if (zuL(t)) check('Q10.' + t.giv.v, t, zuL, t.giv.v === 1 ? [+t.ans.x.toFixed(2)] : t.giv.v === 2 ? [t.ans.y] : [t.ans.x, t.ans.y]);
     for (const id of ['H08', 'H09', 'H10']) { const f = Q.oneTask(id, l, false, i), a = f.ans; check(id, f, zuQ, id === 'H10' ? a : id === 'H09' ? [a.t] : l ? [a.d, a.e, a.gain] : [a.d, a.e]); }
     for (const id of ['G02', 'G03', 'G04', 'G05', 'G06', 'G08']) { const e = E.oneTask(id, l, i % 2 === 1, i); check(id, e, zuE, [+(id === 'G03' ? e.ans[3] : e.ans).toFixed(id === 'G02' || id === 'G03' ? 4 : 2)]); }

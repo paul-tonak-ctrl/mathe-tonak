@@ -4746,16 +4746,24 @@ function hoechster(b, fertig) {
   return { svg: svg(214, 'Brückenbogen mit seinem höchsten Punkt. ' + (fertig ? `Er liegt bei x = ${z(b.x)} in ${z(b.hoehe)} Meter Höhe.` : 'Gesucht sind die Stelle x und die Höhe.'), h),
     text: text('', 'die Stelle x, an der der Bogen am höchsten ist, und die Höhe dort.', 'Wie heißt dieser Punkt bei einer Parabel? Welche Zahl in der Gleichung gehört zu x, welche zur Höhe?') };
 }
-/* Achsen selbst wählen: vorher nur der Bogen, erst am Ende mit Achsen. b: { weite, hoehe } */
+/* Achsen selbst wählen: vorher nur der Bogen, erst am Ende mit Achsen. b: { weite, hoehe, lage }
+   lage 'mitte': Ursprung gegeben, Achsen von Anfang an. 'beide': Ursprung in der Mitte und am linken Fußpunkt, gesucht ist S in beiden Fällen */
 function achsenWahl(b, fertig) {
-  const o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, w = z(b.weite / 2), M = fertig ? 120 : 170;
-  let h = bogen() + (fertig ? achse() + pfad(`M170 ${G + 6}V16M165 24L170 15L175 24`, C.boden, 2) + t(161, 29, 'y', { a: 'end', i: 1 }) + t(170, G + 24, '0', { a: 'middle' }) + strich(M, G - S, 170, G - S, C.gruen, 1.5, 1) : strich(6, G, 334, G, C.boden, 2.5));
+  const o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 }, w = z(b.weite / 2), zwei = b.lage === 'beide', da = fertig || b.lage, M = da ? 120 : 170;
+  let h = bogen(0, zwei ? 54 : 22) + (da ? achse() + pfad(`M170 ${G + 6}V16M165 24L170 15L175 24`, C.boden, 2) + t(161, 29, 'y', { a: 'end', i: 1 }) + t(170, G + 24, zwei ? 'Mitte' : '0', { a: 'middle' }) + strich(M, G - S, 170, G - S, C.gruen, 1.5, 1) : strich(6, G, 334, G, C.boden, 2.5));
   h += hoch(M, G - S, G, C.gruen) + t(M + 8, 140, z(b.hoehe) + ' m', { ...g, w: 1 });
   h += strich(42, G, 42, G + 40, C.gruen, 1.2, 1) + strich(298, G, 298, G + 40, C.gruen, 1.2, 1) + quer(G + 38, 42, 298, C.gruen) + t(234, G + 31, z(b.weite) + ' m', { a: 'middle', ...g, w: 1 });
+  if (zwei) {
+    h += pfad(`M42 ${G + 6}V16M37 24L42 15L47 24`, C.boden, 2) + t(33, 29, 'y', { a: 'end', i: 1 }) + t(42, G + 24, 'links', { a: 'middle' }) + punkt(42, G, C.boden) + punkt(170, G, C.boden) + punkt(170, G - S, C.rot);
+    h += t(332, G - S - 10, 'Mitte: ' + (fertig ? `S(0|${z(b.hoehe)})` : 'S(?|?)'), { a: 'end', ...o, g: 15 }) + t(332, G - S + 11, 'links: ' + (fertig ? `S(${w}|${z(b.hoehe)})` : 'S(?|?)'), { a: 'end', ...o, g: 15 });
+    return { svg: svg(234, `Brückenbogen, ${z(b.weite)} Meter breit und ${z(b.hoehe)} Meter hoch, mit einer y-Achse in der Mitte und einer am linken Fußpunkt.`, h),
+      text: text('die Breite, die Höhe und die beiden Stellen für den Ursprung.', 'die Koordinaten des Scheitelpunkts S, einmal ab der Mitte und einmal ab dem linken Fußpunkt gezählt.', 'Welche der beiden Koordinaten von S ändert sich? Was bedeutet das für die Gleichung?') };
+  }
   h += punkt(170, G - S, C.rot) + punkt(42, G, C.rot) + punkt(298, G, C.rot);
   h += t(180, G - S - 8, fertig ? `S(0|${z(b.hoehe)})` : '?', o) + t(52, G - 10, fertig ? `(−${w}|0)` : '?', { ...o, w: 1 }) + t(288, G - 10, fertig ? `(${w}|0)` : '?', { a: 'end', ...o, w: 1 });
-  return { svg: svg(234, `Symmetrischer Brückenbogen ohne Achsen, ${z(b.weite)} Meter breit und ${z(b.hoehe)} Meter hoch.`, h),
-    text: text('die Breite und die Höhe des Bogens.', 'die Koordinaten der drei markierten Punkte. Sie hängen davon ab, wo du die Achsen einzeichnest.', 'Wo muss der Ursprung liegen, damit der Bogen links und rechts der y-Achse gleich aussieht?') };
+  return { svg: svg(234, `Symmetrischer Brückenbogen ${da ? 'mit dem Ursprung in der Mitte am Boden' : 'ohne Achsen'}, ${z(b.weite)} Meter breit und ${z(b.hoehe)} Meter hoch.`, h),
+    text: b.lage ? text('die Breite, die Höhe und der Ursprung 0.', 'die Koordinaten der drei markierten Punkte. Zähle ab dem Ursprung.', 'Wie weit ist es vom Ursprung bis zu einem Fußpunkt?')
+      : text('die Breite und die Höhe des Bogens.', 'die Koordinaten der drei markierten Punkte. Sie hängen davon ab, wo du die Achsen einzeichnest.', 'Wo muss der Ursprung liegen, damit der Bogen links und rechts der y-Achse gleich aussieht?') };
 }
 /* Modell prüfen: gemessene und berechnete Höhe an derselben Stelle. b: { x, gemessen, modell } */
 function messung(b, fertig) {

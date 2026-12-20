@@ -89,7 +89,16 @@ function check(t,quad){
       case 'F14':return eq(a*d*d+v*d-a*d*d-k*d,0);
       case 'G05':case 'G06':return v.forEach(([x,y])=>{eq(y,f(x));eq(y,typ==='G05'?f(x)+k*(x-d):f(x)-2*a*(x-r)*(x-s))});
       case 'G09':zeilen(sol,[r,s]);return eq(v,[r,s,f(s+1)>f(s)]);
-      case 'H02':return eq(v,[k+2,(k+2)**2*giv.J]);
+      case 'H02':{
+        const [weit,hoch]=q.replace(/\{,\}/g,'.').match(/\$([\d.]+)\$ m breit und \$([\d.]+)\$ m hoch/).slice(1).map(Number);
+        assert(hoch<=weit,'Bogen höher als breit');
+        assert.equal(q.includes('Ursprung des Koordinatensystems liegt'),l===0);
+        assert.equal(q.includes('Lege selbst'),l===1);assert.equal(q.includes('einmal in die Mitte und einmal'),l===2);
+        if(l<2)return eq(v,[weit/2,hoch]);
+        const [f,g]=['f','g'].map(n=>lies(sol.find(s=>s.startsWith('$'+n+'(x)=')))[1]);
+        eq(f(weit/2),0);eq(f(-weit/2),0);eq(f(0),hoch);eq(g(0),0);eq(g(weit),0);eq(g(weit/2),hoch);
+        return eq(v,[(f(1)-2*f(0)+f(-1))/2,weit/2,hoch]);
+      }
       case 'H04':return eq(v,[l?n:0,(k+2)**2*giv.J]);
       case 'H06':return eq(v/2,k);
       case 'H07':{
