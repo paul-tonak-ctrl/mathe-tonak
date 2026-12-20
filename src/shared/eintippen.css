@@ -13,6 +13,7 @@
 .ei-e input{width:128px;min-height:46px;border:1px solid var(--mut);border-radius:8px;padding:6px 10px;font-size:20px;background:transparent}
 .ei-e input:disabled,.ei .seg button:disabled{opacity:1}.ei-e .btn:disabled{opacity:.4;cursor:default}
 .ei-w{font-size:20px;min-width:46px}
+.ei-a{margin:0 0 6px;color:var(--mut);font-size:15px}
 .ei-h{color:var(--mut);font-size:15px;margin:10px 0 0}
 .ei-r{margin-top:14px;font-size:17px}.ei-r p{margin:3px 0}
 .ei-s{border-left:4px solid #c9822b;padding:2px 0 2px 12px}

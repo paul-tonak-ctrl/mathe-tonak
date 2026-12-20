@@ -86,8 +86,8 @@ module.exports = function () {
   /* Verdopplung, Halbwertszeit und Zinseszins unabhängig nachrechnen: Jahr für Jahr bzw. Periode für Periode */
   for (let p = 1; p <= 6; p++) { let K = 1000; for (let j = 0; j <= 30; j++) { count++; if (Math.abs(K - X.konto({ p }, j)) > 1e-6) err('Zinseszins', `Jahr ${j}, ${p} %`); K += K * p / 100; } }
   for (let T = 1; T <= 4; T++) { let a = 4, b = 64; for (let t = 0; t <= 12; t += T) { count++; if (!near(a, X.menge({ art: 0, T }, t)) || !near(b, X.menge({ art: 1, T }, t))) err('Verdopplung', `T = ${T}, t = ${t}`); a *= 2; b /= 2; } }
-  /* pq-Formel: Mitte und Abstand liefern wirklich die Nullstellen */
-  for (let p = -4; p <= 4; p++) for (let q = -5; q <= 5; q++) { count++; const { xs, D } = PQ.teil({ p, q }), soll = p * p - 4 * q; if (xs.length !== (soll < 0 ? 0 : soll ? 2 : 1) || !near(4 * D, soll) || xs.some(x => !near(x * x + p * x + q, 0)) || xs[1] > xs[0]) err('pq-Formel', `p = ${p}, q = ${q}`); }
+  /* pq-Formel: die eingezeichneten Lösungen sind wirklich die Nullstellen von x² − 4x + q */
+  for (let q = 0; q <= 7; q++) { count++; const xs = PQ.loesungen(q), D = 16 - 4 * q; if (xs.length !== (D < 0 ? 0 : D ? 2 : 1) || xs.some(x => !near(x * x - 4 * x + q, 0)) || xs[1] > xs[0]) err('pq-Formel', `q = ${q}`); }
   /* Rechnung der Modelle */
   for (let i = -8; i <= 8; i++) for (const m of [-2, -.5, 0, 1, 1.5]) { const { xs, r } = Q.schnitt({ m, n: i / 2 }); count++; for (const x of xs) if (!near(x * x - 2, m * x + i / 2)) err('Schnittpunkte', 'Schnittstelle ' + x); if (r < -1e-9 ? xs.length : !xs.length) err('Schnittpunkte', 'Anzahl'); }
   /* Aufklappbare Rechnung: die gedruckten Punkte liegen auf beiden Graphen und sind vollständig */

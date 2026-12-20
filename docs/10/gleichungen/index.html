@@ -211,6 +211,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ei-e input{width:128px;min-height:46px;border:1px solid var(--mut);border-radius:8px;padding:6px 10px;font-size:20px;background:transparent}
 .ei-e input:disabled,.ei .seg button:disabled{opacity:1}.ei-e .btn:disabled{opacity:.4;cursor:default}
 .ei-w{font-size:20px;min-width:46px}
+.ei-a{margin:0 0 6px;color:var(--mut);font-size:15px}
 .ei-h{color:var(--mut);font-size:15px;margin:10px 0 0}
 .ei-r{margin-top:14px;font-size:17px}.ei-r p{margin:3px 0}
 .ei-s{border-left:4px solid #c9822b;padding:2px 0 2px 12px}
@@ -317,7 +318,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
-  <div data-m="bt" hidden><h3>Verfahren</h3><div class="seg"><button type="button" aria-pressed="true">pq-Formel</button></div><p class="note">Die anderen Verfahren kannst du auf Papier üben.</p></div>
+  <div data-m="bt" hidden><h3>Verfahren</h3><div class="seg" id="sB"></div></div>
   <div data-m="p"><h3>Verfahren</h3><div class="seg" id="sV"></div>
   <div id="bW"><h3>Indirektes Verfahren</h3><div class="seg" id="sW"></div></div>
   <h3>Aufgabenart</h3><div class="seg" id="sF"></div></div>
@@ -2578,7 +2579,7 @@ if (typeof module !== 'undefined') module.exports = MT;
    Das Thema liefert in opt:
      box      Element, in das die Aufgabe kommt
      KM       Text mit $Formel$ -> HTML
-     neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen }
+     neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen, max: höchste wählbare Anzahl (2) }
      pruefe(aufgabe, anzahl, [Eingabe, …])   anzahl null = noch nichts eingegeben
               -> { ok, art, text, tipp, erkl }  oder  { hinweis: Text } (Zahl stimmt, nur die Form noch nicht; kostet nichts)
      loesung(aufgabe)  Lösungsweg als HTML
@@ -2629,13 +2630,14 @@ function lies(text) {
 /* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen */
 function felder(a, knopf) {
   var W = a.wort, viele = W === 'Lösung' ? 'Lösungen' : 'Nullstellen';
-  return '<form autocomplete="off" novalidate><div class="seg" role="group" aria-label="Wie viele ' + viele + ' gibt es?">' +
-    [2, 1, 0].map(function (n) { return '<button type="button" data-n="' + n + '">' + ['Keine ' + W, 'Eine ' + W, 'Zwei ' + viele][n] + '</button>'; }).join('') + '</div>' +
-    '<div class="ei-e">' + [1, 2].map(function (i) { return '<label><i>x</i><sub>' + i + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + i + '"></label>'; }).join('') +
+  var max = a.max || 2, wahl = []; for (var n = max; n >= 0; n--) wahl.push(n);
+  return '<form autocomplete="off" novalidate>' + (max > 2 ? '<p class="ei-a">Wie viele ' + viele + ' gibt es?</p>' : '') + '<div class="seg" role="group" aria-label="Wie viele ' + viele + ' gibt es?">' +
+    (max > 2 ? wahl.slice().reverse() : wahl).map(function (n) { return '<button type="button" data-n="' + n + '">' + (max > 2 ? n || 'keine' : ['Keine ' + W, 'Eine ' + W, 'Zwei ' + viele][n]) + '</button>'; }).join('') + '</div>' +
+    '<div class="ei-e">' + wahl.filter(Boolean).reverse().map(function (i) { return '<label><i>x</i><sub>' + i + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + i + '"></label>'; }).join('') +
     (a.wurzel ? '<button type="button" class="btn o ei-w" aria-label="Wurzelzeichen einfügen">√</button>' : '') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
     '<p class="ei-h">' + a.hinweis + '</p>';
 }
-function verbinde(form, vor, ab) {                          // vor: { n, w: [Text, Text] }
+function verbinde(form, vor, ab) {                          // vor: { n, w: [Text, …] }
   var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : 2, zu: false };
   F.werte = function () { return fe.slice(0, F.n).map(function (f) { return f.value; }); };
   F.wahl = function () {
@@ -2650,7 +2652,7 @@ function verbinde(form, vor, ab) {                          // vor: { n, w: [Tex
   F.wahl(); return F;
 }
 var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
-var UNLESBAR = 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.';
+var unlesbar = function (x) { return /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
 var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
 
 var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
@@ -2667,7 +2669,7 @@ function start(opt) {
   function pruefen() {
     var ein = F.werte(), leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x) { return x.trim() && !lies(x); });
     if (leer >= 0 || un >= 0) {
-      status = leer >= 0 ? (F.n === 2 ? 'Trage in beide Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : UNLESBAR;
+      status = leer >= 0 ? (F.n > 1 ? 'Trage in ' + (F.n === 2 ? 'beide' : 'alle') + ' Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : unlesbar(ein[un]);
       F.fe[leer >= 0 ? leer : un].focus(); zeig(); return;
     }
     var d = opt.pruefe(a, F.n, ein);
@@ -2710,7 +2712,7 @@ function werte(pruefe, a, ant) {
      aufgaben()             alle Aufgaben des Tests
      titel(), kurz          Überschrift und Text vor dem Start
      laeuft(ja)             Einstellungen sperren, solange der Test läuft
-     thema(art)             was bei diesem Fehler zu üben ist (Text) oder null
+     thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
      danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
 function test(opt) {
   var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
@@ -2722,7 +2724,7 @@ function test(opt) {
   function merke() {                                        // false: eine Zahl ist nicht lesbar
     var un = F.werte().findIndex(function (x) { return x.trim() && !lies(x); });
     A[i] = { n: F.n, w: F.fe.map(function (f) { return f.value; }) };
-    if (un >= 0) { meldung = UNLESBAR; zeig(); F.fe[un].focus(); return false; }
+    if (un >= 0) { meldung = unlesbar(F.werte()[un]); zeig(); F.fe[un].focus(); return false; }
     meldung = ''; return true;
   }
   function geh(k) { if (!merke()) return; sicher = false; i = k; zeig(); hin(); }
@@ -2749,7 +2751,7 @@ function test(opt) {
   var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
   function auswertung() {
     var E = L.map(function (a, k) { return stand(k); }), gut = E.filter(function (e) { return e.stand === 'ok'; }).length, T = [];
-    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
+    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(L[E.indexOf(e)], e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
     box.innerHTML = '<h2 tabindex="-1">' + gut + ' von ' + L.length + ' richtig</h2>' + (gut === L.length ? '<p>Alles richtig, das sitzt.</p>' : '') +
       (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul>' + T.map(function (t) { return '<li>' + opt.KM(t) + '</li>'; }).join('') + '</ul></div>' : '') +
       L.map(function (a, k) {
@@ -2863,20 +2865,179 @@ function pruefe(t, tr, anzahl, ein) {
 /* was nach einem Test zu üben ist, je Fehlerart */
 var UEBEN = { q: 'Vorzeichen von $q$ unter der Wurzel', p: 'Vorzeichen vor der Wurzel: $-\\frac{p}{2}$', teilen: 'Zuerst durch die Zahl vor $x^2$ teilen', wurzel: 'Am Ende die Wurzel ziehen', halb: '$p$ vor der Wurzel halbieren',
   quadrat: 'Unter der Wurzel zuerst halbieren, dann quadrieren', zweite: 'Immer beide Rechnungen machen: plus und minus', anzahl: 'An der Zahl unter der Wurzel erkennen, wie viele Lösungen es gibt', sonst: '$p$ und $q$ richtig ablesen und einsetzen' };
-/* Aufgaben für einen Test: keine doppelt, und die Arten (umformen, teilen, weniger als zwei Lösungen, Wurzel) kommen möglichst gleich oft vor */
+/* Bauart einer Aufgabe, für die Mischung im Test (antworten.js) */
 function art(t) { var d = daten(t); return t.kind === 'eq' ? 'umformen' : !d.a.eq(1) ? 'teilen' : d.loes.length < 2 ? 'anzahl' : d.glatt ? 'einfach' : 'wurzel'; }
-function testAufgaben(stufe, tr, n, seed) {
-  var max = Math.ceil(n / [1, 3, 3][stufe]), out = [], zahl = {}, da = {};
-  for (var s = 0; out.length < n && s < 5000; s++) {
-    var t = M.oneTask('P', stufe, tr, seed + s * 7919), k = art(t);
+return { pruefe: pruefe, daten: daten, falsch: falsch, UEBEN: UEBEN, art: art };
+})();
+if (typeof module !== 'undefined') module.exports = MTPQ;
+/* mathe-tonak · Gleichungen lösen · Antworten zu allen Verfahren prüfen (MTA4, für die pq-Formel ist MTPQ aus eintippen.js zuständig).
+   pruefe(t, tr, anzahl, Eingaben) wie in shared/eintippen.js beschrieben. Die Tipps verraten nie die gesuchten Lösungen.
+   Nullprodukt, Umstellen und Ausklammern werden gleich behandelt: eine Liste von Faktoren, beim Umstellen nur einer. */
+var MTA4 = (function () {
+'use strict';
+var M = typeof MT !== 'undefined' ? MT : require('./gen.js'), I = typeof MTI !== 'undefined' ? MTI : require('../../shared/eintippen.js'), PQ = typeof MTPQ !== 'undefined' ? MTPQ : require('./eintippen.js');
+/* so viele Lösungen kann es bei einem Verfahren höchstens geben (Auswahl über den Eingabefeldern) */
+var MAX = { N: 3, U: 2, A: 3, P: 2, S: 4 };
+var nah = function (a, b, e) { return Math.abs(a - b) <= (e || 1e-9); };
+var in_ = function (l, v, e) { return l.some(function (x) { return nah(x, v, e); }); };
+var einmal = function (l) { return l.filter(function (v, i) { return l.findIndex(function (x) { return nah(x, v); }) === i; }); };
+var bruch = function (x) { for (var d = 1; d <= 60; d++) if (nah(x * d, Math.round(x * d), 1e-7)) return d; return 0; };   // Nenner, 0 = Wurzel
+var zahl = function (f) { return M.ptex(M.P([[0, f]])); };
+var kl = function (t) { return t.charAt(0) === '-' ? '(' + t + ')' : t; };
+var hoch = function (p) { return Object.keys(p).map(Number).filter(function (e) { return !p[e].isZero(); }).sort(function (a, b) { return b - a; }); };
+var pot = function (n) { return n === 1 ? 'x' : 'x^' + n; };
+var und = function (l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1]; };
+
+/* Faktor untersuchen: art 'x' (nur x bzw. x²), 'U' (a·xⁿ + b) oder 'P' (drei Summanden) */
+function faktor(p) {
+  var e = hoch(p), n = e[0];
+  if (e.length === 1) return { art: 'x', p: p, n: n };
+  if (e.length === 2 && e[1] === 0) return { art: 'U', p: p, n: n, a: p[n], b: p[0], k: p[0].neg().div(p[n]) };
+  return { art: 'P', p: p, n: n };
+}
+function zerlege(t) {
+  if (t.factors) return t.factors.map(faktor);
+  var p = M.polyOf(t);
+  if (t.verf !== 'A') return [faktor(p)];
+  var e = hoch(p), k = e[e.length - 1], innen = {};
+  e.forEach(function (x) { innen[x - k] = p[x]; });
+  return [faktor(M.P([[k, 1]])), faktor(innen)];
+}
+var tex = function (f) { return '$0 = ' + M.ptex(f.p) + '$'; };
+var umgestellt = function (f) { return '$' + zahl(f.b.neg()) + ' = ' + M.ptex(M.P([[f.n, f.a]])) + '$'; };
+var allein = function (f) { return '$' + pot(f.n) + ' = ' + zahl(f.k) + '$'; };
+var wurzelname = function (n) { return n === 3 ? 'dritte Wurzel' : n === 4 ? 'vierte Wurzel' : 'Wurzel'; };
+
+/* Substitution: u-Werte aus 0 = u² + pu + q */
+function subst(t) {
+  var p = M.polyOf(t), e = hoch(p), h = e[0] / 2, a = p[e[0]], b = p[h].div(a), c = p[0].div(a), w = Math.sqrt(b.v() * b.v() / 4 - c.v());
+  return { h: h, a: a, u: [-b.v() / 2 + w, -b.v() / 2 - w], tex: M.ptex(M.P([[2, a], [1, p[h]], [0, p[0]]]), 'u') };
+}
+
+/* Welcher typische Fehler führt zu der falschen Zahl v? */
+function ursache(t, F, s, v) {
+  var gl = function (w) { return nah(v, w, bruch(w) && bruch(w) <= 10 ? 1e-9 : 0.0051); }, i, f;
+  if (s) {
+    if (s.u.some(function (u) { return u >= 0 && gl(u); })) return { art: 'zurueck' };
+    if (s.h === 2 && s.u.some(function (u) { return u < 0 && (gl(Math.sqrt(-u)) || gl(-Math.sqrt(-u)) || gl(u)); })) return { art: 'negativ', u: s.u.filter(function (u) { return u < 0; })[0] };
+    if (s.h === 3 && s.u.some(function (u) { return gl(-Math.cbrt(u)); })) return { art: 'ungerade', n: 3 };
+    return null;
+  }
+  for (i = 0; i < F.length; i++) {
+    f = F[i]; if (f.art !== 'U') continue;
+    var k = f.k.v(), roh = -f.b.v(), W = function (x) { return f.n === 1 ? x : f.n % 2 ? Math.cbrt(x) : Math.pow(Math.abs(x), 1 / f.n); };
+    if (f.n % 2 === 0 && k < 0) { if (gl(W(k)) || gl(-W(k)) || gl(k) || gl(-k)) return { art: 'negativ', f: f }; continue; }
+    if (f.n === 1 && gl(-k)) return { art: 'vorz', f: f };
+    if (f.n > 1 && f.n % 2 && gl(-W(k))) return { art: 'ungerade', f: f, n: f.n };
+    if (f.n > 1 && (gl(k) || gl(-k))) return { art: 'wurzel', f: f };
+    if (!f.a.eq(1) && (gl(W(roh)) || gl(-W(roh)))) return { art: 'teilen', f: f };
+  }
+  for (i = 0; i < F.length; i++) if (F[i].art === 'P') return { art: 'pqteil', f: F[i] };
+  return null;
+}
+
+function texte(x, t, F, s) {
+  var f = x.f, Fak = t.verf === 'U' ? 'diese Gleichung' : 'diesen Faktor', setz = F && F.filter(function (g) { return g.art !== 'x'; }).map(tex).join('\n'), U = F && F[0];
+  switch (x.art) {
+  case 'vorz': return { tipp: 'Achte auf das Vorzeichen, wenn du eine Zahl auf die andere Seite bringst.',
+    erkl: 'Schau auf ' + Fak + ':\n' + tex(f) + '\nBringe die Zahl ohne $x$ auf die andere Seite. Rechne dafür auf beiden Seiten $' + (f.b.n > 0 ? '-' : '+') + zahl(f.b.abs()) + '$.' + (f.a.eq(1) ? '' : '\nDann steht da: ' + umgestellt(f)) };
+  case 'teilen': return { tipp: 'Steht $' + pot(f.n) + '$ schon allein? Schau auf die Zahl davor.', erkl: 'Nach dem Umstellen steht da: ' + umgestellt(f) + '\nTeile noch beide Seiten durch $' + zahl(f.a) + '$.' };
+  case 'wurzel': return { tipp: 'Du hast $' + pot(f.n) + '$ ausgerechnet. Gesucht ist aber $x$.', erkl: 'Du bist bei ' + allein(f) + '.\nZiehe jetzt noch die ' + wurzelname(f.n) + '.' };
+  case 'negativ': return { tipp: 'Kann ein Quadrat negativ sein?', erkl: (f ? 'Aus ' + tex(f) + ' wird ' + allein(f) + '.' : 'Für einen Wert von $u$ steht da: $x^2 = ' + String(Math.round(x.u * 100) / 100).replace('.', '{,}') + '$.') + '\nEine Zahl mal sich selbst ist nie negativ. Hier gibt es also keine Lösung.' };
+  case 'ungerade': return { tipp: 'Die Hochzahl ist ungerade. Mache die Probe mit beiden Vorzeichen.', erkl: 'Bei $x^' + x.n + '$ gibt es nur eine Lösung.\nMinus mal minus mal minus ergibt minus. Das Vorzeichen bleibt also gleich.' };
+  case 'plusminus': return { tipp: 'Beim Wurzelziehen kann es zwei Lösungen geben. Hast du beide?', erkl: 'Bei $x^2$ passt immer auch die negative Zahl, denn minus mal minus ergibt plus.\nBeispiel: $3^2 = 9$ und $(-3)^2 = 9$.' };
+  case 'null': return { tipp: 'Du hast $x$ ausgeklammert. Welche Lösung liefert dieser Faktor vor der Klammer?', erkl: 'Ausgeklammert steht da: $0 = ' + M.ptex(F[0].p) + ' \\cdot (' + M.ptex(F[1].p) + ')$\nEin Produkt ist $0$, wenn ein Faktor $0$ ist. Das gilt auch für den Faktor vor der Klammer.\nTeile deshalb nie durch $x$.' };
+  case 'pqteil': return { tipp: 'Einen Teil der Aufgabe löst du mit der pq-Formel. Prüfe dort die Vorzeichen.', erkl: 'Diese Gleichung löst du mit der pq-Formel:\n' + tex(f) + '\nHier ist $p = ' + zahl((f.p[1] || M.F(0)).div(f.p[2])) + '$ und $q = ' + zahl(f.p[0].div(f.p[2])) + '$.' };
+  case 'zurueck': return { tipp: 'Du hast $u$ ausgerechnet. Gesucht ist aber $x$.', erkl: 'Am Anfang war $u = x^' + s.h + '$. Setze das wieder ein:\n' + s.u.map(function (u) { return '$x^' + s.h + ' = ' + String(Math.round(u * 100) / 100).replace('.', '{,}') + '$'; }).join('\n') + '\nDiese Gleichungen musst du noch lösen.' };
+  }
+  if (s) return x.art === 'fehlt' ? { tipp: 'Die pq-Formel liefert zwei Werte für $u$. Hast du mit beiden weitergerechnet?', erkl: texte({ art: 'zurueck' }, t, F, s).erkl } :
+    { tipp: 'Schreibe $u$ statt $x^' + s.h + '$. Welche Gleichung bekommst du?', erkl: 'Mit $u = x^' + s.h + '$ steht da:\n$0 = ' + s.tex + '$\n' + (s.a.eq(1) ? '' : 'Teile zuerst durch $' + zahl(s.a) + '$. ') + 'Löse das mit der pq-Formel. Danach setzt du für $u$ wieder $x^' + s.h + '$ ein.' };
+  if (t.verf === 'N') return { tipp: x.art === 'fehlt' ? 'Jeder Faktor kann Lösungen liefern. Hast du alle Faktoren $= 0$ gesetzt?' : 'Ein Produkt ist $0$, wenn ein Faktor $0$ ist. Setze jeden Faktor einzeln $= 0$.',
+    erkl: 'Löse diese Gleichungen einzeln:\n' + F.map(tex).join('\n') };
+  if (t.verf === 'A') return { tipp: x.art === 'fehlt' ? 'Auch die Klammer kann $0$ sein. Hast du sie $= 0$ gesetzt?' : 'Jeder Summand hat ein $x$. Was kannst du ausklammern?',
+    erkl: 'Ausgeklammert steht da: $0 = ' + M.ptex(F[0].p) + ' \\cdot (' + M.ptex(F[1].p) + ')$\nJetzt setzt du beide Faktoren einzeln $= 0$.' };
+  return { tipp: t.kind === 'eq' && hoch(t.L.poly).concat(hoch(t.R.poly)).filter(function (e) { return e > 0; }).length > 1 ? 'Bringe alles mit $x$ auf eine Seite und die Zahlen auf die andere.' : M.taskTex(t).indexOf('frac') >= 0 && U.n === 1 ? 'Fasse zuerst die Summanden mit $x$ zusammen.' : 'Bringe $' + pot(U.n) + '$ Schritt für Schritt allein auf eine Seite.',
+    erkl: (U.n === 1 && U.a.eq(1) ? 'Auf einer Seite steht: ' + tex(U) + '\nBringe noch die Zahl auf die andere Seite.' : 'Umgestellt steht da: ' + umgestellt(U)) + (U.a.eq(1) ? '' : '\nTeile beide Seiten durch $' + zahl(U.a) + '$.') + (U.n > 1 ? '\nZiehe dann die ' + wurzelname(U.n) + '.' : '') };
+}
+
+function pruefe(t, tr, anzahl, ein) {
+  if (t.verf === 'P') {
+    if (anzahl > 2) {                                       // mehr als zwei Zahlen gibt es bei der pq-Formel nie
+      var e2 = ein.filter(function (x, i) { return ein.findIndex(function (y) { return nah(I.lies(x).v, I.lies(y).v); }) === i; });
+      if (e2.length > 2) { var z = PQ.pruefe(t, tr, 0, []); if (z.ok) z = PQ.pruefe(t, tr, 1, ['99']); return { ok: false, art: 'anzahl', text: 'Das sind zu viele Zahlen. Bei der pq-Formel gibt es höchstens zwei.', tipp: z.tipp, erkl: z.erkl }; }
+      return PQ.pruefe(t, tr, e2.length, e2);
+    }
+    return PQ.pruefe(t, tr, anzahl, ein);
+  }
+  var W = t.kind === 'f' ? 'Nullstelle' : 'Lösung', s = t.verf === 'S' ? subst(t) : null, F = s ? null : zerlege(t), L = einmal(M.solveTask(t, tr).sols);
+  var erg = function (x, text) { var y = texte(x, t, F, s); return { ok: false, art: x.art, text: text || 'Das stimmt noch nicht. Prüfe deine Rechnung und versuche es noch einmal.', tipp: y.tipp, erkl: y.erkl }; };
+  if (anzahl === null) return erg({ art: 'start' });
+  if (!L.length && anzahl === 0) return { ok: true, text: '' };
+  if (anzahl === 0) return erg({ art: 'start' }, 'Es gibt hier mindestens eine ' + W + '.');
+  var E = ein.map(I.lies), V = einmal(E.map(function (e) { return e.v; }));
+  var tol = function (l) { return nah(l * 100, Math.round(l * 100), 1e-7) || !tr ? 1e-9 : 0.0050001; };                  // nur was nicht glatt ist, darf gerundet sein
+  var zu = function (v, e) { return L.find(function (l) { return nah(v, l, e || tol(l)); }); };
+  var R = V.filter(function (v) { return zu(v) !== undefined; }), falsch = V.filter(function (v) { return zu(v) === undefined; }), fehlt = L.filter(function (l) { return !V.some(function (v) { return nah(v, l, tol(l)); }); });
+  if (!falsch.length && !fehlt.length) {
+    if (E.some(function (e) { return !e.einfach && bruch(zu(e.v)); })) return { hinweis: 'Das stimmt. Rechne es noch ganz aus.' };
+    return { ok: true, text: E.length > V.length ? 'Eine Zahl hast du doppelt eingetragen. Jede ' + W + ' zählt nur einmal.' : '' };
+  }
+  /* richtige Zahlen, nur ungenau gerundet (Abstand bis 0,05, und es fehlt keine) */
+  if (falsch.length && V.length === L.length && V.every(function (v) { var l = L.find(function (x) { return nah(v, x, tol(x)) || (!nah(x * 100, Math.round(x * 100), 1e-7) && nah(v, x, 0.051)); }); return l !== undefined; }))
+    return { hinweis: tr ? 'Fast. Runde genau auf zwei Nachkommastellen und runde erst ganz am Ende.' : 'Gerundet stimmt das. Gib die Zahlen genau an, also mit Wurzel oder als Bruch.' };
+  /* welche Eingaben schon stimmen, so wie sie eingetippt sind */
+  var gut = und(ein.filter(function (x, i) { return zu(E[i].v) !== undefined && E.findIndex(function (e) { return nah(e.v, E[i].v); }) === i; }).map(function (x) { return x.trim().replace(/-/g, '−'); }));
+  if (!falsch.length) {
+    var text = (R.length === 1 ? gut + ' stimmt. ' : gut + ' stimmen. ') + 'Es gibt aber noch mehr ' + (W === 'Lösung' ? 'Lösungen' : 'Nullstellen') + '.';
+    if (t.verf === 'A' && fehlt.length === 1 && nah(fehlt[0], 0)) return erg({ art: 'null' }, text);
+    var paar = s ? s.h === 2 : F.some(function (f) { return f.art === 'U' && f.n % 2 === 0 && f.k.v() > 0 && fehlt.some(function (l) { return nah(Math.pow(Math.abs(l), f.n), f.k.v(), 1e-6) && in_(R, -l, 0.0051); }); });
+    if (paar && fehlt.some(function (l) { return in_(R, -l, 0.0051); })) return erg({ art: 'plusminus' }, text);
+    return erg({ art: 'fehlt' }, text);
+  }
+  var u = null; falsch.some(function (v) { return (u = ursache(t, F, s, v)); });
+  var satz = !R.length ? '' : (R.length === 1 ? gut + ' stimmt schon. ' : gut + ' stimmen schon. ') + (!fehlt.length ? 'Mehr ' + (W === 'Lösung' ? 'Lösungen' : 'Nullstellen') + ' gibt es aber nicht.' : 'Der Rest stimmt noch nicht.');
+  if (u) return erg(u, satz);
+  var x = erg({ art: 'sonst' }, satz), v = falsch.find(function (w) { return Number.isInteger(w) && Math.abs(w) <= 12; });
+  if (t.kind !== 'eq' && v !== undefined) {
+    var r = Math.round(M.pval(M.polyOf(t), v) * 100) / 100;
+    x.tipp = 'Mache die Probe: Setzt du $x = ' + v + '$ ein, kommt $' + String(r).replace('.', '{,}') + '$ heraus und nicht $0$.\n' + x.tipp;
+  }
+  return x;
+}
+
+/* was nach einem Test zu üben ist */
+var UEBEN = { vorz: 'Vorzeichen beim Umstellen', teilen: 'Durch die Zahl vor dem $x$ teilen', wurzel: 'Am Ende die Wurzel ziehen', negativ: 'Wann es keine Lösung gibt: Ein Quadrat ist nie negativ', ungerade: 'Bei einer ungeraden Hochzahl gibt es nur eine Lösung',
+  plusminus: 'Beim Wurzelziehen an plus und minus denken', null: 'Nach dem Ausklammern die Lösung $x = 0$ nicht vergessen', pqteil: 'Die pq-Formel in einem Faktor anwenden', zurueck: 'Nach der Substitution von $u$ zurück zu $x$ rechnen' };
+var ALLGEMEIN = { N: 'Jeden Faktor einzeln $= 0$ setzen', U: '$x$ Schritt für Schritt allein auf eine Seite bringen', A: '$x$ ausklammern und beide Faktoren $= 0$ setzen', S: '$u$ für $x^2$ einsetzen und die neue Gleichung lösen' };
+var ueben = function (verf, art) { return verf === 'P' ? PQ.UEBEN[art] || PQ.UEBEN.sonst : UEBEN[art] || ALLGEMEIN[verf]; };
+
+/* Bauart einer Aufgabe, damit ein Test nicht fünfmal dasselbe enthält */
+function art(t) {
+  if (t.verf === 'P') return PQ.art(t);
+  if (t.verf === 'S') { var s = subst(t); return s.h + (s.a.eq(1) ? '' : 'a') + s.u.filter(function (u) { return u > 0; }).length; }
+  return (t.kind === 'eq' ? 'eq' : '') + zerlege(t).map(function (f) { return f.art + f.n + (f.k && f.n % 2 === 0 && f.k.v() < 0 ? '-' : ''); }).sort().join();
+}
+/* n Aufgaben für einen Test: keine doppelt, die Bauarten möglichst gleich oft. verf 'mix' = alle fünf Verfahren, gut gemischt */
+function testAufgaben(verf, d, tr, n, seed) {
+  var rnd = M.makeRng(seed), alle = ['N', 'U', 'A', 'P', 'S'], out = [], da = {}, zahl = {}, arten = {}, s, t, k;
+  if (verf === 'mix') {
+    var reihe = [];
+    while (reihe.length < n) { var r = alle.slice(); while (r.length) reihe.push(r.splice(rnd.int(0, r.length - 1), 1)[0]); }
+    return reihe.slice(0, n).map(function (v, i) { do { t = M.oneTask(v, d, tr, rnd.int(0, 999999)); } while (da[t.tex]); da[t.tex] = 1; return t; });
+  }
+  for (s = 0; s < 80; s++) arten[art(M.oneTask(verf, d, tr, s))] = 1;
+  var max = Math.ceil(n / Object.keys(arten).length);
+  for (s = 0; out.length < n; s++) {
+    if (s % 400 === 399) max++;                              // seltene Bauart: lieber eine zweite gleiche als endlos suchen
+    t = M.oneTask(verf, d, tr, seed + s * 7919); k = art(t);
     if (da[t.tex] || (zahl[k] || 0) >= max) continue;
     da[t.tex] = 1; zahl[k] = (zahl[k] || 0) + 1; out.push(t);
   }
   return out;
 }
-return { pruefe: pruefe, daten: daten, falsch: falsch, UEBEN: UEBEN, art: art, testAufgaben: testAufgaben };
+return { pruefe: pruefe, MAX: MAX, ueben: ueben, art: art, testAufgaben: testAufgaben };
 })();
-if (typeof module !== 'undefined') module.exports = MTPQ;
+if (typeof module !== 'undefined') module.exports = MTA4;
 /* mathe-tonak · Gleichungen lösen · Bereich „Verstehen“ (MTG)
    schritte(t, rows)  Lösungsweg in Klicks zerlegen: [{ bis: so viele Zeilen sind zu sehen, satz: was hier passiert }]
    frage / antwort    „Welches Verfahren passt?“ mit den fünf Fragen des Ablaufplans */
@@ -2998,6 +3159,7 @@ function controls(){
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
   seg('sG',['Verfahren finden',...VG.slice(1).map(v=>LAB[v])],()=>vG,i=>{vG=i;controls();verstehen()});
+  seg('sB',VERF.slice(0,6).map(v=>LAB[v]),()=>dv,i=>{dv=i;controls();frisch()});
   seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
   $('anl').checked=anl;
 }
@@ -3224,20 +3386,19 @@ function helpView(x){
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(sheet.tasks.map(t=>({l:t.label,t})),sheet.grund.map(g=>({l:g.l,g})))});
 
-/* ---------- Wege: Verstehen · Üben (auf Papier, am Bildschirm) · Testen (Paul, 20.12.2026) ----------
+/* ---------- Wege: Üben (auf Papier, am Bildschirm) · Verstehen · Testen (Paul, 20.12.2026) ----------
    weg: v verstehen, p auf Papier, b am Bildschirm, t testen. data-m an einem Element nennt die Wege, in denen es zu sehen ist */
-let weg='p',uebWeg='p',testN=5;
+let weg='p',uebWeg='p',testN=5,dv=0;      // dv: Verfahren am Bildschirm und im Test, 0 = gemischt (Reihenfolge wie VERF)
 const zufall=()=>Math.floor(Math.random()*1e6);
-/* Am Bildschirm und im Test bisher nur die pq-Formel */
-const aufgabe=t=>{const f=t.kind==='f';return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,
+const aufgabe=t=>{const f=t.kind==='f';return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,max:dv?MTA4.MAX[t.verf]:4,
   text:f?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.',
-  hinweis:'Rechne auf Papier und tippe dein Ergebnis ein. Die Reihenfolge ist egal.'+(st.d<2?'':st.tr?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':' Bleibt eine Wurzel stehen, schreibe sie mit dem Knopf √, zum Beispiel 4+√3.')}};
-const teile={KM,pruefe:(a,n,ein)=>MTPQ.pruefe(a.t,a.tr,n,ein),loesung:a=>solHTML(MT.solveTask(a.t,a.tr))};
-const ei=MTI.start({...teile,box:$('ei'),neu:()=>aufgabe(MT.oneTask('P',st.d,st.tr,zufall()))});
-const te=MTI.test({...teile,box:$('te'),titel:()=>`Test zur pq-Formel: ${testN} Aufgaben`,
+  hinweis:'Rechne auf Papier und tippe dein Ergebnis ein. Die Reihenfolge ist egal.'+(t.verf==='P'&&dv||!st.d?'':' Einen Bruch schreibst du so: 3/2.')+(st.d<2?'':st.tr?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':' Bleibt eine Wurzel stehen, schreibe sie mit dem Knopf √, zum Beispiel 4+√3.')}};
+const teile={KM,pruefe:(a,n,ein)=>MTA4.pruefe(a.t,a.tr,n,ein),loesung:a=>solHTML(MT.solveTask(a.t,a.tr))};
+const ei=MTI.start({...teile,box:$('ei'),neu:()=>aufgabe(MTA4.testAufgaben(VERF[dv],st.d,st.tr,1,zufall())[0])});
+const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${dv?LAB[VERF[dv]]:'Gleichungen lösen'}: ${testN} Aufgaben`,
   kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du.',
-  aufgaben:()=>MTPQ.testAufgaben(st.d,st.tr,testN,zufall()).map(aufgabe),thema:a=>MTPQ.UEBEN[a]||null,laeuft:ja=>{document.querySelector('.pan').inert=ja},
-  danach:[['Erklärung ansehen',()=>{vG=4;geh('v')}],['Weiter üben',()=>geh('b')]]});
+  aufgaben:()=>MTA4.testAufgaben(VERF[dv],st.d,st.tr,testN,zufall()).map(aufgabe),thema:(a,f)=>(dv?'':LAB[a.t.verf]+': ')+MTA4.ueben(a.t.verf,f),laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  danach:[['Erklärung ansehen',()=>{vG=dv;geh('v')}],['Weiter üben',()=>geh('b')]]});
 
 /* Verstehen: Verfahren finden (Ablaufplan) oder ein Verfahren mit Beispiel in Schritten */
 const VG=['plan','N','U','A','P','S','I'];
@@ -3263,9 +3424,9 @@ function planZeig(){
 function verfZeig(){
   const v=VG[vG],E=EXPL[v],pq=v==='P';
   $('ve').innerHTML=`<h2>${esc(NAMES[v])}</h2><h3 class="eng">So erkennst du es</h3><p>${KM(E.e)}</p><h3>So gehst du vor</h3><ol>${E.s.map(x=>'<li>'+KM(x)+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(E.a)}</div>`+
-    (pq?'<h3>Was bedeutet die Formel?</h3><p>Die Animation zeigt an einer Parabel, warum es zwei, eine oder keine Lösung gibt.</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>':'')+
+    (pq?'<h3>Wie viele Lösungen gibt es?</h3><p>Zwei, eine oder keine: Die Animation zeigt es dir an einer Parabel.</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>':'')+
     `<h3>Beispiel in Schritten</h3><p>${vt.kind==='f'?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.'}</p><div class="ei-f">${K(vt.tex)}</div>${vt.given!==undefined?'<p>Eine Lösung ist '+K('x_1 = '+vt.given)+'.</p>':''}<div id="vS"></div>`+
-    `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="ueben">${pq?'Am Bildschirm üben':'Übungsblatt öffnen'}</button>${pq?'<button type="button" class="btn o" data-b="test">Test machen</button>':''}</div>`;
+    `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button>${v==='I'?'':'<button type="button" class="btn o" data-b="ueben">Am Bildschirm üben</button><button type="button" class="btn o" data-b="test">Test machen</button>'}</div>`;
   schrittZeig();
 }
 function schrittZeig(){
@@ -3279,11 +3440,11 @@ $('ve').onclick=e=>{
   if(b.dataset.v){vG=+b.dataset.v;controls();verstehen();scrollTo(0,0);return}
   if(b.dataset.q){vq.g=b.dataset.q;vq.r=MTG.antwort(vq.t,vq.g);planZeig();q(vq.r.ok?'[data-b=rate]':`[data-q=${vq.g}]`).focus({preventScroll:true});return}
   if(a==='rate'){raten();planZeig();q('[data-q]').focus({preventScroll:true})}
-  if(a==='film')MTH.film({title:'Die pq-Formel als Bild',anim:animation});
+  if(a==='film')MTH.film({title:'Zwei, eine oder keine Lösung?',anim:animation});
   if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();verfZeig();q('#vS [data-b=vor]').focus({preventScroll:true})}
-  if(a==='test')geh('t');
-  if(a==='ueben'){if(VG[vG]==='P')geh('b');else{st.v=vG;st.fmt=0;if(VG[vG]==='I'&&!st.w)st.w=1;geh('p')}}
+  if(a==='test'||a==='ueben'){if(dv!==vG){dv=vG;if(!te.laeuft())te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
+  if(a==='blatt'){st.v=vG;st.fmt=0;if(VG[vG]==='I'&&!st.w)st.w=1;geh('p')}
 };
 
 function frisch(){if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
@@ -3298,7 +3459,7 @@ function geh(w){
 }
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
-  seg('sWeg',['Verstehen','Üben','Testen'],()=>weg==='v'?0:weg==='t'?2:1,i=>geh(['v',uebWeg,'t'][i]));
+  seg('sWeg',['Üben','Verstehen','Testen'],()=>weg==='v'?1:weg==='t'?2:0,i=>geh([uebWeg,'v','t'][i]));
   seg('sUeb',['Auf Papier','Am Bildschirm'],()=>weg==='b'?1:0,i=>geh('pb'[i]));
 }
 
@@ -3323,8 +3484,8 @@ MTC.themeCtl();controls();wegCtl();
 const AUF=location.search;
 {const q=new URLSearchParams(AUF).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
-/* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, ?weg=verstehen&verfahren=pq die Erklärung zur pq-Formel */
-{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];if(q.get('verfahren')==='pq')vG=4;if(w)geh(w)}
+/* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &verfahren=N, U, A, P oder S wählt das Verfahren */
+{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];const v=VERF.indexOf(q.get('verfahren')==='pq'?'P':q.get('verfahren'));if(v>0){vG=v;if(v<6)dv=v}if(w)geh(w)}
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
 }

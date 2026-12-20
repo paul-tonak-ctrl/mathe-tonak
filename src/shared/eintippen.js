@@ -5,7 +5,7 @@
    Das Thema liefert in opt:
      box      Element, in das die Aufgabe kommt
      KM       Text mit $Formel$ -> HTML
-     neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen }
+     neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen, max: höchste wählbare Anzahl (2) }
      pruefe(aufgabe, anzahl, [Eingabe, …])   anzahl null = noch nichts eingegeben
               -> { ok, art, text, tipp, erkl }  oder  { hinweis: Text } (Zahl stimmt, nur die Form noch nicht; kostet nichts)
      loesung(aufgabe)  Lösungsweg als HTML
@@ -56,13 +56,14 @@ function lies(text) {
 /* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen */
 function felder(a, knopf) {
   var W = a.wort, viele = W === 'Lösung' ? 'Lösungen' : 'Nullstellen';
-  return '<form autocomplete="off" novalidate><div class="seg" role="group" aria-label="Wie viele ' + viele + ' gibt es?">' +
-    [2, 1, 0].map(function (n) { return '<button type="button" data-n="' + n + '">' + ['Keine ' + W, 'Eine ' + W, 'Zwei ' + viele][n] + '</button>'; }).join('') + '</div>' +
-    '<div class="ei-e">' + [1, 2].map(function (i) { return '<label><i>x</i><sub>' + i + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + i + '"></label>'; }).join('') +
+  var max = a.max || 2, wahl = []; for (var n = max; n >= 0; n--) wahl.push(n);
+  return '<form autocomplete="off" novalidate>' + (max > 2 ? '<p class="ei-a">Wie viele ' + viele + ' gibt es?</p>' : '') + '<div class="seg" role="group" aria-label="Wie viele ' + viele + ' gibt es?">' +
+    (max > 2 ? wahl.slice().reverse() : wahl).map(function (n) { return '<button type="button" data-n="' + n + '">' + (max > 2 ? n || 'keine' : ['Keine ' + W, 'Eine ' + W, 'Zwei ' + viele][n]) + '</button>'; }).join('') + '</div>' +
+    '<div class="ei-e">' + wahl.filter(Boolean).reverse().map(function (i) { return '<label><i>x</i><sub>' + i + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + i + '"></label>'; }).join('') +
     (a.wurzel ? '<button type="button" class="btn o ei-w" aria-label="Wurzelzeichen einfügen">√</button>' : '') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
     '<p class="ei-h">' + a.hinweis + '</p>';
 }
-function verbinde(form, vor, ab) {                          // vor: { n, w: [Text, Text] }
+function verbinde(form, vor, ab) {                          // vor: { n, w: [Text, …] }
   var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : 2, zu: false };
   F.werte = function () { return fe.slice(0, F.n).map(function (f) { return f.value; }); };
   F.wahl = function () {
@@ -77,7 +78,7 @@ function verbinde(form, vor, ab) {                          // vor: { n, w: [Tex
   F.wahl(); return F;
 }
 var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
-var UNLESBAR = 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.';
+var unlesbar = function (x) { return /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
 var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
 
 var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
@@ -94,7 +95,7 @@ function start(opt) {
   function pruefen() {
     var ein = F.werte(), leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x) { return x.trim() && !lies(x); });
     if (leer >= 0 || un >= 0) {
-      status = leer >= 0 ? (F.n === 2 ? 'Trage in beide Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : UNLESBAR;
+      status = leer >= 0 ? (F.n > 1 ? 'Trage in ' + (F.n === 2 ? 'beide' : 'alle') + ' Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : unlesbar(ein[un]);
       F.fe[leer >= 0 ? leer : un].focus(); zeig(); return;
     }
     var d = opt.pruefe(a, F.n, ein);
@@ -137,7 +138,7 @@ function werte(pruefe, a, ant) {
      aufgaben()             alle Aufgaben des Tests
      titel(), kurz          Überschrift und Text vor dem Start
      laeuft(ja)             Einstellungen sperren, solange der Test läuft
-     thema(art)             was bei diesem Fehler zu üben ist (Text) oder null
+     thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
      danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
 function test(opt) {
   var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
@@ -149,7 +150,7 @@ function test(opt) {
   function merke() {                                        // false: eine Zahl ist nicht lesbar
     var un = F.werte().findIndex(function (x) { return x.trim() && !lies(x); });
     A[i] = { n: F.n, w: F.fe.map(function (f) { return f.value; }) };
-    if (un >= 0) { meldung = UNLESBAR; zeig(); F.fe[un].focus(); return false; }
+    if (un >= 0) { meldung = unlesbar(F.werte()[un]); zeig(); F.fe[un].focus(); return false; }
     meldung = ''; return true;
   }
   function geh(k) { if (!merke()) return; sicher = false; i = k; zeig(); hin(); }
@@ -176,7 +177,7 @@ function test(opt) {
   var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
   function auswertung() {
     var E = L.map(function (a, k) { return stand(k); }), gut = E.filter(function (e) { return e.stand === 'ok'; }).length, T = [];
-    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
+    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(L[E.indexOf(e)], e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
     box.innerHTML = '<h2 tabindex="-1">' + gut + ' von ' + L.length + ' richtig</h2>' + (gut === L.length ? '<p>Alles richtig, das sitzt.</p>' : '') +
       (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul>' + T.map(function (t) { return '<li>' + opt.KM(t) + '</li>'; }).join('') + '</ul></div>' : '') +
       L.map(function (a, k) {
