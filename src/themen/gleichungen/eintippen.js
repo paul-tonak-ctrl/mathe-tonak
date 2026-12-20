@@ -79,6 +79,20 @@ function pruefe(t, tr, anzahl, ein) {
   }
   return x;
 }
-return { pruefe: pruefe, daten: daten, falsch: falsch };
+/* was nach einem Test zu üben ist, je Fehlerart */
+var UEBEN = { q: 'Vorzeichen von $q$ unter der Wurzel', p: 'Vorzeichen vor der Wurzel: $-\\frac{p}{2}$', teilen: 'Zuerst durch die Zahl vor $x^2$ teilen', wurzel: 'Am Ende die Wurzel ziehen', halb: '$p$ vor der Wurzel halbieren',
+  quadrat: 'Unter der Wurzel zuerst halbieren, dann quadrieren', zweite: 'Immer beide Rechnungen machen: plus und minus', anzahl: 'An der Zahl unter der Wurzel erkennen, wie viele Lösungen es gibt', sonst: '$p$ und $q$ richtig ablesen und einsetzen' };
+/* Aufgaben für einen Test: keine doppelt, und die Arten (umformen, teilen, weniger als zwei Lösungen, Wurzel) kommen möglichst gleich oft vor */
+function art(t) { var d = daten(t); return t.kind === 'eq' ? 'umformen' : !d.a.eq(1) ? 'teilen' : d.loes.length < 2 ? 'anzahl' : d.glatt ? 'einfach' : 'wurzel'; }
+function testAufgaben(stufe, tr, n, seed) {
+  var max = Math.ceil(n / [1, 3, 3][stufe]), out = [], zahl = {}, da = {};
+  for (var s = 0; out.length < n && s < 5000; s++) {
+    var t = M.oneTask('P', stufe, tr, seed + s * 7919), k = art(t);
+    if (da[t.tex] || (zahl[k] || 0) >= max) continue;
+    da[t.tex] = 1; zahl[k] = (zahl[k] || 0) + 1; out.push(t);
+  }
+  return out;
+}
+return { pruefe: pruefe, daten: daten, falsch: falsch, UEBEN: UEBEN, art: art, testAufgaben: testAufgaben };
 })();
 if (typeof module !== 'undefined') module.exports = MTPQ;

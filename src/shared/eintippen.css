@@ -1,7 +1,8 @@
-/* mathe-tonak · „Auf Papier / Am Bildschirm“ und Antwort eintippen (gehört zu shared/eintippen.js) */
+/* mathe-tonak · Wege Verstehen, Üben, Testen und Antwort eintippen (gehört zu shared/eintippen.js) */
 .weg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px max(4vw,16px) 4px}
-.weg b{font-size:17px}
-.nurdig{display:none}.dig .nurdig{display:block}.dig .nurpap{display:none!important}
+.weg .haupt button{min-height:46px;padding:8px 18px;font-size:17px;font-weight:600}
+[data-m][hidden]{display:none!important}
+.pan[inert]{opacity:.45}
 .pan #bW>h3,.pan .anz>h3{margin-top:14px}
 .ei{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px;max-width:780px}
 .ei-k{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:15px}
@@ -21,3 +22,25 @@
 .ei .btn:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .ei .btn.o,.ei .btn.o:hover{color:light-dark(var(--ak),#a9c9f2)}
 @media(max-width:480px){.ei{padding:16px}.ei-f{font-size:22px}.ei .seg button{padding:6px 9px;font-size:14px}.ei-e label{flex:1 0 100%}.ei-p{flex:1}}
+/* Verstehen */
+.ei h2{margin:0 0 6px;font-size:24px}.ei h2:focus{outline:none}.ei h3{margin:26px 0 6px;font-size:19px}.ei h3.eng{margin-top:8px}.ei ol,.ei ul{margin:6px 0;padding-left:24px}.ei li{margin:4px 0}.ei p{margin:6px 0}
+.ve{max-width:860px}.ve .ei-x p{margin:3px 0}
+.ve .ve-p{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.ve .ve-p li{margin:0}
+.ve-p button{display:grid;grid-template-columns:1.4em minmax(0,1.2fr) minmax(0,1fr) 8em;gap:4px 14px;align-items:center;width:100%;min-height:54px;padding:8px 14px;text-align:left;background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ve-p button:hover{border-color:var(--ak);background:var(--ak2)}.ve-p button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.ve-p b{color:light-dark(var(--ak),#a9c9f2)}
+.ve .satz{background:var(--ak2);border-left:4px solid var(--ak);border-radius:0 8px 8px 0;padding:10px 14px;min-height:76px;font-size:17px}
+.ve .satz small{display:block;color:var(--mut);font-size:14px}
+.ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
+.ei .btn:disabled{opacity:.4;cursor:default}
+/* Testen */
+.te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+.te-n .da{background:var(--ak2);border-color:var(--ak)}.te-n [aria-current]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:700}
+.te-n button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.te-a{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.te-k{display:flex;gap:12px;align-items:center}.te-k span{font-size:15px;font-weight:600;border-radius:6px;padding:2px 9px;background:#a4600f;color:#fff}
+.te-a.ok .te-k span{background:#237046}.te-a.leer .te-k span{background:#5b6475}
+.te-f{font-size:20px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
+.te-a details{margin-top:8px}.te-a summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2)}.te-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media(max-width:600px){.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}

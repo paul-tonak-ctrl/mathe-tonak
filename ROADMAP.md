@@ -104,12 +104,13 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] Weitere Klassen (z. B. 5–9; Eintrag mit Bereichen in `src/themen.js`)
 - [ ] Eigene Domain **(P)** (mathe-to oder mathe-tonak)
 - [ ] QR-Codes je Thema bzw. je Blatt für ausgedruckte Arbeitsblätter
-- [ ] Größe der Seiten regelmäßig messen (Startseite 14 KB, Gleichungen 72 KB + KaTeX)
+- [ ] Größe der Seiten regelmäßig messen (Startseite 14 KB, Gleichungen 253 KB am 20.12.2026, dazu KaTeX)
 
 ## 4. Funktionen für Schüler
 
 - [~] **Üben am Bildschirm**: Ergebnis eintippen mit Hilfe in vier Stufen. Gleichungen lösen mit der pq-Formel ist gebaut (20.12.2026). **(P)** Ausprobieren, am besten auch mit einer Schülerin oder einem Schüler
-- [ ] Danach die drei Bereiche Verstehen, Üben und Testen bei Gleichungen lösen, dann die übrigen Verfahren und Themen
+- [~] **Verstehen, Üben, Testen** bei Gleichungen lösen (20.12.2026): Verfahren finden, Beispiele in Schritten, Animation zur pq-Formel, Test mit Auswertung. **(P)** Texte und Aufbau ansehen
+- [ ] Eintippen und Testen für die übrigen Verfahren, danach die drei Bereiche auf andere Themen übertragen
 - [x] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
 - [x] **Einzellösungen am Blatt** (18.12.2026) – Mit dem Auge lässt sich jede Teilaufgabe unabhängig kontrollieren, auch im Grundlagen-Training. „Neues Blatt“ startet ohne Lösungen. Druck und PDF folgen der gewählten Blattansicht.
 - [x] **Hilfe direkt am Blatt** in allen drei Themen: „?“ an jeder Aufgabe (auch Grundlagen-Training), Lösung in Schritten, Wertetabelle ↔ Punkt

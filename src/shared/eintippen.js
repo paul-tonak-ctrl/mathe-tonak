@@ -9,6 +9,7 @@
      pruefe(aufgabe, anzahl, [Eingabe, …])   anzahl null = noch nichts eingegeben
               -> { ok, art, text, tipp, erkl }  oder  { hinweis: Text } (Zahl stimmt, nur die Form noch nicht; kostet nichts)
      loesung(aufgabe)  Lösungsweg als HTML
+   test(opt)   dieselben Aufgaben ohne Hilfe, Auswertung am Ende (Beschreibung bei der Funktion)
    Es wird nichts gespeichert und nichts verschickt. */
 var MTI = (function () {
 'use strict';
@@ -52,43 +53,51 @@ function lies(text) {
   return { v: v, einfach: /^[+-]?\d+(\.\d+)?(\/\d+)?$/.test(s), wurzel: s.indexOf('√') >= 0, stellen: d ? d[1].length : 0 };
 }
 
+/* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen */
+function felder(a, knopf) {
+  var W = a.wort, viele = W === 'Lösung' ? 'Lösungen' : 'Nullstellen';
+  return '<form autocomplete="off" novalidate><div class="seg" role="group" aria-label="Wie viele ' + viele + ' gibt es?">' +
+    [2, 1, 0].map(function (n) { return '<button type="button" data-n="' + n + '">' + ['Keine ' + W, 'Eine ' + W, 'Zwei ' + viele][n] + '</button>'; }).join('') + '</div>' +
+    '<div class="ei-e">' + [1, 2].map(function (i) { return '<label><i>x</i><sub>' + i + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + i + '"></label>'; }).join('') +
+    (a.wurzel ? '<button type="button" class="btn o ei-w" aria-label="Wurzelzeichen einfügen">√</button>' : '') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    '<p class="ei-h">' + a.hinweis + '</p>';
+}
+function verbinde(form, vor, ab) {                          // vor: { n, w: [Text, Text] }
+  var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : 2, zu: false };
+  F.werte = function () { return fe.slice(0, F.n).map(function (f) { return f.value; }); };
+  F.wahl = function () {
+    form.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === F.n); });
+    form.querySelectorAll('label').forEach(function (l, i) { l.hidden = i >= F.n; });
+    form.querySelector('label sub').hidden = F.n === 1;
+  };
+  fe.forEach(function (f, i) { if (vor) f.value = vor.w[i] || ''; f.onfocus = function () { zuletzt = f; }; });
+  form.querySelector('.seg').onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { F.n = +b.dataset.n; F.wahl(); } };
+  var w = form.querySelector('.ei-w'); if (w) w.onclick = function () { zuletzt.setRangeText('√', zuletzt.selectionStart, zuletzt.selectionEnd, 'end'); zuletzt.focus(); };
+  form.onsubmit = function (e) { e.preventDefault(); if (!F.zu) ab(); };
+  F.wahl(); return F;
+}
+var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
+var UNLESBAR = 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.';
+var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
+
 var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
 function start(opt) {
-  var box = opt.box, nr = 0, gut = 0, a, anz, stufe, diag, fertig, status, form;
+  var box = opt.box, nr = 0, gut = 0, a, F, stufe, diag, fertig, status, form;
   var q = function (s) { return box.querySelector(s); };
-  var zeilen = function (t) { return t.split('\n').map(function (z) { return '<p>' + opt.KM(z) + '</p>'; }).join(''); };
   function neu() {
-    a = opt.neu(); nr++; anz = 2; stufe = 0; fertig = false; status = ''; diag = opt.pruefe(a, null, []);
-    var W = a.wort, idx = ['₁', '₂'];
+    a = opt.neu(); nr++; stufe = 0; fertig = false; status = ''; diag = opt.pruefe(a, null, []);
     box.innerHTML = '<div class="ei-k"><span>Aufgabe ' + nr + '</span><span class="ei-z"></span></div>' +
-      '<p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' +
-      '<form autocomplete="off" novalidate><div class="seg" role="group" aria-label="Wie viele ' + (W === 'Lösung' ? 'Lösungen' : 'Nullstellen') + ' gibt es?">' +
-      [2, 1, 0].map(function (n) { return '<button type="button" data-n="' + n + '">' + ['Keine ' + W, 'Eine ' + W, W === 'Lösung' ? 'Zwei Lösungen' : 'Zwei Nullstellen'][n] + '</button>'; }).join('') + '</div>' +
-      '<div class="ei-e">' + idx.map(function (x, i) { return '<label><i>x</i><sub>' + (i + 1) + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + (i + 1) + '"></label>'; }).join('') +
-      (a.wurzel ? '<button type="button" class="btn o ei-w" aria-label="Wurzelzeichen einfügen">√</button>' : '') + '<button class="btn ei-p" type="submit">Prüfen</button></div></form>' +
-      '<p class="ei-h">' + a.hinweis + '</p><div class="ei-r" aria-live="polite"></div><div class="ei-b"></div>';
-    form = q('form');
-    var fe = form.querySelectorAll('input'), zuletzt = fe[0];
-    fe.forEach(function (f) { f.onfocus = function () { zuletzt = f; }; });
-    form.querySelector('.seg').onclick = function (e) { var b = e.target.closest('button'); if (b && !fertig) { anz = +b.dataset.n; wahl(); } };
-    if (a.wurzel) q('.ei-w').onclick = function () { zuletzt.setRangeText('√', zuletzt.selectionStart, zuletzt.selectionEnd, 'end'); zuletzt.focus(); };
-    form.onsubmit = function (e) { e.preventDefault(); if (!fertig) pruefen(fe); };
-    wahl(); zeig();
-    if (nr > 1 && window.matchMedia('(pointer:fine)').matches) fe[0].focus();
+      '<p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' + felder(a, 'Prüfen') + '<div class="ei-r" aria-live="polite"></div><div class="ei-b"></div>';
+    form = q('form'); F = verbinde(form, null, pruefen); zeig();
+    if (nr > 1 && feinzeiger()) F.fe[0].focus();
   }
-  function wahl() {
-    form.querySelectorAll('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === anz); });
-    form.querySelectorAll('label').forEach(function (l, i) { l.hidden = i >= anz; });
-    form.querySelector('label sub').hidden = anz === 1;
-  }
-  function pruefen(fe) {
-    var ein = [].slice.call(fe, 0, anz).map(function (f) { return f.value; });
-    var leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x) { return x.trim() && !lies(x); });
+  function pruefen() {
+    var ein = F.werte(), leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x) { return x.trim() && !lies(x); });
     if (leer >= 0 || un >= 0) {
-      status = leer >= 0 ? (anz === 2 ? 'Trage in beide Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.';
-      fe[leer >= 0 ? leer : un].focus(); zeig(); return;
+      status = leer >= 0 ? (F.n === 2 ? 'Trage in beide Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : UNLESBAR;
+      F.fe[leer >= 0 ? leer : un].focus(); zeig(); return;
     }
-    var d = opt.pruefe(a, anz, ein);
+    var d = opt.pruefe(a, F.n, ein);
     if (d.hinweis) status = d.hinweis;
     else if (d.ok) { if (stufe < 3) gut++; fertig = true; diag = d; status = ''; }
     else { if (d.art !== diag.art) stufe = 0; diag = d; status = d.text; }
@@ -96,16 +105,16 @@ function start(opt) {
   }
   function zeig() {
     q('.ei-z').textContent = gut ? 'Richtig gelöst: ' + gut : '';
-    var h = '';
+    var h = '', Z = zeilen.bind(null, opt.KM);
     if (diag.ok) h = '<p class="ei-ok">Richtig!' + (diag.text ? ' ' + opt.KM(diag.text) : '') + '</p>';
-    else if (status) h = '<div class="ei-s">' + zeilen(status) + '</div>';
-    if (!diag.ok && stufe > 0) h += '<div class="ei-x"><b>Tipp</b>' + zeilen(diag.tipp) + '</div>';
-    if (!diag.ok && stufe > 1) h += '<div class="ei-x"><b>Genauer</b>' + zeilen(diag.erkl) + '</div>';
+    else if (status) h = '<div class="ei-s">' + Z(status) + '</div>';
+    if (!diag.ok && stufe > 0) h += '<div class="ei-x"><b>Tipp</b>' + Z(diag.tipp) + '</div>';
+    if (!diag.ok && stufe > 1) h += '<div class="ei-x"><b>Genauer</b>' + Z(diag.erkl) + '</div>';
     if (stufe > 2) h += '<div class="out"><h4>Lösungsweg</h4><div class="sol">' + opt.loesung(a) + '</div></div>';
-    q('.ei-r').innerHTML = h;
+    q('.ei-r').innerHTML = h; F.zu = fertig;
     form.querySelectorAll('input,button').forEach(function (e) { e.disabled = fertig; });
     q('.ei-b').innerHTML = (fertig ? '<button type="button" class="btn" data-b="neu">Nächste Aufgabe</button>' + (stufe < 3 ? '<button type="button" class="btn o" data-b="weg">Lösungsweg ansehen</button>' : '') :
-      '<button type="button" class="btn o" data-b="hilfe">' + KNOPF[stufe] + '</button><button type="button" class="btn o ei-n" data-b="neu">Andere Aufgabe</button>');
+      '<button type="button" class="btn o" data-b="hilfe">' + KNOPF[stufe] + '</button><button type="button" class="btn o" data-b="neu">Andere Aufgabe</button>');
     if (fertig) q('[data-b=neu]').focus({ preventScroll: true });
   }
   box.onclick = function (e) {
@@ -117,6 +126,83 @@ function start(opt) {
   return { neu: neu, null: function () { nr = gut = 0; neu(); } };
 }
 
-return { lies: lies, start: start };
+/* Antwort im Test bewerten: ant = { n, w: [Text, Text] } -> { stand: 'leer' | 'ok' | 'fast' | 'falsch', d: Ergebnis von pruefe, w: Eingaben } */
+function werte(pruefe, a, ant) {
+  var w = ant ? ant.w.slice(0, ant.n).filter(function (x) { return x && x.trim(); }) : [];
+  if (!ant || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
+  var d = pruefe(a, w.length, w);
+  return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', d: d, w: w };
+}
+/* Test: alle Aufgaben ohne Hilfe, Auswertung erst am Ende. opt wie bei start, dazu
+     aufgaben()             alle Aufgaben des Tests
+     titel(), kurz          Überschrift und Text vor dem Start
+     laeuft(ja)             Einstellungen sperren, solange der Test läuft
+     thema(art)             was bei diesem Fehler zu üben ist (Text) oder null
+     danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
+function test(opt) {
+  var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
+  var q = function (s) { return box.querySelector(s); };
+  var stand = function (k) { return werte(opt.pruefe, L[k], A[k]); };
+  function anfang() { phase = 'start'; opt.laeuft(false); zeig(); }
+  function los() { L = opt.aufgaben(); A = []; i = 0; phase = 'lauf'; meldung = ''; sicher = false; opt.laeuft(true); zeig(); hin(); }
+  function hin() { box.scrollIntoView({ block: 'nearest' }); if (feinzeiger()) F.fe[0].focus({ preventScroll: true }); }
+  function merke() {                                        // false: eine Zahl ist nicht lesbar
+    var un = F.werte().findIndex(function (x) { return x.trim() && !lies(x); });
+    A[i] = { n: F.n, w: F.fe.map(function (f) { return f.value; }) };
+    if (un >= 0) { meldung = UNLESBAR; zeig(); F.fe[un].focus(); return false; }
+    meldung = ''; return true;
+  }
+  function geh(k) { if (!merke()) return; sicher = false; i = k; zeig(); hin(); }
+  function weiter() {
+    if (i < L.length - 1) return geh(i + 1);
+    if (!merke()) return;
+    var o = L.map(function (a, k) { return k; }).filter(function (k) { return stand(k).stand === 'leer'; });
+    if (o.length && !sicher) {
+      sicher = true; meldung = (o.length === 1 ? 'Aufgabe ' + (o[0] + 1) + ' ist noch leer.' : 'Diese Aufgaben sind noch leer: ' + o.map(function (k) { return k + 1; }).join(', ') + '.') + ' Du kannst sie noch lösen oder den Test so abgeben.';
+      zeig(); return;
+    }
+    phase = 'aus'; opt.laeuft(false); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
+  }
+  function aufgabe() {
+    var a = L[i], letzte = i === L.length - 1;
+    box.innerHTML = '<nav class="te-n" aria-label="Aufgaben des Tests">' + L.map(function (x, k) {
+      var da = k !== i && stand(k).stand !== 'leer';
+      return '<button type="button" data-k="' + k + '"' + (da ? ' class="da"' : '') + (k === i ? ' aria-current="step"' : '') + ' aria-label="Aufgabe ' + (k + 1) + (da ? ', beantwortet' : '') + '">' + (k + 1) + '</button>';
+    }).join('') + '</nav><div class="ei-k"><span>Aufgabe ' + (i + 1) + ' von ' + L.length + '</span></div><p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' +
+      felder(a, letzte ? (sicher ? 'Trotzdem abgeben' : 'Test abgeben') : 'Weiter') + '<div class="ei-r" aria-live="polite">' + (meldung ? '<div class="ei-s">' + Z(meldung) + '</div>' : '') + '</div>' +
+      '<div class="ei-b"><button type="button" class="btn o" data-b="ab">Test abbrechen</button></div>';
+    F = verbinde(q('form'), A[i], weiter);
+  }
+  var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
+  function auswertung() {
+    var E = L.map(function (a, k) { return stand(k); }), gut = E.filter(function (e) { return e.stand === 'ok'; }).length, T = [];
+    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
+    box.innerHTML = '<h2 tabindex="-1">' + gut + ' von ' + L.length + ' richtig</h2>' + (gut === L.length ? '<p>Alles richtig, das sitzt.</p>' : '') +
+      (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul>' + T.map(function (t) { return '<li>' + opt.KM(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+      L.map(function (a, k) {
+        var e = E[k];
+        return '<section class="te-a ' + e.stand + '"><div class="te-k"><b>Aufgabe ' + (k + 1) + '</b><span>' + NAME[e.stand] + '</span></div><div class="te-f">' + a.formel + '</div>' +
+          (e.stand === 'leer' ? '' : '<p>Deine Antwort: <b class="te-w" data-w="' + k + '"></b></p>') +
+          (e.stand === 'fast' ? Z(e.d.hinweis) : e.stand === 'falsch' ? '<div class="ei-x"><b>Schau hier noch einmal hin</b>' + Z(e.d.erkl) + '</div>' : '') +
+          '<details><summary>Lösungsweg</summary><div class="out"><div class="sol">' + opt.loesung(a) + '</div></div></details></section>';
+      }).join('') +
+      '<div class="ei-b"><button type="button" class="btn" data-b="los">Neuer Test</button>' + opt.danach.map(function (d, k) { return '<button type="button" class="btn o" data-d="' + k + '">' + d[0] + '</button>'; }).join('') + '</div>';
+    box.querySelectorAll('.te-w').forEach(function (b) { var k = +b.dataset.w; b.textContent = A[k].n ? E[k].w.join(' und ').replace(/-/g, '−') : 'Keine ' + L[k].wort; });   // Eingaben nur als Text einsetzen
+  }
+  function zeig() {
+    if (phase === 'lauf') aufgabe(); else if (phase === 'aus') auswertung();
+    else box.innerHTML = '<h2 tabindex="-1">' + opt.titel() + '</h2><p>' + opt.kurz + '</p><div class="ei-b"><button type="button" class="btn" data-b="los">Test starten</button></div>';
+  }
+  box.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k !== undefined) geh(+b.dataset.k);
+    else if (b.dataset.d !== undefined) opt.danach[+b.dataset.d][1]();
+    else if (b.dataset.b === 'los') los();
+    else if (b.dataset.b === 'ab') anfang();
+  };
+  return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };
+}
+
+return { lies: lies, start: start, test: test, werte: werte };
 })();
 if (typeof module !== 'undefined') module.exports = MTI;

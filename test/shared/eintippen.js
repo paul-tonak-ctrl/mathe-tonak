@@ -2,6 +2,7 @@
 // Die richtigen Lösungen werden hier unabhängig vom Prüfer aus der Gleichung bestimmt (Nullstellen von L − R).
 const fs = require('fs'), path = require('path');
 const I = require('../../src/shared/eintippen.js'), MT = require('../../src/themen/gleichungen/gen.js'), PQ = require('../../src/themen/gleichungen/eintippen.js');
+const V = require('../../src/themen/gleichungen/verstehen.js');
 const katex = require('../../docs/katex/katex.min.js');
 
 module.exports = function () {
@@ -49,5 +50,26 @@ module.exports = function () {
   const x5 = { kind: 'z', poly: MT.P([[2, 1], [1, -6], [0, 5]]) };
   ok(art(x5, '-1', '7') === 'wurzel', 'Wurzel'); ok(art(x8, '3+√28', '3-√28') === 'quadrat', 'Quadrat'); ok(/minus \$q\$/.test(PQ.pruefe(x8, false, 2, ['3+√17', '3-√17']).erkl), 'Erklärung q');
   for (const [t, e] of [[x5, ['-1', '7']], [x8, ['5', '7']], [x8, ['3+√28', '3-√28']]]) hilfen(PQ.pruefe(t, false, 2, e));
-  return { name: 'Antwort eintippen', count, bad };
+  /* Test: richtige Anzahl, keine Aufgabe doppelt, mehrere Arten; Bewertung von leer, richtig, fast richtig, falsch */
+  for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (const n of [3, 5, 8]) for (let s = 0; s < 150; s++) {
+    const L = PQ.testAufgaben(d, tr, n, s * 6571); ok(L.length === n && new Set(L.map(t => t.tex)).size === n, 'Test', d, tr, n, L.length);
+    if (d) ok(new Set(L.map(PQ.art)).size === 3, 'Test zu einseitig', L.map(t => t.tex));
+  }
+  Object.values(PQ.UEBEN).forEach(tex); for (const a of Object.keys(gesehen)) if (a !== 'start') ok(PQ.UEBEN[a], 'ohne Übungshinweis', a);
+  const pr = (t, n, e) => PQ.pruefe(t, false, n, e), st = (n, ...w) => I.werte(pr, x8, n === null ? undefined : { n, w }).stand;
+  ok(st(null) === 'leer' && st(2, '', '') === 'leer' && st(2, ' ', '') === 'leer', 'Test leer'); ok(st(2, '4', '2') === 'ok', 'Test richtig'); ok(st(2, '3+1', '2') === 'fast', 'Test fast');
+  ok(st(0, '4', '2') === 'falsch' && st(1, '4', '2') === 'falsch' && st(2, '4', '') === 'falsch' && st(2, '', '5') === 'falsch', 'Test falsch');
+  /* Verstehen: zu jeder Zeile jedes Lösungswegs ein Satz, am Ende ist alles zu sehen */
+  const saetze = new Set();
+  for (const v of ['N', 'U', 'A', 'P', 'S', 'I']) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (const w of v === 'I' ? [0, 1] : [0]) for (let s = 0; s < 400; s++) {
+    const t = MT.oneTask(v, d, tr, s, w), rows = MT.solveTask(t, tr).rows, S = V.schritte(t, rows);
+    ok(S[S.length - 1].bis === rows.length && S.every((x, i) => x.satz && (!i || x.bis > S[i - 1].bis)), t.tex, 'Schritte'); S.forEach(x => saetze.add(x.satz));
+    if (v === 'I') continue;
+    /* Frage des Ablaufplans unabhängig bestimmen und mit der Rückmeldung vergleichen */
+    const P = MT.polyOf(t), e = Object.keys(P).map(Number).sort((a, b) => a - b), soll = t.factors ? 0 : e.length === 2 && e[0] === 0 ? 1 : e[0] > 0 ? 2 : e[e.length - 1] === 2 ? 3 : 4;
+    ok(V.PLAN[soll].v === v, t.tex, 'Frage', soll);
+    V.PLAN.forEach((p, i) => { const r = V.antwort(t, p.v); tex(r.text); ok(r.ok === (i === soll), t.tex, p.v); if (r.ok) ok((r.text.match(/ Ja\./g) || []).length === 1 && (r.text.match(/ Nein\./g) || []).length === soll, t.tex, r.text); });
+  }
+  saetze.forEach(tex);
+  return { name: 'Antwort eintippen, Testen und Verstehen', count, bad };
 };

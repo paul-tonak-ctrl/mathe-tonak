@@ -36,16 +36,18 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Gleichungen lösen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
-<div class="weg"><b id="wegT">Üben</b><div class="seg" id="sWeg" role="group" aria-labelledby="wegT"></div></div>
+<div class="weg"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <div class="nurdig"><h3>Verfahren</h3><div class="seg"><button type="button" aria-pressed="true">pq-Formel</button></div><p class="note">Die anderen Verfahren gibt es bisher nur auf Papier.</p></div>
-  <div class="nurpap"><h3>Verfahren</h3><div class="seg" id="sV"></div>
+  <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
+  <div data-m="bt" hidden><h3>Verfahren</h3><div class="seg"><button type="button" aria-pressed="true">pq-Formel</button></div><p class="note">Die anderen Verfahren kannst du auf Papier üben.</p></div>
+  <div data-m="p"><h3>Verfahren</h3><div class="seg" id="sV"></div>
   <div id="bW"><h3>Indirektes Verfahren</h3><div class="seg" id="sW"></div></div>
   <h3>Aufgabenart</h3><div class="seg" id="sF"></div></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
-  <div class="nurpap anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <div data-m="t" class="anz" hidden><h3>Anzahl Aufgaben</h3><div class="seg" id="sN"></div></div>
+  <div data-m="p" class="anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#1-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
@@ -53,8 +55,10 @@
 </aside>
 
 <main>
-<section class="ei nurdig" id="ei" aria-label="Aufgabe am Bildschirm"></section>
-<div class="nurpap">
+<section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
+<section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
+<section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -68,7 +72,7 @@
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 </div>
 </main>
-<section class="help nurpap" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -88,6 +92,7 @@
 /*GEN*/
 /*@include shared/eintippen.js*/
 /*@include themen/gleichungen/eintippen.js*/
+/*@include themen/gleichungen/verstehen.js*/
 </script>
 <script>
 {
@@ -120,10 +125,12 @@ function controls(){
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>st.tr?1:0,i=>{st.tr=i===1;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
+  seg('sG',['Verfahren finden',...VG.slice(1).map(v=>LAB[v])],()=>vG,i=>{vG=i;controls();verstehen()});
+  seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
   $('anl').checked=anl;
 }
 function save(){try{localStorage.setItem('mathe-tonak-gl',JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
-function regen(newSeed){if(dig){save();controls();ei.null();return}if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
+function regen(newSeed){if(weg!=='p'){save();controls();frisch();return}if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
 /* split: im breiten Feld steht die (letzte) Polynomdivision links, der Rest rechts daneben.
@@ -345,17 +352,83 @@ function helpView(x){
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(sheet.tasks.map(t=>({l:t.label,t})),sheet.grund.map(g=>({l:g.l,g})))});
 
-/* ---------- Üben am Bildschirm: Antwort eintippen, bisher nur pq-Formel (Paul, 20.12.2026) ---------- */
-let dig=false;
-const ei=MTI.start({box:$('ei'),KM,
-  neu(){const t=MT.oneTask('P',st.d,st.tr,Math.floor(Math.random()*1e6)),f=t.kind==='f';
-    return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,
-      text:f?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.',
-      hinweis:'Rechne auf Papier und tippe dein Ergebnis ein. Die Reihenfolge ist egal.'+(st.d<2?'':st.tr?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':' Bleibt eine Wurzel stehen, schreibe sie mit dem Knopf √, zum Beispiel 4+√3.')}},
-  pruefe:(a,n,ein)=>MTPQ.pruefe(a.t,a.tr,n,ein),
-  loesung:a=>solHTML(MT.solveTask(a.t,a.tr))});
-function weg(i){if(i===(dig?1:0)&&sheet)return;dig=i===1;MTH.close();document.documentElement.classList.toggle('dig',dig);wegCtl();if(dig)ei.null();else{controls();build()}}
-const wegCtl=()=>seg('sWeg',['Auf Papier','Am Bildschirm'],()=>dig?1:0,weg);
+/* ---------- Wege: Verstehen · Üben (auf Papier, am Bildschirm) · Testen (Paul, 20.12.2026) ----------
+   weg: v verstehen, p auf Papier, b am Bildschirm, t testen. data-m an einem Element nennt die Wege, in denen es zu sehen ist */
+let weg='p',uebWeg='p',testN=5;
+const zufall=()=>Math.floor(Math.random()*1e6);
+/* Am Bildschirm und im Test bisher nur die pq-Formel */
+const aufgabe=t=>{const f=t.kind==='f';return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,
+  text:f?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.',
+  hinweis:'Rechne auf Papier und tippe dein Ergebnis ein. Die Reihenfolge ist egal.'+(st.d<2?'':st.tr?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':' Bleibt eine Wurzel stehen, schreibe sie mit dem Knopf √, zum Beispiel 4+√3.')}};
+const teile={KM,pruefe:(a,n,ein)=>MTPQ.pruefe(a.t,a.tr,n,ein),loesung:a=>solHTML(MT.solveTask(a.t,a.tr))};
+const ei=MTI.start({...teile,box:$('ei'),neu:()=>aufgabe(MT.oneTask('P',st.d,st.tr,zufall()))});
+const te=MTI.test({...teile,box:$('te'),titel:()=>`Test zur pq-Formel: ${testN} Aufgaben`,
+  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du.',
+  aufgaben:()=>MTPQ.testAufgaben(st.d,st.tr,testN,zufall()).map(aufgabe),thema:a=>MTPQ.UEBEN[a]||null,laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  danach:[['Erklärung ansehen',()=>{vG=4;geh('v')}],['Weiter üben',()=>geh('b')]]});
+
+/* Verstehen: Verfahren finden (Ablaufplan) oder ein Verfahren mit Beispiel in Schritten */
+const VG=['plan','N','U','A','P','S','I'];
+let vG=0,vt=null,vk=0,vs=null,vq=null,script;
+const absatz=t=>t.split('\n').map(z=>'<p>'+KM(z)+'</p>').join('');
+function animation(el){
+  if(!script)script=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{script=null;s.remove();fail()};document.head.appendChild(s)});
+  return script.then(()=>{if(el.isConnected)MTA.mount(el,0,KM)});
+}
+function beispiel(){const v=VG[vG];vt=MT.oneTask(v,st.d,st.tr,zufall());vt.sol=MT.solveTask(vt,st.tr);vs=MTG.schritte(vt,vt.sol.rows);vk=0}
+function raten(){const t=MT.oneTask(MTG.PLAN[Math.floor(Math.random()*5)].v,Math.min(st.d,1),false,zufall());if(t.kind==='f')t.kind='z';vq={t,tex:MT.taskTex(t)}}
+function verstehen(){if(VG[vG]==='plan'){if(!vq)raten();planZeig()}else{beispiel();verfZeig()}}
+function planZeig(){
+  const ok=vq.r&&vq.r.ok;
+  $('ve').innerHTML='<h2>Welches Verfahren passt?</h2><p>Bringe zuerst alles auf eine Seite, sodass auf der anderen Seite '+K('0')+' steht. Ein Produkt '+K('=0')+' lässt du so stehen. Stelle dann diese Fragen der Reihe nach. Beim ersten Ja hast du dein Verfahren.</p><ol class="ve-p">'+
+    MTG.PLAN.map((p,i)=>`<li><button type="button" data-v="${i+1}"><span>${i+1}.</span><span>${KM(p.f)}</span><span>${K(p.b)}</span><b>${LAB[p.v]}</b></button></li>`).join('')+
+    `<li><button type="button" data-v="6"><span></span><span>Immer nein?</span><span>${K('0 = x^3 - 6x^2 + 11x - 6')}</span><b>Indirekt</b></button></li></ol>`+
+    '<h3>Probiere es aus</h3><p>Welches Verfahren passt zu dieser Gleichung? Du musst nicht rechnen.</p><div class="ei-f">'+K(vq.tex)+'</div><div class="seg">'+
+    MTG.PLAN.map(p=>`<button type="button" data-q="${p.v}" aria-pressed="${vq.g===p.v}"${ok?' disabled':''}>${LAB[p.v]}</button>`).join('')+'</div><div class="ei-r" aria-live="polite">'+
+    (!vq.r?'':ok?'<p class="ei-ok">Richtig!</p><div class="ei-x">'+absatz(vq.r.text)+'</div>':'<div class="ei-s">'+absatz(vq.r.text)+'</div>')+
+    '</div><div class="ei-b"><button type="button" class="btn'+(ok?'':' o')+'" data-b="rate">'+(ok?'Nächste Gleichung':'Andere Gleichung')+'</button></div>';
+}
+function verfZeig(){
+  const v=VG[vG],E=EXPL[v],pq=v==='P';
+  $('ve').innerHTML=`<h2>${esc(NAMES[v])}</h2><h3 class="eng">So erkennst du es</h3><p>${KM(E.e)}</p><h3>So gehst du vor</h3><ol>${E.s.map(x=>'<li>'+KM(x)+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(E.a)}</div>`+
+    (pq?'<h3>Was bedeutet die Formel?</h3><p>Die Animation zeigt an einer Parabel, warum es zwei, eine oder keine Lösung gibt.</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>':'')+
+    `<h3>Beispiel in Schritten</h3><p>${vt.kind==='f'?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.'}</p><div class="ei-f">${K(vt.tex)}</div>${vt.given!==undefined?'<p>Eine Lösung ist '+K('x_1 = '+vt.given)+'.</p>':''}<div id="vS"></div>`+
+    `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="ueben">${pq?'Am Bildschirm üben':'Übungsblatt öffnen'}</button>${pq?'<button type="button" class="btn o" data-b="test">Test machen</button>':''}</div>`;
+  schrittZeig();
+}
+function schrittZeig(){
+  const n=vs.length,ende=vk>=n-1;
+  $('vS').innerHTML=`<div class="satz" aria-live="polite"><small>Schritt ${vk+1} von ${n}</small>${KM(vs[vk].satz)}</div>`+
+    `<div class="ei-b"><button type="button" class="btn o" data-b="zur"${vk?'':' disabled'}>Zurück</button>${ende?'':'<button type="button" class="btn" data-b="vor">Nächster Schritt</button>'}<button type="button" class="btn${ende?'':' o'}" data-b="neu">Anderes Beispiel</button></div>`+      // Knöpfe über der Rechnung: So bleiben sie beim Weiterklicken an ihrem Platz
+    `<div class="out"><div class="sol">${solHTML({rows:vt.sol.rows.slice(0,vs[vk].bis)})}</div></div>`;
+}
+$('ve').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.b,q=s=>$('ve').querySelector(s);
+  if(b.dataset.v){vG=+b.dataset.v;controls();verstehen();scrollTo(0,0);return}
+  if(b.dataset.q){vq.g=b.dataset.q;vq.r=MTG.antwort(vq.t,vq.g);planZeig();q(vq.r.ok?'[data-b=rate]':`[data-q=${vq.g}]`).focus({preventScroll:true});return}
+  if(a==='rate'){raten();planZeig();q('[data-q]').focus({preventScroll:true})}
+  if(a==='film')MTH.film({title:'Die pq-Formel als Bild',anim:animation});
+  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='neu'){beispiel();verfZeig();q('#vS [data-b=vor]').focus({preventScroll:true})}
+  if(a==='test')geh('t');
+  if(a==='ueben'){if(VG[vG]==='P')geh('b');else{st.v=vG;st.fmt=0;if(VG[vG]==='I'&&!st.w)st.w=1;geh('p')}}
+};
+
+function frisch(){if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
+function geh(w){
+  if(w===weg)return;
+  if(weg==='p')MTH.close();
+  weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
+  document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
+  wegCtl();controls();
+  if(w==='p')build();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
+  if(scrollY>200)scrollTo(0,0);
+}
+function wegCtl(){
+  if('pb'.includes(weg))uebWeg=weg;
+  seg('sWeg',['Verstehen','Üben','Testen'],()=>weg==='v'?0:weg==='t'?2:1,i=>geh(['v',uebWeg,'t'][i]));
+  seg('sUeb',['Auf Papier','Am Bildschirm'],()=>weg==='b'?1:0,i=>geh('pb'[i]));
+}
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
@@ -378,7 +451,8 @@ MTC.themeCtl();controls();wegCtl();
 const AUF=location.search;
 {const q=new URLSearchParams(AUF).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
-if(new URLSearchParams(AUF).get('ueben')==='bildschirm')weg(1);   // ?ueben=bildschirm öffnet gleich das Üben am Bildschirm
+/* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, ?weg=verstehen&verfahren=pq die Erklärung zur pq-Formel */
+{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];if(q.get('verfahren')==='pq')vG=4;if(w)geh(w)}
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
 }
