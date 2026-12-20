@@ -161,6 +161,13 @@ function check(t,tr){
       }
       roots(z.xs,0,target,u=>typ!=='C09'||l<2||u>=d);if(typ!=='E13')pq(0,target);break;
     case 'F01':case 'F06':near(f(z.d),z.e);near(z.a,f(d+1)-f(d));has('S'+point(d,e));
+      if(typ==='F01'){
+        assert.equal(Math.abs(a),1);
+        if(l===0)assert(a===1&&(d===0)!==(e===0),'S liegt nicht auf genau einer Achse');
+        else assert(d!==0&&e!==0);
+        assert.equal(Number.isInteger(d),l<2);
+        if(l===2)compare([...lines.matchAll(/f\(x\)=([^$]+)/g)].at(-1)[1],f);
+      }
       if(typ==='F06'&&l===2){
         const pts=t.graph.points;
         assert.equal(pts.length,3);near(pts[1][0]+pts[2][0],2*d);
@@ -230,6 +237,11 @@ module.exports=function(){
       for(const t of g.items){try{check(t,s.tr)}catch(err){console.error(t);throw err}count++}
     }
     for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
+  }
+  // Normalbreite ablesen, Standard: Auf jedem Blatt ist mindestens eine Parabel gespiegelt. Koeffizienten, Standard: b) ohne x oder ohne Zahl.
+  for(let seed=0;seed<60;seed++){
+    for(const g of MT.makeSheet({choice:MT.byId.F01.choice,d:1,tr:false,c:1,seed}).groups){assert.equal(g.items[1].giv.a,-1);count++}
+    for(const g of MT.makeSheet({choice:MT.byId.D01.choice,d:1,tr:false,c:1,seed}).groups){assert(g.items[0].ans.every(Boolean)&&g.items[1].ans.filter(v=>v===0).length===1);count++}
   }
   // Gezeichnete Parabeln: a) und b) zeigen nie dieselbe Funktion.
   for(const id of ['A05','B09'])for(let d=0;d<3;d++)for(let seed=0;seed<60;seed++)

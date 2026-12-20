@@ -321,7 +321,13 @@ function task(R,typ,l,tr,k=0,v1=false){
         pic([[d,e],[0,f(0)],...points(xs)]);ans={d,e,xs,y:f(0)};
       }else{
         if(base){d=nz(1);if(typ==='F01')a=sign()}
-        const x=d-Math.sign(d)*h,y=f(x);
+        if(typ==='F01'&&!v1){
+          // Basis: S auf einer Achse, nach oben. Standard: beide Verschiebungen, b) immer gespiegelt. Experte: halbe Einheiten.
+          a=base?1:l===1&&k%2?-1:sign();
+          if(base)[d,e]=pick([[0,-4],[0,-3],[0,-2],[0,-1],[0,1],[0,2],[0,3],[-2,0],[-1,0],[1,0],[2,0]]);
+          else d=advanced?sign()*pick([.5,1.5]):nz(2);
+        }
+        const x=d-(Math.sign(d)||1)*h,y=f(x);
         q='Bestimme die Funktionsgleichung.'+(advanced?(typ==='F06'?' Prüfe an einem dritten Punkt.':' Gib auch die allgemeine Form an.'):'');
         sol.push(M(S()));
         if(typ==='F01'){sol.push(form(a)+', '+M('a='+N(a)),eq(term()));if(advanced)sol.push(eq(expanded()))}
