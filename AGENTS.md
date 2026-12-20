@@ -243,7 +243,7 @@ Vorgehen je neuem Thema: Paul legt seine Arbeitsblätter in `material/<slug>/` �
 
 ## Gemeinsame Dateien
 
-Was für alle drei Projekte gilt (mathe-tonak, mathe-to, pron-to), liegt im Nachbarordner `../to-zentrale/`. Bei Fragen, die mehrere Projekte betreffen, zuerst dessen `README.md` lesen. Nichts davon in dieses Repository kopieren oder hier zitieren, es ist öffentlich.
+Was für alle drei Projekte gilt (mathe-tonak, mathe-to, pron-to), liegt im Nachbarordner `../to-labs/`. Bei Fragen, die mehrere Projekte betreffen, zuerst dessen `README.md` lesen. Nichts davon in dieses Repository kopieren oder hier zitieren, es ist öffentlich.
 
 ## Arbeiten im Wechsel (Claude Code und Codex)
 
