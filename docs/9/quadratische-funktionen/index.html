@@ -199,6 +199,62 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
 @media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
+/* mathe-tonak · Wege Verstehen, Üben, Testen und Antwort eintippen (gehört zu shared/eintippen.js) */
+.weg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px max(4vw,16px) 4px}
+.weg .haupt button{min-height:46px;padding:8px 18px;font-size:17px;font-weight:600}
+[data-m][hidden]{display:none!important}
+.pan[inert]{opacity:.45}
+.pan #bW>h3,.pan .anz>h3{margin-top:14px}
+.ei{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px;max-width:780px}
+.ei-k{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:15px}
+.ei-t{margin:8px 0 0;font-size:18px}.ei-f{font-size:26px;margin:10px 0 18px;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.ei-e{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:14px;min-height:46px}
+.ei-e label{font-size:20px;white-space:nowrap}.ei-e label[hidden],.ei-e sub[hidden]{display:none}
+.ei-e label i{font-family:KaTeX_Math,serif;font-size:1.15em}.ei-e sub{font-size:.65em}
+.ei-e input{width:128px;min-height:46px;border:1px solid var(--mut);border-radius:8px;padding:6px 10px;font-size:20px;background:transparent}
+.ei-e input:disabled,.ei .seg button:disabled{opacity:1}.ei-e .btn:disabled{opacity:.4;cursor:default}
+.ei-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:20px;white-space:nowrap}.ei-g[hidden]{display:none}.ei-g span:empty{display:none}
+.ei-g input{width:92px}.ei-g input.lang{width:min(300px,62vw)}.ei-e:empty{display:none}.ei-e+.ei-a{margin-top:14px}
+.ei-t p{margin:6px 0}.ei-t .ff{font-size:24px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.ei-f:empty{display:none}.ei-f .fig,.te-f .fig{max-width:420px;font-size:16px}
+.ei-w{font-size:20px;min-width:46px}
+.ei-a{margin:0 0 6px;color:var(--mut);font-size:15px}
+.ei-h{color:var(--mut);font-size:15px;margin:10px 0 0}
+.ei-r{margin-top:14px;font-size:17px}.ei-r p{margin:3px 0}
+.ei-s{border-left:4px solid #c9822b;padding:2px 0 2px 12px}
+.ei-ok{border-left:4px solid #2f8f5b;padding:2px 0 2px 12px;font-weight:600}
+.ei-x{background:var(--ak2);border-radius:8px;padding:10px 14px;margin-top:10px}
+.ei-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ei .btn:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.ei .btn.o,.ei .btn.o:hover{color:light-dark(var(--ak),#a9c9f2)}
+@media(max-width:480px){.ei{padding:16px}.ei-f{font-size:22px}.ei .seg button{padding:6px 9px;font-size:14px}.ei-e label{flex:1 0 100%}.ei-p{flex:1}}
+/* Verstehen */
+.ei h2{margin:0 0 6px;font-size:24px}.ei h2:focus{outline:none}.ei h3{margin:26px 0 6px;font-size:19px}.ei h3.eng{margin-top:8px}.ei ol,.ei ul{margin:6px 0;padding-left:24px}.ei li{margin:4px 0}.ei p{margin:6px 0}
+.ve{max-width:860px}.ve .ei-x p{margin:3px 0}
+.ve .ve-p{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.ve .ve-p li{margin:0}
+.ve-p button{display:grid;grid-template-columns:1.4em minmax(0,1.2fr) minmax(0,1fr) 8em;gap:4px 14px;align-items:center;width:100%;min-height:54px;padding:8px 14px;text-align:left;background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ve-p button:hover{border-color:var(--ak);background:var(--ak2)}.ve-p button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.ve-p b{color:light-dark(var(--ak),#a9c9f2)}
+.ve .satz{background:var(--ak2);border-left:4px solid var(--ak);border-radius:0 8px 8px 0;padding:10px 14px;min-height:76px;font-size:17px}
+.ve .satz small{display:block;color:var(--mut);font-size:14px}
+.ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
+.ei .btn:disabled{opacity:.4;cursor:default}
+/* Testen */
+.te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+.te-n .da{background:var(--ak2);border-color:var(--ak)}.te-n [aria-current]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:700}
+.te-n button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.te-a{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.te-k{display:flex;gap:12px;align-items:center}.te-k span{font-size:15px;font-weight:600;border-radius:6px;padding:2px 9px;background:#a4600f;color:#fff}
+.te-a.ok .te-k span{background:#237046}.te-a.leer .te-k span{background:#5b6475}
+.te-f{font-size:20px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
+.te-a details{margin-top:8px}.te-a summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2)}.te-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media(max-width:600px){.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
+/* Aufgaben mit mehreren Zeilen und Überblick mit zwei Spalten (Quadratische Funktionen) */
+.fz{display:block}.ei-g.zl{flex-basis:100%}.ff{display:block;font-size:24px;line-height:1.5;overflow-x:auto;overflow-y:hidden}
+.ve-p.q button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.ve-p.q b{font-weight:500}.ve-q{margin:10px 0 14px}
+@media(max-width:600px){.ve-p.q button{grid-template-columns:minmax(0,1fr)}.ve-p.q button>:nth-child(n){grid-column:1}.ff{font-size:20px}}
+.ei-f .fig .pg,.te-f .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ei-f .fig svg,.te-f .fig svg{display:block;width:100%!important;height:auto!important}.ei-f .fig table.wt,.te-f .fig table.wt{width:100%!important}
+.ei-f:has(.fig){overflow:visible;margin-top:14px}.ve #vS{margin-top:14px}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
@@ -276,20 +332,29 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite"><img src="../../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 9</a> · Quadratische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+<div class="weg"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
-  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details>
+  <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
+  <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div class="seg" id="sB2"></div>
+  <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div></details></div>
+  <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
-  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <div data-m="t" class="anz" hidden><h3>Anzahl Aufgaben</h3><div class="seg" id="sN"></div></div>
+  <div data-m="p" class="anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#8b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
-  <div class="msg" id="mOpen"></div>
+  <div class="msg" id="mOpen"></div></div>
 </aside>
 
 <main>
+<section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
+<section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
+<section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -306,9 +371,9 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
 <p>Mit <i>f</i>(<i>x</i>) kannst du kurz sagen, welche Zahl eingesetzt wird: <b><i>f</i>(3) = 7</b> heißt „Für <i>x</i> = 3 ist <i>y</i> = 7“. Außerdem hat die Funktion einen Namen. Das hilft, wenn es zwei gibt, zum Beispiel <i>f</i> und <i>g</i>.</p></details>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -2779,6 +2844,297 @@ return {previous,types,byId,blocks,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,
 })();
 if(typeof module!=='undefined')module.exports=MT;
 
+/* mathe-tonak · Baustein „Antwort eintippen“ (MTI): „Üben am Bildschirm“, eine Aufgabe nach der anderen.
+   lies(text)  liest eine Schülereingabe: 3 · -2,5 · 3/2 · 2+√3 · 2-wurzel(3) · x=4
+               -> { v: Zahlenwert, einfach: fertige Zahl oder Bruch, wurzel: enthält √, stellen: Nachkommastellen } oder null
+   start(opt)  Oberfläche mit Hilfe in vier Stufen: stimmt noch nicht -> Tipp -> Fehlerstelle -> ganzer Lösungsweg.
+   Das Thema liefert in opt:
+     box      Element, in das die Aufgabe kommt
+     KM       Text mit $Formel$ -> HTML
+     neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen, max: höchste wählbare Anzahl (2) }
+              Statt einer Lösungsmenge auch eigene Felder: felder: [{ art: 'zahl'|'term'|'wahl', vor, nach: Text davor und danach, opt: [Wörter] bei wahl,
+              zu: gehört zur selben Gruppe wie das Feld davor, ab: erst zu sehen, wenn so viele gewählt sind, zeile: steht allein in einer Zeile }], anz: { frage, namen: ['Keine', 'Eine', 'Zwei'], keine },
+              zeichen: ['√', '²'] Knöpfe zum Einfügen, kurz: Aufgabe als HTML für die Auswertung. Felder mit ab stehen am Ende der Liste.
+     pruefe(aufgabe, anzahl, [Eingabe, …])   anzahl null = noch nichts eingegeben
+              -> { ok, art, text, tipp, erkl }  oder  { hinweis: Text } (Zahl stimmt, nur die Form noch nicht; kostet nichts)
+     loesung(aufgabe)  Lösungsweg als HTML
+   test(opt)   dieselben Aufgaben ohne Hilfe, Auswertung am Ende (Beschreibung bei der Funktion)
+   Es wird nichts gespeichert und nichts verschickt. */
+var MTI = (function () {
+'use strict';
+
+function lies(text) {
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').trim();
+  if (/\d\s+\d/.test(s)) return null;                      // „1 1/2“ nicht als 11/2 lesen
+  s = s.replace(/\s+/g, '').replace(/^x[₁₂12]?=/, '').replace(/wurzel|sqrt/g, '√').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  if (!s || /[^0-9.+\-*\/()√]/.test(s)) return null;
+  var i = 0, kaputt = false;
+  function zahl() {
+    var m = /^\d+(\.\d+)?/.exec(s.slice(i));
+    if (!m) { kaputt = true; return NaN; }
+    i += m[0].length; return parseFloat(m[0]);
+  }
+  function atom() {
+    if (s[i] === '(') { i++; var v = summe(); if (s[i] !== ')') kaputt = true; i++; return v; }
+    if (s[i] === '√') { i++; return Math.sqrt(atom()); }
+    return zahl();
+  }
+  function produkt() {
+    var v = atom();
+    while (!kaputt && i < s.length) {
+      if (s[i] === '*') { i++; v *= atom(); }
+      else if (s[i] === '/') { i++; v /= atom(); }
+      else if (s[i] === '√' || s[i] === '(') v *= atom();   // 2√3
+      else break;
+    }
+    return v;
+  }
+  function summe() {
+    var v = 0, z = 1;
+    if (s[i] === '-' || s[i] === '+') { z = s[i] === '-' ? -1 : 1; i++; }
+    v = z * produkt();
+    while (!kaputt && (s[i] === '+' || s[i] === '-')) { z = s[i] === '-' ? -1 : 1; i++; v += z * produkt(); }
+    return v;
+  }
+  var v = summe();
+  if (kaputt || i !== s.length || !isFinite(v)) return null;
+  var d = /\.(\d+)$/.exec(s);
+  return { v: v, einfach: /^[+-]?\d+(\.\d+)?(\/\d+)?$/.test(s), wurzel: s.indexOf('√') >= 0, stellen: d ? d[1].length : 0 };
+}
+
+/* Term mit x (oder t) lesen: -2(x+3)^2-1 · 1/2x² + 4x -> { k: [a, b, c] für ax² + bx + c, klammer, fertig: zusammengefasst } oder null */
+function liesTerm(text) {
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^([fgh]\([xt]\)|y)=/, '').replace(/t/g, 'x').replace(/²/g, '^2').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  if (!s || /[^0-9.+\-*\/()x^]/.test(s)) return null;
+  var kaputt = false;
+  function wert(x) {
+    var i = 0;
+    function atom() {
+      var v;
+      if (s[i] === '(') { i++; v = summe(); if (s[i] !== ')') kaputt = true; i++; }
+      else if (s[i] === 'x') { i++; v = x; }
+      else { var m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) { kaputt = true; return NaN; } i += m[0].length; v = parseFloat(m[0]); }
+      if (s[i] === '^') { if (s[i + 1] !== '2' || /\d/.test(s[i + 2] || '')) kaputt = true; i += 2; v *= v; }
+      return v;
+    }
+    function produkt() {
+      var v = atom();
+      while (!kaputt && i < s.length) {
+        if (s[i] === '*') { i++; v *= vorz(); } else if (s[i] === '/') { i++; v /= vorz(); }
+        else if (s[i] === 'x' || s[i] === '(') v *= atom(); else break;
+      }
+      return v;
+    }
+    function vorz() { if (s[i] === '-') { i++; return -atom(); } return atom(); }
+    function summe() {
+      var z = 1; if (s[i] === '-' || s[i] === '+') { z = s[i] === '-' ? -1 : 1; i++; }
+      var v = z * produkt();
+      while (!kaputt && (s[i] === '+' || s[i] === '-')) { z = s[i] === '-' ? -1 : 1; i++; v += z * produkt(); }
+      return v;
+    }
+    var v = summe(); if (i !== s.length) kaputt = true; return v;
+  }
+  var c = wert(0), p = wert(1), m = wert(-1), a = (p + m) / 2 - c, b = (p - m) / 2;
+  if (kaputt || !isFinite(a + b + c)) return null;
+  if ([2, -3, 5].some(function (x) { return Math.abs(wert(x) - (a * x * x + b * x + c)) > 1e-7 * (1 + Math.abs(a) * 25); })) return null;   // kein quadratischer Term
+  var rund = function (v) { return Math.round(v * 1e9) / 1e9; }, teile = s.replace(/^[+-]/, '').split(/[+-]/), q = 0, l = 0, z = 0;
+  teile.forEach(function (w) { if (w.indexOf('x^2') >= 0) q++; else if (w.indexOf('x') >= 0) l++; else z++; });
+  return { k: [rund(a), rund(b), rund(c)], klammer: s.indexOf('(') >= 0, fertig: s.indexOf('(') < 0 && q < 2 && l < 2 && z < 2 && !/\d\*\d/.test(s) && teile.every(function (w) { return w.split('x').length < 3; }) };
+}
+
+/* Eigene Felder einer Aufgabe (Punkte, Terme, Auswahl) */
+var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function gruppen(a) { var G = []; a.felder.forEach(function (f, i) { if (f.zu) G[G.length - 1].push(i); else G.push([i]); }); return G; }
+function eigene(a, knopf) {
+  var feld = function (i) {
+    var f = a.felder[i], vor = esc(f.vor || ''), nach = esc(f.nach || ''), name = esc(f.name || f.vor || '');
+    return '<span>' + vor + '</span>' + (f.art === 'wahl' ? '<span class="seg ei-o" role="group" aria-label="' + name + '">' + f.opt.map(function (o) { return '<button type="button" data-v="' + esc(o) + '" aria-pressed="false">' + esc(o) + '</button>'; }).join('') + '<input type="hidden"></span>' :
+      '<input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"' + (f.art === 'term' ? ' class="lang"' : '') + ' aria-label="' + name + '">') + '<span>' + nach + '</span>';
+  };
+  var G = gruppen(a), z = function (g) { var ab = a.felder[g[0]].ab; return '<div class="ei-g' + (a.felder[g[0]].zeile ? ' zl' : '') + '"' + (ab ? ' data-ab="' + ab + '"' : '') + '>' + g.map(feld).join('') + '</div>'; };
+  var da = function (g) { return !a.felder[g[0]].ab; };
+  return '<form autocomplete="off" novalidate><div class="ei-e">' + G.filter(da).map(z).join('') + '</div>' +
+    (a.anz ? '<p class="ei-a">' + esc(a.anz.frage) + '</p><div class="seg ei-n" role="group" aria-label="' + esc(a.anz.frage) + '">' + a.anz.namen.map(function (n, i) { return '<button type="button" data-n="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div><div class="ei-e">' + G.filter(function (g) { return !da(g); }).map(z).join('') + '</div>' : '') +
+    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + (c === '√' ? 'Wurzelzeichen' : 'hoch 2') + ' einfügen">' + (c === '²' ? 'x²' : c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    (a.hinweis ? '<p class="ei-h">' + a.hinweis + '</p>' : '');
+}
+/* wie viele Felder sind zu sehen, wenn n gewählt ist? */
+function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { return !f.ab || f.ab <= n; }).length : n; }
+function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
+function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
+  if (!a.felder) return n ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
+  var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
+  if (a.anz && !n) T.push(a.anz.keine);
+  return T.join(', ');
+}
+
+/* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen */
+function felder(a, knopf) {
+  if (a.felder) return eigene(a, knopf);
+  var W = a.wort, viele = W === 'Lösung' ? 'Lösungen' : 'Nullstellen';
+  var max = a.max || 2, wahl = []; for (var n = max; n >= 0; n--) wahl.push(n);
+  return '<form autocomplete="off" novalidate>' + (max > 2 ? '<p class="ei-a">Wie viele ' + viele + ' gibt es?</p>' : '') + '<div class="seg" role="group" aria-label="Wie viele ' + viele + ' gibt es?">' +
+    (max > 2 ? wahl.slice().reverse() : wahl).map(function (n) { return '<button type="button" data-n="' + n + '">' + (max > 2 ? n || 'keine' : ['Keine ' + W, 'Eine ' + W, 'Zwei ' + viele][n]) + '</button>'; }).join('') + '</div>' +
+    '<div class="ei-e">' + wahl.filter(Boolean).reverse().map(function (i) { return '<label><i>x</i><sub>' + i + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + i + '"></label>'; }).join('') +
+    (a.wurzel ? '<button type="button" class="btn o ei-w" aria-label="Wurzelzeichen einfügen">√</button>' : '') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    '<p class="ei-h">' + a.hinweis + '</p>';
+}
+function verbinde(a, form, vor, ab) {                          // vor: { n, w: [Text, …] }
+  var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : a.felder && !a.anz ? 0 : 2, zu: false }, seg = form.querySelector(a.felder ? '.ei-n' : '.seg');
+  F.werte = function () { return fe.slice(0, sichtbar(a, F.n)).map(function (f) { return f.value; }); };
+  F.wahl = function () {
+    if (seg) seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === F.n); });
+    if (a.felder) {
+      form.querySelectorAll('[data-ab]').forEach(function (g) { g.hidden = +g.dataset.ab > F.n; });
+      form.querySelectorAll('.ei-o').forEach(function (o) { var v = o.querySelector('input').value; o.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); }); });
+      return;
+    }
+    form.querySelectorAll('label').forEach(function (l, i) { l.hidden = i >= F.n; });
+    form.querySelector('label sub').hidden = F.n === 1;
+  };
+  fe.forEach(function (f, i) { if (vor) f.value = vor.w[i] || ''; f.onfocus = function () { zuletzt = f; }; });
+  form.querySelectorAll('.ei-o').forEach(function (o) { o.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { o.querySelector('input').value = b.dataset.v; F.wahl(); } }; });
+  if (zuletzt && zuletzt.type === 'hidden') zuletzt = fe.filter(function (f) { return f.type !== 'hidden'; })[0];
+  if (seg) seg.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { F.n = +b.dataset.n; F.wahl(); } };
+  form.querySelectorAll('.ei-w').forEach(function (w) { w.onclick = function () { zuletzt.setRangeText(w.dataset.c || '√', zuletzt.selectionStart, zuletzt.selectionEnd, 'end'); zuletzt.focus(); }; });
+  form.onsubmit = function (e) { e.preventDefault(); if (!F.zu) ab(); };
+  F.wahl(); return F;
+}
+var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
+var unlesbar = function (x, f) { return f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
+var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
+
+var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
+function start(opt) {
+  var box = opt.box, nr = 0, gut = 0, a, F, stufe, diag, fertig, status, form;
+  var q = function (s) { return box.querySelector(s); };
+  function neu() {
+    a = opt.neu(); nr++; stufe = 0; fertig = false; status = ''; diag = opt.pruefe(a, null, []);
+    box.innerHTML = '<div class="ei-k"><span>Aufgabe ' + nr + '</span><span class="ei-z"></span></div>' +
+      '<p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' + felder(a, 'Prüfen') + '<div class="ei-r" aria-live="polite"></div><div class="ei-b"></div>';
+    form = q('form'); F = verbinde(a, form, null, pruefen); zeig();
+    if (nr > 1 && feinzeiger()) F.fe[0].focus();
+  }
+  function pruefen() {
+    var ein = F.werte(), leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x, i) { return x.trim() && !lesbar(a, i, x); });
+    if (leer >= 0 || un >= 0) {
+      status = leer >= 0 ? (a.felder ? (ein.length === 1 ? (a.felder[0].art === 'wahl' ? 'Wähle zuerst eine Antwort aus.' : 'Trage zuerst deine Antwort ein.') : 'Es fehlt noch etwas. Fülle alle Felder aus.') : F.n > 1 ? 'Trage in ' + (F.n === 2 ? 'beide' : 'alle') + ' Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : unlesbar(ein[un], a.felder && a.felder[un]);
+      F.fe[leer >= 0 ? leer : un].focus(); zeig(); return;
+    }
+    var d = opt.pruefe(a, F.n, ein);
+    if (d.hinweis) status = d.hinweis;
+    else if (d.ok) { if (stufe < 3) gut++; fertig = true; diag = d; status = ''; }
+    else { if (d.art !== diag.art) stufe = 0; diag = d; status = d.text; }
+    zeig();
+  }
+  function zeig() {
+    q('.ei-z').textContent = gut ? 'Richtig gelöst: ' + gut : '';
+    var h = '', Z = zeilen.bind(null, opt.KM);
+    if (diag.ok) h = '<p class="ei-ok">Richtig!' + (diag.text ? ' ' + opt.KM(diag.text) : '') + '</p>';
+    else if (status) h = '<div class="ei-s">' + Z(status) + '</div>';
+    if (!diag.ok && stufe > 0) h += '<div class="ei-x"><b>Tipp</b>' + Z(diag.tipp) + '</div>';
+    if (!diag.ok && stufe > 1) h += '<div class="ei-x"><b>Genauer</b>' + Z(diag.erkl) + '</div>';
+    if (stufe > 2) h += '<div class="out"><h4>Lösungsweg</h4><div class="sol">' + opt.loesung(a) + '</div></div>';
+    q('.ei-r').innerHTML = h; F.zu = fertig;
+    form.querySelectorAll('input,button').forEach(function (e) { e.disabled = fertig; });
+    q('.ei-b').innerHTML = (fertig ? '<button type="button" class="btn" data-b="neu">Nächste Aufgabe</button>' + (stufe < 3 ? '<button type="button" class="btn o" data-b="weg">Lösungsweg ansehen</button>' : '') :
+      '<button type="button" class="btn o" data-b="hilfe">' + KNOPF[stufe] + '</button><button type="button" class="btn o" data-b="neu">Andere Aufgabe</button>');
+    if (fertig) q('[data-b=neu]').focus({ preventScroll: true });
+  }
+  box.onclick = function (e) {
+    var b = e.target.closest('[data-b]'); if (!b) return;
+    if (b.dataset.b === 'neu') return neu();
+    if (b.dataset.b === 'weg') stufe = 3; else { stufe++; if (stufe === 3) { fertig = true; status = ''; } }
+    zeig();
+  };
+  return { neu: neu, null: function () { nr = gut = 0; neu(); } };
+}
+
+/* Antwort im Test bewerten: ant = { n, w: [Text, Text] } -> { stand: 'leer' | 'ok' | 'fast' | 'falsch', d: Ergebnis von pruefe, w: Eingaben } */
+function werte(pruefe, a, ant) {
+  if (a.felder) {
+    var W = ant ? ant.w.slice(0, sichtbar(a, ant.n)).map(function (x) { return x || ''; }) : [];
+    if (!ant || (W.length && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
+    var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', d: D, w: W };
+  }
+  var w = ant ? ant.w.slice(0, ant.n).filter(function (x) { return x && x.trim(); }) : [];
+  if (!ant || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
+  var d = pruefe(a, w.length, w);
+  return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', d: d, w: w };
+}
+/* Test: alle Aufgaben ohne Hilfe, Auswertung erst am Ende. opt wie bei start, dazu
+     aufgaben()             alle Aufgaben des Tests
+     titel(), kurz          Überschrift und Text vor dem Start
+     laeuft(ja)             Einstellungen sperren, solange der Test läuft
+     thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
+     danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
+function test(opt) {
+  var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
+  var q = function (s) { return box.querySelector(s); };
+  var stand = function (k) { return werte(opt.pruefe, L[k], A[k]); };
+  function anfang() { phase = 'start'; opt.laeuft(false); zeig(); }
+  function los() { L = opt.aufgaben(); A = []; i = 0; phase = 'lauf'; meldung = ''; sicher = false; opt.laeuft(true); zeig(); hin(); }
+  function hin() { box.scrollIntoView({ block: 'nearest' }); if (feinzeiger()) F.fe[0].focus({ preventScroll: true }); }
+  function merke() {                                        // false: eine Zahl ist nicht lesbar
+    var un = F.werte().findIndex(function (x, k) { return x.trim() && !lesbar(L[i], k, x); });
+    A[i] = { n: F.n, w: F.fe.map(function (f) { return f.value; }) };
+    if (un >= 0) { meldung = unlesbar(F.werte()[un], L[i].felder && L[i].felder[un]); zeig(); F.fe[un].focus(); return false; }
+    meldung = ''; return true;
+  }
+  function geh(k) { if (!merke()) return; sicher = false; i = k; zeig(); hin(); }
+  function weiter() {
+    if (i < L.length - 1) return geh(i + 1);
+    if (!merke()) return;
+    var o = L.map(function (a, k) { return k; }).filter(function (k) { return stand(k).stand === 'leer'; });
+    if (o.length && !sicher) {
+      sicher = true; meldung = (o.length === 1 ? 'Aufgabe ' + (o[0] + 1) + ' ist noch leer.' : 'Diese Aufgaben sind noch leer: ' + o.map(function (k) { return k + 1; }).join(', ') + '.') + ' Du kannst sie noch lösen oder den Test so abgeben.';
+      zeig(); return;
+    }
+    phase = 'aus'; opt.laeuft(false); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
+  }
+  function aufgabe() {
+    var a = L[i], letzte = i === L.length - 1;
+    box.innerHTML = '<nav class="te-n" aria-label="Aufgaben des Tests">' + L.map(function (x, k) {
+      var da = k !== i && stand(k).stand !== 'leer';
+      return '<button type="button" data-k="' + k + '"' + (da ? ' class="da"' : '') + (k === i ? ' aria-current="step"' : '') + ' aria-label="Aufgabe ' + (k + 1) + (da ? ', beantwortet' : '') + '">' + (k + 1) + '</button>';
+    }).join('') + '</nav><div class="ei-k"><span>Aufgabe ' + (i + 1) + ' von ' + L.length + '</span></div><p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' +
+      felder(a, letzte ? (sicher ? 'Trotzdem abgeben' : 'Test abgeben') : 'Weiter') + '<div class="ei-r" aria-live="polite">' + (meldung ? '<div class="ei-s">' + Z(meldung) + '</div>' : '') + '</div>' +
+      '<div class="ei-b"><button type="button" class="btn o" data-b="ab">Test abbrechen</button></div>';
+    F = verbinde(a, q('form'), A[i], weiter);
+  }
+  var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
+  function auswertung() {
+    var E = L.map(function (a, k) { return stand(k); }), gut = E.filter(function (e) { return e.stand === 'ok'; }).length, T = [];
+    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(L[E.indexOf(e)], e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
+    box.innerHTML = '<h2 tabindex="-1">' + gut + ' von ' + L.length + ' richtig</h2>' + (gut === L.length ? '<p>Alles richtig, das sitzt.</p>' : '') +
+      (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul>' + T.map(function (t) { return '<li>' + opt.KM(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+      L.map(function (a, k) {
+        var e = E[k];
+        return '<section class="te-a ' + e.stand + '"><div class="te-k"><b>Aufgabe ' + (k + 1) + '</b><span>' + NAME[e.stand] + '</span></div><div class="te-f">' + (a.kurz || a.formel) + '</div>' +
+          (e.stand === 'leer' ? '' : '<p>Deine Antwort: <b class="te-w" data-w="' + k + '"></b></p>') +
+          (e.stand === 'fast' ? Z(e.d.hinweis) : e.stand === 'falsch' ? '<div class="ei-x"><b>Schau hier noch einmal hin</b>' + Z(e.d.erkl) + '</div>' : '') +
+          '<details><summary>Lösungsweg</summary><div class="out"><div class="sol">' + opt.loesung(a) + '</div></div></details></section>';
+      }).join('') +
+      '<div class="ei-b"><button type="button" class="btn" data-b="los">Neuer Test</button>' + opt.danach.map(function (d, k) { return '<button type="button" class="btn o" data-d="' + k + '">' + d[0] + '</button>'; }).join('') + '</div>';
+    box.querySelectorAll('.te-w').forEach(function (b) { var k = +b.dataset.w; b.textContent = antwortText(L[k], A[k].n, E[k].w); });   // Eingaben nur als Text einsetzen
+  }
+  function zeig() {
+    if (phase === 'lauf') aufgabe(); else if (phase === 'aus') auswertung();
+    else box.innerHTML = '<h2 tabindex="-1">' + opt.titel() + '</h2><p>' + opt.kurz + '</p><div class="ei-b"><button type="button" class="btn" data-b="los">Test starten</button></div>';
+  }
+  box.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k !== undefined) geh(+b.dataset.k);
+    else if (b.dataset.d !== undefined) opt.danach[+b.dataset.d][1]();
+    else if (b.dataset.b === 'los') los();
+    else if (b.dataset.b === 'ab') anfang();
+  };
+  return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };
+}
+
+return { lies: lies, liesTerm: liesTerm, antwortText: antwortText, start: start, test: test, werte: werte };
+})();
+if (typeof module !== 'undefined') module.exports = MTI;
 </script>
 <script>
 {
@@ -2874,15 +3230,352 @@ function kastenHTML(){
   if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
   return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s])=>`<div>${a?`<b>${a}</b> `:''}${KM(s)}</div>`).join('')}</div>`;
 }
+/* mathe-tonak · Quadratische Funktionen · Antworten am Bildschirm prüfen (MTQ).
+   Je Aufgabentyp: felder (siehe shared/eintippen.js), soll (richtige Werte aus t.ans) und fehler (typische Fehler mit den Zahlen, die dabei herauskommen).
+   Nicht jeder Typ eignet sich zum Eintippen. Zeichnen und Begründen bleibt auf dem Papier. Die Tipps verraten nie das Ergebnis, Beispiele darin haben andere Zahlen. */
+var MTQ = (function () {
+'use strict';
+var M = typeof MT !== 'undefined' ? MT : require('./gen.js'), I = typeof MTI !== 'undefined' ? MTI : require('../../shared/eintippen.js'), KA = typeof KASTEN !== 'undefined' ? KASTEN : require('./kasten.js');
+var nah = function (a, b, e) { return Math.abs(a - b) <= (e || 1e-9); };
+var Z = function (vor, nach, name, zu) { return { art: 'zahl', vor: vor, nach: nach || '', name: name, zu: zu }; };
+var P = function (n, name, ab) { var a = Z(n + '(', '', 'x-Wert von ' + name), b = Z('|', ')', 'y-Wert von ' + name, true); if (ab) a.ab = b.ab = ab; return [a, b]; };
+var W = function (vor, opt, name, zu) { return { art: 'wahl', vor: vor, opt: opt, name: name, zu: zu }; };
+var T = function () { return [{ art: 'term', vor: 'f(x) = ', name: 'der Term' }]; };
+var X = function (v) { return [1, 2].map(function (i) { return { art: 'zahl', vor: v + (i === 1 ? '₁' : '₂') + ' = ', ab: i, name: v + i }; }); };
+var anz = function (frage, wort) { return { frage: frage, namen: ['keine', 'eine', 'zwei'], keine: 'keine ' + wort }; };
+var poly = function (a, d, e) { return [a, -2 * a * d, a * d * d + e]; };
+var f = function (g, x) { return g.a * Math.pow(x - g.d, 2) + g.e; };
+var betrag = Math.abs;
+/* pq-Formel mit typischen Fehlern: 0 = ax² + bx + c */
+function pq(a, b, c) {
+  var p = b / a, q = c / a, paar = function (m, r) { return r > 1e-9 ? [m + Math.sqrt(r), m - Math.sqrt(r)] : null; }, D = p * p / 4 - q;
+  return [nah(a, 1) ? null : ['teilen', paar(-b / 2, b * b / 4 - c)], ['q', paar(-p / 2, p * p / 4 + q)], ['p', paar(p / 2, D)], D > 0 ? ['wurzel', [-p / 2 + D, -p / 2 - D]] : null, ['halb', paar(-p, D)]].filter(function (x) { return x && x[1]; });
+}
+/* falsche Terme zu a(x − d)² + e */
+function terme(g) {
+  return [['dvorz', poly(g.a, -g.d, g.e)], ['evorz', poly(g.a, g.d, -g.e)], ['afehlt', poly(1, g.d, g.e)], ['avorz', poly(-g.a, g.d, g.e)], ['tausch', poly(g.a, g.e, g.d)], ['dvorz', poly(g.a, -g.d, -g.e)]];
+}
+var T_ = function (t) { return [poly(t.ans.a, t.ans.d, t.ans.e)]; }, FT = function (t) { return { term: terme(t.ans) }; };
+var LIEGT = ['liegt darauf', 'liegt nicht darauf'], JA = ['Ja', 'Nein'];
+var ri = function (d) { return d > 0 ? 'rechts' : 'links'; }, ho = function (e) { return e > 0 ? 'oben' : 'unten'; };
+var xy = function (l) { return l.map(function (p) { return Array.isArray(p) ? p : [p]; }); };
+function start(t) { return t.q.indexOf('beim Start') >= 0; }
+function de(x) { return String(Math.round(x * 1e4) / 1e4).replace('.', ',').replace('-', '−'); }
+/* Einsetzen: typische Rechenfehler je Stelle */
+function rechenfehler(g, xs) {
+  var l = [];
+  xs.forEach(function (x, i) { var k = x - g.d; l.push(['minusquadrat', i, k < 0 ? -g.a * k * k + g.e : null], ['verdoppelt', i, 2 * g.a * k + g.e], ['reihenfolge', i, Math.pow(g.a * k, 2) + g.e], ['dvorz', i, f({ a: g.a, d: -g.d, e: g.e }, x)], ['evergessen', i, g.e ? g.a * k * k : null]); });
+  return l;
+}
+
+/* block: Bereich wie auf dem Blatt · max: höchste Stufe, die sich eintippen lässt · geht: nur passende Aufgaben · q: anderer Aufgabentext */
+var TYP = {
+  C01: { block: 1, felder: function () { return P('S', 'S').concat([Z('Y(0|', ')', 'Y')], X('x')); }, anz: anz('Wie viele Nullstellen gibt es?', 'Nullstellen'), q: function () { return 'Lies den Scheitelpunkt, den Schnittpunkt mit der y-Achse und die Nullstellen ab.'; },
+    soll: function (t) { return [t.ans.d, t.ans.e, t.ans.y]; }, menge: function (t) { return xy(t.ans.xs); }, fehler: function (t) { return { werte: [['tausch', 0, t.ans.e], ['tausch', 1, t.ans.d]] }; } },
+  A10: { block: 1, felder: function (t) { return t.table.xs.map(function (x) { return Z('f(' + de(x) + ') = ', '', 'f(' + de(x) + ')'); }); }, q: function (t) { return t.q.split('\n')[0] + '\nBerechne die Funktionswerte für eine Wertetabelle.'; },
+    soll: function (t) { return t.table.xs.map(function (x) { return f(t.giv, x); }); }, fehler: function (t) { return { werte: rechenfehler(t.giv, t.table.xs) }; } },
+  B01: { block: 2, felder: function () { return [Z('', ' Einheiten nach', 'die Anzahl'), W('', ['oben', 'unten'], 'die Richtung', true)]; }, soll: function (t) { var y = t.giv.e - t.giv.from; return [betrag(y), ho(y)]; },
+    fehler: function (t) { var v = t.giv.from, y = t.giv.e - v; return { werte: [['minus', 0, -betrag(y)], ['zuletzt', 0, v ? betrag(t.giv.e) : null], ['zuletzt', 0, v ? betrag(t.giv.e + v) : null], ['richtungy', 1, ho(-y)]] }; } },
+  B02: { block: 2, felder: function () { return [Z('', ' Einheiten nach', 'die Anzahl'), W('', ['links', 'rechts'], 'die Richtung', true)]; }, q: function (t) { return t.q.split('\n')[0] + '\nWie weit ist die Parabel nach links oder rechts verschoben?'; }, soll: function (t) { return [betrag(t.giv.d), ri(t.giv.d)]; },
+    fehler: function (t) { return { werte: [['minus', 0, -betrag(t.giv.d)], ['innen', 0, 2 * betrag(t.giv.d)], ['richtungx', 1, ri(-t.giv.d)]] }; } },
+  B05: { block: 2, max: 1, felder: function (t) { var F = [Z('', ' Einheiten nach', 'die Anzahl nach links oder rechts'), W('', ['links', 'rechts'], 'links oder rechts', true), Z('', ' Einheiten nach', 'die Anzahl nach oben oder unten'), W('', ['oben', 'unten'], 'oben oder unten', true)];
+      return nah(t.giv.a, 1) ? F : F.concat([W('An der x-Achse gespiegelt? ', JA, 'die Spiegelung'), W('Breite: ', ['schmaler', 'gleich breit', 'breiter'], 'die Breite')].map(function (x) { x.zeile = true; return x; })); },
+    geht: function (t) { return t.giv.d && t.giv.e; }, q: function (t) { return t.q + (nah(t.giv.a, 1) ? '' : ' Vergleiche auch die Breite.'); },
+    soll: function (t) { var g = t.giv, b = betrag(g.a), r = [betrag(g.d), ri(g.d), betrag(g.e), ho(g.e)]; return nah(g.a, 1) ? r : r.concat([g.a < 0 ? 'Ja' : 'Nein', nah(b, 1) ? 'gleich breit' : b > 1 ? 'schmaler' : 'breiter']); },
+    fehler: function (t) { var g = t.giv; return { werte: [['tausch', 0, nah(betrag(g.d), betrag(g.e)) ? null : betrag(g.e)], ['minus', 0, -betrag(g.d)], ['minus', 2, -betrag(g.e)], ['richtungx', 1, ri(-g.d)], ['richtungy', 3, ho(-g.e)], ['spiegel', 4, g.a < 0 ? 'Nein' : 'Ja'], ['breite', 5, 'schmaler'], ['breite', 5, 'breiter'], ['breite', 5, 'gleich breit']] }; } },
+  B06: { block: 2, felder: T, soll: T_, fehler: FT },
+  A08: { block: 3, felder: function (t) { return [Z('f(' + de(t.giv.x) + ') = ', '', 'der Funktionswert')]; }, soll: function (t) { return [t.ans.y]; }, fehler: function (t) { return { werte: rechenfehler(t.giv, [t.giv.x]) }; } },
+  A09: { block: 3, felder: function (t) { var m = t.ans.matches; return m.length < 2 && m[0].length < 2 ? [W('P ', LIEGT, 'die Antwort')] : m.reduce(function (l, z, i) { return l.concat(z.map(function (_, j) { return W('Graph von ' + 'fg'[j] + ': ' + 'PQ'[i] + ' ', LIEGT, 'PQ'[i] + ' bei ' + 'fg'[j]); })); }, []); },
+    q: function (t) { var l = t.q.split('\n'), p = l.pop().replace(/^.*?von /, '').replace(/\.$/, ''); return l.join('\n') + '\n' + (l.length > 1 ? 'Prüfe, ob ' + p + ' auf den Graphen liegen.' : 'Liegt ' + p + ' auf dem Graphen?'); },
+    soll: function (t) { return t.ans.matches.reduce(function (l, m) { return l.concat(m); }, []).map(function (b) { return LIEGT[b ? 0 : 1]; }); } },
+  B07: { block: 3, felder: function () { return P('S', 'S').concat([Z('Symmetrieachse: x = ', '', 'die Symmetrieachse')]); }, soll: function (t) { return [t.ans.d, t.ans.e, t.ans.d]; },
+    fehler: function (t) { var d = t.ans.d, e = t.ans.e; return { werte: [['dvorz', 0, -d], ['dvorz', 2, -d], ['innen', 0, 2 * d], ['innen', 0, -2 * d], ['evorz', 1, -e], ['tausch', 0, e], ['achse', 2, e]] }; } },
+  C03: { block: 3, felder: function () { return [Z('x = ', '', 'die Symmetrieachse')]; }, soll: function (t) { return [t.ans.d]; }, fehler: function (t) { var g = t.giv; return { werte: [['summe', 0, g.u + g.v], ['abstand', 0, betrag(g.v - g.u) / 2], ['hoehe', 0, g.y]] }; } },
+  C06: { block: 3, felder: function (t) { return t.ans.ext ? [W('', ['Minimum', 'Maximum'], 'die Art'), Z('mit dem Wert ', '', 'der Wert'), Z('an der Stelle x = ', '', 'die Stelle')] : T(); }, q: function (t) { return t.ans.ext ? t.q.split('\n')[0] + '\nHat $f$ ein Minimum oder ein Maximum? Gib den Wert und die Stelle an.' : t.q; },
+    soll: function (t) { return t.ans.ext ? [t.ans.ext, t.ans.e, t.ans.d] : T_(t); },
+    fehler: function (t) { var n = t.ans; return n.ext ? { werte: [['oeffnung', 0, n.ext === 'Minimum' ? 'Maximum' : 'Minimum'], ['stelle', 1, n.d], ['stelle', 2, n.e], ['dvorz', 2, -n.d], ['evorz', 1, -n.e]] } : FT(t); } },
+  C08: { block: 3, geht: function (t) { return t.ans.y !== null; }, felder: function () { return [Z('Y(0|', ')', 'der y-Wert')]; }, q: function (t) { return t.q.split('\n')[0] + '\nBestimme den Schnittpunkt mit der y-Achse.'; }, soll: function (t) { return [t.ans.y]; },
+    fehler: function (t) { return { werte: [['hoehexy', 0, t.giv.e], ['stelle0', 0, t.giv.d]].concat(rechenfehler(t.giv, [0])) }; } },
+  H05: { block: 3, felder: function (t) { return [Z('Höhe: ', t.giv.road ? ' cm' : ' m', 'die Höhe')]; }, soll: function (t) { return [t.ans.height]; },
+    fehler: function (t) { var g = t.giv, u = g.road ? 100 : 1; return { werte: [['rand', 0, t.q.indexOf('vor dem') < 0 ? null : (f(g, g.w - g.x) - g.road) * u], ['bahn', 0, g.road ? f(g, g.x) * u : null], ['cm', 0, g.road ? f(g, g.x) - g.road : null]].concat(g.road ? [] : rechenfehler(g, [g.x])) }; } },
+  H08: { block: 3, felder: function (t) { var F = [Z('Zeit: ', ' s', 'die Zeit'), Z('Größte Höhe: ', ' m', 'die größte Höhe')]; return start(t) ? F.concat([Z('Unterschied zum Start: ', ' m', 'der Unterschied')]) : F; },
+    soll: function (t) { var r = [t.ans.d, t.ans.e]; return start(t) ? r.concat([t.ans.gain]) : r; }, fehler: function (t) { return { werte: [['tausch', 0, t.ans.e], ['dvorz', 0, -t.ans.d], ['start', 2, t.ans.e - t.ans.gain], ['start', 2, t.ans.e]] }; } },
+  E07: { block: 4, felder: function () { return X('x'); }, anz: anz('Wie viele Nullstellen gibt es?', 'Nullstellen'), soll: function () { return []; }, menge: function (t) { return xy(t.ans.xs); }, fehler: function (t) { var k = poly(t.giv.a, t.giv.d, t.giv.e); return { menge: pq(k[0], k[1], k[2]) }; } },
+  C09: { block: 4, felder: function () { return X('x'); }, anz: anz('Wie viele Stellen gibt es?', 'Stellen'), soll: function () { return []; }, menge: function (t) { return xy(t.ans.xs); },
+    q: function (t) { var m = /zu \$f\(x\)=([^$]*)\$(?: für (\$[^$]*\$))?/.exec(t.q); return t.q.split('\n')[0] + '\nFür welche $x$ ist $f(x)=' + m[1] + '$?' + (m[2] ? ' Erlaubt sind nur Stellen mit ' + m[2] + '.' : ''); },
+    fehler: function (t) { var g = t.giv, k = poly(g.a, g.d, g.e), r = -g.e / g.a, m = []; if (t.ans.xs.length === 1) m.push(['erlaubt', [t.ans.xs[0], 2 * g.d - t.ans.xs[0]]], ['erlaubt', [2 * g.d - t.ans.xs[0]]]); m = m.concat(pq(k[0], k[1], k[2] - g.target)); if (r > 0) m.push(['ziel', [g.d + Math.sqrt(r), g.d - Math.sqrt(r)]]); return { menge: m }; } },
+  E13: { block: 4, max: 1, felder: function () { return X('x'); }, anz: anz('Wie viele Lösungen gibt es?', 'Lösung'), q: function (t) { return 'Löse $f(x)=' + M.N(t.giv.target) + '$ mit dem Graphen.'; }, soll: function () { return []; }, menge: function (t) { return xy(t.ans.xs); },
+    fehler: function (t) { var g = t.giv, r = -g.e / g.a; return { menge: g.target && r > 0 ? [['ziel', [g.d + Math.sqrt(r), g.d - Math.sqrt(r)]]] : [] }; } },
+  E01: { block: 4, max: 1, felder: function () { return [W('Anzahl: ', ['keine', 'eine', 'zwei'], 'die Anzahl')]; }, q: function (t) { var l = t.q.split('\n'); return (l.length > 1 ? l[0] + '\n' : '') + 'Wie viele Nullstellen hat die Funktion?'; }, soll: function (t) { return [['keine', 'eine', 'zwei'][t.ans.count]]; } },
+  H09: { block: 4, felder: function () { return [Z('Zeit: ', ' s', 'die Zeit')]; }, soll: function (t) { return [t.ans.t]; },
+    fehler: function (t) { var g = t.giv, k = poly(g.a, g.d, g.e - g.target), l = [['anderezeit', 0, 2 * g.d - t.ans.t], ['scheitel', 0, g.d]]; pq(k[0], k[1], k[2]).forEach(function (x) { l.push([x[0], 0, x[1][0]]); }); return { werte: l }; } },
+  F01: { block: 5, max: 1, felder: T, soll: T_, fehler: FT },
+  F06: { block: 5, felder: T, soll: T_, fehler: FT },
+  F05: { block: 5, felder: T, soll: T_, fehler: FT },
+  F02: { block: 5, geht: function (t) { return t.ans.a !== undefined; }, felder: function () { return [Z('a = ', '', 'a')]; }, soll: function (t) { return [t.ans.a]; },
+    q: function (t) { var m = /liegt (\$[^$]*\$) auf (\$[^$]*\$)/.exec(t.q); return 'Der Punkt ' + m[1] + ' liegt auf dem Graphen von ' + m[2] + '. Berechne $a$.'; },
+    fehler: function (t) { var x = t.giv.x, y = t.giv.y; return { werte: [['ohnequadrat', 0, y / x], ['ohnequadrat', 0, y / 2 / x], ['minusquadrat', 0, -t.ans.a], ['kehrwert', 0, x * x / y], ['mal', 0, y * x * x]] }; } },
+  D02: { block: 5, felder: T, form: true, soll: function (t) { return [t.ans.coeff]; },
+    fehler: function (t) { var a = t.giv.a, d = t.giv.d, e = t.giv.e, k = a * d * d + e, m = -2 * a * d; return { term: [['mitte', [a, 0, k]], ['mitte', [a, 0, -a * d * d + e]], ['nurerster', [a, -2 * d, d * d + e]], ['ealles', [a, m, a * (d * d + e)]], ['mittevorz', [a, -m, k]], ['zwei', [a, m / 2, k]], ['dquadrat', [a, m, -a * d * d + e]]] }; } },
+  G01: { block: 6, max: 0, felder: function () { return P('S₁', 'S₁', 1).concat(P('S₂', 'S₂', 2)); }, anz: anz('Wie viele gemeinsame Punkte gibt es?', 'gemeinsamen Punkte'), soll: function () { return []; }, menge: function (t) { return t.ans.points; } },
+  G02: { block: 6, felder: function () { return [W('', JA, 'die Antwort')]; }, q: function (t) { return t.q.replace(/Prüfe, ob (.*) auf beiden liegt\./, function (_, p) { return 'Liegt ' + p + ' auf beiden Graphen?'; }); }, soll: function (t) { return [JA[t.ans.ok ? 0 : 1]]; } },
+  G03: { block: 6, felder: function () { return P('S₁', 'S₁', 1).concat(P('S₂', 'S₂', 2)); }, anz: anz('Wie viele Schnittpunkte gibt es?', 'Schnittpunkte'), soll: function () { return []; }, menge: function (t) { return t.ans.points; },
+    fehler: function (t) { var g = t.giv, k = poly(g.a, g.d, g.e); return { menge: pq(k[0], k[1] - g.m, k[2] - g.n) }; } },
+  G04: { block: 6, felder: function () { return [W('', ['Sekante', 'Tangente', 'Passante'], 'die Antwort')]; }, soll: function (t) { return [['Passante', 'Tangente', 'Sekante'][t.ans.count]]; } }
+};
+
+/* je Fehler: Tipp, genauere Erklärung und was nach einem Test zu üben ist */
+var HILFE = {
+  dvorz: ['Achte auf das Vorzeichen in der Klammer.', 'In der Klammer dreht sich das Vorzeichen um.\nBeispiel: Bei $(x-4)^2$ liegt der Scheitelpunkt bei $x=4$, bei $(x+4)^2$ liegt er bei $x=-4$.', 'Vorzeichen in der Klammer'],
+  evorz: ['Achte auf das Vorzeichen der Zahl hinter der Klammer.', 'Die Zahl hinter der Klammer behält ihr Vorzeichen.\nBeispiel: $(x-1)^2-5$ hat den Scheitelpunkt $S(1|-5)$.', 'Vorzeichen der Zahl hinter der Klammer'],
+  tausch: ['Prüfe, welche Zahl zu welcher Richtung gehört.', 'Der $x$-Wert sagt, wie weit es nach rechts oder links geht. Der $y$-Wert ist die Höhe.\nBeispiel: $(x-1)^2+4$ hat den Scheitelpunkt $S(1|4)$.', '$x$-Wert und $y$-Wert nicht vertauschen'],
+  afehlt: ['Hat die Parabel wirklich die normale Breite?', 'Vor der Klammer steht noch der Faktor $a$. Du findest ihn in der Aufgabe, oder du berechnest ihn mit einem weiteren Punkt.', 'Den Faktor $a$ bestimmen'],
+  avorz: ['In welche Richtung ist die Parabel geöffnet?', 'Ist die Parabel nach oben geöffnet, ist $a$ positiv. Ist sie nach unten geöffnet, ist $a$ negativ.', 'Vorzeichen von $a$'],
+  minusquadrat: ['Was passiert mit dem Minus, wenn du quadrierst?', 'Minus mal minus ergibt plus. Setze negative Zahlen deshalb immer in Klammern.\nBeispiel: $(-7)^2=49$', 'Negative Zahlen quadrieren'],
+  verdoppelt: ['Schau auf das Quadrat. Was bedeutet hoch $2$?', 'Hoch $2$ heißt: Die Zahl wird mit sich selbst malgenommen, nicht mit $2$.\nBeispiel: $7^2=7\\cdot 7=49$', 'Quadrieren statt verdoppeln'],
+  reihenfolge: ['In welcher Reihenfolge rechnest du? Was kommt vor dem Malnehmen?', 'Erst die Klammer, dann das Quadrat, dann mal, zuletzt plus und minus.\nBeispiel: $2\\cdot 7^2=2\\cdot 49=98$', 'Reihenfolge: erst quadrieren, dann malnehmen'],
+  evergessen: ['Hast du alle Teile des Terms benutzt?', 'Am Ende musst du die Zahl hinter dem Quadrat noch addieren oder abziehen.', 'Die Zahl am Ende des Terms nicht vergessen'],
+  minus: ['Die Richtung steckt schon im Wort. Brauchst du das Minus noch?', 'Gib an, wie viele Einheiten es sind. Das ist immer eine positive Zahl. Die Richtung wählst du daneben aus.', 'Verschiebungen mit Anzahl und Richtung angeben'],
+  zuletzt: ['Wo steht der Graph von $f$ schon, bevor du ihn verschiebst?', 'Gesucht ist der Weg von der alten Höhe zur neuen Höhe. Rechne neue Zahl minus alte Zahl.\nBeispiel: Von $-7$ bis $8$ sind es $8-(-7)=15$.', 'Verschiebung: neue Zahl minus alte Zahl'],
+  richtungy: ['Geht es nach oben oder nach unten? Schau auf die Zahl am Ende des Terms.', 'Wird die Zahl am Ende größer, geht es nach oben. Wird sie kleiner, geht es nach unten.', 'Verschiebung nach oben oder unten'],
+  richtungx: ['Für welches $x$ wird die Klammer null?', 'Bei $(x-4)^2$ wird die Klammer für $x=4$ null. Die Parabel ist nach rechts verschoben.\nBei $(x+4)^2$ ist es $x=-4$. Die Parabel ist nach links verschoben.', 'Verschiebung nach links oder rechts'],
+  innen: ['Für welches $x$ wird die Klammer wirklich null?', 'Setze die Klammer gleich null und löse nach $x$ auf.\nBeispiel: Aus $2x-18=0$ wird $2x=18$ und dann $x=9$.', 'Klammer gleich null setzen und nach $x$ auflösen'],
+  spiegel: ['Schau auf das Vorzeichen vor der Klammer.', 'Steht vor der Klammer ein Minus, ist die Parabel an der x-Achse gespiegelt und nach unten geöffnet.', 'Spiegelung am Vorzeichen von $a$ erkennen'],
+  breite: ['Vergleiche die Zahl vor der Klammer mit $1$. Das Vorzeichen zählt dabei nicht.', 'Ist die Zahl ohne Vorzeichen größer als $1$, ist die Parabel schmaler. Liegt sie zwischen $0$ und $1$, ist sie breiter.', 'Breite am Faktor $a$ erkennen'],
+  achse: ['Die Symmetrieachse ist eine senkrechte Gerade. Welche Koordinate ist dort überall gleich?', 'Die Symmetrieachse geht senkrecht durch den Scheitelpunkt. Alle Punkte darauf haben denselben $x$-Wert.', 'Die Symmetrieachse angeben'],
+  summe: ['Du hast addiert. Was fehlt noch bis zur Mitte?', 'Die Mitte zwischen zwei Zahlen ist ihre Summe geteilt durch $2$.\nBeispiel: Die Mitte von $10$ und $30$ ist $\\frac{10+30}{2}=20$.', 'Die Mitte zwischen zwei Stellen berechnen'],
+  abstand: ['Du hast den Abstand zur Achse berechnet. Gesucht ist die Stelle der Achse.', 'Die Mitte zwischen zwei Zahlen ist ihre Summe geteilt durch $2$.\nBeispiel: Die Mitte von $10$ und $30$ ist $\\frac{10+30}{2}=20$.', 'Die Mitte zwischen zwei Stellen berechnen'],
+  hoehe: ['Du hast die Höhe der Punkte angegeben. Die Achse steht aber senkrecht.', 'Für die Symmetrieachse brauchst du nur die $x$-Werte der beiden Punkte.', 'Die Mitte zwischen zwei Stellen berechnen'],
+  oeffnung: ['In welche Richtung ist die Parabel geöffnet?', 'Nach oben geöffnet: Der Scheitelpunkt ist der tiefste Punkt, also ein Minimum.\nNach unten geöffnet: Er ist der höchste Punkt, also ein Maximum.', 'Minimum und Maximum unterscheiden'],
+  stelle: ['Wert und Stelle sind zwei verschiedene Angaben. Welche ist die Höhe?', 'Der Wert ist die Höhe des Scheitelpunkts, also sein $y$-Wert. Die Stelle ist sein $x$-Wert.', 'Extremwert und Stelle unterscheiden'],
+  hoehexy: ['Das ist die Höhe des Scheitelpunkts. Liegt er auf der y-Achse?', 'Auf der y-Achse ist $x=0$. Setze also $0$ für $x$ ein und rechne den ganzen Term aus.', 'Schnittpunkt mit der y-Achse: $0$ für $x$ einsetzen'],
+  stelle0: ['Das ist die Stelle des Scheitelpunkts. Gesucht ist eine Höhe.', 'Auf der y-Achse ist $x=0$. Setze also $0$ für $x$ ein und rechne den ganzen Term aus.', 'Schnittpunkt mit der y-Achse: $0$ für $x$ einsetzen'],
+  rand: ['Von wo aus zählt das $x$ in der Gleichung?', 'Die Mitte liegt bei $x=0$. Der Abstand vom Ende ist also noch nicht dein $x$-Wert.\nRechne halbe Breite minus Abstand vom Ende.', 'Die Stelle $x$ von der Mitte aus bestimmen'],
+  bahn: ['Von wo aus sollst du die Höhe angeben?', 'Du hast die Höhe über dem Boden. Ziehe noch die Höhe der Fahrbahn ab.', 'Die Frage genau lesen: Höhe über der Fahrbahn'],
+  cm: ['Schau auf die Einheit.', 'Deine Zahl ist in Metern. Gesucht sind Zentimeter. Ein Meter hat $100$ Zentimeter.', 'Meter in Zentimeter umrechnen'],
+  start: ['Gefragt ist der Unterschied. Welche zwei Höhen vergleichst du?', 'Berechne zuerst die Höhe beim Start, also für $t=0$. Ziehe sie dann von der größten Höhe ab.', 'Die Höhe beim Start berücksichtigen'],
+  teilen: ['Steht $x^2$ schon allein? Schau auf die Zahl davor.', 'Die pq-Formel gilt nur für $0=x^2+px+q$. Teile vorher alle Summanden durch die Zahl vor $x^2$.', 'pq-Formel: zuerst durch die Zahl vor $x^2$ teilen'],
+  q: ['Welches Vorzeichen hat $q$ unter der Wurzel?', 'Unter der Wurzel steht $\\left(\\frac p2\\right)^2-q$. Ist $q$ negativ, wird daraus plus.\nBeispiel: Für $q=-13$ rechnest du $-(-13)=+13$.', 'pq-Formel: Vorzeichen von $q$ unter der Wurzel'],
+  p: ['Schau auf das Vorzeichen der Zahl vor der Wurzel. Dort steht $-\\frac p2$.', 'Vor der Wurzel steht minus $\\frac p2$.\nBeispiel: Für $p=-20$ steht dort $-\\frac{-20}{2}=10$.', 'pq-Formel: Vorzeichen vor der Wurzel'],
+  wurzel: ['Schau auf den letzten Schritt. Hast du die Wurzel gezogen?', 'Rechne zuerst unter der Wurzel zusammen. Ziehe dann die Wurzel und rechne erst danach plus und minus.', 'pq-Formel: am Ende die Wurzel ziehen'],
+  halb: ['Schau auf die Zahl vor der Wurzel. Hast du $p$ halbiert?', 'Vor der Wurzel steht $-\\frac p2$ und nicht $-p$.', 'pq-Formel: $p$ vor der Wurzel halbieren'],
+  ziel: ['Du hast die Nullstellen bestimmt. Welche Höhe ist hier gesucht?', 'Setze den Term gleich dem gegebenen Wert und nicht gleich $0$. Am Bild hilft eine waagerechte Gerade in dieser Höhe.', 'Den Term gleich dem gegebenen Wert setzen'],
+  erlaubt: ['Lies die Aufgabe noch einmal. Sind alle Stellen erlaubt?', 'In der Aufgabe steht, welche $x$ erlaubt sind. Vergleiche jede deiner Lösungen damit.', 'Prüfen, welche Lösungen erlaubt sind'],
+  anderezeit: ['Die Gleichung hat zwei Lösungen. Passt deine zur Frage?', 'Überlege, was im Flug passiert: Eine Landung oder das Sinken kommt erst nach dem Start und nach dem höchsten Punkt.', 'Prüfen, welche Lösung zur Frage passt'],
+  scheitel: ['Das ist der Zeitpunkt des höchsten Punkts. Was ist gefragt?', 'Setze die gesuchte Höhe für $h(t)$ ein und löse die Gleichung.', 'Höhe einsetzen und nach $t$ auflösen'],
+  ohnequadrat: ['Was passiert mit dem $x$-Wert, bevor du teilst?', 'In $ax^2$ wird der $x$-Wert zuerst quadriert, also mit sich selbst malgenommen. Teile dann durch dieses Ergebnis.', 'Den $x$-Wert zuerst quadrieren'],
+  kehrwert: ['Welche Zahl teilst du durch welche?', 'In $y=a\\cdot x^2$ steht $a$ allein, wenn du beide Seiten durch $x^2$ teilst.', 'Nach $a$ auflösen'],
+  mal: ['Wie wirst du den Faktor neben $a$ los?', 'In $y=a\\cdot x^2$ steht $a$ allein, wenn du beide Seiten durch $x^2$ teilst.', 'Nach $a$ auflösen'],
+  mitte: ['Beim Quadrieren der Klammer entstehen drei Summanden. Welcher fehlt?', 'Die binomische Formel lautet $(x-d)^2=x^2-2dx+d^2$.\nBeispiel: $(x-7)^2=x^2-14x+49$', 'Binomische Formel: der Summand in der Mitte'],
+  mittevorz: ['Schau auf das Vorzeichen des Summanden mit $x$.', 'Plus in der Klammer ergibt plus in der Mitte, minus ergibt minus.\nBeispiel: $(x+7)^2=x^2+14x+49$', 'Binomische Formel: Vorzeichen in der Mitte'],
+  zwei: ['Schau auf den Summanden mit $x$. Fehlt dort ein Faktor?', 'In der Mitte steht das Doppelte.\nBeispiel: $(x-7)^2=x^2-2\\cdot 7x+49$', 'Binomische Formel: in der Mitte steht das Doppelte'],
+  dquadrat: ['Schau auf das Quadrat der Zahl in der Klammer. Welches Vorzeichen hat es?', 'Das Quadrat einer Zahl ist nie negativ.\nBeispiel: $(x-7)^2=x^2-14x+49$', 'Binomische Formel: letzter Summand'],
+  nurerster: ['Auf welche Summanden wirkt der Faktor vor der Klammer?', 'Der Faktor vor der Klammer wird mit jedem Summanden in der Klammer malgenommen.\nBeispiel: $2(x^2-14x+49)=2x^2-28x+98$', 'Faktor mit jedem Summanden malnehmen'],
+  ealles: ['Steht die letzte Zahl in der Klammer oder dahinter?', 'Die Zahl hinter der Klammer wird nicht mit dem Faktor malgenommen. Sie kommt erst am Ende dazu.', 'Die Zahl hinter der Klammer erst am Ende addieren'],
+  anzahl: ['Prüfe zuerst, wie viele es sind.', 'Rechne aus, was unter der Wurzel steht.\nPositiv heißt zwei, $0$ heißt eine, negativ heißt keine.', 'An der Zahl unter der Wurzel erkennen, wie viele Lösungen es gibt'],
+  fehltm: ['Vor der Wurzel steht $\\pm$. Das sind zwei Rechnungen.', 'Rechne einmal mit plus und einmal mit minus. Das ergibt zwei Stellen.', 'Beide Lösungen angeben: plus und minus'],
+  ywert: ['Die Stellen stimmen. Prüfe die zweite Koordinate.', 'Setze jede Stelle in die Gerade ein. So bekommst du den $y$-Wert des Schnittpunkts.', 'Die $y$-Werte der Schnittpunkte berechnen']
+};
+/* Beim Ablesen am Bild passen Rechentipps nicht */
+var AM_BILD = { C01: 1, E13: 1, G01: 1 };
+var ABLESEN = { anzahl: ['Zähle zuerst am Bild.', 'Gehe den Graphen von links nach rechts ab und zähle jede gesuchte Stelle.'], fehltm: ['Schau auf beide Seiten der Parabel.', 'Eine Parabel ist symmetrisch. Suche auf der anderen Seite in derselben Höhe.'],
+  ywert: ['Die Stellen stimmen. Prüfe die zweite Koordinate.', 'Gehe vom Punkt waagerecht zur y-Achse und lies dort die Höhe ab.'] };
+var amBild = function (t, art) { return AM_BILD[t.typ] && ABLESEN[art]; };
+var kasten = function (t, d) { var k = KA[t.typ]; return typeof k === 'function' ? k(d) : k; };
+function hilfe(art, t, d) {
+  var h = amBild(t, art) || HILFE[art];
+  return h ? { tipp: h[0], erkl: h[1] } : { tipp: M.byId[t.typ].tip, erkl: kasten(t, d).join('\n') };
+}
+
+/* d: Stufe. anzahl: gewählte Anzahl (nur bei Aufgaben mit anz), null = noch nichts eingegeben */
+function pruefe(t, d, tr, anzahl, ein) {
+  var D = TYP[t.typ], S = D.soll(t), F = D.felder(t), L = D.menge ? D.menge(t) : null, E = D.fehler ? D.fehler(t) : {};
+  var erg = function (art, text) { var h = hilfe(art, t, d); return { ok: false, art: art, text: text || 'Das stimmt noch nicht. Prüfe deine Rechnung und versuche es noch einmal.', tipp: h.tipp, erkl: h.erkl }; };
+  if (anzahl === null) return erg('start');
+  var A = ein.map(function (x, i) { var a = F[i].art; return !x || !x.trim() ? null : a === 'wahl' ? { v: x } : a === 'term' ? I.liesTerm(x) : I.lies(x); });
+  var glatt = function (v) { return nah(v * 1e4, Math.round(v * 1e4), 1e-6); };                     // nur was nicht glatt ist, darf gerundet sein
+  var gleich = function (a, v, weit) { return !a ? false : typeof v === 'string' ? a.v === v : nah(a.v, v, glatt(v) || !tr ? 1e-9 : weit || 0.0050001); };
+  var gleichT = function (a, k) { return a && a.k.every(function (c, i) { return nah(c, k[i], 1e-7); }); };
+  if (F[0].art === 'term') {
+    if (gleichT(A[0], S[0])) return D.form && !A[0].fertig ? { hinweis: A[0].klammer ? 'Der Term ist richtig, aber noch nicht ausmultipliziert. Löse die Klammer auf.' : 'Das stimmt. Fasse noch zusammen.' } : { ok: true, text: '' };
+    var x = E.term.filter(function (e) { return gleichT(A[0], e[1]); })[0];
+    return erg(x ? x[0] : 'sonst');
+  }
+  var roh = A.some(function (a, i) { return a && F[i].art === 'zahl' && !a.einfach && !a.wurzel; });
+  /* feste Felder */
+  var falsch = S.map(function (v, i) { return i; }).filter(function (i) { return !gleich(A[i], S[i]); }), art = null;
+  falsch.some(function (i) { var w = (E.werte || []).filter(function (e) { return e[1] === i && e[2] !== null && gleich(A[i], e[2]); })[0]; if (w) art = w[0]; return w; });
+  if (falsch.length) return erg(art || 'sonst', falsch.length < S.length ? 'Ein Teil stimmt schon. Prüfe noch: ' + falsch.map(function (i) { return F[i].name; }).join(', ') + '.' : '');
+  if (L) {
+    /* Menge: Stellen oder Punkte in beliebiger Reihenfolge */
+    var b = F[F.length - 1].zu ? 2 : 1, G = [], k, vor = S.length ? 'Der Scheitelpunkt und der Schnittpunkt mit der y-Achse stimmen. ' : '';
+    for (k = S.length; k < A.length; k += b) G.push(A.slice(k, k + b));
+    var punkt = function (g, l, nur) { return g.every(function (a, i) { return nur && i ? true : gleich(a, l[i], i ? 0.0150001 : 0); }); };
+    var tref = function (nur) { return L.filter(function (l) { return G.some(function (g) { return punkt(g, l, nur); }); }).length; };
+    var richtig = function (nur) { return G.filter(function (g) { return L.some(function (l) { return punkt(g, l, nur); }); }).length; };
+    var doppelt = G.length === 2 && G[0].every(function (a, i) { return a && G[1][i] && nah(a.v, G[1][i].v); });
+    if (tref() < L.length || richtig() < G.length) {
+      if (b > 1 && tref(true) === L.length && richtig(true) === G.length) return erg('ywert', 'Die Stellen stimmen schon, aber nicht alle Höhen.');
+      if (tr && G.length === L.length && L.every(function (l) { return G.some(function (g) { return g.every(function (a, i) { return a && (gleich(a, l[i]) || !glatt(l[i]) && nah(a.v, l[i], 0.051)); }); }); })) return { hinweis: 'Fast. Runde genau auf zwei Nachkommastellen und runde erst ganz am Ende.' };
+      var m = doppelt || !G.length ? null : (E.menge || []).filter(function (e) { return e[1].length === G.length && e[1].every(function (v) { return G.some(function (g) { return g[0] && nah(g[0].v, v, glatt(v) ? 1e-9 : 0.0051); }); }); })[0];
+      if (m) return erg(m[0], vor && vor + 'Der Rest stimmt noch nicht.');
+      if (L.length === 2 && richtig() && (G.length === 1 || doppelt)) return erg('fehltm', vor + (b > 1 ? 'Dieser Punkt stimmt. Es gibt aber noch einen zweiten.' : 'Eine Stelle stimmt. Es gibt aber noch eine zweite.'));
+      if (richtig()) return erg(G.length > L.length ? 'anzahl' : 'sonst', vor + 'Eine Angabe stimmt schon, die andere noch nicht.');
+      return erg(G.length !== L.length ? 'anzahl' : 'sonst', vor && vor + 'Die Nullstellen stimmen noch nicht.');
+    }
+  }
+  return roh ? { hinweis: 'Das stimmt. Rechne es noch ganz aus.' } : { ok: true, text: '' };
+}
+
+/* alles, was die Seite zum Anzeigen braucht (Text mit $Formeln$) */
+function aufgabe(t) {
+  var D = TYP[t.typ], F = D.felder(t), term = F[0].art === 'term';
+  var q = (D.q ? D.q(t) : t.q).replace(/ (Prüfe in allgemeiner Form\.|Prüfe an einem dritten Punkt\.|Kennst du auch .*\?|Gib ggf\. .*\.)$/, '').replace(/ Begründe\.$/, '');
+  return { q: q, felder: F, anz: D.anz, zeichen: term ? ['²'] : [], hinweis: term ? 'Schreibe zum Beispiel ' + (D.form ? '2x^2-8x+3' : '-2(x-3)^2+1') + '. Der Knopf x² fügt das Quadrat ein.' : D.menge ? 'Die Reihenfolge ist egal.' : '' };
+}
+var typen = function (block) { return M.types.filter(function (b) { return TYP[b.id] && (!block || TYP[b.id].block === block); }).map(function (b) { return b.id; }); };
+function eine(id, d, tr, seed) {
+  var t, k = 0, D = TYP[id];
+  do t = M.oneTask(id, Math.min(d, D.max === undefined ? 2 : D.max), tr, seed + 7 * k); while (D.geht && !D.geht(t) && k++ < 200);
+  return t;
+}
+var gleiche = function (t) { return t.typ + t.q + JSON.stringify(t.giv); };
+/* Test: wahl = Bereich (0 gemischt, 1 bis 6) oder Aufgabentyp. Die Typen wechseln sich ab, gleiche Aufgaben nur, wenn es nicht genug verschiedene gibt */
+function testAufgaben(wahl, d, tr, n, seed) {
+  var z = seed % 2147483646 + 1, rnd = function (k) { z = z * 48271 % 2147483647; return z % k; }, out = [], da = {}, bloecke = [], je = {};
+  var misch = function (l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = rnd(i + 1), x = l[i]; l[i] = l[j]; l[j] = x; } return l; };
+  for (var i = 0; i < 5; i++) rnd(2);
+  while (out.length < n) {
+    var b = wahl, t, k = 0;
+    if (!b) { if (!bloecke.length) bloecke = misch([1, 2, 3, 4, 5, 6]); b = bloecke.pop(); }
+    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b));
+    var id = je[b].pop();
+    do t = eine(id, d, tr, rnd(1000000)); while (da[gleiche(t)] && k++ < 60);
+    da[gleiche(t)] = 1; out.push(t);
+  }
+  return out;
+}
+var ueben = function (t, d, art) { return M.byId[t.typ].name + ': ' + (HILFE[art] && !amBild(t, art) ? HILFE[art][2] : kasten(t, d)[0]); };
+return { TYP: TYP, HILFE: HILFE, pruefe: pruefe, aufgabe: aufgabe, typen: typen, eine: eine, testAufgaben: testAufgaben, ueben: ueben };
+})();
+if (typeof module !== 'undefined') module.exports = MTQ;
+/* mathe-tonak · Quadratische Funktionen · Bereich „Verstehen“ (MTV)
+   PLAN               Was ist gesucht und was ist der erste Schritt? Dazu frage() und antwort() zum Ausprobieren
+   schritte(t)        Lösungsweg in Klicks zerlegen: [{ bis: so viele Zeilen sind zu sehen, satz: was hier passiert }]
+   typen(bereich)     Aufgabentypen mit Beispiel, eine(typ, stufe, tr, seed) ein Beispiel dazu */
+var MTV = (function () {
+'use strict';
+var M = typeof MT !== 'undefined' ? MT : require('./gen.js'), Q = typeof MTQ !== 'undefined' ? MTQ : require('./antworten.js');
+
+/* typ: dort steht die ganze Erklärung · quiz: Aufgabentypen zum Ausprobieren · fund: was man mit diesem Schritt findet */
+var PLAN = [
+  { f: 'Scheitelpunkt, größter oder kleinster Wert', s: 'Lies in $a(x-d)^2+e$ ab: $S(d|e)$', k: 'Scheitelpunkt ablesen', typ: 'B07', quiz: ['B07', 'C06', 'H08'], fund: 'So findest du den Scheitelpunkt.' },
+  { f: 'Schnittpunkt mit der y-Achse', s: 'Setze $0$ für $x$ ein', k: '$x=0$ einsetzen', typ: 'C08', quiz: ['C08'], fund: 'So findest du den Schnittpunkt mit der y-Achse.' },
+  { f: 'Nullstellen', s: 'Setze $f(x)=0$', k: '$f(x)=0$ setzen', typ: 'E07', quiz: ['E07', 'H09'], fund: 'So findest du Nullstellen, also Stellen mit der Höhe $0$.' },
+  { f: 'Stellen zu einem Wert, zum Beispiel $f(x)=7$', s: 'Setze den Term gleich diesem Wert', k: 'Gleich dem Wert setzen', typ: 'C09', quiz: ['C09'], fund: 'So findest du Stellen zu einer bestimmten Höhe.' },
+  { f: 'Liegt $P$ auf dem Graphen?', s: 'Setze den $x$-Wert ein und vergleiche mit dem $y$-Wert', k: 'Punkt einsetzen und vergleichen', typ: 'A09', quiz: ['A09'], fund: 'So prüfst du, ob ein Punkt auf dem Graphen liegt.' },
+  { f: 'Gleichung aus $S$ und $P$', s: 'Setze $S$ in $a(x-d)^2+e$ ein, dann $P$', k: '$S$ und $P$ einsetzen', typ: 'F05', quiz: ['F05'], fund: 'So findest du die Gleichung einer Parabel.' },
+  { f: 'Schnittpunkte mit einer Geraden', s: 'Setze beide Terme gleich', k: 'Terme gleichsetzen', typ: 'G03', quiz: ['G03'], fund: 'So findest du gemeinsame Punkte von zwei Graphen.' }];
+function frage(d, rnd) {
+  var r = Math.floor(rnd() * PLAN.length), l = PLAN[r].quiz, id = l[Math.floor(rnd() * l.length)], t = Q.eine(id, id === 'H08' ? 0 : Math.min(d, 1), false, Math.floor(rnd() * 1e6));
+  return { r: r, t: t, q: Q.aufgabe(t).q };
+}
+function antwort(x, g) {
+  return g === x.r ? { ok: true, text: PLAN[g].fund + ' ' + (x.t.typ === 'H09' ? 'Am Boden ist die Höhe $0$. Setze also $h(t)=0$.' : PLAN[g].s + '.') } : { ok: false, text: PLAN[g].fund + '\nLies noch einmal, was hier gesucht ist.' };
+}
+
+/* Was passiert in dieser Zeile? Je Typ zuerst eigene Regeln, dann die gemeinsamen. l: Zeile, v: Zeile davor, t: Aufgabe */
+var EBEN = 'Verbinde die Punkte ohne Lineal.', SPIEGEL = 'Prüfe zur Sicherheit einen zweiten Punkt. Er liegt gleich weit vom Scheitelpunkt entfernt auf der anderen Seite und muss dieselbe Höhe haben.';
+var ABL = { a: 'Lies den Scheitelpunkt am Graphen ab.', e: 'Setze den Scheitelpunkt in $a(x-d)^2+e$ ein. In der Klammer dreht sich das Vorzeichen um.', p: 'Setze den Punkt $P$ für $x$ und $y$ ein. Jetzt ist nur noch $a$ unbekannt.', t: 'Bringe die Zahl ohne $a$ auf die andere Seite und rechne die Klammer aus.', l: 'Löse nach $a$ auf.', g: 'Setze $a$ ein. Das ist die fertige Gleichung.' };
+var STELLE = function (l, v, t) { return t.giv && /^\$f\((-?[\d{},]+)\)/.test(l) && +RegExp.$1.replace('{,}', '.') === t.giv.d ? 'Das ist die Stelle des Scheitelpunkts. Die Klammer wird hier $0$.' : 'Setze die Stelle für $x$ ein. Rechne zuerst die Klammer aus, dann das Quadrat.'; };
+var R = {
+  A05: [[/^Punkte/, EBEN], [/^Eine/, 'Wähle den Scheitelpunkt und je zwei Stellen links und rechts davon. Setze sie ein und quadriere zuerst.'], [/^\$f\(0\)/, 'Bei $x=0$ liegt der Scheitelpunkt.'], [/^\$f/, 'Setze die Stelle für $x$ ein. Quadriere zuerst, eine negative Zahl steht dabei in Klammern.']],
+  A08: [[/^\$f/, 'Setze die Zahl für jedes $x$ ein. Negative Zahlen stehen in Klammern.'], [/^\$=/, 'Rechne in dieser Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.']],
+  A09: [[/nicht/, 'Setze den $x$-Wert des Punkts ein. Es kommt eine andere Höhe heraus als der $y$-Wert des Punkts.'], [/./, 'Setze den $x$-Wert des Punkts ein. Es kommt genau der $y$-Wert des Punkts heraus.']],
+  A10: [[/^Eine/, 'Wähle den Scheitelpunkt und gleich viele Stellen links und rechts davon. Setze sie ein.'], [/^\$f/, STELLE]],
+  B01: [[/Delta/, 'Vergleiche die Zahlen am Ende der beiden Terme: neue Zahl minus alte Zahl.'], [/oben/, 'Das Ergebnis ist positiv. Es geht also nach oben.'], [/unten/, 'Das Ergebnis ist negativ. Es geht also nach unten.']],
+  B02: [[/=0\$/, 'Setze die Klammer gleich $0$. So findest du die Stelle des Scheitelpunkts.'], [/^\$x=/, 'Löse nach $x$ auf.'], [/rechts/, 'Die Stelle ist positiv. Die Parabel ist nach rechts verschoben.'], [/links/, 'Die Stelle ist negativ. Die Parabel ist nach links verschoben.']],
+  B05: [[/geöffnet/, 'Schau zuerst auf die Zahl vor der Klammer. Ihr Vorzeichen zeigt die Öffnung.'], [/spiegeln/, 'Nach unten geöffnet heißt: Die Normalparabel wird zuerst gespiegelt.'], [/gestreckt/, 'Die Zahl ist ohne Vorzeichen größer als $1$. Die Parabel wird schmaler.'], [/gestaucht/, 'Die Zahl liegt ohne Vorzeichen zwischen $0$ und $1$. Die Parabel wird breiter.'],
+    [/links|rechts/, 'Die Zahl in der Klammer verschiebt nach links oder rechts. Das Vorzeichen dreht sich dabei um.'], [/oben|unten/, 'Die Zahl hinter der Klammer verschiebt nach oben oder unten.']],
+  B06: [[/^\$a=/, 'Schreibe auf, was du weißt: den Faktor $a$ und den Scheitelpunkt.'], [/^Vor der/, 'Stelle zuerst den Term ohne die Spiegelung auf.'], [/^\$f/, function (l, v) { return /^\$/.test(v) && !/S\(/.test(v) ? 'Spiegeln an der x-Achse dreht alle Höhen um. $a$ und die Zahl am Ende wechseln das Vorzeichen.' : 'Setze in $a(x-d)^2+e$ ein. In der Klammer dreht sich das Vorzeichen um.'; }]],
+  B07: [[/=0\$/, 'Setze die Klammer gleich $0$. So findest du die Stelle des Scheitelpunkts.'], [/^\$x=/, 'Löse nach $x$ auf.'], [/S\(/, 'Die Zahl hinter der Klammer ist die Höhe des Scheitelpunkts. Die Symmetrieachse geht senkrecht durch ihn.']],
+  B09: [[/^Punkte/, EBEN], [/^Eine/, 'Wähle den Scheitelpunkt und je zwei Stellen links und rechts davon. Setze sie ein.'], [/^\$d=/, 'Berechne zuerst die Stelle des Scheitelpunkts mit $d=-\\frac{b}{2a}$.'], [/^Also/, 'Damit kennst du die Scheitelpunktform. Wähle jetzt Stellen links und rechts vom Scheitelpunkt.'],
+    [/^\$f/, function (l, v, t) { return /^\$d=/.test(v) ? 'Setze diese Stelle ein. So bekommst du die Höhe des Scheitelpunkts.' : STELLE(l, v, t); }]],
+  C01: [[/S\(/, 'Suche den tiefsten oder höchsten Punkt der Parabel. Das ist der Scheitelpunkt.'], [/Y\(/, 'Wo schneidet die Parabel die y-Achse? Dort ist $x=0$.'], [/N_/, 'Wo trifft die Parabel die x-Achse? Dort ist $y=0$.']],
+  C03: [[/frac/, 'Beide Punkte liegen gleich hoch. Die Achse liegt genau in der Mitte: Addiere die $x$-Werte und teile durch $2$.'], [/^\$x=/, 'Die Symmetrieachse ist die senkrechte Gerade an dieser Stelle.'], [/^Nein/, 'Zwei Punkte legen nur die Achse fest, nicht die ganze Parabel.']],
+  C06: [[/geöffnet/, 'Lies den Scheitelpunkt ab und schau auf das Vorzeichen vor der Klammer.'], [/^Minimum/, 'Nach oben geöffnet: Der Scheitelpunkt ist der tiefste Punkt. Der Wert ist seine Höhe.'], [/^Maximum/, 'Nach unten geöffnet: Der Scheitelpunkt ist der höchste Punkt. Der Wert ist seine Höhe.'],
+    [/^\$S\(/, 'Der größte oder kleinste Wert liegt im Scheitelpunkt. Du kennst ihn also schon.'], [/a\(x/, ABL.e], [/a\\cdot/, ABL.p], [/a\$$/, ABL.t], [/^\$a=/, ABL.l], [/^\$f/, ABL.g]],
+  C08: [[/^\$f\(0\)/, 'Auf der y-Achse ist $x=0$. Setze $0$ für $x$ ein und rechne aus.'], [/Y\(/, 'Schreibe das Ergebnis als Punkt auf.']],
+  C09: [[/^\$(-?[\d{},]+)=.*x/, function (l, v) { return v ? '' : 'Du kennst die Höhe und suchst die Stellen. Setze den Wert für $f(x)$ ein.'; }], [/^Zulässig/, 'In der Aufgabe steht, welche $x$ erlaubt sind. Vergleiche beide Lösungen damit.']],
+  D02: [[/^\$f.*\(x\^2/, 'Löse zuerst das Quadrat mit der binomischen Formel auf. Die Klammer bleibt noch stehen.'], [/^\$=/, function (l, v) { return /=-?[\d{},]*\(/.test(v) && !/=\(/.test(v) ? 'Multipliziere jeden Summanden in der Klammer mit dem Faktor davor.' : 'Vor der Klammer steht kein Faktor. Du kannst sie weglassen.'; }], [/^\$f/, 'Fasse die Zahlen am Ende zusammen.']],
+  E01: [[/S\(/, 'Wo liegt der Scheitelpunkt und wohin ist die Parabel geöffnet?'], [/^S liegt auf/, 'Vergleiche die Höhe des Scheitelpunkts mit der x-Achse.'], [/^S liegt/, 'Vergleiche die Höhe des Scheitelpunkts mit der x-Achse.'], [/^Zwei/, 'Die Parabel ist zur x-Achse hin geöffnet. Sie schneidet sie also links und rechts vom Scheitelpunkt.'], [/^Keine/, 'Die Parabel ist von der x-Achse weg geöffnet. Sie erreicht sie nie.'], [/^Eine/, 'Die Parabel berührt die x-Achse nur im Scheitelpunkt.']],
+  E07: [[/^\$0=/, function (l, v) { return v ? '' : 'An einer Nullstelle ist $f(x)=0$. Setze also $0$ für $f(x)$ ein.'; }]],
+  E13: [[/waagerecht/, 'Alle Punkte mit dieser Höhe liegen auf einer waagerechten Geraden.'], [/x_1/, 'Wo trifft die Gerade die Parabel? Gehe von dort senkrecht zur x-Achse und lies ab.']],
+  F01: [[/S\(/, ABL.a], [/^nach/, 'Wohin zeigt die Öffnung? Die Breite ist hier normal, deshalb ist $a=1$ oder $a=-1$.'], [/^\$f/, 'Setze alles in $a(x-d)^2+e$ ein. In der Klammer dreht sich das Vorzeichen um.']],
+  F02: [[/a\\cdot/, 'Setze die Koordinaten des Punkts für $x$ und $y$ ein.'], [/^\$a=/, 'Rechne das Quadrat aus und teile beide Seiten durch diese Zahl.']],
+  F05: [[/a\(x/, ABL.e], [/a\\cdot/, ABL.p], [/^\$a=/, ABL.l], [/a\$$/, ABL.t], [/^Probe/, SPIEGEL], [/^\$f\(x\)=.*\(/, ABL.g], [/^\$f\(x\)=/, function (l, v) { return /^\$a=/.test(v) ? ABL.g : 'Multipliziere die Klammer aus. So steht die Gleichung in der allgemeinen Form da.'; }], [/^\$f\(/, 'Mache die Probe: Setze den $x$-Wert von $P$ ein.'], [/^\$=/, 'Es muss der $y$-Wert von $P$ herauskommen.']],
+  F06: [[/S\(/, ABL.a], [/^\$P\(/, 'Lies noch einen zweiten Punkt ab, der genau auf dem Gitter liegt.'], [/a\(x/, ABL.e], [/a\\cdot/, ABL.p], [/^\$a=/, ABL.l], [/a\$$/, ABL.t], [/^Probe/, SPIEGEL], [/^\$f/, ABL.g]],
+  G01: [[/^Suche/, 'An einem Schnittpunkt haben Gerade und Parabel dieselbe Höhe.'], [/\(/, 'Lies an jedem Schnittpunkt zuerst $x$ und dann $y$ ab.']],
+  G02: [[/^\$f/, 'Setze den $x$-Wert von $P$ in die erste Funktion ein.'], [/^\$g/, 'Setze denselben $x$-Wert in die zweite Funktion ein.'], [/./, 'Vergleiche beide Ergebnisse mit dem $y$-Wert von $P$.']],
+  G03: [[/x\^2.*=.+/, function (l, v) { return v ? '' : 'An einem Schnittpunkt haben beide Graphen dieselbe Höhe. Setze die Terme gleich.'; }], [/y_i/, 'Setze jede Stelle in die Gerade ein. Das geht schneller als mit der Parabel.'], [/S_1/, 'Schreibe $x$ und $y$ als Schnittpunkt auf.'], [/S_2/, 'Genauso entsteht der zweite Schnittpunkt.']],
+  G04: [[/normiert/, 'Setze beide Terme gleich, bringe alles auf eine Seite und teile durch die Zahl vor $x^2$.'], [/R=/, 'Berechne nur die Zahl unter der Wurzel der pq-Formel. Sie heißt hier $R$.'], [/Passante/, 'Es gibt keinen gemeinsamen Punkt. Die Gerade geht an der Parabel vorbei.'], [/Tangente/, 'Es gibt genau einen gemeinsamen Punkt. Die Gerade berührt die Parabel.'], [/Sekante/, 'Es gibt zwei gemeinsame Punkte. Die Gerade schneidet die Parabel.'],
+    [/^\$x/, 'Hier ist die Wurzel $0$. Die Stelle des Berührpunkts ist also $-\\frac p2$.'], [/B\(/, 'Das ist der Berührpunkt.']],
+  H05: [[/^\$x=/, 'Die Mitte des Bogens liegt bei $x=0$. Rechne halbe Breite minus Abstand vom Ende.'], [/^\$h/, 'Setze diese Stelle in $h(x)$ ein. Das Ergebnis ist die Höhe über dem Boden.'], [/cdot100/, 'Ziehe die Höhe der Fahrbahn ab. Rechne dann Meter in Zentimeter um.'], [/^Freie/, 'Schreibe das Ergebnis mit der Einheit auf.']],
+  H08: [[/^Der höchste/, 'Der höchste Punkt ist der Scheitelpunkt. Lies ihn aus der Scheitelpunktform ab.'], [/^Nach/, 'Die erste Koordinate ist die Zeit, die zweite ist die Höhe.'], [/^Höhe beim/, 'Beim Start ist noch keine Zeit vergangen. Setze $0$ für $t$ ein.'], [/^Unterschied/, 'Ziehe die Höhe beim Start von der größten Höhe ab.'],
+    [/\(t\^2/, 'Klammere die Zahl vor $t^2$ aus den Summanden mit $t$ aus.'], [/^\$=.*\(\(/, 'Ergänze quadratisch: Aus den Summanden mit $t$ wird eine Klammer hoch $2$ minus eine Zahl.'], [/^\$=/, 'Löse die äußere Klammer auf und fasse zusammen. Das ist die Scheitelpunktform.']],
+  H09: [[/^Am Boden/, 'Am Boden ist die Höhe $0$. Setze also $0$ für $h(t)$ ein.'], [/^Setze die Zielhöhe/, 'Du suchst die Zeit zu einer bestimmten Höhe. Setze diese Höhe für $h(t)$ ein.'], [/^Bei null/, 'Die Gleichung liefert auch den Start. Danach ist nicht gefragt.'], [/^Nach/, 'Schreibe die Zeit mit der Einheit auf.'], [/Zeit/, 'Die Zeit beginnt erst beim Start. Eine negative Zeit passt nicht.']]
+};
+var ALLE = [
+  [/frac p2\\pm/, 'Schreibe die pq-Formel auf.'],
+  [/p=.*q=/, function (l, v, t) { return 'Lies $p$ und $q$ mit ihren Vorzeichen ab: $p$ steht vor $' + (t.typ === 'H09' ? 't' : 'x') + '$, $q$ ist die Zahl allein.'; }],
+  [/^\$[xt]_\{1,2\}=\\pm/, 'Ziehe die Wurzel. Denke an plus und minus.'],
+  [/^\$[xt]_\{1,2\}=.*\^2-/, 'Setze $p$ und $q$ ein. Negative Zahlen stehen dabei in Klammern.'],
+  [/^\$[xt]_\{1,2\}=/, 'Rechne unter der Wurzel zusammen.'],
+  [/<0\$ unter/, 'Aus einer negativen Zahl kannst du keine Wurzel ziehen. Es gibt keine Nullstelle.'],
+  [/^\$[xt]_1\\approx/, 'Rechne beide Werte mit dem Taschenrechner aus. Runde erst ganz am Ende.'],
+  [/^\$x_1=[^,]*(\{,\}[^,]*)?\$$/, 'Plus $0$ und minus $0$ ergeben dasselbe. Es gibt nur eine Lösung.'],
+  [/^\$[xt]_1=.*sqrt/, 'Einmal plus, einmal minus. Die Wurzel bleibt stehen, so ist das Ergebnis genau.'],
+  [/^\$[xt]_1=/, 'Rechne die Wurzel aus. Einmal steht plus davor, einmal minus.'],
+  [/^\$x\^2=/, 'Stelle so um, dass $x^2$ allein steht.'],
+  [/^\$0=/, 'Bringe alles auf eine Seite, sodass links $0$ steht.']
+];
+function satz(t, l, v) {
+  var op = v && /\| (.+)\$$/.exec(v);
+  if (op) return /^:/.test(op[1]) ? 'Teile jeden Summanden durch $' + op[1].slice(1).replace(/[()]/g, '') + '$. Dann steht $' + (t.typ === 'H09' ? 't' : 'x') + '^2$ allein.' : 'Rechne auf beiden Seiten $' + op[1] + '$. Dann steht links $0$.';
+  var L = (R[t.typ] || []).concat(ALLE), s = '';
+  for (var i = 0; i < L.length && !s; i++) if (L[i][0].test(l)) s = typeof L[i][1] === 'function' ? L[i][1](l, v, t) : L[i][1];
+  return s;
+}
+/* Eine Zeile mit Doppelpunkt gehört zur nächsten. In Wertetabellen stehen nach der ersten Stelle alle weiteren zusammen da */
+function schritte(t) {
+  var out = [], kopf = '', tab = { A05: 1, A10: 1, B09: 1 }[t.typ], stelle = 0;
+  t.sol.forEach(function (l, i) {
+    var s = satz(t, l, i ? t.sol[i - 1] : ''), wert = tab && /^\$f\(-?[\d{},]+\)/.test(l) && !/^\$d=/.test(t.sol[i - 1] || '');
+    if (/:$/.test(l)) { kopf = s; return; }
+    if (wert && ++stelle > 1) { if (stelle === 2) out.push({ bis: i + 1, satz: 'Rechne die anderen Stellen genauso. Gleicher Abstand vom Scheitelpunkt ergibt dieselbe Höhe.' }); else out[out.length - 1].bis = i + 1; return; }
+    out.push({ bis: i + 1, satz: kopf || s }); kopf = '';
+  });
+  return out;
+}
+/* Zeichnen geht nicht am Bildschirm, verstehen lässt es sich hier trotzdem */
+var DAZU = { 1: ['A05', 'B09'] };
+var typen = function (b) { var l = Q.typen(b); return M.types.filter(function (x) { return l.indexOf(x.id) >= 0 || (DAZU[b] || []).indexOf(x.id) >= 0; }).map(function (x) { return x.id; }); };
+var stufe = function (id, d) { var D = Q.TYP[id]; return D && D.max !== undefined ? Math.min(d, D.max) : d; };
+var eine = function (id, d, tr, seed) { return Q.TYP[id] ? Q.eine(id, d, tr, seed) : M.oneTask(id, d, tr, seed); };
+var BLOCK = function (id) { for (var b = 1; b < 7; b++) if (typen(b).indexOf(id) >= 0) return b; return 0; };
+return { BLOCK: BLOCK, PLAN: PLAN, frage: frage, antwort: antwort, schritte: schritte, typen: typen, stufe: stufe, eine: eine };
+})();
+if (typeof module !== 'undefined') module.exports = MTV;
 function controls(){
   auswahl(MT.blocks.map((n,i)=>[i,n]));
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl;
+  $('anl').checked=anl;wegWahl();
 }
 function regen(){
+  if(weg!=='p'){controls();frisch();return}
   view='A';delete st.previous;st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
   controls();build();
@@ -3417,6 +4110,106 @@ function sheetClick(e,x){
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/* Quadratische Funktionen · Wege: Üben (auf Papier, am Bildschirm) · Verstehen · Testen. Aufbau wie bei „Gleichungen lösen“.
+   weg: v verstehen, p auf Papier, b am Bildschirm, t testen. data-m an einem Element nennt die Wege, in denen es zu sehen ist.
+   Läuft in der Seite und nutzt deren st, figure, helpFig, solHTML, text, films, mount, filmOf, controls und build */
+let weg='p',uebWeg='p',testN=5,wb=0,wt=null;      // wb, wt: Bereich und Aufgabentyp am Bildschirm und im Test (null = alle Typen)
+const zufall=()=>Math.floor(Math.random()*1e6),$v=s=>$('ve').querySelector(s);
+/* Zeilen, die nur aus einer Formel bestehen, stehen groß für sich */
+const frage=q=>q.split('\n').map(z=>/^\$[^$]*\$\.?$/.test(z)?`<span class="ff">${KM(z.replace(/\.$/,''))}</span>`:`<span class="fz">${KM(z)}</span>`).join('');
+const aufgabe=(t,hilfe)=>{
+  const a=MTQ.aufgabe(t),D=MTQ.TYP[t.typ],s=hilfe&&skizzeZu(t),bild=s?MTH.figHTML(s.svg):t.graph?MTH.figHTML(figure(t,false).svg):'';
+  return {...a,t,tr:st.tr,d:MTV.stufe(t.typ,st.d),text:frage(a.q),formel:bild,kurz:frage(a.q)+bild,
+    hinweis:(/^(C01|E13|G01|B0[12567]|C06|E01|F01)$/.test(t.typ)?'Trage deine Antwort ein.':'Rechne auf Papier und tippe dein Ergebnis ein.')+(a.hinweis?' '+KM(a.hinweis):'')+(st.tr&&st.d===2&&D.menge?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':'')+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
+};
+const wahl=()=>wt||wb, wahlName=()=>wt?MT.byId[wt].name:wb?MT.blocks[wb]:'Quadratische Funktionen';
+const teile={KM,pruefe:(a,n,ein)=>MTQ.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+solHTML(a.t.sol)};
+let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinander
+const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTQ.testAufgaben(wahl(),st.d,st.tr,1,zufall())[0];if(wt?t.q+JSON.stringify(t.giv)!==letzte:t.typ!==letzte.slice(0,3))break}letzte=wt?t.q+JSON.stringify(t.giv):t.typ;return aufgabe(t,true)}});
+const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
+  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du.',
+  aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  danach:[['Erklärung ansehen',()=>{vB=wb;vT=wt||MTV.typen(wb||1)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
+
+/* Verstehen: Überblick „Was ist dein erster Schritt?“ oder ein Aufgabentyp mit Beispiel in Schritten */
+let vB=0,vT='B07',vt=null,vs=null,vk=0,vq=null;
+const absatz=t=>t.split('\n').map(z=>'<p>'+KM(z)+'</p>').join('');
+const beispiel=()=>{vt=MTV.eine(vT,MTV.stufe(vT,st.d),st.tr,zufall());vs=MTV.schritte(vt);vk=0};
+function verstehen(){if(vB){if(MT.byId[vT].block!==vB&&!MTV.typen(vB).includes(vT))vT=MTV.typen(vB)[0];beispiel();typZeig()}else{if(!vq)vq=MTV.frage(st.d,Math.random);planZeig()}}
+function planZeig(){
+  const r=vq.a,ok=r&&r.ok;
+  $('ve').innerHTML='<h2>Was ist gesucht, was ist der erste Schritt?</h2><p>Bei quadratischen Funktionen gibt es nur wenige Fragen. Lies zuerst, was gesucht ist. Dann weißt du, wie du anfängst. Klicke auf eine Zeile für die Erklärung.</p><ol class="ve-p q">'+
+    MTV.PLAN.map((p,i)=>`<li><button type="button" data-v="${i}"><span>${KM(p.f)}</span><b>${KM(p.s)}</b></button></li>`).join('')+'</ol>'+
+    '<h3>Probiere es aus</h3><p>Was ist bei dieser Aufgabe der erste Schritt? Du musst nicht rechnen.</p><div class="ei-t ve-q">'+frage(vq.q)+'</div><div class="seg">'+
+    MTV.PLAN.map((p,i)=>`<button type="button" data-q="${i}" aria-pressed="${vq.g===i}"${ok?' disabled':''}>${KM(p.k)}</button>`).join('')+'</div><div class="ei-r" aria-live="polite">'+
+    (!r?'':ok?'<p class="ei-ok">Richtig!</p><div class="ei-x">'+absatz(r.text)+'</div>':'<div class="ei-s">'+absatz(r.text)+'</div>')+
+    '</div><div class="ei-b"><button type="button" class="btn'+(ok?'':' o')+'" data-b="rate">'+(ok?'Nächste Aufgabe':'Andere Aufgabe')+'</button></div>'+
+    '<h3>Animationen</h3><p>Hier siehst du, wie sich Parabeln verändern und wo die Regeln herkommen.</p><div class="ei-b">'+films.map((b,i)=>`<button type="button" class="btn o" data-f="${i}">${esc(b.textContent)}</button>`).join('')+'</div>';
+}
+function typZeig(){
+  const b=MT.byId[vT],d=MTV.stufe(vT,st.d),k=KASTEN[vT],s=typeof k==='function'?k(d,st.tr):k,f=filmOf(vt),tippt=!!MTQ.TYP[vT];
+  $('ve').innerHTML=`<h2>${esc(MT.blocks[vB])}</h2><div class="seg" role="group" aria-label="Aufgabentyp">${MTV.typen(vB).map(id=>`<button type="button" data-t="${id}" aria-pressed="${id===vT}">${KM(MT.byId[id].name)}</button>`).join('')}</div>`+
+    `<h3>So gehst du vor</h3><ol>${s.map(x=>'<li>'+KM(x)+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(b.trap)}</div>`+
+    (f<0?'':`<div class="ei-b"><button type="button" class="btn o" data-f="${f}">Animation ansehen: ${esc(films[f].textContent)}</button></div>`)+
+    `<h3>Beispiel in Schritten</h3><div class="ei-t">${frage(aufgabentext(vt))}</div><div id="vS"></div>`+
+    `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button>${tippt?'<button type="button" class="btn o" data-b="ueben">Am Bildschirm üben</button><button type="button" class="btn o" data-b="test">Test machen</button>':''}</div>`;
+  schrittZeig();
+}
+function schrittZeig(){
+  const n=vs.length,ende=vk>=n-1;
+  $('vS').innerHTML=`<div class="satz" aria-live="polite"><small>Schritt ${vk+1} von ${n}</small>${KM(vs[vk].satz)}</div>`+
+    `<div class="ei-b"><button type="button" class="btn o" data-b="zur"${vk?'':' disabled'}>Zurück</button>${ende?'':'<button type="button" class="btn" data-b="vor">Nächster Schritt</button>'}<button type="button" class="btn${ende?'':' o'}" data-b="neu">Anderes Beispiel</button></div>`+      // Knöpfe über der Rechnung: So bleiben sie beim Weiterklicken an ihrem Platz
+    `<div class="out">${helpFig(vt,ende)}<div class="sol">${solHTML(vt.sol.slice(0,vs[vk].bis))}</div></div>`;
+}
+$('ve').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.b,D=b.dataset;
+  if(D.v){vT=MTV.PLAN[+D.v].typ;vB=MTV.BLOCK(vT);controls();verstehen();scrollTo(0,0);return}
+  if(D.t){vT=D.t;verstehen();$v(`[data-t=${vT}]`).focus({preventScroll:true});return}
+  if(D.f){const i=+D.f;MTH.film({title:films[i].textContent,anim:el=>mount(el,i)});return}
+  if(D.q){vq.g=+D.q;vq.a=MTV.antwort(vq,vq.g);planZeig();$v(vq.a.ok?'[data-b=rate]':`[data-q="${vq.g}"]`).focus({preventScroll:true});return}
+  if(a==='rate'){const alt=vq.r;do vq=MTV.frage(st.d,Math.random);while(vq.r===alt);planZeig();$v('[data-q]').focus({preventScroll:true})}
+  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();($v(`#vS [data-b=${a}]:not(:disabled)`)||$v(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='neu'){beispiel();typZeig();($v('#vS [data-b=vor]')||$v('#vS [data-b=neu]')).focus({preventScroll:true})}
+  if(a==='test'||a==='ueben'){if(!te.laeuft()&&wt!==vT){wb=vB;wt=vT;te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
+  if(a==='blatt'){st.choice=MT.byId[vT].choice;st.seed=random();geh('p')}
+};
+
+/* Einstellungen links, die nur zu diesen Wegen gehören; aufgerufen von controls() */
+function wegWahl(){
+  seg('sG',['Überblick',...MT.blocks.slice(1)],()=>vB,i=>{vB=i;controls();verstehen()});
+  seg('sB2',MT.blocks,()=>wb,i=>{wb=i;wt=null;controls();frisch()});
+  const ids=wb?MTQ.typen(wb):[];
+  $('bTyp2').hidden=!ids.length;$('tTyp2').textContent=wt?MT.byId[wt].name:'alle Aufgabentypen';
+  seg('sTyp2',['Alle',...ids.map(id=>MT.byId[id].name)],()=>ids.indexOf(wt)+1,i=>{wt=i?ids[i-1]:null;controls();frisch()});
+  seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
+}
+function frisch(){if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
+function geh(w){
+  if(w===weg)return;
+  if(weg==='p'){
+    MTH.close();
+    if('bt'.includes(w)&&!te.laeuft()){const o=single(),b=block();if(b!==wb||o){wb=b;wt=o&&MTQ.TYP[o.id]?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
+  }
+  weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
+  document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
+  wegCtl();controls();
+  if(w==='p')build();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
+  if(scrollY>200)scrollTo(0,0);
+}
+function wegCtl(){
+  if('pb'.includes(weg))uebWeg=weg;
+  seg('sWeg',['Üben','Verstehen','Testen'],()=>weg==='v'?1:weg==='t'?2:0,i=>geh([uebWeg,'v','t'][i]));
+  seg('sUeb',['Auf Papier','Am Bildschirm'],()=>weg==='b'?1:0,i=>geh('pb'[i]));
+}
+/* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &bereich=1 bis 6 oder &typ=E07 wählt die Aufgaben */
+function wegStart(suche){
+  const q=new URLSearchParams(suche),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')],b=+q.get('bereich'),t=q.get('typ');
+  wegCtl();if(!w)return;
+  if(MT.byId[t]&&MTV.BLOCK(t)){vT=t;vB=MTV.BLOCK(t)}else if(MT.blocks[b]&&b){vB=b;vT=MTV.typen(b)[0]}
+  geh(w);
+  if(w!=='v'&&(t||b)){wb=vB;wt=MTQ.TYP[t]?t:null;controls();frisch()}
+}
+const AUF=location.search;
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);
@@ -3436,6 +4229,7 @@ MTC.themeCtl();controls();
 if(!sheet)build();
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
+wegStart(AUF);
 }
 </script>
 </body>

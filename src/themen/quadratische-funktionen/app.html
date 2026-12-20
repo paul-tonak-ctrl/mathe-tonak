@@ -10,6 +10,7 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -41,20 +42,29 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+<div class="weg"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
-  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details>
+  <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
+  <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div class="seg" id="sB2"></div>
+  <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div></details></div>
+  <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
-  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <div data-m="t" class="anz" hidden><h3>Anzahl Aufgaben</h3><div class="seg" id="sN"></div></div>
+  <div data-m="p" class="anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
-  <div class="msg" id="mOpen"></div>
+  <div class="msg" id="mOpen"></div></div>
 </aside>
 
 <main>
+<section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
+<section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
+<section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -68,9 +78,9 @@
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button><button>Quadratische Ergänzung</button><button>Schrittregel</button><button>Linearfaktoren</button><button>Zwei Parabeln</button><button>Fläche maximieren</button></div>
 /*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -90,6 +100,7 @@
 </script>
 <script>
 /*GEN*/
+/*@include shared/eintippen.js*/
 </script>
 <script>
 {
@@ -119,15 +130,18 @@ const title=()=>single()?.name||MT.blocks[st.choice];
 /*@include themen/quadratische-funktionen/kasten.js*/
 for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
 /*@include shared/kasten.js*/
+/*@include themen/quadratische-funktionen/antworten.js*/
+/*@include themen/quadratische-funktionen/verstehen.js*/
 function controls(){
   auswahl(MT.blocks.map((n,i)=>[i,n]));
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl;
+  $('anl').checked=anl;wegWahl();
 }
 function regen(){
+  if(weg!=='p'){controls();frisch();return}
   view='A';delete st.previous;st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
   controls();build();
@@ -271,7 +285,10 @@ function sheetClick(e,x){
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/*@include themen/quadratische-funktionen/wege.js*/
+const AUF=location.search;
 /*@include shared/blatt-oeffnen.js*/
+wegStart(AUF);
 }
 </script>
 </body>

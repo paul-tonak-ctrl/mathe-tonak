@@ -111,7 +111,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [~] **Üben am Bildschirm**: Ergebnis eintippen mit Hilfe in vier Stufen. Gleichungen lösen mit der pq-Formel ist gebaut (20.12.2026). **(P)** Ausprobieren, am besten auch mit einer Schülerin oder einem Schüler
 - [~] **Verstehen, Üben, Testen** bei Gleichungen lösen (20.12.2026): Verfahren finden, Beispiele in Schritten, Animation „Zwei, eine oder keine Lösung?“, Test mit Auswertung. **(P)** Texte und Aufbau ansehen
 - [~] Eintippen und Testen für Nullprodukt, Umstellen, Ausklammern und Substitution, dazu „Gemischt“ (20.12.2026). **(P)** Tipps ansehen
-- [ ] Üben, Verstehen, Testen auf andere Themen übertragen
+- [~] Üben, Verstehen, Testen bei Quadratische Funktionen, Klasse 9 (20.12.2026). **(P)** Überblick, Beispiele und Tipps ansehen
+- [ ] Üben, Verstehen, Testen auf die übrigen Themen übertragen
 - [x] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
 - [x] **Auge in Stufen** (20.12.2026) – Grundlagen-Training und Terme: erst der erste Schritt, dann die ganze Lösung
 - [x] **Einzellösungen am Blatt** (18.12.2026) – Mit dem Auge lässt sich jede Teilaufgabe unabhängig kontrollieren, auch im Grundlagen-Training. „Neues Blatt“ startet ohne Lösungen. Druck und PDF folgen der gewählten Blattansicht.

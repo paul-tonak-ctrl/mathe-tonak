@@ -12,6 +12,9 @@
 .ei-e label i{font-family:KaTeX_Math,serif;font-size:1.15em}.ei-e sub{font-size:.65em}
 .ei-e input{width:128px;min-height:46px;border:1px solid var(--mut);border-radius:8px;padding:6px 10px;font-size:20px;background:transparent}
 .ei-e input:disabled,.ei .seg button:disabled{opacity:1}.ei-e .btn:disabled{opacity:.4;cursor:default}
+.ei-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:20px;white-space:nowrap}.ei-g[hidden]{display:none}.ei-g span:empty{display:none}
+.ei-g input{width:92px}.ei-g input.lang{width:min(300px,62vw)}.ei-e:empty{display:none}.ei-e+.ei-a{margin-top:14px}
+.ei-t p{margin:6px 0}.ei-t .ff{font-size:24px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.ei-f:empty{display:none}.ei-f .fig,.te-f .fig{max-width:420px;font-size:16px}
 .ei-w{font-size:20px;min-width:46px}
 .ei-a{margin:0 0 6px;color:var(--mut);font-size:15px}
 .ei-h{color:var(--mut);font-size:15px;margin:10px 0 0}
@@ -45,3 +48,9 @@
 .te-f{font-size:20px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
 .te-a details{margin-top:8px}.te-a summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2)}.te-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media(max-width:600px){.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
+/* Aufgaben mit mehreren Zeilen und Überblick mit zwei Spalten (Quadratische Funktionen) */
+.fz{display:block}.ei-g.zl{flex-basis:100%}.ff{display:block;font-size:24px;line-height:1.5;overflow-x:auto;overflow-y:hidden}
+.ve-p.q button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.ve-p.q b{font-weight:500}.ve-q{margin:10px 0 14px}
+@media(max-width:600px){.ve-p.q button{grid-template-columns:minmax(0,1fr)}.ve-p.q button>:nth-child(n){grid-column:1}.ff{font-size:20px}}
+.ei-f .fig .pg,.te-f .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ei-f .fig svg,.te-f .fig svg{display:block;width:100%!important;height:auto!important}.ei-f .fig table.wt,.te-f .fig table.wt{width:100%!important}
+.ei-f:has(.fig){overflow:visible;margin-top:14px}.ve #vS{margin-top:14px}
