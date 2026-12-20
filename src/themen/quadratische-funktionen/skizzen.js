@@ -22,7 +22,12 @@ function skizzeZu(t,fertig){
   const g=t.giv;
   if(t.bruecke)return {svg:brueckenBild(t.bruecke,fertig),text:brueckenText};
   switch(t.typ){
-    case 'H12':return MTZ.zaun(4*(2*g.n+g.k),fertig,'Mauer');
+    case 'H12':{
+      if(t.l===2)return MTZ.zaun(g.Z,fertig,'Mauer',{x:g.x,y:g.Z-3*g.x});
+      const s=MTZ.zaun(4*(2*g.n+g.k),fertig,'Mauer');
+      if(!t.l)s.text=MTZ.text('Der ganze Zaun reicht für drei Seiten. An der Mauer steht kein Zaun.','die Länge x, bei der die Fläche am größten ist, dazu die dritte Seite und die Fläche.','Welcher Punkt der Parabel gehört zur größten Fläche? Was bleibt vom Zaun für die dritte Seite?','Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.');
+      return s;
+    }
     case 'H06':{const halb=g.k+2,hoehe=g.J*halb*halb;return MTZ.breite({mitte:t.l?g.n:0,halb,hoehe,k:g.k,ziel:hoehe-g.J*g.k*g.k},fertig)}
     case 'H05':{
       const abstand=t.l?{weite:2*g.w,rand:g.w-g.x}:{mitte:g.x};

@@ -4690,15 +4690,19 @@ function bogen(sockel = 0, wo = 22) {
 const achse = () => pfad(`M6 ${G}H332`, C.boden, 2.5) + pfad(`M325 ${G - 5}L333 ${G}L325 ${G + 5}`, C.boden, 2.5) + t(322, G - 9, 'x', { a: 'end', i: 1 });
 
 /* Zaun an einer Mauer: x = Länge der beiden Seiten, die von der Mauer weggehen. Absichtlich nicht im Verhältnis der Lösung gezeichnet */
-function zaun(u, fertig, mauer) {
-  const x = u / 4, L = 92, R = 248, O = 44, U = 160, ja = { c: C.rot, f: 1 };
+/* trenn: { x, y } = ein dritter Zaun teilt die Fläche (beste Maße x und y) */
+function zaun(u, fertig, mauer, trenn) {
+  const x = trenn ? trenn.x : u / 4, y = trenn ? trenn.y : 2 * x, L = 92, R = 248, O = 44, U = 160, ja = { c: C.rot, f: 1 };
   let h = `<rect x="14" y="20" width="312" height="${O - 20}" fill="#d9d3ca"/>` + t(170, 38, mauer, { a: 'middle', c: C.grau, g: 15 });
   h += `<rect x="${L}" y="${O}" width="${R - L}" height="${U - O}" fill="#eef6ea"/>` + pfad(`M${L} ${O}V${U}H${R}V${O}`, C.gruen, 5);
   h += t(L - 12, 107, fertig ? z(x) + ' m' : 'x', { a: 'end', c: fertig ? C.rot : C.gruen, f: 1 }) + t(R + 12, 107, fertig ? z(x) + ' m' : 'x', { c: fertig ? C.rot : C.gruen, f: 1 });
-  h += t(170, U + 24, fertig ? z(2 * x) + ' m' : '?', { a: 'middle', ...ja }) + t(170, 98, 'Fläche', { a: 'middle', c: C.grau, g: 15 }) + t(170, 120, fertig ? z(2 * x * x) + ' m²' : 'möglichst groß', { a: 'middle', c: fertig ? C.rot : C.grau, f: fertig });
+  h += t(170, U + 24, fertig ? z(y) + ' m' : '?', { a: 'middle', ...ja });
+  if (trenn) h += strich(170, O, 170, U, C.gruen, 5) + t(180, 107, fertig ? z(x) + ' m' : 'x', { c: fertig ? C.rot : C.gruen, f: 1 }) + t(170, U + 72, 'ganze Fläche: ' + (fertig ? z(x * y) + ' m²' : 'möglichst groß'), { a: 'middle', c: fertig ? C.rot : C.grau, f: fertig });
+  else h += t(170, 98, 'Fläche', { a: 'middle', c: C.grau, g: 15 }) + t(170, 120, fertig ? z(x * y) + ' m²' : 'möglichst groß', { a: 'middle', c: fertig ? C.rot : C.grau, f: fertig });
   h += t(170, U + 48, `Zaun insgesamt: ${z(u)} m`, { a: 'middle', c: C.gruen, f: 1 });
-  return { svg: svg(208, `Rechteck an einer ${mauer}, drei Seiten eingezäunt, Zaun insgesamt ${z(u)} Meter. ` + (fertig ? `Seiten ${z(x)} Meter und ${z(2 * x)} Meter.` : 'Zwei Seiten sind x lang, die dritte ist gesucht.'), h),
-    text: text(`Der ganze Zaun reicht für drei Seiten. An der ${mauer} steht kein Zaun.`, 'Wie lang ist die dritte Seite, wenn die beiden anderen x Meter lang sind? Schreibe sie mit x.', 'Wie rechnest du damit die Fläche aus? Für welches x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.') };
+  return { svg: svg(trenn ? 232 : 208, `Rechteck an einer ${mauer}, drei Seiten eingezäunt${trenn ? ', ein weiterer Zaun teilt es' : ''}, Zaun insgesamt ${z(u)} Meter. ` + (fertig ? `Seiten ${z(x)} Meter und ${z(y)} Meter.` : `${trenn ? 'Drei Zäune' : 'Zwei Seiten'} sind x lang, ${trenn ? 'der vierte' : 'die dritte'} ist gesucht.`), h),
+    text: trenn ? text(`Der ganze Zaun reicht für vier Stücke. An der ${mauer} steht kein Zaun.`, 'Wie lang ist der vierte Zaun, wenn die drei gleichen x Meter lang sind? Schreibe ihn mit x.', 'Wie rechnest du damit die Fläche aus? Für welche ganze Zahl x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.')
+      : text(`Der ganze Zaun reicht für drei Seiten. An der ${mauer} steht kein Zaun.`, 'Wie lang ist die dritte Seite, wenn die beiden anderen x Meter lang sind? Schreibe sie mit x.', 'Wie rechnest du damit die Fläche aus? Für welches x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.') };
 }
 /* Breite der Öffnung in einer Höhe. b: { mitte, halb, hoehe, k, ziel } */
 function breite(b, fertig) {

@@ -146,7 +146,16 @@ function check(t,quad){
         if(l===2){const [B,H,F]=zahlen;assert(q.includes('Rahmen')&&v>0);return eq((B+2*v)*(H+2*v),F)}
         eq(v[1]-v[0],zahlen[1]);return eq(v[0]*v[1],zahlen[0]);
       }
-      case 'H12':eq(2*v[0]+v[1],4*(2*n+k));eq(v[2],v[0]*v[1]);return eq(v[1],2*v[0]);
+      case 'H12':{
+        // Beste Maße unabhängig suchen: Basis und Standard mit zwei, Experte mit drei gleichen Zäunen in ganzen Metern
+        const Z=+q.match(/(\d+) m Zaun/)[1],m=l===2?3:2;
+        assert.equal(q.includes('A(x)='),l===0);assert.equal(q.includes('ganze Meter'),l===2);
+        if(l===0)for(const x of [1,v[0],7])eq(lies(q.split('\n')[1].replace('A(x)','f(x)').replace(/\.$/,''))[1](x),x*(Z-2*x));
+        let best=[0,0,0],zweite=0;
+        for(let x=1;m*x<Z;x++){const F=x*(Z-m*x);if(F>best[2]){zweite=best[2];best=[x,Z-m*x,F]}else zweite=Math.max(zweite,F)}
+        assert(best[2]>zweite,'zwei gleich gute Lösungen');if(l===2)assert(Z%6);
+        return eq(v,best);
+      }
       case 'H14':return eq(v,giv.err<=.3);
       case 'I04':return eq(v,!!pos);
       default:assert.fail(typ);

@@ -2432,7 +2432,17 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out('Ein Rechteck hat einen Flächeninhalt von '+n*(n+k)+' cm². Eine Seite ist '+k+' cm länger als die andere. Wie lang sind die beiden Seiten?',[n,n+k],'Kürzere Seite '+M('x')+', längere Seite '+M('x+'+k)+':',M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
     }
     case 'H12':{
+      // Basis: Term der Fläche gegeben. Standard: selbst aufstellen. Experte: Trennzaun und nur ganze Meter.
       const w=2*n+k;
+      if(l===0)return {...out('Mit '+4*w+' m Zaun wird ein rechteckiges Beet an einer Mauer eingezäunt. An der Mauer ist kein Zaun nötig. Das Beet reicht '+M('x')+' Meter von der Mauer weg. Seine Fläche in m² ist\n'+M('A(x)='+sp(-2,w,2*w*w))+'.\nWie groß ist die Fläche höchstens? Wie lang sind dann die Seiten?',[w,2*w,2*w*w],
+        'Die größte Fläche steht am Scheitelpunkt:',M(pt(w,2*w*w,'S')),'Das Beet reicht '+w+' m von der Mauer weg. Zwei Seiten sind so lang. Für die dritte bleiben:',M(4*w+'-2\\cdot '+w+'='+2*w)+' m','Die Seiten sind '+w+' m und '+2*w+' m lang, die Fläche ist höchstens '+2*w*w+' m².'),tip:'Welcher Punkt der Parabel gehört zur größten Fläche?'};
+      if(l===2){
+        const Z=pick([20,22,26,28,32,34,38,40,44,46,50,52,56,58,62,64]),u=Math.floor(Z/6),F=x=>x*(Z-3*x),x=F(u)>F(u+1)?u:u+1,A=v=>M('A('+v+')='+v+'\\cdot('+Z+'-'+3*v+')='+F(v));
+        Object.assign(giv,{Z,x});
+        return {...out('An einer Mauer wird ein rechteckiges Gehege eingezäunt. Ein weiterer Zaun, der von der Mauer weg verläuft, teilt es in zwei Teile. An der Mauer ist kein Zaun nötig. Insgesamt gibt es '+Z+' m Zaun, und alle Längen sollen ganze Meter sein. Bei welchen Seitenlängen ist die Fläche am größten?',[x,Z-3*x,F(x)],
+          'Drei Zäune sind '+M('x')+' lang, der vierte '+M(Z+'-3x')+':',M('A(x)=x\\cdot('+Z+'-3x)'),'Die Fläche ist null bei '+M('x=0')+' und bei '+M('x=\\frac{'+Z+'}{3}')+'. Der Scheitelpunkt liegt genau dazwischen:',M('x=\\frac{'+Z+'}{6}\\approx '+N(+(Z/6).toFixed(1))),'Vergleiche die ganzen Zahlen daneben:',A(u),A(u+1),
+          'Vierter Zaun: '+M(Z+'-3\\cdot '+x+'='+(Z-3*x)),x+' m mal '+(Z-3*x)+' m, die Fläche ist '+F(x)+' m².'),tip:'Wie viele Zäune sind gleich lang?'};
+      }
       return out('Mit '+4*w+' m Zaun soll ein rechteckiges Beet an einer Mauer eingezäunt werden. An der Mauer ist kein Zaun nötig. Bei welchen Seitenlängen ist die Fläche am größten?',[w,2*w,2*w*w],'Zwei Seiten sind '+M('x')+' lang, die dritte '+M(4*w+'-2x')+'.',M('0<x<'+2*w),M('A(x)=x\\cdot('+4*w+'-2x)'),M('=-2x^2+'+4*w+'x'),M('=-2(x^2-'+2*w+'x)'),M('=-2((x-'+w+')^2-'+w*w+')'),M('='+sp(-2,w,2*w*w)),M(pt(w,2*w*w,'S')),'Dritte Seite: '+M(4*w+'-2\\cdot '+w+'='+2*w),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
     }
     case 'I04':{
@@ -3278,6 +3288,7 @@ var KASTEN = {
   H02: d => d === 2 ? ['Schreibe für jeden Ursprung den Scheitelpunkt $S(d|e)$ auf.', 'Berechne $a$ mit einem Fußpunkt und setze beides in $a(x-d)^2+e$ ein.', 'Vergleiche die beiden Gleichungen.'] : [d ? 'Lege den Ursprung so, dass der Bogen links und rechts der y-Achse gleich aussieht.' : 'Der Ursprung liegt in der Mitte. Bis zu jedem Fußpunkt ist es die halbe Breite.', 'Die Fußpunkte liegen am Boden, dort ist $y=0$. Der Scheitelpunkt liegt in der Mitte.'],
   H10: d => d ? ['Setze die Höhe für $h(t)$ ein und löse nach $t$ auf. Du bekommst zwei Zeiten.', 'Zwischen diesen beiden Zeiten liegt der Graph höher.', d === 2 ? 'Prüfe, welchen Teil davon die Kamera filmt. Ziehe dann Anfang und Ende voneinander ab.' : 'Die Dauer ist der Unterschied der beiden Zeiten.'] : ['Suche die Höhe auf der senkrechten Achse und gehe waagerecht zum Graphen.', 'Gehe von beiden Schnittpunkten senkrecht nach unten und lies die Zeiten ab.'],
   H11: d => [['Die Fläche eines Quadrats ist Seite mal Seite, also $x^2$.', 'Setze sie gleich der gegebenen Fläche und ziehe die Wurzel.'], ['Die kürzere Seite heißt $x$. Schreibe die längere mit $x$ auf.', 'Länge mal Breite ist die Fläche. Bringe alles auf eine Seite und löse mit der pq-Formel.'], ['Der Rahmen hat die Breite $x$. Breite und Höhe wachsen beide um $2x$.', 'Breite mal Höhe ist die ganze Fläche. Löse die Klammern auf, bringe alles auf eine Seite und löse mit der pq-Formel.']][d].concat('Eine Länge ist nie negativ.'),
+  H12: d => [['Die größte Fläche steht am Scheitelpunkt $S(d|e)$: $d$ ist die Stelle, $e$ die Fläche.', 'Berechne die dritte Seite: ganzer Zaun minus die beiden gleichen Seiten.'], ['Nenne die beiden gleichen Seiten $x$. Schreibe die dritte Seite mit $x$ auf.', 'Multipliziere die Seiten und bringe den Term in Scheitelpunktform.', 'Der Scheitelpunkt zeigt die beste Länge und die größte Fläche.'], ['Drei Zäune sind gleich lang und heißen $x$. Schreibe den vierten mit $x$ auf.', 'Der Scheitelpunkt liegt in der Mitte zwischen den Nullstellen von $A(x)$.', 'Liegt er nicht bei einer ganzen Zahl, vergleiche die ganzen Zahlen links und rechts davon.']][d],
   G01: d => [...(d ? ['Zeichne die Gerade ein: Start auf der y-Achse, dann die Steigung abtragen.'] : ['Suche die Stellen, an denen sich Gerade und Parabel treffen.']), 'Lies an jedem Schnittpunkt $x$ und $y$ ab und schreibe ihn als Punkt auf.'],
   G02: ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.'],
   G03: ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],
@@ -3931,15 +3942,19 @@ function bogen(sockel = 0, wo = 22) {
 const achse = () => pfad(`M6 ${G}H332`, C.boden, 2.5) + pfad(`M325 ${G - 5}L333 ${G}L325 ${G + 5}`, C.boden, 2.5) + t(322, G - 9, 'x', { a: 'end', i: 1 });
 
 /* Zaun an einer Mauer: x = Länge der beiden Seiten, die von der Mauer weggehen. Absichtlich nicht im Verhältnis der Lösung gezeichnet */
-function zaun(u, fertig, mauer) {
-  const x = u / 4, L = 92, R = 248, O = 44, U = 160, ja = { c: C.rot, f: 1 };
+/* trenn: { x, y } = ein dritter Zaun teilt die Fläche (beste Maße x und y) */
+function zaun(u, fertig, mauer, trenn) {
+  const x = trenn ? trenn.x : u / 4, y = trenn ? trenn.y : 2 * x, L = 92, R = 248, O = 44, U = 160, ja = { c: C.rot, f: 1 };
   let h = `<rect x="14" y="20" width="312" height="${O - 20}" fill="#d9d3ca"/>` + t(170, 38, mauer, { a: 'middle', c: C.grau, g: 15 });
   h += `<rect x="${L}" y="${O}" width="${R - L}" height="${U - O}" fill="#eef6ea"/>` + pfad(`M${L} ${O}V${U}H${R}V${O}`, C.gruen, 5);
   h += t(L - 12, 107, fertig ? z(x) + ' m' : 'x', { a: 'end', c: fertig ? C.rot : C.gruen, f: 1 }) + t(R + 12, 107, fertig ? z(x) + ' m' : 'x', { c: fertig ? C.rot : C.gruen, f: 1 });
-  h += t(170, U + 24, fertig ? z(2 * x) + ' m' : '?', { a: 'middle', ...ja }) + t(170, 98, 'Fläche', { a: 'middle', c: C.grau, g: 15 }) + t(170, 120, fertig ? z(2 * x * x) + ' m²' : 'möglichst groß', { a: 'middle', c: fertig ? C.rot : C.grau, f: fertig });
+  h += t(170, U + 24, fertig ? z(y) + ' m' : '?', { a: 'middle', ...ja });
+  if (trenn) h += strich(170, O, 170, U, C.gruen, 5) + t(180, 107, fertig ? z(x) + ' m' : 'x', { c: fertig ? C.rot : C.gruen, f: 1 }) + t(170, U + 72, 'ganze Fläche: ' + (fertig ? z(x * y) + ' m²' : 'möglichst groß'), { a: 'middle', c: fertig ? C.rot : C.grau, f: fertig });
+  else h += t(170, 98, 'Fläche', { a: 'middle', c: C.grau, g: 15 }) + t(170, 120, fertig ? z(x * y) + ' m²' : 'möglichst groß', { a: 'middle', c: fertig ? C.rot : C.grau, f: fertig });
   h += t(170, U + 48, `Zaun insgesamt: ${z(u)} m`, { a: 'middle', c: C.gruen, f: 1 });
-  return { svg: svg(208, `Rechteck an einer ${mauer}, drei Seiten eingezäunt, Zaun insgesamt ${z(u)} Meter. ` + (fertig ? `Seiten ${z(x)} Meter und ${z(2 * x)} Meter.` : 'Zwei Seiten sind x lang, die dritte ist gesucht.'), h),
-    text: text(`Der ganze Zaun reicht für drei Seiten. An der ${mauer} steht kein Zaun.`, 'Wie lang ist die dritte Seite, wenn die beiden anderen x Meter lang sind? Schreibe sie mit x.', 'Wie rechnest du damit die Fläche aus? Für welches x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.') };
+  return { svg: svg(trenn ? 232 : 208, `Rechteck an einer ${mauer}, drei Seiten eingezäunt${trenn ? ', ein weiterer Zaun teilt es' : ''}, Zaun insgesamt ${z(u)} Meter. ` + (fertig ? `Seiten ${z(x)} Meter und ${z(y)} Meter.` : `${trenn ? 'Drei Zäune' : 'Zwei Seiten'} sind x lang, ${trenn ? 'der vierte' : 'die dritte'} ist gesucht.`), h),
+    text: trenn ? text(`Der ganze Zaun reicht für vier Stücke. An der ${mauer} steht kein Zaun.`, 'Wie lang ist der vierte Zaun, wenn die drei gleichen x Meter lang sind? Schreibe ihn mit x.', 'Wie rechnest du damit die Fläche aus? Für welche ganze Zahl x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.')
+      : text(`Der ganze Zaun reicht für drei Seiten. An der ${mauer} steht kein Zaun.`, 'Wie lang ist die dritte Seite, wenn die beiden anderen x Meter lang sind? Schreibe sie mit x.', 'Wie rechnest du damit die Fläche aus? Für welches x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.') };
 }
 /* Breite der Öffnung in einer Höhe. b: { mitte, halb, hoehe, k, ziel } */
 function breite(b, fertig) {
@@ -4176,7 +4191,12 @@ function skizzeZu(t,fertig){
   const g=t.giv;
   if(t.bruecke)return {svg:brueckenBild(t.bruecke,fertig),text:brueckenText};
   switch(t.typ){
-    case 'H12':return MTZ.zaun(4*(2*g.n+g.k),fertig,'Mauer');
+    case 'H12':{
+      if(t.l===2)return MTZ.zaun(g.Z,fertig,'Mauer',{x:g.x,y:g.Z-3*g.x});
+      const s=MTZ.zaun(4*(2*g.n+g.k),fertig,'Mauer');
+      if(!t.l)s.text=MTZ.text('Der ganze Zaun reicht für drei Seiten. An der Mauer steht kein Zaun.','die Länge x, bei der die Fläche am größten ist, dazu die dritte Seite und die Fläche.','Welcher Punkt der Parabel gehört zur größten Fläche? Was bleibt vom Zaun für die dritte Seite?','Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.');
+      return s;
+    }
     case 'H06':{const halb=g.k+2,hoehe=g.J*halb*halb;return MTZ.breite({mitte:t.l?g.n:0,halb,hoehe,k:g.k,ziel:hoehe-g.J*g.k*g.k},fertig)}
     case 'H05':{
       const abstand=t.l?{weite:2*g.w,rand:g.w-g.x}:{mitte:g.x};

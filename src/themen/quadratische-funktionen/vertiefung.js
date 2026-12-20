@@ -212,7 +212,17 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out('Ein Rechteck hat einen Flächeninhalt von '+n*(n+k)+' cm². Eine Seite ist '+k+' cm länger als die andere. Wie lang sind die beiden Seiten?',[n,n+k],'Kürzere Seite '+M('x')+', längere Seite '+M('x+'+k)+':',M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
     }
     case 'H12':{
+      // Basis: Term der Fläche gegeben. Standard: selbst aufstellen. Experte: Trennzaun und nur ganze Meter.
       const w=2*n+k;
+      if(l===0)return {...out('Mit '+4*w+' m Zaun wird ein rechteckiges Beet an einer Mauer eingezäunt. An der Mauer ist kein Zaun nötig. Das Beet reicht '+M('x')+' Meter von der Mauer weg. Seine Fläche in m² ist\n'+M('A(x)='+sp(-2,w,2*w*w))+'.\nWie groß ist die Fläche höchstens? Wie lang sind dann die Seiten?',[w,2*w,2*w*w],
+        'Die größte Fläche steht am Scheitelpunkt:',M(pt(w,2*w*w,'S')),'Das Beet reicht '+w+' m von der Mauer weg. Zwei Seiten sind so lang. Für die dritte bleiben:',M(4*w+'-2\\cdot '+w+'='+2*w)+' m','Die Seiten sind '+w+' m und '+2*w+' m lang, die Fläche ist höchstens '+2*w*w+' m².'),tip:'Welcher Punkt der Parabel gehört zur größten Fläche?'};
+      if(l===2){
+        const Z=pick([20,22,26,28,32,34,38,40,44,46,50,52,56,58,62,64]),u=Math.floor(Z/6),F=x=>x*(Z-3*x),x=F(u)>F(u+1)?u:u+1,A=v=>M('A('+v+')='+v+'\\cdot('+Z+'-'+3*v+')='+F(v));
+        Object.assign(giv,{Z,x});
+        return {...out('An einer Mauer wird ein rechteckiges Gehege eingezäunt. Ein weiterer Zaun, der von der Mauer weg verläuft, teilt es in zwei Teile. An der Mauer ist kein Zaun nötig. Insgesamt gibt es '+Z+' m Zaun, und alle Längen sollen ganze Meter sein. Bei welchen Seitenlängen ist die Fläche am größten?',[x,Z-3*x,F(x)],
+          'Drei Zäune sind '+M('x')+' lang, der vierte '+M(Z+'-3x')+':',M('A(x)=x\\cdot('+Z+'-3x)'),'Die Fläche ist null bei '+M('x=0')+' und bei '+M('x=\\frac{'+Z+'}{3}')+'. Der Scheitelpunkt liegt genau dazwischen:',M('x=\\frac{'+Z+'}{6}\\approx '+N(+(Z/6).toFixed(1))),'Vergleiche die ganzen Zahlen daneben:',A(u),A(u+1),
+          'Vierter Zaun: '+M(Z+'-3\\cdot '+x+'='+(Z-3*x)),x+' m mal '+(Z-3*x)+' m, die Fläche ist '+F(x)+' m².'),tip:'Wie viele Zäune sind gleich lang?'};
+      }
       return out('Mit '+4*w+' m Zaun soll ein rechteckiges Beet an einer Mauer eingezäunt werden. An der Mauer ist kein Zaun nötig. Bei welchen Seitenlängen ist die Fläche am größten?',[w,2*w,2*w*w],'Zwei Seiten sind '+M('x')+' lang, die dritte '+M(4*w+'-2x')+'.',M('0<x<'+2*w),M('A(x)=x\\cdot('+4*w+'-2x)'),M('=-2x^2+'+4*w+'x'),M('=-2(x^2-'+2*w+'x)'),M('=-2((x-'+w+')^2-'+w*w+')'),M('='+sp(-2,w,2*w*w)),M(pt(w,2*w*w,'S')),'Dritte Seite: '+M(4*w+'-2\\cdot '+w+'='+2*w),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
     }
     case 'I04':{
