@@ -28,6 +28,13 @@ function zeilen(sol,xs){
   assert.equal(sol.filter(s=>/^\$[xt]_[12]=/.test(s)).length,2);
   xs.forEach((x,j)=>eq(js(sol.find(s=>s[3]===String(j+1)&&/^\$[xt]_/.test(s)).slice(1,-1).split('=').pop()),x));
 }
+// Gedruckten Term als Text und als Funktion lesen
+function lies(s){
+  const term=s.replace(/\{,\}/g,'.').match(/=([^$\\]+)\$?$/)[1];
+  const js=term.replace(/^-(?=[x(])/,'-1*').replace(/([+-])(?=x|\()/g,'$11*').replace(/([\d)])(?=[x(])/g,'$1*').replace(/x(?=\()/g,'x*').replace(/\^2/g,'**2');
+  assert(/^[x\d.*()+-]+$/.test(js),js);
+  return [term,Function('x','return '+js)];
+}
 function check(t,quad){
   const {typ,q,sol,giv,ans:v,l,table,graph}=t;
   for(const s of [...t.einstieg?[t.einstieg]:[],q,...sol]){
@@ -50,7 +57,17 @@ function check(t,quad){
       case 'B10':return eq(v,graph.curves[0].slice(1));
       case 'B12':case 'B13':return [-2,1,3].forEach(x=>eq(v[0]*(x-v[1])**2+v[2],typ==='B12'?f(x-U)+V:pos?-f(x):f(-x)));
       case 'C07':{const ys=Array.from({length:2*k+2},(_,i)=>d-k+i).filter(x=>l!==2||!pos||x>d).map(f);return eq(v,[Math.min(...ys),Math.max(...ys)])}
-      case 'D01':case 'D06':case 'F08':case 'F09':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
+      case 'D01':{
+        // Den gedruckten Term auswerten und die Stufe am Aufbau erkennen: ablesen, sortieren, erst ausmultiplizieren.
+        const [term,g]=lies(q.split('\n')[1]);[-2,0,1,3].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],g(x)));
+        for(const s of sol.filter(s=>/^\$(f\(x\))?=.*x/.test(s)))[-2,1].forEach(x=>eq(lies(s)[1](x),g(x)));
+        assert(v[0]);assert.equal(term.includes('('),l===2);
+        const sortiert=/^-?[\d.]*x\^2([+-][\d.]*x)?([+-][\d.]+)?$/.test(term);
+        if(l===0)assert(sortiert&&v.every(Boolean),term);
+        if(l===1)assert(!sortiert,term);
+        return;
+      }
+      case 'D06':case 'F08':case 'F09':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
       case 'D03':case 'F07':return eq(v,[a,d,e]);
       case 'D04':return eq(v,[d,f(d)]);
       case 'D05':return eq(v,[d,f(0),pos?-d:d,f(0)+(pos?0:k)]);

@@ -183,7 +183,7 @@ module.exports=function(){
   for(const t of MT.types)for(let d=0;d<3;d++)for(const tr of [false,true]){
     const k=KASTEN[t.id]||[t.tip,t.method],s=typeof k==='function'?k(d,tr):k;
     assert(s&&s.length&&s.length<5,'Kasten fehlt: '+t.id);
-    for(const l of s.concat(t.tip,t.method,t.trap)){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
+    for(const l of s.concat(t.tip,t.method,t.trap,[0,1].map(i=>MT.oneTask(t.id,d,tr,i).tip||[]).flat())){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
     count++;
   }
   for(const g of [0,1].flatMap(seed=>MT.makeSheet({choice:MT.byId.E07.choice,d:1,tr:false,c:3,seed}).groups)){assert.equal(new Set(g.items.map(t=>!!t.y)).size,1);count++}

@@ -1,7 +1,7 @@
 // Wird in gen.js eingebunden. Nutzt dessen Term- und Zahlenformatierung.
 function neueAufgaben({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq}){
 // Variante B. Die Parameter werden aus gut prüfbaren Punkten und Nullstellen konstruiert.
-function vertiefung(R,typ,l,tr){
+function vertiefung(R,typ,l,tr,teil=0){
   const {int,pick,sign}=R, n=int(2,9+l), k=int(1,5+l), h=sign()*int(1,4+l);
   const a=pick([['E03','E05','F12'].includes(typ)?[1,2,3]:[1],[1,-1,2],[-2,.5,-.5,3]][l]), d=h, e=sign()*n;
   const b=-2*a*d, c=a*d*d+e, f=x=>a*(x-d)**2+e;
@@ -63,7 +63,22 @@ function vertiefung(R,typ,l,tr){
       const L=l===2&&pos?d+1:d-k,H=d+k+1,T=L>d?[L,H]:[L,d,H],ys=T.map(f);
       return out('Bestimme Minimum und Maximum mit Stellen auf '+M(range(L,H))+'.\n'+(l===2?fun:normal),[Math.min(...ys),Math.max(...ys)],vertex+(L>d?' liegt außerhalb.':' liegt im Intervall.'),...T.map(x=>M('f('+x+')='+N(f(x)))),...['Minimum','Maximum'].map((w,i)=>w+' bei '+M(pt(T[ys.indexOf(i?Math.max(...ys):Math.min(...ys))],i?Math.max(...ys):Math.min(...ys)))));
     }
-    case 'D01':return out('Bestimme a, b und c.\n'+(l===0?fun:l===1?normal:eq(nf(a,0,c)+'+'+par(b)+'x')),[a,b,c],fun,M('a='+N(a)+',\\ b='+N(b)+',\\ c='+N(c)));
+    case 'D01':{
+      // Basis: ablesen. Standard: sortieren, bei b) fehlt ein Glied. Experte: erst Klammern auflösen.
+      const nz=m=>sign()*int(1,m), schluss=(a,b,c)=>M('a='+N(a)+',\\ b='+N(b)+',\\ c='+N(c));
+      const summe=teile=>teile.filter(([v])=>v).map(([v,x],i)=>(i&&v>0?'+':'')+(x?coef(v)+x:N(v))).join('');
+      const frage=s=>'Bestimme $a$, $b$ und $c$ der allgemeinen Form $ax^2+bx+c$.\n'+eq(s);
+      if(l===0){const C=c||n;return out(frage(nf(a,b,C)),[a,b,C],'Vor '+M('x^2')+' steht keine Zahl, das heißt '+M('a=1')+'.',schluss(a,b,C))}
+      if(l===1){
+        const A=nz(4),B=teil&&pos?0:nz(7),C=teil&&!pos?0:nz(9),q=[A,'x^2'],x=[B,'x'],z=[C,''];
+        return {...out(frage(summe(teil?[z,x,q]:pick([[x,z,q],[z,q,x],[z,x,q],[x,q,z]]))),[A,B,C],'Sortiert:',eq(nf(A,B,C)),...teil?['Es gibt '+(pos?'kein Glied mit '+M('x')+', also '+M('b=0'):'keine Zahl ohne '+M('x')+', also '+M('c=0'))+'.']:[],schluss(A,B,C)),tip:'Ordne zuerst: $x^2$, dann $x$, dann die Zahl.'};
+      }
+      const tip='Löse zuerst die Klammer auf.';
+      if(!teil)return {...out(frage(sp(a,d,e)),[a,b,c],M('f(x)='+coef(a)+'('+nf(1,-2*d,d*d)+')'+addN(e)),M('='+nf(a,b,a*d*d)+addN(e)),eq(nf(a,b,c)),schluss(a,b,c)),tip};
+      const p=sign()*int(2,4),u=nz(5),A=pick([1,-1,2,-2,3].filter(v=>v+p)),B=nz(6),C=nz(9);
+      return {...out(frage(coef(p)+'x(x'+addN(u)+')'+(A>0?'+':'')+coef(A)+'x^2'+(B>0?'+':'')+coef(B)+'x'+addN(C)),[p+A,p*u+B,C],
+        M('f(x)='+nf(p,p*u,0)+(A>0?'+':'')+coef(A)+'x^2'+(B>0?'+':'')+coef(B)+'x'+addN(C)),'Gleichartige Glieder zusammenfassen:',eq(nf(p+A,p*u+B,C)),schluss(p+A,p*u+B,C)),tip};
+    }
     case 'D03':return out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+fun,[a,d,e],M(coef(a)+'(x^2'+addN(-2*d)+'x)'+addN(c)),square,normal,vertex);
     case 'D04':return out('Berechne den Scheitelpunkt direkt aus den Koeffizienten.\n'+fun,[d,e],M('d=\\frac{'+N(-b)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+d+')='+N(e)),vertex);
     case 'D05':{

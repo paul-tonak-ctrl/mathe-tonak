@@ -33,6 +33,7 @@ var KASTEN = {
   E13: ['Zeichne in der gesuchten Höhe eine waagerechte Gerade ein.', 'Gehe von den Schnittpunkten senkrecht zur x-Achse und lies dort $x_1$ und $x_2$ ab.'],
   F02: ['Setze die Koordinaten von $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Quadriere zuerst den $x$-Wert.'],
   F05: ['Setze den Scheitelpunkt $S(d|e)$ in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Schreibe am Ende die vollständige Gleichung auf.'],
+  D01: d => [...(d === 2 ? ['Löse zuerst die Klammern auf und fasse gleichartige Glieder zusammen.'] : d ? ['Ordne die Glieder: erst $x^2$, dann $x$, dann die Zahl. Nimm das Vorzeichen mit.'] : ['$a$ steht vor $x^2$, $b$ steht vor $x$, $c$ steht allein. Nimm das Vorzeichen mit.']), 'Steht keine Zahl davor, ist der Faktor $1$ oder $-1$.', ...(d ? ['Fehlt ein Glied, ist seine Zahl $0$.'] : [])],
   G01: d => [...(d ? ['Zeichne die Gerade ein: Start auf der y-Achse, dann die Steigung abtragen.'] : ['Suche die Stellen, an denen sich Gerade und Parabel treffen.']), 'Lies an jedem Schnittpunkt $x$ und $y$ ab und schreibe ihn als Punkt auf.'],
   G02: ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.'],
   G03: ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],

@@ -265,7 +265,7 @@ function helpView(x){
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=filmOf(t);
   return {head:text(aufgabentext(t)),skizze:skizzeZu(t)&&(()=>{const s=skizzeZu(t);return MTH.figHTML(s.svg)+s.text}),typ:b.name+' · '+DIFF[st.d],
-    expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
+    expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(t.tip||b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     shown:(k,done,el)=>{if(done)bind(t,el)},
     fresh:()=>{
