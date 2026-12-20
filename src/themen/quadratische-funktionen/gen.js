@@ -133,7 +133,7 @@ const form=a=>(a<0?'nach unten':'nach oben')+' geöffnet';
 const fact=a=>Math.abs(a)===1?'Normalbreite':(Math.abs(a)>1?'gestreckt':'gestaucht')+' mit Faktor '+M(N(Math.abs(a)));
 const pqText='x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
 /* Erst normieren, dann den Radikanden auswerten. Nur die letzte Zeile runden. */
-function pq(a,b,c,sol,x='x'){
+function pq(a,b,c,sol,x='x',genau=0){   // genau: 1 = Wurzel stehen lassen, 2 = danach runden
   const p=b/a,q=c/a,h=-p/2,r=h*h-q;
   if(b||a!==1)sol.push(M('0='+nf(a,b,c,x)+(a===1?'':'\\quad | :'+par(a))));
   if(a!==1)sol.push(M('0='+nf(1,p,q,x)));
@@ -150,14 +150,19 @@ function pq(a,b,c,sol,x='x'){
   if(r<0){sol.push(M(N(r)+'<0')+' unter der Wurzel. Keine reelle Lösung.');return []}
   const xs=r?[h+Math.sqrt(r),h-Math.sqrt(r)]:[h];
   sol.push(M(x+'_{1,2}='+N(h)+'\\pm\\sqrt{'+N(r)+'}'));
+  if(genau&&!Number.isInteger(16*Math.sqrt(r))){
+    sol.push(M(['+','-'].map((v,i)=>x+'_'+(i+1)+'='+N(h)+v+'\\sqrt{'+N(r)+'}').join(',\\quad ')));
+    if(genau===1)return xs;
+  }
   sol.push(M(xs.map((z,i)=>x+'_'+(i+1)+(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2))).join(',\\quad ')));
   return xs;
 }
 
 /*@include themen/quadratische-funktionen/vertiefung.js*/
 const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq});
-function task(R,typ,l,tr,k=0){
-  if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
+/* v1: Blätter der Version 1 behalten ihre alten Aufgaben (Nummern ohne Buchstaben). */
+function task(R,typ,l,tr,k=0,v1=false){
+  if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr,k);
   const {int,pick,sign}=R, advanced=l===2, base=l===0;
   const nz=(n=4)=>sign()*int(1,n), half=()=>sign()*(int(0,3)+.5);
   let show;   // gedruckte Lösungszeilen bei Wertetabellen
@@ -417,7 +422,13 @@ function task(R,typ,l,tr,k=0){
       const h=base?int(1,typ==='C09'?12:3):pick([1,2,3]), target=typ==='C09'&&base?h*h:level&&!base?nz(3):0;
       a=read?sign():base?1:advanced?pick([.5,-.5,-2]):pick([-1,2,-2]);
       d=typ==='C09'&&base?0:read?int(-1,1):l===1&&typ==='E07'?half():nz(3);
-      const r=irr?pick([2,3,5]):read?(base?pick([1,4]):1):typ==='E07'&&advanced?pick([0,-1,1,4,9]):l===1&&typ==='E07'?2.25:h*h;
+      // pq-Formel: r steht unter der Wurzel. q = d² − r ist nie null, sonst wäre Ausklammern der bessere Weg.
+      let wurzel=0;
+      if(typ==='E07'&&!v1){
+        wurzel=pick(base?[1,4,9,16].filter(r=>r!==d*d):advanced?[2,3,5,6,7,10]:[.25,2.25,6.25].filter(r=>r!==d*d));
+        if(advanced&&int(1,4)===1)wurzel=0;   // dann unten: eine oder keine Lösung
+      }
+      const r=wurzel||(irr?pick([2,3,5]):read?(base?pick([1,4]):1):typ==='E07'&&advanced?pick(v1?[0,-1,1,4,9]:[0,-1,-2]):l===1&&typ==='E07'?2.25:h*h);
       e=target-a*r;
       const b=-2*a*d,c=f(0);
       extra={target};
@@ -436,9 +447,9 @@ function task(R,typ,l,tr,k=0){
         if(!base)sol.push(irr?'Nur Näherungswerte.':ok.every(Boolean)?'Ja, zwei verschiedene sind bei Grad 2 alle.':'Nein, ein Wert ist falsch.');
         extra={candidates};ans={ok};
       }else{
-        q=eq(level?term():expanded())+'\n'+(level?'Bestimme alle Stellen zu '+M('f(x)='+N(target))+(advanced?' für '+M('x\\ge '+N(d)):'')+'.':'Berechne die Nullstellen.');
+        q=eq(level?term():expanded())+'\n'+(level?'Bestimme alle Stellen zu '+M('f(x)='+N(target))+(advanced?' für '+M('x\\ge '+N(d)):'')+'.':'Berechne die Nullstellen'+(advanced&&!v1?tr?' genau und auf zwei Nachkommastellen gerundet':' genau':'')+'.');
         if(level)sol.push(M(N(target)+'='+expanded()));
-        const roots=pq(a,b,c-target,sol);
+        const roots=pq(a,b,c-target,sol,'x',typ==='E07'&&!v1?tr?2:1:0);
         ans.xs=advanced&&level?roots.filter(x=>x>=d):roots;
         if(advanced&&level)sol.push('Zulässig ist nur '+M('x_1')+'.');
       }
@@ -589,7 +600,7 @@ function makeSheet(s){
     for(let i=0;i<2;i++){
       let t,key,fn;
       for(let j=0;j<120;j++){
-        t=task(R,intro&&i===0?intro:typ,s.d,s.tr,i);
+        t=task(R,intro&&i===0?intro:typ,s.d,s.tr,i,!!s.previous);
         // Zufällige Grenzen, die gar nicht im Auftrag stehen, sind keine neue Aufgabe.
         key=JSON.stringify([t.q,t.extraTask?t.graph:t.graph&&[t.giv.a,t.giv.d,t.giv.e,t.graph],t.table]);
         // Beim Zeichnen möglichst jedes Mal eine andere Parabel, nicht nur andere x-Werte.

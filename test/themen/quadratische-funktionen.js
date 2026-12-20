@@ -72,7 +72,7 @@ function check(t,tr){
     assert.equal(xs.length,all.filter(domain).length);
     assert.equal(new Set(xs).size,xs.length);
     for(const u of xs){
-      near(f(u),m0*u+n0);assert(domain(u));if(!tr)assert(Number.isInteger(u*16));
+      near(f(u),m0*u+n0);assert(domain(u));if(!tr&&!(typ==='E07'&&l===2))assert(Number.isInteger(u*16));
     }
   };
   // Prüft auch die gedruckte Normalisierung und alle numerischen pq-Ergebniszeilen.
@@ -89,7 +89,14 @@ function check(t,tr){
     else has('p='+number(p)+',\\quad q='+number(q));
     const r=p*p/4-q;
     if(r<0){has('Keine reelle Lösung');return}
-    const vals=[...lines.matchAll(/[xt]_([12])(=|\\approx)(-?[\d.]+)/g)];
+    // pq-Formel, Experte: Die Wurzel bleibt stehen, gerundet wird nur mit Taschenrechner.
+    const exakt=typ==='E07'&&l===2&&r>0;
+    if(exakt){
+      assert(!Number.isInteger(Math.sqrt(r)));
+      has('x_1='+number(-p/2)+'+\\sqrt{'+number(r)+'},\\quad x_2='+number(-p/2)+'-\\sqrt{'+number(r)+'}');
+      assert.equal(lines.includes('\\approx'),tr);if(!tr)return;
+    }
+    const vals=[...lines.split('\n').at(-1).matchAll(/[xt]_([12])(=|\\approx)(-?[\d.]+)/g),...exakt?[]:[...lines.split('\n').slice(0,-1).join('\n').matchAll(/[xt]_([12])(=|\\approx)(-?[\d.]+)/g)]];
     assert.equal(vals.length,r?2:1);
     vals.forEach(([,idx,op,val])=>{
       const expected=-p/2+(idx==='1'?1:-1)*Math.sqrt(r);
@@ -146,6 +153,12 @@ function check(t,tr){
       else assert.equal(z.count,1+Math.sign(b*b-4*a*c));break;
     case 'E02':v.candidates.forEach((u,i)=>{assert.equal(z.ok[i],f(u)===0);has('f('+number(u)+')='+number(f(u)))});break;
     case 'C09':case 'E07':case 'E13':
+      if(typ==='E07'){
+        assert(c!==0,'q = 0 gehört zum Ausklammern');
+        if(l===0)assert(a===1&&Number.isInteger(d)&&z.xs.length===2&&z.xs.every(Number.isInteger));
+        if(l===1)assert(a!==1&&!Number.isInteger(d)&&z.xs.length===2);
+        assert.equal(q.includes('genau'),l===2);
+      }
       roots(z.xs,0,target,u=>typ!=='C09'||l<2||u>=d);if(typ!=='E13')pq(0,target);break;
     case 'F01':case 'F06':near(f(z.d),z.e);near(z.a,f(d+1)-f(d));has('S'+point(d,e));
       if(typ==='F06'&&l===2){
