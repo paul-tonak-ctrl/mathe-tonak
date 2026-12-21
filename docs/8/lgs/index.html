@@ -43,6 +43,9 @@ button,input{font:inherit;color:inherit}
 .fein summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .fein .seg{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:4px 8px 8px;max-height:300px;overflow:auto}
 .fein .seg button{text-align:left;flex:none}
+.fein .fein{margin:0 8px 8px}
+/* Einstieg: Hinweis auf den kurzen Test */
+.einst{background:var(--ak2);border-radius:8px;padding:11px 12px 12px;margin-bottom:14px;font-size:15px}.einst p{margin:3px 0 9px}.einst .btn{width:100%}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ak);background:var(--ak);color:#fff;font-weight:600;cursor:pointer;font-size:15px}
 .btn.o{background:transparent;color:var(--ak)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -2327,13 +2330,23 @@ const title=()=>st.previous&&Math.floor(+st.previous/(2976*24))===1?'Gleichsetze
   single()?.name||MT.blocks[st.choice];
 /* Auswahl in zwei Schritten: erst der Bereich (Knöpfe), dann freiwillig ein einzelner Aufgabentyp.
    Die Seite braucht #sB, <details id="bTyp"> mit #tTyp und #sTyp, dazu block() und single().
-   areas: [[Nummer in st.choice, Beschriftung], …], „Gemischt“ zuerst */
+   areas: [[Nummer in st.choice, Beschriftung], …], „Gemischt“ zuerst.
+   Kern und Zusatz: Hat MT.types Einträge mit kern: true, stehen oben nur diese, der Rest aufklappbar unter „Weitere Aufgaben“.
+   Dafür braucht die Seite in #bTyp ein <details id="bMehr"> mit #tMehr und #sMehr. Ohne Kernliste bleibt alles in einer Liste. */
+function typWahl(nr,types,one,set){
+  const kern=types.filter(t=>t.kern),mehr=kern.length?types.filter(t=>!t.kern):[],oben=kern.length?kern:types;
+  $('bTyp'+nr).hidden=!types.length;
+  $('tTyp'+nr).textContent=one?one.name:kern.length?'alle gemischt':'alle Aufgabentypen';
+  seg('sTyp'+nr,[kern.length?'Alle gemischt':'Alle'].concat(oben.map(t=>t.name)),()=>one?oben.indexOf(one)+1||-1:0,i=>set(i?oben[i-1]:null));
+  if(!$('bMehr'+nr))return;
+  $('bMehr'+nr).hidden=!mehr.length;if(mehr.includes(one))$('bMehr'+nr).open=true;
+  $('tMehr'+nr).textContent=mehr.length===1?'1 Aufgabentyp':mehr.length+' Aufgabentypen';
+  seg('sMehr'+nr,mehr.map(t=>t.name),()=>mehr.indexOf(one),i=>set(mehr[i]));
+}
 function auswahl(areas){
   const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&(!t.nurExperte||st.d===2));
   seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{st.choice=areas[i][0];regen()});
-  $('bTyp').hidden=!types.length;
-  $('tTyp').textContent=one?one.name:'alle Aufgabentypen';
-  seg('sTyp',['Alle'].concat(types.map(t=>t.name)),()=>types.indexOf(one)+1,i=>{st.choice=i?types[i-1].choice:b;regen()});
+  typWahl('',types,one,t=>{st.choice=t?t.choice:b;regen()});
 }
 const KASTEN={
   gleich:['Setze die beiden Terme für $y$ gleich.','Löse nach $x$ auf und setze den Wert in I ein.'],

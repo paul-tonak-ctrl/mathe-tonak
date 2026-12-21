@@ -43,6 +43,9 @@ button,input{font:inherit;color:inherit}
 .fein summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .fein .seg{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:4px 8px 8px;max-height:300px;overflow:auto}
 .fein .seg button{text-align:left;flex:none}
+.fein .fein{margin:0 8px 8px}
+/* Einstieg: Hinweis auf den kurzen Test */
+.einst{background:var(--ak2);border-radius:8px;padding:11px 12px 12px;margin-bottom:14px;font-size:15px}.einst p{margin:3px 0 9px}.einst .btn{width:100%}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ak);background:var(--ak);color:#fff;font-weight:600;cursor:pointer;font-size:15px}
 .btn.o{background:transparent;color:var(--ak)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -239,6 +242,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
 .ei .btn:disabled{opacity:.4;cursor:default}
 /* Testen */
+.te-u{padding:0!important;list-style:none}.te-u li{margin:10px 0!important}.te-u .btn{display:flex;margin-top:6px;background:var(--panel)}
 .te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
 .te-n .da{background:var(--ak2);border-color:var(--ak)}.te-n [aria-current]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:700}
@@ -337,11 +341,12 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <div class="weg"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+  <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>Der kurze Test zeigt es dir. Er hat fünf Aufgaben.</p><button type="button" class="btn" id="zumTest">Kurzen Test machen</button></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div class="seg" id="sB2"></div>
-  <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div></details></div>
+  <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div><details class="fein" id="bMehr2"><summary>Weitere Aufgaben<span id="tMehr2"></span></summary><div class="seg" id="sMehr2"></div></details></details></div>
   <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
-  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
   <div data-m="t" class="anz" hidden><h3>Anzahl Aufgaben</h3><div class="seg" id="sN"></div></div>
@@ -2066,11 +2071,15 @@ var MT = (function () {
 const TT = typeof MTT !== 'undefined' ? MTT : require('../../shared/terme.js');
 const CNT = [4,6,8,12], VAR=438;
 const blocks = ['Gemischt','Zeichnen und Ablesen','Verschieben und Strecken','Eigenschaften','Nullstellen','Gleichung aufstellen','Schnittpunkte'];
-/* Häufige Grundaufgaben kommen in gemischten Blättern doppelt so oft dran. */
-const KERN = ['A10','B09','C01','B05','B06','A09','B07','C08','C10','E07','C09','F05','F06','G01','G03'];
+/* Kern: Nur diese Aufgabentypen kommen in „Gemischt“ und in ganze Bereiche. Alle anderen stehen unter „Weitere Aufgaben“. */
+const KERN = ['A10','B08','B09','C01', 'B03','B05','B06', 'A09','B07','C08','C10', 'C09','E04','E05','E07', 'D02','D03','F05','F06', 'G01','G03','G04'];
+/* Diese Anwendungen dürfen ab Standard einmal in „Gemischt“ vorkommen, dahinter die Aufgabe, die sie in Teil a vorbereitet. */
+const ANWENDUNG = {H03:'F05',H05:'A09',H08:'B07',H09:'E07'};
+/* Version 1: Dort kamen diese Typen nur doppelt so oft dran. Nicht ändern. */
+const KERN1 = ['A10','B09','C01','B05','B06','A09','B07','C08','C10','E07','C09','F05','F06','G01','G03'];
 const types = [], byId = {};
 function add(block,id,name,tip,method,trap,film=-1) {
-  const type = {block,id,name,choice:blocks.length+types.length,tip,method,trap};
+  const type = {block,id,name,choice:blocks.length+types.length,tip,method,trap,kern:KERN.includes(id)};
   type.film=film; types.push(type); byId[id]=type;
 }
 add(3,'A02','Quadratische Terme erkennen','Löse zuerst die Klammern auf.','Fasse die Potenzen zusammen und prüfe den Faktor vor $x^2$.','Zwei quadratische Summanden können sich aufheben.');
@@ -2303,19 +2312,20 @@ function vertiefung(R,typ,l,tr,teil=0){
         ...l===2?{tip:'Wie viele Kästchen sind $2$ Einheiten auf der y-Achse?'}:{}};
     }
     case 'B10':{
-      // Basis: eine Achse geht durch S. Standard: keine. Experte: x- und y-Richtung haben verschiedene Einheiten.
-      const [hx,hy]=l===2?pick([[.5,1],[1,2],[1,.5]]):[1,1],null0=l?0:pick([1,2]),u=null0===1?0:sign()*int(l?1:2,5),v=null0===2?0:sign()*int(l?1:2,5);
-      const w=pick(l<1?[1,-1]:l<2?[.5,-.5,2,-2,1,-1]:hx===.5?[1.5,-1.5,2,-2]:hy===2?[1,-1,2,-2]:[.5,-.5,.25,-.25]),x=+(u*hx).toFixed(2),y=v*hy;
-      Object.assign(giv,{U:x,V:y,A:w,hx,hy});
+      // Basis: eine Achse geht durch S. Standard: keine. Experte: allgemeine Form, also erst S berechnen. Beide Achsen haben immer dieselbe Einheit: 1 oder 2 Kästchen.
+      const h=l===2?pick([1,.5]):1,null0=l?0:pick([1,2]),weit=()=>sign()*(h===.5?2*int(1,2):int(l===1?1:2,5)),u=null0===1?0:weit(),v=null0===2?0:weit();   // u, v in Kästchen, h Einheiten je Kästchen
+      const w=pick(l<1?[1,-1]:l<2?[.5,-.5,2,-2,1,-1]:[1,-1,2,-2]),x=u*h,y=v*h;
+      Object.assign(giv,{U:x,V:y,A:w});
       // Ausschnitt so verschoben, dass der Ursprung nicht immer in der Mitte liegt. Fest je Aufgabe, damit a) und b) verschieden bleiben.
       const lage=(p,vor,nach,k)=>{const lo=Math.max(p+nach,1)-14,hi=Math.min(p-vor,-1);return lo+Math.abs(k)%(hi-lo+1)};
-      const xm=lage(u,3,3,5*u+3*v+40),ym=w>0?lage(v,1,7,u+4*v+30):lage(v,7,1,u+4*v+30),achse=(m,h)=>({min:m*h,max:(m+14)*h,step:h,box:1,every:2});
-      const zahl=(p,h)=>M(h===1?N(Math.abs(p)):N(Math.abs(p*h))+':'+N(h)+'='+Math.abs(p))+' Kästchen';
-      const einheit=l===2?'In x-Richtung ist ein Kästchen '+M(N(hx))+' '+(hx===1?'Einheit':'Einheiten')+', in y-Richtung '+M(N(hy))+' '+(hy===1?'Einheit':'Einheiten')+'.':'Ein Kästchen ist '+M('1')+' Einheit.';
-      return {...grid(out('Zum Graphen von '+eq(sp(w,x,y))+' fehlen die Achsen. '+einheit+' Ergänze beide Achsen.',[x,y],M(pt(x,y,'S')),
-        u?'Die y-Achse liegt '+zahl(u,hx)+' '+(u>0?'links':'rechts')+' von '+M('S')+'.':'Die y-Achse geht durch '+M('S')+'.',
-        v?'Die x-Achse liegt '+zahl(v,hy)+' '+(v>0?'unter ':'über ')+M('S')+'.':'Die x-Achse geht durch '+M('S')+'.'),[[w,x,y]],[],{noAxes:true,vor:[[x,y]],fenster:{x:achse(xm,hx),y:achse(ym,hy)}}),
-        ...l===2?{tip:'Wie viele Einheiten sind es vom Scheitelpunkt zur Achse? Wie viele Kästchen sind das?'}:{}};
+      const xm=lage(u,3,3,5*u+3*v+40),ym=w>0?lage(v,1,7,u+4*v+30):lage(v,7,1,u+4*v+30),achse=m=>({min:m*h,max:(m+14)*h,step:h,box:1,every:2});
+      const zahl=p=>(h===1?'':M(N(Math.abs(p*h)))+(Math.abs(p*h)===1?' Einheit':' Einheiten')+', also ')+M(Math.abs(p))+' Kästchen';
+      const einheit=(h===1?'Ein Kästchen ist':'Zwei Kästchen sind')+' auf beiden Achsen '+M('1')+' Einheit.';
+      const term=l===2?nf(w,-2*w*x,w*x*x+y):sp(w,x,y),s=l===2?[M('d=-\\frac{'+N(-2*w*x)+'}{2\\cdot '+par(w)+'}='+N(x)),M('f('+N(x)+')='+(w===1?'':w===-1?'-':N(w)+'\\cdot ')+par(x)+'^2'+(w*x>0?'-'+N(2*w*x):'+'+N(-2*w*x))+'\\cdot '+par(x)+addN(w*x*x+y)+'='+N(y))]:[];
+      return {...grid(out('Zum Graphen von '+eq(term)+' fehlen die Achsen. '+einheit+' Ergänze beide Achsen.',[x,y],...s,M(pt(x,y,'S')),
+        u?'Die y-Achse liegt '+zahl(u)+' '+(u>0?'links':'rechts')+' von '+M('S')+'.':'Die y-Achse geht durch '+M('S')+'.',
+        v?'Die x-Achse liegt '+zahl(v)+' '+(v>0?'unter ':'über ')+M('S')+'.':'Die x-Achse geht durch '+M('S')+'.'),[[w,x,y]],[],{noAxes:true,vor:[[x,y]],fenster:{x:achse(xm),y:achse(ym)}}),
+        ...l===2?{tip:'Berechne zuerst den Scheitelpunkt.'}:{}};
     }
     case 'B11':{
       // Basis: verschiedene Scheitelpunkte und Öffnungen. Standard: gleicher Scheitelpunkt, verschiedene Breite. Experte: allgemeine Form und Produktform.
@@ -3035,7 +3045,7 @@ function task(R,typ,l,tr,k=0,v1=false){
 
 const allTypes=types;
 function makeSheet(s){
-  const types=s.previous?alt:allTypes;
+  const v1=!!s.previous,types=v1?alt:allTypes;
   const code=s.previous||encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
   const single=types[s.choice-blocks.length], mixed=!s.choice;
   const order=[];
@@ -3048,15 +3058,15 @@ function makeSheet(s){
       const areas=[first.pop(),second.pop(),...R.shuffle(first.concat(second))].slice(0,n/2);
       for(const b of areas){
         const own=types.filter(t=>t.block===b&&!word(t));
-        order.push(R.pick(own.concat(own.filter(t=>KERN.includes(t.id)))));
+        order.push(R.pick(v1?own.concat(own.filter(t=>KERN1.includes(t.id))):own.filter(t=>t.kern)));
       }
       // Ab Standard auf einem Teil der Blätter eine Anwendung, passend zu einem der Bereiche.
-      const apps=types.filter(t=>word(t)&&areas.includes(t.block));
+      const apps=types.filter(t=>(v1?word(t):ANWENDUNG[t.id])&&areas.includes(t.block));
       if(s.d>0&&n>=6&&apps.length&&R.f()<.4){
         const app=R.pick(apps);order[areas.indexOf(app.block)]=app;
       }
     }else{
-      const pool=types.filter(t=>t.block===s.choice);
+      const pool=types.filter(t=>t.block===s.choice&&(v1||t.kern));
       while(order.length<n/2)order.push(...R.shuffle(pool.slice()));
       order.length=n/2;
     }
@@ -3065,7 +3075,7 @@ function makeSheet(s){
   for(const type of order){
     const typ=type.id,items=[];
     // Im gemischten Blatt bereitet Teil a die einzige Anwendung in b vor.
-    const intro=mixed&&({H03:'F05',H05:'A08',H08:'C06',H09:'E07'})[typ] || (mixed && typ.startsWith('H') ? ({1:'A10',2:'B05',3:'C06',4:'E04',5:'D03',6:'G09'})[type.block]:null);
+    const intro=mixed&&(v1?{H03:'F05',H05:'A08',H08:'C06',H09:'E07'}:ANWENDUNG)[typ] || (mixed && typ.startsWith('H') ? ({1:'A10',2:'B05',3:'C06',4:'E04',5:'D03',6:'G09'})[type.block]:null);
     for(let i=0;i<2;i++){
       let t,key,fn;
       for(let j=0;j<120;j++){
@@ -3085,7 +3095,7 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
+return {previous,types,byId,blocks,ANWENDUNG,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
 })();
 if(typeof module!=='undefined')module.exports=MT;
 
@@ -3312,6 +3322,7 @@ function werte(pruefe, a, ant) {
      titel(), kurz          Überschrift und Text vor dem Start
      laeuft(ja)             Einstellungen sperren, solange der Test läuft
      thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
+     blatt(aufgabe)         freiwillig: öffnet das Übungsblatt dazu, dann steht bei jedem Thema ein Knopf. Auch leere Aufgaben zählen dann als „zu üben“
      danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
 function test(opt) {
   var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
@@ -3350,9 +3361,9 @@ function test(opt) {
   var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
   function auswertung() {
     var E = L.map(function (a, k) { return stand(k); }), gut = E.filter(function (e) { return e.stand === 'ok'; }).length, T = [];
-    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(L[E.indexOf(e)], e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
+    E.forEach(function (e, k) { var t = (e.stand === 'falsch' || opt.blatt && e.stand === 'leer') && opt.thema(L[k], e.d && e.d.art); if (t && !T.some(function (x) { return x.t === t; })) T.push({ t: t, k: k }); });
     box.innerHTML = '<h2 tabindex="-1">' + gut + ' von ' + L.length + ' richtig</h2>' + (gut === L.length ? '<p>Alles richtig, das sitzt.</p>' : '') +
-      (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul>' + T.map(function (t) { return '<li>' + opt.KM(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul' + (opt.blatt ? ' class="te-u"' : '') + '>' + T.map(function (x) { return '<li>' + opt.KM(x.t) + (opt.blatt ? '<button type="button" class="btn o" data-u="' + x.k + '">Übungsblatt öffnen</button>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
       L.map(function (a, k) {
         var e = E[k];
         return '<section class="te-a ' + e.stand + '"><div class="te-k"><b>Aufgabe ' + (k + 1) + '</b><span>' + NAME[e.stand] + '</span></div><div class="te-f">' + (a.kurz || a.formel) + '</div>' +
@@ -3370,6 +3381,7 @@ function test(opt) {
   box.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.k !== undefined) geh(+b.dataset.k);
+    else if (b.dataset.u !== undefined) opt.blatt(L[+b.dataset.u]);
     else if (b.dataset.d !== undefined) opt.danach[+b.dataset.d][1]();
     else if (b.dataset.b === 'los') los();
     else if (b.dataset.b === 'fertig') abgeben();
@@ -3408,13 +3420,23 @@ const block=()=>single()?.block||st.choice;
 const title=()=>single()?.name||MT.blocks[st.choice];
 /* Auswahl in zwei Schritten: erst der Bereich (Knöpfe), dann freiwillig ein einzelner Aufgabentyp.
    Die Seite braucht #sB, <details id="bTyp"> mit #tTyp und #sTyp, dazu block() und single().
-   areas: [[Nummer in st.choice, Beschriftung], …], „Gemischt“ zuerst */
+   areas: [[Nummer in st.choice, Beschriftung], …], „Gemischt“ zuerst.
+   Kern und Zusatz: Hat MT.types Einträge mit kern: true, stehen oben nur diese, der Rest aufklappbar unter „Weitere Aufgaben“.
+   Dafür braucht die Seite in #bTyp ein <details id="bMehr"> mit #tMehr und #sMehr. Ohne Kernliste bleibt alles in einer Liste. */
+function typWahl(nr,types,one,set){
+  const kern=types.filter(t=>t.kern),mehr=kern.length?types.filter(t=>!t.kern):[],oben=kern.length?kern:types;
+  $('bTyp'+nr).hidden=!types.length;
+  $('tTyp'+nr).textContent=one?one.name:kern.length?'alle gemischt':'alle Aufgabentypen';
+  seg('sTyp'+nr,[kern.length?'Alle gemischt':'Alle'].concat(oben.map(t=>t.name)),()=>one?oben.indexOf(one)+1||-1:0,i=>set(i?oben[i-1]:null));
+  if(!$('bMehr'+nr))return;
+  $('bMehr'+nr).hidden=!mehr.length;if(mehr.includes(one))$('bMehr'+nr).open=true;
+  $('tMehr'+nr).textContent=mehr.length===1?'1 Aufgabentyp':mehr.length+' Aufgabentypen';
+  seg('sMehr'+nr,mehr.map(t=>t.name),()=>mehr.indexOf(one),i=>set(mehr[i]));
+}
 function auswahl(areas){
   const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&(!t.nurExperte||st.d===2));
   seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{st.choice=areas[i][0];regen()});
-  $('bTyp').hidden=!types.length;
-  $('tTyp').textContent=one?one.name:'alle Aufgabentypen';
-  seg('sTyp',['Alle'].concat(types.map(t=>t.name)),()=>types.indexOf(one)+1,i=>{st.choice=i?types[i-1].choice:b;regen()});
+  typWahl('',types,one,t=>{st.choice=t?t.choice:b;regen()});
 }
 /* Kasten „So gehst du vor“ für jeden Aufgabentyp. Die erste Zeile muss allein verständlich sein:
    Auf gemischten Blättern steht nur sie hinter „Aufgabe n“. Funktion statt Liste: Text hängt von der Stufe ab (0 Basis, 1 Standard, 2 Experte). */
@@ -3437,7 +3459,7 @@ var KASTEN = {
   B07: d => d === 2 ? ['Setze die Klammer gleich null und löse nach $x$ auf. Das ist die Stelle des Scheitelpunkts.', 'Die Zahl hinter der Klammer ist seine Höhe.', 'Die Symmetrieachse ist die senkrechte Gerade durch den Scheitelpunkt.'] : ['Bei $a(x-d)^2+e$ ist der Scheitelpunkt $S(d|e)$. Bei $d$ dreht sich das Vorzeichen um.', 'Die Symmetrieachse ist die senkrechte Gerade $x=d$.'],
   B09: d => [...(d === 2 ? ['Stelle des Scheitelpunkts: $d=-\\frac{b}{2a}$. Seine Höhe bekommst du durch Einsetzen.'] : ['Lies den Scheitelpunkt $S(d|e)$ aus $a(x-d)^2+e$ ab.']), ...(d ? ['Nimm je zwei Stellen links und rechts davon. Gleicher Abstand gibt gleiche Höhe.'] : ['Fülle die Tabelle aus. Gleicher Abstand vom Scheitelpunkt gibt gleiche Höhe.']), 'Trage die Punkte ein und verbinde sie ohne Lineal.'],
   B08: d => ['Gehe immer vom Scheitelpunkt $S(d|e)$ aus zur Seite. Die Zahl zum Quadrat sagt, wie weit es hoch geht.', '$1$ zur Seite: $1^2=1$. $2$ zur Seite: $2^2=4$. $3$ zur Seite: $3^2=9$.', 'Nimm diese Zahl mal $a$. Bei negativem $a$ geht es nach unten.', d === 2 ? 'Schau an jeder Achse nach, wie viel ein Kästchen bedeutet.' : 'Auf der anderen Seite liegen die Punkte genauso hoch.'],
-  B10: d => ['Lies den Scheitelpunkt $S(d|e)$ aus dem Term ab. Gehe von $S$ aus zurück zum Ursprung.', 'Bei positivem $d$ liegt die y-Achse links von $S$, bei positivem $e$ liegt die x-Achse unter $S$.', ...(d === 2 ? ['Rechne die Einheiten in Kästchen um. Teile dafür durch die Einheiten je Kästchen.'] : [])],
+  B10: d => [(d === 2 ? 'Berechne den Scheitelpunkt: $d=-\\frac{b}{2a}$, dann $d$ einsetzen für die Höhe.' : 'Lies den Scheitelpunkt $S(d|e)$ aus dem Term ab.') + ' Gehe von $S$ aus zurück zum Ursprung.', 'Bei positivem $d$ liegt die y-Achse links von $S$, bei positivem $e$ liegt die x-Achse unter $S$.', ...(d === 2 ? ['Prüfe, wie viele Kästchen eine Einheit sind.'] : [])],
   B11: d => [['Bestimme zu jedem Term den Scheitelpunkt und die Öffnung.', 'Suche beides an den Graphen.'], ['Haben beide Graphen denselben Scheitelpunkt, vergleiche die Breite.', 'Gehe vom Scheitelpunkt $1$ zur Seite. So weit, wie es dann hoch oder runter geht, ist $a$.'], ['Bestimme zu jedem Term, an welcher Stelle der Scheitelpunkt liegt.', 'Produktform: genau in der Mitte zwischen den Nullstellen.', 'Allgemeine Form: $d=-\\frac{b}{2a}$.']][d],
   B12: d => ['Verschiebe zuerst den Scheitelpunkt.', 'Setze den neuen Scheitelpunkt in $a(x-d)^2+e$ ein. Der Faktor $a$ bleibt gleich.', ...(d === 2 ? ['Löse danach die Klammer auf und fasse zusammen.'] : [])],
   B13: d => [['An der x-Achse gespiegelt heißt: Jede Höhe wechselt das Vorzeichen.', 'Drehe deshalb jedes Vorzeichen im Term um.'], ['x-Achse: $a$ und $e$ wechseln das Vorzeichen.', 'y-Achse: Nur $d$ wechselt das Vorzeichen.'], ['Miss den Abstand vom Scheitelpunkt zur Geraden und gehe auf der anderen Seite genauso weit.', 'An einer waagerechten Geraden dreht sich auch die Öffnung um, an einer senkrechten nicht.']][d],
@@ -3717,7 +3739,8 @@ function aufgabe(t) {
   var q = (D.q ? D.q(t) : t.q).replace(/ (Prüfe in allgemeiner Form\.|Prüfe an einem dritten Punkt\.|Kennst du auch .*\?|Gib ggf\. .*\.)$/, '').replace(/ Begründe\.$/, '');
   return { q: q, felder: F, anz: D.anz, zeichen: term ? ['²'] : [], hinweis: term ? 'Schreibe zum Beispiel ' + (D.form ? '2x^2-8x+3' : '-2(x-3)^2+1') + '. Der Knopf x² fügt das Quadrat ein.' : D.menge ? 'Die Reihenfolge ist egal.' : '' };
 }
-var typen = function (block) { return M.types.filter(function (b) { return TYP[b.id] && (!block || TYP[b.id].block === block); }).map(function (b) { return b.id; }); };
+/* kern: nur die Kerntypen, so üben und testen „Gemischt“ und ganze Bereiche */
+var typen = function (block, kern) { return M.types.filter(function (b) { return TYP[b.id] && (!kern || b.kern) && (!block || TYP[b.id].block === block); }).map(function (b) { return b.id; }); };
 function eine(id, d, tr, seed) {
   var t, k = 0, D = TYP[id];
   do t = M.oneTask(id, Math.min(d, D.max === undefined ? 2 : D.max), tr, seed + 7 * k); while (D.geht && !D.geht(t) && k++ < 200);
@@ -3732,7 +3755,7 @@ function testAufgaben(wahl, d, tr, n, seed) {
   while (out.length < n) {
     var b = wahl, t, k = 0;
     if (!b) { if (!bloecke.length) bloecke = misch([1, 2, 3, 4, 5, 6]); b = bloecke.pop(); }
-    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b));
+    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b, true));
     var id = je[b].pop();
     do t = eine(id, d, tr, rnd(1000000)); while (da[gleiche(t)] && k++ < 60);
     da[gleiche(t)] = 1; out.push(t);
@@ -4503,9 +4526,12 @@ const wegHTML=t=>{let a=0;return MTV.schritte(t).map(s=>{const z=t.sol.slice(a,s
 const teile={KM,pruefe:(a,n,ein)=>MTQ.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+wegHTML(a.t)};
 let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinander
 const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTQ.testAufgaben(wahl(),st.d,st.tr,1,zufall())[0];if(wt?t.q+JSON.stringify(t.giv)!==letzte:t.typ!==letzte.slice(0,3))break}letzte=wt?t.q+JSON.stringify(t.giv):t.typ;return aufgabe(t,true)}});
+/* Übungsblatt nur mit diesem Aufgabentyp */
+let testBlatt=-1;      // vom Testergebnis aus geöffnet: Das Ergebnis bleibt stehen, bis etwas anderes gewählt wird
+const blattZu=id=>{delete st.previous;st.choice=MT.byId[id].choice;st.seed=random();geh('p')};
 const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
   kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du.',
-  aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),blatt:a=>{blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
   danach:[['Erklärung ansehen',()=>{vB=wb;vT=wt||MTV.typen(wb||1)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
 
 /* Verstehen: Überblick „Was ist dein erster Schritt?“ oder ein Aufgabentyp mit Beispiel in Schritten */
@@ -4525,7 +4551,8 @@ function planZeig(){
 }
 function typZeig(){
   const b=MT.byId[vT],d=MTV.stufe(vT,st.d),k=KASTEN[vT],s=typeof k==='function'?k(d,st.tr):k,f=filmOf(vt),tippt=!!MTQ.TYP[vT];
-  $('ve').innerHTML=`<h2>${esc(MT.blocks[vB])}</h2><div class="seg" role="group" aria-label="Aufgabentyp">${MTV.typen(vB).map(id=>`<button type="button" data-t="${id}" aria-pressed="${id===vT}">${KM(MT.byId[id].name)}</button>`).join('')}</div>`+
+  const knoepfe=kern=>MTV.typen(vB).filter(id=>MT.byId[id].kern===kern).map(id=>`<button type="button" data-t="${id}" aria-pressed="${id===vT}">${KM(MT.byId[id].name)}</button>`).join('');
+  $('ve').innerHTML=`<h2>${esc(MT.blocks[vB])}</h2><div class="seg" role="group" aria-label="Aufgabentyp">${knoepfe(true)}</div>${knoepfe(false)&&`<details class="fein"${b.kern?'':' open'}><summary>Weitere Aufgaben</summary><div class="seg" role="group" aria-label="Weitere Aufgaben">${knoepfe(false)}</div></details>`}`+
     `<h3>So gehst du vor</h3><ol>${s.map(x=>'<li>'+KM(x)+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(b.trap)}</div>`+
     (f<0?'':`<div class="ei-b"><button type="button" class="btn o" data-f="${f}">Animation ansehen: ${esc(films[f].textContent)}</button></div>`)+
     `<h3>Beispiel in Schritten</h3><div class="ei-t">${frage(aufgabentext(vt))}</div><div id="vS"></div>`+
@@ -4548,16 +4575,14 @@ $('ve').onclick=e=>{
   if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();($v(`#vS [data-b=${a}]:not(:disabled)`)||$v(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();typZeig();($v('#vS [data-b=vor]')||$v('#vS [data-b=neu]')).focus({preventScroll:true})}
   if(a==='test'||a==='ueben'){if(!te.laeuft()&&wt!==vT){wb=vB;wt=vT;te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
-  if(a==='blatt'){st.choice=MT.byId[vT].choice;st.seed=random();geh('p')}
+  if(a==='blatt')blattZu(vT)
 };
 
 /* Einstellungen links, die nur zu diesen Wegen gehören; aufgerufen von controls() */
 function wegWahl(){
   seg('sG',['Überblick',...MT.blocks.slice(1)],()=>vB,i=>{vB=i;controls();verstehen()});
   seg('sB2',MT.blocks,()=>wb,i=>{wb=i;wt=null;controls();frisch()});
-  const ids=wb?MTQ.typen(wb):[];
-  $('bTyp2').hidden=!ids.length;$('tTyp2').textContent=wt?MT.byId[wt].name:'alle Aufgabentypen';
-  seg('sTyp2',['Alle',...ids.map(id=>MT.byId[id].name)],()=>ids.indexOf(wt)+1,i=>{wt=i?ids[i-1]:null;controls();frisch()});
+  typWahl('2',wb?MTQ.typen(wb).map(id=>MT.byId[id]):[],wt&&MT.byId[wt],t=>{wt=t&&t.id;controls();frisch()});
   seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
 }
 function frisch(){if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
@@ -4565,7 +4590,7 @@ function geh(w){
   if(w===weg)return;
   if(weg==='p'){
     MTH.close();
-    if('bt'.includes(w)&&!te.laeuft()){const o=single(),b=block();if(b!==wb||o){wb=b;wt=o&&MTQ.TYP[o.id]?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
+    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=block();if(b!==wb||o){wb=b;wt=o&&MTQ.TYP[o.id]?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
   }
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
@@ -4573,6 +4598,7 @@ function geh(w){
   if(w==='p')build();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
   if(scrollY>200)scrollTo(0,0);
 }
+$('zumTest').onclick=()=>{geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}};
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
   seg('sWeg',['Üben','Verstehen','Testen'],()=>weg==='v'?1:weg==='t'?2:0,i=>geh([uebWeg,'v','t'][i]));

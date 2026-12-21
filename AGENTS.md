@@ -125,6 +125,9 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ## Auswahl der Aufgaben (Paul, 18.12.2026)
 
 - Ein System für alle Themen: **„Was möchtest du üben?“** mit höchstens sieben Knöpfen, zuerst „Gemischt“, darunter aufklappbar **„Genauer auswählen“** mit den Aufgabentypen nur dieses Bereichs. Danach Schwierigkeit, Hilfsmittel, Anzahl. Keine Kürzel wie G und H.
+- **Kern und Zusatz (Paul, 21.12.2026, gilt für alle Themen):** Im Hintergrund entstehen weiter viele Generatoren aus der Recherche. Schülerinnen und Schüler sehen zuerst nur die Kernthemen, drei bis fünf je Bereich. „Gemischt“ und ganze Bereiche ziehen nur aus dem Kern. Die Kernliste legt Paul vorher fest. Bisher umgesetzt bei Quadratische Funktionen (Klasse 9): `KERN` in `gen.js` (22 Typen), der Rest steht aufklappbar unter „Weitere Aufgaben“ und ist nur einzeln wählbar. `shared/auswahl.js` trennt beides, sobald Typen `kern: true` haben.
+- Einzige Ausnahme in „Gemischt“: ab Standard und ab 6 Aufgaben höchstens eine Anwendung aus `ANWENDUNG`, Teil a bereitet sie mit einem Kerntyp vor.
+- Oben in den Einstellungen führt „Kurzen Test machen“ alle, die nicht wissen, was sie üben sollen, zum Test. Am Ende steht bei jedem Thema, das noch zu üben ist, „Übungsblatt öffnen“ (`blatt` in `MTI.test`). Leere Aufgaben zählen dort als „zu üben“.
 - Umgesetzt auf den Seiten Quadratische Funktionen (Klasse 9) und Exponentialfunktionen. Die älteren Themen folgen erst nach Pauls Okay.
 - Exponentialfunktionen fragen zuerst „Kennst du den Logarithmus schon?“ (Ja ist voreingestellt). Bei „Ja“ enthält jedes gemischte Blatt eine Exponentialgleichung mit Logarithmus. Bei „Noch nicht“ gibt es stattdessen „Ziel durch Probieren“.
 - Anwendungen stehen im passenden Bereich, nicht in einem eigenen.
@@ -158,7 +161,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Eintippen (Am Bildschirm und Testen) gibt es für Nullprodukt, Umstellen, Ausklammern, pq-Formel und Substitution, einzeln oder gemischt (`antworten.js`, `MTA4`; pq-Formel in `MTPQ`). Nicht für das indirekte Verfahren. Richtig, aber nicht ausgerechnet oder ungenau gerundet, zählt im Test als „Fast richtig“ (Paul ist einverstanden).
 - **Test abgeben** geht von jeder Aufgabe aus. Sind noch Aufgaben leer, steht da zuerst, welche (Paul, 20.12.2026).
 - **Tipps nennen die Zahlen und Wörter der Aufgabe** (Paul, 20.12.2026), etwa „Haben f und g bei x = 1 beide den y-Wert −3?“ statt „Welche Höhen vergleichst du?“. Bei Quadratische Funktionen stehen die ersten Tipps in `TIPP` (`antworten.js`). Der Lösungsweg am Bildschirm hat dort zu jedem Schritt einen Satz (`wegHTML`).
-- **Schrittregel (Paul, 21.12.2026):** immer vom Scheitelpunkt aus: 1 zur Seite und 1² = 1 hoch, 2 zur Seite und 2² = 4 hoch, 3 zur Seite und 3² = 9 hoch, jeweils mal a. Nie von Punkt zu Punkt (1, 3, 5). Beide Achsen haben dabei dieselbe Einheit, nur in Experte (B08) sind sie absichtlich verschieden.
+- **Schrittregel (Paul, 21.12.2026):** immer vom Scheitelpunkt aus: 1 zur Seite und 1² = 1 hoch, 2 zur Seite und 2² = 4 hoch, 3 zur Seite und 3² = 9 hoch, jeweils mal a. Nie von Punkt zu Punkt (1, 3, 5). Beide Achsen haben dabei dieselbe Einheit, nur in Experte (B08) sind sie absichtlich verschieden. Bei „Achsen ergänzen“ (B10) sind sie immer gleich, 1 oder 2 Kästchen je Einheit.
 - **Zwei Graphen in einem Bild heißen f und g** und sind so beschriftet, nie A und B (Paul, 21.12.2026).
 - **Sekante, Tangente, Passante:** Immer erst die gemeinsamen Punkte berechnen (gleichsetzen, pq-Formel), dann aus ihrer Anzahl den Namen folgern (Paul, 20.12.2026).
 - Eingetippt wird nie auf dem Arbeitsblatt. Gerechnet wird auf Papier, eingetippt nur das Ergebnis. Nichts wird gespeichert oder verschickt.

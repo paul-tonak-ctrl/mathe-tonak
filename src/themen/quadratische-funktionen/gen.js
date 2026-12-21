@@ -4,11 +4,15 @@ var MT = (function () {
 const TT = typeof MTT !== 'undefined' ? MTT : require('../../shared/terme.js');
 const CNT = [4,6,8,12], VAR=438;
 const blocks = ['Gemischt','Zeichnen und Ablesen','Verschieben und Strecken','Eigenschaften','Nullstellen','Gleichung aufstellen','Schnittpunkte'];
-/* Häufige Grundaufgaben kommen in gemischten Blättern doppelt so oft dran. */
-const KERN = ['A10','B09','C01','B05','B06','A09','B07','C08','C10','E07','C09','F05','F06','G01','G03'];
+/* Kern: Nur diese Aufgabentypen kommen in „Gemischt“ und in ganze Bereiche. Alle anderen stehen unter „Weitere Aufgaben“. */
+const KERN = ['A10','B08','B09','C01', 'B03','B05','B06', 'A09','B07','C08','C10', 'C09','E04','E05','E07', 'D02','D03','F05','F06', 'G01','G03','G04'];
+/* Diese Anwendungen dürfen ab Standard einmal in „Gemischt“ vorkommen, dahinter die Aufgabe, die sie in Teil a vorbereitet. */
+const ANWENDUNG = {H03:'F05',H05:'A09',H08:'B07',H09:'E07'};
+/* Version 1: Dort kamen diese Typen nur doppelt so oft dran. Nicht ändern. */
+const KERN1 = ['A10','B09','C01','B05','B06','A09','B07','C08','C10','E07','C09','F05','F06','G01','G03'];
 const types = [], byId = {};
 function add(block,id,name,tip,method,trap,film=-1) {
-  const type = {block,id,name,choice:blocks.length+types.length,tip,method,trap};
+  const type = {block,id,name,choice:blocks.length+types.length,tip,method,trap,kern:KERN.includes(id)};
   type.film=film; types.push(type); byId[id]=type;
 }
 add(3,'A02','Quadratische Terme erkennen','Löse zuerst die Klammern auf.','Fasse die Potenzen zusammen und prüfe den Faktor vor $x^2$.','Zwei quadratische Summanden können sich aufheben.');
@@ -607,7 +611,7 @@ function task(R,typ,l,tr,k=0,v1=false){
 
 const allTypes=types;
 function makeSheet(s){
-  const types=s.previous?alt:allTypes;
+  const v1=!!s.previous,types=v1?alt:allTypes;
   const code=s.previous||encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
   const single=types[s.choice-blocks.length], mixed=!s.choice;
   const order=[];
@@ -620,15 +624,15 @@ function makeSheet(s){
       const areas=[first.pop(),second.pop(),...R.shuffle(first.concat(second))].slice(0,n/2);
       for(const b of areas){
         const own=types.filter(t=>t.block===b&&!word(t));
-        order.push(R.pick(own.concat(own.filter(t=>KERN.includes(t.id)))));
+        order.push(R.pick(v1?own.concat(own.filter(t=>KERN1.includes(t.id))):own.filter(t=>t.kern)));
       }
       // Ab Standard auf einem Teil der Blätter eine Anwendung, passend zu einem der Bereiche.
-      const apps=types.filter(t=>word(t)&&areas.includes(t.block));
+      const apps=types.filter(t=>(v1?word(t):ANWENDUNG[t.id])&&areas.includes(t.block));
       if(s.d>0&&n>=6&&apps.length&&R.f()<.4){
         const app=R.pick(apps);order[areas.indexOf(app.block)]=app;
       }
     }else{
-      const pool=types.filter(t=>t.block===s.choice);
+      const pool=types.filter(t=>t.block===s.choice&&(v1||t.kern));
       while(order.length<n/2)order.push(...R.shuffle(pool.slice()));
       order.length=n/2;
     }
@@ -637,7 +641,7 @@ function makeSheet(s){
   for(const type of order){
     const typ=type.id,items=[];
     // Im gemischten Blatt bereitet Teil a die einzige Anwendung in b vor.
-    const intro=mixed&&({H03:'F05',H05:'A08',H08:'C06',H09:'E07'})[typ] || (mixed && typ.startsWith('H') ? ({1:'A10',2:'B05',3:'C06',4:'E04',5:'D03',6:'G09'})[type.block]:null);
+    const intro=mixed&&(v1?{H03:'F05',H05:'A08',H08:'C06',H09:'E07'}:ANWENDUNG)[typ] || (mixed && typ.startsWith('H') ? ({1:'A10',2:'B05',3:'C06',4:'E04',5:'D03',6:'G09'})[type.block]:null);
     for(let i=0;i<2;i++){
       let t,key,fn;
       for(let j=0;j<120;j++){
@@ -657,6 +661,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
+return {previous,types,byId,blocks,ANWENDUNG,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
 })();
 if(typeof module!=='undefined')module.exports=MT;

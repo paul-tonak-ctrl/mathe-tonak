@@ -83,7 +83,8 @@ function check(t,quad){
         const [w,x,y]=graph.curves[0],F=graph.fenster,g=lies(q.match(/\$(?:f\(x\)|y)=[^$]+\$/)[0])[1],z=sol.join(' ');
         [0,1,2].forEach(i=>eq(g(i),w*(i-x)**2+y));eq(v,[x,y]);
         for(const [c,p] of [[F.x,x],[F.y,y]]){assert(c.min<0&&c.max>0&&c.min<p&&p<c.max);eq(Math.round(c.min/c.step),c.min/c.step)}
-        assert.equal(x===0||y===0,l===0);assert(x||y);assert.equal(F.x.step!==F.y.step,l===2);
+        assert.equal(x===0||y===0,l===0);assert(x||y);assert.equal(F.x.step,F.y.step);assert(l===2?[1,.5].includes(F.x.step)&&!/\(x[+-]/.test(q):F.x.step===1);
+        assert(q.includes(F.x.step===1?'Ein Kästchen ist auf beiden':'Zwei Kästchen sind auf beiden'));
         if(x)assert(z.includes(Math.abs(x)/F.x.step+'$ Kästchen '+(x>0?'links':'rechts')));if(y)assert(z.includes(Math.abs(y)/F.y.step+'$ Kästchen '+(y>0?'unter':'über')));
         return;
       }

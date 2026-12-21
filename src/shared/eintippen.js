@@ -221,6 +221,7 @@ function werte(pruefe, a, ant) {
      titel(), kurz          Überschrift und Text vor dem Start
      laeuft(ja)             Einstellungen sperren, solange der Test läuft
      thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
+     blatt(aufgabe)         freiwillig: öffnet das Übungsblatt dazu, dann steht bei jedem Thema ein Knopf. Auch leere Aufgaben zählen dann als „zu üben“
      danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
 function test(opt) {
   var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
@@ -259,9 +260,9 @@ function test(opt) {
   var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
   function auswertung() {
     var E = L.map(function (a, k) { return stand(k); }), gut = E.filter(function (e) { return e.stand === 'ok'; }).length, T = [];
-    E.forEach(function (e) { var t = e.stand === 'falsch' && opt.thema(L[E.indexOf(e)], e.d.art); if (t && T.indexOf(t) < 0) T.push(t); });
+    E.forEach(function (e, k) { var t = (e.stand === 'falsch' || opt.blatt && e.stand === 'leer') && opt.thema(L[k], e.d && e.d.art); if (t && !T.some(function (x) { return x.t === t; })) T.push({ t: t, k: k }); });
     box.innerHTML = '<h2 tabindex="-1">' + gut + ' von ' + L.length + ' richtig</h2>' + (gut === L.length ? '<p>Alles richtig, das sitzt.</p>' : '') +
-      (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul>' + T.map(function (t) { return '<li>' + opt.KM(t) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul' + (opt.blatt ? ' class="te-u"' : '') + '>' + T.map(function (x) { return '<li>' + opt.KM(x.t) + (opt.blatt ? '<button type="button" class="btn o" data-u="' + x.k + '">Übungsblatt öffnen</button>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
       L.map(function (a, k) {
         var e = E[k];
         return '<section class="te-a ' + e.stand + '"><div class="te-k"><b>Aufgabe ' + (k + 1) + '</b><span>' + NAME[e.stand] + '</span></div><div class="te-f">' + (a.kurz || a.formel) + '</div>' +
@@ -279,6 +280,7 @@ function test(opt) {
   box.onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
     if (b.dataset.k !== undefined) geh(+b.dataset.k);
+    else if (b.dataset.u !== undefined) opt.blatt(L[+b.dataset.u]);
     else if (b.dataset.d !== undefined) opt.danach[+b.dataset.d][1]();
     else if (b.dataset.b === 'los') los();
     else if (b.dataset.b === 'fertig') abgeben();

@@ -112,7 +112,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [~] **Verstehen, Üben, Testen** bei Gleichungen lösen (20.12.2026): Verfahren finden, Beispiele in Schritten, Animation „Zwei, eine oder keine Lösung?“, Test mit Auswertung. **(P)** Texte und Aufbau ansehen
 - [~] Eintippen und Testen für Nullprodukt, Umstellen, Ausklammern und Substitution, dazu „Gemischt“ (20.12.2026). **(P)** Tipps ansehen
 - [~] **Stufen bei Quadratische Funktionen (Klasse 9) an den Katalog angleichen**: Bereiche A, B und C fertig (21.12.2026), dazu D01, E07, F01, F09, G02, H02, H07, H10, H11, H12. Offen: übrige Abweichungen in D bis I, danach der Abgleich im Katalog
-- [ ] **Auswahl bei Quadratische Funktionen vereinfachen** (Paul, 21.12.2026, eigener Chat): Kern und weitere Aufgaben trennen, „Gemischt“ nur aus dem Kern, nach dem Test ein Knopf zum passenden Blatt
+- [x] **Auswahl bei Quadratische Funktionen vereinfacht** (21.12.2026): 22 Kerntypen, 66 unter „Weitere Aufgaben“, „Gemischt“ und Bereiche nur aus dem Kern, Hinweis auf den kurzen Test, nach dem Test „Übungsblatt öffnen“. „Achsen ergänzen“ in Experte mit allgemeiner Form statt verschiedener Einheiten. **(P)** Ansehen
+- [ ] Kern und Zusatz auf die übrigen Themen übertragen, je Thema zuerst Pauls Okay zur Kernliste
 - [~] Üben, Verstehen, Testen bei Quadratische Funktionen, Klasse 9 (20.12.2026). **(P)** Überblick, Beispiele und Tipps ansehen
 - [ ] Üben, Verstehen, Testen auf die übrigen Themen übertragen
 - [x] Hilfe zu jeder Aufgabe auch in den neuen Themen (Erklären, zweites Beispiel, ganzes Blatt)
@@ -124,6 +125,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 ## 5. Funktionen für Lehrkräfte
 
+- [ ] **Prüfbereich für alle Generatoren** (Idee Paul, 21.12.2026): nur für Paul und später Angestellte, nicht für Schüler. Alle Aufgabentypen ansehen, als gut oder „überarbeiten“ markieren, Notiz dazu, Claude arbeitet die Liste ab
 - [ ] **Gruppe A/B**: zwei gleichwertige Blätter auf einen Klick (für Tests und Partnerarbeit)
 - [ ] `.tex`-Export eines erzeugten Blatts
 - [ ] Lehrerseite mit Überblick: alle Themen, Einstellungen, Merkblätter, QR-Codes
