@@ -18,10 +18,10 @@ let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinand
 const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTQ.testAufgaben(wahl(),st.d,st.tr,1,zufall())[0];if(wt?t.q+JSON.stringify(t.giv)!==letzte:t.typ!==letzte.slice(0,3))break}letzte=wt?t.q+JSON.stringify(t.giv):t.typ;return aufgabe(t,true)}});
 /* Übungsblatt nur mit diesem Aufgabentyp */
 let testBlatt=-1;      // vom Testergebnis aus geöffnet: Das Ergebnis bleibt stehen, bis etwas anderes gewählt wird
-const blattZu=id=>{delete st.previous;st.choice=MT.byId[id].choice;st.seed=random();geh('p')};
+const blattZu=id=>{delete st.previous;st.choice=MT.byId[id].choice;st.seed=random();if(weg==='p'){controls();build()}else geh('p')};
 const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
-  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du.',
-  aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),blatt:a=>{blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',
+  aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.typ,x.a.d,+(x.stand==='ok')])),blatt:a=>{st.d=a.d;blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
   danach:[['Erklärung ansehen',()=>{vB=wb;vT=wt||MTV.typen(wb||1)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
 
 /* Verstehen: Überblick „Was ist dein erster Schritt?“ oder ein Aufgabentyp mit Beispiel in Schritten */

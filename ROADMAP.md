@@ -113,6 +113,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [~] Eintippen und Testen für Nullprodukt, Umstellen, Ausklammern und Substitution, dazu „Gemischt“ (20.12.2026). **(P)** Tipps ansehen
 - [~] **Stufen bei Quadratische Funktionen (Klasse 9) an den Katalog angleichen**: Bereiche A, B und C fertig (21.12.2026), dazu D01, E07, F01, F09, G02, H02, H07, H10, H11, H12. Offen: übrige Abweichungen in D bis I, danach der Abgleich im Katalog
 - [x] **Auswahl bei Quadratische Funktionen vereinfacht** (21.12.2026): 22 Kerntypen, 66 unter „Weitere Aufgaben“, „Gemischt“ und Bereiche nur aus dem Kern, Hinweis auf den kurzen Test, nach dem Test „Übungsblatt öffnen“. „Achsen ergänzen“ in Experte mit allgemeiner Form statt verschiedener Einheiten. **(P)** Ansehen
+- [x] **Merkliste** bei Quadratische Funktionen (21.12.2026): „Kann ich“ und „Noch üben“ am Blatt, der Test füllt sie mit, Übungsblatt je Thema. Nur auf dem Gerät. **(P)** Ausprobieren, danach auf die übrigen Themen übertragen
 - [ ] Kern und Zusatz auf die übrigen Themen übertragen, je Thema zuerst Pauls Okay zur Kernliste
 - [~] Üben, Verstehen, Testen bei Quadratische Funktionen, Klasse 9 (20.12.2026). **(P)** Überblick, Beispiele und Tipps ansehen
 - [ ] Üben, Verstehen, Testen auf die übrigen Themen übertragen

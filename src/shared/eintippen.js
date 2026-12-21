@@ -222,6 +222,7 @@ function werte(pruefe, a, ant) {
      laeuft(ja)             Einstellungen sperren, solange der Test läuft
      thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
      blatt(aufgabe)         freiwillig: öffnet das Übungsblatt dazu, dann steht bei jedem Thema ein Knopf. Auch leere Aufgaben zählen dann als „zu üben“
+     ergebnis([{ a, stand }])  freiwillig, einmal nach der Abgabe: stand ist ok, fast, falsch oder leer
      danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
 function test(opt) {
   var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
@@ -245,7 +246,7 @@ function test(opt) {
       sicher = true; meldung = (o.length === 1 ? 'Aufgabe ' + (o[0] + 1) + ' ist noch leer.' : 'Diese Aufgaben sind noch leer: ' + o.map(function (k) { return k + 1; }).join(', ') + '.') + ' Du kannst sie noch lösen oder den Test so abgeben.';
       zeig(); return;
     }
-    phase = 'aus'; opt.laeuft(false); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
+    phase = 'aus'; opt.laeuft(false); if (opt.ergebnis) opt.ergebnis(L.map(function (a, k) { return { a: a, stand: stand(k).stand }; })); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
   }
   function aufgabe() {
     var a = L[i], letzte = i === L.length - 1, ab = sicher ? 'Trotzdem abgeben' : 'Test abgeben';

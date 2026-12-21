@@ -261,6 +261,22 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ei-f:has(.fig){overflow:visible;margin-top:14px}.ve #vS{margin-top:14px}
 /* Lösungsweg mit einem Satz zu jedem Schritt */
 .ei .sol .ls+.ls{margin-top:.75em}.ei .sol .ls p{margin:0 0 .15em;color:#4a5363;font-size:.94em;line-height:1.4}
+/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (gehört zu shared/merken.js). Nur am Bildschirm, nie im PDF oder Ausdruck */
+.mk{position:absolute;inset:0;pointer-events:none}.mk[hidden],.mk-l[hidden]{display:none}
+.mk div{position:absolute;display:flex;gap:6px;pointer-events:auto}
+.mk button{height:26px;padding:0 10px;border:1px solid #b9c6d8;border-radius:999px;background:#fff;color:#3f4b5e;font:600 13px system-ui;cursor:pointer}
+.mk button:hover{border-color:#2d69af;color:#2d69af}
+.mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#237046;border-color:#237046;color:#fff}
+.mk [aria-pressed=true][data-gut="0"],.mk-z [aria-pressed=true][data-gut="0"]{background:#a4600f;border-color:#a4600f;color:#fff}
+.mk button:focus-visible,.mk-z button:focus-visible,.mk-b button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.mk-l{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}.mk-l h2{margin:0 0 8px;font-size:18px}
+.mk-z>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mk-z span{flex:1 0 100%;font-size:15px}
+.mk-z button{min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:15px;font-weight:600;cursor:pointer}
+.mk-b{border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-bottom:14px;font-size:15px}.mk-b p{margin:3px 0 8px;color:var(--mut);font-size:14px}.mk-b[hidden]{display:none}
+.mk-b .mk-t{display:block;width:100%;min-height:40px;margin-top:6px;padding:6px 11px;text-align:left;border:1px solid var(--line);border-left:4px solid #c9822b;border-radius:8px;background:transparent;font-size:15px;cursor:pointer}
+.mk-b .mk-t:hover{border-color:var(--ak);border-left-color:#c9822b}.mk-b .mk-t+p,.mk-b .mk-k+p{margin-top:12px}.mk-b .mk-n{margin:0}
+.mk-b .mk-k{display:block;min-height:36px;padding:4px 0;border:0;background:none;color:light-dark(var(--ak),#a9c9f2);font-size:14px;text-decoration:underline;cursor:pointer}
+@media print{.mk,.mk-l{display:none!important}}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
@@ -342,6 +358,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
   <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>Der kurze Test zeigt es dir. Er hat fünf Aufgaben.</p><button type="button" class="btn" id="zumTest">Kurzen Test machen</button></div>
+  <div data-m="pb"><div class="mk-b" id="mkBox" hidden></div></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div class="seg" id="sB2"></div>
   <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div><details class="fein" id="bMehr2"><summary>Weitere Aufgaben<span id="tMehr2"></span></summary><div class="seg" id="sMehr2"></div></details></details></div>
@@ -378,6 +395,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <p><b><i>y</i> = 2<i>x</i> + 1</b> und <b><i>f</i>(<i>x</i>) = 2<i>x</i> + 1</b> beschreiben also denselben Graphen.</p>
 <p>Mit <i>f</i>(<i>x</i>) kannst du kurz sagen, welche Zahl eingesetzt wird: <b><i>f</i>(3) = 7</b> heißt „Für <i>x</i> = 3 ist <i>y</i> = 7“. Außerdem hat die Funktion einen Namen. Das hilft, wenn es zwei gibt, zum Beispiel <i>f</i> und <i>g</i>.</p></details>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
 </div>
 </main>
 <section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
@@ -3323,6 +3341,7 @@ function werte(pruefe, a, ant) {
      laeuft(ja)             Einstellungen sperren, solange der Test läuft
      thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
      blatt(aufgabe)         freiwillig: öffnet das Übungsblatt dazu, dann steht bei jedem Thema ein Knopf. Auch leere Aufgaben zählen dann als „zu üben“
+     ergebnis([{ a, stand }])  freiwillig, einmal nach der Abgabe: stand ist ok, fast, falsch oder leer
      danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
 function test(opt) {
   var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
@@ -3346,7 +3365,7 @@ function test(opt) {
       sicher = true; meldung = (o.length === 1 ? 'Aufgabe ' + (o[0] + 1) + ' ist noch leer.' : 'Diese Aufgaben sind noch leer: ' + o.map(function (k) { return k + 1; }).join(', ') + '.') + ' Du kannst sie noch lösen oder den Test so abgeben.';
       zeig(); return;
     }
-    phase = 'aus'; opt.laeuft(false); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
+    phase = 'aus'; opt.laeuft(false); if (opt.ergebnis) opt.ergebnis(L.map(function (a, k) { return { a: a, stand: stand(k).stand }; })); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
   }
   function aufgabe() {
     var a = L[i], letzte = i === L.length - 1, ab = sicher ? 'Trotzdem abgeben' : 'Test abgeben';
@@ -3393,6 +3412,85 @@ function test(opt) {
 return { lies: lies, liesTerm: liesTerm, antwortText: antwortText, start: start, test: test, werte: werte };
 })();
 if (typeof module !== 'undefined') module.exports = MTI;
+/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
+   Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben], der neueste steht vorne.
+
+   MTM.init({ key,                           // Name im localStorage
+     gueltig(typ, d),                        // gibt es diesen Aufgabentyp noch?
+     name(typ, d),                           // Beschriftung in der Liste
+     gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
+     blatt(typ, d) })                        // Übungsblatt dazu öffnen
+   Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
+   MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test. */
+var MTM = (function () {
+'use strict';
+const ZEIG = 5;                                             // so viele Themen stehen gleich da
+function lese(text, gueltig) {
+  let l; try { l = JSON.parse(text); } catch (e) {}
+  const da = {};
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && [0, 1, 2].includes(x[1]) && (x[2] === 0 || x[2] === 1) && gueltig(x[0], x[1]) &&
+    !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, 3));
+}
+const stand = (l, typ, d) => { const x = l.find(x => x[0] === typ && x[1] === d); return x ? x[2] : null; };
+/* gut = null nimmt die Markierung weg */
+const setze = (l, typ, d, gut) => (gut === null ? [] : [[typ, d, gut]]).concat(l.filter(x => x[0] !== typ || x[1] !== d));
+/* Testergebnis: Eine falsche Aufgabe reicht für „noch üben“, auch wenn eine andere desselben Typs richtig war */
+function eintragen(l, E) {
+  const alle = {}; E.forEach(([typ, d, gut]) => { const k = typ + '-' + d; alle[k] = [typ, d, alle[k] ? alle[k][2] & gut : gut]; });
+  return Object.values(alle).reverse().reduce((m, x) => setze(m, ...x), l);
+}
+
+let o, layer, liste = [], alle = false, sicher = false;
+const $ = id => document.getElementById(id);
+const holen = () => { try { liste = lese(localStorage.getItem(o.key), o.gueltig); } catch (e) {} };
+const sichern = () => { try { if (liste.length) localStorage.setItem(o.key, JSON.stringify(liste)); else localStorage.removeItem(o.key); } catch (e) {} };
+function knoepfe(box, g) {
+  const s = stand(liste, g.typ, g.d);
+  [['Kann ich', 1], ['Noch üben', 0]].forEach(([text, gut]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = text; b.dataset.gut = gut; b.setAttribute('aria-pressed', s === gut); b.setAttribute('aria-label', 'Aufgabe ' + g.n + ': ' + text);
+    b.onclick = () => {
+      holen(); liste = setze(liste, g.typ, g.d, stand(liste, g.typ, g.d) === gut ? null : gut); sichern();
+      const ort = box.parentNode, i = [...ort.children].indexOf(box); zeig(); ort.children[i].querySelector(`[data-gut="${gut}"]`).focus({ preventScroll: true });
+    };
+    box.append(b);
+  });
+}
+function zeig() {
+  const G = o.gruppen(), unten = $('mkBlatt');
+  layer.replaceChildren(...G.map(g => { const e = document.createElement('div'); knoepfe(e, g); return e; }));
+  unten.innerHTML = '<h2>Wie lief es?</h2><div class="mk-z"></div>';
+  const E = G.filter((g, i) => G.findIndex(x => x.typ === g.typ) === i);        // Blatt mit nur einem Aufgabentyp: eine Zeile reicht
+  unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (E.length < G.length ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
+  kasten(); ort();
+}
+function kasten() {
+  const L = liste.filter(x => !x[2]), k = liste.length - L.length, box = $('mkBox');
+  box.hidden = !liste.length; box.replaceChildren(); if (!liste.length) return;
+  const neu = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; box.append(e); return e; };
+  if (L.length) {
+    neu('b', 'Das übst du noch'); neu('p', 'Klicke auf ein Thema für ein Übungsblatt.');
+    L.slice(0, alle ? L.length : ZEIG).forEach(x => { neu('button', o.name(x[0], x[1]), 'mk-t').onclick = () => o.blatt(x[0], x[1]); });
+    if (L.length > ZEIG) neu('button', alle ? 'Weniger zeigen' : 'Alle ' + L.length + ' zeigen', 'mk-k').onclick = () => { alle = !alle; kasten(); };
+  }
+  if (k) neu('p', 'Das kannst du schon: ' + k + (k === 1 ? ' Thema' : ' Themen') + '.');
+  neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');
+  neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
+}
+/* rechts in der Zeile mit „Aufgabe 1“. Ist das Blatt stark verkleinert, stehen die Knöpfe stattdessen unter dem Blatt. */
+function ort() {
+  const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
+  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7, z = layer.getBoundingClientRect(), K = [...$('pages').querySelectorAll('.auf')];
+  layer.hidden = klein; $('mkBlatt').hidden = !klein;
+  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; e.style.top = (r.top - z.top + r.height / 2 - 13) + 'px'; });
+}
+function init(opt) {
+  o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
+  const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
+}
+return { lese, stand, setze, eintragen, init, neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+})();
+if (typeof module !== 'undefined') module.exports = MTM;
 </script>
 <script>
 {
@@ -4073,7 +4171,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse 9</span><span>Quadratische Funktionen</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
@@ -4508,6 +4606,9 @@ function sheetClick(e,x){
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */
+MTM.init({key:MERK+'-merkliste',gueltig:typ=>!!MT.byId[typ],name:(typ,d)=>MT.byId[typ].name+' · '+DIFF[d],
+  gruppen:()=>sheet.groups.map((g,i)=>({typ:g.typ,d:st.d,n:i+1,titel:g.title})),blatt:(typ,d)=>{st.d=d;blattZu(typ);scrollTo(0,0)}});
 /* Quadratische Funktionen · Wege: Üben (auf Papier, am Bildschirm) · Verstehen · Testen. Aufbau wie bei „Gleichungen lösen“.
    weg: v verstehen, p auf Papier, b am Bildschirm, t testen. data-m an einem Element nennt die Wege, in denen es zu sehen ist.
    Läuft in der Seite und nutzt deren st, figure, helpFig, solHTML, text, films, mount, filmOf, controls und build */
@@ -4528,10 +4629,10 @@ let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinand
 const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTQ.testAufgaben(wahl(),st.d,st.tr,1,zufall())[0];if(wt?t.q+JSON.stringify(t.giv)!==letzte:t.typ!==letzte.slice(0,3))break}letzte=wt?t.q+JSON.stringify(t.giv):t.typ;return aufgabe(t,true)}});
 /* Übungsblatt nur mit diesem Aufgabentyp */
 let testBlatt=-1;      // vom Testergebnis aus geöffnet: Das Ergebnis bleibt stehen, bis etwas anderes gewählt wird
-const blattZu=id=>{delete st.previous;st.choice=MT.byId[id].choice;st.seed=random();geh('p')};
+const blattZu=id=>{delete st.previous;st.choice=MT.byId[id].choice;st.seed=random();if(weg==='p'){controls();build()}else geh('p')};
 const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
-  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du.',
-  aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),blatt:a=>{blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',
+  aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.typ,x.a.d,+(x.stand==='ok')])),blatt:a=>{st.d=a.d;blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
   danach:[['Erklärung ansehen',()=>{vB=wb;vT=wt||MTV.typen(wb||1)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
 
 /* Verstehen: Überblick „Was ist dein erster Schritt?“ oder ein Aufgabentyp mit Beispiel in Schritten */

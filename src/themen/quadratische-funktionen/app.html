@@ -11,6 +11,7 @@
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
 /*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -46,6 +47,7 @@
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
   <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>Der kurze Test zeigt es dir. Er hat fünf Aufgaben.</p><button type="button" class="btn" id="zumTest">Kurzen Test machen</button></div>
+  <div data-m="pb"><div class="mk-b" id="mkBox" hidden></div></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div class="seg" id="sB2"></div>
   <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div><details class="fein" id="bMehr2"><summary>Weitere Aufgaben<span id="tMehr2"></span></summary><div class="seg" id="sMehr2"></div></details></details></div>
@@ -79,6 +81,7 @@
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button><button>Quadratische Ergänzung</button><button>Schrittregel</button><button>Linearfaktoren</button><button>Zwei Parabeln</button><button>Fläche maximieren</button><button>Anzahl der Nullstellen</button></div>
 /*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
 </div>
 </main>
 <section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
@@ -102,6 +105,7 @@
 <script>
 /*GEN*/
 /*@include shared/eintippen.js*/
+/*@include shared/merken.js*/
 </script>
 <script>
 {
@@ -241,7 +245,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
@@ -295,6 +299,9 @@ function sheetClick(e,x){
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */
+MTM.init({key:MERK+'-merkliste',gueltig:typ=>!!MT.byId[typ],name:(typ,d)=>MT.byId[typ].name+' · '+DIFF[d],
+  gruppen:()=>sheet.groups.map((g,i)=>({typ:g.typ,d:st.d,n:i+1,titel:g.title})),blatt:(typ,d)=>{st.d=d;blattZu(typ);scrollTo(0,0)}});
 /*@include themen/quadratische-funktionen/wege.js*/
 const AUF=location.search;
 /*@include shared/blatt-oeffnen.js*/
