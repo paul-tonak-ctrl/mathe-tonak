@@ -252,6 +252,7 @@ module.exports=function(){
   // Kern und Zusatz: genug Kerntypen je Bereich, Gemischt und ganze Bereiche nur aus dem Kern, jeder Typ einzeln wählbar.
   const kern=MT.types.filter(t=>t.kern);assert.equal(kern.length,22);assert(!MT.byId.B10.kern&&!MT.byId.B13.kern&&kern.every(t=>!t.nurExperte&&!t.id.startsWith('H')));
   for(let b=1;b<MT.blocks.length;b++)assert(kern.filter(t=>t.block===b).length>=3,MT.blocks[b]);
+  assert.deepEqual(MT.REIHENFOLGE.slice().sort(),kern.map(t=>t.id).sort());
   const da=new Set(),apps=new Set();
   for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(let seed=0;seed<MT.VAR;seed++){
     const items=MT.makeSheet({choice:0,d,c,tr:false,seed}).groups.flatMap(g=>g.items),extra=items.filter(t=>!MT.byId[t.typ].kern);

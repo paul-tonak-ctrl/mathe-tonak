@@ -1,10 +1,11 @@
-/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (gehört zu shared/merken.js). Nur am Bildschirm, nie im PDF oder Ausdruck */
+/* mathe-tonak · Merkliste „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“ (gehört zu shared/merken.js). Nur am Bildschirm, nie im PDF oder Ausdruck */
 .mk{position:absolute;inset:0;pointer-events:none}.mk[hidden],.mk-l[hidden]{display:none}
-.mk div{position:absolute;display:flex;gap:6px;pointer-events:auto}
-.mk button{height:26px;padding:0 10px;border:1px solid #b9c6d8;border-radius:999px;background:#fff;color:#3f4b5e;font:600 13px system-ui;cursor:pointer}
+.mk div{position:absolute;display:flex;gap:5px;pointer-events:auto;white-space:nowrap}
+.mk button{height:26px;padding:0 8px;border:1px solid #b9c6d8;border-radius:999px;background:#fff;color:#3f4b5e;font:600 12px system-ui;cursor:pointer}
 .mk button:hover{border-color:#2d69af;color:#2d69af}
 .mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#237046;border-color:#237046;color:#fff}
 .mk [aria-pressed=true][data-gut="0"],.mk-z [aria-pressed=true][data-gut="0"]{background:#a4600f;border-color:#a4600f;color:#fff}
+.mk [aria-pressed=true][data-gut="2"],.mk-z [aria-pressed=true][data-gut="2"]{background:#5b6475;border-color:#5b6475;color:#fff}
 .mk button:focus-visible,.mk-z button:focus-visible,.mk-b button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .mk-l{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}.mk-l h2{margin:0 0 8px;font-size:18px}
 .mk-z>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mk-z span{flex:1 0 100%;font-size:15px}
@@ -13,4 +14,9 @@
 .mk-b .mk-t{display:block;width:100%;min-height:40px;margin-top:6px;padding:6px 11px;text-align:left;border:1px solid var(--line);border-left:4px solid #c9822b;border-radius:8px;background:transparent;font-size:15px;cursor:pointer}
 .mk-b .mk-t:hover{border-color:var(--ak);border-left-color:#c9822b}.mk-b .mk-t+p,.mk-b .mk-k+p{margin-top:12px}.mk-b .mk-n{margin:0}
 .mk-b .mk-k{display:block;min-height:36px;padding:4px 0;border:0;background:none;color:light-dark(var(--ak),#a9c9f2);font-size:14px;text-decoration:underline;cursor:pointer}
+/* Übersicht: alle Kernthemen zum Einschätzen */
+.ue-a{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.ue-a h4{margin:0 0 4px;font-size:17px}.ue-a .ei-t{margin:0}.ue-a .ei-t .ff{font-size:20px}.ue-a .fig{max-width:300px;font-size:16px;margin-top:8px}
+.ue-a .mk-z{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ue-a details{margin-top:8px}.ue-a summary{cursor:pointer;width:fit-content;padding:4px 0;font-size:15px;color:light-dark(var(--ak),#a9c9f2)}.ue-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.ue-a .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ue-a .fig svg{display:block;width:100%!important;height:auto!important}.ue-a .fig table.wt{width:100%!important}
+.ue-v{margin-top:24px}.ue-v .ei-b{margin-top:10px}
 @media print{.mk,.mk-l{display:none!important}}

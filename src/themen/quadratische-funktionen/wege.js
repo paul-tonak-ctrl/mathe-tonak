@@ -68,6 +68,31 @@ $('ve').onclick=e=>{
   if(a==='blatt')blattZu(vT)
 };
 
+/* Übersicht: zu jedem Kernthema eine Beispielaufgabe zum Einschätzen, darunter Vorschläge zum Üben. Antworten landen in der Merkliste */
+let ueSeed=zufall();
+const leer=t=>t.graph&&(t.graph.mode==='draw'||t.graph.blank);      // leeres Koordinatensystem zum Zeichnen: hier nicht nötig
+function uebersicht(){
+  const kern=MT.types.filter(t=>t.kern),box=$('ue'),T={};
+  box.innerHTML='<h2 tabindex="-1">Das Wichtigste im Überblick</h2><p>Du musst hier nichts ausrechnen. Lies jede Aufgabe und schätze ein, ob du sie lösen könntest. Unten stehen dann Vorschläge, womit du anfängst.</p><p>Schwierigkeit: '+DIFF[st.d]+'</p>'+
+    MT.blocks.slice(1).map((n,i)=>'<h3>'+esc(n)+'</h3>'+kern.filter(t=>t.block===i+1).map((b,k)=>{
+      const t=T[b.id]=MT.oneTask(b.id,st.d,st.tr,ueSeed+997*k);
+      return `<div class="ue-a" data-u="${b.id}"><h4>${KM(b.name)}</h4><div class="ei-t">${frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
+    }).join('')).join('')+'<div class="ue-v ei-x" aria-live="polite"></div>';
+  box.querySelectorAll('.ue-a').forEach(e=>{
+    const id=e.dataset.u;MTM.knoepfe(e.querySelector('.mk-z'),{typ:id,d:st.d,titel:MT.byId[id].name},vorschlag);
+    e.querySelector('details').ontoggle=x=>{const o=x.target.querySelector('.out');if(!o.innerHTML){o.innerHTML=helpFig(T[id],true)+'<div class="sol">'+solHTML(T[id].sol)+'</div>';if(!skizzeZu(T[id],true))bind(T[id],o)}};
+  });
+  vorschlag();
+}
+function vorschlag(){
+  const L=MT.REIHENFOLGE,w=id=>MTM.wert(id,st.d),da=L.filter(id=>w(id)!==null).length,los=L.filter(id=>w(id)===0).slice(0,3),box=$('ue').querySelector('.ue-v');
+  box.innerHTML='<b>'+(los.length?'Damit fängst du am besten an':'Deine Vorschläge')+'</b><p>Eingeschätzt: '+da+' von '+L.length+'</p>'+
+    (los.length?'<div class="ei-b">'+los.map(id=>`<button type="button" class="btn" data-b="${id}">Übungsblatt: ${esc(MT.byId[id].name)}</button>`).join('')+'</div>':'<p>'+(da===L.length?'Es ist nichts mehr zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann stehen hier passende Übungsblätter.')+'</p>')+
+    (da?'<p>Stimmt deine Einschätzung? Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>':'');
+}
+$('zurUeb').onclick=()=>{ueSeed=zufall();geh('u');scrollTo(0,0);$('ue').querySelector('h2').focus({preventScroll:true})};
+$('ue').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='test')kurzerTest();else{blattZu(b.dataset.b);scrollTo(0,0)}};
+
 /* Einstellungen links, die nur zu diesen Wegen gehören; aufgerufen von controls() */
 function wegWahl(){
   seg('sG',['Überblick',...MT.blocks.slice(1)],()=>vB,i=>{vB=i;controls();verstehen()});
@@ -75,7 +100,7 @@ function wegWahl(){
   typWahl('2',wb?MTQ.typen(wb).map(id=>MT.byId[id]):[],wt&&MT.byId[wt],t=>{wt=t&&t.id;controls();frisch()});
   seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
 }
-function frisch(){if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
+function frisch(){if(weg==='u')uebersicht();else if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
 function geh(w){
   if(w===weg)return;
   if(weg==='p'){
@@ -85,18 +110,18 @@ function geh(w){
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
   wegCtl();controls();
-  if(w==='p')build();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
+  if(w==='p')build();else if(w==='u')uebersicht();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
   if(scrollY>200)scrollTo(0,0);
 }
-$('zumTest').onclick=()=>{geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}};
+function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
   seg('sWeg',['Üben','Verstehen','Testen'],()=>weg==='v'?1:weg==='t'?2:0,i=>geh([uebWeg,'v','t'][i]));
-  seg('sUeb',['Auf Papier','Am Bildschirm'],()=>weg==='b'?1:0,i=>geh('pb'[i]));
+  seg('sUeb',['Auf Papier','Am Bildschirm'],()=>'pb'.indexOf(weg),i=>geh('pb'[i]));
 }
-/* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &bereich=1 bis 6 oder &typ=E07 wählt die Aufgaben */
+/* ?weg=uebersicht, ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &bereich=1 bis 6 oder &typ=E07 wählt die Aufgaben */
 function wegStart(suche){
-  const q=new URLSearchParams(suche),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')],b=+q.get('bereich'),t=q.get('typ');
+  const q=new URLSearchParams(suche),w={verstehen:'v',bildschirm:'b',testen:'t',uebersicht:'u'}[q.get('weg')],b=+q.get('bereich'),t=q.get('typ');
   wegCtl();if(!w)return;
   if(MT.byId[t]&&MTV.BLOCK(t)){vT=t;vB=MTV.BLOCK(t)}else if(MT.blocks[b]&&b){vB=b;vT=MTV.typen(b)[0]}
   geh(w);
