@@ -517,7 +517,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         const h=x=>m*x+n,y=advanced?f(x)+pick([1,-1,2,-2]):base||int(0,1)?f(x):h(x);
         extra={m,n,x,y};ans={ok:f(x)===y&&h(x)===y};
         const mal=k=>Math.abs(k)===1?'':N(Math.abs(k))+'\\cdot ',vor=k=>k<0?'-':'+',p=M(pt(x,y,'P'));
-        q=eq(expanded())+'\n'+eq(lin(m,n),'g')+'\n'+(advanced?pick(['Mia','Ali','Lea','Tom'])+' behauptet: '+p+' ist ein Schnittpunkt beider Graphen. Was stimmt daran, was nicht?':'Prüfe, ob '+p+' auf beiden liegt.');
+        q=eq(expanded())+'\n'+eq(lin(m,n),'g')+'\n'+(advanced?pick(['Mia','Ali','Lea','Tom'])+' behauptet: '+p+' ist ein Schnittpunkt beider Graphen. Was stimmt daran, was nicht?':'Prüfe, ob '+p+' auf den Graphen beider Funktionen liegt.');
         sol=[M('f('+N(x)+')='+(a<0?'-':'')+par(x)+'^2'+(b?vor(b)+mal(b)+par(x):'')+addN(c)+'='+N(f(x))),M('g('+N(x)+')='+(m<0?'-':'')+mal(m)+par(x)+addN(n)+'='+N(h(x))),
           ...advanced?['Die Stelle stimmt: Bei '+M('x='+N(x))+' haben beide Graphen dieselbe Höhe.','Die Höhe stimmt nicht: Es ist '+M(N(f(x)))+', nicht '+M(N(y))+'. Der Schnittpunkt ist '+M(pt(x,f(x),'S'))+'.']
           :[ans.ok?'Ja, beide Male kommt '+M(N(y))+' heraus.':'Nein, es kommt nicht beide Male '+M(N(y))+' heraus.']];
