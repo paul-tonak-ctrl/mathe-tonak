@@ -10,7 +10,7 @@ var KASTEN = {
   A06: ['Ziehe von jedem Wert den vorigen ab. Bei einer Geraden ist die Änderung immer gleich.', 'Bei einer Parabel ändert sich die Änderung von Schritt zu Schritt.'],
   A08: ['Setze die Zahl für jedes $x$ ein, negative Zahlen in Klammern.', 'Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.'],
   A09: ['Setze die $x$-Koordinate des Punktes ein und vergleiche das Ergebnis mit der $y$-Koordinate.', 'Gleich: Der Punkt liegt auf dem Graphen. Verschieden: Er liegt nicht darauf.'],
-  A10: ['Suche zuerst den Scheitelpunkt. Links und rechts davon wiederholen sich die Werte.', 'Setze die Stellen ein, negative Zahlen in Klammern.'],
+  A10: d => d === 2 ? ['Fünf Werte haben vier Abstände. Teile die ganze Strecke durch $4$, das ist die Schrittweite.', 'Setze die Stellen ein, negative Zahlen in Klammern.', 'Links und rechts vom Scheitelpunkt wiederholen sich die Werte.'] : ['Suche zuerst den Scheitelpunkt. Links und rechts davon wiederholen sich die Werte.', 'Setze die Stellen ein, negative Zahlen in Klammern.'],
   B01: ['Vergleiche die Zahlen hinter $x^2$: neue Zahl minus alte Zahl.', 'Positiv heißt nach oben, negativ heißt nach unten.'],
   B02: ['Setze die Klammer gleich null. Die Lösung sagt, wohin verschoben wird.', '$(x-3)^2$ heißt $3$ nach rechts, $(x+3)^2$ heißt $3$ nach links.'],
   B03: ['Das Vorzeichen vor $x^2$ zeigt die Öffnung: plus nach oben, minus nach unten.', 'Für die Breite zählt die Zahl ohne Vorzeichen: je größer, desto schmaler.'],

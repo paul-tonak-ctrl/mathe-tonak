@@ -214,11 +214,13 @@ function task(R,typ,l,tr,k=0,v1=false){
       }
       else {d=nz(draw?1:3);a=base?(draw?sign():1):pick(advanced?[-.5,.5,-.25,.25]:[-1,.5,-.5,1]);e=-Math.sign(a)*int(1,3)}
       let xs=[-2,-1,0,1,2].map(i=>d+i*h),rand=0;
+      const wahl=!v1&&advanced&&typ==='A10';
       if(!v1&&advanced&&typ==='A05'){
         // Verschiedene Einheiten auf den Achsen: x-Werte rechts vom Scheitelpunkt, der letzte ist der Rand.
         const [b,r]=pick([[.25,[2,4,6]],[.25,[2,4,7]],[.5,[2,4,5]],[.75,[2,3,4]],[1,[2,3,4]],[1,[2,3,3.5]],[1.5,[1,2,3]],[2,[1,2,2.5]],[3,[1,1.5,2]]]);
         a=sign()*b;rand=r[2];xs=[...r.map(x=>-x).reverse(),0,...r];
       }
+      if(wahl){[a,h]=pick([[.25,2],[.5,2],[1,.5],[2,.5]]);a*=sign();e=-Math.sign(a)*int(1,3);xs=[-2,-1,0,1,2].map(i=>d+i*h)}
       if(typ==='A04'){
         const size=advanced?7:pick([5,6,7]);
         const start=int(-size+1,0);
@@ -228,11 +230,13 @@ function task(R,typ,l,tr,k=0,v1=false){
       q=eq(advanced&&typ==='B09'?expanded():term())+'\n';
       if(typ==='A04'&&advanced)q+='Ergänze die Lücken. Die x-Werte haben gleiche Abstände.';
       else if(rand)q+='Zeichne die Parabel für '+M(N(-rand)+'\\le x\\le '+N(rand))+'. Auf der x-Achse ist ein Kästchen '+M('1')+' Einheit, auf der y-Achse '+M('2')+' Einheiten. Fülle zuerst die Tabelle aus, auch für die beiden Randwerte.';
+      else if(wahl)q+='Erstelle eine Tabelle mit fünf '+M('x')+'-Werten von '+M(N(xs[0]))+' bis '+M(N(xs[4]))+'. Die Abstände sollen alle gleich sein.';
       else q+=(free?'Wähle fünf '+M('x')+'-Werte: den des Scheitelpunkts und je zwei links und rechts davon. ':'')+'Fülle die Tabelle aus.'+(draw?' Zeichne die Parabel.':'');
 
       if(free){
         if(advanced&&typ==='B09')sol.push(M('d=-\\frac{'+N(-2*a*d)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+N(d)+')='+N(e)),'Also '+eq(term())+'.');
-        sol.push(rand?'Eine mögliche Wahl mit den Randwerten:':'Eine mögliche Wahl um '+M(S())+':');
+        if(wahl)sol.push('Fünf Werte haben vier Abstände:',M('('+N(xs[4])+'-'+par(xs[0])+'):4='+N(h)));
+        sol.push(rand?'Eine mögliche Wahl mit den Randwerten:':wahl?'Immer '+M(N(h))+' weiter:':'Eine mögliche Wahl um '+M(S())+':');
         show=sol.length+2;
       }
       makeTable(xs,free,typ==='A04'&&advanced?[1,5]:[]);

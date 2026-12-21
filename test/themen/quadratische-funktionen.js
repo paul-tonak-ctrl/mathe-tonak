@@ -116,6 +116,7 @@ function check(t,tr){
       assert(t.table);if(typ==='A04'||typ==='A05')t.table.xs.forEach(u=>near(f(u),(typ==='A04'?1:a)*u*u));if(typ==='A05')assert(a);
       // Experte: A05 mit Randwerten und verschiedenen Einheiten, A10 mit selbst berechneter Schrittweite.
       if(typ==='A05'){const r=printed.match(/\$(-?[\d.]+)\\le x\\le ([\d.]+)\$/);assert.equal(!!r,l===2);if(r){assert.equal(+r[1],-r[2]);assert.equal(t.table.xs[0],+r[1]);assert.equal(t.table.xs.at(-1),+r[2])}}
+      if(typ==='A10'){const r=printed.match(/von \$(-?[\d.]+)\$ bis \$(-?[\d.]+)\$/);assert.equal(!!r,l===2);if(r){const h=(r[2]-r[1])/4;assert(h!==1);t.table.xs.forEach((u,i)=>near(u,+r[1]+i*h));has(':4='+number(h))}}
       if(typ==='B09'&&l===2)has('d=-\\frac{'+number(b)+'}');
       if(t.graph)assert.deepEqual(t.graph.points,t.table.xs.map(u=>[u,f(u)]));break;
     case 'A06':

@@ -2570,11 +2570,13 @@ function task(R,typ,l,tr,k=0,v1=false){
       }
       else {d=nz(draw?1:3);a=base?(draw?sign():1):pick(advanced?[-.5,.5,-.25,.25]:[-1,.5,-.5,1]);e=-Math.sign(a)*int(1,3)}
       let xs=[-2,-1,0,1,2].map(i=>d+i*h),rand=0;
+      const wahl=!v1&&advanced&&typ==='A10';
       if(!v1&&advanced&&typ==='A05'){
         // Verschiedene Einheiten auf den Achsen: x-Werte rechts vom Scheitelpunkt, der letzte ist der Rand.
         const [b,r]=pick([[.25,[2,4,6]],[.25,[2,4,7]],[.5,[2,4,5]],[.75,[2,3,4]],[1,[2,3,4]],[1,[2,3,3.5]],[1.5,[1,2,3]],[2,[1,2,2.5]],[3,[1,1.5,2]]]);
         a=sign()*b;rand=r[2];xs=[...r.map(x=>-x).reverse(),0,...r];
       }
+      if(wahl){[a,h]=pick([[.25,2],[.5,2],[1,.5],[2,.5]]);a*=sign();e=-Math.sign(a)*int(1,3);xs=[-2,-1,0,1,2].map(i=>d+i*h)}
       if(typ==='A04'){
         const size=advanced?7:pick([5,6,7]);
         const start=int(-size+1,0);
@@ -2584,11 +2586,13 @@ function task(R,typ,l,tr,k=0,v1=false){
       q=eq(advanced&&typ==='B09'?expanded():term())+'\n';
       if(typ==='A04'&&advanced)q+='Ergänze die Lücken. Die x-Werte haben gleiche Abstände.';
       else if(rand)q+='Zeichne die Parabel für '+M(N(-rand)+'\\le x\\le '+N(rand))+'. Auf der x-Achse ist ein Kästchen '+M('1')+' Einheit, auf der y-Achse '+M('2')+' Einheiten. Fülle zuerst die Tabelle aus, auch für die beiden Randwerte.';
+      else if(wahl)q+='Erstelle eine Tabelle mit fünf '+M('x')+'-Werten von '+M(N(xs[0]))+' bis '+M(N(xs[4]))+'. Die Abstände sollen alle gleich sein.';
       else q+=(free?'Wähle fünf '+M('x')+'-Werte: den des Scheitelpunkts und je zwei links und rechts davon. ':'')+'Fülle die Tabelle aus.'+(draw?' Zeichne die Parabel.':'');
 
       if(free){
         if(advanced&&typ==='B09')sol.push(M('d=-\\frac{'+N(-2*a*d)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+N(d)+')='+N(e)),'Also '+eq(term())+'.');
-        sol.push(rand?'Eine mögliche Wahl mit den Randwerten:':'Eine mögliche Wahl um '+M(S())+':');
+        if(wahl)sol.push('Fünf Werte haben vier Abstände:',M('('+N(xs[4])+'-'+par(xs[0])+'):4='+N(h)));
+        sol.push(rand?'Eine mögliche Wahl mit den Randwerten:':wahl?'Immer '+M(N(h))+' weiter:':'Eine mögliche Wahl um '+M(S())+':');
         show=sol.length+2;
       }
       makeTable(xs,free,typ==='A04'&&advanced?[1,5]:[]);
@@ -3341,7 +3345,7 @@ var KASTEN = {
   A06: ['Ziehe von jedem Wert den vorigen ab. Bei einer Geraden ist die Änderung immer gleich.', 'Bei einer Parabel ändert sich die Änderung von Schritt zu Schritt.'],
   A08: ['Setze die Zahl für jedes $x$ ein, negative Zahlen in Klammern.', 'Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.'],
   A09: ['Setze die $x$-Koordinate des Punktes ein und vergleiche das Ergebnis mit der $y$-Koordinate.', 'Gleich: Der Punkt liegt auf dem Graphen. Verschieden: Er liegt nicht darauf.'],
-  A10: ['Suche zuerst den Scheitelpunkt. Links und rechts davon wiederholen sich die Werte.', 'Setze die Stellen ein, negative Zahlen in Klammern.'],
+  A10: d => d === 2 ? ['Fünf Werte haben vier Abstände. Teile die ganze Strecke durch $4$, das ist die Schrittweite.', 'Setze die Stellen ein, negative Zahlen in Klammern.', 'Links und rechts vom Scheitelpunkt wiederholen sich die Werte.'] : ['Suche zuerst den Scheitelpunkt. Links und rechts davon wiederholen sich die Werte.', 'Setze die Stellen ein, negative Zahlen in Klammern.'],
   B01: ['Vergleiche die Zahlen hinter $x^2$: neue Zahl minus alte Zahl.', 'Positiv heißt nach oben, negativ heißt nach unten.'],
   B02: ['Setze die Klammer gleich null. Die Lösung sagt, wohin verschoben wird.', '$(x-3)^2$ heißt $3$ nach rechts, $(x+3)^2$ heißt $3$ nach links.'],
   B03: ['Das Vorzeichen vor $x^2$ zeigt die Öffnung: plus nach oben, minus nach unten.', 'Für die Breite zählt die Zahl ohne Vorzeichen: je größer, desto schmaler.'],
@@ -3683,7 +3687,7 @@ var R = {
   A05: [[/^Punkte/, EBEN], [/^Eine/, function (l) { return /Randwerten/.test(l) ? 'Nimm beide Randwerte, den Scheitelpunkt und Stellen dazwischen. Setze sie ein und quadriere zuerst.' : 'Wähle den Scheitelpunkt und je zwei Stellen links und rechts davon. Setze sie ein und quadriere zuerst.'; }], [/^\$f\(0\)/, 'Bei $x=0$ liegt der Scheitelpunkt.'], [/^\$f/, 'Setze die Stelle für $x$ ein. Quadriere zuerst, eine negative Zahl steht dabei in Klammern.']],
   A08: [[/^\$f/, 'Setze die Zahl für jedes $x$ ein. Negative Zahlen stehen in Klammern.'], [/^\$=/, 'Rechne in dieser Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.']],
   A09: [[/nicht/, 'Setze den $x$-Wert des Punkts ein. Es kommt eine andere Höhe heraus als der $y$-Wert des Punkts.'], [/./, 'Setze den $x$-Wert des Punkts ein. Es kommt genau der $y$-Wert des Punkts heraus.']],
-  A10: [[/^Eine/, 'Wähle den Scheitelpunkt und gleich viele Stellen links und rechts davon. Setze sie ein.'], [/^\$f/, STELLE]],
+  A10: [[/^Fünf/, 'Zwischen fünf Werten liegen vier Abstände. Teile die ganze Strecke durch $4$. So groß ist jeder Schritt.'], [/^Immer/, 'Beginne beim ersten Wert und gehe immer gleich weit weiter. Setze jede Stelle ein.'], [/^Eine/, 'Wähle den Scheitelpunkt und gleich viele Stellen links und rechts davon. Setze sie ein.'], [/^\$f/, STELLE]],
   B01: [[/Delta/, 'Vergleiche die Zahlen am Ende der beiden Terme: neue Zahl minus alte Zahl.'], [/oben/, 'Das Ergebnis ist positiv. Es geht also nach oben.'], [/unten/, 'Das Ergebnis ist negativ. Es geht also nach unten.']],
   B02: [[/=0\$/, 'Setze die Klammer gleich $0$. So findest du die Stelle des Scheitelpunkts.'], [/^\$x=/, 'Löse nach $x$ auf.'], [/rechts/, 'Die Stelle ist positiv. Die Parabel ist nach rechts verschoben.'], [/links/, 'Die Stelle ist negativ. Die Parabel ist nach links verschoben.']],
   B05: [[/geöffnet/, 'Schau zuerst auf die Zahl vor der Klammer. Ihr Vorzeichen zeigt die Öffnung.'], [/spiegeln/, 'Nach unten geöffnet heißt: Die Normalparabel wird zuerst gespiegelt.'], [/gestreckt/, 'Die Zahl ist ohne Vorzeichen größer als $1$. Die Parabel wird schmaler.'], [/gestaucht/, 'Die Zahl liegt ohne Vorzeichen zwischen $0$ und $1$. Die Parabel wird breiter.'],
