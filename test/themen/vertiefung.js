@@ -48,9 +48,8 @@ function check(t,quad){
   const {a,b,c,n,k,d,e,U,V,A,pos,m,z,tr}=giv;
   const r=d-k,s=d+k, f=x=>a*(x-d)**2+e, j=l+1;
   if(quad){
-    if(table)eq(table.ys,table.xs.map(f));
+    if(table&&typ!=='A07')eq(table.ys,table.xs.map(f));
     switch(typ){
-      case 'A07':return eq(v,f(1)-2*f(0)+f(-1));
       case 'A01':{
         const z=[...q.replace(/\{,\}/g,'.').matchAll(/\$(?:k=)?([\d.]+)\$/g)].map(m=>+m[1]);
         if(l===0){const [x,y=x]=z;return eq(v,[x*y,4*x*y,4])}
@@ -64,6 +63,12 @@ function check(t,quad){
         [x1,x2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(K[3]*Math.abs(x-K[1])+K[2])<=5));[y1,y2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(P[0]*(x-P[1])**2+P[2])<=5));return;
       }
       case 'H01':case 'B11':return eq(graph.curves[v==='A'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
+      case 'A07':{
+        // a aus der gedruckten Tabelle: dividierte Differenzen, gleiche Schrittweite
+        const {xs:X,ys:Y}=table,h=X[1]-X[0];assert(v);
+        for(let i=2;i<X.length;i++){eq(X[i]-X[i-1],h);eq((Y[i]-2*Y[i-1]+Y[i-2])/(2*h*h),v)}
+        assert.equal(h===1,l<2);return assert.equal(q.includes('ersten Differenzen'),l===0);
+      }
       case 'B08':assert(v.length>=3);return v.forEach(([x,y])=>eq(y,A*(x-U)**2-Math.sign(A)*Math.abs(V)));
       case 'B10':return eq(v,graph.curves[0].slice(1));
       case 'B12':case 'B13':return [-2,1,3].forEach(x=>eq(v[0]*(x-v[1])**2+v[2],typ==='B12'?f(x-U)+V:pos?-f(x):f(-x)));

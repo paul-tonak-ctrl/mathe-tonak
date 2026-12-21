@@ -60,8 +60,15 @@ function vertiefung(R,typ,l,tr,teil=0){
         match?'A gehört zu '+M(sp(z,U,V))+', B zu '+M(sp(-z,-U,-V))+'.':'Graph '+name+' hat den Scheitelpunkt '+M(pt(U,V,'S'))+'.'),match?[one,two]:order(one,two));
     }
     case 'A07':{
-      const vs=xs.map(f),D=delta(vs);
-      return tab(out('Prüfe die Tabelle mit zweiten Differenzen. Gib a an.',2*a,'Differenzen: '+seq(D),'Zweite Differenzen: '+seq(delta(D)),M('2a='+N(2*a))+' ist konstant. Also '+M('a='+N(a))+'.'),xs);
+      // Basis: erste Differenzen gegeben. Standard: alles selbst. Experte: Schrittweite 2 oder 0,5.
+      const [w,s]=l===2?pick([[1,2],[-1,2],[.5,2],[-.5,2],[2,2],[2,.5],[-2,.5],[4,.5],[-4,.5]]):[pick(l?[1,-1,2,-2,3]:[1,-1,2]),1],m=int(-2,2),y0=int(-4,4),n0=l?5:4;
+      const X=Array.from({length:n0},(_,i)=>(i-pos)*s),ys=X.map(x=>w*(x-m)**2+y0),D1=delta(ys),D2=delta(D1)[0],reihe=v=>M(v.map(N).join(';\\;'));
+      Object.assign(giv,{a:w,d:m,e:y0,schritt:s});
+      const q=l===2?'Die Tabelle gehört zu einer quadratischen Funktion. Bestimme '+M('a')+'. Achte auf die Schrittweite der '+M('x')+'-Werte.':l?'Prüfe mit den zweiten Differenzen, ob die Tabelle zu einer quadratischen Funktion passt. Gib '+M('a')+' an.':
+        'Von einem '+M('y')+'-Wert zum nächsten sind es '+reihe(D1)+'. Das sind die ersten Differenzen. Bestimme die zweiten Differenzen und '+M('a')+'.';
+      const ende=l===2?['Die Schrittweite ist '+M('h='+N(s))+'. Dann sind die zweiten Differenzen '+M('2a\\cdot h^2')+':',M(N(D2)+'=2a\\cdot '+N(s)+'^2'),M(N(D2)+'='+coef(2*s*s)+'a'+(2*s*s===1?'':'\\quad | :'+N(2*s*s))),M('a='+N(w))]:
+        [...l?['Die zweiten Differenzen sind alle gleich. Die Tabelle passt.']:[],'Bei Schrittweite '+M('1')+' sind die zweiten Differenzen '+M('2a')+':',M(N(D2)+'=2a\\quad | :2'),M('a='+N(w))];
+      return {...out(q,w,...l?['Erste Differenzen: '+reihe(D1)]:[],'Zweite Differenzen: '+reihe(delta(D1)),...ende),table:{xs:X,ys,holes:[],filled:true},show:20,...l===2?{tip:'Wie groß ist der Abstand von einem $x$-Wert zum nächsten?'}:{}};
     }
     case 'B08':{
       const y=-Math.sign(A)*Math.abs(V), pts=[-2,-1,0,1,2].map(j=>[U+j,y+A*j*j]).filter(p=>Math.abs(p[1])<=5);

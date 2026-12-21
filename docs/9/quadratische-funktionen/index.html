@@ -2282,8 +2282,15 @@ function vertiefung(R,typ,l,tr,teil=0){
         match?'A gehört zu '+M(sp(z,U,V))+', B zu '+M(sp(-z,-U,-V))+'.':'Graph '+name+' hat den Scheitelpunkt '+M(pt(U,V,'S'))+'.'),match?[one,two]:order(one,two));
     }
     case 'A07':{
-      const vs=xs.map(f),D=delta(vs);
-      return tab(out('Prüfe die Tabelle mit zweiten Differenzen. Gib a an.',2*a,'Differenzen: '+seq(D),'Zweite Differenzen: '+seq(delta(D)),M('2a='+N(2*a))+' ist konstant. Also '+M('a='+N(a))+'.'),xs);
+      // Basis: erste Differenzen gegeben. Standard: alles selbst. Experte: Schrittweite 2 oder 0,5.
+      const [w,s]=l===2?pick([[1,2],[-1,2],[.5,2],[-.5,2],[2,2],[2,.5],[-2,.5],[4,.5],[-4,.5]]):[pick(l?[1,-1,2,-2,3]:[1,-1,2]),1],m=int(-2,2),y0=int(-4,4),n0=l?5:4;
+      const X=Array.from({length:n0},(_,i)=>(i-pos)*s),ys=X.map(x=>w*(x-m)**2+y0),D1=delta(ys),D2=delta(D1)[0],reihe=v=>M(v.map(N).join(';\\;'));
+      Object.assign(giv,{a:w,d:m,e:y0,schritt:s});
+      const q=l===2?'Die Tabelle gehört zu einer quadratischen Funktion. Bestimme '+M('a')+'. Achte auf die Schrittweite der '+M('x')+'-Werte.':l?'Prüfe mit den zweiten Differenzen, ob die Tabelle zu einer quadratischen Funktion passt. Gib '+M('a')+' an.':
+        'Von einem '+M('y')+'-Wert zum nächsten sind es '+reihe(D1)+'. Das sind die ersten Differenzen. Bestimme die zweiten Differenzen und '+M('a')+'.';
+      const ende=l===2?['Die Schrittweite ist '+M('h='+N(s))+'. Dann sind die zweiten Differenzen '+M('2a\\cdot h^2')+':',M(N(D2)+'=2a\\cdot '+N(s)+'^2'),M(N(D2)+'='+coef(2*s*s)+'a'+(2*s*s===1?'':'\\quad | :'+N(2*s*s))),M('a='+N(w))]:
+        [...l?['Die zweiten Differenzen sind alle gleich. Die Tabelle passt.']:[],'Bei Schrittweite '+M('1')+' sind die zweiten Differenzen '+M('2a')+':',M(N(D2)+'=2a\\quad | :2'),M('a='+N(w))];
+      return {...out(q,w,...l?['Erste Differenzen: '+reihe(D1)]:[],'Zweite Differenzen: '+reihe(delta(D1)),...ende),table:{xs:X,ys,holes:[],filled:true},show:20,...l===2?{tip:'Wie groß ist der Abstand von einem $x$-Wert zum nächsten?'}:{}};
     }
     case 'B08':{
       const y=-Math.sign(A)*Math.abs(V), pts=[-2,-1,0,1,2].map(j=>[U+j,y+A*j*j]).filter(p=>Math.abs(p[1])<=5);
@@ -3329,6 +3336,7 @@ var KASTEN = {
   A04: ['Quadriere jeden $x$-Wert mit Vorzeichen: $(-3)^2=9$.', 'Gleich weit links und rechts von $0$ steht derselbe Wert.'],
   A01: d => [['Zähle die Kästchen: Länge mal Breite.', 'Verdopple beide Seiten und zähle noch einmal.', 'Teile die neue Anzahl durch die alte.'], ['Multipliziere beide Seiten mit $k$ und berechne dann die Fläche.', 'Für jedes $k$: Schreibe beide Seiten mit $k$ auf und multipliziere sie. Dabei entsteht $k^2$.'], ['Beide Seiten wachsen mit $k$, die Fläche wächst mit $k^2$.', 'Stelle die Gleichung nach $k^2$ um und ziehe die Wurzel.', 'Überlege, welche der beiden Lösungen zu einer Länge passt.']][d],
   A03: d => d === 2 ? ['Suche nach einem Knick oder nach geraden Stücken. Beides gibt es bei einer Parabel nicht.', 'Ein kurzes gekrümmtes Stück kann zu einer Parabel gehören, aber auch zu einer anderen Kurve.'] : ['Eine Parabel ist rund gebogen und hat keinen Knick.', 'Links und rechts vom Scheitelpunkt sieht sie gleich aus.'],
+  A07: d => [...(d ? ['Erste Differenzen: Ziehe von jedem $y$-Wert den vorigen ab.'] : []), 'Zweite Differenzen: Ziehe von jeder ersten Differenz die vorige ab.', d === 2 ? 'Lies die Schrittweite $h$ der $x$-Werte ab. Die zweiten Differenzen sind $2a\\cdot h^2$.' : 'Sind sie alle gleich, ist es eine quadratische Funktion. Bei Schrittweite $1$ sind sie $2a$.', 'Löse nach $a$ auf.'],
   A05: d => (d === 2 ? ['Nimm beide Randwerte, den Scheitelpunkt $S(0|0)$ und Stellen dazwischen. Links und rechts stehen dieselben Werte.', 'Schau an jeder Achse nach, wie viel ein Kästchen bedeutet. Punkte dürfen auch zwischen zwei Linien liegen.'] : d ? ['Nimm den Scheitelpunkt $S(0|0)$ und je zwei Stellen links und rechts davon: $-2$, $-1$, $1$, $2$. Bei einer steilen Parabel besser $-1$, $-0{,}5$, $0{,}5$, $1$.'] : ['Setze jeden $x$-Wert ein. Links und rechts vom Scheitelpunkt $S(0|0)$ stehen dieselben Werte.']).concat('Quadriere zuerst, multipliziere dann mit dem Faktor vor $x^2$.', 'Trage die Punkte ein und verbinde sie ohne Lineal zu einer glatten Kurve.'),
   A06: ['Ziehe von jedem Wert den vorigen ab. Bei einer Geraden ist die Änderung immer gleich.', 'Bei einer Parabel ändert sich die Änderung von Schritt zu Schritt.'],
   A08: ['Setze die Zahl für jedes $x$ ein, negative Zahlen in Klammern.', 'Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.'],
