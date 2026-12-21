@@ -171,9 +171,10 @@ function figure(t,solution){
   if(t.graph?.mode==='zeit')return zeitFigur(t,solution);
   const {a,d,e}=t.giv,{mode,scale,m,n,hideLine,second,target,given,points}=t.graph;
   const f=x=>a*(x-d)**2+e, graphs=[], lines=[];
-  const x={min:-3.5*scale,max:3.5*scale,step:scale,box:2};
-  const y={min:-4.5,max:4.5,box:2};
-  if(solution||mode!=='draw')graphs.push({f});
+  const rand=t.graph.rand;   // A05 Experte: ein Kästchen ist 1 auf der x-Achse und 2 auf der y-Achse
+  const x=rand?{min:-7,max:7,step:1,box:1,every:2}:{min:-3.5*scale,max:3.5*scale,step:scale,box:2};
+  const y=rand?{min:-18,max:18,step:2,box:1,every:2}:{min:-4.5,max:4.5,box:2};
+  if(solution||mode!=='draw')graphs.push(rand?{f,from:-rand,to:rand}:{f});
   if(second!==undefined){
     graphs[0].label='f';graphs[0].at=[1.15,f(1.15)+.25];
     graphs.push({f:x=>second*x*x,label:'g',at:[-1.3,second*1.3**2+.25],dash:true});

@@ -61,7 +61,7 @@ function check(t,tr){
   }
   if(t.graph){
     for(const [u,w] of [...t.graph.points,...t.graph.given||[]]){
-      near(f(u),w);assert(Math.abs(u)<=3.5*t.graph.scale&&Math.abs(w)<=4.5,'Punkt außerhalb des Bildes');
+      near(f(u),w);assert(t.graph.rand?Math.abs(u)<=7&&Math.abs(w)<=18:Math.abs(u)<=3.5*t.graph.scale&&Math.abs(w)<=4.5,'Punkt außerhalb des Bildes');
     }
     const edge=3.5*t.graph.scale;
     assert(Math.min(f(-edge),f(edge),e)<4.5&&Math.max(f(-edge),f(edge),e)>-4.5);
@@ -114,6 +114,8 @@ function check(t,tr){
       }break;
     case 'A04':case 'A05':case 'A10':case 'B09':
       assert(t.table);if(typ==='A04'||typ==='A05')t.table.xs.forEach(u=>near(f(u),(typ==='A04'?1:a)*u*u));if(typ==='A05')assert(a);
+      // Experte: A05 mit Randwerten und verschiedenen Einheiten, A10 mit selbst berechneter Schrittweite.
+      if(typ==='A05'){const r=printed.match(/\$(-?[\d.]+)\\le x\\le ([\d.]+)\$/);assert.equal(!!r,l===2);if(r){assert.equal(+r[1],-r[2]);assert.equal(t.table.xs[0],+r[1]);assert.equal(t.table.xs.at(-1),+r[2])}}
       if(typ==='B09'&&l===2)has('d=-\\frac{'+number(b)+'}');
       if(t.graph)assert.deepEqual(t.graph.points,t.table.xs.map(u=>[u,f(u)]));break;
     case 'A06':
