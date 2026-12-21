@@ -126,12 +126,46 @@ function check(t,quad){
         if(l===1)assert(!sortiert,term);
         return;
       }
-      case 'D06':case 'F08':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
-      case 'D03':case 'F07':return eq(v,[a,d,e]);
-      case 'D04':return eq(v,[d,f(d)]);
-      case 'D05':return eq(v,[d,f(0),pos?-d:d,f(0)+(pos?0:k)]);
-      case 'D07':return eq(v,f(d));
-      case 'D08':return eq(v,[[r,s],[d,-a*k*k],a*r*s][giv.j]);
+      case 'F08':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
+      case 'F07':return eq(v,[a,d,e]);
+      case 'D03':case 'D04':case 'D05':case 'D06':case 'D07':case 'D08':{
+        // Brüche in Zahlen umwandeln, dann jeden gedruckten Term auswerten.
+        const zahl=s=>s.replace(/\{,\}/g,'.').replace(/\\frac\{(\d+)\}\{(\d+)\}/g,(_,z,n)=>'('+z+'/'+n+')').replace(/\\left|\\right|\\middle/g,'').replace(/\\cdot ?/g,'*');
+        const F=s=>{const js=zahl(s).replace(/([\d)])(?=[x(])/g,'$1*').replace(/x(?=\()/g,'x*').replace(/\^2/g,'**2').replace(/(^|[(+-])-(?=[x(\d])/g,'$1-1*').replace(/-(?=\(|x)/g,'-1*');assert(/^[x\d.*()+\/-]+$/.test(js),js);return Function('x','return '+js)};
+        const term=s=>(s.match(/^(?:\(\d\) )?\$(?:(?:[fg]\(x\)|y)?=)?([^$=]*x[^$=]*)\$$/)||[])[1],T=q.split('\n').map(term).filter(Boolean),X=[-2,0,1,3],gleich=(g,h)=>X.every(x=>Math.abs(g(x)-h(x))<1e-6);
+        const koeff=g=>{const c=g(0),a=(g(1)+g(-1))/2-c;return [a,g(1)-a-c,c]},S=g=>{const [a,b]=koeff(g);return [-b/2/a,g(-b/2/a)]},ganz=x=>Math.abs(x-Math.round(x))<1e-9,L=sol.map(term).filter(Boolean),text=zahl(sol.join(' '));
+        const punkt=(name,[x,y])=>{const m=text.match(new RegExp(name+'\\(([^|]+)\\|([^)]+(?:\\)?))\\)\\$'));assert(m,'Punkt fehlt: '+text);eq(F(m[1])(0),x);eq(F(m[2])(0),y)};
+        if(typ==='D03'||typ==='D04'){
+          const g=F(T[0]),[a1,b1,c1]=koeff(g),s=S(g);eq(typ==='D03'?v.slice(1):v,s);punkt('S',s);L.forEach(x=>assert(gleich(F(x),g),x));
+          if(l===0)assert(a1===1&&ganz(b1/2));
+          if(typ==='D03'){if(l===1)assert(Math.abs(a1)>1&&ganz(s[0]));if(l===2)assert(a1<0&&!ganz(s[0]));assert(L.length>=3)}
+          else{if(l===1)assert(a1<0||!ganz(s[0]));if(l===2)assert(ganz(3*s[0])&&!ganz(s[0])&&L.length===3)}
+          return;
+        }
+        if(typ==='D05'){
+          if(l===2){const m=zahl(q).match(/=([\d.-]*)x\^2\+bx([+-]\d+)\$/),A=m[1]===''?1:m[1]==='-'?-1:+m[1];eq(v,[A,+m[2]]);
+            const D=text.match(/d=\(?\\frac\{-b\}\{2\*\(?(-?[\d.]+)\)?\}=(-?)(?:\\frac\{b\}\{(\d)\}|b)\$/);assert(D,text);eq(+D[1],A);eq((D[2]?-1:1)/(D[3]||1),-1/(2*A));return assert(text.includes('P(0|'+m[2].replace('+','')+')'))}
+          const [g,h]=T.map(F),p=koeff(g),w=koeff(h);assert(p[0]===w[0]);
+          if(!l){assert(p[1]===w[1]&&p[2]!==w[2]);return eq(v,[S(g)[0],p[2],S(h)[0],w[2]])}
+          assert(p[1]!==w[1]&&p[2]===w[2]);punkt('S_f',S(g));punkt('S_g',S(h));return eq(v,[...S(g),...S(h),p[2]]);
+        }
+        if(typ==='D06'){
+          if(l===2){const m=q.split('\n')[1].match(/^\$(-?\d*)\(x-p\)\^2\+q\$ und \$(.*)\$$/),A=m[1]===''?1:m[1]==='-'?-1:+m[1],g=F(m[2]);assert(gleich(x=>A*(x-v[0])**2+v[1],g));return assert(text.includes('p='+v[0]+'$')&&text.includes('q='+v[1]+'$'))}
+          const g=F(q.match(/gleichwertig zu \$(.*?)\$/)[1]),i=T.map(s=>gleich(F(s),g));assert.equal(T.length,l+2);assert.equal(i.filter(Boolean).length,1);assert.equal(new Set(T).size,T.length);
+          assert(sol.at(-1).includes(['erste','zweite','dritte'][i.indexOf(true)]));L.forEach(x=>assert(gleich(F(x),g),x));return eq(v,koeff(g));
+        }
+        if(typ==='D07'){
+          const g=F(T[0]),ok=T.map(s=>gleich(F(s),g)),i=ok.indexOf(false);assert(i>0&&ok.slice(i).every(x=>!x));L.forEach(x=>assert(gleich(F(x),g),x));
+          for(let n=i+1;n<T.length;n++)assert(gleich(F(T[n]),F(T[i])),'Folgezeile');assert(gleich(F(L.at(-1)),g));
+          if(l===2){eq(v,[i+1,...S(g)]);assert.equal(T.length,5);return assert(sol[0].includes('('+(i+1)+')'))}
+          assert.equal(T.length,l?3:2);if(!l){eq(koeff(F(T[1]))[1],0);return eq(v,koeff(g))}return eq(v,[koeff(g)[0],...S(g)]);
+        }
+        const g=F(T[0]),s=S(g),c1=koeff(g)[2];T.forEach(x=>assert(gleich(F(x),g),x));assert.equal(T.length,l?3:2);assert(!/(?<!f)\(x\)/.test(q));
+        const N0=()=>{const m=text.match(/x_1=(-?[\d.]+),\\quad x_2=(-?[\d.]+)/);eq(g(+m[1]),0);eq(g(+m[2]),0);assert(+m[1]<+m[2])};
+        if(!l){punkt('S',s);punkt('Y',[0,c1]);return eq(v,[...s,c1])}
+        if(l===2){N0();eq(v.slice(2),[s[1],c1]);assert(text.includes('Funktionswert ist $'+s[1]+'$ bei $x='+s[0]+'$')&&text.includes('f(0)='+c1+'$'));return assert.equal(q.includes('kleinsten'),koeff(g)[0]>0)}
+        if(/Nullstellen/.test(q)){N0();return}return /Scheitelpunkts\?/.test(q)?punkt('S',s):punkt('Y',[0,c1]);
+      }
       case 'E03':case 'E04':case 'E05':case 'E06':case 'E12':{
         const line=q.split('\n').pop().split('=')[1].slice(0,-1).replaceAll('{,}', '.')
           .replace(/^-([x(])/,'-1*$1').replaceAll('^2','**2').replace(/([\d)])(?=[x(])/g,'$1*');
