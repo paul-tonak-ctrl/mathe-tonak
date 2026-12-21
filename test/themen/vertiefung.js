@@ -58,21 +58,64 @@ function check(t,quad){
       }
       case 'A03':if(l===2){
         // Beide Stücke liegen im Bild, das runde ohne Scheitelpunkt, das andere mit Knick.
-        const i=v==='A'?0:1,K=graph.curves[i],P=graph.curves[1-i],[x1,x2]=graph.bereich[i],[y1,y2]=graph.bereich[1-i];
+        const i=v==='f'?0:1,K=graph.curves[i],P=graph.curves[1-i],[x1,x2]=graph.bereich[i],[y1,y2]=graph.bereich[1-i];
         assert(K[0]==='abs'&&x1<K[1]&&K[1]<x2&&typeof P[0]==='number'&&P[0]&&!(y1<=P[1]&&P[1]<=y2)&&(x2<y1||y2<x1));
         [x1,x2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(K[3]*Math.abs(x-K[1])+K[2])<=5));[y1,y2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(P[0]*(x-P[1])**2+P[2])<=5));return;
       }
-      case 'H01':case 'B11':return eq(graph.curves[v==='A'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
+      case 'H01':return eq(graph.curves[v==='f'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
       case 'A07':{
         // a aus der gedruckten Tabelle: dividierte Differenzen, gleiche Schrittweite
         const {xs:X,ys:Y}=table,h=X[1]-X[0];assert(v);
         for(let i=2;i<X.length;i++){eq(X[i]-X[i-1],h);eq((Y[i]-2*Y[i-1]+Y[i-2])/(2*h*h),v)}
         assert.equal(h===1,l<2);return assert.equal(q.includes('ersten Differenzen'),l===0);
       }
-      case 'B08':assert(v.length>=3);return v.forEach(([x,y])=>eq(y,A*(x-U)**2-Math.sign(A)*Math.abs(V)));
-      case 'B10':return eq(v,graph.curves[0].slice(1));
-      case 'B12':case 'B13':return [-2,1,3].forEach(x=>eq(v[0]*(x-v[1])**2+v[2],typ==='B12'?f(x-U)+V:pos?-f(x):f(-x)));
-      case 'C07':{const ys=Array.from({length:2*k+2},(_,i)=>d-k+i).filter(x=>l!==2||!pos||x>d).map(f);return eq(v,[Math.min(...ys),Math.max(...ys)])}
+      case 'B08':{
+        // Alles aus dem gedruckten Term: Punkte im Ausschnitt, auf Karolinien, Experte nur auf einer Seite.
+        const g=lies(q.split('\n')[1])[1],[w,u,y]=graph.curves[0],F=graph.fenster,X=v.map(p=>p[0]);
+        assert(v.length>=(l===2?4:3));v.forEach(([x,z])=>{eq(z,g(x));assert(F?x>=F.x.min&&x<=F.x.max&&Math.abs(z)<=F.y.max:Math.abs(x)<=3.5&&Math.abs(z)<=5)});eq(g(u),y);
+        assert.equal(!!graph.vor,l===0);eq(v.length,[7,5,4][l]);if(l<2)eq(F.x.step||1,F.y.step||1),eq(F.x.box,F.y.box);
+        // Jede Zeile beginnt beim Scheitelpunkt: s zur Seite, a mal s².
+        sol.slice(1).forEach((z,i)=>{eq(+z.match(/^\$(\d)\$ zur Seite/)[1],i+1);eq(+z.match(/\^2=([^$]+)\$/)[1].replace('{,}','.'),w*(i+1)**2)});assert.equal(Math.abs(w)===1||l===2,l!==1);
+        if(l===2){assert(F.x.step===1&&F.y.step===2);const re=q.includes('rechts vom');assert(X.every(x=>re?x>=u:x<=u)&&graph.bereich[0][re?0:1]===u)}
+        return;
+      }
+      case 'B10':{
+        const [w,x,y]=graph.curves[0],F=graph.fenster,g=lies(q.match(/\$(?:f\(x\)|y)=[^$]+\$/)[0])[1],z=sol.join(' ');
+        [0,1,2].forEach(i=>eq(g(i),w*(i-x)**2+y));eq(v,[x,y]);
+        for(const [c,p] of [[F.x,x],[F.y,y]]){assert(c.min<0&&c.max>0&&c.min<p&&p<c.max);eq(Math.round(c.min/c.step),c.min/c.step)}
+        assert.equal(x===0||y===0,l===0);assert(x||y);assert.equal(F.x.step!==F.y.step,l===2);
+        if(x)assert(z.includes(Math.abs(x)/F.x.step+'$ Kästchen '+(x>0?'links':'rechts')));if(y)assert(z.includes(Math.abs(y)/F.y.step+'$ Kästchen '+(y>0?'unter':'über')));
+        return;
+      }
+      case 'B11':{
+        // Die Zuordnung im Lösungssatz muss zu den gezeichneten Kurven passen.
+        const T=sol.at(-1).match(/\$f\(x\)=(.+?)\$ und \$g\(x\)=(.+?)\$/).slice(1),[K,P]=graph.curves;
+        T.forEach((s,i)=>{assert(q.includes('$'+s+'$'));const g=lies('y='+s)[1],[w,x,y]=graph.curves[i];[-2,0,1,3].forEach(u=>eq(g(u),w*(u-x)**2+y));assert(Math.abs(x)<=2&&Math.abs(y)<=4)});
+        if(l===0)return assert(K[0]*P[0]<0&&K[1]!==P[1]);
+        if(l===1)return assert(K[1]===P[1]&&K[2]===P[2]&&K[0]*P[0]>0&&K[0]!==P[0]);
+        assert(K[0]===P[0]&&K[1]!==P[1]);return assert(T.filter(s=>/\)\(|x\(/.test(s)).length===1&&T.filter(s=>!s.includes('(')).length===1);
+      }
+      case 'B12':{
+        const g=lies(q.match(/\$(?:f\(x\)|y)=[^$]+\$/)[0])[1],[neu,h]=lies(sol.at(-1));let u=0,w=0;
+        for(const [,s,r] of q.matchAll(/\$(\d+)\$ Einheit(?:en)? nach (\w+)/g)){if(r==='rechts')u+=+s;else if(r==='links')u-=+s;else if(r==='oben')w+=+s;else w-=+s}
+        assert.equal(!!u&&!!w,l>0);assert.equal(q.includes('ohne Klammern'),l===2);if(l===2)assert(!neu.includes('('));if(!l)assert(/^\$(?:f\(x\)|y)=x\^2\$/.test(q));
+        return [-2,0,1,3].forEach(x=>{eq(h(x),g(x-u)+w);eq(v[0]*(x-v[1])**2+v[2],h(x))});
+      }
+      case 'B13':{
+        const g=lies(q.match(/\$(?:f\(x\)|y)=[^$]+\$/)[0])[1],T=sol.filter(s=>/^\$(?:f\(x\)|y)=/.test(s)).map(s=>lies(s)[1]),z=q.match(/Geraden \$([xy])=(-?\d+)\$/);
+        assert.equal(!!z,l===2);assert.equal(T.length,l===1?2:1);
+        return [-2,0,1,3].forEach(x=>{if(l===0)eq(T[0](x),-g(x));else if(l===1){eq(T[0](x),-g(x));eq(T[1](x),g(-x))}else eq(T[0](x),z[1]==='x'?g(2*z[2]-x):2*z[2]-g(x))});
+      }
+      case 'C07':{
+        // Nur mit dem gedruckten Term und Bereich: dicht abtasten, der offene Rand zählt nicht mit.
+        const g=lies(q.split('\n')[1])[1],s=q.replace(/\{,\}/g,'.'),I=s.match(/\$\[(-?\d+);(-?\d+)\]\$/),O=s.match(/\$(-?\d+)(<x\\le |\\le x<)(-?\d+)\$/);assert.equal(!!O,l===2);assert.equal(!!I,l<2);
+        const L=+(I?I[1]:O[1]),H=+(I?I[2]:O[3]),zu=[!O||O[2][0]!=='<',!O||O[2][0]==='<'],X=Array.from({length:(H-L)*4+1},(_,i)=>L+i/4),ys=X.map(g),innen=X.filter(x=>(x!==L||zu[0])&&(x!==H||zu[1])).map(g);
+        const soll=[Math.min,Math.max].map(m=>{const y=m(...ys);return innen.includes(y)?y:null});eq(v.map(x=>x===null?'-':x),soll.map(x=>x===null?'-':x));
+        assert.equal(d>L&&d<H,l!==1);if(!l)eq(d-L,H-d);
+        const z=sol.join(' ').replace(/\{,\}/g,'.');['Minimum','Maximum'].forEach((w,i)=>{if(soll[i]===null)return assert(z.includes('kein '+w));
+          const m=z.match(new RegExp('Das '+w+' ist \\$(-?[\\d.]+)\\$ bei (.*?)\\.( |$)'));eq(+m[1],soll[i]);eq([...m[2].matchAll(/x=(-?\d+)/g)].map(k=>+k[1]),X.filter((x,j)=>ys[j]===soll[i]&&(x!==L||zu[0])&&(x!==H||zu[1])))});
+        return;
+      }
       case 'D01':{
         // Den gedruckten Term auswerten und die Stufe am Aufbau erkennen: ablesen, sortieren, erst ausmultiplizieren.
         const [term,g]=lies(q.split('\n')[1]);[-2,0,1,3].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],g(x)));

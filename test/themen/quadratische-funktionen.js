@@ -135,7 +135,8 @@ function check(t,tr){
     case 'B06':near(z.a,a);has('S'+point(d,e));assert(printed.includes(d<0?'nach links':'nach rechts'));break;
     case 'C01':assert(t.graph.points.every(([x,y])=>Number.isInteger(2*x)&&Number.isInteger(2*y)));roots(z.xs,0,0);near(z.y,f(0));has('Y'+point(0,f(0)));has('S'+point(d,e));break;
     case 'C02':near((v.u+z.v)/2,d);near(z.y,y);has(point(z.v,y));break;
-    case 'C03':near(z.d,(v.u+v.v)/2);has('x='+number(d));break;
+    case 'C03':near(z.d,(v.u+v.v)/2);has('x='+number(d));assert.equal(!!t.table,l===2);
+      if(t.table){const {xs,ys}=t.table,i=ys.findIndex((y,i)=>ys.indexOf(y,i+1)>=0),j=ys.indexOf(ys[i],i+1);assert.equal(new Set(ys).size,3);near((xs[i]+xs[j])/2,z.d);assert(!xs.includes(z.d));has('P'+point(xs[i],ys[i]))}break;
     case 'C04':assert.equal(z.left,f(d-1)<f(d)?'steigend':'fallend');assert.notEqual(z.left,z.right);has(z.left);has(z.right);break;
     case 'C05':
       if(l===2){

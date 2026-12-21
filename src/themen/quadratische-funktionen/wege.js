@@ -6,7 +6,7 @@ const zufall=()=>Math.floor(Math.random()*1e6),$v=s=>$('ve').querySelector(s);
 /* Zeilen, die nur aus einer Formel bestehen, stehen groß für sich */
 const frage=q=>q.split('\n').map(z=>/^\$[^$]*\$\.?$/.test(z)?`<span class="ff">${KM(z.replace(/\.$/,''))}</span>`:`<span class="fz">${KM(z)}</span>`).join('');
 const aufgabe=(t,hilfe)=>{
-  const a=MTQ.aufgabe(t),D=MTQ.TYP[t.typ],s=hilfe&&skizzeZu(t),bild=s?MTH.figHTML(s.svg):t.graph?MTH.figHTML(figure(t,false).svg):'';
+  const a=MTQ.aufgabe(t),D=MTQ.TYP[t.typ],s=hilfe&&skizzeZu(t),bild=s?MTH.figHTML(s.svg):t.graph?MTH.figHTML(figure(t,false).svg):t.table&&t.table.filled?MTH.figHTML('',null,tableHTML(t)):'';
   return {...a,t,tr:st.tr,d:MTV.stufe(t.typ,st.d),text:frage(a.q),formel:bild,kurz:frage(a.q)+bild,
     hinweis:(/^(C01|E13|G01|B0[12567]|C06|E01|F01)$/.test(t.typ)?'Trage deine Antwort ein.':'Rechne auf Papier und tippe dein Ergebnis ein.')+(a.hinweis?' '+KM(a.hinweis):'')+(st.tr&&st.d===2&&D.menge?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':'')+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
 };

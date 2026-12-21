@@ -168,21 +168,21 @@ const ergaenzen = film('Streifenbreite', [0, 1, 2, 3, 4], ['Quadrat $x^2$', 'zwe
   { worum: 'Aus einem Term wie $x^2 + 4x$ soll ein Quadrat wie $(x + 2)^2$ werden. Das brauchst du für die Scheitelpunktform. Im Bild siehst du, was dazu noch fehlt.' });
 
 /* ---------- 5 Schrittregel ---------- */
-const schritte = film('Schritte nach rechts', [0, 1, 2, 3, 4], ['Normalparabel', 'Schritte'],
+const schritte = film('Zur Seite', [0, 1, 2, 3], ['Normalparabel', 'zur Seite und hoch'],
   () => '$f(x) = x^2$',
-  (p, o) => { const L = []; for (let i = 0; i < p; i++) { const b = Math.min(i + 1, p); L.push({ x1: i, y1: i * i, x2: b, y2: i * i, col: C.gruen, w: 5 }, { x1: b, y1: i * i, x2: b, y2: b * b, col: C.gruen, w: 6 }); }
-    return bild([-5, 5], [-2, 18, 2], [x => x * x], [p, p * p], { lines: L, marken: Number.isInteger(p) && p && !(o && o.modus === 'quiz') ? [{ x: p, y: p * p - p + .5, t: s(2 * p - 1), pos: 'r', col: C.gruen }] : [],
-      vor: (X, Y) => sieht(o, 'l') && p ? `<circle cx="${X(-p)}" cy="${Y(p * p)}" r="12" fill="${C.rot}" stroke="#fff" stroke-width="3"/>` : '' }); },
-  p => p ? `Nach $${p}$ ${p === 1 ? 'Schritt' : 'Schritten'} nach rechts ist die Höhe:\n$f(${p}) = ${p}^2 = ${p * p}$\nDer letzte Schritt ging $${2 * p - 1}$ nach oben. Links ist die Parabel genauso hoch.` : 'Beginne im Scheitelpunkt. Ziehe den Punkt nach rechts.',
-  [{ p: 0, z: '', neu: 'Schritt für Schritt', t: 'Beginne im Scheitelpunkt $S(0|0)$.' },
-    { p: 1, z: '', t: 'Gehe $1$ nach rechts. Wie weit geht es nach oben?', r: ['$f(1) = 1^2 = 1$'], d: 'Es geht $1$ nach oben.' },
-    { p: 2, z: '', leer: 1, t: 'Gehe noch einmal $1$ nach rechts. Geht es wieder $1$ nach oben?', r: ['$f(2) = 2^2 = 4$'], d: 'Nein. Die Höhe springt von $1$ auf $4$, also geht es $3$ nach oben.' },
-    { p: 3, z: '', leer: 1, t: 'Und beim nächsten Schritt?', r: ['$f(3) = 3^2 = 9$'], d: 'Von $4$ auf $9$ sind es $5$ nach oben.' },
-    { p: 3, z: '', leer: 1, t: 'So kannst du es dir merken: immer $1$ nach rechts, und dann nacheinander $1$, $3$, $5$, $7$ nach oben.' },
-    { p: 3, t: 'Die linke Seite bekommst du geschenkt. Die Parabel ist symmetrisch.', d: 'Links liegt auf derselben Höhe ein Spiegelpunkt.' }],
-  p => `Der letzte Schritt ging $${2 * p - 1}$ nach oben. Wie viele Schritte nach rechts waren es insgesamt?`,
-  p => p ? `Noch nicht. Beim Schritt $${p}$ geht es $${2 * p - 1}$ nach oben.` : 'Gehe zuerst einen Schritt nach rechts.',
-  { worum: 'So zeichnest du eine Normalparabel ohne Wertetabelle: Du beginnst im Scheitelpunkt und gehst immer $1$ nach rechts. Wie weit geht es dann nach oben?' });
+  (p, o) => bild([-5, 5, 1, 1], [-1, 10, 1, 1], [x => x * x], [p, p * p], {
+    lines: p ? [{ x1: 0, y1: 0, x2: p, y2: 0, col: C.gruen, w: 13 }, { x1: p, y1: 0, x2: p, y2: p * p, col: C.gruen, w: 9 }] : [],
+    marken: Number.isInteger(p) && p && !(o && o.modus === 'quiz') ? [{ x: p, y: p * p / 2, t: s(p * p), pos: 'r', col: C.gruen }] : [],
+    vor: (X, Y) => [1, 2, 3].filter(i => i < p).map(i => `<circle cx="${X(i)}" cy="${Y(i * i)}" r="9" fill="${C.blau}"/>`).join('') + (sieht(o, 'l') && p ? `<circle cx="${X(-p)}" cy="${Y(p * p)}" r="12" fill="${C.rot}" stroke="#fff" stroke-width="3"/>` : '') }),
+  p => p ? `Vom Scheitelpunkt aus $${p}$ zur Seite:\n$${p}^2 = ${p * p}$\nAlso geht es $${p * p}$ nach oben. Links ist die Parabel genauso hoch.` : 'Beginne im Scheitelpunkt. Ziehe den Punkt nach rechts.',
+  [{ p: 0, z: '', neu: 'Immer vom Scheitelpunkt aus', t: 'Beginne im Scheitelpunkt $S(0|0)$.' },
+    { p: 1, z: '', t: 'Gehe $1$ zur Seite. Wie weit geht es nach oben?', r: ['$1^2 = 1$'], d: 'Es geht $1$ nach oben.' },
+    { p: 2, z: '', leer: 1, t: 'Beginne wieder im Scheitelpunkt. Gehe jetzt $2$ zur Seite.', r: ['$2^2 = 4$'], d: 'Es geht $4$ nach oben.' },
+    { p: 3, z: '', leer: 1, t: 'Und wenn du $3$ zur Seite gehst?', r: ['$3^2 = 9$'], d: 'Es geht $9$ nach oben.' },
+    { p: 3, t: 'Auf der linken Seite geht es genauso. Die Parabel ist symmetrisch.', d: 'Links liegt der Punkt auf derselben Höhe.' }],
+  p => `Vom Scheitelpunkt aus ging es $${p * p}$ nach oben. Wie weit ging es zur Seite?`,
+  p => p ? `Noch nicht. Bei $${p}$ zur Seite geht es $${p * p}$ nach oben.` : 'Gehe zuerst $1$ zur Seite.',
+  { worum: 'So zeichnest du eine Normalparabel ohne Wertetabelle: Du beginnst immer im Scheitelpunkt und gehst zur Seite. Die Zahl zum Quadrat sagt dir, wie weit es nach oben geht.' });
 
 /* ---------- 6 Linearfaktoren ---------- */
 const klm = p => near(p, 0) ? 'x' : `(x${pm(-p)})`, mitte = p => (p - 2) / 2;

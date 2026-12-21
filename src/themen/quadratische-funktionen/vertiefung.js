@@ -41,23 +41,20 @@ function vertiefung(R,typ,l,tr,teil=0){
       return {...out('Ein Rechteck hat eine Fläche von '+M(A0)+' cm². Beide Seiten werden mit '+M('k')+' multipliziert. Danach ist die Fläche '+M(N(A1))+' cm² groß. Bestimme '+M('k')+'. Begründe, warum es nur eine Lösung gibt.',
         wert,'Die Fläche wächst mit '+M('k^2')+':',M(N(A1)+'='+A0+'k^2\\quad | :'+A0),M(N(wert*wert)+'=k^2\\quad | \\sqrt{\\phantom{x}}'),M('k_1='+N(wert)+',\\quad k_2='+N(-wert)),'Eine Länge ist nie negativ, deshalb muss '+M('k')+' positiv sein. Also '+M('k='+N(wert))+'.'),tip:'Mit welcher Zahl wächst die Fläche, wenn beide Seiten mit $k$ multipliziert werden?'};
     }
-    case 'A03':case 'B11':case 'H01':{
-      const story=typ==='H01',match=typ==='B11', z=story?-Math.abs(A):A;
-      const one=[z,U,V],two=match?[-z,-U,-V]:story?[0,U,V]:l===0?[0,U,V]:['abs',U,V,-z];
-      const terms=order(M(sp(z,U,V)),M(sp(-z,-U,-V)));
+    case 'A03':case 'H01':{
+      const story=typ==='H01', z=story?-Math.abs(A):A;
+      const one=[z,U,V],two=story?[0,U,V]:l===0?[0,U,V]:['abs',U,V,-z];
       if(typ==='A03'&&l===2){
         // Nur kurze Stücke: links und rechts der y-Achse je eins, das gekrümmte ohne Scheitelpunkt, das andere mit Knick.
         const s=sign(),p=pick([.5,-.5,.75,-.75]),w=pick([1,-1,1.5,-1.5]),rund=[p,s*.1,-2*Math.sign(p)],knick=['abs',-s*1.75,int(-2,1),w],feld=(u,v)=>[Math.min(u,v),Math.max(u,v)];
-        const [A,B]=order(knick,rund),name=pos?'B':'A',andere=pos?'A':'B',b=order(feld(-s*.5,-s*3),feld(s*.6,s*2.6));
-        return {...grid(out('Von zwei Graphen siehst du nur ein kurzes Stück. A ist durchgezogen, B gestrichelt. Welcher Graph ist sicher keine Parabel? Ist der andere sicher eine? Begründe.',name,
-          'Graph '+name+' besteht aus geraden Stücken mit einem Knick. Er ist sicher keine Parabel.','Graph '+andere+' ist gekrümmt. Es kann eine Parabel sein.','Das Stück ist aber zu kurz. Es kann auch zu einer anderen gekrümmten Kurve gehören, also ist es nicht sicher.'),[A,B],[],{bereich:b}),tip:'Was kannst du am Bild sicher sehen? Was liegt außerhalb des Bildes?'};
+        const [A,B]=order(knick,rund),name=pos?'g':'f',andere=pos?'f':'g',b=order(feld(-s*.5,-s*3),feld(s*.6,s*2.6));
+        return {...grid(out('Von '+M('f')+' und '+M('g')+' siehst du nur ein kurzes Stück des Graphen. Welcher Graph ist sicher keine Parabel? Ist der andere sicher eine? Begründe.',name,
+          'Der Graph von '+M(name)+' besteht aus geraden Stücken mit einem Knick. Er ist sicher keine Parabel.','Der Graph von '+M(andere)+' ist gekrümmt. Das kann eine Parabel sein.','Das Stück ist aber zu kurz. Es kann auch zu einer anderen gekrümmten Kurve gehören, also ist es nicht sicher.'),[A,B],[],{bereich:b,namen:true}),tip:'Was kannst du am Bild sicher sehen? Was liegt außerhalb des Bildes?'};
       }
-      let q=story?'Eine Kugel steigt beim Wurf und fällt wieder. Welcher Verlauf passt um den höchsten Punkt? Begründe.':
-        match?'Ordne die Terme den Graphen zu.\n'+terms.join(' und '):'Welcher Graph ist eine Parabel? Begründe.';
-      const name=pos&&!match?'B':'A';
-      q+=' A ist durchgezogen, B gestrichelt.';
-      return grid(out(q,name,match?'Prüfe Öffnung und Scheitelpunkt.':story?'Die Steigung wechselt von positiv zu negativ.':'Eine Parabel ist rund gebogen und links und rechts vom Scheitelpunkt gleich.',
-        match?'A gehört zu '+M(sp(z,U,V))+', B zu '+M(sp(-z,-U,-V))+'.':'Graph '+name+' hat den Scheitelpunkt '+M(pt(U,V,'S'))+'.'),match?[one,two]:order(one,two));
+      const q=story?'Eine Kugel steigt beim Wurf und fällt wieder. Welcher Graph passt um den höchsten Punkt, der von '+M('f')+' oder der von '+M('g')+'? Begründe.':'Welcher Graph ist eine Parabel, der von '+M('f')+' oder der von '+M('g')+'? Begründe.';
+      const name=pos?'g':'f';
+      return grid(out(q,name,story?'Die Steigung wechselt von positiv zu negativ.':'Eine Parabel ist rund gebogen und links und rechts vom Scheitelpunkt gleich.',
+        'Der Graph von '+M(name)+' hat den Scheitelpunkt '+M(pt(U,V,'S'))+'.'),order(one,two),[],{namen:true});
     }
     case 'A07':{
       // Basis: erste Differenzen gegeben. Standard: alles selbst. Experte: Schrittweite 2 oder 0,5.
@@ -71,18 +68,93 @@ function vertiefung(R,typ,l,tr,teil=0){
       return {...out(q,w,...l?['Erste Differenzen: '+reihe(D1)]:[],'Zweite Differenzen: '+reihe(delta(D1)),...ende),table:{xs:X,ys,holes:[],filled:true},show:20,...l===2?{tip:'Wie groß ist der Abstand von einem $x$-Wert zum nächsten?'}:{}};
     }
     case 'B08':{
-      const y=-Math.sign(A)*Math.abs(V), pts=[-2,-1,0,1,2].map(j=>[U+j,y+A*j*j]).filter(p=>Math.abs(p[1])<=5);
-      return grid(out('Skizziere mit der Schrittregel.\n'+eq(sp(A,U,y)),pts,M(pt(U,y,'S')),'Änderungen: '+seq([A,3*A,5*A])+'.','Spiegle an '+M('x='+U)+'.'),[[A,U,y]],pts,{blank:true});
+      // Schrittregel immer vom Scheitelpunkt aus: s zur Seite, a mal s² nach oben oder unten.
+      // Basis: S steht schon im Bild. Standard: Bruchfaktor. Experte: nur eine Seite, auf der y-Achse ist ein Kästchen 2 Einheiten.
+      const w=pick([[1,-1],[-.5,-1.5],[1,-1,2,-2]][l]),u=l===2?sign()*int(1,3):U,y=-Math.sign(w)*(l===2?2:1)*Math.abs(V),seite=l===2?[sign()]:[-1,1];
+      const weit=l===1?[1,2]:[1,2,3],alle=weit.map(j=>seite.map(s=>[u+s*j,y+w*j*j])),pts=[[u,y],...alle.flat()].sort((p,q)=>p[0]-q[0]);
+      const zeile=(p,i)=>{const j=weit[i],h=w*j*j;return M(j)+' zur Seite: '+M((w===1?'':N(w)+'\\cdot ')+j+'^2='+N(h))+', also '+M(N(Math.abs(h)))+(w>0?' hoch':' runter')+' zu '+p.map(v=>M(pt(...v))).join(' und ')};
+      Object.assign(giv,{U:u,V:y,A:w,seite:l===2?seite[0]:0});
+      const teilS=seite[0]>0?'rechts':'links',q=l===2?'Skizziere mit der Schrittregel nur den Teil '+teilS+' vom Scheitelpunkt. Auf der x-Achse ist ein Kästchen '+M('1')+' Einheit, auf der y-Achse '+M('2')+' Einheiten.':'Skizziere die Parabel mit der Schrittregel.'+(l?'':' Der Scheitelpunkt ist schon eingezeichnet.');
+      const achse=(m,h)=>({min:-m,max:m,step:h,box:1,every:2}),fenster=l===1?{x:{min:u>1?-2:u<-1?-5:-3.5,max:u>1?5:u<-1?2:3.5,box:2},y:{min:-5,max:5,box:2}}:{x:achse(7,1),y:l?achse(18,2):achse(9,1)};
+      return {...grid(out(q+'\n'+eq(sp(w,u,y)),pts,M(pt(u,y,'S'))+'. Gehe immer von '+M('S')+' aus.',...alle.map(zeile)),[[w,u,y]],pts,
+        {blank:true,fenster,...l?{}:{vor:[[u,y]]},...l===2?{bereich:[seite[0]>0?[u,7]:[-7,u]]}:{}}),
+        ...l===2?{tip:'Wie viele Kästchen sind $2$ Einheiten auf der y-Achse?'}:{}};
     }
-    case 'B10':return grid(out('Ergänze die Achsen zu '+eq(sp(A,U,V))+'. Ein Kästchen entspricht 0,5.',[U,V],M(pt(U,V,'S')),'Vom Scheitelpunkt zum Ursprung: '+horiz(-U)+', '+vert(-V)+'.'),[[A,U,V]],[[U,V]],{noAxes:true});
-    case 'B12':return out(normal+'. Verschiebe um '+horiz(U)+' und '+vert(V)+'. Gib den neuen Term an.',[a,d+U,e+V],vertex,M(pt(d+U,e+V,'S_{neu}')),eq(sp(a,d+U,e+V)));
+    case 'B10':{
+      // Basis: eine Achse geht durch S. Standard: keine. Experte: x- und y-Richtung haben verschiedene Einheiten.
+      const [hx,hy]=l===2?pick([[.5,1],[1,2],[1,.5]]):[1,1],null0=l?0:pick([1,2]),u=null0===1?0:sign()*int(l?1:2,5),v=null0===2?0:sign()*int(l?1:2,5);
+      const w=pick(l<1?[1,-1]:l<2?[.5,-.5,2,-2,1,-1]:hx===.5?[1.5,-1.5,2,-2]:hy===2?[1,-1,2,-2]:[.5,-.5,.25,-.25]),x=+(u*hx).toFixed(2),y=v*hy;
+      Object.assign(giv,{U:x,V:y,A:w,hx,hy});
+      // Ausschnitt so verschoben, dass der Ursprung nicht immer in der Mitte liegt. Fest je Aufgabe, damit a) und b) verschieden bleiben.
+      const lage=(p,vor,nach,k)=>{const lo=Math.max(p+nach,1)-14,hi=Math.min(p-vor,-1);return lo+Math.abs(k)%(hi-lo+1)};
+      const xm=lage(u,3,3,5*u+3*v+40),ym=w>0?lage(v,1,7,u+4*v+30):lage(v,7,1,u+4*v+30),achse=(m,h)=>({min:m*h,max:(m+14)*h,step:h,box:1,every:2});
+      const zahl=(p,h)=>M(h===1?N(Math.abs(p)):N(Math.abs(p*h))+':'+N(h)+'='+Math.abs(p))+' Kästchen';
+      const einheit=l===2?'In x-Richtung ist ein Kästchen '+M(N(hx))+' '+(hx===1?'Einheit':'Einheiten')+', in y-Richtung '+M(N(hy))+' '+(hy===1?'Einheit':'Einheiten')+'.':'Ein Kästchen ist '+M('1')+' Einheit.';
+      return {...grid(out('Zum Graphen von '+eq(sp(w,x,y))+' fehlen die Achsen. '+einheit+' Ergänze beide Achsen.',[x,y],M(pt(x,y,'S')),
+        u?'Die y-Achse liegt '+zahl(u,hx)+' '+(u>0?'links':'rechts')+' von '+M('S')+'.':'Die y-Achse geht durch '+M('S')+'.',
+        v?'Die x-Achse liegt '+zahl(v,hy)+' '+(v>0?'unter ':'über ')+M('S')+'.':'Die x-Achse geht durch '+M('S')+'.'),[[w,x,y]],[],{noAxes:true,vor:[[x,y]],fenster:{x:achse(xm,hx),y:achse(ym,hy)}}),
+        ...l===2?{tip:'Wie viele Einheiten sind es vom Scheitelpunkt zur Achse? Wie viele Kästchen sind das?'}:{}};
+    }
+    case 'B11':{
+      // Basis: verschiedene Scheitelpunkte und Öffnungen. Standard: gleicher Scheitelpunkt, verschiedene Breite. Experte: allgemeine Form und Produktform.
+      const auftrag=T=>'Welcher Term gehört zum Graphen von '+M('f')+', welcher zum Graphen von '+M('g')+'?\n'+order(...T.map(x=>M(x))).join(' und '),ende=T=>'Also ist '+eq(T[0])+' und '+eq(T[1],'g')+'.',namen={namen:true};
+      if(!l){
+        const T=[sp(A,U,V),sp(-A,-U,-V)],satz=(s,z,x,y)=>M(s)+' hat '+M(pt(x,y,'S'))+' und ist nach '+(z>0?'oben':'unten')+' geöffnet.';
+        return grid(out(auftrag(T),T,satz(T[0],A,U,V),satz(T[1],-A,-U,-V),ende(T)),[[A,U,V],[-A,-U,-V]],[],namen);
+      }
+      if(l===1){
+        const s=sign(),P=R.shuffle(pick([[1,3],[1,.25],[.5,2],[.25,2],[.5,3]])).map(x=>x*s),y=-s*int(0,3),T=P.map(w=>sp(w,U,y));
+        const satz=(w,i)=>'Der Graph von '+M('fg'[i])+' geht vom Scheitelpunkt '+M('1')+' zur Seite und '+M(N(Math.abs(w)))+(s>0?' hoch':' runter')+', also ist '+M('a='+N(w))+'.';
+        Object.assign(giv,{V:y,A:P[0]});
+        return {...grid(out(auftrag(T),T,'Beide Graphen haben '+M(pt(U,y,'S'))+'. Vergleiche die Breite.',...P.map(satz),ende(T)),P.map(w=>[w,U,y]),[],namen),tip:'Gehe vom Scheitelpunkt $1$ zur Seite. Wie weit geht es dann hoch oder runter?'};
+      }
+      const w=sign(),[d1,d2]=R.shuffle([-2,-1,1,2]),k1=int(1,2),k2=int(1,2),wer=int(0,1),S=[[d1,k1],[d2,k2]],kurven=S.map(([x,j])=>[w,x,-w*j*j]);
+      const T=S.map(([x,j],i)=>i===wer?x===j||x===-j?coef(w)+'x(x'+addN(-2*x)+')':prod(x-j,x+j,w):nf(w,-2*w*x,w*(x*x-j*j)));
+      const [x,j]=S[wer],[x2]=S[1-wer];Object.assign(giv,{A:w,U:d1,V:-w*k1*k1});
+      return {...grid(out(auftrag(T),T,'Produktform: Die Nullstellen sind '+M(N(x-j))+' und '+M(N(x+j))+'. Genau in der Mitte, bei '+M('x='+N(x))+', liegt der Scheitelpunkt.',
+        'Allgemeine Form: '+M('d=\\frac{'+N(2*w*x2)+'}{2\\cdot '+par(w)+'}='+N(x2))+'. Bei '+M('x='+N(x2))+' liegt der Scheitelpunkt.',ende(T)),kurven,[],namen),tip:'An welcher Stelle liegt bei jedem Term der Scheitelpunkt?'};
+    }
+    case 'B12':{
+      // Basis: x² und eine Richtung. Standard: verschobene Parabel, zwei Richtungen. Experte: Ergebnis ohne Klammern.
+      const wird=(t,weg,frage)=>t+' wird um '+weg+' verschoben. '+frage;
+      if(!l){
+        const w=sign()*int(1,6),x=pos?w:0,y=pos?0:w;Object.assign(giv,{a:1,d:0,e:0,U:x,V:y});
+        return out(wird(eq('x^2'),pos?horiz(w):vert(w),'Gib den neuen Term an.'),[1,x,y],M(pt(0,0,'S')),M(pt(x,y,'S_{neu}')),eq(sp(1,x,y)));
+      }
+      if(l===1)return out(wird(normal,horiz(U)+' und '+vert(V),'Gib den neuen Term an.'),[a,d+U,e+V],vertex,M(pt(d+U,e+V,'S_{neu}')),eq(sp(a,d+U,e+V)));
+      const w=pick([-2,-1,2,3]),x=pick([-3,-2,-1,1,2,3].filter(x=>x+U)),D=x+U,E=e+V;Object.assign(giv,{a:w,d:x});
+      return {...out(wird(eq(sp(w,x,e)),horiz(U)+' und '+vert(V),'Gib den neuen Term ohne Klammern an.'),[w,D,E],M(pt(x,e,'S')),M(pt(D,E,'S_{neu}')),eq(sp(w,D,E)),
+        M('f(x)='+coef(w)+'('+nf(1,-2*D,D*D)+')'+addN(E)),M('='+nf(w,-2*w*D,w*D*D)+addN(E)),eq(nf(w,-2*w*D,w*D*D+E))),tip:'Verschiebe zuerst den Scheitelpunkt. Löse erst am Ende die Klammer auf.'};
+    }
     case 'B13':{
-      const X=pos?1:-1,Y=-X;
-      return out((l===2?fun:normal)+'. Spiegle an der '+(pos?'x':'y')+'-Achse. Gib den Term an.',[a*Y,d*X,e*Y],...l===2?[square,normal]:[],vertex,M(pt(d*X,e*Y,'S_{neu}')),eq(sp(a*Y,d*X,e*Y)));
+      // Basis: allgemeine Form an der x-Achse. Standard: beide Achsen getrennt. Experte: an einer anderen Geraden.
+      if(!l){
+        const w=pick([1,-1,2,-2]),v=sign()*int(1,6);Object.assign(giv,{a:w,d:-v/(2*w),e:-v*v/(4*w)});
+        return out(eq(nf(w,v,0))+'. Spiegle den Graphen an der x-Achse. Gib den neuen Term an.',[-w,-v,0],'Jede Höhe wechselt das Vorzeichen:',M('-('+nf(w,v,0)+')='+nf(-w,-v,0)),eq(nf(-w,-v,0)));
+      }
+      if(l===1)return out(normal+'. Spiegle den Graphen einmal an der x-Achse und einmal an der y-Achse. Gib beide Terme an.',[[-a,d,-e],[a,-d,e]],vertex,
+        'An der x-Achse: '+M(pt(d,-e,'S_{neu}'))+', die Öffnung dreht sich um.',eq(sp(-a,d,-e)),'An der y-Achse: '+M(pt(-d,e,'S_{neu}'))+', die Öffnung bleibt.',eq(sp(a,-d,e)));
+      const alt=pos?e:d,weg=pick([-3,-2,-1,1,2,3].filter(w=>alt-w)),g=alt-weg,neu=g-weg,Z=pos?[-a,d,neu]:[a,neu,e];giv.g=g;
+      return {...out(normal+'. Spiegle den Graphen an der Geraden '+M((pos?'y=':'x=')+N(g))+'. Gib den neuen Term an.',Z,vertex,
+        M('S')+' liegt '+M(N(Math.abs(weg)))+' '+(Math.abs(weg)===1?'Einheit':'Einheiten')+' '+(pos?weg>0?'über':'unter':weg>0?'rechts von':'links von')+' der Geraden. Gehe auf der anderen Seite genauso weit.',
+        M(pt(Z[1],Z[2],'S_{neu}')),pos?'Die Öffnung dreht sich um.':'Die Öffnung bleibt.',eq(sp(...Z))),tip:'Wie weit ist der Scheitelpunkt von der Geraden entfernt?'};
     }
     case 'C07':{
-      const L=l===2&&pos?d+1:d-k,H=d+k+1,T=L>d?[L,H]:[L,d,H],ys=T.map(f);
-      return out('Bestimme Minimum und Maximum mit Stellen auf '+M(range(L,H))+'.\n'+(l===2?fun:normal),[Math.min(...ys),Math.max(...ys)],vertex+(L>d?' liegt außerhalb.':' liegt im Intervall.'),...T.map(x=>M('f('+x+')='+N(f(x)))),...['Minimum','Maximum'].map((w,i)=>w+' bei '+M(pt(T[ys.indexOf(i?Math.max(...ys):Math.min(...ys))],i?Math.max(...ys):Math.min(...ys)))));
+      // Basis: Intervall gleich weit um S. Standard: S liegt außerhalb. Experte: Ein Rand gehört nicht dazu.
+      const wert=x=>M('f('+N(x)+')='+(d||e?coef(a)+(d?'('+N(x)+addN(-d)+')^2':par(x)+'^2')+addN(e)+'=':'')+N(f(x))),up=a>0,W=up?['Minimum','Maximum']:['Maximum','Minimum'],satz=(w,xs)=>'Das '+w+' ist '+M(N(f(xs[0])))+' bei '+xs.map(x=>M('x='+N(x))).join(' und ')+'.';
+      const frage=I=>'Bestimme das Minimum und das Maximum der Funktion auf dem Intervall '+M(I)+'. Gib auch die Stellen an.\n'+normal,sortiert=(s,r)=>up?[s,r]:[r,s];
+      if(!l)return out(frage(range(r,s)),sortiert(e,f(r)),vertex+' liegt im Intervall. Die Parabel ist nach '+(up?'oben':'unten')+' geöffnet.',satz(W[0],[d]),'Werte an den Rändern:',wert(r),wert(s),satz(W[1],[r,s]));
+      if(l===1){
+        const nah=int(1,2),fern=nah+int(1,2),[L,H]=pos?[d+nah,d+fern]:[d-fern,d-nah],[n0,w0]=pos?[L,H]:[H,L];Object.assign(giv,{L,H});
+        return {...out(frage(range(L,H)),sortiert(f(n0),f(w0)),vertex+' liegt nicht im Intervall. Es kommt nur auf die Ränder an.',wert(L),wert(H),satz('Minimum',[up?n0:w0]),satz('Maximum',[up?w0:n0])),tip:'Gehört die Stelle des Scheitelpunkts zum Intervall?'};
+      }
+      // zu: Abstand des Rands, der dazugehört. offen: Abstand des Rands, der fehlt.
+      const [zu,offen]=pick([[1,2],[2,3],[1,3],[2,2],[3,3],[2,1],[3,2]]),X=pos?d+zu:d-zu,O=pos?d-offen:d+offen,gibt=zu>=offen;
+      Object.assign(giv,{L:Math.min(X,O),H:Math.max(X,O),offen:O});
+      const D0=pos?N(O)+'<x\\le '+N(X):N(X)+'\\le x<'+N(O);
+      return {...out('Untersuche die Funktion für '+M(D0)+' auf Minimum und Maximum. Gib auch die Stellen an.\n'+normal,sortiert(e,gibt?f(X):null),
+        vertex+' liegt im Bereich. Die Parabel ist nach '+(up?'oben':'unten')+' geöffnet.',satz(W[0],[d]),'Werte an den Rändern:',wert(X),wert(O),M('x='+N(O))+' gehört nicht dazu.',
+        gibt?satz(W[1],[X]):'Es gibt kein '+W[1]+'. Die Werte kommen der '+M(N(f(O)))+' beliebig nahe, erreichen sie aber nicht.'),tip:'Welcher Rand gehört dazu, welcher nicht?'};
     }
     case 'D01':{
       // Basis: ablesen. Standard: sortieren, bei b) fehlt ein Glied. Experte: erst Klammern auflösen.

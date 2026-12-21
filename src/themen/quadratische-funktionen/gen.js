@@ -57,7 +57,7 @@ const alt=types.slice();
 add(3,"A01","Flächenwachstum","Wie viele Seiten ändern sich?","Multipliziere Länge und Breite jeweils mit dem Streckfaktor.","Die Fläche wächst mit dem Quadrat des Faktors.");
 add(1,"A03","Parabeln erkennen","Suche eine Symmetrieachse.","Vergleiche die Änderung der Steigung und den Verlauf links und rechts davon.","Ein Knick ist kein runder Tiefpunkt.");
 add(1,"A07","Zweite Differenzen","Sind die x-Abstände gleich?","Bilde die Differenzen benachbarter Werte und dann noch einmal deren Differenzen.","Bei einer Parabel ist die zweite Differenz konstant und ungleich null.");
-add(1,"B08","Skizzieren mit der Schrittregel","Beginne beim Scheitelpunkt.","Gehe jeweils eins nach rechts und der Reihe nach $a,3a,5a$ nach oben oder unten.","Spiegle alle Punkte an der Symmetrieachse.",4);
+add(1,"B08","Skizzieren mit der Schrittregel","Beginne beim Scheitelpunkt.","Gehe von dort $1$, $2$ und $3$ zur Seite. Die Zahl zum Quadrat, mal $a$, sagt dir, wie weit es nach oben oder unten geht.","Spiegle alle Punkte an der Symmetrieachse.",4);
 add(1,"B10","Achsen ergänzen","Wo liegt der Scheitelpunkt im Bild?","Gehe von dort die beiden Koordinaten zum Ursprung zurück.","Beachte die Vorzeichen bei beiden Wegen.");
 add(1,"B11","Graphen und Terme zuordnen","Vergleiche die Öffnung.","Bestimme den Scheitelpunkt und prüfe den Abstand einen Schritt daneben.","Ordne jedem Graphen genau einen Term zu.");
 add(2,"B12","Parabel verschieben","Verschiebe zuerst den Scheitelpunkt.","Setze seine neuen Koordinaten in die Scheitelpunktform ein.","Der Streckfaktor bleibt gleich.",0);
@@ -349,6 +349,17 @@ function task(R,typ,l,tr,k=0,v1=false){
       break;
     }
     case 'C02': case 'C03': {
+      if(typ==='C03'&&advanced&&!v1){
+        // Experte: Das Paar gleicher Höhe steckt in einer Tabelle. P und Q allein legen die Höhe von S nicht fest.
+        const mitte=int(-4,4),weit=mitte%2?pick([1,3,5]):pick([2,4]),u=(mitte-weit)/2,v=(mitte+weit)/2;
+        d=mitte/2;a=pick([1,-1,2,-2]);e=int(-5,5)-a*d*d;
+        const rest=[];while(rest.length<2){const x=int(-5,5);if(x!==d&&![u,v,...rest].some(w=>w===x||w+x===mitte))rest.push(x)}
+        const xs=[u,v,...rest].sort((p,q)=>p-q),ys=xs.map(f),y=f(u);
+        table={xs,ys,holes:[],filled:true};show=20;
+        q='Die Werte gehören zu einer Parabel. Suche zwei Punkte mit gleicher Höhe und bestimme die Symmetrieachse. Kennst du auch die Höhe des Scheitelpunkts, wenn du nur diese beiden Punkte benutzt?';
+        sol=['Gleich hoch liegen '+M(pt(u,y,'P'))+' und '+M(pt(v,y,'Q'))+'.',M('d=\\frac{'+N(u)+(v?addN(v):'+0')+'}{2}='+N(d)),M('x='+N(d)),'Nein. Durch zwei Punkte gehen viele Parabeln mit dieser Achse, schmale und breite.'];
+        ans={d,ys};extra={u,v,y};break;
+      }
       d=base?(typ==='C02'?0:int(2,5)):half();const h=int(1,4),y=typ==='C03'&&base||typ==='C02'&&advanced?0:nz();
       const u=d-h,v=d+h;
       if(typ==='C02'){
