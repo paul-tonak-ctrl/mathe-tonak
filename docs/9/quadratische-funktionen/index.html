@@ -2300,7 +2300,10 @@ function vertiefung(R,typ,l,tr,teil=0){
   };
   const grid=(t,curves,points=[],options={})=>({...t,graph:{mode:'extra',curves,points,...options}});
   const tab=(t,xs)=>({...t,table:{xs,ys:xs.map(f),holes:[],filled:true},show:20});
-  const square=M(coef(a)+'(x^2'+addN(-2*d)+'x'+addN(d*d)+'-'+N(d*d)+')'+addN(c));
+  // Zahlen für Bereich D selbst wählen. ausgleich: −a·d² als Rechnung, nach dem Auflösen der Klammer
+  const setze=(a,d,c)=>Object.assign(giv,{a,d,e:c-a*d*d}), ganz=m=>sign()*int(1,m), ausgleich=(a,d)=>(a<0?'+':'-')+(Math.abs(a)===1?'':N(Math.abs(a))+'\\cdot ')+N(d*d);
+  const bruch=(z,n)=>{let u=Math.abs(z),v=n;while(v)[u,v]=[v,u%v];z/=u;n/=u;return n===1?N(z):(z<0?'-':'')+'\\frac{'+Math.abs(z)+'}{'+n+'}'};
+  const stelle=(a,b)=>M('d=\\frac{'+N(-b)+'}{2\\cdot '+par(a)+'}='+N(-b/(2*a))), einsetzen=(a,b,c,x,name='f')=>M(name+'('+N(x)+')='+(a===1?'':a===-1?'-':N(a)+'\\cdot ')+par(x)+'^2'+(b<0?'-':'+')+(Math.abs(b)===1?'':N(Math.abs(b))+'\\cdot ')+par(x)+addN(c)+'='+N((a*x+b)*x+c));
   const xs=[d-2,d-1,d,d+1,d+2], delta=vs=>vs.slice(1).map((y,i)=>y-vs[i]);
   const U=int(1,2)*sign(), V=int(1,3)*sign(), A=pick([[1,-1],[.5,-.5],[-1.5,1.5]][l]);
   const pos=R.int(0,1), order=(x,y)=>pos?[y,x]:[x,y];
@@ -2450,17 +2453,77 @@ function vertiefung(R,typ,l,tr,teil=0){
       return {...out(frage(coef(p)+'x(x'+addN(u)+')'+(A>0?'+':'')+coef(A)+'x^2'+(B>0?'+':'')+coef(B)+'x'+addN(C)),[p+A,p*u+B,C],
         M('f(x)='+nf(p,p*u,0)+(A>0?'+':'')+coef(A)+'x^2'+(B>0?'+':'')+coef(B)+'x'+addN(C)),'Gleichartige Glieder zusammenfassen:',eq(nf(p+A,p*u+B,C)),schluss(p+A,p*u+B,C)),tip};
     }
-    case 'D03':return out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+fun,[a,d,e],M(coef(a)+'(x^2'+addN(-2*d)+'x)'+addN(c)),square,normal,vertex);
-    case 'D04':return out('Berechne den Scheitelpunkt direkt aus den Koeffizienten.\n'+fun,[d,e],M('d=\\frac{'+N(-b)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+d+')='+N(e)),vertex);
-    case 'D05':{
-      const B=pos?-b:b,C=pos?c:c+k;
-      return out('Vergleiche Achsen und y-Achsenabschnitte.\n'+fun+'\n'+eq(nf(a,B,C),'g'),[d,c,-B/(2*a),C],M('x=-b/(2a)'),M('f{:}\\ x='+d+',\\ f(0)='+N(c)),M('g{:}\\ x='+N(-B/(2*a))+',\\ g(0)='+N(C)),pos?'Nur die Achse wechselt die Seite, der Abschnitt bleibt.':'Die Achse bleibt. Der Abschnitt wächst um '+k+'.');
+    case 'D03':{
+      // Basis: a = 1, b gerade. Standard: a ausklammern. Experte: a negativ, Scheitelpunkt mit Komma.
+      const A=l?pick(l===1?[2,3,-2]:[-1,-2]):1,x=l===2?sign()*pick([.5,1.5,2.5]):ganz(l?4:6),C=ganz(9),q=x*x;setze(A,x,C);
+      return out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+eq(nf(A,-2*A*x,C)),[A,x,C-A*q],...(l?[M('='+coef(A)+'('+nf(1,-2*x,0)+')'+addN(C))]:[]),
+        M('='+(l?coef(A)+'('+nf(1,-2*x,q)+'-'+N(q)+')':nf(1,-2*x,q)+'-'+N(q))+addN(C)),M('='+sp(A,x,0)+ausgleich(A,x)+addN(C)),eq(sp(A,x,C-A*q)),M(pt(x,C-A*q,'S')));
     }
-    case 'D06':return out('Welcher Term ist gleichwertig zu '+M(sp(a,d,e))+'? Begründe.\n'+order(M(nf(a,b,c)),M(nf(a,-b,c))).join(' oder '),[a,b,c],M(coef(a)+'(x^2'+addN(-2*d)+'x+'+d*d+')'+addN(e)),fun,'Der '+(pos?'zweite':'erste')+' Term passt.');
-    case 'D07':return out('Korrigiere die Umformung.\n'+fun+'\n'+M('='+sp(a,d,e+k)),e,'Die Konstante rechts ist '+M(N(c+k))+' statt '+M(N(c))+'.',square,normal);
+    case 'D04':{
+      // Basis: a = 1, b gerade. Standard: a negativ oder Stelle mit Komma. Experte: Brüche und Probe.
+      if(l<2){
+        const A=l&&!teil?pick([-1,-2]):1,x=l&&teil?sign()*pick([.5,1.5,2.5]):ganz(l?4:6),C=ganz(9),B=-2*A*x;setze(A,x,C);
+        return out('Berechne den Scheitelpunkt mit '+M('d=\\frac{-b}{2a}')+'.\n'+eq(nf(A,B,C)),[x,C-A*x*x],stelle(A,B),einsetzen(A,B,C,x),M(pt(x,C-A*x*x,'S')));
+      }
+      const A=pick([3,-3,6]),p=sign()*pick([1,2,4]),C=ganz(6),B=-2*A*p/3,z=9*C-A*p*p,X=bruch(p,3),Y=bruch(z,9),klammer=p<0?'\\left('+X+'\\right)':X,plus=s=>s[0]==='-'?s:'+'+s;setze(A,p/3,C);
+      return {...out('Berechne den Scheitelpunkt mit '+M('d=\\frac{-b}{2a}')+'. Rechne mit Brüchen. Prüfe dein Ergebnis, indem du die Scheitelpunktform ausmultiplizierst.\n'+eq(nf(A,B,C)),[p/3,z/9],
+        M('d=\\frac{'+N(-B)+'}{2\\cdot '+par(A)+'}='+X),M('f\\left('+X+'\\right)='+N(A)+'\\cdot\\left('+X+'\\right)^2'+(B<0?'-':'+')+N(Math.abs(B))+'\\cdot '+klammer+addN(C)),M('='+bruch(A*p*p,9)+plus(bruch(B*p,3))+addN(C)+'='+Y),M('S\\left('+X+'\\middle|'+Y+'\\right)'),
+        'Probe:',M(N(A)+'\\left(x'+plus(bruch(-p,3))+'\\right)^2'+plus(Y)),M('='+nf(A,B,0)+plus(bruch(A*p*p,9))+plus(Y)),M('='+nf(A,B,C))),tip:'Kürze zuerst den Bruch für $d$.'};
+    }
+    case 'D05':{
+      // Basis: nur c ändert sich. Standard: nur b. Experte: b beliebig.
+      const A=l===2?pick([1,-1,2,.5]):l?pick([1,-1]):1,x=ganz(4),C=ganz(8),B=-2*A*x;setze(A,x,C);
+      if(l===2){
+        const D={1:'-\\frac{b}{2}','-1':'\\frac{b}{2}',2:'-\\frac{b}{4}',.5:'-b'}[A];
+        return {...out('In '+eq(coef(A)+'x^2+bx'+addN(C))+' steht '+M('b')+' für eine beliebige Zahl. An welcher Stelle liegt der Scheitelpunkt? Gib sie mit '+M('b')+' an. Welchen Punkt haben alle diese Graphen gemeinsam? Begründe.',[A,C],
+          'Stelle des Scheitelpunkts:',M('d=\\frac{-b}{2\\cdot '+par(A)+'}='+D),'Für '+M('x=0')+' ist '+M('bx')+' immer null:',M('f(0)='+(A===1?'':A===-1?'-':N(A)+'\\cdot ')+'0^2+b\\cdot 0'+addN(C)+'='+N(C)),'Alle Graphen gehen durch '+M(pt(0,C,'P'))+'.'),tip:'Für welches $x$ spielt $b$ keine Rolle?'};
+      }
+      if(!l){
+        let C2=C+ganz(5);const w=C2-C;
+        return out('Vergleiche die Symmetrieachsen und die Schnittpunkte mit der y-Achse.\n'+eq(nf(A,B,C))+'\n'+eq(nf(A,B,C2),'g'),[x,C,x,C2],'Beide Funktionen haben dasselbe '+M('a')+' und '+M('b')+':',stelle(A,B),'Beide Achsen liegen bei '+M('x='+N(x))+'.',M('f(0)='+N(C))+' und '+M('g(0)='+N(C2)),'Der Graph von '+M('g')+' liegt um '+M(N(Math.abs(w)))+' '+(w>0?'höher':'tiefer')+'.');
+      }
+      let y=ganz(4);while(y===x)y=ganz(4);
+      return out('Vergleiche die Scheitelpunkte und die Schnittpunkte mit der y-Achse.\n'+eq(nf(A,B,C))+'\n'+eq(nf(A,-2*A*y,C),'g'),[x,C-A*x*x,y,C-A*y*y,C],
+        ...[['f',x],['g',y]].flatMap(([name,u])=>['Scheitelpunkt von '+M(name)+':',stelle(A,-2*A*u),einsetzen(A,-2*A*u,C,u,name),M(pt(u,C-A*u*u,'S_'+name))]),M('f(0)=g(0)='+N(C)),'Mit '+M('b')+' ändert sich der Scheitelpunkt. Beide Graphen schneiden die y-Achse im selben Punkt.');
+    }
+    case 'D06':{
+      // Basis: zwei Terme. Standard: drei ähnliche. Experte: p und q so, dass beide Terme gleich sind.
+      const A=l?pick([1,-1,2]):1,x=ganz(l?4:6),E=ganz(9),C=A*x*x+E,B=-2*A*x;setze(A,x,C);
+      const auf=M('='+(A===1?nf(1,B,x*x):coef(A)+'('+nf(1,-2*x,x*x)+')')+addN(E)),mal=A===1?[]:[M('='+nf(A,B,A*x*x)+addN(E))];
+      if(l===2)return {...out('Welche Zahlen musst du für '+M('p')+' und '+M('q')+' einsetzen, damit beide Terme für jedes '+M('x')+' gleich sind?\n'+M(coef(A)+'(x-p)^2+q')+' und '+M(nf(A,B,C)),[x,E],
+        'Klammer auflösen:',M(coef(A)+'(x-p)^2+q'),...(A===1?[]:[M('='+coef(A)+'(x^2-2px+p^2)+q')]),M('='+coef(A)+'x^2'+(A>0?'-':'+')+2*Math.abs(A)+'px'+(A>0?'+':'')+coef(A)+'p^2+q'),'Die Zahlen vor '+M('x')+' müssen gleich sein:',M(N(-2*A)+'p='+N(B)+'\\quad | :'+par(-2*A)),M('p='+N(x)),
+        'Die Zahlen ohne '+M('x')+' müssen gleich sein:',M(coef(A)+'p^2+q='+N(C)),M(N(A*x*x)+'+q='+N(C)+'\\quad | '+(A>0?'-':'+')+N(Math.abs(A*x*x))),M('q='+N(E))),tip:'Löse die Klammer mit $p$ auf und vergleiche.'};
+      const T=R.shuffle(l?[[B,C],[-B,C],[B,A*x*x-E]]:[[B,C],[-B,C]]),nr=T.findIndex(([u,v])=>u===B&&v===C);giv.pos=nr;
+      return out('Welcher Term ist gleichwertig zu '+M(sp(A,x,E))+'? Rechne nach.\n'+T.map(([u,v])=>M(nf(A,u,v))).join('\n'),[A,B,C],M(sp(A,x,E)),auf,...mal,M('='+nf(A,B,C)),'Der '+['erste','zweite','dritte'][nr]+' Term ist gleichwertig.');
+    }
+    case 'D07':{
+      // Basis: Mittelglied fehlt. Standard: falsch ausgeglichen. Experte: Die erste falsche von fünf Zeilen finden.
+      if(!l){
+        const x=ganz(9),E=teil?ganz(9):0,q=x*x;setze(1,x,q+E);
+        return out('Finde den Fehler und rechne richtig.\n'+eq(sp(1,x,E))+'\n'+M('='+nf(1,0,q)+addN(E)),[1,-2*x,q+E],'Das mittlere Glied fehlt. Zur binomischen Formel gehört auch '+M('2\\cdot x\\cdot '+Math.abs(x)+'='+2*Math.abs(x)+'x')+'.',...(E?[M('='+nf(1,-2*x,q)+addN(E))]:[]),eq(nf(1,-2*x,q+E)));
+      }
+      if(l===1){
+        const A=pick([2,3,-2]),x=ganz(4),q=x*x,C=ganz(12);setze(A,x,C);const kl=coef(A)+'('+nf(1,-2*x,q)+')';
+        return out('Finde den Fehler und rechne richtig.\n'+eq(nf(A,-2*A*x,C))+'\n'+M('='+kl+'-'+q+addN(C))+'\n'+M('='+sp(A,x,C-q)),[A,x,C-A*q],'In der Klammer wurde '+M(q)+' ergänzt. Die Klammer wird aber mit '+M(A)+' multipliziert. Es kommen '+M(A+'\\cdot '+q+'='+A*q)+' dazu.','Das musst du ausgleichen:',M('='+kl+addN(-A*q)+addN(C)),eq(sp(A,x,C-A*q)));
+      }
+      const v=pick([2,3,4]),A=v===2?pick([2,-2]):pick([2,3,-2]),x=ganz(v===2?2:3),C=ganz(9),u=v===2?A*x:v===3?2*x:x,w=v===4?x*x:A*u*u;setze(A,x,C);
+      const z2=t=>M('='+coef(A)+'('+nf(1,-2*t,0)+')'+addN(C)),z3=t=>M('='+coef(A)+'('+sp(1,t,-t*t)+')'+addN(C)),z4=(t,m)=>M('='+sp(A,t,0)+addN(-m)+addN(C));
+      const falsch=[eq(nf(A,-2*A*x,C)),z2(v===2?u:x),z3(u),z4(u,w),M('='+sp(A,u,C-w))],richtig=[z2(x),z3(x),z4(x,A*x*x)].slice(v-2),m=Math.abs(2*x);
+      return {...out('Eine Zeile ist falsch umgeformt. Danach wurde richtig weitergerechnet. Welche Zeile ist zuerst falsch? Rechne ab dort richtig.\n'+falsch.map((s,i)=>'('+(i+1)+') '+s).join('\n'),[v,x,C-A*x*x],'Zeile ('+v+') ist zuerst falsch.',
+        v===2?'Beim Ausklammern von '+M(A)+' wird auch die Zahl vor '+M('x')+' geteilt: '+M(N(-2*A*x)+':'+par(A)+'='+N(-2*x))+'.':v===3?'Die Zahl vor '+M('x')+' muss halbiert werden: '+M(m+':2='+m/2)+'.':'Die '+M(-x*x)+' steht in der Klammer. Sie wird auch mit '+M(A)+' multipliziert: '+M(A+'\\cdot ('+(-x*x)+')='+(-A*x*x))+'.',
+        'Richtig:',...richtig,eq(sp(A,x,C-A*x*x))),tip:'Vergleiche immer nur zwei Zeilen, die direkt untereinander stehen.'};
+    }
     case 'D08':{
-      const j=int(0,2),z=a*r*s;giv.j=j;
-      return out('Was eignet sich zum Ablesen '+['der Nullstellen','des Scheitelpunkts','des y-Achsenabschnitts'][j]+'? Begründe und lies ab.\n'+R.shuffle([prod(r,s,a),sp(a,d,-a*k*k),nf(a,b,z)]).map(M).join('\n'),[[r,s],[d,-a*k*k],z][j],['Produktform, denn jeder Faktor kann null werden.','Scheitelpunktform, denn das Quadrat wird bei d null.','Allgemeine Form, denn bei null bleibt nur die Konstante.'][j],[roots(r,s),M(pt(d,-a*k*k,'S')),M('f(0)='+N(z))][j]);
+      // Basis: zwei Formen, zwei Merkmale. Standard: drei Formen, eine Frage. Experte: drei Formen, drei Fragen.
+      const A=l?pick(l===1?[1,-1,2]:[-1,2,-2]):1,x=ganz(4),w=pick([1,2,3,4].filter(t=>t!==Math.abs(x))),u=x-w,v=x+w,E=-A*w*w,z=A*u*v,j=int(0,2);setze(A,x,z);Object.assign(giv,{j});
+      const F=[prod(u,v,A),sp(A,x,E),nf(A,-2*A*x,z)].map(s=>eq(s)),S=M(pt(x,E,'S')),mitS=['Scheitelpunktform:',S],mitY=['Allgemeine Form, denn für '+M('x=0')+' bleibt nur die letzte Zahl:',M('f(0)='+N(z))];
+      if(!l)return out('Beide Terme gehören zur Funktion '+M('f')+'. Welche Form nimmst du für den Scheitelpunkt, welche für den Schnittpunkt mit der y-Achse? Lies beide Punkte ab.\n'+order(F[1],F[2]).join('\n'),[x,E,z],...mitS,...mitY,M(pt(0,z,'Y')));
+      const T=R.shuffle(F).join('\n');
+      if(l===1)return out('Alle drei Terme gehören zur Funktion '+M('f')+'. Welche Form eignet sich am besten zum Ablesen '+['der Nullstellen','des Scheitelpunkts','des Schnittpunkts mit der y-Achse'][j]+'? Begründe und lies ab.\n'+T,[[u,v],[x,E],[0,z]][j],
+        ...[['Produktform, denn jede Klammer kann null werden:',roots(u,v)],['Scheitelpunktform, denn für '+M('x='+N(x))+' wird die Klammer null:',S],[...mitY,M(pt(0,z,'Y'))]][j]);
+      const wert=A>0?'kleinste':'größte';
+      return out('Alle drei Terme gehören zur Funktion '+M('f')+'. Bestimme die Nullstellen, den '+wert+'n Funktionswert und '+M('f(0)')+'. Wähle jedes Mal die Form, bei der du am wenigsten rechnen musst, und begründe.\n'+T,[u,v,E,z],
+        'Produktform, denn jede Klammer kann null werden:',roots(u,v),'Scheitelpunktform, denn das Quadrat ist mindestens null:','Der '+wert+' Funktionswert ist '+M(N(E))+' bei '+M('x='+N(x))+'.',...mitY);
     }
     case 'E03':case 'E04':case 'E05':case 'E06':case 'E12':{
       const id=typ==='E12'?pick(['E03','E04','E05','E06']):typ;
@@ -3626,6 +3689,12 @@ var KASTEN = {
   F02: ['Setze die Koordinaten von $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Quadriere zuerst den $x$-Wert.'],
   F05: ['Setze den Scheitelpunkt $S(d|e)$ in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Schreibe am Ende die vollständige Gleichung auf.'],
   D01: d => [...(d === 2 ? ['Löse zuerst die Klammern auf und fasse gleichartige Glieder zusammen.'] : d ? ['Ordne die Glieder: erst $x^2$, dann $x$, dann die Zahl. Nimm das Vorzeichen mit.'] : ['$a$ steht vor $x^2$, $b$ steht vor $x$, $c$ steht allein. Nimm das Vorzeichen mit.']), 'Steht keine Zahl davor, ist der Faktor $1$ oder $-1$.', ...(d ? ['Fehlt ein Glied, ist seine Zahl $0$.'] : [])],
+  D03: d => [...(d ? ['Klammere die Zahl vor $x^2$ aus $x^2$ und $x$ aus. Die letzte Zahl bleibt draußen.'] : []), 'Halbiere die Zahl vor $x$ und quadriere sie. Addiere das Ergebnis und ziehe es gleich wieder ab.', 'Schreibe die ersten drei Glieder als Quadrat und fasse den Rest zusammen.', ...(d ? ['Was die Klammer verlässt, wird mit der Zahl davor multipliziert.'] : [])],
+  D04: d => ['Lies $a$ und $b$ mit Vorzeichen ab und berechne $d=\\frac{-b}{2a}$.', 'Setze $d$ in die Funktion ein. Das Ergebnis ist $e$, die Höhe des Scheitelpunkts $S(d|e)$.', ...(d === 2 ? ['Schreibe zur Probe $a(x-d)^2+e$ auf und multipliziere aus.'] : [])],
+  D05: d => d === 2 ? ['Berechne die Stelle des Scheitelpunkts mit $d=\\frac{-b}{2a}$ und lass $b$ stehen.', 'Suche die Stelle, an der $bx$ immer null ist. Dort liegt der gemeinsame Punkt.'] : [d ? 'Berechne beide Scheitelpunkte: erst $d=\\frac{-b}{2a}$, dann $d$ einsetzen.' : 'Die Symmetrieachse liegt bei $x=\\frac{-b}{2a}$.', 'Der Schnittpunkt mit der y-Achse steht am Ende: Es ist die Zahl $c$.'],
+  D06: d => d === 2 ? ['Löse die Klammer mit $p$ auf.', 'Vergleiche die Zahlen vor $x$. So bekommst du $p$.', 'Vergleiche dann die Zahlen ohne $x$. So bekommst du $q$.'] : ['Multipliziere die Klammer aus und fasse zusammen.', 'Vergleiche alle drei Zahlen: vor $x^2$, vor $x$ und die Zahl am Ende.'],
+  D07: d => [['Rechne die linke Seite selbst aus und vergleiche.', 'Zur binomischen Formel gehören drei Glieder: $(x-d)^2=x^2-2dx+d^2$.'], ['Was in der Klammer ergänzt wird, wird mit der Zahl davor multipliziert.', 'Genau so viel musst du hinter der Klammer ausgleichen.'], ['Prüfe Zeile für Zeile, ob sie zur Zeile darüber passt.', 'Suche nur die erste falsche Zeile. Alles danach ist richtig weitergerechnet.', 'Rechne ab dort neu.']][d],
+  D08: d => ['Scheitelpunktform $a(x-d)^2+e$: Scheitelpunkt $S(d|e)$ ablesen.', 'Allgemeine Form $ax^2+bx+c$: Schnittpunkt mit der y-Achse $(0|c)$ ablesen.', ...(d ? ['Produktform $a(x-x_1)(x-x_2)$: Nullstellen $x_1$ und $x_2$ ablesen.'] : [])],
   H02: d => d === 2 ? ['Schreibe für jeden Ursprung den Scheitelpunkt $S(d|e)$ auf.', 'Berechne $a$ mit einem Fußpunkt und setze beides in $a(x-d)^2+e$ ein.', 'Vergleiche die beiden Gleichungen.'] : [d ? 'Lege den Ursprung so, dass der Bogen links und rechts der y-Achse gleich aussieht.' : 'Der Ursprung liegt in der Mitte. Bis zu jedem Fußpunkt ist es die halbe Breite.', 'Die Fußpunkte liegen am Boden, dort ist $y=0$. Der Scheitelpunkt liegt in der Mitte.'],
   H10: d => d ? ['Setze die Höhe für $h(t)$ ein und löse nach $t$ auf. Du bekommst zwei Zeiten.', 'Zwischen diesen beiden Zeiten liegt der Graph höher.', d === 2 ? 'Prüfe, welchen Teil davon die Kamera filmt. Ziehe dann Anfang und Ende voneinander ab.' : 'Die Dauer ist der Unterschied der beiden Zeiten.'] : ['Suche die Höhe auf der senkrechten Achse und gehe waagerecht zum Graphen.', 'Gehe von beiden Schnittpunkten senkrecht nach unten und lies die Zeiten ab.'],
   H11: d => [['Die Fläche eines Quadrats ist Seite mal Seite, also $x^2$.', 'Setze sie gleich der gegebenen Fläche und ziehe die Wurzel.'], ['Die kürzere Seite heißt $x$. Schreibe die längere mit $x$ auf.', 'Länge mal Breite ist die Fläche. Bringe alles auf eine Seite und löse mit der pq-Formel.'], ['Der Rahmen hat die Breite $x$. Breite und Höhe wachsen beide um $2x$.', 'Breite mal Höhe ist die ganze Fläche. Löse die Klammern auf, bringe alles auf eine Seite und löse mit der pq-Formel.']][d].concat('Eine Länge ist nie negativ.'),
