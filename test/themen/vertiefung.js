@@ -35,6 +35,31 @@ function lies(s){
   assert(/^[x\d.*()+-]+$/.test(js),js);
   return [term,Function('x','return '+js)];
 }
+// Gedruckte Terme mit Brüchen und Wurzeln in Funktionen umwandeln
+const zahl=s=>s.replace(/\{,\}/g,'.').replace(/\\frac\{(\d+)\}\{(\d+)\}/g,(_,z,n)=>'('+z+'/'+n+')').replace(/\\left|\\right|\\middle/g,'').replace(/\\cdot ?/g,'*');
+const wertvon=s=>{
+  const js=zahl(s).replace(/\\sqrt\{([\d.]+)\}/g,'W($1)').replace(/([\d)])(?=[x(W])/g,'$1*').replace(/x(?=\()/g,'x*').replace(/\^2/g,'**2').replace(/(^|[(+-])-(?=[xW(\d])/g,'$1-1*').replace(/-(?=[(xW])/g,'-1*');
+  assert(/^[xW\d.*()+\/-]+$/.test(js),js);const g=Function('x','W','return '+js);return x=>g(x,Math.sqrt);
+};
+const koeff=g=>{const c=g(0),a=(g(1)+g(-1))/2-c;return [a,g(1)-a-c,c]}, istGanz=x=>Math.abs(x-Math.round(x))<1e-9;
+const nullst=g=>{const [a,b,c]=koeff(g),D=b*b-4*a*c;return D<-1e-9?[]:D<1e-9?[-b/2/a]:[(-b+Math.sqrt(D))/2/a,(-b-Math.sqrt(D))/2/a]};
+const menge=(x,y)=>eq([...x].sort((p,q)=>p-q),[...y].sort((p,q)=>p-q));
+// Rechenweg: Jede Gleichung in x stimmt an allen Lösungen (lineare an mindestens einer), die gedruckten Lösungen sind richtig und vollständig.
+function gleichungen(sol,xs){
+  let n=0;
+  for(const s of sol){
+    for(const [,g] of s.matchAll(/\$([^$]+)\$/g)){
+      const w=g.split('\\quad |')[0],P=w.split('=');if(P.length!==2||!w.includes('x')||/x_|\\pm|p=|\\frac|[fgh]\(|y/.test(w)||P[0]==='x')continue;
+      const [u,v]=P.map(wertvon),ok=xs.filter(x=>Math.abs(u(x)-v(x))<1e-6).length;assert(koeff(x=>u(x)-v(x))[0]?ok===xs.length:ok,'Zeile stimmt nicht: '+s);n++;
+    }
+  }
+  const W=[...sol.map(zahl).join('\n').matchAll(/x_[12](=|\\approx )([^,$]*)/g)].map(([,o,w])=>[o!=='=',wertvon(w.split('=').pop())(0)]);
+  for(const [rund,w] of W)assert(xs.some(x=>Math.abs((rund?+x.toFixed(2):x)-w)<1e-6),'Lösung falsch: '+w);
+  if(xs.length===2)for(const x of xs)assert(W.some(([rund,w])=>!rund&&Math.abs(w-x)<1e-6),'Lösung fehlt: '+x);
+  if(xs.length===1)assert(zahl(sol.join(' ')).includes('x='+xs[0]+'$'));
+  if(!xs.length)assert(/keine Nullstelle/.test(sol.join(' ')));
+  return n;
+}
 function check(t,quad){
   const {typ,q,sol,giv,ans:v,l,table,graph}=t;
   for(const s of [...t.einstieg?[t.einstieg]:[],q,...sol]){
@@ -130,13 +155,11 @@ function check(t,quad){
       case 'F07':return eq(v,[a,d,e]);
       case 'D03':case 'D04':case 'D05':case 'D06':case 'D07':case 'D08':{
         // Brüche in Zahlen umwandeln, dann jeden gedruckten Term auswerten.
-        const zahl=s=>s.replace(/\{,\}/g,'.').replace(/\\frac\{(\d+)\}\{(\d+)\}/g,(_,z,n)=>'('+z+'/'+n+')').replace(/\\left|\\right|\\middle/g,'').replace(/\\cdot ?/g,'*');
-        const F=s=>{const js=zahl(s).replace(/([\d)])(?=[x(])/g,'$1*').replace(/x(?=\()/g,'x*').replace(/\^2/g,'**2').replace(/(^|[(+-])-(?=[x(\d])/g,'$1-1*').replace(/-(?=\(|x)/g,'-1*');assert(/^[x\d.*()+\/-]+$/.test(js),js);return Function('x','return '+js)};
         const term=s=>(s.match(/^(?:\(\d\) )?\$(?:(?:[fg]\(x\)|y)?=)?([^$=]*x[^$=]*)\$$/)||[])[1],T=q.split('\n').map(term).filter(Boolean),X=[-2,0,1,3],gleich=(g,h)=>X.every(x=>Math.abs(g(x)-h(x))<1e-6);
         const koeff=g=>{const c=g(0),a=(g(1)+g(-1))/2-c;return [a,g(1)-a-c,c]},S=g=>{const [a,b]=koeff(g);return [-b/2/a,g(-b/2/a)]},ganz=x=>Math.abs(x-Math.round(x))<1e-9,L=sol.map(term).filter(Boolean),text=zahl(sol.join(' '));
-        const punkt=(name,[x,y])=>{const m=text.match(new RegExp(name+'\\(([^|]+)\\|([^)]+(?:\\)?))\\)\\$'));assert(m,'Punkt fehlt: '+text);eq(F(m[1])(0),x);eq(F(m[2])(0),y)};
+        const punkt=(name,[x,y])=>{const m=text.match(new RegExp(name+'\\(([^|]+)\\|([^)]+(?:\\)?))\\)\\$'));assert(m,'Punkt fehlt: '+text);eq(wertvon(m[1])(0),x);eq(wertvon(m[2])(0),y)};
         if(typ==='D03'||typ==='D04'){
-          const g=F(T[0]),[a1,b1,c1]=koeff(g),s=S(g);eq(typ==='D03'?v.slice(1):v,s);punkt('S',s);L.forEach(x=>assert(gleich(F(x),g),x));
+          const g=wertvon(T[0]),[a1,b1,c1]=koeff(g),s=S(g);eq(typ==='D03'?v.slice(1):v,s);punkt('S',s);L.forEach(x=>assert(gleich(wertvon(x),g),x));
           if(l===0)assert(a1===1&&ganz(b1/2));
           if(typ==='D03'){if(l===1)assert(Math.abs(a1)>1&&ganz(s[0]));if(l===2)assert(a1<0&&!ganz(s[0]));assert(L.length>=3)}
           else{if(l===1)assert(a1<0||!ganz(s[0]));if(l===2)assert(ganz(3*s[0])&&!ganz(s[0])&&L.length===3)}
@@ -145,37 +168,67 @@ function check(t,quad){
         if(typ==='D05'){
           if(l===2){const m=zahl(q).match(/=([\d.-]*)x\^2\+bx([+-]\d+)\$/),A=m[1]===''?1:m[1]==='-'?-1:+m[1];eq(v,[A,+m[2]]);
             const D=text.match(/d=\(?\\frac\{-b\}\{2\*\(?(-?[\d.]+)\)?\}=(-?)(?:\\frac\{b\}\{(\d)\}|b)\$/);assert(D,text);eq(+D[1],A);eq((D[2]?-1:1)/(D[3]||1),-1/(2*A));return assert(text.includes('P(0|'+m[2].replace('+','')+')'))}
-          const [g,h]=T.map(F),p=koeff(g),w=koeff(h);assert(p[0]===w[0]);
+          const [g,h]=T.map(wertvon),p=koeff(g),w=koeff(h);assert(p[0]===w[0]);
           if(!l){assert(p[1]===w[1]&&p[2]!==w[2]);return eq(v,[S(g)[0],p[2],S(h)[0],w[2]])}
           assert(p[1]!==w[1]&&p[2]===w[2]);punkt('S_f',S(g));punkt('S_g',S(h));return eq(v,[...S(g),...S(h),p[2]]);
         }
         if(typ==='D06'){
-          if(l===2){const m=q.split('\n')[1].match(/^\$(-?\d*)\(x-p\)\^2\+q\$ und \$(.*)\$$/),A=m[1]===''?1:m[1]==='-'?-1:+m[1],g=F(m[2]);assert(gleich(x=>A*(x-v[0])**2+v[1],g));return assert(text.includes('p='+v[0]+'$')&&text.includes('q='+v[1]+'$'))}
-          const g=F(q.match(/gleichwertig zu \$(.*?)\$/)[1]),i=T.map(s=>gleich(F(s),g));assert.equal(T.length,l+2);assert.equal(i.filter(Boolean).length,1);assert.equal(new Set(T).size,T.length);
-          assert(sol.at(-1).includes(['erste','zweite','dritte'][i.indexOf(true)]));L.forEach(x=>assert(gleich(F(x),g),x));return eq(v,koeff(g));
+          if(l===2){const m=q.split('\n')[1].match(/^\$(-?\d*)\(x-p\)\^2\+q\$ und \$(.*)\$$/),A=m[1]===''?1:m[1]==='-'?-1:+m[1],g=wertvon(m[2]);assert(gleich(x=>A*(x-v[0])**2+v[1],g));return assert(text.includes('p='+v[0]+'$')&&text.includes('q='+v[1]+'$'))}
+          const g=wertvon(q.match(/gleichwertig zu \$(.*?)\$/)[1]),i=T.map(s=>gleich(wertvon(s),g));assert.equal(T.length,l+2);assert.equal(i.filter(Boolean).length,1);assert.equal(new Set(T).size,T.length);
+          assert(sol.at(-1).includes(['erste','zweite','dritte'][i.indexOf(true)]));L.forEach(x=>assert(gleich(wertvon(x),g),x));return eq(v,koeff(g));
         }
         if(typ==='D07'){
-          const g=F(T[0]),ok=T.map(s=>gleich(F(s),g)),i=ok.indexOf(false);assert(i>0&&ok.slice(i).every(x=>!x));L.forEach(x=>assert(gleich(F(x),g),x));
-          for(let n=i+1;n<T.length;n++)assert(gleich(F(T[n]),F(T[i])),'Folgezeile');assert(gleich(F(L.at(-1)),g));
+          const g=wertvon(T[0]),ok=T.map(s=>gleich(wertvon(s),g)),i=ok.indexOf(false);assert(i>0&&ok.slice(i).every(x=>!x));L.forEach(x=>assert(gleich(wertvon(x),g),x));
+          for(let n=i+1;n<T.length;n++)assert(gleich(wertvon(T[n]),wertvon(T[i])),'Folgezeile');assert(gleich(wertvon(L.at(-1)),g));
           if(l===2){eq(v,[i+1,...S(g)]);assert.equal(T.length,5);return assert(sol[0].includes('('+(i+1)+')'))}
-          assert.equal(T.length,l?3:2);if(!l){eq(koeff(F(T[1]))[1],0);return eq(v,koeff(g))}return eq(v,[koeff(g)[0],...S(g)]);
+          assert.equal(T.length,l?3:2);if(!l){eq(koeff(wertvon(T[1]))[1],0);return eq(v,koeff(g))}return eq(v,[koeff(g)[0],...S(g)]);
         }
-        const g=F(T[0]),s=S(g),c1=koeff(g)[2];T.forEach(x=>assert(gleich(F(x),g),x));assert.equal(T.length,l?3:2);assert(!/(?<!f)\(x\)/.test(q));
+        const g=wertvon(T[0]),s=S(g),c1=koeff(g)[2];T.forEach(x=>assert(gleich(wertvon(x),g),x));assert.equal(T.length,l?3:2);assert(!/(?<!f)\(x\)/.test(q));
         const N0=()=>{const m=text.match(/x_1=(-?[\d.]+),\\quad x_2=(-?[\d.]+)/);eq(g(+m[1]),0);eq(g(+m[2]),0);assert(+m[1]<+m[2])};
         if(!l){punkt('S',s);punkt('Y',[0,c1]);return eq(v,[...s,c1])}
         if(l===2){N0();eq(v.slice(2),[s[1],c1]);assert(text.includes('Funktionswert ist $'+s[1]+'$ bei $x='+s[0]+'$')&&text.includes('f(0)='+c1+'$'));return assert.equal(q.includes('kleinsten'),koeff(g)[0]>0)}
         if(/Nullstellen/.test(q)){N0();return}return /Scheitelpunkts\?/.test(q)?punkt('S',s):punkt('Y',[0,c1]);
       }
-      case 'E03':case 'E04':case 'E05':case 'E06':case 'E12':{
-        const line=q.split('\n').pop().split('=')[1].slice(0,-1).replaceAll('{,}', '.')
-          .replace(/^-([x(])/,'-1*$1').replaceAll('^2','**2').replace(/([\d)])(?=[x(])/g,'$1*');
-        assert(/^[x\d.*()+-]+$/.test(line));assert.notEqual(...v);
-        return v.forEach(x=>eq(Function('x','return '+line)(x),0));
+      case 'E03':case 'E04':case 'E05':case 'E06':case 'E09':case 'E10':case 'E12':case 'E14':case 'E15':{
+        const G=q.split('\n').map(s=>(s.match(/^\$(?:[fgh]\(x\)|y)=(.+)\$$/)||[])[1]).filter(Boolean).map(wertvon),W=G.map(nullst),K=G.map(koeff),glatt=x=>istGanz(4*x),text=zahl(sol.join('\n'));
+        const teile=()=>{const o=[];for(const s of sol){if(/^Für \$[fgh]\$/.test(s))o.push([]);o.at(-1).push(s)}return o}, gerundet=()=>assert.equal(text.includes('approx'),!!giv.tr);
+        if(typ==='E03'&&l===2){assert.equal(W.map(x=>x.length).sort().join(),'0,1,2');gerundet();v.forEach((x,i)=>{menge(x,W[i]);gleichungen(teile()[i],W[i])});return assert(!glatt(W.find(x=>x.length===2)[0]))}
+        if(typ==='E03'||typ==='E04'){
+          menge(v,W[0]);assert.equal(W[0].length,2);assert(gleichungen(sol,W[0]));if(!l)eq(K[0][0],1);if(l===1)assert(typ==='E03'?K[0][0]!==1:K[0][0]<0);if(typ==='E04')assert(K[0][1]);
+          if(l===2)gerundet();return assert.equal(glatt(W[0][0]),l<2);
+        }
+        if(typ==='E05'||typ==='E06'){
+          let g=G[0];if(l===2){const [u,w]=q.split('\n')[1].slice(1,-1).split('=').map(wertvon),r=koeff(w);g=x=>u(x)-w(x);assert(r[2]&&!!r[1]===(typ==='E05'))}
+          const xs=nullst(g);assert.equal(xs.length,2);menge(v,xs);assert(gleichungen(sol,xs));
+          if(typ==='E05')eq(g(0),0);else assert(!/\(x\)/.test(q.replace('f(x)','')));assert.equal(xs.every(istGanz),l!==1);if(!l)eq(koeff(g)[0],1);return;
+        }
+        if(typ==='E09'){
+          menge(v,W[0]);assert(gleichungen(sol,W[0])>=3);const p=K[0][1]/K[0][0];assert(K[0][2]);
+          if(l===2)assert(Math.abs(K[0][0])<1&&istGanz(p)&&!istGanz(p/2)&&W[0].every(istGanz));else assert(istGanz(p/2));
+          if(l===1){gerundet();assert(!glatt(W[0][0])&&/Vereinfache/.test(q)&&/sqrt\{\d+\*\d+\}/.test(text))}return;
+        }
+        if(typ==='E10'){
+          const wort=['keine Nullstelle','genau eine Nullstelle','zwei Nullstellen'];
+          if(!l){const z=[...q.matchAll(/die Zahl \$(-?\d+)\$/g)].map(m=>1+Math.sign(+m[1]));assert.equal(new Set(z).size,3);sol.forEach((s,i)=>assert(s.includes(wort[z[i]])));return eq(v,z)}
+          const [A,B,C]=K[0],D=(B/A/2)**2-C/A;eq(v,Math.abs(D)<1e-9?1:1+Math.sign(D));eq(+text.match(/-q=.*=(-?[\d.]+)\$/)[1],+D.toFixed(4));if(l===2)assert(Math.abs(D)<.011);return assert(sol.at(-1).includes(wort[v]));
+        }
+        if(typ==='E12'){
+          const art=([,B,C])=>B?C?'P':'A':'W',name={A:'Ausklammern',W:'Wurzelziehen',P:'pq-Formel'};
+          if(l===1){eq(v,K.map(art));assert.equal(new Set(v).size,3);return sol.forEach((s,i)=>assert(s.includes(name[v[i]])))}
+          if(!l){assert.equal(K.map(art).sort().join(),'A,W');return v.forEach((x,i)=>{menge(x,W[i]);assert(teile()[i][0].includes(name[art(K[i])]));gleichungen(teile()[i],W[i])})}
+          const i=sol.findIndex(s=>s.startsWith('Weg 2'));menge(v,W[0]);gleichungen(sol.slice(0,i),W[0]);gleichungen(sol.slice(i),W[0]);return assert(sol[0].startsWith('Weg 1')&&/pq-Formel/.test(sol[i])&&/kürzer/.test(sol.at(-1)));
+        }
+        if(typ==='E14'){
+          if(/Warum/.test(q)){const x=[...zahl(q).matchAll(/f\((-?[\d.]+)\)/g)].map(m=>+m[1]);assert.equal(l,2);assert.equal(x.length,3);eq(v,x.map(G[0]));eq(W[0],[x[1]]);assert(v[0]*v[2]>0);return x.forEach((u,i)=>assert(text.includes('f('+u+')='+v[i]+'$')))}
+          const z=+q.match(/\^2-(\d+)/)[1];assert(v[0]**2<z&&v[1]**2>z);return eq(v[1]-v[0],10**-l);
+        }
+        const gleich=(p,g)=>[-1,0,2].forEach(x=>eq(wertvon(p)(x),g(x)));
+        if(!l){const z=[...q.matchAll(/x_[12]=(-?\d+)/g)].map(m=>+m[1]);eq(v,[1,...z]);return gleich(sol.at(-1).slice(1,-1).split('=').pop(),x=>(x-z[0])*(x-z[1]))}
+        if(l===1){menge(v.slice(1),W[0]);eq(v[0],K[0][0]);gleichungen(sol,W[0]);assert(K[0][0]!==1&&/\(x.*\)\(x.*\)/.test(sol.at(-1)));return gleich(sol.at(-1).slice(1,-1).split('=').pop(),G[0])}
+        assert(W.some(x=>x.length<2));
+        return W.forEach((x,i)=>{menge(v[i],x);const s=teile()[i];if(!x.length)return assert(/keine Produktform/.test(s.at(-1)));for(const p of s.at(-1).slice(1,-1).split('=').slice(1))gleich(p,G[i])});
       }
-      case 'E09':return v.forEach(x=>eq(f(x),e+a*k*k));
-      case 'E10':return eq(v,1+Math.sign(4*a*a*d*d-4*a*a*(d*d-giv.D)));
-      case 'E14':{const Z=+q.match(/\^2-(\d+)/)[1];assert(v[0]**2<Z&&v[1]**2>Z);return eq(v[1]-v[0],10**-l)}
-      case 'E15':case 'F10':case 'F11':case 'F12':return eq(v,[a,typ==='F12'?d:r,typ==='F12'?d:s]);
+      case 'F10':case 'F11':case 'F12':return eq(v,[a,typ==='F12'?d:r,typ==='F12'?d:s]);
       case 'F03':return eq(v,f(s)-a*k*k);
       case 'F04':return v.forEach(x=>eq(a*(s-x)**2+e,f(s)));
       case 'F09':{

@@ -27,6 +27,21 @@ function vertiefung(R,typ,l,tr,teil=0){
   const setze=(a,d,c)=>Object.assign(giv,{a,d,e:c-a*d*d}), ganz=m=>sign()*int(1,m), ausgleich=(a,d)=>(a<0?'+':'-')+(Math.abs(a)===1?'':N(Math.abs(a))+'\\cdot ')+N(d*d);
   const bruch=(z,n)=>{let u=Math.abs(z),v=n;while(v)[u,v]=[v,u%v];z/=u;n/=u;return n===1?N(z):(z<0?'-':'')+'\\frac{'+Math.abs(z)+'}{'+n+'}'};
   const stelle=(a,b)=>M('d=\\frac{'+N(-b)+'}{2\\cdot '+par(a)+'}='+N(-b/(2*a))), einsetzen=(a,b,c,x,name='f')=>M(name+'('+N(x)+')='+(a===1?'':a===-1?'-':N(a)+'\\cdot ')+par(x)+'^2'+(b<0?'-':'+')+(Math.abs(b)===1?'':N(Math.abs(b))+'\\cdot ')+par(x)+addN(c)+'='+N((a*x+b)*x+c));
+  // Nullstellen: Rechenwege für Bereich E, je Zeile eine Umformung
+  const strich=s=>'\\quad | '+s, weg=v=>(v>0?'-':'+')+N(Math.abs(v)), WZ='\\sqrt{\\phantom{x}}', fuer=(name,L)=>['Für '+M(name)+':',...L];
+  // Aus z = (x − D)² die Lösungen: keine, eine, glatt oder mit Wurzel (mit Taschenrechner auch gerundet)
+  const wurzeln=(z,D)=>{
+    const q=D?'(x'+addN(-D)+')^2':'x^2',rest='x'+addN(-D);
+    if(z<0)return [M(N(z)+'='+q),'Ein Quadrat ist nie negativ. Es gibt keine Nullstelle.'];
+    if(!z)return [M('0='+q),'Es gibt nur eine Nullstelle: '+M('x='+N(D))+'.'];
+    const s=Math.sqrt(z),glatt=Number.isInteger(4*s),g=glatt?1:[3,2].find(t=>z%(t*t)===0)||1,W=glatt?N(s):(g>1?g:'')+'\\sqrt{'+N(z/(g*g))+'}';
+    return [M(N(z)+'='+q+strich(WZ)),...(g>1?['Vereinfache die Wurzel:',M('\\sqrt{'+z+'}=\\sqrt{'+g*g+'\\cdot '+z/(g*g)+'}='+W)]:[]),...(D?[M('\\pm '+W+'='+rest+strich(weg(-D)))]:[]),
+      M(glatt?'x_1='+N(D+s)+',\\quad x_2='+N(D-s):'x_1='+(D?N(D)+'+':'')+W+',\\quad x_2='+(D?N(D):'')+'-'+W),...(tr&&!glatt?[M('x_1\\approx '+N(+(D+s).toFixed(2))+',\\quad x_2\\approx '+N(+(D-s).toFixed(2)))]:[])];
+  };
+  // 0 = A(x − D)² + C umstellen
+  const freistellen=(A,D,C)=>[...(C||A!==1?[M('0='+sp(A,D,C)+strich(C?weg(C):':'+par(A)))]:[]),...(C&&A!==1?[M(N(-C)+'='+sp(A,D,0)+strich(':'+par(A)))]:[]),...wurzeln(-C/A,D)];
+  const nst=(z,D)=>z<0?[]:z?[D+Math.sqrt(z),D-Math.sqrt(z)]:[D], genau=tr?' Gib sie genau und auf zwei Nachkommastellen gerundet an.':' Gib sie genau an.';
+  const satz='Ein Produkt ist null, wenn ein Faktor null ist.';
   const xs=[d-2,d-1,d,d+1,d+2], delta=vs=>vs.slice(1).map((y,i)=>y-vs[i]);
   const U=int(1,2)*sign(), V=int(1,3)*sign(), A=pick([[1,-1],[.5,-.5],[-1.5,1.5]][l]);
   const pos=R.int(0,1), order=(x,y)=>pos?[y,x]:[x,y];
@@ -178,8 +193,8 @@ function vertiefung(R,typ,l,tr,teil=0){
     case 'D03':{
       // Basis: a = 1, b gerade. Standard: a ausklammern. Experte: a negativ, Scheitelpunkt mit Komma.
       const A=l?pick(l===1?[2,3,-2]:[-1,-2]):1,x=l===2?sign()*pick([.5,1.5,2.5]):ganz(l?4:6),C=ganz(9),q=x*x;setze(A,x,C);
-      return out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+eq(nf(A,-2*A*x,C)),[A,x,C-A*q],...(l?[M('='+coef(A)+'('+nf(1,-2*x,0)+')'+addN(C))]:[]),
-        M('='+(l?coef(A)+'('+nf(1,-2*x,q)+'-'+N(q)+')':nf(1,-2*x,q)+'-'+N(q))+addN(C)),M('='+sp(A,x,0)+ausgleich(A,x)+addN(C)),eq(sp(A,x,C-A*q)),M(pt(x,C-A*q,'S')));
+      return {...out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+eq(nf(A,-2*A*x,C)),[A,x,C-A*q],...(l?[M('='+coef(A)+'('+nf(1,-2*x,0)+')'+addN(C))]:[]),
+        M('='+(l?coef(A)+'('+nf(1,-2*x,q)+'-'+N(q)+')':nf(1,-2*x,q)+'-'+N(q))+addN(C)),M('='+sp(A,x,0)+ausgleich(A,x)+addN(C)),eq(sp(A,x,C-A*q)),M(pt(x,C-A*q,'S'))),tip:l?'Klammere zuerst die Zahl vor $x^2$ aus.':'Halbiere die Zahl vor $x$ und quadriere sie.'};
     }
     case 'D04':{
       // Basis: a = 1, b gerade. Standard: a negativ oder Stelle mit Komma. Experte: Brüche und Probe.
@@ -247,25 +262,106 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out('Alle drei Terme gehören zur Funktion '+M('f')+'. Bestimme die Nullstellen, den '+wert+'n Funktionswert und '+M('f(0)')+'. Wähle jedes Mal die Form, bei der du am wenigsten rechnen musst, und begründe.\n'+T,[u,v,E,z],
         'Produktform, denn jede Klammer kann null werden:',roots(u,v),'Scheitelpunktform, denn das Quadrat ist mindestens null:','Der '+wert+' Funktionswert ist '+M(N(E))+' bei '+M('x='+N(x))+'.',...mitY);
     }
-    case 'E03':case 'E04':case 'E05':case 'E06':case 'E12':{
-      const id=typ==='E12'?pick(['E03','E04','E05','E06']):typ;
-      const u=id==='E03'?0:d, p=id==='E05'?0:u-k,w=id==='E05'?d:u+k;
-      const t=id==='E05'?nf(a,-a*w,0):id==='E06'?prod(p,w,a):sp(a,u,-a*k*k);
-      const lines=id==='E05'?['Klammere x aus.',M('0='+coef(a)+'x(x'+addN(-w)+')')]:id==='E06'?['Nullprodukt, da zwei Faktoren vorliegen.',M('0=x'+addN(-p))+' oder '+M('0=x'+addN(-w))]:['Nur ein Quadrat. Isoliere es.',M(sp(1,u,0)+'='+k*k),M('x='+(u?u:'')+'\\pm '+k)];
-      return out('Bestimme die Nullstellen.'+(typ==='E12'?' Begründe dein Verfahren.':'')+'\n'+eq(t),[p,w],...lines,roots(p,w));
+    case 'E03':{
+      // Basis: x² = Quadratzahl. Standard: auch Zahl vor x². Experte: keine, eine oder zwei Lösungen mit Wurzel.
+      if(l<2){const A=l?pick([2,3,5,-1,-2]):1,w=int(1,l?7:12);setze(A,0,-A*w*w);return out('Bestimme die Nullstellen.\n'+eq(nf(A,0,-A*w*w)),[w,-w],...freistellen(A,0,-A*w*w))}
+      const Z=R.shuffle([-int(1,9),0,pick([2,3,5,6,7,10])]),K=Z.map(z=>z?pick([1,1,2,-1]):pick([2,3,-1,-2])),F=['f','g','h'];giv.tr=tr;
+      return {...out('Bestimme die Nullstellen der drei Funktionen, wenn es welche gibt.'+genau+'\n'+Z.map((z,i)=>eq(nf(K[i],0,-K[i]*z),F[i])).join('\n'),Z.map(z=>nst(z,0)),...Z.flatMap((z,i)=>fuer(F[i],freistellen(K[i],0,z?-K[i]*z:0)))),tip:'Stelle nach $x^2$ um. Was darf ein Quadrat sein und was nicht?'};
     }
-    case 'E09':return out('Bestimme die Nullstellen durch quadratische Ergänzung.\n'+eq(nf(a,b,a*r*s)),[r,s],M('0='+nf(1,-2*d,r*s)),M(nf(1,-2*d,d*d)+'='+N(-r*s)+'+'+d*d),M(sp(1,d,0)+'='+k*k),roots(r,s));
+    case 'E04':{
+      // Basis: a = 1. Standard: a negativ. Experte: Die Wurzel geht nicht auf.
+      const A=pick([[1],[-1,-2,-3],[1,-1,2,.5]][l]),x=ganz(5),z=l===2?pick([2,3,5,6,7,10]):int(1,l?4:5)**2;setze(A,x,A*x*x-A*z);giv.tr=tr;
+      return out('Bestimme die Nullstellen.'+(l===2?genau:'')+'\n'+eq(sp(A,x,-A*z)),nst(z,x),...freistellen(A,x,-A*z));
+    }
+    case 'E05':{
+      // Basis: x² + bx. Standard: Faktor vor x², zweite Lösung mit Komma. Experte: Glieder auf beiden Seiten.
+      if(!l){const w=ganz(9);setze(1,w/2,0);return out('Bestimme die Nullstellen.\n'+eq(nf(1,-w,0)),[0,w],'Klammere '+M('x')+' aus:',M('0=x(x'+addN(-w)+')'),satz,M('x_1=0')+' oder '+M('0=x'+addN(-w)),M('x_2='+N(w)))}
+      if(l===1){
+        const g=pick([1,2,3,-1,-2]),m=pick([2,2,4]),t=sign()*pick([1,3,5,7]),w=-t/m,G=coef(g)+'x';setze(g*m,w/2,0);
+        return out('Bestimme die Nullstellen.\n'+eq(nf(g*m,g*t,0)),[0,w],'Klammere '+M(G)+' aus:',M('0='+G+'('+m+'x'+addN(t)+')'),satz,M('x_1=0')+' oder '+M('0='+m+'x'+addN(t)+strich(weg(t))),M(N(-t)+'='+m+'x'+strich(':'+m)),M('x_2='+N(w)));
+      }
+      const A=pick([1,1,2]),w=ganz(7),C=ganz(9);let E;do E=ganz(6);while(E===A*w);const B=E-A*w;setze(A,w/2,0);
+      return {...out('Löse die Gleichung.\n'+M(nf(A,B,C)+'='+lin(E,C)),[0,w],M(nf(A,B,C)+'='+lin(E,C)+strich(weg(C))),M(nf(A,B,0)+'='+coef(E)+'x'+strich((E>0?'-':'+')+coef(Math.abs(E))+'x')),M(nf(A,-A*w,0)+'=0'),'Klammere '+M(coef(A)+'x')+' aus:',M(coef(A)+'x(x'+addN(-w)+')=0'),satz,M('x_1=0,\\quad x_2='+N(w))),tip:'Bringe zuerst alles auf eine Seite.'};
+    }
+    case 'E06':{
+      // Basis: (x − r)(x − s). Standard: ein Faktor wie 2x + 5. Experte: Das Produkt ist nicht null.
+      if(l<2){
+        const A=l?pick([1,2,3,-1,-2]):1,u=ganz(l?6:9),t=l?sign()*pick([1,3,5,7]):0;let w=l?-t/2:ganz(9);while(w===u)w=ganz(9);setze(l?2*A:1,(u+w)/2,(l?2*A:1)*u*w);
+        const F1='x'+addN(-u),F2=l?'2x'+addN(t):'x'+addN(-w);
+        return out('Bestimme die Nullstellen.\n'+eq(coef(A)+'('+F1+')('+F2+')'),[u,w],satz,M('0='+F1)+' oder '+M('0='+F2),M('x_1='+N(u)),...(l?[M('0='+F2+strich(weg(t))),M(N(-t)+'=2x'+strich(':2'))]:[]),M('x_2='+N(w)));
+      }
+      let m,i,j;do{m=ganz(4);i=int(1,5);j=int(1,4)}while(i===j||j===Math.abs(m)||i===Math.abs(m));
+      const u=m-j,w=m+j,K=i*i-j*j,sol=[];setze(1,m,m*m-i*i);const xs=pq(1,-2*m,m*m-i*i,sol);
+      return {...out('Löse die Gleichung.\n'+M('(x'+addN(-u)+')(x'+addN(-w)+')='+K),xs,'Rechts steht nicht null. Deshalb darfst du die Klammern nicht einzeln gleich null setzen. Multipliziere aus:',M(nf(1,-2*m,u*w)+'='+K+strich(weg(K))),...sol),tip:'Der Satz vom Nullprodukt gilt nur, wenn auf der anderen Seite null steht.'};
+    }
+    case 'E09':{
+      // Basis: a = 1, glatte Wurzel. Standard: Wurzel vereinfachen. Experte: durch einen Bruch teilen, ungerade Zahl vor x.
+      const A=l===2?pick([.5,-.5,.25]):1,x=l===2?sign()*pick([.5,1.5,2.5]):ganz(l?5:6);let z;do z=l===2?pick([.5,1.5,2.5,3.5])**2:l?pick([8,12,18,20]):int(1,5)**2;while(z===x*x);
+      const q=x*x-z;setze(A,x,A*x*x-A*z);giv.tr=tr;
+      return {...out('Bestimme die Nullstellen durch quadratische Ergänzung.'+(l===1?' Vereinfache die Wurzel.'+(tr?' Runde danach auf zwei Nachkommastellen.':''):'')+'\n'+eq(nf(A,-2*A*x,A*q)),nst(z,x),...(A===1?[]:[M('0='+nf(A,-2*A*x,A*q)+strich(':'+par(A)))]),M('0='+nf(1,-2*x,q)+strich(weg(q))),
+        M(N(-q)+'='+nf(1,-2*x,0)+strich('+'+N(x*x))),M(N(-q)+'+'+N(x*x)+'='+nf(1,-2*x,x*x)),...wurzeln(z,x)),tip:l===2?'Teile zuerst durch die Zahl vor $x^2$.':'Bringe zuerst die Zahl ohne $x$ auf die andere Seite.'};
+    }
     case 'E10':{
-      const D=pick([-k,0,k]);giv.D=D;
-      return out('Wie viele reelle Nullstellen gibt es? Nutze die pq-Formel.\n'+eq(nf(a,b,a*(d*d-D))),1+Math.sign(D),M('0='+nf(1,-2*d,d*d-D)),M('R='+par(d)+'^2-'+par(d*d-D)+'='+N(D)),['Keine Nullstelle.','Eine doppelte Nullstelle.','Zwei Nullstellen.'][1+Math.sign(D)]);
+      // Basis: Zahl unter der Wurzel gegeben. Standard: selbst bilden. Experte: ganz nah an null.
+      const wort=n=>['Es gibt keine Nullstelle.','Es gibt genau eine Nullstelle.','Es gibt zwei Nullstellen.'][n];
+      if(!l){
+        const F=['f','g','h'],Z=R.shuffle([int(1,20),0,-int(1,20)]);
+        return {...out('Du rechnest mit der pq-Formel. Unter der Wurzel steht bei '+M('f')+' die Zahl '+M(Z[0])+', bei '+M('g')+' die Zahl '+M(Z[1])+' und bei '+M('h')+' die Zahl '+M(Z[2])+'. Wie viele Nullstellen hat jede Funktion? Was bedeutet das für den Graphen?',Z.map(z=>1+Math.sign(z)),
+          ...Z.map((z,i)=>M(F[i])+': '+(z?M(z+(z>0?'>0':'<0')):'Unter der Wurzel steht null')+'. '+wort(1+Math.sign(z))+' Der Graph '+(z>0?'schneidet die x-Achse zweimal.':z?'trifft die x-Achse nicht.':'berührt die x-Achse.'))),tip:'Ist die Zahl unter der Wurzel positiv, null oder negativ?'};
+      }
+      const rund=v=>+v.toFixed(4),x=l===1?ganz(5):sign()*pick([.3,.4,.6,.7,.8,.9,1.1,1.2,1.3,1.4]),D=l===1?pick([-k,0,k].filter(z=>z!==x*x)):pick([-.01,0,.01]),A=l===1?pick([1,-1,2]):pick([1,1,2]),q=rund(x*x-D);
+      Object.assign(giv,{a:A,d:x,e:-A*D,D});
+      return {...out('Wie viele Nullstellen gibt es? Rechne nur die Zahl unter der Wurzel der pq-Formel aus.'+(l===2?' Runde dabei nicht.':'')+'\n'+eq(nf(A,rund(-2*A*x),rund(A*q))),1+Math.sign(D),M('0='+nf(A,rund(-2*A*x),rund(A*q))+(A===1?'':strich(':'+par(A)))),...(A===1?[]:[M('0='+nf(1,rund(-2*x),q))]),
+        M('p='+N(rund(-2*x))+',\\quad q='+N(q)),M('\\left(\\frac p2\\right)^2-q='+par(-x)+'^2-'+par(q)+'='+N(D)),...(l===2&&D?['Die Zahl ist zwar fast null, aber '+(D>0?'positiv.':'negativ.')]:[]),wort(1+Math.sign(D))),tip:'Nur das Vorzeichen der Zahl unter der Wurzel zählt.'};
+    }
+    case 'E12':{
+      // Basis: zwei Verfahren. Standard: drei zuordnen. Experte: zwei Wege rechnen und vergleichen.
+      const F=['f','g','h'];
+      if(!l){
+        const w=int(2,9),A=ganz(9),T=R.shuffle([['W',nf(1,0,-w*w)],['A',nf(1,-A,0)]]);
+        return out('Ausklammern oder Wurzelziehen? Entscheide für jede Funktion, begründe kurz und bestimme die Nullstellen.\n'+T.map(([,t],i)=>eq(t,F[i])).join('\n'),T.map(([v])=>v==='W'?[w,-w]:[0,A]),
+          ...T.flatMap(([v],i)=>v==='W'?['Für '+M(F[i])+': Wurzelziehen, denn '+M('x')+' kommt nur im Quadrat vor.',...freistellen(1,0,-w*w)]:['Für '+M(F[i])+': Ausklammern, denn in jedem Glied steht '+M('x')+'.',M('0=x(x'+addN(-A)+')'),M('x_1=0,\\quad x_2='+N(A))]));
+      }
+      if(l===1){
+        const A=pick([1,2,-1,3]),B=ganz(9),C=pick([1,2,3]),w=int(1,5),T=R.shuffle([['A',nf(A,B,0)],['W',nf(C,0,-C*w*w)],['P',nf(1,2*ganz(5),-int(1,9))]]);
+        return out('Ausklammern, Wurzelziehen oder pq-Formel? Ordne jeder Funktion das kürzeste Verfahren für die Nullstellen zu. Nenne jeweils das Merkmal, an dem du es erkennst. Du musst nicht rechnen.\n'+T.map(([,t],i)=>eq(t,F[i])).join('\n'),T.map(([v])=>v),
+          ...T.map(([v],i)=>M(F[i])+': '+{A:'Ausklammern. In jedem Glied steht '+M('x')+', eine Zahl allein fehlt.',W:'Wurzelziehen. '+M('x')+' kommt nur im Quadrat vor.',P:'pq-Formel. Es gibt '+M('x^2')+', '+M('x')+' und eine Zahl allein.'}[v]));
+      }
+      const sol=[];
+      if(!teil){
+        const x=ganz(5);let w=int(1,5);while(w===Math.abs(x))w=int(1,5);setze(1,x,x*x-w*w);const xs=pq(1,-2*x,x*x-w*w,sol);
+        return out('Bestimme die Nullstellen auf zwei Wegen: durch Wurzelziehen und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(sp(1,x,-w*w)),xs,'Weg 1, Wurzelziehen:',...freistellen(1,x,-w*w),'Weg 2, pq-Formel. Zuerst ausmultiplizieren:',M('0='+nf(1,-2*x,x*x)+addN(-w*w)),...sol,'Beide Wege ergeben dieselben Nullstellen. Wurzelziehen ist kürzer, denn das Ausmultiplizieren fällt weg.');
+      }
+      const w=2*ganz(5);setze(1,w/2,0);const xs=pq(1,-w,0,sol);
+      return out('Bestimme die Nullstellen auf zwei Wegen: durch Ausklammern und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(nf(1,-w,0)),xs,'Weg 1, Ausklammern:',M('0=x(x'+addN(-w)+')'),M('x_1='+N(xs[0])+',\\quad x_2='+N(xs[1])),'Weg 2, pq-Formel:',...sol,'Beide Wege ergeben dieselben Nullstellen. Ausklammern ist kürzer, und du kannst dich weniger leicht verrechnen.');
     }
     case 'E14':{
-      const z=n*n+1+(k-1)%(2*n), scale=10**l, lo=Math.floor(Math.sqrt(z)*scale)/scale,hi=lo+1/scale;
+      if(l===2&&teil){
+        const x=sign()*pick([1.2,1.3,1.4,1.6,1.7,2.1,2.3,2.4]),A=pick([1,1,2,-1]),T=[-.1,0,.1].map(t=>+(x+t).toFixed(1)),wert=t=>+(A*(t-x)**2).toFixed(4);Object.assign(giv,{a:A,d:x,e:0});
+        return {...out('Berechne '+M('f('+N(T[0])+')')+', '+M('f('+N(T[1])+')')+' und '+M('f('+N(T[2])+')')+'. Warum findest du diese Nullstelle nicht über einen Wechsel des Vorzeichens?\n'+eq(sp(A,x,0)),T.map(wert),...T.map(t=>M('f('+N(t)+')='+N(wert(t)))),
+          'Die Nullstelle ist '+M('x='+N(x))+'. Links und rechts davon sind die Werte '+(A>0?'positiv':'negativ')+', das Vorzeichen wechselt nicht.','Der Graph berührt die x-Achse nur.'),tip:'Welches Vorzeichen haben die Werte links und rechts der Nullstelle?'};
+      }
+      const z=n*n+1+(k-1)%(2*n), scale=10**l, lo=Math.floor(Math.sqrt(z)*scale)/scale,hi=+(lo+1/scale).toFixed(2);
       return out('Grenze die positive Nullstelle bis auf '+M(N(1/scale))+' ein.\n'+eq(nf(1,0,-z)),[lo,hi],...Array.from({length:l+1},(_,i)=>{const x=Math.floor(Math.sqrt(z)*10**i)/10**i;return M(N(x)+'^2<'+z+'<'+N(x+10**-i)+'^2')}),M(N(lo)+'<x<'+N(hi)));
     }
-    case 'E15':case 'F10':case 'F11':case 'F12':{
-      const u=typ==='F12'?d:r,v=typ==='F12'?d:s,x=v+1,y=a*(x-u)*(x-v),given=typ==='E15'||typ==='F10';
-      return out('Eine Parabel hat die '+(typ==='F12'?'doppelte Nullstelle '+M('x='+d):'Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v)))+(given?'. Es gilt '+M('a='+N(a)):' und geht durch '+M(pt(x,y,'P')))+'. Gib '+(typ==='E15'?'die Produktform':'die allgemeine Form')+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),...typ==='E15'?[]:[eq(nf(a,-a*(u+v),a*u*v))]);
+    case 'E15':{
+      // Basis: alles gegeben. Standard: Nullstellen selbst berechnen. Experte: doppelte Nullstelle oder keine Zerlegung.
+      if(!l){
+        const u=ganz(6);let v=ganz(6);while(v===u)v=ganz(6);setze(1,(u+v)/2,u*v);
+        return out('Eine Parabel hat die Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v))+'. Es gilt '+M('a=1')+'. Gib die Produktform an.',[1,u,v],M('f(x)=a'+prod(u,v)),eq(prod(u,v)));
+      }
+      if(l===1){
+        const A=pick([2,3,-1,-2]),x=ganz(3);let w=int(1,4);while(w===Math.abs(x))w=int(1,4);const sol=[],c=A*(x*x-w*w);setze(A,x,c);const [u,v]=pq(A,-2*A*x,c,sol);
+        return out('Berechne die Nullstellen und schreibe die Funktion in der Produktform.\n'+eq(nf(A,-2*A*x,c)),[A,u,v],...sol,'Die Zahl vor '+M('x^2')+' bleibt als Faktor stehen:',eq(prod(u,v,A)));
+      }
+      const F=['f','g'],Z=R.shuffle(pick([[0,-1],[0,1],[-1,1]])).map(t=>{const x=ganz(5);let z=t<0?-int(1,9):t?int(1,4)**2:0;while(z===x*x)z=int(1,4)**2;return [x,z]});
+      return {...out('Schreibe jede Funktion in der Produktform, wenn es geht. Begründe, wenn es nicht geht.\n'+Z.map(([x,z],i)=>eq(nf(1,-2*x,x*x-z),F[i])).join('\n'),Z.map(([x,z])=>nst(z,x)),
+        ...Z.flatMap(([x,z],i)=>{const s=Math.sqrt(z),kl='(x'+addN(-x)+')';return ['Für '+M(F[i])+' unter der Wurzel der pq-Formel:',M('\\left(\\frac p2\\right)^2-q='+par(-x)+'^2-'+par(x*x-z)+'='+N(z)),
+          ...(z<0?['Es gibt keine Nullstelle, also auch keine Produktform.']:z?[M('x_1='+N(x)+'+'+s+'='+N(x+s)),M('x_2='+N(x)+'-'+s+'='+N(x-s)),eq(prod(x+s,x-s),F[i])]:['Es gibt nur eine Nullstelle: '+M('x='+N(x))+'. Beide Klammern sind gleich.',eq(kl+kl+'='+kl+'^2',F[i])])]})),tip:'Wie viele Nullstellen gibt es jeweils?'};
+    }
+    case 'F10':case 'F11':case 'F12':{
+      const u=typ==='F12'?d:r,v=typ==='F12'?d:s,x=v+1,y=a*(x-u)*(x-v),given=typ==='F10';
+      return out('Eine Parabel hat die '+(typ==='F12'?'doppelte Nullstelle '+M('x='+d):'Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v)))+(given?'. Es gilt '+M('a='+N(a)):' und geht durch '+M(pt(x,y,'P')))+'. Gib '+'die allgemeine Form'+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),eq(nf(a,-a*(u+v),a*u*v)));
     }
     case 'F03':return out('Der Graph geht durch den Punkt '+P(d+k)+'. Bestimme '+M('e')+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
     case 'F04':return out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+P(d+k)+'?\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));

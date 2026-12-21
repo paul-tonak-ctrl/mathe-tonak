@@ -155,7 +155,12 @@ function check(t,tr){
     case 'E01':
       if(l===2){near(z.e,e);near(z.a,a);has('k='+e)}
       else assert.equal(z.count,1+Math.sign(b*b-4*a*c));break;
-    case 'E02':v.candidates.forEach((u,i)=>{assert.equal(z.ok[i],f(u)===0);has('f('+number(u)+')='+number(f(u)))});break;
+    case 'E02':
+      if(l===2){   // gerundeter Wert ist keine Nullstelle, die Wurzeln sind es
+        const [x]=v.candidates,w=[...lines.matchAll(/x_[12]=(-?)\\sqrt\{(\d+)\}/g)];assert(printed.includes('$'+number(x)+'$'));assert(Math.abs(f(x))>1e-9&&Math.abs(f(x))<1);
+        assert(lines.includes('='+number(+f(x).toFixed(4))+'$'));assert.equal(w.length,2);w.forEach(m=>near(f((m[1]?-1:1)*Math.sqrt(+m[2])),0));break;
+      }
+      v.candidates.forEach((u,i)=>{assert.equal(z.ok[i],f(u)===0);assert(lines.split('\n').some(s=>s.startsWith('$f('+number(u)+')=')&&s.endsWith('='+number(f(u))+'$')),'Einsetzen fehlt');assert(lines.includes((f(u)===0?'also ist':'keine Nullstelle')))});break;
     case 'C09':case 'E07':case 'E13':
       if(typ==='E07'){
         assert(c!==0,'q = 0 gehört zum Ausklammern');

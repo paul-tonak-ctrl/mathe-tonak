@@ -445,6 +445,13 @@ function task(R,typ,l,tr,k=0,v1=false){
     }
     case 'C09': case 'E02': case 'E07': case 'E13': {
       const read=typ==='E13', check=typ==='E02',level=typ==='C09'||read;
+      if(check&&advanced&&!v1){
+        // Experte: gerundete und genaue Nullstelle unterscheiden
+        const z=pick([2,3,5,6,7,10]),x=+Math.sqrt(z).toFixed(tr?2:1),name=pick(['Tom','Mia','Ben','Lea']);a=pick([1,1,2,-1]);d=0;e=-a*z;
+        q=name+' sagt: „'+M(N(x))+' ist eine Nullstelle von '+eq(expanded())+'.“ Prüfe die Aussage und gib die genauen Nullstellen an.';
+        sol=[M('f('+N(x)+')='+(a===1?'':a===-1?'-':N(a)+'\\cdot ')+N(x)+'^2'+addN(e)+'='+N(+f(x).toFixed(4))),'Das ist nicht null. '+M(N(x))+' ist nur ein gerundeter Wert.','Genau:',M('0='+expanded()+'\\quad | '+(e<0?'+':'-')+Math.abs(e)),...(a===1?[]:[M(N(-e)+'='+coef(a)+'x^2\\quad | :'+par(a))]),M(z+'=x^2\\quad | \\sqrt{\\phantom{x}}'),M('x_1=\\sqrt{'+z+'},\\quad x_2=-\\sqrt{'+z+'}')];
+        extra={candidates:[x]};ans={ok:[false]};break;
+      }
       const irr=advanced&&tr&&!read&&int(0,1);
       const h=base?int(1,typ==='C09'?12:3):pick([1,2,3]), target=typ==='C09'&&base?h*h:level&&!base?nz(3):0;
       a=read?sign():base?1:advanced?pick([.5,-.5,-2]):pick([-1,2,-2]);
@@ -466,6 +473,14 @@ function task(R,typ,l,tr,k=0,v1=false){
         sol=[M('y='+N(target))+' waagerecht einzeichnen.',M('x_1='+N(xs[0])+',\\quad x_2='+N(xs[1]))];
         if(advanced)sol.push('Nach der Verschiebung liegen die Schnitte auf der x-Achse. Die Stellen bleiben gleich.');
         ans={xs};
+      }else if(check&&!v1){
+        // Basis eine Zahl, Standard zwei Zahlen und die Frage, ob es alle sind. Rechnung mit Einsetzen.
+        const candidates=base?[d+h+int(0,1)]:[d+h,d-h],ok=candidates.map(x=>f(x)===0),b0=-2*a*d,c0=f(0),Z=x=>M('x='+N(x));
+        const setz=x=>M('f('+N(x)+')='+(a===1?'':a===-1?'-':N(a)+'\\cdot ')+par(x)+'^2'+(b0?(b0<0?'-':'+')+(Math.abs(b0)===1?'':N(Math.abs(b0))+'\\cdot ')+par(x):'')+addN(c0)+'='+N(f(x)));
+        q=eq(expanded())+'\n'+(base?'Ist '+Z(candidates[0])+' eine Nullstelle der Funktion? Setze ein und prüfe.':'Sind '+Z(candidates[0])+' und '+Z(candidates[1])+' Nullstellen der Funktion? Setze ein und prüfe. Kann die Funktion noch weitere Nullstellen haben?');
+        sol=candidates.flatMap((x,i)=>[setz(x),ok[i]?'Das Ergebnis ist null, also ist '+Z(x)+' eine Nullstelle.':'Das Ergebnis ist nicht null, also ist '+Z(x)+' keine Nullstelle.']);
+        if(!base)sol.push(ok.every(Boolean)?'Eine quadratische Funktion hat höchstens zwei Nullstellen. Es gibt also keine weiteren.':'Es kann noch eine weitere Nullstelle geben.');
+        extra={candidates};ans={ok};
       }else if(check){
         const candidates=base?[d+h+int(0,1)]:irr?[d+Math.sqrt(r),d-Math.sqrt(r)].map(x=>+x.toFixed(2)):[d+h,d-h+(advanced?1:0)];
         q=eq(expanded())+'\nPrüfe '+M(candidates.map(N).join(',\\;'))+' auf Nullstellen.'+(base?'':irr?' Sind sie exakt?':' Sind das alle?');
