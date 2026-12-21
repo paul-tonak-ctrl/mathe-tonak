@@ -2267,6 +2267,13 @@ function vertiefung(R,typ,l,tr,teil=0){
       const story=typ==='H01',match=typ==='B11', z=story?-Math.abs(A):A;
       const one=[z,U,V],two=match?[-z,-U,-V]:story?[0,U,V]:l===0?[0,U,V]:['abs',U,V,-z];
       const terms=order(M(sp(z,U,V)),M(sp(-z,-U,-V)));
+      if(typ==='A03'&&l===2){
+        // Nur kurze Stücke: links und rechts der y-Achse je eins, das gekrümmte ohne Scheitelpunkt, das andere mit Knick.
+        const s=sign(),p=pick([.5,-.5,.75,-.75]),w=pick([1,-1,1.5,-1.5]),rund=[p,s*.1,-2*Math.sign(p)],knick=['abs',-s*1.75,int(-2,1),w],feld=(u,v)=>[Math.min(u,v),Math.max(u,v)];
+        const [A,B]=order(knick,rund),name=pos?'B':'A',andere=pos?'A':'B',b=order(feld(-s*.5,-s*3),feld(s*.6,s*2.6));
+        return {...grid(out('Von zwei Graphen siehst du nur ein kurzes Stück. A ist durchgezogen, B gestrichelt. Welcher Graph ist sicher keine Parabel? Ist der andere sicher eine? Begründe.',name,
+          'Graph '+name+' besteht aus geraden Stücken mit einem Knick. Er ist sicher keine Parabel.','Graph '+andere+' ist gekrümmt. Es kann eine Parabel sein.','Das Stück ist aber zu kurz. Es kann auch zu einer anderen gekrümmten Kurve gehören, also ist es nicht sicher.'),[A,B],[],{bereich:b}),tip:'Was kannst du am Bild sicher sehen? Was liegt außerhalb des Bildes?'};
+      }
       let q=story?'Eine Kugel steigt beim Wurf und fällt wieder. Welcher Verlauf passt um den höchsten Punkt? Begründe.':
         match?'Ordne die Terme den Graphen zu.\n'+terms.join(' und '):'Welcher Graph ist eine Parabel? Begründe.';
       const name=pos&&!match?'B':'A';
@@ -3316,6 +3323,7 @@ var KASTEN = {
   A04: ['Quadriere jeden $x$-Wert mit Vorzeichen: $(-3)^2=9$.', 'Gleich weit links und rechts von $0$ steht derselbe Wert.'],
   A05: d => (d ? ['Nimm den Scheitelpunkt $S(0|0)$ und je zwei Stellen links und rechts davon: $-2$, $-1$, $1$, $2$. Bei einer steilen Parabel besser $-1$, $-0{,}5$, $0{,}5$, $1$.'] : ['Setze jeden $x$-Wert ein. Links und rechts vom Scheitelpunkt $S(0|0)$ stehen dieselben Werte.']).concat('Quadriere zuerst, multipliziere dann mit dem Faktor vor $x^2$.', 'Trage die Punkte ein und verbinde sie ohne Lineal zu einer glatten Kurve.'),
   A01: d => [['Zähle die Kästchen: Länge mal Breite.', 'Verdopple beide Seiten und zähle noch einmal.', 'Teile die neue Anzahl durch die alte.'], ['Multipliziere beide Seiten mit $k$ und berechne dann die Fläche.', 'Für jedes $k$: Schreibe beide Seiten mit $k$ auf und multipliziere sie. Dabei entsteht $k^2$.'], ['Beide Seiten wachsen mit $k$, die Fläche wächst mit $k^2$.', 'Stelle die Gleichung nach $k^2$ um und ziehe die Wurzel.', 'Überlege, welche der beiden Lösungen zu einer Länge passt.']][d],
+  A03: d => d === 2 ? ['Suche nach einem Knick oder nach geraden Stücken. Beides gibt es bei einer Parabel nicht.', 'Ein kurzes gekrümmtes Stück kann zu einer Parabel gehören, aber auch zu einer anderen Kurve.'] : ['Eine Parabel ist rund gebogen und hat keinen Knick.', 'Links und rechts vom Scheitelpunkt sieht sie gleich aus.'],
   A06: ['Ziehe von jedem Wert den vorigen ab. Bei einer Geraden ist die Änderung immer gleich.', 'Bei einer Parabel ändert sich die Änderung von Schritt zu Schritt.'],
   A08: ['Setze die Zahl für jedes $x$ ein, negative Zahlen in Klammern.', 'Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.'],
   A09: ['Setze die $x$-Koordinate des Punktes ein und vergleiche das Ergebnis mit der $y$-Koordinate.', 'Gleich: Der Punkt liegt auf dem Graphen. Verschieden: Er liegt nicht darauf.'],
@@ -3773,14 +3781,14 @@ function tableHTML(t,show=false){
 }
 // Zusätzliche Zeichnungen. Reine Daten im Blatt, erst beim Anzeigen zu Kurven machen.
 function weitereFigur(t,solution){
-  const {curves,points,blank,noAxes,inverse,maxY}=t.graph;
+  const {curves,points,blank,noAxes,inverse,maxY,bereich}=t.graph;
   const x={min:-3.5,max:3.5,box:2}, y=maxY?{min:-2,max:maxY,step:2,box:2}:{min:-5,max:5,box:2};
   const graphs=curves.flatMap(([p,u,v,w],i)=>{
     if(!solution&&(blank||inverse&&i))return [];
     const f=p==='line'?x=>u*x+v:p==='abs'?x=>w*Math.abs(x-u)+v:
       p==='exp'?x=>u*v**x+w:p==='log'?x=>Math.log((x-w)/u)/Math.log(v):
       p===0?x=>u*x+v:x=>p*(x-u)**2+v;
-    return [{f,dash:!!i}];
+    return [{f,dash:!!i,...bereich?{from:bereich[i][0],to:bereich[i][1]}:{}}];
   });
   const lines=inverse&&solution?[{x1:-3,y1:-3,x2:3,y2:3,dash:true}]:[];
   const svg=MTK.draw({x,y,graphs,lines,lsg:solution,axes:!noAxes||solution,

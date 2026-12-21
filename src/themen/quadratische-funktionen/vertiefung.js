@@ -45,6 +45,13 @@ function vertiefung(R,typ,l,tr,teil=0){
       const story=typ==='H01',match=typ==='B11', z=story?-Math.abs(A):A;
       const one=[z,U,V],two=match?[-z,-U,-V]:story?[0,U,V]:l===0?[0,U,V]:['abs',U,V,-z];
       const terms=order(M(sp(z,U,V)),M(sp(-z,-U,-V)));
+      if(typ==='A03'&&l===2){
+        // Nur kurze Stücke: links und rechts der y-Achse je eins, das gekrümmte ohne Scheitelpunkt, das andere mit Knick.
+        const s=sign(),p=pick([.5,-.5,.75,-.75]),w=pick([1,-1,1.5,-1.5]),rund=[p,s*.1,-2*Math.sign(p)],knick=['abs',-s*1.75,int(-2,1),w],feld=(u,v)=>[Math.min(u,v),Math.max(u,v)];
+        const [A,B]=order(knick,rund),name=pos?'B':'A',andere=pos?'A':'B',b=order(feld(-s*.5,-s*3),feld(s*.6,s*2.6));
+        return {...grid(out('Von zwei Graphen siehst du nur ein kurzes Stück. A ist durchgezogen, B gestrichelt. Welcher Graph ist sicher keine Parabel? Ist der andere sicher eine? Begründe.',name,
+          'Graph '+name+' besteht aus geraden Stücken mit einem Knick. Er ist sicher keine Parabel.','Graph '+andere+' ist gekrümmt. Es kann eine Parabel sein.','Das Stück ist aber zu kurz. Es kann auch zu einer anderen gekrümmten Kurve gehören, also ist es nicht sicher.'),[A,B],[],{bereich:b}),tip:'Was kannst du am Bild sicher sehen? Was liegt außerhalb des Bildes?'};
+      }
       let q=story?'Eine Kugel steigt beim Wurf und fällt wieder. Welcher Verlauf passt um den höchsten Punkt? Begründe.':
         match?'Ordne die Terme den Graphen zu.\n'+terms.join(' und '):'Welcher Graph ist eine Parabel? Begründe.';
       const name=pos&&!match?'B':'A';

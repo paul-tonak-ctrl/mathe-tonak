@@ -50,7 +50,6 @@ function check(t,quad){
   if(quad){
     if(table)eq(table.ys,table.xs.map(f));
     switch(typ){
-      case 'A03':case 'H01':case 'B11':return eq(graph.curves[v==='A'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
       case 'A07':return eq(v,f(1)-2*f(0)+f(-1));
       case 'A01':{
         const z=[...q.replace(/\{,\}/g,'.').matchAll(/\$(?:k=)?([\d.]+)\$/g)].map(m=>+m[1]);
@@ -58,6 +57,13 @@ function check(t,quad){
         if(l===1){assert(z[2]>1);return eq(v,[z[0]*z[2]*z[1]*z[2],z[0]*z[1]])}
         assert(v>1&&sol.at(-1).includes('positiv'));return eq(z[0]*v*v,z[1]);
       }
+      case 'A03':if(l===2){
+        // Beide Stücke liegen im Bild, das runde ohne Scheitelpunkt, das andere mit Knick.
+        const i=v==='A'?0:1,K=graph.curves[i],P=graph.curves[1-i],[x1,x2]=graph.bereich[i],[y1,y2]=graph.bereich[1-i];
+        assert(K[0]==='abs'&&x1<K[1]&&K[1]<x2&&typeof P[0]==='number'&&P[0]&&!(y1<=P[1]&&P[1]<=y2)&&(x2<y1||y2<x1));
+        [x1,x2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(K[3]*Math.abs(x-K[1])+K[2])<=5));[y1,y2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(P[0]*(x-P[1])**2+P[2])<=5));return;
+      }
+      case 'H01':case 'B11':return eq(graph.curves[v==='A'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
       case 'B08':assert(v.length>=3);return v.forEach(([x,y])=>eq(y,A*(x-U)**2-Math.sign(A)*Math.abs(V)));
       case 'B10':return eq(v,graph.curves[0].slice(1));
       case 'B12':case 'B13':return [-2,1,3].forEach(x=>eq(v[0]*(x-v[1])**2+v[2],typ==='B12'?f(x-U)+V:pos?-f(x):f(-x)));
