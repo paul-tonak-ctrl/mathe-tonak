@@ -261,7 +261,7 @@ Vorgehen je neuem Thema: Paul legt seine Arbeitsblätter in `material/<slug>/` �
 Hier sieht Paul alle Aufgabentypen didaktisch durch, auch am Handy. Nur für Paul, nicht für Schüler, nicht auf GitHub Pages.
 
 - **Private Claude-Seite „Aufgaben prüfen“:** https://claude.ai/artifact/AALFKwJizkhtveuFNJzn17 (slug `4a2fcda2-7735-4a73-8502-756fcb6322f2`). Nie freigeben oder öffentlich machen, außer Paul will es. Bisher nur Quadratische Funktionen (Klasse 9).
-- **Bewertungen lesen:** Datenbank der Seite, Sammlung `bewertungen` (`db_query` mit `urteil` = `ueber`, alle Notizen mit `db_list`). Schlüssel `<slug>_<typ>_<Stufe 0–2>`, Felder `urteil` (`gut`, `ueber` oder leer), `notiz`, `spur`, `beispiel` (`zufall`, `tr` für `MT.oneTask`). Notizen nicht ins Repository kopieren, es ist öffentlich.
+- **Bewertungen lesen:** Datenbank der Seite, Sammlung `bewertungen` (`db_query` mit `urteil` = `ueber`, alle Notizen mit `db_list`, auch Notizen ohne Urteil abarbeiten). Schlüssel `<slug>_<typ>_<Stufe 0–2>`, Notizen für alle Stufen unter `<slug>_<typ>_alle`, Felder `urteil` (`gut`, `ueber` oder leer), `notiz`, `spur`, `beispiel` (`zufall`, `tr` für `MT.oneTask`). Notizen nicht ins Repository kopieren, es ist öffentlich.
 - **Nach dem Überarbeiten** das Urteil nicht selbst ändern: Der Fingerabdruck (`spur`) aus Beispielen, Kasten und Tipp passt nicht mehr, und die Seite zeigt „seitdem geändert“. Paul sieht noch einmal nach. Änderungen nur an der Zeichnung erkennt der Fingerabdruck nicht.
 - **Neu hochladen:** `node build.js`, dann `docs/vorschau/pruefen/index.html` mit `publish_files` auf denselben slug. Die Bewertungen bleiben. Deshalb Typ-Kennungen nie umbenennen.
 - **Lokal ansehen:** `/vorschau/pruefen/`, dort bleiben Bewertungen nur im Browser.

@@ -1,13 +1,15 @@
 /* Prüfbereich: Liste, Bewertung und Speichern.
    Ein Eintrag je Aufgabentyp und Stufe, Sammlung „bewertungen“, Schlüssel <slug>_<typ>_<stufe 0–2>:
+   Was für alle Stufen gilt, steht unter <slug>_<typ>_alle (nur die Notiz, das Urteil bekommt jede Stufe einzeln).
    { thema, typ, name, stufe, urteil: 'gut' | 'ueber' | '', notiz, spur, beispiel: { zufall, tr }, am }
    Als Claude-Seite liegt das in der Datenbank der Seite. Lokal (node serve.js) nur im Browser, zum Ausprobieren. */
 const STUFEN=['Basis','Standard','Experte'],WORT={gut:'gut',ueber:'überarbeiten'};
 let daten={},db=null,bereit=false;
-let lage={thema:THEMEN_PRUEFEN[0],typ:THEMEN_PRUEFEN[0].typen[0],d:0,tr:false,zufall:zufall()},gezeigt='';
+let lage={thema:THEMEN_PRUEFEN[0],typ:THEMEN_PRUEFEN[0].typen[0],d:0,tr:false,alle:false,zufall:zufall()},gezeigt='';
 function zufall(){return Math.floor(Math.random()*1e6)}
 const key=(t,y,d)=>`${t.slug}_${y.id}_${d}`;
-const hier=()=>key(lage.thema,lage.typ,lage.d);
+const hier=()=>key(lage.thema,lage.typ,lage.alle?'alle':lage.d);          // Eintrag, zu dem die Notiz gehört
+const notizZu=(t,y)=>[0,1,2,'alle'].some(d=>daten[key(t,y,d)]?.notiz?.trim());
 
 /* Fingerabdruck: ändert sich, sobald Aufgaben, Lösungen, Kasten oder Tipp dieser Stufe anders sind */
 const spuren={};
@@ -27,7 +29,7 @@ const entwuerfe=()=>{try{return JSON.parse(localStorage.getItem(ENTWURF))||{}}ca
 function entwurf(k,e){const a=entwuerfe();if(e)a[k]=e;else delete a[k];try{localStorage.setItem(ENTWURF,JSON.stringify(a))}catch(x){}}
 function setze(t,y,d,neu){
   const k=key(t,y,d);
-  daten[k]={thema:t.slug,typ:y.id,name:y.name,stufe:STUFEN[d],urteil:'',notiz:'',...daten[k],...neu,am:new Date().toISOString()};
+  daten[k]={thema:t.slug,typ:y.id,name:y.name,stufe:STUFEN[d]||'Alle Stufen',urteil:'',notiz:'',...daten[k],...neu,am:new Date().toISOString()};
   entwurf(k,daten[k]);sichere(k);
 }
 async function sichere(k){
@@ -49,7 +51,7 @@ function warnen(s){$('warn').textContent=s;$('warn').hidden=false}
 const F=['fThema','fBereich','fStand','fKern'];
 function treffer(t,y){
   const s=$('fStand').value,k=$('fKern').value,b=$('fBereich').value;
-  return (!b||y.bereich===b)&&(!k||!!+k===!!y.kern)&&(!s||[0,1,2].some(d=>s==='neu'?geaendert(t,y,d):stand(t,y,d)===s));
+  return (!b||y.bereich===b)&&(!k||!!+k===!!y.kern)&&(!s||(s==='notiz'?notizZu(t,y):[0,1,2].some(d=>s==='neu'?geaendert(t,y,d):stand(t,y,d)===s)));
 }
 function liste(){
   const t=lage.thema,alle=t.typen.flatMap(y=>[0,1,2].map(d=>stand(t,y,d))),n=alle.filter(s=>s!=='offen').length;
@@ -58,7 +60,7 @@ function liste(){
   let h='',b='';
   for(const y of t.typen.filter(y=>treffer(t,y))){
     if(y.bereich!==b)h+=`<h3>${esc(b=y.bereich)}</h3>`;
-    h+=`<button type="button" class="z" data-id="${esc(y.id)}" aria-current="${y===lage.typ}"><span>${esc(y.name)}<small>${esc(y.id)}${art(y)}</small></span><span class="st">${[0,1,2].map(d=>{
+    h+=`<button type="button" class="z" data-id="${esc(y.id)}" aria-current="${y===lage.typ}"><span>${esc(y.name)}<small>${esc(y.id)}${art(y)}${notizZu(t,y)?' · mit Notiz':''}</small></span><span class="st">${[0,1,2].map(d=>{
       const s=stand(t,y,d),neu=geaendert(t,y,d),w=`${STUFEN[d]}: ${WORT[s]||s}${neu?', seitdem geändert':''}`;
       return `<i class="${s}${neu?' neu':''}" role="img" aria-label="${w}" title="${w}">${s==='gut'?'✓':s==='ueber'?'!':STUFEN[d][0]}</i>`}).join('')}</span></button>`;
   }
@@ -74,19 +76,23 @@ function beispiel(){
   $('kasten').innerHTML=x.kasten.map(s=>`<li>${s}</li>`).join('');$('tipp').innerHTML=x.tipp;$('achtung').innerHTML=x.achtung;
 }
 function urteilZeigen(){
-  const {thema:t,typ:y,d}=lage,e=daten[hier()];
-  $('gut').setAttribute('aria-pressed',e?.urteil==='gut');$('ueber').setAttribute('aria-pressed',e?.urteil==='ueber');
+  const {thema:t,typ:y,d,alle}=lage,e=daten[hier()],a=daten[key(t,y,'alle')]?.notiz,u=alle?([0,1,2].every(i=>stand(t,y,i)===stand(t,y,0))?stand(t,y,0):''):stand(t,y,d);
+  $('gut').setAttribute('aria-pressed',u==='gut');$('ueber').setAttribute('aria-pressed',u==='ueber');
+  $('gilt').innerHTML=['Nur '+STUFEN[d],'Alle drei Stufen'].map((s,i)=>`<button type="button" data-i="${i}" aria-pressed="${!!i===alle}">${s}</button>`).join('');
+  $('notizZu').textContent=`${y.id}, ${alle?'alle drei Stufen':STUFEN[d]}`;
+  $('auch').textContent=!alle&&a?'Für alle drei Stufen notiert: '+a:'';
   $('alt').hidden=!geaendert(t,y,d);
   $('stufen').innerHTML=STUFEN.map((s,i)=>`<button type="button" data-d="${i}" aria-pressed="${i===d}">${s}${{gut:' ✓',ueber:' !'}[stand(t,y,i)]||''}</button>`).join('');
   if(gezeigt!==hier()||document.activeElement!==$('notiz'))$('notiz').value=e?.notiz||'';
   gezeigt=hier();
 }
 function zeige(neu){
-  notizFertig();
+  notizFertig();$('danach').hidden=true;
+  if(neu.typ&&neu.typ!==lage.typ)lage.alle=false;
   Object.assign(lage,neu);if(!neu.zufall)lage.zufall=zufall();
   const y=lage.typ;
   $('name').textContent=y.name;$('wo').textContent=`${y.id} · ${y.bereich}${art(y)}`;
-  $('notizZu').textContent=`${y.id} ${STUFEN[lage.d]}`;$('tr').setAttribute('aria-pressed',lage.tr);
+  $('tr').setAttribute('aria-pressed',lage.tr);
   beispiel();urteilZeigen();liste();
 }
 /* Eigener Eintrag im Verlauf, damit „Zurück“ am Handy zur Liste führt */
@@ -107,21 +113,29 @@ function schritt(r,offen){
 }
 function bewerte(u){
   if(!bereit){$('meld').textContent='Einen Moment, deine Bewertungen laden noch.';return}
-  const {thema:t,typ:y,d}=lage,e=daten[hier()],weg=e?.urteil===u&&!geaendert(t,y,d),wer=`${y.id} ${STUFEN[d]}`;
+  const {thema:t,typ:y,d,alle}=lage,ds=alle?[0,1,2]:[d],weg=ds.every(i=>stand(t,y,i)===u&&!geaendert(t,y,i)),wer=y.id+(alle?', alle Stufen':' '+STUFEN[d]);
   notizFertig();
-  setze(t,y,d,{urteil:weg?'':u,spur:spur(t,y,d),beispiel:{zufall:lage.zufall,tr:lage.tr}});
+  for(const i of ds)setze(t,y,i,{urteil:weg?'':u,spur:spur(t,y,i),beispiel:{zufall:lage.zufall,tr:lage.tr}});
   if(!weg&&u==='gut'){schritt(1,true);$('meld').textContent=`${wer}: gut. Weiter mit ${lage.typ.id} ${STUFEN[lage.d]}.`;return}
   urteilZeigen();liste();
-  $('meld').textContent=weg?`${wer} ist wieder offen.`:`${wer}: überarbeiten. Was soll anders werden?`;
-  if(!weg){$('notiz').scrollIntoView({block:'center'});$('notiz').focus({preventScroll:true})}
+  $('meld').textContent=weg?`${wer} ist wieder offen.`:`${wer}: überarbeiten.`;
+  $('danach').hidden=weg;
 }
 let uhr=0;
 function notizFertig(){
   clearTimeout(uhr);if(!uhr)return;uhr=0;
-  const {thema:t,typ:y,d}=lage;setze(t,y,d,{notiz:$('notiz').value,beispiel:daten[hier()]?.beispiel||{zufall:lage.zufall,tr:lage.tr}});
+  const {thema:t,typ:y,alle}=lage,d=alle?'alle':lage.d;setze(t,y,d,{notiz:$('notiz').value,beispiel:daten[hier()]?.beispiel||{zufall:lage.zufall,tr:lage.tr}});liste();
 }
 $('notiz').oninput=()=>{clearTimeout(uhr);uhr=setTimeout(()=>{notizFertig();$('meld').textContent='Notiz gespeichert.'},900)};
-$('notiz').onblur=notizFertig;addEventListener('pagehide',notizFertig);document.addEventListener('visibilitychange',()=>{if(document.hidden)notizFertig()});
+/* Tastatur am Handy: „Fertig“ oder ein Wisch außerhalb des Notizfelds schließt sie */
+const tippt=an=>document.body.classList.toggle('tippt',an);
+$('notiz').onfocus=()=>tippt(true);$('notiz').onblur=()=>{notizFertig();tippt(false)};
+$('fertig').onpointerdown=e=>e.preventDefault();$('fertig').onclick=()=>$('notiz').blur();
+document.addEventListener('touchmove',e=>{if(e.target!==$('notiz')&&document.activeElement===$('notiz'))$('notiz').blur()},{passive:true});
+$('gilt').onclick=e=>{const b=e.target.closest('button');if(!b)return;notizFertig();lage.alle=b.dataset.i==='1';$('danach').hidden=true;$('meld').textContent='';urteilZeigen()};
+$('schreiben').onclick=()=>{$('notiz').scrollIntoView({block:'center'});$('notiz').focus({preventScroll:true})};
+$('offen').onclick=()=>{$('meld').textContent='';schritt(1,true)};
+addEventListener('pagehide',notizFertig);document.addEventListener('visibilitychange',()=>{if(document.hidden)notizFertig()});
 $('gut').onclick=()=>bewerte('gut');$('ueber').onclick=()=>bewerte('ueber');
 $('weiter').onclick=()=>{$('meld').textContent='';schritt(1)};$('vor').onclick=()=>{$('meld').textContent='';schritt(-1)};
 $('los').onclick=()=>{lage.d=2;const l=reihe();lage.typ=l[l.length-1].typ;schritt(1,true)||($('stand').textContent='In dieser Auswahl ist nichts mehr offen.')};
