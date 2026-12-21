@@ -50,9 +50,14 @@ function check(t,quad){
   if(quad){
     if(table)eq(table.ys,table.xs.map(f));
     switch(typ){
-      case 'A01':{const factor=[2,k+1,1+k/2][l];return eq(v,[factor*n*(factor*k),factor**2])}
       case 'A03':case 'H01':case 'B11':return eq(graph.curves[v==='A'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
       case 'A07':return eq(v,f(1)-2*f(0)+f(-1));
+      case 'A01':{
+        const z=[...q.replace(/\{,\}/g,'.').matchAll(/\$(?:k=)?([\d.]+)\$/g)].map(m=>+m[1]);
+        if(l===0){const [x,y=x]=z;return eq(v,[x*y,4*x*y,4])}
+        if(l===1){assert(z[2]>1);return eq(v,[z[0]*z[2]*z[1]*z[2],z[0]*z[1]])}
+        assert(v>1&&sol.at(-1).includes('positiv'));return eq(z[0]*v*v,z[1]);
+      }
       case 'B08':assert(v.length>=3);return v.forEach(([x,y])=>eq(y,A*(x-U)**2-Math.sign(A)*Math.abs(V)));
       case 'B10':return eq(v,graph.curves[0].slice(1));
       case 'B12':case 'B13':return [-2,1,3].forEach(x=>eq(v[0]*(x-v[1])**2+v[2],typ==='B12'?f(x-U)+V:pos?-f(x):f(-x)));

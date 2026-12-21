@@ -2252,9 +2252,16 @@ function vertiefung(R,typ,l,tr,teil=0){
   Object.assign(giv,{U,V,A,pos});
   switch(typ){
     case 'A01':{
-      const m=l===0?2:l===1?k+1:k/2+1;
-      return out('Ein Rechteck ist '+n+' cm lang und '+k+' cm breit. Beide Seiten werden mit '+M(N(m))+' multipliziert. Berechne die neue Fläche und ihren Faktor gegenüber vorher.',
-        [n*k*m*m,m*m],M('A='+n+'\\cdot '+k+'='+n*k)+' cm²',M('A_{neu}='+N(m*n)+'\\cdot '+N(m*k)+'='+N(n*k*m*m))+' cm²','Faktor '+M(par(m)+'^2='+N(m*m)));
+      const L=int(2,l?9:6),B=int(1,Math.min(l?L-1:L,l?5:4)),F=L*B,wert=l===2?pick([1.5,2,2.5,3,4]):int(2,5),kaestchen=x=>M(x)+' Kästchen';
+      Object.assign(giv,{L,B,m:wert});
+      if(!l)return out((L===B?'Ein Quadrat ist '+kaestchen(L)+' breit.':'Ein Rechteck ist '+kaestchen(L)+' lang und '+kaestchen(B)+' breit.')+' Alle Seiten werden verdoppelt. Aus wie vielen Kästchen besteht es vorher und nachher? Wie oft passt das alte in das neue hinein?',
+        [F,4*F,4],'Vorher: '+M(L+'\\cdot '+B+'='+F)+' Kästchen','Nachher: '+M(2*L+'\\cdot '+2*B+'='+4*F)+' Kästchen',M(4*F+':'+F+'=4'),'Das alte passt viermal hinein. Die Fläche ist viermal so groß.');
+      if(l===1)return out('Ein Rechteck ist '+M(L)+' cm lang und '+M(B)+' cm breit. Beide Seiten werden mit '+M('k')+' multipliziert. Berechne die Fläche für '+M('k='+wert)+'. Gib dann die Fläche '+M('A(k)')+' für jedes '+M('k')+' an.',
+        [F*wert*wert,F],'Seiten für '+M('k='+wert)+': '+M(wert+'\\cdot '+L+'='+wert*L)+' cm und '+M(wert+'\\cdot '+B+'='+wert*B)+' cm',M('A('+wert+')='+wert*L+'\\cdot '+wert*B+'='+F*wert*wert)+' cm²',
+        'Seiten für jedes '+M('k')+': '+M(coef(L)+'k')+' und '+M(coef(B)+'k'),M('A(k)='+coef(L)+'k\\cdot '+coef(B)+'k='+coef(F)+'k^2'));
+      const A0=Number.isInteger(wert)?int(3,15):4*int(1,6),A1=A0*wert*wert;Object.assign(giv,{A0,A1});
+      return {...out('Ein Rechteck hat eine Fläche von '+M(A0)+' cm². Beide Seiten werden mit '+M('k')+' multipliziert. Danach ist die Fläche '+M(N(A1))+' cm² groß. Bestimme '+M('k')+'. Begründe, warum es nur eine Lösung gibt.',
+        wert,'Die Fläche wächst mit '+M('k^2')+':',M(N(A1)+'='+A0+'k^2\\quad | :'+A0),M(N(wert*wert)+'=k^2\\quad | \\sqrt{\\phantom{x}}'),M('k_1='+N(wert)+',\\quad k_2='+N(-wert)),'Eine Länge ist nie negativ, deshalb muss '+M('k')+' positiv sein. Also '+M('k='+N(wert))+'.'),tip:'Mit welcher Zahl wächst die Fläche, wenn beide Seiten mit $k$ multipliziert werden?'};
     }
     case 'A03':case 'B11':case 'H01':{
       const story=typ==='H01',match=typ==='B11', z=story?-Math.abs(A):A;
@@ -3308,6 +3315,7 @@ var KASTEN = {
   A02: d => d === 2 ? ['Linear heißt: Der Faktor vor $x^2$ ist null. Setze die Klammer vor $x^2$ gleich null.', 'Löse nach $k$ auf.'] : ['Löse Klammern auf und fasse zusammen. Bleibt ein $x^2$ übrig, ist die Funktion quadratisch.', 'Fällt $x^2$ weg, ist sie linear.'],
   A04: ['Quadriere jeden $x$-Wert mit Vorzeichen: $(-3)^2=9$.', 'Gleich weit links und rechts von $0$ steht derselbe Wert.'],
   A05: d => (d ? ['Nimm den Scheitelpunkt $S(0|0)$ und je zwei Stellen links und rechts davon: $-2$, $-1$, $1$, $2$. Bei einer steilen Parabel besser $-1$, $-0{,}5$, $0{,}5$, $1$.'] : ['Setze jeden $x$-Wert ein. Links und rechts vom Scheitelpunkt $S(0|0)$ stehen dieselben Werte.']).concat('Quadriere zuerst, multipliziere dann mit dem Faktor vor $x^2$.', 'Trage die Punkte ein und verbinde sie ohne Lineal zu einer glatten Kurve.'),
+  A01: d => [['Zähle die Kästchen: Länge mal Breite.', 'Verdopple beide Seiten und zähle noch einmal.', 'Teile die neue Anzahl durch die alte.'], ['Multipliziere beide Seiten mit $k$ und berechne dann die Fläche.', 'Für jedes $k$: Schreibe beide Seiten mit $k$ auf und multipliziere sie. Dabei entsteht $k^2$.'], ['Beide Seiten wachsen mit $k$, die Fläche wächst mit $k^2$.', 'Stelle die Gleichung nach $k^2$ um und ziehe die Wurzel.', 'Überlege, welche der beiden Lösungen zu einer Länge passt.']][d],
   A06: ['Ziehe von jedem Wert den vorigen ab. Bei einer Geraden ist die Änderung immer gleich.', 'Bei einer Parabel ändert sich die Änderung von Schritt zu Schritt.'],
   A08: ['Setze die Zahl für jedes $x$ ein, negative Zahlen in Klammern.', 'Reihenfolge: Klammer, Quadrat, mal, dann plus oder minus.'],
   A09: ['Setze die $x$-Koordinate des Punktes ein und vergleiche das Ergebnis mit der $y$-Koordinate.', 'Gleich: Der Punkt liegt auf dem Graphen. Verschieden: Er liegt nicht darauf.'],
@@ -4271,10 +4279,27 @@ function rahmenBild(b,fertig){
     +t(170,U+26,'Bild und Rahmen: '+b.F+' cm²',{a:'middle',...g})),
     text:MTZ.text('Breite und Höhe des Bildes und die Fläche von Bild und Rahmen zusammen.','die Breite x des Rahmens. Sie ist überall gleich.','Wie breit und wie hoch ist alles zusammen? Schreibe beides mit x.','Die Skizze ist nicht maßstabsgetreu. Wie breit der Rahmen ist, zeigt erst deine Rechnung.')};
 }
+// Rechteck vorher und nachher (A01). Das zweite ist immer doppelt so groß gezeichnet, maßstäblich ist es nur auf Basis.
+function rechtecke(l,g,fertig){
+  const {C,t,strich}=MTZ,[L,B]=l===2?[3,2]:[g.L,g.B],z=Math.min(52/L,50/B),U=156,o={c:C.rot,f:1,a:'middle'},r={c:C.gruen,f:1},de=x=>String(x).replace('.',',');
+  const [vor,nach]=l===2?[g.A0+' cm²',de(g.A1)+' cm²']:l?['','A(k) = '+(fertig?(L*B===1?'':L*B)+'k²':'?')]:[(fertig?L*B:'?')+' Kästchen',(fertig?4*L*B:'?')+' Kästchen'];
+  const bild=(x,f,oben,breit,hoch)=>{
+    const w=L*z*f,h=B*z*f;let s=`<rect x="${x}" y="${U-h}" width="${w}" height="${h}" fill="#eef6ea" stroke="${C.blau}" stroke-width="3"/>`;
+    if(!l&&(f===1||fertig)){for(let i=1;i<L*f;i++)s+=strich(x+i*z,U-h,x+i*z,U,C.grau,1);for(let i=1;i<B*f;i++)s+=strich(x,U-i*z,x+w,U-i*z,C.grau,1)}
+    if(!l&&f===2&&fertig)s+=strich(x+w/2,U-h,x+w/2,U,C.blau,2.5)+strich(x,U-h/2,x+w,U-h/2,C.blau,2.5);
+    return s+(oben?t(x+w/2,U-h-9,oben,l===2?{...r,a:'middle'}:o):'')+(breit?t(x+w/2,U+20,breit,{...r,a:'middle'}):'')+(hoch?t(x-8,U-h/2+6,hoch,{...r,a:'end'}):'');
+  };
+  const e=l?' cm':'',text=l===2?MTZ.text('die Fläche vorher und nachher.','der Faktor k, mit dem beide Seiten multipliziert werden.','Wie oft steckt k in der neuen Fläche?','Die Skizze ist nicht maßstabsgetreu. Den Faktor zeigt erst deine Rechnung.')
+    :MTZ.text('die beiden Seiten vorher. Nachher ist jede Seite '+(l?'mit k multipliziert.':'doppelt so lang.'),l?'die Fläche nachher, geschrieben mit k.':'die Anzahl der Kästchen vorher und nachher.',l?'Wie lang sind die neuen Seiten? Schreibe beide mit k.':'Wie oft passt das kleine in das große hinein?',l?undefined:'Alle Kästchen sind gleich groß.');
+  return {svg:MTZ.svg(l===2?186:184,'Zwei ähnliche Rechtecke, links vorher, rechts nachher. '+(fertig?'Die Ergebnisse stehen dabei.':'Das Ergebnis ist gesucht.'),
+    bild(l===2?50:52,1,vor,l===2?'':L+e,l===2?'':B+e)+bild(200,2,nach,l===2?'':l?'k · '+L+e:fertig?2*L:'doppelt',l===2?'':l?'k · '+B+e:fertig?2*B:'doppelt')
+    +(l===2?t(150,U+26,fertig?'k = '+de(g.m):'k = ?',o):'')),text};
+}
 function skizzeZu(t,fertig){
   const g=t.giv;
   if(t.bruecke)return {svg:brueckenBild(t.bruecke,fertig),text:brueckenText(t.bruecke)};
   switch(t.typ){
+    case 'A01':return rechtecke(t.l,g,fertig);
     case 'H12':{
       if(t.l===2)return MTZ.zaun(g.Z,fertig,'Mauer',{x:g.x,y:g.Z-3*g.x});
       const s=MTZ.zaun(4*(2*g.n+g.k),fertig,'Mauer');

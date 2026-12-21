@@ -30,9 +30,16 @@ function vertiefung(R,typ,l,tr,teil=0){
   Object.assign(giv,{U,V,A,pos});
   switch(typ){
     case 'A01':{
-      const m=l===0?2:l===1?k+1:k/2+1;
-      return out('Ein Rechteck ist '+n+' cm lang und '+k+' cm breit. Beide Seiten werden mit '+M(N(m))+' multipliziert. Berechne die neue Fläche und ihren Faktor gegenüber vorher.',
-        [n*k*m*m,m*m],M('A='+n+'\\cdot '+k+'='+n*k)+' cm²',M('A_{neu}='+N(m*n)+'\\cdot '+N(m*k)+'='+N(n*k*m*m))+' cm²','Faktor '+M(par(m)+'^2='+N(m*m)));
+      const L=int(2,l?9:6),B=int(1,Math.min(l?L-1:L,l?5:4)),F=L*B,wert=l===2?pick([1.5,2,2.5,3,4]):int(2,5),kaestchen=x=>M(x)+' Kästchen';
+      Object.assign(giv,{L,B,m:wert});
+      if(!l)return out((L===B?'Ein Quadrat ist '+kaestchen(L)+' breit.':'Ein Rechteck ist '+kaestchen(L)+' lang und '+kaestchen(B)+' breit.')+' Alle Seiten werden verdoppelt. Aus wie vielen Kästchen besteht es vorher und nachher? Wie oft passt das alte in das neue hinein?',
+        [F,4*F,4],'Vorher: '+M(L+'\\cdot '+B+'='+F)+' Kästchen','Nachher: '+M(2*L+'\\cdot '+2*B+'='+4*F)+' Kästchen',M(4*F+':'+F+'=4'),'Das alte passt viermal hinein. Die Fläche ist viermal so groß.');
+      if(l===1)return out('Ein Rechteck ist '+M(L)+' cm lang und '+M(B)+' cm breit. Beide Seiten werden mit '+M('k')+' multipliziert. Berechne die Fläche für '+M('k='+wert)+'. Gib dann die Fläche '+M('A(k)')+' für jedes '+M('k')+' an.',
+        [F*wert*wert,F],'Seiten für '+M('k='+wert)+': '+M(wert+'\\cdot '+L+'='+wert*L)+' cm und '+M(wert+'\\cdot '+B+'='+wert*B)+' cm',M('A('+wert+')='+wert*L+'\\cdot '+wert*B+'='+F*wert*wert)+' cm²',
+        'Seiten für jedes '+M('k')+': '+M(coef(L)+'k')+' und '+M(coef(B)+'k'),M('A(k)='+coef(L)+'k\\cdot '+coef(B)+'k='+coef(F)+'k^2'));
+      const A0=Number.isInteger(wert)?int(3,15):4*int(1,6),A1=A0*wert*wert;Object.assign(giv,{A0,A1});
+      return {...out('Ein Rechteck hat eine Fläche von '+M(A0)+' cm². Beide Seiten werden mit '+M('k')+' multipliziert. Danach ist die Fläche '+M(N(A1))+' cm² groß. Bestimme '+M('k')+'. Begründe, warum es nur eine Lösung gibt.',
+        wert,'Die Fläche wächst mit '+M('k^2')+':',M(N(A1)+'='+A0+'k^2\\quad | :'+A0),M(N(wert*wert)+'=k^2\\quad | \\sqrt{\\phantom{x}}'),M('k_1='+N(wert)+',\\quad k_2='+N(-wert)),'Eine Länge ist nie negativ, deshalb muss '+M('k')+' positiv sein. Also '+M('k='+N(wert))+'.'),tip:'Mit welcher Zahl wächst die Fläche, wenn beide Seiten mit $k$ multipliziert werden?'};
     }
     case 'A03':case 'B11':case 'H01':{
       const story=typ==='H01',match=typ==='B11', z=story?-Math.abs(A):A;
