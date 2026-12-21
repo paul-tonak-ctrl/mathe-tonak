@@ -35,6 +35,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
 | `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Klasse 8 Lineare Funktionen nutzt die `anim.js` aus `funktionen/` mit; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
+| `src/vorschau/pruefen/` | Prüfbereich für Paul (`index.html`, `seite.js`, je Thema ein Anschluss `<slug>.js`), siehe „Prüfbereich“ |
 | `build.js` | Baut `docs/index.html` und `docs/<klasse>/<slug>/index.html` für jedes fertige Thema; setzt `/*@include …*/`, `/*GEN*/`, `%BASE%`, `%PDF%` ein |
 | `docs/` | Fertige Website, dazu gemeinsam `katex/` (KaTeX 0.16.47 + Schriften) und `lib/` (pdf-lib, nur noch für die lokalen Umfrage-Skripte in `material/`, die Website lädt es nicht) |
 | `test/test.js` | Prüft Themenverzeichnis, Blattnummern mit Kennung und Version, die Bausteine (`test/shared/*.js`), ruft `test/themen/<slug>.js` jedes fertigen Themas auf und vergleicht mit `test/snapshots/` |
@@ -254,6 +255,17 @@ Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claud
 Die vollständige, nach Bereichen sortierte Liste steht in **`ROADMAP.md`** (Themen, Design, Technik, Funktionen für Schüler und Lehrkräfte, Umfrage Oberstufe, Datenschutz). Erledigtes dort abhaken, Neues dort eintragen.
 
 Vorgehen je neuem Thema: Paul legt seine Arbeitsblätter in `material/<slug>/` → Claude schreibt einen Steckbrief (Aufgabentypen, Stufen, Notation, Layout) → Paul korrigiert → Generatoren, Test, Seite.
+
+## Prüfbereich (Paul, 21.12.2026)
+
+Hier sieht Paul alle Aufgabentypen didaktisch durch, auch am Handy. Nur für Paul, nicht für Schüler, nicht auf GitHub Pages.
+
+- **Private Claude-Seite „Aufgaben prüfen“:** https://claude.ai/artifact/AALFKwJizkhtveuFNJzn17 (slug `4a2fcda2-7735-4a73-8502-756fcb6322f2`). Nie freigeben oder öffentlich machen, außer Paul will es. Bisher nur Quadratische Funktionen (Klasse 9).
+- **Bewertungen lesen:** Datenbank der Seite, Sammlung `bewertungen` (`db_query` mit `urteil` = `ueber`, alle Notizen mit `db_list`). Schlüssel `<slug>_<typ>_<Stufe 0–2>`, Felder `urteil` (`gut`, `ueber` oder leer), `notiz`, `spur`, `beispiel` (`zufall`, `tr` für `MT.oneTask`). Notizen nicht ins Repository kopieren, es ist öffentlich.
+- **Nach dem Überarbeiten** das Urteil nicht selbst ändern: Der Fingerabdruck (`spur`) aus Beispielen, Kasten und Tipp passt nicht mehr, und die Seite zeigt „seitdem geändert“. Paul sieht noch einmal nach. Änderungen nur an der Zeichnung erkennt der Fingerabdruck nicht.
+- **Neu hochladen:** `node build.js`, dann `docs/vorschau/pruefen/index.html` mit `publish_files` auf denselben slug. Die Bewertungen bleiben. Deshalb Typ-Kennungen nie umbenennen.
+- **Lokal ansehen:** `/vorschau/pruefen/`, dort bleiben Bewertungen nur im Browser.
+- **Neues Thema:** Anschluss nach dem Muster `quadratische-funktionen.js` schreiben und in `index.html` einbinden. Zeichnungen kommen über `/*@auszug …*/` (siehe `build.js`) direkt aus der `app.html` des Themas. `kern` ist freiwillig, ohne das Feld fehlt die Auswahl „Kern oder Zusatz“.
 
 ## Gemeinsame Dateien
 

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aufgaben prüfen</title>
+<meta name="claude:search" content="Prüfbereich für die Aufgabengeneratoren von mathe-tonak. Zeigt zu jedem Aufgabentyp Beispiele mit Lösung in drei Stufen, die als gut oder überarbeiten bewertet und mit einer Notiz versehen werden. Checkliste, Review, Quadratische Funktionen.">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151d);--flaeche:light-dark(#eef2f7,#1a222e);--ink:light-dark(#14171f,#eef1f6);--leise:light-dark(#556072,#a5b0c0);--linie:light-dark(#d3dae4,#303b4b);--blau:light-dark(#22598f,#8dbdf2);--voll:#2a65a8;--gut:light-dark(#14685b,#6fd0bd);--gutv:#14685b;--rot:light-dark(#a83606,#ffa27a);--rotv:#a83606}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
+button,select,textarea{font:inherit;color:inherit}
+button,select{min-height:44px;border:1px solid var(--linie);border-radius:8px;background:var(--bg);padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+h1{font-size:1.5rem;line-height:1.2;margin:0}h2{font-size:1.4rem;line-height:1.2;margin:0}h3{font-size:1rem;margin:0 0 6px}
+.kopf{padding:16px 0 10px}.kopf p{margin:4px 0 8px;color:var(--leise)}
+.balken{height:8px;border-radius:4px;background:var(--flaeche);overflow:hidden}.balken i{display:block;height:100%;width:0;background:var(--gutv)}
+.rahmen{max-width:1240px;margin:auto;padding:0 16px}
+.warn{background:var(--rotv);color:#fff;padding:10px 16px;margin:0}
+.filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.filter label{font-size:.85rem;color:var(--leise)}.filter select{width:100%;display:block}
+.los{width:100%;background:var(--voll);color:#fff;border-color:var(--voll);font-weight:600}
+#liste h3{margin:18px 0 0;padding-bottom:4px;border-bottom:1px solid var(--linie);color:var(--leise)}
+.z{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--linie);border-radius:0;padding:8px 4px;background:none}
+.z small{display:block;color:var(--leise)}.z[aria-current=true]{background:var(--flaeche)}
+.st{display:flex;gap:4px}.st i{font-style:normal;font-size:.8rem;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--linie);color:var(--leise)}
+.st .gut{background:var(--gutv);border-color:var(--gutv);color:#fff}.st .ueber{background:var(--rotv);border-color:var(--rotv);color:#fff}.st .neu{outline:2px dashed var(--ink);outline-offset:1px}
+.wahl{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.wahl.drei button{flex:1;padding:0 6px}.wahl button[aria-pressed=true]{background:var(--voll);border-color:var(--voll);color:#fff;font-weight:600}
+.unter{color:var(--leise);margin:4px 0 0}
+.blatt{display:grid;gap:14px}
+.papier{background:#fff;color:#111;border:1px solid var(--linie);border-radius:8px;padding:12px;font-family:KaTeX_Main,"Times New Roman",serif;font-size:1.06rem;line-height:1.45;overflow-x:auto;color-scheme:light}
+.papier h3{font-family:system-ui,sans-serif;font-size:.9rem;color:#4a5768}.papier .katex{font-size:1.05em}
+.loes{color:#0f2a78}.loes>div>div,.loes>div{margin-bottom:5px}
+.papier svg.ks,.skz svg{max-width:100%;height:auto!important;display:block;margin:8px 0}.skz{max-width:420px}
+.papier table.wt{border-collapse:collapse;margin:8px 0;width:100%;max-width:380px;table-layout:fixed}.papier .wt td{border:1px solid #111;height:32px;text-align:center;padding:0}.papier .wt td .katex{font-size:.88em}.papier .wt td:first-child{font-weight:700}
+.wt .lv{visibility:hidden}.wt .lv.v{visibility:visible;color:#0f2a78}
+.info{background:var(--flaeche);border-radius:8px;padding:12px;margin-top:14px}.info p{margin:0 0 8px}.info p:last-child{margin:0}.info ol{margin:0 0 10px;padding-left:1.4em}
+.info .katex{font-size:1.05em;white-space:normal}
+details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--blau);font-weight:600}
+.urteil{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--linie);padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin-top:16px;z-index:2}
+.urteil .p{display:grid;grid-template-columns:1fr 1fr;gap:8px}.urteil button{min-height:50px;font-weight:600}
+#gut{color:var(--gut);border-color:currentColor}#ueber{color:var(--rot);border-color:currentColor}
+#gut[aria-pressed=true]{background:var(--gutv);color:#fff}#ueber[aria-pressed=true]{background:var(--rotv);color:#fff}
+#meld{min-height:1.5em;font-size:.9rem;color:var(--leise);margin:0 0 6px}
+.geaendert{color:var(--rot);font-weight:600;margin:6px 0 0}
+label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-height:92px;padding:10px;border:1px solid var(--linie);border-radius:8px;background:var(--bg);margin-top:6px;resize:vertical}
+.fuss{display:flex;gap:8px;margin-top:10px}.fuss button{flex:1}
+@media(max-width:899px){.zeigt-typ .links,body:not(.zeigt-typ) .rechts{display:none}}
+@media(min-width:900px){.rahmen{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px}.links{position:sticky;top:0;height:100vh;overflow-y:auto;padding:0 6px 20px 0}.rechts{padding-top:16px}#zurListe{display:none}.blatt{grid-template-columns:1fr 1fr;align-items:start}}
+</style>
+</head>
+<body>
+<p class="warn" id="warn" role="status" hidden></p>
+<div class="rahmen">
+<section class="links" aria-label="Liste">
+  <div class="kopf"><h1>Aufgaben prüfen</h1><p id="stand">Bewertungen werden geladen …</p><div class="balken" aria-hidden="true"><i id="balken"></i></div></div>
+  <button type="button" class="los" id="los">Nächste offene Aufgabe</button>
+  <div class="filter">
+    <label id="lThema">Thema<select id="fThema"></select></label>
+    <label>Bereich<select id="fBereich"></select></label>
+    <label>Stand<select id="fStand"><option value="">Alle</option><option value="offen">Offen</option><option value="ueber">Überarbeiten</option><option value="gut">Gut</option><option value="neu">Seitdem geändert</option></select></label>
+    <label id="lKern">Kern oder Zusatz<select id="fKern"><option value="">Beides</option><option value="1">Kern</option><option value="0">Zusatz</option></select></label>
+  </div>
+  <div id="liste"></div>
+</section>
+<main class="rechts">
+  <button type="button" id="zurListe" style="margin-top:12px">Zur Liste</button>
+  <div style="margin-top:14px"><h2 id="name" tabindex="-1"></h2><p class="unter" id="wo"></p><p class="geaendert" id="alt" hidden>Die Aufgabe wurde seit deiner Bewertung geändert. Bitte noch einmal ansehen.</p></div>
+  <div class="wahl drei" id="stufen" role="group" aria-label="Stufe"></div>
+  <div class="blatt"><section class="papier"><h3>Aufgabe</h3><div id="aufgabe"></div></section><section class="papier"><h3>Lösung</h3><div class="loes" id="loesung"></div></section></div>
+  <div class="wahl"><button type="button" id="frisch">Neues Beispiel</button><button type="button" id="tr" aria-pressed="false">Mit Taschenrechner</button></div>
+  <details id="dSkizze"><summary>Skizze aus der Hilfe</summary><div class="papier" id="skizze"></div></details>
+  <div class="info"><h3>So gehst du vor</h3><ol id="kasten"></ol><p><b>Tipp:</b> <span id="tipp"></span></p><p><b>Achtung:</b> <span id="achtung"></span></p></div>
+  <label class="no" for="notiz">Notiz zu <span id="notizZu"></span></label>
+  <textarea id="notiz" disabled placeholder="Zum Einsprechen das Mikrofon auf der Tastatur antippen"></textarea>
+  <div class="fuss"><button type="button" id="vor">Zurück</button><button type="button" id="weiter">Weiter</button></div>
+  <div class="urteil"><p id="meld" role="status"></p><div class="p"><button type="button" id="gut">Gut</button><button type="button" id="ueber">Überarbeiten</button></div></div>
+</main>
+</div>
+<script src="katex/katex.min.js"></script>
+<script>
+/*@include themen.js*/
+/*@include shared/core.js*/
+/*@include shared/koord.js*/
+/*@include shared/terme.js*/
+</script>
+<script>
+{
+const {$,esc}=MTC;
+const THEMEN_PRUEFEN=[];
+/*@include vorschau/pruefen/quadratische-funktionen.js*/
+/*@include vorschau/pruefen/seite.js*/
+}
+</script>
+</body>
+</html>
