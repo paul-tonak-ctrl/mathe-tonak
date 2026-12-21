@@ -6,6 +6,7 @@
      name(typ, d),                           // Beschriftung in der Liste
      gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
      blatt(typ, d),                          // Übungsblatt dazu öffnen
+     sammelbar(typ), sammel([typ, …], d)     // freiwillig: ein gemeinsames Blatt aus allen Themen einer Schwierigkeit
      geleert() })                            // freiwillig: nach „Markierungen löschen“
    Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
    MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
@@ -64,6 +65,10 @@ function kasten() {
     L.slice(0, alle ? L.length : ZEIG).forEach(x => { neu('button', o.name(x[0], x[1]), 'mk-t').onclick = () => o.blatt(x[0], x[1]); });
     if (L.length > ZEIG) neu('button', alle ? 'Weniger zeigen' : 'Alle ' + L.length + ' zeigen', 'mk-k').onclick = () => { alle = !alle; kasten(); };
   }
+  if (o.sammel) ['Basis', 'Standard', 'Experte'].forEach((name, d) => {
+    const l = L.filter(x => x[1] === d && o.sammelbar(x[0])).map(x => x[0]);
+    if (l.length > 1) neu('button', 'Gemeinsames Blatt · ' + name, 'btn mk-g').onclick = () => o.sammel(l, d);
+  });
   if (k) neu('p', 'Das kannst du schon: ' + k + (k === 1 ? ' Thema' : ' Themen') + '.');
   if (nie) neu('p', 'Hattet ihr noch nicht: ' + nie + (nie === 1 ? ' Thema' : ' Themen') + '.');
   neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');

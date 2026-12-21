@@ -18,7 +18,15 @@ let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinand
 const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTQ.testAufgaben(wahl(),st.d,st.tr,1,zufall())[0];if(wt?t.q+JSON.stringify(t.giv)!==letzte:t.typ!==letzte.slice(0,3))break}letzte=wt?t.q+JSON.stringify(t.giv):t.typ;return aufgabe(t,true)}});
 /* Übungsblatt nur mit diesem Aufgabentyp */
 let testBlatt=-1;      // vom Testergebnis aus geöffnet: Das Ergebnis bleibt stehen, bis etwas anderes gewählt wird
-const blattZu=id=>{delete st.previous;st.choice=MT.byId[id].choice;st.seed=random();if(weg==='p'){controls();build()}else geh('p')};
+const blattZu=id=>{delete st.previous;delete st.wahl;st.choice=MT.byId[id].choice;st.seed=random();blattAuf()};
+/* Ein Blatt aus mehreren Kerntypen, das Grundlegende zuerst. Höchstens MAXWAHL Themen, sonst wird es zu lang */
+const blattAus=ids=>{
+  const l=MT.REIHENFOLGE.filter(id=>ids.includes(id)).slice(0,MT.MAXWAHL);if(l.length<2)return blattZu(l[0]);
+  delete st.previous;st.choice=0;st.wahl=l;st.c=Math.max(0,MT.CNT.findLastIndex(n=>n<=2*l.length));st.seed=random();blattAuf();
+};
+/* Am Handy stehen die Einstellungen über dem Blatt: dann gleich zum Blatt springen */
+const schmal=()=>innerWidth<=900;
+const blattAuf=()=>{if(weg==='p'){controls();build()}else geh('p');if(schmal())document.querySelector('main .bar').scrollIntoView();else scrollTo(0,0)};
 const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
   kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',
   aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.typ,x.a.d,+(x.stand==='ok')])),blatt:a=>{st.d=a.d;blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
@@ -68,30 +76,47 @@ $('ve').onclick=e=>{
   if(a==='blatt')blattZu(vT)
 };
 
-/* Übersicht: zu jedem Kernthema eine Beispielaufgabe zum Einschätzen, darunter Vorschläge zum Üben. Antworten landen in der Merkliste */
-let ueSeed=zufall();
+/* Übersicht: je Bereich ein Schritt mit drei Beispielaufgaben zum Einschätzen, am Ende ein eigenes Übungsblatt. Antworten landen in der Merkliste */
+let ueSeed=zufall(),ueS=0;                                       // ueS: Schritt 0 bis 5, 6 = Ergebnis
 const leer=t=>t.graph&&(t.graph.mode==='draw'||t.graph.blank);      // leeres Koordinatensystem zum Zeichnen: hier nicht nötig
+const ueTyp=i=>MT.UEBERSICHT.filter(id=>MT.byId[id].block===i+1),ueW=id=>MTM.wert(id,st.d);
+function ueNav(){
+  $('ue').querySelector('.te-n').innerHTML=MT.blocks.slice(1).map((n,i)=>{const da=ueTyp(i).every(id=>ueW(id)!==null);
+    return `<button type="button" data-s="${i}"${da?' class="da"':''}${i===ueS?' aria-current="step"':''} aria-label="${esc(n)}${da?', eingeschätzt':''}">${i+1}</button>`}).join('')+`<button type="button" class="erg" data-s="6"${ueS===6?' aria-current="step"':''}>Ergebnis</button>`;
+}
 function uebersicht(){
-  const kern=MT.types.filter(t=>t.kern),box=$('ue'),T={};
-  box.innerHTML='<h2 tabindex="-1">Das Wichtigste im Überblick</h2><p>Du musst hier nichts ausrechnen. Lies jede Aufgabe und schätze ein, ob du sie lösen könntest. Unten stehen dann Vorschläge, womit du anfängst.</p><p>Schwierigkeit: '+DIFF[st.d]+'</p>'+
-    MT.blocks.slice(1).map((n,i)=>'<h3>'+esc(n)+'</h3>'+kern.filter(t=>t.block===i+1).map((b,k)=>{
-      const t=T[b.id]=MT.oneTask(b.id,st.d,st.tr,ueSeed+997*k);
-      return `<div class="ue-a" data-u="${b.id}"><h4>${KM(b.name)}</h4><div class="ei-t">${frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
-    }).join('')).join('')+'<div class="ue-v ei-x" aria-live="polite"></div>';
+  const box=$('ue'),T={};
+  if(ueS===6)box.innerHTML='<nav class="te-n" aria-label="Schritte der Übersicht"></nav><h2 tabindex="-1">Dein Ergebnis</h2><div class="ue-v"></div>';
+  else box.innerHTML='<nav class="te-n" aria-label="Schritte der Übersicht"></nav><div class="ei-k"><span>Schritt '+(ueS+1)+' von 6 · '+DIFF[st.d]+'</span></div><h2 tabindex="-1">'+esc(MT.blocks[ueS+1])+'</h2>'+(ueS?'':'<p>Könntest du diese Aufgaben lösen? Du musst nichts ausrechnen, nur einschätzen.</p>')+
+    ueTyp(ueS).map((id,k)=>{
+      const b=MT.byId[id],t=T[id]=MT.oneTask(id,st.d,st.tr,ueSeed+997*k);
+      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
+    }).join('')+'<div class="ei-b">'+(ueS?'<button type="button" class="btn o" data-s="'+(ueS-1)+'">Zurück</button>':'')+'<button type="button" class="btn" data-s="'+(ueS+1)+'">'+(ueS===5?'Zum Ergebnis':'Weiter')+'</button></div>';
   box.querySelectorAll('.ue-a').forEach(e=>{
-    const id=e.dataset.u;MTM.knoepfe(e.querySelector('.mk-z'),{typ:id,d:st.d,titel:MT.byId[id].name},vorschlag);
+    const id=e.dataset.u;MTM.knoepfe(e.querySelector('.mk-z'),{typ:id,d:st.d,titel:MT.byId[id].name},ueNav);
     e.querySelector('details').ontoggle=x=>{const o=x.target.querySelector('.out');if(!o.innerHTML){o.innerHTML=helpFig(T[id],true)+'<div class="sol">'+solHTML(T[id].sol)+'</div>';if(!skizzeZu(T[id],true))bind(T[id],o)}};
   });
-  vorschlag();
+  ueNav();if(ueS===6)ergebnis();
 }
-function vorschlag(){
-  const L=MT.REIHENFOLGE,w=id=>MTM.wert(id,st.d),da=L.filter(id=>w(id)!==null).length,los=L.filter(id=>w(id)===0).slice(0,3),box=$('ue').querySelector('.ue-v');
-  box.innerHTML='<b>'+(los.length?'Damit fängst du am besten an':'Deine Vorschläge')+'</b><p>Eingeschätzt: '+da+' von '+L.length+'</p>'+
-    (los.length?'<div class="ei-b">'+los.map(id=>`<button type="button" class="btn" data-b="${id}">Übungsblatt: ${esc(MT.byId[id].name)}</button>`).join('')+'</div>':'<p>'+(da===L.length?'Es ist nichts mehr zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann stehen hier passende Übungsblätter.')+'</p>')+
-    (da?'<p>Stimmt deine Einschätzung? Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>':'');
+function ergebnis(){
+  const L=MT.UEBERSICHT,mit=w=>MT.REIHENFOLGE.filter(id=>ueW(id)===w&&(L.includes(id)||w===0)),los=mit(0),da=L.filter(id=>ueW(id)!==null).length,M=MT.MAXWAHL;
+  const liste=(name,l)=>l.length?'<h3>'+name+'</h3><p>'+l.map(id=>esc(MT.byId[id].name)).join(' · ')+'</p>':'';
+  $('ue').querySelector('.ue-v').innerHTML='<p>Eingeschätzt: '+da+' von '+L.length+' Aufgaben, '+DIFF[st.d]+'</p>'+
+    (los.length?'<div class="ei-x"><b>'+(los.length===1?'Dieses Thema übst':'Diese Themen übst')+' du noch</b><ul>'+los.map((id,i)=>'<li>'+esc(MT.byId[id].name)+(i>=M?' (nächstes Blatt)':'')+'</li>').join('')+'</ul>'+
+      '<div class="ei-b"><button type="button" class="btn" data-b="mein">Mein Übungsblatt erstellen</button></div>'+(los.length>M?'<p>Auf das Blatt kommen die ersten '+M+' Themen. Markiere sie danach mit „Kann ich“, dann kommen beim nächsten Blatt die übrigen dran.</p>':'')+'</div>'
+     :'<p>'+(da===L.length?'Du hast nichts zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann entsteht hier dein eigenes Übungsblatt.')+'</p>')+
+    liste('Das kannst du schon',mit(1))+liste('Das hattet ihr noch nicht',mit(2))+
+    '<h3>Stimmt deine Einschätzung?</h3><p>Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>';
 }
-$('zurUeb').onclick=()=>{ueSeed=zufall();geh('u');scrollTo(0,0);$('ue').querySelector('h2').focus({preventScroll:true})};
-$('ue').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='test')kurzerTest();else{blattZu(b.dataset.b);scrollTo(0,0)}};
+const ueHin=()=>{if(schmal()&&ueS)$('ue').scrollIntoView();else scrollTo(0,0);$('ue').querySelector('h2').focus({preventScroll:true})};
+function ueStart(){if(weg!=='u'){ueS=0;ueSeed=zufall();geh('u')}ueHin()}
+$('zurUeb').onclick=ueStart;
+$('ue').onclick=e=>{
+  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]');
+  if(s){ueS=+s.dataset.s;uebersicht();ueHin()}
+  else if(b&&b.dataset.b==='test')kurzerTest();
+  else if(b){blattAus(MT.REIHENFOLGE.filter(id=>ueW(id)===0))}
+};
 
 /* Einstellungen links, die nur zu diesen Wegen gehören; aufgerufen von controls() */
 function wegWahl(){
@@ -105,7 +130,7 @@ function geh(w){
   if(w===weg)return;
   if(weg==='p'){
     MTH.close();
-    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=block();if(b!==wb||o){wb=b;wt=o&&MTQ.TYP[o.id]?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
+    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=Math.max(0,block());if(b!==wb||o){wb=b;wt=o&&MTQ.TYP[o.id]?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
   }
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
@@ -116,7 +141,7 @@ function geh(w){
 function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
-  seg('sWeg',['Üben','Verstehen','Testen'],()=>weg==='v'?1:weg==='t'?2:0,i=>geh([uebWeg,'v','t'][i]));
+  seg('sWeg',['Üben','Verstehen','Testen','Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
   seg('sUeb',['Auf Papier','Am Bildschirm'],()=>'pb'.indexOf(weg),i=>geh('pb'[i]));
 }
 /* ?weg=uebersicht, ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &bereich=1 bis 6 oder &typ=E07 wählt die Aufgaben */

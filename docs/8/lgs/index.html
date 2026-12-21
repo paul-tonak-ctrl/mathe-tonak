@@ -409,16 +409,18 @@ function themeCtl() {
 /* Blattnummer mit Themen-Kennung: "1-482193" = Thema 1, Blatt 482193 (Generator-Version 1).
    Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
    Version 1 hat keinen Buchstaben, damit schon gedruckte Nummern gültig bleiben.
-   Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema). */
+   Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema).
+   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (bisher Quadratische Funktionen, Klasse 9). */
 const verChar = v => v > 1 ? String.fromCharCode(96 + v) : '';
 function fmtNr(themaId, code, ver) { return themaId + verChar(ver || 1) + '-' + code; }
 function parseNr(s) {
   s = String(s || '').trim().replace(/^#/, '');
-  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{6})$/i.exec(s);
+  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{10}|\d{6})$/i.exec(s);
   if (m && (m[2] || /[-–]/.test(s))) return { id: +m[1], ver: m[2] ? Math.max(1, m[2].toLowerCase().charCodeAt(0) - 96) : 1, code: m[3] };
   if (/[a-z]/i.test(s)) return null;
   const d = s.replace(/\D/g, '');
   if (d.length === 6) return { id: null, ver: 1, code: d };
+  if (d.length === 10) return { id: null, ver: 1, code: d };
   if (d.length === 7 || d.length === 8) return { id: +d.slice(0, d.length - 6), ver: 1, code: d.slice(-6) };
   return null;
 }
@@ -2345,8 +2347,8 @@ function typWahl(nr,types,one,set){
 }
 function auswahl(areas){
   const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&(!t.nurExperte||st.d===2));
-  seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{st.choice=areas[i][0];regen()});
-  typWahl('',types,one,t=>{st.choice=t?t.choice:b;regen()});
+  seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{delete st.wahl;st.choice=areas[i][0];regen()});
+  typWahl('',types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
 }
 const KASTEN={
   gleich:['Setze die beiden Terme für $y$ gleich.','Löse nach $x$ auf und setze den Wert in I ein.'],

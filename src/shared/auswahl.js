@@ -15,6 +15,6 @@ function typWahl(nr,types,one,set){
 }
 function auswahl(areas){
   const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&(!t.nurExperte||st.d===2));
-  seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{st.choice=areas[i][0];regen()});
-  typWahl('',types,one,t=>{st.choice=t?t.choice:b;regen()});
+  seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{delete st.wahl;st.choice=areas[i][0];regen()});
+  typWahl('',types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
 }
