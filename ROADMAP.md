@@ -20,7 +20,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **(P)** Exponentialfunktionen auf der privaten Prüfseite durchsehen, danach „Arbeite die Liste ab“
 - [ ] **(P)** Kernthemen für Lineare Gleichungssysteme und Ableitungen festlegen
 - [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge bei Exponentialfunktionen, Lineare Gleichungssysteme und Ableitungen, ausgearbeitete Stufen bei Ableitungen
-- [~] **Lineare Funktionen, Kern** (22.12.2026): 25 Kerntypen von Paul bestätigt, 75 Aufgaben mit Lösungsweg im Katalog, nachgerechnet. **(P)** Aufgaben und Stufen durchsehen und freigeben. Danach die vorhandenen Generatoren abgleichen, sechs decken ihren Typ nur teilweise ab (06, 27, 57, 63, 64, 66)
+- [~] **Lineare Funktionen, Kern** (22.12.2026): 25 Kerntypen von Paul bestätigt, 75 Aufgaben mit Lösungsweg im Katalog, nachgerechnet, von Paul freigegeben. Vergleich mit den Generatoren liegt lokal in `material/recherchen/lineare-funktionen/abgleich.md`: 41 von 75 Stufen passen, 26 anpassen, 8 fehlen. Als Nächstes bauen, sobald Exponentialfunktionen fertig ist. Dort vier Hilfen für 18 Experte vorsehen
 - [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Gebaut wird erst nach den fünf Themen in der nächsten Zeile.
 - [ ] **Reihenfolge der nächsten Themen (Vorschlag, Paul prüft)**: Quadratische Funktionen abschließen → Exponentialfunktionen → Lineare Gleichungssysteme → Lineare Funktionen → Ableitungen, danach Trigonometrie. Je Thema: Kernliste, Stufen, Bauen, Durchsicht im Prüfbereich, Liste abarbeiten
 
