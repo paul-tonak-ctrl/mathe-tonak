@@ -101,20 +101,20 @@ function check(t,quad){
         // a aus der gedruckten Tabelle: dividierte Differenzen, gleiche Schrittweite
         const {xs:X,ys:Y}=table,h=X[1]-X[0];assert(v);
         for(let i=2;i<X.length;i++){eq(X[i]-X[i-1],h);eq((Y[i]-2*Y[i-1]+Y[i-2])/(2*h*h),v)}
-        assert.equal(h===1,l<2);return assert.equal(q.includes('ersten Differenzen'),l===0);
+        assert.equal(h===1,l<2);assert(!/Differenz/.test(q+sol));return assert.equal(q.includes('Die Hälfte davon ist $a$'),l===0);
       }
       case 'B08':{
-        // Alles aus dem gedruckten Term: Punkte im Ausschnitt, auf Karolinien, Experte nur auf einer Seite.
+        // Alles aus dem gedruckten Term: Punkte im Ausschnitt, immer beide Seiten vom Scheitelpunkt.
         const g=lies(q.split('\n')[1])[1],[w,u,y]=graph.curves[0],F=graph.fenster,X=v.map(p=>p[0]);
-        assert(v.length>=(l===2?4:3));v.forEach(([x,z])=>{eq(z,g(x));assert(F?x>=F.x.min&&x<=F.x.max&&Math.abs(z)<=F.y.max:Math.abs(x)<=3.5&&Math.abs(z)<=5)});eq(g(u),y);
-        assert.equal(!!graph.vor,l===0);eq(v.length,[7,5,4][l]);if(l<2)eq(F.x.step||1,F.y.step||1),eq(F.x.box,F.y.box);
+        assert(v.length>=(l===2?4:3));v.forEach(([x,z])=>{eq(z,g(x));assert(F?x>=F.x.min&&x<=F.x.max&&z>=F.y.min&&z<=F.y.max:Math.abs(x)<=3.5&&Math.abs(z)<=5)});eq(g(u),y);
+        assert.equal(!!graph.vor,l===0);eq(v.length,[7,5,7][l]);assert(!graph.bereich);X.forEach(x=>assert(X.includes(2*u-x)));if(l<2)eq(F.x.step||1,F.y.step||1),eq(F.x.box,F.y.box);
         // Jede Zeile beginnt beim Scheitelpunkt: s zur Seite, a mal s².
-        sol.slice(1).forEach((z,i)=>{eq(+z.match(/^\$(\d)\$ zur Seite/)[1],i+1);eq(+z.match(/\^2=([^$]+)\$/)[1].replace('{,}','.'),w*(i+1)**2)});assert.equal(Math.abs(w)===1||l===2,l!==1);
-        if(l===2){assert(F.x.step===1&&F.y.step===2);const re=q.includes('rechts vom');assert(X.every(x=>re?x>=u:x<=u)&&graph.bereich[0][re?0:1]===u)}
+        sol.slice(1).forEach((z,i)=>{eq(+z.match(/^\$(\d)\$ zur Seite/)[1],i+1);eq(+z.match(/\^2=([^$]+)\$/)[1].replace('{,}','.'),w*(i+1)**2)});assert([[1],[-1,2,-2,.5,-.5],[1,-1,2,-2]][l].includes(w));
+        if(l===2)assert(F.x.step===1&&F.y.step===2);
         return;
       }
       case 'B10':{
-        const [w,x,y]=graph.curves[0],F=graph.fenster,g=lies(q.match(/\$(?:f\(x\)|y)=[^$]+\$/)[0])[1],z=sol.join(' ');
+        const [w,x,y]=graph.curves[0],F=graph.fenster;assert(l===2||Math.abs(w)===1);const g=lies(q.match(/\$(?:f\(x\)|y)=[^$]+\$/)[0])[1],z=sol.join(' ');
         [0,1,2].forEach(i=>eq(g(i),w*(i-x)**2+y));eq(v,[x,y]);
         for(const [c,p] of [[F.x,x],[F.y,y]]){assert(c.min<0&&c.max>0&&c.min<p&&p<c.max);eq(Math.round(c.min/c.step),c.min/c.step)}
         assert.equal(x===0||y===0,l===0);assert(x||y);assert.equal(F.x.step,F.y.step);assert(l===2?[1,.5].includes(F.x.step)&&!/\(x[+-]/.test(q):F.x.step===1);
@@ -123,9 +123,10 @@ function check(t,quad){
         return;
       }
       case 'B11':{
-        // Die Zuordnung im Lösungssatz muss zu den gezeichneten Kurven passen.
-        const T=sol.at(-1).match(/\$f\(x\)=(.+?)\$ und \$g\(x\)=(.+?)\$/).slice(1),[K,P]=graph.curves;
-        T.forEach((s,i)=>{assert(q.includes('$'+s+'$'));const g=lies('y='+s)[1],[w,x,y]=graph.curves[i];[-2,0,1,3].forEach(u=>eq(g(u),w*(u-x)**2+y));assert(Math.abs(x)<=2&&Math.abs(y)<=4)});
+        // Beide Gleichungen stehen in der Aufgabe. Der Lösungssatz und die Namen am Bild müssen zu den Kurven passen.
+        const T=q.match(/^\$f\(x\)=(.+?)\$\n\$g\(x\)=(.+?)\$\n/).slice(1),[K,P]=graph.curves,wer=sol.at(-1).match(/durchgezogene Graph gehört zu \$([fg])\$, der gestrichelte zu \$([fg])\$/).slice(1);
+        assert.equal(graph.namen,wer.join(''));assert(wer[0]!==wer[1]);assert.deepEqual(v,wer);
+        wer.forEach((n,i)=>{const g=lies('y='+T['fg'.indexOf(n)])[1],[w,x,y]=graph.curves[i];[-2,0,1,3].forEach(u=>eq(g(u),w*(u-x)**2+y));assert(Math.abs(x)<=2&&Math.abs(y)<=4)});
         if(l===0)return assert(K[0]*P[0]<0&&K[1]!==P[1]);
         if(l===1)return assert(K[1]===P[1]&&K[2]===P[2]&&K[0]*P[0]>0&&K[0]!==P[0]);
         assert(K[0]===P[0]&&K[1]!==P[1]);return assert(T.filter(s=>/\)\(|x\(/.test(s)).length===1&&T.filter(s=>!s.includes('(')).length===1);
@@ -268,9 +269,9 @@ function check(t,quad){
         }
         const g=wertvon(T[0]),s=S(g),c1=koeff(g)[2];T.forEach(x=>assert(gleich(wertvon(x),g),x));assert.equal(T.length,l?3:2);assert(!/(?<!f)\(x\)/.test(q));
         const N0=()=>{const m=text.match(/x_1=(-?[\d.]+),\\quad x_2=(-?[\d.]+)/);eq(g(+m[1]),0);eq(g(+m[2]),0);assert(+m[1]<+m[2])};
-        if(!l){punkt('S',s);punkt('Y',[0,c1]);return eq(v,[...s,c1])}
+        if(!l){punkt('S',s);punkt('S_y',[0,c1]);return eq(v,[...s,c1])}
         if(l===2){N0();eq(v.slice(2),[s[1],c1]);assert(text.includes('Funktionswert ist $'+s[1]+'$ bei $x='+s[0]+'$')&&text.includes('f(0)='+c1+'$'));return assert.equal(q.includes('kleinsten'),koeff(g)[0]>0)}
-        if(/Nullstellen/.test(q)){N0();return}return /Scheitelpunkts\?/.test(q)?punkt('S',s):punkt('Y',[0,c1]);
+        if(/Nullstellen/.test(q)){N0();return}return /Scheitelpunkts\?/.test(q)?punkt('S',s):punkt('S_y',[0,c1]);
       }
       case 'E03':case 'E04':case 'E05':case 'E06':case 'E09':case 'E10':case 'E12':case 'E14':case 'E15':{
         const G=q.split('\n').map(s=>(s.match(/^\$(?:[fgh]\(x\)|y)=(.+)\$$/)||[])[1]).filter(Boolean).map(wertvon),W=G.map(nullst),K=G.map(koeff),glatt=x=>istGanz(4*x),text=zahl(sol.join('\n'));

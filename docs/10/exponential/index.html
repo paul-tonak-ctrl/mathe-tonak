@@ -2745,6 +2745,7 @@ const title=()=>single()?.name||MT.blocks[st.choice];
 /* Auswahl in zwei Schritten: erst der Bereich (Knöpfe), dann freiwillig ein einzelner Aufgabentyp.
    Die Seite braucht #sB, <details id="bTyp"> mit #tTyp und #sTyp, dazu block() und single().
    areas: [[Nummer in st.choice, Beschriftung], …], „Gemischt“ zuerst.
+   Typen mit aus: true sind nicht wählbar, ihre alten Blattnummern gehen weiter.
    Kern und Zusatz: Hat MT.types Einträge mit kern: true, stehen oben nur diese, der Rest aufklappbar unter „Weitere Aufgaben“.
    Dafür braucht die Seite in #bTyp ein <details id="bMehr"> mit #tMehr und #sMehr. Ohne Kernliste bleibt alles in einer Liste. */
 function typWahl(nr,types,one,set){
@@ -2758,7 +2759,7 @@ function typWahl(nr,types,one,set){
   seg('sMehr'+nr,mehr.map(t=>t.name),()=>mehr.indexOf(one),i=>set(mehr[i]));
 }
 function auswahl(areas){
-  const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&(!t.nurExperte||st.d===2));
+  const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&!t.aus&&(!t.nurExperte||st.d===2));
   seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{delete st.wahl;st.choice=areas[i][0];regen()});
   typWahl('',types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
 }
@@ -2886,7 +2887,8 @@ function weitereFigur(t,solution){
       p===0?x=>u*x+v:x=>p*(x-u)**2+v;
     return [{f,dash:!!i,...bereich?{from:bereich[i][0],to:bereich[i][1]}:{}}];
   });
-  if(namen)graphs.forEach((g,i)=>{g.label='fg'[i];g.at=namensPlatz(graphs,i,x,y)});
+  // namen als Text, etwa 'gf': Die Namen gehören zur Lösung und fehlen auf dem Aufgabenblatt.
+  if(namen===true||namen&&solution)graphs.forEach((g,i)=>{g.label=(namen===true?'fg':namen)[i];g.at=namensPlatz(graphs,i,x,y)});
   const lines=inverse&&solution?[{x1:-3,y1:-3,x2:3,y2:3,dash:true}]:[];
   const svg=MTK.draw({x,y,graphs,lines,lsg:solution,axes:!noAxes||solution,
     points:[...solution?points.map(([x,y])=>({x,y})):[],...vor.map(([x,y])=>({x,y,label:'S',pos:curves[0][0]>0?'u':'o'}))]}).svg;

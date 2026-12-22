@@ -14,6 +14,12 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 ## 1. Themen und Material
 
+- [x] **Recherche-Ablage für alle Themen** (22.12.2026) · lokal in `material/recherchen/`, Anleitung dort in `README.md`: Masterprompt 1.3, Prüfung und Übernahme neuer Kataloge, Gesamtmatrix mit 405 Lernzielen aus fünf Themen, Grundlage für Sequenzen
+- [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
+- [ ] **(P)** Kernthemen für Exponentialfunktionen, Lineare Funktionen, Lineare Gleichungssysteme und Ableitungen festlegen
+- [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge (außer Quadratische Funktionen), Kompetenzen bei Lineare Funktionen, ausgearbeitete Stufen bei Lineare Funktionen und Ableitungen
+- [ ] **Nächste Recherche: Trigonometrie, Klasse 10**
+
 - [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
 - [x] **Lineare Gleichungssysteme rechnen** · Klasse 8, #9. Gleichsetzen, Einsetzen, Addition, Subtraktion und separat drei Variablen. Beispiel #9-312522 enthält alle drei Wege für drei Variablen.
 - [x] **LGS #9b** · Gleichsetzen und Einsetzen separat, Geraden zeichnen und ablesen, Lösungsanzahl und Restgleichung, Sachaufgaben mit Eintrittskarten, Fahrzeugen und Tarifen. Alte Nummern #9 bleiben gültig.
