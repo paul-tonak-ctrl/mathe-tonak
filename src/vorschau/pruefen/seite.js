@@ -113,7 +113,7 @@ function zeige(neu){
   Object.assign(lage,neu);if(!stufen(lage.typ).includes(lage.d))lage.d=stufen(lage.typ)[0];if(!neu.zufall)lage.zufall=zufall();
   const y=lage.typ;
   $('name').textContent=y.name;$('wo').textContent=`${y.id} · ${y.bereich}${art(y)}`;
-  $('tr').setAttribute('aria-pressed',lage.tr);
+  $('tr').setAttribute('aria-pressed',lage.tr);$('tr').hidden=!!lage.thema.ohneTr;
   beispiel();urteilZeigen();liste();
 }
 /* Adresse einer Aufgabe: im ersten Thema wie bisher #a02, sonst mit Thema davor, #exponential-a02 */

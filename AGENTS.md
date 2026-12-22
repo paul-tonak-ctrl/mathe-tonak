@@ -1,6 +1,6 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, dazu Klasse 8 **Lineare Funktionen** und, noch nicht veröffentlicht, **Exponentialfunktionen** und Klasse 9 **Quadratische Funktionen** (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, dazu Klasse 8 **Lineare Funktionen** und, noch nicht veröffentlicht, **Exponentialfunktionen** Klasse 9 **Quadratische Funktionen** und Klasse 11/12 **Ableitungen** (bisher nur der Bereich Ableitungsregeln) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
 
 **Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
 
@@ -228,6 +228,15 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
   - **Nummernbereich ab 969216:** Diese Nummern hatten vorher kein Blatt. Dort liegen 312 Einstellungen (13 Aufgabenarten: gemischt und L13–L24, damit sind alle belegt) mit je 98 Varianten (`NVAR`), alle älteren Nummern liefern dasselbe Blatt wie vorher. Deshalb kommen L13–L24 in „Alles“, „Zeichnen und Ablesen“ und „Rechnen“ nicht vor: Das würde bestehende Blätter ändern.
   - Test: `test/themen/funktionen-l13-l17.js`, `funktionen-l18-l21.js` und `funktionen-l22-l24.js` lesen die Zahlen aus dem gedruckten Text und der Zeichnung und rechnen unabhängig vom Generator nach.
 
+## Didaktische Regeln (Ableitungen, Klasse 11/12)
+
+- Kennungen und Stufen wie im Katalog (`material/recherchen/ableitungen/`), Stufen der 19 Kernthemen von Paul freigegeben am 22.12.2026. Fünf Bereiche: Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel. Gebaut sind die **Ableitungsregeln** (D35, D37, D38, D39, D56), Paul prüft noch. Bereiche ohne Aufgabentypen zeigt die Seite nicht an.
+- **Neue Typen immer hinten an `types` in `gen.js` anhängen**, ihre Stelle steckt in der Blattnummer. „Gemischt“ erscheint, sobald es zwei Bereiche gibt.
+- Kein Taschenrechner, deshalb gibt es dafür keine Einstellung. Im Prüfbereich blendet `ohneTr` den Knopf aus.
+- Bei √x gilt f(x) für x ≥ 0 und f′(x) für x > 0, bei Brüchen steht x ≠ 0 neben der Funktion.
+- D74 „Tangente nachweisen“ ist Zusatz und wird vor dem Bauen mit Paul neu überlegt.
+- `test/themen/ableitungen.js` liest nur den gedruckten Text und leitet zahlenmäßig ab.
+
 ## Didaktische Regeln (Trigonometrische Funktionen)
 
 Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“ (https://claude.ai/artifact/ALhk5Bb6joCjcFzr5U6zuP). Pauls Festlegungen vom 12.12.2026:
@@ -282,7 +291,7 @@ Vorgehen je neuem Thema, immer nur eines (Paul, 22.12.2026): Recherche mit ChatG
 
 Hier sieht Paul alle Aufgabentypen didaktisch durch, auch am Handy. Nur für Paul, nicht für Schüler, nicht auf GitHub Pages.
 
-- **Private Claude-Seite „Aufgaben prüfen“:** https://claude.ai/artifact/AALFKwJizkhtveuFNJzn17 (slug `4a2fcda2-7735-4a73-8502-756fcb6322f2`). Nie freigeben oder öffentlich machen, außer Paul will es. Bisher Quadratische Funktionen (Klasse 9), Exponentialfunktionen und Lineare Gleichungssysteme (Klasse 8), oben unter „Thema“ wählbar. Direktlinks: `#a02` für das erste Thema, sonst mit Thema davor (`#exponential-a02`).
+- **Private Claude-Seite „Aufgaben prüfen“:** https://claude.ai/artifact/AALFKwJizkhtveuFNJzn17 (slug `4a2fcda2-7735-4a73-8502-756fcb6322f2`). Nie freigeben oder öffentlich machen, außer Paul will es. Bisher Quadratische Funktionen (Klasse 9), Exponentialfunktionen Lineare Gleichungssysteme (Klasse 8) und Ableitungen, oben unter „Thema“ wählbar. Direktlinks: `#a02` für das erste Thema, sonst mit Thema davor (`#exponential-a02`).
 - **Bewertungen lesen:** Datenbank der Seite, Sammlung `bewertungen` (`db_query` mit `urteil` = `ueber`, alle Notizen mit `db_list`, auch Notizen ohne Urteil abarbeiten). Schlüssel `<slug>_<typ>_<Stufe 0–2>`, Notizen für alle Stufen unter `<slug>_<typ>_alle`, Felder `urteil` (`gut`, `ueber` oder leer), `notiz`, `spur`, `beispiel` (`zufall`, `tr` für `MT.oneTask`). Notizen nicht ins Repository kopieren, es ist öffentlich.
 - **Zwei Bereiche (Paul, 22.12.2026):** „Noch offen“ ist voreingestellt und zeigt nur Stufen, zu denen es weder Urteil noch Notiz gibt. Alles andere steht unter „Schon bewertet“, dort führt „Geänderte noch einmal ansehen“ durch geänderte Stufen und solche mit Notiz ohne Urteil. Paul will zuerst alles einmal sehen, geänderte Aufgaben dürfen sich nie dazwischenschieben. Ist ein Thema durch, geht es ohne Filter im nächsten weiter.
 - **Bedienung (Paul, 22.12.2026):** „Passt“ speichert und springt zur nächsten Aufgabe desselben Bereichs. „Ändern“ öffnet die Notiz, dann „Speichern und weiter“. Bestätigt Paul eine geänderte Aufgabe mit „Passt“, wandert die alte Notiz von `notiz` nach `erledigt`.
