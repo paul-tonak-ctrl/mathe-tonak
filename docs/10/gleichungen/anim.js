@@ -16,7 +16,7 @@
 
    Achse: min, max, step (Abstand der Marken), box (Kästchen je Schritt), every (jede n-te Marke beschriften),
           pi (Schritt = π/pi, Beschriftung in Vielfachen von π), deg (Beschriftung mit °), labels (false = keine Zahlen),
-          name ('x', 'y', 't' …).
+          name ('x', 'y', 't' …), rand (nur y: Skala am linken Bildrand ohne Achse, wenn das Bild erst rechts von x = 0 beginnt).
    Weitere: pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
             zero (true/false: „0“ am Ursprung; Standard: nur wenn beschriftete Marken auf beiden Achsen mind. 1 cm auseinander),
             texts: [{ x, y, t, anchor, it }] */
@@ -90,8 +90,8 @@ function draw(spec) {
   let labs = '', axes = '';
   const km = Math.floor(ax.max / ax.step + 1e-9), lm = ax.labels && km % ax.every === 0 && Math.abs(km * ax.step - ax.max) < 1e-9 && Math.abs(ax.max - ox) > 1e-9;
   const xs = cx === x0 ? x0 : x0 - 20, xt = x1 + (lm ? Math.max(40, Math.ceil(lw(tick(ax, km)) / 2) + 30) : 40), ys = cy === y1 ? y1 : y1 + 20, yt = y0 - 40;
-  axes += `<path d="M${xs} ${cy}H${xt - 20}M${cx} ${ys}V${yt + 20}"/>`;
-  axes += `<path d="M${xt} ${cy}l-24 -8v16zM${cx} ${yt}l-8 24h16z" fill="${INK}" stroke="none"/>`;
+  axes += `<path d="M${xs} ${cy}H${xt - 20}${ay.rand ? '' : `M${cx} ${ys}V${yt + 20}`}"/>`;
+  axes += `<path d="M${xt} ${cy}l-24 -8v16z${ay.rand ? '' : `M${cx} ${yt}l-8 24h16z`}" fill="${INK}" stroke="none"/>`;
   let tk = '';
   for (const k of marks(ax)) {
     const v = k * ax.step; if (Math.abs(v - ox) < 1e-9) continue;

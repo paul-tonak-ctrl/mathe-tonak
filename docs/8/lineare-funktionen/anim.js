@@ -1,3 +1,4 @@
+/* Animationen: dieselben wie in Klasse 10 */
 /* Animationen Lineare Funktionen (Klasse 8 und 10): m und n verändern, Gerade zeichnen, Steigung aus zwei Punkten,
    Funktionswert und Nullstelle, Schnittpunkt, Kerze. Aufbau siehe shared/experiment.js.
    Alle Werte gehören zu eigenen Beispielen, nie zur aktuellen Aufgabe. */

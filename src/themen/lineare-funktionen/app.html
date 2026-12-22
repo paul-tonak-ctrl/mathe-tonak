@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%TITEL% · Klasse %KLASSE% · mathe-tonak</title>
+<link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
+<meta name="description" content="Steigung und y-Achsenabschnitt, Geraden zeichnen, Funktionsgleichung aufstellen, Nullstelle, Schnittpunkt und Sachaufgaben. Übungsblätter mit Rechenwegen als PDF.">
+<link rel="stylesheet" href="%BASE%katex/katex.min.css">
+<style>
+/*@include shared/ui.css*/
+/*@include shared/hilfe.css*/
+</style>
+<script>/*@include shared/theme-head.js*/</script>
+<style id="sheetcss">
+/*@include shared/sheet.css*/
+.pg .rw{align-items:stretch}
+.pg .tk{display:flex;flex-direction:column}
+.pg .tq.tx{height:auto;min-height:7mm;display:block;flex:1 0 auto;padding:.8mm 0 1.6mm;line-height:1.35}
+.pg .hd.lang{grid-template-columns:auto 1fr auto}          /* langer Titel bei „Gemischt“ */
+.pg .tq.tx .katex{white-space:nowrap}
+/* Zahlen und Formeln im Satz so groß wie der Text (KaTeX: sonst 1,21em); allein stehende Terme bleiben größer */
+.sa .katex,.pg .auf .katex,.pg .box .katex{font-size:1em}
+.pg .tq.tx{display:grid;grid-template-columns:6mm 1fr}
+.pg .ls .katex{white-space:nowrap}
+.pg .ks2{margin-bottom:2mm}
+.pg .ks2 .kl,.show-lsg .pg .ks2 .ka{display:none}
+.show-lsg .pg .ks2 .kl{display:block}
+.pg .tq.tx{align-items:start}
+.pg .g4>div{display:flex;flex-direction:column}
+.pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
+/* Formeln im Auftrag nicht mitten drin umbrechen */
+.auf .katex,.tq .katex{white-space:nowrap}
+</style>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+
+<div class="wrap">
+<aside class="pan" aria-label="Einstellungen">
+  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
+  <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
+  <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
+  <h3>Blatt öffnen</h3>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%-020193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <div class="msg" id="mOpen"></div>
+</aside>
+
+<main>
+<div class="bar">
+  <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
+  <div class="view">
+    <div class="seg" id="sA"></div>
+    <button class="btn o" id="dlA">Aufgabenblatt als PDF</button>
+    <button class="btn o" id="dlL">Lösungsblatt als PDF</button>
+  </div>
+</div>
+<p class="note" id="dlNote"></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> </p>
+<div class="ani" id="ani"><b class="t">Animationen</b><button>m und n verändern</button><button>Gerade zeichnen</button><button>Steigung aus zwei Punkten</button><button>Funktionswert und Nullstelle</button><button>Schnittpunkt zweier Geraden</button><button>Kerze</button></div>
+<div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+
+</main>
+<section class="help" id="hilfe" aria-labelledby="hT">
+  <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
+  <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
+  <div class="chips" id="chips"></div>
+  <div id="card"></div>
+</section>
+</div>
+
+<script src="%BASE%katex/katex.min.js"></script>
+<script>
+/*@include themen.js*/
+/*@include shared/core.js*/
+/*@include shared/sheet.js*/
+/*@include shared/koord.js*/
+/*@include shared/hilfe.js*/
+/*@include shared/terme.js*/
+
+</script>
+<script>
+/*GEN*/
+</script>
+<script>
+{
+const {$,esc,seg}=MTC;
+const THEMA=%ID%, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
+const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);
+const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
+  {throwOnError:false})}catch(e){return esc(t)}};
+/* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
+const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
+const ZEICHEN=/^( (€|cm|km|m²|%)(?![a-zäöü]))?[.,:;]?/;
+const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>{       // Einheit und Satzzeichen bleiben bei der Formel
+  if(!(i%2))return fest(i?p.replace(ZEICHEN,''):p);
+  const z=a[i+1].match(ZEICHEN);return z[0]?`<span style="white-space:nowrap">${K(p)}${z[0].replace(' ','\u00a0')}</span>`:K(p)}).join('');
+
+const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-lineare-funktionen-2';
+const random=()=>Math.floor(Math.random()*MT.VAR);
+let st={choice:0,d:1,c:2,seed:random()},view='A',anl=true,sheet=null;
+try{
+  const s=JSON.parse(localStorage.getItem(MERK));
+  if(s&&MT.decode(MT.encode({...s,seed:0}))){
+    st={choice:s.choice,d:s.d,c:s.c,seed:random()};anl=s.anl!==false;
+  }
+}catch(e){}
+const single=()=>MT.types[st.choice-MT.blocks.length];
+const block=()=>single()?.block||st.choice;
+const title=()=>single()?.name||MT.blocks[st.choice];
+/*@include shared/auswahl.js*/
+/*@include themen/lineare-funktionen/kasten.js*/
+/*@include shared/kasten.js*/
+function controls(){
+  auswahl(MT.blocks.map((n,i)=>[i,n]));
+  seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
+  seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
+  seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
+  $('anl').checked=anl;
+}
+function regen(){
+  view='A';st.seed=random();
+  try{const {choice,d,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,c,anl}))}catch(e){}
+  controls();build();
+}
+$('neu').onclick=regen;
+$('anl').onchange=e=>{
+  anl=e.target.checked;
+  try{const {choice,d,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,c,anl}))}catch(err){}
+  build();
+};
+
+// erst am Zeilenumbruch trennen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche
+const text=s=>s.split('\n').map(KM).join('<br>');
+/* Haben a) und b) denselben Auftrag, steht er nur einmal über der Aufgabe */
+function auftrag(g){
+  const a=g.items.map(t=>t.q.split('\n')[0]);
+  return a.every(s=>s===a[0])?a[0]:'';
+}
+const solHTML=lines=>lines.map(l=>'<div><span>'+text(l)+'</span></div>').join('');   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
+/*@include themen/lineare-funktionen/bilder.js*/
+/* Wertetabelle und Bild zur Aufgabe */
+const picture=(t,fertig)=>(t.tab?MTB.tabelle(t.tab,fertig,K):'')+(t.graph?MTB.svg(t.graph,fertig):'');
+const drawing=t=>t.tab||t.graph?'<div class="ks2"><div class="ka">'+picture(t,false)+'</div><div class="kl">'+picture(t,true)+'</div></div>':'';
+// Blatt aufteilen
+/*@include shared/funktionen-messen.js*/
+/*@include shared/funktionen-balance.js*/
+function growers(it,extra){
+  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?240:75);
+  return [{mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5}];
+}
+/*@include shared/funktionen-wachsen.js*/
+function headHTML(){
+  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ohne Taschenrechner</span></div>`+
+    (anl?kastenHTML():'');
+}
+function itemHTML(it){
+  const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
+  if(it.k==='row'){
+    const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+  }
+  const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
+  return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
+    `<div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm;margin-bottom:${3+(it.gap||0)}mm">${it.g.items.map((x,i)=>`<div style="width:${it.w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${field(it.w,x.html,true)}</div>`).join('')}</div>`;
+}
+function build(){
+  sheet=MT.makeSheet(st);
+  $('nr').innerHTML=`#${NR()}<span>${esc(title())} · ${DIFF[st.d]}</span>`;
+  $('iCode').value='';$('mOpen').textContent='';$('dlNote').textContent='';
+  let an=1;
+  const items=sheet.groups.map(g=>{
+    const n=an++;
+    g.items.forEach((t,i)=>{
+      t.label=n+ABC[i];
+      t.html=solHTML(t.sol);
+    });
+    const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
+    return {k:'row',g,n,first:true,need,fh:Math.max(35,need)};
+  });
+  for(const g of sheet.grund.concat(sheet.mehr))g.min=20;
+  /*@include shared/funktionen-aufteilen.js*/
+  const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
+  render();
+  [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
+  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+}
+function applyView(){
+  filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
+  MTH.unmark($('pages'));
+  $('pages').classList.toggle('show-lsg',view==='L');
+  if(view==='L')MTS.fillSol('pages');
+  $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
+}
+/*@include shared/blatt-pdf.js*/
+
+/*@include shared/animation-laden.js*/
+/* Animation zur Aufgabe und zum gewählten Bereich: Nummern der Knöpfe über dem Blatt */
+const FILM={LF15:0,LF18:0,LF20:3,LF21:3,LF25:3,LF27:0,LF29:3,LF37:1,LF24:3,LF31:0,LF39:1,LF41:0,LF42:2,LF32:2,LF45:0,LF47:2,LF55:0,LF57:4,LF59:4,LF63:5,LF64:5,LF66:5,LF74:4};
+const filmOf=t=>FILM[t.typ]??-1,FILME={1:[0],2:[3,0],3:[1,0,3],4:[2,0],5:[4],6:[5,4]};
+/* Aufgabe mit Tabelle oder Bild; leere Achsen zum Zeichnen braucht die Hilfe nicht */
+const figur=(t,fertig)=>(t.tab?MTB.tabelle(t.tab,fertig,K):'')+(t.graph&&(fertig||t.graph.vor==='bild')?MTH.figHTML(MTB.svg(t.graph,fertig)):'');
+function helpView(x){
+  if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
+
+  const t=x.t,b=MT.byId[t.typ],i=filmOf(t),hl=t.hilfen||[],gleich=u=>u.q+JSON.stringify([u.graph,u.tab]);
+  return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
+    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:hl.length?'Hier gibt es erst '+hl.length+' Hilfen und danach die Lösung.':b.tip,
+    n:hl.length+t.sol.length,
+    step:(k,done)=>figur(t,done)+hl.slice(0,k).map((h,j)=>'<p><b>Hilfe '+(j+1)+':</b> '+KM(h)+'</p>').join('')+'<div class="sol">'+solHTML(t.sol.slice(0,Math.max(0,k-hl.length)))+'</div>',
+    fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(gleich(u)===gleich(t));return u},
+    ex:u=>text(u.q)+figur(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
+    whole:()=>{st.choice=b.choice;regen()},
+    animT:films[i]?.textContent,anim:i<0?null:el=>mount(el,i)};
+}
+MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/*@include shared/blatt-oeffnen.js*/
+}
+</script>
+</body>
+</html>
