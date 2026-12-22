@@ -1,6 +1,6 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, dazu Klasse 8 **Lineare Funktionen** und, noch nicht veröffentlicht, **Exponentialfunktionen** Klasse 9 **Quadratische Funktionen** und Klasse 11/12 **Ableitungen** (bisher nur der Bereich Ableitungsregeln) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, dazu Klasse 8 **Lineare Funktionen** und, noch nicht veröffentlicht, **Exponentialfunktionen** Klasse 9 **Quadratische Funktionen** und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung sowie Ableitungsregeln) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
 
 **Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
 
@@ -230,12 +230,13 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 
 ## Didaktische Regeln (Ableitungen, Klasse 11/12)
 
-- Kennungen und Stufen wie im Katalog (`material/recherchen/ableitungen/`), Stufen der 19 Kernthemen von Paul freigegeben am 22.12.2026. Fünf Bereiche: Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel. Gebaut sind die **Ableitungsregeln** (D35, D37, D38, D39, D56), Paul prüft noch. Bereiche ohne Aufgabentypen zeigt die Seite nicht an.
+- Kennungen und Stufen wie im Katalog (`material/recherchen/ableitungen/`), Stufen der 19 Kernthemen von Paul freigegeben am 22.12.2026. Fünf Bereiche: Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel. Gebaut sind **Änderungsrate und Ableitung** (D03, D04, D12, D16, D41) und die **Ableitungsregeln** (D35, D37, D38, D39, D56), Paul prüft noch. Bereiche ohne Aufgabentypen zeigt die Seite nicht an.
 - **Neue Typen immer hinten an `types` in `gen.js` anhängen**, ihre Stelle steckt in der Blattnummer. „Gemischt“ erscheint, sobald es zwei Bereiche gibt.
 - Kein Taschenrechner, deshalb gibt es dafür keine Einstellung. Im Prüfbereich blendet `ohneTr` den Knopf aus.
 - Bei √x gilt f(x) für x ≥ 0 und f′(x) für x > 0, bei Brüchen steht x ≠ 0 neben der Funktion.
 - D74 „Tangente nachweisen“ ist Zusatz und wird vor dem Bauen mit Paul neu überlegt.
-- `test/themen/ableitungen.js` liest nur den gedruckten Text und leitet zahlenmäßig ab.
+- **Bilder** (`bilder.js`, `MTB`): Bei D03 gehört das Bild zur Aufgabe und steht auf dem Blatt, bei D04, D12 und D56 Experte nur in der Hilfe. Sekante (D04) und Tangente (D12) erscheinen erst mit der Lösung.
+- `test/themen/ableitungen.js` liest nur den gedruckten Text und die Zeichnung und leitet zahlenmäßig ab.
 
 ## Didaktische Regeln (Trigonometrische Funktionen)
 

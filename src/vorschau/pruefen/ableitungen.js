@@ -12,8 +12,9 @@ return {
   typen:MT.types.map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern,stufen:[0,1,2]})),
   beispiel(id,d,tr,zufall){
     st={d};
-    const t=MT.oneTask(id,d,zufall),b=MT.byId[id];
-    return {aufgabe:text(t.q),loesung:solHTML(t.sol),skizze:t.graph?`<div class="skz">${picture(t)}</div>`:'',
+    const t=MT.oneTask(id,d,zufall),b=MT.byId[id],aufBlatt=t.graph&&MTB.aufBlatt(t.graph);
+    return {aufgabe:text(t.q)+(aufBlatt?picture(t,false):''),loesung:(t.graph?picture(t,true):'')+solHTML(t.sol),
+      skizze:t.graph&&!aufBlatt?`<div class="skz">${picture(t,false)}</div>${KM(MTB.text(t.graph))}`:'',
       kasten:schritte(t).map(KM),tipp:KM(b.tip),achtung:KM(b.trap)};
   },
   spur(id,d){

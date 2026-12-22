@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%TITEL% · Klasse 11 und 12 · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Ableitungen bestimmen: Potenzregel, Summen, Klammern, Brüche und Wurzeln. Übungsblätter mit Rechenwegen als PDF.">
+<meta name="description" content="Mittlere Änderungsrate, h-Methode und Ableitungsregeln: Potenzregel, Summen, Klammern, Brüche und Wurzeln. Übungsblätter mit Rechenwegen als PDF.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
@@ -23,6 +23,9 @@
 .sa .katex,.pg .auf .katex,.pg .box .katex{font-size:1em}
 .pg .tq.tx{display:grid;grid-template-columns:6mm 1fr}
 .pg .ls .katex{white-space:nowrap}
+.pg .ks2{margin-bottom:2mm}
+.pg .ks2 .kl,.show-lsg .pg .ks2 .ka{display:none}
+.show-lsg .pg .ks2 .kl{display:block}
 .pg .tq.tx{align-items:start}
 .pg .g4>div{display:flex;flex-direction:column}
 .pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
@@ -95,7 +98,7 @@ const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>{       // Satzzeichen bleiben b
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-ableitungen-1';
 const random=()=>Math.floor(Math.random()*MT.VAR);
-let st={choice:2,d:1,c:2,seed:random()},view='A',anl=true,sheet=null;
+let st={choice:0,d:1,c:2,seed:random()},view='A',anl=true,sheet=null;
 try{
   const s=JSON.parse(localStorage.getItem(MERK));
   if(s&&MT.decode(MT.encode({...s,seed:0}))){
@@ -136,11 +139,9 @@ function auftrag(g){
   return a.every(s=>s===a[0])?a[0]:'';
 }
 const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
-/* Wurzelfunktion, die bei 0 fast senkrecht beginnt (nur in der Hilfe) */
-function picture(t){
-  const {a,b}=t.graph;
-  return MTK.draw({x:{min:0,max:4,step:.5,box:1,every:2},y:{min:0,max:12,step:2,box:1},graphs:[{f:x=>a*Math.sqrt(Math.max(0,x))+b*x}]}).svg;
-}
+/*@include themen/ableitungen/bilder.js*/
+const picture=(t,fertig)=>MTB.svg(t.graph,fertig);
+const drawing=t=>t.graph&&MTB.aufBlatt(t.graph)?'<div class="ks2"><div class="ka">'+picture(t,false)+'</div><div class="kl">'+picture(t,true)+'</div></div>':'';
 // Blatt aufteilen
 /*@include shared/funktionen-messen.js*/
 /*@include shared/funktionen-balance.js*/
@@ -157,7 +158,7 @@ function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${field(80,t.html)}</div>`).join('')}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -196,13 +197,13 @@ function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
 
   const t=x.t,b=MT.byId[t.typ];
-  const loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
+  const schon=u=>u.q+JSON.stringify(u.graph),loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
   return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
-    skizze:t.graph&&(()=>MTH.figHTML(picture(t))+'<p>'+KM('Der Graph beginnt bei $0$ fast senkrecht.')+'</p>'),
+    skizze:t.graph&&!MTB.aufBlatt(t.graph)&&(()=>MTH.figHTML(picture(t))+'<p>'+KM(MTB.text(t.graph))+'</p>'),
     expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:b.tip,
-    n:t.sol.length,step:k=>'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
-    fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(u.q===t.q);return u},
-    ex:u=>text(u.q)+loes(u),
+    n:t.sol.length,step:(k,done)=>(t.graph?MTH.figHTML(picture(t,done))+'<p>'+KM(MTB.text(t.graph,done))+'</p>':'')+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
+    fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(schon(u)===schon(t));return u},
+    ex:u=>text(u.q)+(u.graph?MTH.figHTML(picture(u,true)):'')+loes(u),
     whole:()=>{st.choice=b.choice;regen()}};
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
