@@ -47,7 +47,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 
 Adressen: Startseite `…/mathe-tonak/`, Themen `…/mathe-tonak/10/gleichungen/`. Die Klasse steht in der Adresse, damit Links und QR-Codes gültig bleiben, wenn weitere Klassen dazukommen. Der Bereich steht **nicht** in der Adresse, Themen können also den Bereich wechseln.
 
-Gliederung der Startseite (Entwurf, Paul prüft): Klasse 5 bis 9 mit je einem Bereich, Klasse 5 bis 7 bisher nur Platzhalter „in Arbeit“ (22.12.2026), Klasse 10 mit den Bereichen „Themen der Klasse 10“, „Grundlagen“ (Wiederholung Kl. 7–9: Terme und Rechenregeln, lineare und quadratische Funktionen) und „Fit für die Oberstufe“; **Klasse 11 und 12 gemeinsam** in einem Reiter (Paul, 15.12.2026; Adresse `…/11-12/<slug>/`, weil nicht festliegt, was wann unterrichtet wird) mit Analysis, Analytische Geometrie, Stochastik (bisher nur Platzhalter).
+Gliederung der Startseite (Entwurf, Paul prüft): Klasse 5 bis 7 bisher nur Platzhalter „in Arbeit“. In Klasse 7 bis 10 stehen die Pflichtthemen oben und der Bereich **„Zusatz“** ganz unten: Themen, die nicht jede Schule unterrichtet (Paul, 22.12.2026). Klasse 10 mit den Bereichen „Themen der Klasse 10“, „Grundlagen“ (Wiederholung Kl. 7–9: Terme und Rechenregeln, lineare und quadratische Funktionen) und „Fit für die Oberstufe“; **Klasse 11 und 12 gemeinsam** in einem Reiter (Paul, 15.12.2026; Adresse `…/11-12/<slug>/`, weil nicht festliegt, was wann unterrichtet wird) mit Analysis, Analytische Geometrie, Stochastik (bisher nur Platzhalter).
 
 `docs/**/index.html` wird **nie direkt bearbeitet**, immer `src/` ändern und `node build.js` ausführen.
 

@@ -93,7 +93,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Startseite mit Klassenauswahl und Themenkacheln
 - [x] Startseite gegliedert in Bereiche; Klasse 11 und 12 in einem gemeinsamen Reiter (Paul, 15.12.2026) mit Analysis, Analytische Geometrie, Stochastik als Platzhalter
 - [x] Startseite mit Klasse 5 bis 12 (22.12.2026): 50 neue Themen für Klasse 5 bis 10 als Kacheln „in Arbeit“, abgeglichen mit den Beispiel-Fachplänen zum Rahmenlehrplan Berlin/Brandenburg (2023). Die Verteilung auf die Klassen ist dort nur ein Beispiel. „Größen und Einheiten“ in Klasse 6 ist kein eigener Block im Fachplan
-- [ ] **(P)** Themenliste Klasse 5 bis 10 durchsehen: Titel, Reihenfolge, Zuordnung zur Klasse
+- [x] Themenliste Klasse 5 bis 12 von Paul durchgesehen, Pflicht und Zusatz getrennt (22.12.2026)
+- [ ] **(P)** Zusatz in Klasse 9 bestätigen (Vorschlag: Wurzelgleichungen, Wurzel- und Umkehrfunktionen, Histogramme)
 - [ ] **(P)** Gliederung und Platzhalter-Themen für 11/12 prüfen (welche Themen in welcher Klasse, Lehrplan der Schule)
 - [~] **Logo/Favicon**: Tab-Symbol fertig (`src/shared/favicon.svg`); Symbol für den Startbildschirm des Handys (PNG, apple-touch-icon) fehlt noch
 - [x] Gemeinsamer **Koordinatensystem-Baustein** `src/shared/koord.js` (`MTK.draw`): SVG auf dem 5-mm-Karo, ganze Kästchen, π-Achse mit Brüchen (π im Zähler), Gradmaß, Polstellen, Asymptoten, Punkte, Lösungsfarbe; Vorschau lokal unter `/vorschau/koord.html`. Feinschliff (Achsenlängen, Beschriftung) nach Pauls Trig-Material
