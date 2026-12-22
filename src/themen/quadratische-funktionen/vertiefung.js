@@ -21,6 +21,8 @@ function vertiefung(R,typ,l,tr,teil=0){
     for(const i of [1,2])zeilen.push(M(x+'_'+i+'='+(D?N(D)+(i===1?'-':'+')+N(u)+'=':'')+N(D+(i===1?-u:u))));
     return zeilen;
   };
+  // f(x) mit eingesetzter Zahl, ohne Glieder mit null
+  const wertBei=(a,b,c,x)=>(a===1?'':a===-1?'-':N(a)+'\\cdot ')+par(x)+'^2'+(b?(b<0?'-':'+')+(Math.abs(b)===1?'':N(Math.abs(b))+'\\cdot ')+par(x):'')+addN(c);
   const grid=(t,curves,points=[],options={})=>({...t,graph:{mode:'extra',curves,points,...options}});
   const tab=(t,xs)=>({...t,table:{xs,ys:xs.map(f),holes:[],filled:true},show:20});
   // Zahlen für Bereich D selbst wählen. ausgleich: −a·d² als Rechnung, nach dem Auflösen der Klammer
@@ -493,13 +495,64 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(fall)return {...out(auftrag(p),false,...kopf,'Beide Steigungen sind gleich. Die drei Punkte liegen auf einer Geraden.','Nein. Eine Parabel trifft eine Gerade höchstens zweimal.'),tip};
       return {...out(auftrag(p),[w,v,z],...kopf,'Die Steigungen sind verschieden, also liegen die Punkte nicht auf einer Geraden. Ja, es gibt eine Parabel.',...schritte(p.map(x=>x[0]))),tip};
     }
-    case 'G05':case 'G06':{
-      const same=typ==='G05',B=same?a:-a,L=same?b+k:b+4*a*d,C=same?c-k*d:c-2*a*r*s, X=same?[d]:[r,s];
-      const lines=[];
-      if(same)lines.push(M('0='+lin(k,-k*d)),M('x='+d));else pq(2*a,b-L,c-C,lines);
-      return out('Berechne die Schnittpunkte.\n'+fun+'\n'+eq(nf(B,L,C),'g'),X.map(x=>[x,f(x)]),M('f(x)=g(x)'),...lines,...X.map(x=>M('f('+x+')='+N(f(x)))+', '+P(x)));
+    case 'G01':{
+      // Nur Experte: Achsen selbst wählen, die Schnittpunkte liegen nicht auf dem Gitter. 1 Einheit sind 2 Kästchen.
+      const A=sign(),x0=sign()*int(2,3),y0=-A*int(1,5),w=pick([1,3,4]),m=sign(),n0=y0+A*w-m*x0,W=Math.sqrt(.25+w),mitte=x0+m/(2*A),g=x=>m*x+n0;
+      const pts=[mitte-W,mitte+W].map(x=>[x,g(x)]),fenster={x:{min:x0>0?-1:-6,max:x0>0?6:1,box:2},y:{min:A>0?y0-1:y0-8,max:A>0?y0+8:y0+1,box:2}},z=v=>N(+v.toFixed(1)+0);
+      Object.assign(giv,{A,U:x0,V:y0,m,n:n0});
+      return {...grid(out('Zeichne beide Graphen in das Gitter. Lege dafür selbst passende Achsen fest. Lies dann die Schnittpunkte ab und gib an, wie genau du ablesen kannst.\n'+eq(sp(A,x0,y0))+'\n'+eq(lin(m,n0),'g'),{points:pts},
+        'Der Scheitelpunkt ist '+M(pt(x0,y0,'S'))+'. Die Achsen passen zum Beispiel so:','x-Achse von '+M(N(fenster.x.min))+' bis '+M(N(fenster.x.max))+', y-Achse von '+M(N(fenster.y.min))+' bis '+M(N(fenster.y.max))+'.',
+        'Schnittpunkte:',...pts.map(([x,y],i)=>M('S_'+(i+1)+'\\approx ('+z(x)+'|'+z(y)+')')),'Ein Kästchen entspricht '+M(N(.5))+'. Ablesen kannst du auf etwa '+M(N(.1))+' genau.'),[[A,x0,y0],['line',m,n0]],pts,{blank:true,noAxes:true,fenster}),
+        tip:'Wo liegt der Scheitelpunkt? Er und beide Schnittpunkte müssen ins Bild passen.'};
     }
-    case 'G09':return out('Für welche '+M('x')+' liegt der Graph oberhalb der Geraden '+M('y='+N(e+a*k*k))+'?\n'+normal,[r,s,a>0],'Schnittstellen mit der Geraden:',...rueckwaerts(a,d,e,e+a*k*k),a>0?'Nach oben geöffnet: '+M('x<'+r)+' oder '+M('x>'+s)+'.':'Nach unten geöffnet: '+M(r+'<x<'+s)+'.');
+    case 'G05':{
+      // Basis x², Standard anderer Faktor vor x², Experte auch keine oder unendlich viele gemeinsame Punkte
+      const A=l===1?pick([-1,2,-2,3]):a,B=-2*A*d,C=A*d*d+e,h=x=>(A*x+B)*x+C,fall=l<2?2:teil%2?int(0,1):pick([2,2,0]),frage=l===2?'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n':'Berechne den Schnittpunkt.\n';
+      const quad=coef(A)+'x^2',ohne=M(strich((A>0?'-':'+')+coef(Math.abs(A))+'x^2')),minus=v=>M(strich((v>0?'-':'+')+coef(Math.abs(v))+'x')),fx=nf(A,B,C);
+      Object.assign(giv,{A,fall});const tip='Was bleibt übrig, wenn du auf beiden Seiten den Teil mit $x^2$ abziehst?';
+      if(fall===1)return {...out(frage+eq(sp(A,d,C-A*d*d))+'\n'+eq(fx,'g'),'alle','Löse die Klammer bei '+M('f')+' auf:',eq(coef(A)+'(x^2'+(d>0?'-':'+')+coef(Math.abs(2*d))+'x+'+N(d*d)+')'+addN(C-A*d*d)),eq(nf(A,B,A*d*d)+addN(C-A*d*d)),eq(fx),
+        'Das ist derselbe Term wie bei '+M('g')+'. Beide Graphen sind gleich, es gibt unendlich viele gemeinsame Punkte.'),tip:'Bringe beide Terme in dieselbe Form.'};
+      if(fall===0){const v=sign()*int(1,6);
+        return {...out(frage+eq(fx)+'\n'+eq(nf(A,B,C+v),'g'),[],'Setze beide Terme gleich:',M(fx+'='+nf(A,B,C+v))+' '+ohne,M(lin(B,C)+'='+lin(B,C+v))+' '+minus(B),M(N(C)+'='+N(C+v)),'Das ist nie wahr. Es gibt keinen gemeinsamen Punkt.',
+          'Der Graph von '+M('g')+' liegt überall '+M(N(Math.abs(v)))+(Math.abs(v)===1?' Einheit ':' Einheiten ')+(v>0?'über':'unter')+' dem Graphen von '+M('f')+'.'),tip};}
+      const L=B+k,E=C-k*d,Q=B-L;   // Q·x = E − C
+      return {...out(frage+eq(fx)+'\n'+eq(nf(A,L,E),'g'),[[d,h(d)]],'Setze beide Terme gleich:',M(fx+'='+nf(A,L,E))+' '+ohne,M(lin(B,C)+'='+(L?lin(L,E):N(E)))+(L?' '+minus(L):C?' '+M(strich(weg(C))):''),
+        ...L?[M(lin(Q,C)+'='+N(E))+(C?' '+M(strich(weg(C))):'')]:[],...C?[M(coef(Q)+'x='+N(E-C))+(Q===1?'':' '+M(strich(':'+par(Q))))]:Q===1?[]:[],...Q===1&&C?[]:[M('x='+N(d))],
+        'Setze '+M('x='+N(d))+' in '+M('f(x)')+' ein:',M('f('+N(d)+')='+wertBei(A,B,C,d)+'='+N(h(d))),M(pt(d,h(d),'S'))),tip};
+    }
+    case 'G06':{
+      // Basis ohne Glied mit x, Standard verschiedene Achsen, Experte auch Berührung, kein Punkt oder Kommazahlen
+      if(l===0){const t=int(1,4),A=sign(),C=sign()*int(1,8),E=C+2*A*t*t,y=A*t*t+C,Q=2*A;
+        Object.assign(giv,{A});
+        return {...out('Berechne die Schnittpunkte.\n'+eq(nf(A,0,C))+'\n'+eq(nf(-A,0,E),'g'),[[-t,y],[t,y]],'Setze beide Terme gleich:',M(nf(A,0,C)+'='+nf(-A,0,E))+' '+M(strich((A>0?'+':'-')+'x^2')),M(nf(Q,0,C)+'='+N(E))+' '+M(strich(weg(C))),
+          M(nf(Q,0,0)+'='+N(E-C))+' '+M(strich(':'+par(Q))),M('x^2='+N(t*t))+' '+M(strich(WZ)),M('x_1='+N(-t)+',\\quad x_2='+t),'Setze in '+M('f(x)')+' ein. Beide Stellen haben dasselbe Quadrat:',M('f('+N(-t)+')=f('+t+')='+(A<0?'-':'')+N(t*t)+addN(C)+'='+N(y)),M(pt(-t,y,'S_1')),M(pt(t,y,'S_2'))),tip:'Setze beide Terme gleich und stelle nach $x^2$ um.'};}
+      const fall=l===1?2:teil%2?pick([2,2,1]):int(0,1);let A,G,B,C,L,E,Q,u,p,xs;
+      do{
+        [A,G]=pick([[1,-1],[-1,1],[2,1],[1,2],[2,-1],[-1,-2]]);Q=A-G;B=int(-4,4);C=int(-6,6);
+        if(l===1){const v=int(-4,3),w=int(v+1,5);xs=[w,v];u=(v+w)/2;p=v*w}
+        else{u=sign()*int(1,3);if(fall===0){xs=[];p=u*u+int(1,4)}else if(fall===1){xs=[u];p=u*u}else{const w=pick([.5,1.5,2.5]);xs=[u+w,u-w];p=u*u-w*w}}
+        L=B+2*Q*u;E=C-Q*p;   // f − g = Q·(x² − 2u·x + p)
+      }while(!u||B*G===L*A||!C||!E||Math.abs(L)>12||Math.abs(E)>24||xs.some(x=>Math.abs((A*x+B)*x+C)>20));
+      const h=x=>(A*x+B)*x+C,lines=[];pq(Q,B-L,C-E,lines);Object.assign(giv,{A,fall});
+      return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M(nf(A,B,C)+'='+nf(G,L,E)),'Bringe alles auf eine Seite:',...lines,
+        ...xs.length?['Setze in '+M('f(x)')+' ein:',...xs.map(x=>M('f('+N(x)+')='+wertBei(A,B,C,x)+'='+N(h(x)))),...xs.map((x,i)=>M(pt(x,h(x),xs.length>1?'S_'+(i+1):'S')))]:['Es gibt keinen gemeinsamen Punkt.'],
+        ...fall===1?['Es gibt nur einen gemeinsamen Punkt. Die Parabeln berühren sich dort.']:[]),tip:'Setze beide Terme gleich und bringe alles auf eine Seite.'};
+    }
+    case 'G09':{
+      // Basis am Bild, Standard Ungleichung mit Grenze, die dazugehört, Experte Vergleich mit einer schrägen Geraden
+      const menge=(u,v,aussen,mit)=>{const o=mit?'\\le ':'<',g=mit?'\\ge ':'>';return aussen?M('x'+o+N(u))+' oder '+M('x'+g+N(v)):M(N(u)+o+'x'+o+N(v))};
+      const ueber=!!int(0,1);
+      if(l===0){const A=sign(),x0=int(-3,3),w=int(1,3),u=x0-w,v=x0+w,aussen=(A>0)===ueber,achse=(m,b=1)=>({min:-m,max:m,step:b,box:1,every:2});
+        Object.assign(giv,{A,U:x0,V:-A*w*w,ueber});const lage=o=>o?'über':'unter';
+        return {...grid(out('Für welche '+M('x')+' liegt der Graph '+(ueber?'oberhalb':'unterhalb')+' der x-Achse? Lies am Bild ab.',[u,v,aussen],'Nullstellen ablesen:',M('x_1='+N(u)+',\\quad x_2='+N(v)),'Zwischen den Nullstellen liegt der Graph '+lage(A<0)+' der x-Achse, links und rechts davon '+lage(A>0)+' der x-Achse.','Gesucht: '+menge(u,v,aussen)),
+          [[A,x0,-A*w*w]],[[u,0],[v,0]],{fenster:{x:achse(7),y:achse(10)}}),tip:'Wo schneidet der Graph die x-Achse?'};}
+      if(l===1){const t=e+a*k*k,aussen=(a>0)===ueber;Object.assign(giv,{t,ueber});
+        return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'\\ge ':'\\le ')+N(t))+'?\n'+normal,[r,s,aussen],'Bestimme zuerst die Stellen mit '+M('f(x)='+N(t))+':',...rueckwaerts(a,d,e,t),'Die Parabel ist nach '+(a>0?'oben':'unten')+' geöffnet. Zwischen den beiden Stellen liegt sie '+(a>0?'unter':'über')+' '+M('y='+N(t))+'.',
+          'Die Grenzen gehören dazu, weil auch „gleich“ erlaubt ist:',menge(r,s,aussen,1)),tip:'Bestimme zuerst die Stellen, an denen $f(x)='+N(t)+'$ ist.'};}
+      const A=pick([1,-1,2,-2]),m=sign()*int(1,3),n0=sign()*int(1,5),u=d-Math.min(k,4),v=d+Math.min(k,4),B=m-2*A*d,C=n0+A*u*v,aussen=(A>0)===ueber,lines=[];pq(A,B-m,C-n0,lines);Object.assign(giv,{A,m,n:n0,ueber});
+      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M(nf(A,B,C)+'='+lin(m,n0)),...lines,
+        'Die Parabel ist nach '+(A>0?'oben':'unten')+' geöffnet. Zwischen den Schnittstellen liegt sie '+(A>0?'unter':'über')+' der Geraden, links und rechts davon '+(A>0?'über':'unter')+' der Geraden.','Gesucht: '+menge(u,v,aussen)),tip:'Wo schneiden sich die beiden Graphen?'};
+    }
     case 'H02':{
       // Bögen wie echte Brücken: höchstens so hoch wie breit. w ist die halbe Breite.
       const [w,J]=pick([[3,.25],[3,.5],[4,.125],[4,.25],[4,.5],[5,.2],[5,.1],[6,.125],[6,.25],[7,.25],[8,.125],[8,.25],[9,.1],[10,.05],[10,.1],[10,.2],[12,.125]]),H=J*w*w,m=s=>M(N(s))+' m';

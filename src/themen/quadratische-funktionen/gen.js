@@ -91,7 +91,7 @@ add(5,"F13","Eindeutigkeit prüfen","Wie viele verschiedene Stellen sind bekannt
 add(5,"F14","Fehlender Koeffizient","An der Nullstelle ist der Funktionswert null.","Setze die Nullstelle ein und isoliere den fehlenden Faktor.","Prüfe das Ergebnis durch Einsetzen.");
 add(6,"G05","Parabeln mit gleichem a","Setze beide Terme gleich.","Die quadratischen Anteile fallen weg. Löse die lineare Gleichung.","Setze die Stelle für die zweite Koordinate ein.",6);
 add(6,"G06","Parabeln mit verschiedenem a","Setze beide Terme gleich.","Bringe alles auf eine Seite und bestimme die Nullstellen der Differenz.","Berechne zu jeder Stelle den gemeinsamen Wert.",6);
-add(6,"G09","Oberhalb einer Grenze","Bestimme zuerst die Schnittstellen mit der Grenze.","Teste zwischen den Schnittstellen und außerhalb jeweils einen Wert.","Bei einer strengen Ungleichung zählen die Randpunkte nicht mit.");
+add(6,"G09","Oberhalb oder unterhalb","Bestimme zuerst die Schnittstellen mit der Grenze.","Teste zwischen den Schnittstellen und außerhalb jeweils einen Wert.","Bei einer strengen Ungleichung zählen die Randpunkte nicht mit.");
 add(1,"H01","Graph zur Situation","Achte auf Start und Ende.","Prüfe, ob die Höhe zuerst wächst oder fällt und wo sie maximal ist.","Nur der Verlauf während des Flugs zählt.");
 add(2,"H02","Koordinaten im Modell","Nutze die Symmetrie.","Wähle einen Ursprung und lege beide Achsen sowie die Einheit fest.","Alle Punkte müssen zum gleichen Ursprung passen.",2);
 add(3,"H04","Kennwerte deuten","Welche Größe steht auf welcher Achse?","Lies am Scheitelpunkt den Ort und die maximale Höhe ab.","Nenne zu jeder Größe die Einheit.",2);
@@ -162,7 +162,7 @@ function pq(a,b,c,sol,x='x',genau=0){   // genau: 1 = Wurzel stehen lassen, 2 = 
 const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq});
 /* v1: Blätter der Version 1 behalten ihre alten Aufgaben (Nummern ohne Buchstaben). */
 function task(R,typ,l,tr,k=0,v1=false){
-  if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr,k);
+  if(byId[typ].choice>=blocks.length+alt.length||typ==='G01'&&l===2&&!v1)return vertiefung(R,typ,l,tr,k);
   const {int,pick,sign}=R, advanced=l===2, base=l===0;
   const nz=(n=4)=>sign()*int(1,n), half=()=>sign()*(int(0,3)+.5);
   let show;   // gedruckte Lösungszeilen bei Wertetabellen

@@ -98,7 +98,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | G06 | Zwei Parabeln mit verschiedenen Leitkoeffizienten schneiden | Umgesetzt · B | Schnittpunkte → Parabeln mit verschiedenem a |
 | G07 | Gegenbeispiel oder passenden zweiten Graphen konstruieren | Zurückgestellt | Offener Konstruktionsauftrag mit mehreren zulässigen Lösungen. Bei der Entwicklung offener Formate prüfen. |
 | G08 | Tangente ohne Ableitung bestimmen | Oberstufe | Analysis, Tangenten. G04 behandelt die Lage, die Tangente selbst bestimmen bleibt offen. |
-| G09 | Bereiche oberhalb oder unterhalb einer Grenze bestimmen | Umgesetzt · B | Schnittpunkte → Oberhalb einer Grenze |
+| G09 | Bereiche oberhalb oder unterhalb einer Grenze bestimmen | Umgesetzt · B | Schnittpunkte → Oberhalb oder unterhalb |
 | G10 | Vertikalen Abstand zweier Graphen optimieren | Oberstufe | Analysis, Extremwertprobleme mit Differenzfunktionen. |
 | H01 | Zur Situation den passenden Graphen wählen | Umgesetzt · B | Zeichnen und Ablesen → Graph zur Situation |
 | H02 | Koordinatensystem für ein Modell festlegen | Umgesetzt · B | Verschieben und Strecken → Koordinaten im Modell |
