@@ -422,7 +422,7 @@ var MT_THEMEN = {
     ] },
     { k: '11-12', titel: 'Klasse 11 und 12', bereiche: [
       { titel: 'Analysis', text: 'Ableitungen, Integrale und Exponentialfunktionen', themen: [
-        { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln, Graphen von f und f′, Tangenten', fertig: true, version: 1, eingefroren: false },
+        { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel', fertig: true, version: 1, eingefroren: false },
         { slug: 'kurven',       titel: 'Funktionsuntersuchung', text: 'Ganzrationale Funktionen, Extrem- und Wendepunkte, Monotonie', fertig: false },
         { slug: 'integrale',    titel: 'Integralrechnung',      text: 'Stammfunktionen, Flächen, Hauptsatz', fertig: false },
         { slug: 'e-funktion',   titel: 'e-Funktion',            text: 'Ableiten, Untersuchen, Wachstumsmodelle', fertig: false }
@@ -2058,7 +2058,7 @@ if (typeof module !== 'undefined') module.exports = MTT;
 
 </script>
 <script>
-/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′ sowie Tangenten.
+/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten sowie Produkt- und Kettenregel.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Funktion), sol (Zeilen), giv (Zahlen der Aufgabe), graph? }
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
@@ -2081,7 +2081,10 @@ const types=[
   [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."],
   [4,'D63','Tangente aufstellen',"Du brauchst einen Punkt und eine Steigung. $f(a)$ liefert den Punkt, $f'(a)$ die Steigung.","Den y-Wert berechnest du mit $f$, die Steigung mit $f'$. Verwechsle die beiden nicht."],
   [4,'D65','Waagerechte Tangenten finden',"Waagerecht heißt Steigung $0$. Löse $f'(x)=0$. Setze die Lösungen dann in $f$ ein, nicht in $f'$.","Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus. Die Höhe der Tangente liefert nur $f$."],
-  [4,'D66','Stellen mit gegebener Steigung finden',"Leite $f$ ab und setze $f'(x)$ gleich der Steigung. Denk bei $x^2$ an zwei Lösungen.","Setze die Steigung mit $f'(x)$ gleich, nicht mit $f(x)$."]
+  [4,'D66','Stellen mit gegebener Steigung finden',"Leite $f$ ab und setze $f'(x)$ gleich der Steigung. Denk bei $x^2$ an zwei Lösungen.","Setze die Steigung mit $f'(x)$ gleich, nicht mit $f(x)$."],
+  [5,'D48','Ableitungsregel erkennen','Welche Rechnung machst du beim Einsetzen einer Zahl zuletzt? Plus, Mal oder Hoch?','Achte auf die letzte Rechnung. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
+  [5,'D49','Produktregel anwenden',"Schreibe zuerst $u$, $v$, $u'$ und $v'$ einzeln auf. Dann gilt $f'(x)=u'(x)\\cdot v(x)+u(x)\\cdot v'(x)$.","Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
+  [5,'D51','Kettenregel anwenden','Leite zuerst außen ab und lass die Klammer stehen. Multipliziere dann mit der Ableitung der Klammer.','Vergiss die Ableitung der Klammer nicht. Die Klammer selbst bleibt unverändert.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */
@@ -2445,7 +2448,58 @@ function d66(R,d){
     sol:[S(F+l),`Steigung ${S(m)}:`,S(l+'='+m+STR+-b),S('3x^2='+3*q+DURCH(3)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),`Steigung ${S(w)}:`,S(l+'='+w+STR+-b),S('3x^2='+(w-b)+DURCH(3)),S('x^2=-'+br(r,1)),
       `Ein Quadrat ist nie negativ. Die Steigung ${S(w)} kommt nirgends vor.`,`${S('3x^2')} ist mindestens ${S(0)}. Die kleinste Steigung ist also ${S(b)} an der Stelle ${S(0)}.`],giv:{}};
 }
-const BAU={D63:d63,D65:d65,D66:d66,D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
+/* ---- Produkt- und Kettenregel ---- */
+const lin=(a,b)=>poly([[[a,1],1],[[b,1],0]]), quad=(c,b=0)=>poly([[[1,1],2],[[b,1],1],[[c,1],0]]);
+const hoch=(t,n)=>'('+t+')^{'+n+'}', innen=(t,n)=>`Innen steht ${S(t)}, außen steht „hoch ${S(n)}“.`;
+/* ---- D48 · Regel erkennen ---- */
+function d48(R,d){
+  if(d===2){
+    const m=R.int(1,5),n=R.int(3,7),t=lin(R.int(2,5),nz(R,9)),u=pot(m),v=hoch(t,n);
+    return {q:'Hier brauchst du zwei Regeln. Welche Regel kommt zuerst, welche danach? Gib alle Teile an, die du dafür brauchst. Du musst nicht ableiten.\n'+S('f(x)='+u+'\\cdot '+v),
+      sol:[`Zuletzt wird ${S(u)} mit ${S(v)} multipliziert. Deshalb kommt zuerst die Produktregel.`,S('u(x)='+u)+' und '+S('v(x)='+v),`In ${S(v)} steckt ${S(t)} in „hoch ${S(n)}“. Für die Ableitung von $v$ kommt danach die Kettenregel.`,innen(t,n)],giv:{}};
+  }
+  const A=d?(()=>{const n=R.int(3,7),t=R.f()<.6?lin(R.int(2,5),nz(R,9)):quad(nz(R,9));
+      return {t:hoch(t,n),w:x=>`Bei ${x} wird zuerst ${S(t)} berechnet und dann hoch ${S(n)} genommen.`,e:x=>`Bei ${x} brauchst du die Kettenregel. ${innen(t,n)}`}})()
+    :{t:poly([[[1,1],R.int(2,5)],[[R.int(2,9),1],1]]),w:x=>`Bei ${x} wird zuletzt addiert.`,e:x=>`Bei ${x} brauchst du die Summenregel.`};
+  const u=d?R.pick([W,W,pot(R.int(2,5))]):quad(nz(R,9)),v=lin(d?R.int(2,5):R.int(1,3),nz(R,9)),k=t=>/[+-]/.test(t)?'('+t+')':t;
+  const B={t:k(u)+'\\cdot '+k(v)+(u===W?'\\quad (x\\geq 0)':''),w:x=>`Bei ${x} werden zuletzt zwei ${d?'Funktionen':'Klammern'} multipliziert.`,e:x=>`Bei ${x} brauchst du die Produktregel mit ${S('u(x)='+u)} und ${S('v(x)='+v)}.`};
+  const [f,g]=R.f()<.5?[A,B]:[B,A];
+  return {q:(d?'Entscheide für jede Funktion, ob du die Produktregel oder die Kettenregel brauchst. Gib bei der Produktregel $u$ und $v$ an, bei der Kettenregel die innere und die äußere Funktion.'
+      :'Entscheide für jede Funktion, ob du zuerst die Summenregel oder die Produktregel brauchst. Begründe. Gib bei der Produktregel auch $u$ und $v$ an.')+'\n'+S('f(x)='+f.t)+'\n'+S('g(x)='+g.t),
+    sol:[f.w('$f$'),f.e('$f$'),g.w('$g$'),g.e('$g$')],giv:{}};
+}
+/* ---- D49 · Produktregel ---- */
+function d49(R,d){
+  const teile=(u,u1,v,v1)=>[S('u(x)='+u)+' und '+S("u'(x)="+u1),S('v(x)='+v)+' und '+S("v'(x)="+v1),S(F+"u'(x)\\cdot v(x)+u(x)\\cdot v'(x)")],P=(...l)=>poly(l.map(([c,e])=>[[c,1],e]));
+  if(!d){
+    const a=R.int(2,5),b=nz(R,9),c=nz(R,9),u=lin(a,b),v=lin(1,c);
+    return {q:"Bestimme $f'(x)$ mit der Produktregel.\n"+S(`f(x)=(${u})\\cdot (${v})`),
+      sol:[...teile(u,a,v,1),S(F+a+`\\cdot (${v})+(${u})\\cdot 1`),S(F+P([a,1],[a*c,0],[a,1],[b,0])),S(F+P([2*a,1],[a*c+b,0]))],giv:{}};
+  }
+  if(d===1){
+    const c=nz(R,9),a=R.int(2,5),b=nz(R,9),u=quad(c),v=lin(a,b);
+    return {q:"Bestimme $f'(x)$ mit der Produktregel und fasse zusammen.\n"+S(`f(x)=(${u})\\cdot (${v})`),
+      sol:[...teile(u,'2x',v,a),S(F+`2x\\cdot (${v})+(${u})\\cdot `+a),S(F+P([2*a,2],[2*b,1],[a,2],[a*c,0])),S(F+P([3*a,2],[2*b,1],[a*c,0]))],giv:{}};
+  }
+  const p=nz(R,6),q=nz(R,6),u=quad(0,p),v=lin(1,q),u1=lin(2,p),E=S(F+P([3,2],[2*(p+q),1],[p*q,0]));
+  if(p===q)return null;
+  return {q:"Fasse die ersten beiden Faktoren zu $u(x)$ zusammen. Bestimme dann $f'(x)$ mit der Produktregel. Prüfe dein Ergebnis, indem du $f(x)$ zuerst ganz ausmultiplizierst.\n"+S(`f(x)=x\\cdot (${lin(1,p)})\\cdot (${v})`),
+    sol:[...teile(u,u1,v,1),S(F+`(${u1})\\cdot (${v})+(${u})\\cdot 1`),S(F+P([2,2],[2*q,1],[p,1],[p*q,0],[1,2],[p,1])),E,'Prüfung:',S(`f(x)=(${u})\\cdot (${v})`),S('f(x)='+P([1,3],[q,2],[p,2],[p*q,1])),...(p+q?[S('f(x)='+P([1,3],[p+q,2],[p*q,1]))]:[S('f(x)='+P([1,3],[p*q,1]))]),E,'Beide Wege führen zum selben Ergebnis.'],giv:{}};
+}
+/* ---- D51 · Kettenregel ---- */
+function d51(R,d){
+  const weg=(t,n,m)=>[`Außen: Aus „hoch ${S(n)}“ wird ${S(n+'\\cdot '+hoch(t,n-1))}.`,`Innen: Aus ${S(t)} wird ${S(m)}.`,S(F+n+'\\cdot '+hoch(t,n-1)+'\\cdot '+(m[0]==='-'?'('+m+')':m))];
+  if(d<2){
+    const n=R.int(3,d?6:7),a=d?R.int(2,5):1,t=lin(a,nz(R,9));
+    return {q:"Bestimme $f'(x)$ mit der Kettenregel.\n"+S('f(x)='+hoch(t,n)),sol:[...weg(t,n,String(a)),S(F+n*a+'\\cdot '+hoch(t,n-1))],giv:{}};
+  }
+  const [z,N]=R.pick([[1,2],[1,2],[3,2],[1,3],[2,3]]),v=R.sign(),n=R.int(4,6),s=N*R.int(1,4),w=R.pick([1,1,-1,2]),c=w-v*z*s/N,k=v*n*z/N,b=br([z,N]);
+  if(!c||Math.abs(c)>9||k%1)return null;
+  const mit=x=>c<0?b+x+c:c+(v<0?'-':'+')+b+x,t=mit('x'),K=k===1?'':k===-1?'-':k+'\\cdot ';
+  return {q:"Bestimme $f'(x)$ mit der Kettenregel. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+hoch(t,n))+', Stelle '+S('x='+s),
+    sol:[...weg(t,n,(v<0?'-':'')+b),S(F+K+hoch(t,n-1)),S("f'("+s+')='+K+hoch(mit('\\cdot '+s),n-1)),S("f'("+s+')='+K+kl(w)+'^{'+(n-1)+'}='+k*w**(n-1)),`An der Stelle ${S(s)} ist die Steigung ${S(k*w**(n-1))}.`],giv:{}};
+}
+const BAU={D48:d48,D49:d49,D51:d51,D63:d63,D65:d65,D66:d66,D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}
@@ -2545,6 +2599,9 @@ const KASTEN={
   D63:d=>['Punkt: Berechne $f(a)$ an der Stelle $a$.','Steigung: Bestimme $f\'(x)$ und berechne $m=f\'(a)$.','Setze Punkt und Steigung in $t(x)=mx+n$ ein und berechne $n$.',...(d===2?['Schnittpunkt mit der x-Achse: Löse $t(x)=0$.']:[])],
   D65:d=>['Waagerecht heißt Steigung $0$. Löse $f\'(x)=0$.',...(d===2?['Klammere $x$ aus. Ein Produkt ist $0$, wenn ein Faktor $0$ ist.']:d?['Bei $x^2$ gibt es zwei Lösungen: plus und minus.']:[]),'Setze jede Stelle in $f(x)$ ein. Das Ergebnis ist die Höhe der Tangente: $y=\\ldots$'],
   D66:d=>['Bestimme $f\'(x)$ und setze es gleich der gegebenen Steigung.',d?'Löse nach $x^2$ auf. Ist die Zahl positiv, gibt es zwei Lösungen. Ist sie negativ, gibt es keine.':'Löse die Gleichung nach $x$ auf.',...(d===1?['Setze die Stellen in $f(x)$ ein. So bekommst du die Punkte.']:d===2?['Kleinste Steigung: Überlege, welchen Wert $3x^2$ mindestens hat.']:[])],
+  D48:d=>['Stell dir vor, du setzt eine Zahl für $x$ ein. Welche Rechnung machst du zuletzt?',...(d?['Zuletzt Mal: Produktregel. Die beiden Faktoren sind $u(x)$ und $v(x)$.','Zuletzt Hoch über einer Klammer: Kettenregel. Innen steht die Klammer, außen der Exponent.']:['Zuletzt Plus oder Minus: Summenregel.','Zuletzt Mal: Produktregel. Die beiden Faktoren sind $u(x)$ und $v(x)$.']),...(d===2?['Prüfe danach jeden Faktor einzeln: Brauchst du für ihn noch eine Regel?']:[])],
+  D49:d=>[...(d===2?['Multipliziere die ersten beiden Faktoren aus. Das ist $u(x)$.']:[]),'Schreibe $u(x)$ und $v(x)$ auf. Leite beide einzeln ab.','Setze ein: $f\'(x)=u\'(x)\\cdot v(x)+u(x)\\cdot v\'(x)$.','Löse die Klammern auf und fasse zusammen.'],
+  D51:d=>['Außen ableiten: Exponent nach vorne, Exponent um 1 kleiner. Die Klammer bleibt stehen.','Innen ableiten: Bestimme die Ableitung der Klammer.','Multipliziere beides und fasse die Zahlen zusammen.',...(d===2?['Setze die Stelle in $f\'(x)$ ein.']:[])],
   D35:d=>d===2?['Leite $x^n$ mit der Potenzregel ab. Der Exponent $n$ kommt als Faktor nach vorne.','Setze die Stelle ein. Vergleiche mit der vorgegebenen Steigung und lies $n$ ab.','Setze $n$ in die Ableitung ein.']:
     ['Schreibe den Exponenten als Faktor nach vorne und mache ihn danach um 1 kleiner.','Beispiel: Aus $x^4$ wird $4x^3$.',...(d?['$x$ ist $x^1$. Die Ableitung ist $1$.']:[])],
   D37:d=>['Leite jeden Summanden einzeln ab. Vorzeichen und Vorfaktor bleiben stehen.','Multipliziere den Vorfaktor mit dem Exponenten: Aus $5x^3$ wird $15x^2$.',...(d?['Eine Zahl ohne $x$ fällt weg. Aus $5x$ wird $5$.']:['Aus $5x$ wird $5$.']),...(d===2?['Kürze die Brüche. Der Summand mit dem größten Exponenten steht vorne.']:[])],

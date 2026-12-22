@@ -24,11 +24,15 @@ function js(t){
   }
   return o.replace(/\s/g,'').replace(/([0-9)]|[a-z])(?=[a-z(QF])/g,'$1*');
 }
-function wert(t,x,n,v={},f){
+/* Jeder Term wird nur einmal übersetzt, das spart den größten Teil der Laufzeit */
+const terme=new Map();
+function uebersetzt(t){
+  if(terme.has(t))return terme.get(t);
   const e=js(t).replace(/(^|[(*\/+-])-(\d+|[a-z])\*\*/g,'$1-1*$2**').replace(/(^|[(*\/+-])-\(/g,'$1-1*(');
   assert.match(e,/^[0-9xnhabQF().+*\/-]+$/,t+' → '+e);
-  return Function('x','n','h','a','b','Q','F','return '+e)(x,n,v.h,v.a,v.b,Math.sqrt,f);
+  const f=Function('x','n','h','a','b','Q','F','return '+e);terme.set(t,f);return f;
 }
+const wert=(t,x,n,v={},f)=>uebersetzt(String(t))(x,n,v.h,v.a,v.b,Math.sqrt,f);
 const formeln=s=>[...s.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]);
 const dif=(f,x)=>{const h=1e-4*x;return (f(x-2*h)-8*f(x-h)+8*f(x+h)-f(x+2*h))/(12*h)};
 const zahl=t=>/^[-+0-9.{},]+$/.test(t);
@@ -196,6 +200,47 @@ function tangenten(t,d){
   if(d===1)for(const x of orte)assert.ok(satz.includes('$('+x+'|'+Math.round(f(x))+')$'));
   if(d===2){assert.equal(suche(ziel[1]).length,0);for(let x=-3;x<=3;x+=.1)assert.ok(fs(x)>ziel[1]);const m=satz.match(/kleinste Steigung ist also \$(\d+)\$ an der Stelle \$0\$/);assert.ok(nah3(fs(0),+m[1]));for(let x=-3;x<=3;x+=.1)assert.ok(fs(x)>=fs(0)-1e-6);assert.ok(s.includes('Die Steigung $'+ziel[1]+'$ kommt nirgends vor'))}
 }
+/* Bereich Produkt- und Kettenregel: Art der letzten Rechnung aus dem Term lesen, u, v und jede Zeile nachrechnen */
+function bau(s){
+  s=s.replace(/\\quad.*$/,'');let n=0,art='pot',mal=-1;
+  for(let i=0;i<s.length;i++){if('({'.includes(s[i]))n++;else if(')}'.includes(s[i]))n--;else if(!n&&i&&'+-'.includes(s[i]))art='summe';else if(!n&&s.startsWith('\\cdot',i))mal=i}
+  const ohne=x=>x.replace(/^\((.*)\)$/,'$1').trim();
+  if(art==='summe')return {art};
+  if(mal>0)return {art:'produkt',u:ohne(s.slice(0,mal).trim()),v:ohne(s.slice(mal+5).trim())};
+  const m=s.match(/^\((.+)\)\^\{(\d)\}$/);assert.ok(m,s);return {art:'kette',i:m[1],n:m[2]};
+}
+function regeln(t,d,F){
+  const s=t.sol.join('\n'),ft=n=>formeln(t.q).find(z=>z.startsWith(n+'(x)=')).slice(5);
+  for(const z of t.sol.concat(t.q))assert.ok(!/NaN|undefined|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d}])0x|Hochzahl/.test(z),z);
+  if(t.typ==='D48'){
+    const w=b=>b.art==='summe'?['zuletzt addiert','die Summenregel.']:b.art==='kette'?['zuerst $'+b.i+'$ berechnet und dann hoch $'+b.n+'$','die Kettenregel. Innen steht $'+b.i+'$, außen steht „hoch $'+b.n+'$“.']:['zuletzt zwei','die Produktregel mit $u(x)='+b.u+'$ und $v(x)='+b.v+'$.'];
+    if(d===2){const b=bau(ft('f'));assert.equal(b.art,'produkt');const k=bau(b.v);assert.equal(k.art,'kette');
+      assert.equal(t.sol[1],'$u(x)='+b.u+'$ und $v(x)='+b.v+'$');assert.ok(t.sol[0].includes('$'+b.u+'$ mit $'+b.v+'$')&&/zuerst die Produktregel/.test(t.sol[0])&&/danach die Kettenregel/.test(t.sol[2])&&t.sol[2].includes('$'+k.i+'$ in „hoch $'+k.n+'$“'));assert.equal(t.sol[3],'Innen steht $'+k.i+'$, außen steht „hoch $'+k.n+'$“.');return}
+    const B=['f','g'].map(n=>bau(ft(n)));assert.deepEqual(B.map(b=>b.art).sort(),d?['kette','produkt']:['produkt','summe']);assert.equal(t.sol.length,4);
+    B.forEach((b,i)=>{const [x,y]=w(b),n='Bei $'+'fg'[i]+'$ ';assert.ok(t.sol[2*i].startsWith(n)&&t.sol[2*i].includes(x)&&t.sol[2*i+1].startsWith(n+'brauchst du ')&&t.sol[2*i+1].endsWith(y),n)});
+    assert.equal(/sqrt/.test(t.q),/geq 0/.test(t.q));return;
+  }
+  const f=F.f,T={};let k=0,letzte='',vor='';
+  if(t.typ==='D49'){for(const z of t.sol)for(const u of formeln(z)){const m=u.match(/^([uv]'?)\(x\)=(.+)$/);if(m)T[m[1]]=m[2]}
+    for(const x of STELLEN){assert.ok(nah(wert(T.u,x)*wert(T.v,x),f(x)));for(const n of 'uv')assert.ok(nah(dif(y=>wert(T[n],y),x),wert(T[n+"'"],x)),n+"'")}
+    assert.ok(t.sol.includes("$f'(x)=u'(x)\\cdot v(x)+u(x)\\cdot v'(x)$"));
+    // Zeile nach der Formel: genau u′, v, u, v′ eingesetzt
+    const kl=x=>/[+-]/.test(x)?'('+x+')':x;assert.equal(t.sol[3],"$f'(x)="+kl(T["u'"])+'\\cdot '+kl(T.v)+'+'+kl(T.u)+'\\cdot '+T["v'"]+'$')}
+  for(const z of t.sol)for(const u of formeln(z)){
+    let m;if(m=u.match(/^(f'?)\(x\)=(.+)$/)){k++;assert.notEqual(u,vor,'doppelt');vor=u;const a=m[2].replace(/[uv]'?\(x\)/g,n=>'('+T[n.slice(0,-3)]+')');for(const x of STELLEN)assert.ok(nah(m[1]==='f'?f(x):dif(f,x),wert(a,x)),z);if(m[1]!=='f')letzte=m[2]}
+    else if(m=u.match(/^f'\((\d+)\)=(.+)$/)){k++;for(const w of m[2].split('='))assert.ok(nah(dif(f,+m[1]),wert(w)),z)}
+  }
+  if(t.typ==='D49'){
+    assert.ok(!/[(]/.test(letzte));const glieder=letzte.replace(/\{\d\}/g,'').split(/(?<=.)[+-]/),art=glieder.map(g=>g.replace(/\d/g,''));assert.equal(new Set(art).size,art.length,'nicht zusammengefasst');
+    assert.equal(/\{3\}/.test(s),d===2);assert.equal(s.split('Prüfung:').length,d===2?2:1);assert.ok(k>=(d===2?8:4));
+    if(d===2)assert.equal(s.split('Prüfung:').filter(x=>x.includes("$f'(x)="+letzte+'$')).length,2);return;
+  }
+  const b=bau(ft('f'));assert.equal(b.art,'kette');
+  const a=s.match(/Außen: Aus „hoch \$(\d)\$“ wird \$(.+)\$\./),i=s.match(/Innen: Aus \$(.+)\$ wird \$(.+)\$\./);assert.equal(a[1],b.n);assert.equal(i[1],b.i);
+  for(const x of STELLEN){assert.ok(nah(wert(a[2],x),b.n*wert(b.i,x)**(b.n-1)));assert.ok(nah(dif(y=>wert(b.i,y),x),wert(i[2],x)))}
+  assert.ok(letzte.split('\\cdot').length<=2);assert.equal(i[2]==='1',d===0);assert.equal(/frac/.test(t.q),d===2);
+  if(d===2){const x=+t.q.match(/Stelle \$x=(\d+)\$/)[1],m=t.sol.at(-1).match(/Stelle \$(\d+)\$ ist die Steigung \$(-?\d+)\$/);assert.equal(+m[1],x);assert.ok(nah(+m[2],dif(f,x)));assert.equal(k,4)}else assert.equal(k,2);
+}
 function check(t,d){
   const F={},{giv}=t;let n=giv.n;
   for(const z of formeln(t.q)){const m=z.match(/^([fg])\(x\)=(.*)$/);if(m&&!F[m[1]])F[m[1]]=x=>wert(m[2],x,n)}
@@ -206,6 +251,7 @@ function check(t,d){
   }
   if(MT.byId[t.typ].block===3)return graphen(t,d);
   if(MT.byId[t.typ].block===4)return tangenten(t,d);
+  if(MT.byId[t.typ].block===5)return regeln(t,d,F);
   if(MT.byId[t.typ].block===1&&t.typ!=='D41')return rate(t,d,F.f);
   assert.ok(F.f);
   let letzte={},zeilen=0,vor=null;
@@ -255,7 +301,7 @@ module.exports=function(){
     try{check(t,d)}catch(e){e.message=b.id+' Stufe '+d+' Nr. '+i+'\n'+t.q+'\n'+t.sol.join('\n')+'\n'+e.message;throw e}
     count++;
   }
-  const wahl=[0,1,2,3,4,...MT.types.map(t=>t.choice)];
+  const wahl=[0,1,2,3,4,5,...MT.types.map(t=>t.choice)];
   for(const choice of wahl)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,1,41,500,MT.VAR-1]){
     const s={choice,d,c,seed},code=MT.encode(s);
     assert.match(code,/^\d{6}$/);assert.deepEqual(MT.decode(code),s);
@@ -270,6 +316,6 @@ module.exports=function(){
     if(choice<6&&c===3)assert.equal(new Set(sheet.groups.map(g=>g.typ)).size,choice?Math.min(6,MT.types.filter(b=>b.block===choice||b.choice===choice).length):6);
     for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
   }
-  for(const c of ['999999',MT.encode({choice:5,d:0,c:0,seed:0}),MT.encode({choice:60,d:0,c:0,seed:0})])assert.equal(MT.decode(c),null);
+  for(const c of ['999999',MT.encode({choice:26,d:0,c:0,seed:0}),MT.encode({choice:60,d:0,c:0,seed:0})])assert.equal(MT.decode(c),null);
   return {name:'Ableitungen',count,bad:0};
 };
