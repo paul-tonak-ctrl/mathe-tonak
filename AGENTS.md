@@ -262,7 +262,15 @@ Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claud
 
 Die vollständige, nach Bereichen sortierte Liste steht in **`ROADMAP.md`** (Themen, Design, Technik, Funktionen für Schüler und Lehrkräfte, Umfrage Oberstufe, Datenschutz). Erledigtes dort abhaken, Neues dort eintragen.
 
-Vorgehen je neuem Thema: Paul legt seine Arbeitsblätter in `material/<slug>/` → Claude schreibt einen Steckbrief (Aufgabentypen, Stufen, Notation, Layout) → Paul korrigiert → Generatoren, Test, Seite.
+Vorgehen je neuem Thema, immer nur eines (Paul, 22.12.2026): Recherche mit ChatGPT → prüfen und übernehmen → Paul legt Kern und Stufen fest → Generatoren für den Kern mit Test und Seite → Pauls Durchsicht → Zusatz. Eigene Arbeitsblätter legt Paul in `material/<slug>/`.
+
+## Recherchen, Kataloge und Sequenzen (22.12.2026)
+
+- Alles liegt in `material/recherchen/`, nur auf Pauls Rechner und **nicht im Git**. Zuerst dort `README.md` lesen: Ablauf, Befehle, Dateien. Inhalte nicht in dieses Repository kopieren.
+- „Übernimm die neue Recherche“: Datei in `eingang/` mit `werkzeuge/uebernehmen.mjs` prüfen, Aufgaben und Lösungen fachlich nachrechnen, dann mit `--schreiben` übernehmen.
+- **Vor dem Bauen eines Generators** den Eintrag in `<thema>/katalog.json` lesen: Stufenmerkmale, Fehler, Tipp, Skizze, Antwortformat. Ohne Pauls Freigabe der Stufen nicht bauen. Danach den Generatorstand mit `entscheiden.mjs` eintragen.
+- Kennungen wie `quadratisch-F09` nie ändern. Freigaben setzt nur Paul.
+- **Sequenzen:** Der Katalog enthält je Lernziel Voraussetzungen, Reihenfolge, Phase und Zeitbedarf. Daraus entstehen Unterrichtssequenzen (`<thema>/sequenzen/`), die das Werkzeug gegen den Katalog prüft. Muster ist Quadratische Funktionen, Klasse 9 (Entwurf, Paul prüft noch).
 
 ## Prüfbereich (Paul, 21.12.2026)
 
