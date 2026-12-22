@@ -32,6 +32,13 @@ function zeichne(g,fertig){
     return [{...achsen('f(x)'),graphs:[{f:poly(g.k)}]},{...achsen('f′(x)'),graphs:fertig?[{f}]:[],points:fertig?g.p.map(x=>({x,y:f(x)})):[]}];
   }
   if(g.art==='wahl'){const box=g.x[1]-g.x[0]<=4?3:1;return {x:{min:g.x[0],max:g.x[1],box},y:{min:-5,max:5},graphs:namen(g.alle,g.x,[-5,5],box)}}
+  if(g.art==='tangente'){                                  // Graph, in der Lösung mit Tangenten und Berührpunkten
+    const f=g.k?poly(g.k):x=>x>.05?g.a*x+g.c/x:NaN,A=Math.min(...g.s),E=Math.max(...g.s),t=g.t[0],null0=g.k?E:-t[0]/t[1];
+    const x0=g.k?Math.min(-1,A-2):0,x1=Math.max(1,E+2,Math.ceil(null0)+1),w=g.s.map(f).concat(0,g.k?[]:[t[0]],g.t.length===1&&t[1]===0&&g.k?[f(A-2),f(E+2)]:[]);
+    const hoch=Math.max(...w),tief=Math.min(...w),sy=[1,2,5,10,20].find(s=>(hoch-tief)/s<=10);
+    return {x:{min:x0,max:x1,box:x1-x0<=6?2:1},y:{min:Math.floor(tief/sy)*sy-sy,max:Math.ceil(hoch/sy)*sy+sy,step:sy,box:1},
+      graphs:[{f},...(fertig?g.t.map(([n,m])=>({f:x=>m*x+n,w:6})):[])],points:fertig||g.punkt?g.s.map(x=>({x,y:f(x)})):[]};
+  }
   if(g.art==='vorzeichen'){
     const st=g.flach===undefined?g.n:g.n.concat(g.flach),x0=Math.min(-1,Math.min(...st)-3),x1=Math.max(1,Math.max(...st)+3),r=[x0,...g.n,x1],s={x:{min:x0,max:x1},y:{min:-5,max:5,name:'f′(x)'},graphs:[{f:poly(g.k)}]};
     if(fertig){
@@ -58,7 +65,9 @@ function zeichne(g,fertig){
   else {for(const x of xs)if(x!==m)graphs.push({f:gerade([m,f(m)],[x,f(x)]),dash:true});if(fertig)graphs.push({f:x=>f(m)+(b+2*a*m)*(x-m),w:6})}
   return {x:{min:x0,max:x1,box:x1-x0<=7?2:1},y:{min:unten,max:oben,step:sy,box:1},graphs,points:xs.map(x=>({x,y:f(x)}))};
 }
-const TEXT={vorzeichen:(g,fertig)=>fertig?"Wo der Graph von $f'$ über der x-Achse liegt, steigt $f$. Wo er darunter liegt, fällt $f$.":"Das ist der Graph von $f'$, nicht der von $f$. Achte darauf, wo er über und wo er unter der x-Achse liegt.",
+const TEXT={tangente:(g,fertig)=>g.punkt?(fertig?'Die dickere Gerade ist die Tangente. Sie berührt den Graphen im Punkt.':'Der Graph von $f$ mit dem Berührpunkt. Dort soll die Tangente liegen.'):
+    (fertig?'Die dickeren Geraden sind waagerechte Tangenten. Dort ist die Steigung $0$.':'Der Graph von $f$. An einer waagerechten Tangente hört er auf zu steigen oder zu fallen.'),
+  vorzeichen:(g,fertig)=>fertig?"Wo der Graph von $f'$ über der x-Achse liegt, steigt $f$. Wo er darunter liegt, fällt $f$.":"Das ist der Graph von $f'$, nicht der von $f$. Achte darauf, wo er über und wo er unter der x-Achse liegt.",
   wurzel:()=>'Der Graph beginnt bei $0$ fast senkrecht.',
   poly:(g,fertig)=>g.tang===undefined?(fertig?'Die Sekante (gestrichelt) verläuft durch die beiden Randpunkte. Ihre Steigung ist die mittlere Änderungsrate.':'Der Graph von $f$ mit den beiden Randpunkten des Intervalls.'):
     (g.p[0]<g.tang?'Gestrichelt: je eine Sekante von links und von rechts ($h=-2$ und $h=2$).':'Gestrichelt: die Sekanten für $h=2$ und $h=1$.')+(fertig?' Die durchgezogene Gerade ist die Tangente.':' Kommt $h$ näher an $0$, rückt der zweite Punkt näher heran.')};

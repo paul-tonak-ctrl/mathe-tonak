@@ -1,4 +1,4 @@
-/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung, Ableitungsregeln sowie Graphen von f und f′.
+/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′ sowie Tangenten.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Funktion), sol (Zeilen), giv (Zahlen der Aufgabe), graph? }
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
@@ -18,7 +18,10 @@ const types=[
   [1,'D41','Steigung an einer Stelle berechnen','Zuerst ableiten, dann einsetzen. Setze negative Zahlen in Klammern.',"Setze die Stelle in $f'(x)$ ein, nicht in $f(x)$."],
   [3,'D24','Graph der Ableitung zeichnen',"Bestimme an mehreren Stellen die Steigung von $f$, nicht die Höhe. Diese Steigung ist der y-Wert von $f'$.","Der Graph von $f'$ zeigt die Steigung von $f$. Er sieht meist ganz anders aus als der Graph von $f$."],
   [3,'D25','Graph der Ableitung auswählen',"Suche zuerst die Stellen, an denen $f$ waagerecht verläuft. Dort muss $f'$ den Wert $0$ haben. Prüfe dann, wo $f$ steigt.",'Eine einzige passende Stelle reicht nicht. Prüfe immer mindestens zwei.'],
-  [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."]
+  [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."],
+  [4,'D63','Tangente aufstellen',"Du brauchst einen Punkt und eine Steigung. $f(a)$ liefert den Punkt, $f'(a)$ die Steigung.","Den y-Wert berechnest du mit $f$, die Steigung mit $f'$. Verwechsle die beiden nicht."],
+  [4,'D65','Waagerechte Tangenten finden',"Waagerecht heißt Steigung $0$. Löse $f'(x)=0$. Setze die Lösungen dann in $f$ ein, nicht in $f'$.","Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus. Die Höhe der Tangente liefert nur $f$."],
+  [4,'D66','Stellen mit gegebener Steigung finden',"Leite $f$ ab und setze $f'(x)$ gleich der Steigung. Denk bei $x^2$ an zwei Lösungen.","Setze die Steigung mit $f'(x)$ gleich, nicht mit $f(x)$."]
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */
@@ -318,7 +321,71 @@ function d26(R,d,i){
     sol:[`Die Nullstellen von $f'$ sind ${S(lo)} und ${S(hi)}.`,z(lo-1),z(lo+1),z(hi+1),`Bei ${S('x='+p)} wechselt das Vorzeichen nicht.`,`Der Graph von $f$ ${tut(-a)} für ${iv(null,q)} und ${tut(a)} für ${iv(q,null)}.`,
       `Bei ${S('x='+p)} hat er nur eine waagerechte Tangente und ${tut(danach)} danach weiter.`],giv:{},graph:{art:'vorzeichen',k:[-a*p*p*q,a*(p*p+2*p*q),-a*(2*p+q),a],n:[q],z:[-a,a],flach:p}};
 }
-const BAU={D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
+/* ---- Tangenten: k wie oben, Rechenzeichen mit Strich ---- */
+const STR='\\quad |',DURCH=v=>STR+'{:}\\,'+kl(v),WURZEL=STR+'\\sqrt{\\ }';
+/* Zahl in einen Term einsetzen: (-1)^3-2·(-1) */
+const setz=(k,x)=>summe(k.map((c,e)=>[c,e]).reverse().filter(([c])=>c).map(([c,e])=>[c,e?(Math.abs(c)===1?'':Math.abs(c)+'\\cdot ')+kl(x)+(e>1?'^'+e:''):Math.abs(c)]));
+const mx=(m,x)=>m===1?String(x):m===-1?'-'+kl(x):m+'\\cdot '+kl(x);
+/* Geradengleichung aus Punkt (s|y) und Steigung m */
+function geradeAus(s,y,m){
+  const n=y-m*s,a=m*s;
+  return [S('t(x)='+term([0,m])+'+n'),`Setze den Punkt ${S('('+s+'|'+y+')')} ein.`,S(y+'='+mx(m,s)+'+n'),...(String(a)===mx(m,s)?[]:[S(y+'='+a+'+n')]).map(z=>z),S('n='+n)].map((z,i,l)=>i===l.length-2?z.slice(0,-1)+STR+plus(-a)+'$':z);
+}
+/* ---- D63 · Tangente aufstellen ---- */
+function d63(R,d){
+  const kopf='Bestimme die Gleichung der Tangente $t$ an den Graphen von $f$ an der angegebenen Stelle.';
+  if(d<2){
+    const s=d?-R.int(1,2):R.int(1,4),k=d?[0,nz(R,6),0,1]:[R.pick([0,0,-3,-2,-1,1,2,3]),0,1],l=k.slice(1).map((c,e)=>c*(e+1)),y=an(k,s),m=an(l,s),n=y-m*s;
+    if(!m||!y)return null;
+    return {q:kopf+'\n'+S('f(x)='+term(k))+', Stelle '+S('x='+s),sol:[S('f('+s+')='+setz(k,s)+'='+y),S(F+term(l)),S("f'("+s+')='+setz(l,s)+'='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m]))],
+      giv:{s},graph:{art:'tangente',k,s:[s],t:[[n,m]],punkt:1}};
+  }
+  const a=R.int(1,2),s=R.int(1,3),c=s*s*R.int(2,s===1?9:5),y=a*s+c/s,m=a-c/s/s,n=y-m*s;
+  if(m>=0||c>24)return null;
+  const e=kurz([n,-m]);
+  return {q:kopf+' Berechne außerdem, wo die Tangente die x-Achse schneidet.\n'+S('f(x)='+vor(a)+'x+\\dfrac{'+c+'}{x}\\quad (x>0)')+', Stelle '+S('x='+s),
+    sol:[S('f('+s+')='+(a>1?a+'\\cdot ':'')+s+'+\\dfrac{'+c+'}{'+s+'}='+y),S(F+a+'-\\dfrac{'+c+'}{x^{2}}'),S("f'("+s+')='+a+'-\\dfrac{'+c+'}{'+s+'^2}='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m])),
+      'Schnittpunkt mit der x-Achse:',S('0='+term([n,m])+STR+'+'+term([0,-m])),...(m===-1?[]:[S(term([0,-m])+'='+n+DURCH(-m))]),`Die Tangente schneidet die x-Achse bei ${S('x='+br(e,1))}.`],
+    giv:{s},graph:{art:'tangente',a,c,s:[s],t:[[n,m]],punkt:1}};
+}
+/* ---- D65 · Waagerechte Tangenten ---- */
+function d65(R,d){
+  if(!d){
+    const s=nz(R,4),e=nz(R,5),k=[s*s+e,-2*s,1];
+    return {q:'An welcher Stelle hat der Graph von $f$ eine waagerechte Tangente? Gib auch die Gleichung dieser Tangente an.\n'+S('f(x)='+term(k)),
+      sol:[S(F+term([-2*s,2])),S(term([-2*s,2])+'=0'+STR+plus(2*s)),S('2x='+2*s+DURCH(2)),S('x='+s),S('f('+s+')='+setz(k,s)+'='+e),`Die waagerechte Tangente liegt an der Stelle ${S('x='+s)}. Ihre Gleichung ist ${S('y='+e)}.`],giv:{},graph:{art:'tangente',k,s:[s],t:[[e,0]]}};
+  }
+  const p=R.int(1,2),q=p*p;
+  if(d===1){
+    const a=R.sign(),c=R.int(-3,3),k=[c,-3*a*q,0,a],l=[-3*a*q,0,3*a],u=an(k,p),v=an(k,-p);
+    return {q:'Bestimme alle waagerechten Tangenten an den Graphen von $f$. Gib ihre Gleichungen an.\n'+S('f(x)='+term(k)),
+      sol:[S(F+term(l)),S(term(l)+'=0'+STR+plus(3*a*q)),S(term([0,0,3*a])+'='+3*a*q+DURCH(3*a)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+v),
+        `Die waagerechten Tangenten sind ${S('y='+u)} an der Stelle ${S(p)} und ${S('y='+v)} an der Stelle ${S(-p)}.`],giv:{},graph:{art:'tangente',k,s:[p,-p],t:[[u,0],[v,0]]}};
+  }
+  const c=R.int(-6,6),k=[c,0,-2*q,0,1],u=an(k,p);
+  return {q:'Bestimme alle Stellen mit waagerechter Tangente und die Gleichungen dieser Tangenten. Begründe, warum es weniger Tangenten als Stellen gibt.\n'+S('f(x)='+term(k)),
+    sol:[S(F+term([0,-4*q,0,4])),S(term([0,-4*q,0,4])+'=0'),S('4x\\cdot (x^2-'+q+')=0'),S('4x=0')+' oder '+S('x^2-'+q+'=0'),S('x_1=0')+', '+S('x_2='+p)+', '+S('x_3='+-p),S('f(0)='+c),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+u),
+      `Es gibt nur zwei Tangenten: ${S('y='+c)} und ${S('y='+u)}. Die Gerade ${S('y='+u)} berührt den Graphen an zwei Stellen.`],giv:{},graph:{art:'tangente',k,s:[0,p,-p],t:[[c,0],[u,0]]}};
+}
+/* ---- D66 · Stellen mit gegebener Steigung ---- */
+function d66(R,d){
+  if(!d){
+    const s=nz(R,5),b=nz(R,8),m=2*s+b;
+    return {q:'An welcher Stelle hat der Graph von $f$ die angegebene Steigung?\n'+S('f(x)='+term([0,b,1]))+', Steigung '+S(m),
+      sol:[S(F+term([b,2])),S(term([b,2])+'='+m+STR+plus(-b)),S('2x='+2*s+DURCH(2)),S('x='+s),`An der Stelle ${S('x='+s)} hat der Graph die Steigung ${S(m)}.`],giv:{}};
+  }
+  const p=R.int(1,d===1?4:3),q=p*p;
+  if(d===1){
+    const c=R.int(-4,4),k=[c,0,0,1],P=x=>S('('+x+'|'+an(k,x)+')');
+    return {q:'An welchen Stellen hat der Graph von $f$ die angegebene Steigung? Gib auch die Punkte auf dem Graphen an.\n'+S('f(x)='+term(k))+', Steigung '+S(3*q),
+      sol:[S(F+'3x^{2}'),S('3x^2='+3*q+DURCH(3)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),...[p,-p].map(x=>S('f('+x+')='+setz(k,x)+'='+an(k,x))),`Der Graph hat in den Punkten ${P(p)} und ${P(-p)} die Steigung ${S(3*q)}.`],giv:{}};
+  }
+  const b=R.int(1,9),m=3*q+b,w=R.int(-2,b-1),r=kurz([b-w,3]),l=term([b,0,3]);
+  return {q:'Untersuche, an welchen Stellen der Graph von $f$ die beiden angegebenen Steigungen hat. Welche Steigung ist die kleinste, die vorkommt?\n'+S('f(x)='+term([0,b,0,1]))+', Steigungen '+S(m)+' und '+S(w),
+    sol:[S(F+l),`Steigung ${S(m)}:`,S(l+'='+m+STR+-b),S('3x^2='+3*q+DURCH(3)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),`Steigung ${S(w)}:`,S(l+'='+w+STR+-b),S('3x^2='+(w-b)+DURCH(3)),S('x^2=-'+br(r,1)),
+      `Ein Quadrat ist nie negativ. Die Steigung ${S(w)} kommt nirgends vor.`,`${S('3x^2')} ist mindestens ${S(0)}. Die kleinste Steigung ist also ${S(b)} an der Stelle ${S(0)}.`],giv:{}};
+}
+const BAU={D63:d63,D65:d65,D66:d66,D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}
@@ -349,7 +416,7 @@ function makeSheet(s){
     }
     groups.push({typ:b.id,title:b.name,items});
   }
-  const wo=s.choice<blocks.length?s.choice:types[s.choice-blocks.length].block,G=R.shuffle(wo===1||wo===3?['T4','T6','T13']:['T10','T12','T4']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
+  const wo=s.choice<blocks.length?s.choice:types[s.choice-blocks.length].block,G=R.shuffle(wo!==2&&wo?['T4','T6','T13']:['T10','T12','T4']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
 return {types,byId,blocks,KERN,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,d,seed)=>task(TT.makeRng(seed),typ,d)};

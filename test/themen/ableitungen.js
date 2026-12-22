@@ -150,6 +150,52 @@ function graphen(t,d){
     const g=u.match(/^([^=]+)=([^=\\]+)\\quad/);if(g&&!d){const x=+s.match(/\$x=(-?\d+)\$/)[1];assert.ok(nah(wert(g[1],x),wert(g[2])),u)}}}
   else {const p=+t.q.match(/Stelle \$x=(-?\d+)\$/)[1];assert.ok(fs(p)===0&&fs(p-.1)*fs(p+.1)>0);assert.match(t.sol.at(-1),RegExp('\\$x='+p+'\\$.*'+(fs(p+.1)>0?'steigt':'fällt')+' danach weiter'))}
 }
+/* Bereich Tangenten: Stellen selbst suchen, jede Gleichung mit f′(x) − Steigung vergleichen */
+function tangenten(t,d){
+  const s=t.sol.join('\n'),satz=t.sol.at(-1),T={},ft=t.q.match(/\$f\(x\)=(.+?)\$/)[1],f=x=>wert(ft,x),fs=x=>steig(f,x),nah3=(a,b)=>Math.abs(a-b)<1e-5*Math.max(1,Math.abs(a));
+  for(const z of t.sol.concat(t.q))assert.ok(!/NaN|undefined|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d}])0x|Hochzahl/.test(z),z);
+  for(const z of t.sol)for(const u of formeln(z)){                       // f(3)=…, f'(x)=…, f'(3)=…
+    const m=u.match(/^(f'?)\((-?\d+|x)\)=(.+)$/);if(!m)continue;
+    for(const w of m[3].split('='))for(const x of m[2]==='x'?[.6,1.7,2.4]:[+m[2]])assert.ok(nah3((m[1]==='f'?f:fs)(x),wert(w,x)),z);
+  }
+  /* Gleichung in x ist gleichwertig zu D(x)=0: Der Quotient ist überall gleich */
+  const gleich=(z,D)=>{const g=z.split(' oder ').map(u=>formeln(u)[0].replace(/\\quad.*/,'').split('=')),q=x=>g.reduce((p,[l,r])=>p*(wert(l,x)-wert(r,x)),1)/D(x);assert.ok(nah3(q(.37),q(1.91))&&nah3(q(.37),q(-2.63))&&Math.abs(q(.37))>1e-9,z)};
+  const gl=t.sol.filter(z=>/^\$[^=]*x[^=]*=/.test(z)&&!/^\$(f|t|x_|y)/.test(z)&&!/^\$x=/.test(z)||/^\$0=/.test(z)),stellen=[...s.matchAll(/\$x(?:_\d)?=(-?\d+)\$/g)].map(m=>+m[1]);
+  const bild=()=>{const b=MTB.svg(t.graph,true),v=MTB.svg(t.graph,false);assert.equal(kurven(v).length,1,'Lösung verraten');return [kurven(b),kreise(t.graph,true)]};
+  const strich=z=>{const m=z.match(/^\$(.+?)=(.+?)\\quad \|([+-]\S*)\$$/);if(m)return m};
+  if(t.typ==='D63'){
+    const a=+t.q.match(/Stelle \$x=(-?\d+)\$/)[1],m=fs(a),n=f(a)-m*a,tt=s.match(/\$t\(x\)=([^$n]+)\$/)[1];
+    for(const x of [-1.5,0,2])assert.ok(nah3(wert(tt,x),m*x+n),tt);
+    assert.ok(s.includes('Setze den Punkt $('+a+'|'+Math.round(f(a))+')$ ein.'));
+    let k=0;for(const z of t.sol){const u=formeln(z)[0]?.replace(/\\quad.*/,'');if(!u||!/n/.test(u))continue;k++;const [l,r]=u.split('=');if(/^t/.test(l))for(const x of [.4,3])assert.ok(nah3(wert(r,x,n),m*x+n),z);else assert.ok(nah3(wert(l,0,n),wert(r,0,n)),z)}
+    assert.ok(k>=3&&s.includes('$n='+Math.round(n)+'$'));
+    const st=t.sol.map(strich).find(x=>x&&/n$/.test(x[2]));assert.ok(st&&nah3(wert(st[3]),-m*a),'Strich');
+    if(d===2){for(const z of gl)gleich(z,x=>m*x+n);assert.ok(gl.length);const x=wert(satz.match(/bei \$x=(.+)\$\.$/)[1]);assert.ok(nah3(m*x+n,0));assert.ok(/x>0/.test(t.q))}
+    assert.equal(a<0,d===1);
+    const [b,p]=bild();assert.equal(b.length,2);assert.equal(p.length,1);return;
+  }
+  const w0=[...(t.q.match(/Steigung(?:en)? \$.*$/)?.[0]||'').matchAll(/\$(-?\d+)\$/g)].map(m=>+m[1]),ziel=t.typ==='D65'?[0]:w0;
+  assert.equal(ziel.length,t.typ==='D66'&&d===2?2:1);
+  /* alle Stellen mit Vorzeichenwechsel von f′ − m auf einem feinen Raster suchen */
+  const suche=m=>{const l=[];for(let i=-6005;i<6000;i+=10){const x=i/1000,a=fs(x)-m,b=fs(x+.01)-m;if(a*b<0)l.push(Math.round(x+.005))}return l};
+  let i=ziel[0];
+  for(const z of t.sol){const m=z.match(/^Steigung \$(-?\d+)\$:$/);if(m)i=+m[1];if(gl.includes(z))gleich(z,x=>fs(x)-i)}
+  assert.ok(gl.length>=[2,2,2][d]);
+  const orte=suche(ziel[0]);assert.deepEqual([...new Set(stellen)].sort((a,b)=>a-b),orte);assert.equal(orte.length,t.typ==='D65'?d+1:d?2:1);
+  for(const x of orte)assert.ok(nah3(fs(x),ziel[0]));
+  for(const z of gl){const u=formeln(z)[0],m=u.match(/\|(.+)$/);if(!m||/sqrt/.test(m[1]))continue;const [l,r]=u.replace(/\\quad.*/,'').split('='),j=t.sol.indexOf(z),v=formeln(t.sol[j+1])[0].replace(/\\quad.*/,'').split('=');
+    const teil=m[1].startsWith('{:}'),c=wert(m[1].replace('{:}\\,',''));for(const x of [.7,2.2]){if(/^x=/.test(v.join('='))&&!teil)break;assert.ok(nah3(teil?wert(l,x)/c:wert(l,x)+c,wert(v[0],x))&&nah3(teil?wert(r)/c:wert(r)+c,wert(v[1],x)),'Strich '+z)}}
+  if(t.typ==='D65'){
+    const y=[...satz.matchAll(/\$y=(-?\d+)\$/g)].map(m=>+m[1]),soll=orte.map(f).map(Math.round);
+    assert.deepEqual([...new Set(y)].sort((a,b)=>a-b),[...new Set(soll)].sort((a,b)=>a-b));
+    if(d===1)for(const m of satz.matchAll(/\$y=(-?\d+)\$ an der Stelle \$(-?\d+)\$/g))assert.equal(+m[1],Math.round(f(+m[2])));
+    if(d===2){assert.equal(new Set(soll).size,2);const v=+satz.match(/Gerade \$y=(-?\d+)\$/)[1];assert.equal(soll.filter(x=>x===v).length,2)}
+    const [b,p]=bild();assert.equal(b.length,1+new Set(soll).size);assert.equal(p.length,orte.length);assert.equal(kreise(t.graph,false).length,0);return;
+  }
+  assert.ok(!t.graph);
+  if(d===1)for(const x of orte)assert.ok(satz.includes('$('+x+'|'+Math.round(f(x))+')$'));
+  if(d===2){assert.equal(suche(ziel[1]).length,0);for(let x=-3;x<=3;x+=.1)assert.ok(fs(x)>ziel[1]);const m=satz.match(/kleinste Steigung ist also \$(\d+)\$ an der Stelle \$0\$/);assert.ok(nah3(fs(0),+m[1]));for(let x=-3;x<=3;x+=.1)assert.ok(fs(x)>=fs(0)-1e-6);assert.ok(s.includes('Die Steigung $'+ziel[1]+'$ kommt nirgends vor'))}
+}
 function check(t,d){
   const F={},{giv}=t;let n=giv.n;
   for(const z of formeln(t.q)){const m=z.match(/^([fg])\(x\)=(.*)$/);if(m&&!F[m[1]])F[m[1]]=x=>wert(m[2],x,n)}
@@ -159,6 +205,7 @@ function check(t,d){
     assert.deepEqual(alle,[n]);
   }
   if(MT.byId[t.typ].block===3)return graphen(t,d);
+  if(MT.byId[t.typ].block===4)return tangenten(t,d);
   if(MT.byId[t.typ].block===1&&t.typ!=='D41')return rate(t,d,F.f);
   assert.ok(F.f);
   let letzte={},zeilen=0,vor=null;
@@ -208,7 +255,7 @@ module.exports=function(){
     try{check(t,d)}catch(e){e.message=b.id+' Stufe '+d+' Nr. '+i+'\n'+t.q+'\n'+t.sol.join('\n')+'\n'+e.message;throw e}
     count++;
   }
-  const wahl=[0,1,2,3,...MT.types.map(t=>t.choice)];
+  const wahl=[0,1,2,3,4,...MT.types.map(t=>t.choice)];
   for(const choice of wahl)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,1,41,500,MT.VAR-1]){
     const s={choice,d,c,seed},code=MT.encode(s);
     assert.match(code,/^\d{6}$/);assert.deepEqual(MT.decode(code),s);
@@ -223,6 +270,6 @@ module.exports=function(){
     if(choice<6&&c===3)assert.equal(new Set(sheet.groups.map(g=>g.typ)).size,choice?Math.min(6,MT.types.filter(b=>b.block===choice||b.choice===choice).length):6);
     for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
   }
-  for(const c of ['999999',MT.encode({choice:4,d:0,c:0,seed:0}),MT.encode({choice:60,d:0,c:0,seed:0})])assert.equal(MT.decode(c),null);
+  for(const c of ['999999',MT.encode({choice:5,d:0,c:0,seed:0}),MT.encode({choice:60,d:0,c:0,seed:0})])assert.equal(MT.decode(c),null);
   return {name:'Ableitungen',count,bad:0};
 };
