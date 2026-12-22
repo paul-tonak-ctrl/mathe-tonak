@@ -16,8 +16,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] **Recherche-Ablage für alle Themen** (22.12.2026) · lokal in `material/recherchen/`, Anleitung dort in `README.md`: Masterprompt 1.3, Prüfung und Übernahme neuer Kataloge, Gesamtmatrix mit 405 Lernzielen aus fünf Themen, Grundlage für Sequenzen
 - [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
-- [ ] **(P)** Kernthemen für Exponentialfunktionen, Lineare Funktionen, Lineare Gleichungssysteme und Ableitungen festlegen
-- [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge (außer Quadratische Funktionen), Kompetenzen bei Lineare Funktionen, ausgearbeitete Stufen bei Lineare Funktionen und Ableitungen
+- [ ] **(P)** Kernthemen für Exponentialfunktionen, Lineare Gleichungssysteme und Ableitungen festlegen
+- [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge bei Exponentialfunktionen, Lineare Gleichungssysteme und Ableitungen, ausgearbeitete Stufen bei Ableitungen
+- [~] **Lineare Funktionen, Kern** (22.12.2026): 25 Kerntypen von Paul bestätigt, 75 Aufgaben mit Lösungsweg im Katalog, nachgerechnet. **(P)** Aufgaben und Stufen durchsehen und freigeben. Danach die vorhandenen Generatoren abgleichen, sechs decken ihren Typ nur teilweise ab (06, 27, 57, 63, 64, 66)
 - [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Gebaut wird erst nach den fünf Themen in der nächsten Zeile.
 - [ ] **Reihenfolge der nächsten Themen (Vorschlag, Paul prüft)**: Quadratische Funktionen abschließen → Exponentialfunktionen → Lineare Gleichungssysteme → Lineare Funktionen → Ableitungen, danach Trigonometrie. Je Thema: Kernliste, Stufen, Bauen, Durchsicht im Prüfbereich, Liste abarbeiten
 
