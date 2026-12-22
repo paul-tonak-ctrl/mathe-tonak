@@ -141,7 +141,7 @@ function geh(w){
 function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
-  seg('sWeg',['Üben','Verstehen','Testen','Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
+  seg('sWeg',['Üben','Verstehen','Testen','Meine Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
   seg('sUeb',['Auf Papier','Am Bildschirm'],()=>'pb'.indexOf(weg),i=>geh('pb'[i]));
 }
 /* ?weg=uebersicht, ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &bereich=1 bis 6 oder &typ=E07 wählt die Aufgaben */

@@ -11,12 +11,16 @@
 .mk-z>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mk-z span{flex:1 0 100%;font-size:15px}
 .mk-z button{min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:15px;font-weight:600;cursor:pointer}
 .mk-b{border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-bottom:14px;font-size:15px}.mk-b p{margin:3px 0 8px;color:var(--mut);font-size:14px}.mk-b[hidden]{display:none}
-.mk-b .mk-t{display:block;width:100%;min-height:40px;margin-top:6px;padding:6px 11px;text-align:left;border:1px solid var(--line);border-left:4px solid #c9822b;border-radius:8px;background:transparent;font-size:15px;cursor:pointer}
-.mk-b .mk-t:hover{border-color:var(--ak);border-left-color:#c9822b}.mk-b .mk-t+p,.mk-b .mk-k+p{margin-top:12px}.mk-b .mk-n{margin:0}
+.mk-b details{margin:8px 0}.mk-b summary{cursor:pointer;width:fit-content;padding:6px 0;color:light-dark(var(--ak),#a9c9f2)}.mk-b summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.mk-b h4{margin:6px 0 2px;font-size:13px;color:var(--mut)}.mk-b ul{list-style:none;margin:0;padding:0}.mk-b li+li{border-top:1px solid var(--line)}
+.mk-b .mk-t{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px;padding:5px 2px;text-align:left;border:0;background:none;font-size:15px;line-height:1.25;cursor:pointer}
+.mk-b .mk-t:after{content:"›";color:var(--mut);font-size:18px}.mk-b .mk-t:hover{color:light-dark(var(--ak),#a9c9f2)}.mk-b .mk-n{margin:0}
+/* Wer schon Themen markiert hat, kennt die Übersicht: dann reicht der Knopf */
+.pan:has(.mk-b:not([hidden])) .einst p{display:none}.pan:has(.mk-b:not([hidden])) .einst .btn{margin-top:8px}
 .mk-b .mk-k{display:block;min-height:36px;padding:4px 0;border:0;background:none;color:light-dark(var(--ak),#a9c9f2);font-size:14px;text-decoration:underline;cursor:pointer}
 /* Übersicht: alle Kernthemen zum Einschätzen */
 .ue-a{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.ue-a h4{margin:0 0 4px;font-size:17px}.ue-a .ei-t{margin:0}.ue-a .ei-t .ff{font-size:20px}.ue-a .fig{max-width:300px;font-size:16px;margin-top:8px}
 .ue-a .mk-z{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ue-a details{margin-top:8px}.ue-a summary{cursor:pointer;width:fit-content;padding:4px 0;font-size:15px;color:light-dark(var(--ak),#a9c9f2)}.ue-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .ue-a .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ue-a .fig svg{display:block;width:100%!important;height:auto!important}.ue-a .fig table.wt{width:100%!important}
-.ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:10px}
+.ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:8px}.mk-b .mk-g+p{margin-top:6px}
 @media print{.mk,.mk-l{display:none!important}}

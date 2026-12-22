@@ -55,7 +55,7 @@
 .te-a.ok .te-k span{background:#237046}.te-a.leer .te-k span{background:#5b6475}
 .te-f{font-size:20px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
 .te-a details{margin-top:8px}.te-a summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2)}.te-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
-@media(max-width:600px){.weg.fest .haupt{gap:4px}.weg.fest .haupt button{font-size:15px;padding:8px 3px}.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
+@media(max-width:600px){.weg.fest .haupt{gap:4px}.weg.fest .haupt button{font-size:15px;padding:8px 3px}.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.weg.fest .haupt button{flex:auto;white-space:nowrap}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
 /* Aufgaben mit mehreren Zeilen und Überblick mit zwei Spalten (Quadratische Funktionen) */
 .fz{display:block}.ei-g.zl{flex-basis:100%}.ff{display:block;font-size:24px;line-height:1.5;overflow-x:auto;overflow-y:hidden}
 .ve-p.q button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.ve-p.q b{font-weight:500}.ve-q{margin:10px 0 14px}

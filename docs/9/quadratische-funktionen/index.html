@@ -259,7 +259,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .te-a.ok .te-k span{background:#237046}.te-a.leer .te-k span{background:#5b6475}
 .te-f{font-size:20px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
 .te-a details{margin-top:8px}.te-a summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2)}.te-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
-@media(max-width:600px){.weg.fest .haupt{gap:4px}.weg.fest .haupt button{font-size:15px;padding:8px 3px}.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
+@media(max-width:600px){.weg.fest .haupt{gap:4px}.weg.fest .haupt button{font-size:15px;padding:8px 3px}.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.weg.fest .haupt button{flex:auto;white-space:nowrap}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
 /* Aufgaben mit mehreren Zeilen und Überblick mit zwei Spalten (Quadratische Funktionen) */
 .fz{display:block}.ei-g.zl{flex-basis:100%}.ff{display:block;font-size:24px;line-height:1.5;overflow-x:auto;overflow-y:hidden}
 .ve-p.q button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.ve-p.q b{font-weight:500}.ve-q{margin:10px 0 14px}
@@ -281,14 +281,18 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .mk-z>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mk-z span{flex:1 0 100%;font-size:15px}
 .mk-z button{min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:15px;font-weight:600;cursor:pointer}
 .mk-b{border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-bottom:14px;font-size:15px}.mk-b p{margin:3px 0 8px;color:var(--mut);font-size:14px}.mk-b[hidden]{display:none}
-.mk-b .mk-t{display:block;width:100%;min-height:40px;margin-top:6px;padding:6px 11px;text-align:left;border:1px solid var(--line);border-left:4px solid #c9822b;border-radius:8px;background:transparent;font-size:15px;cursor:pointer}
-.mk-b .mk-t:hover{border-color:var(--ak);border-left-color:#c9822b}.mk-b .mk-t+p,.mk-b .mk-k+p{margin-top:12px}.mk-b .mk-n{margin:0}
+.mk-b details{margin:8px 0}.mk-b summary{cursor:pointer;width:fit-content;padding:6px 0;color:light-dark(var(--ak),#a9c9f2)}.mk-b summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.mk-b h4{margin:6px 0 2px;font-size:13px;color:var(--mut)}.mk-b ul{list-style:none;margin:0;padding:0}.mk-b li+li{border-top:1px solid var(--line)}
+.mk-b .mk-t{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px;padding:5px 2px;text-align:left;border:0;background:none;font-size:15px;line-height:1.25;cursor:pointer}
+.mk-b .mk-t:after{content:"›";color:var(--mut);font-size:18px}.mk-b .mk-t:hover{color:light-dark(var(--ak),#a9c9f2)}.mk-b .mk-n{margin:0}
+/* Wer schon Themen markiert hat, kennt die Übersicht: dann reicht der Knopf */
+.pan:has(.mk-b:not([hidden])) .einst p{display:none}.pan:has(.mk-b:not([hidden])) .einst .btn{margin-top:8px}
 .mk-b .mk-k{display:block;min-height:36px;padding:4px 0;border:0;background:none;color:light-dark(var(--ak),#a9c9f2);font-size:14px;text-decoration:underline;cursor:pointer}
 /* Übersicht: alle Kernthemen zum Einschätzen */
 .ue-a{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.ue-a h4{margin:0 0 4px;font-size:17px}.ue-a .ei-t{margin:0}.ue-a .ei-t .ff{font-size:20px}.ue-a .fig{max-width:300px;font-size:16px;margin-top:8px}
 .ue-a .mk-z{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ue-a details{margin-top:8px}.ue-a summary{cursor:pointer;width:fit-content;padding:4px 0;font-size:15px;color:light-dark(var(--ak),#a9c9f2)}.ue-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .ue-a .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ue-a .fig svg{display:block;width:100%!important;height:auto!important}.ue-a .fig table.wt{width:100%!important}
-.ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:10px}
+.ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:8px}.mk-b .mk-g+p{margin-top:6px}
 @media print{.mk,.mk-l{display:none!important}}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
@@ -370,7 +374,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>Die Übersicht zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Übersicht öffnen</button></div>
+  <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
   <div data-m="pb"><div class="mk-b" id="mkBox" hidden></div></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div class="seg" id="sB2"></div>
@@ -389,7 +393,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <main>
 <section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
-<section class="ei" id="ue" data-m="u" aria-label="Übersicht" hidden></section>
+<section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
 <section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
 <section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
 <div data-m="p">
@@ -3863,17 +3867,19 @@ if (typeof module !== 'undefined') module.exports = MTI;
 
    MTM.init({ key,                           // Name im localStorage
      gueltig(typ, d),                        // gibt es diesen Aufgabentyp noch?
-     name(typ, d),                           // Beschriftung in der Liste
+     name(typ),                              // Name in der Liste, die Schwierigkeit steht als Überschrift darüber
      gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
      blatt(typ, d),                          // Übungsblatt dazu öffnen
      sammelbar(typ), sammel([typ, …], d)     // freiwillig: ein gemeinsames Blatt aus allen Themen einer Schwierigkeit
+     max,                                    // so viele Themen passen auf das gemeinsame Blatt
      geleert() })                            // freiwillig: nach „Markierungen löschen“
    Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
    MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
    MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort. */
 var MTM = (function () {
 'use strict';
-const ZEIG = 5;                                             // so viele Themen stehen gleich da
+const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
+const STUFE = ['Basis', 'Standard', 'Experte'];
 function lese(text, gueltig) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = {};
@@ -3890,7 +3896,7 @@ function eintragen(l, E) {
   return Object.values(alle).filter(x => x[2] || stand(l, x[0], x[1]) !== 2).reverse().reduce((m, x) => setze(m, ...x), l);
 }
 
-let o, layer, liste = [], alle = false, sicher = false;
+let o, layer, liste = [], auf = null, sicher = false;
 const $ = id => document.getElementById(id);
 const holen = () => { try { liste = lese(localStorage.getItem(o.key), o.gueltig); } catch (e) {} };
 const sichern = () => { try { if (liste.length) localStorage.setItem(o.key, JSON.stringify(liste)); else localStorage.removeItem(o.key); } catch (e) {} };
@@ -3921,16 +3927,26 @@ function kasten() {
   box.hidden = !liste.length; box.replaceChildren(); if (!liste.length) return;
   const neu = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; box.append(e); return e; };
   if (L.length) {
-    neu('b', 'Das übst du noch'); neu('p', 'Klicke auf ein Thema für ein Übungsblatt.');
-    L.slice(0, alle ? L.length : ZEIG).forEach(x => { neu('button', o.name(x[0], x[1]), 'mk-t').onclick = () => o.blatt(x[0], x[1]); });
-    if (L.length > ZEIG) neu('button', alle ? 'Weniger zeigen' : 'Alle ' + L.length + ' zeigen', 'mk-k').onclick = () => { alle = !alle; kasten(); };
+    neu('b', 'Das übst du noch');
+    const S = STUFE.map((name, d) => ({ name, d, alle: L.filter(x => x[1] === d) })).filter(s => s.alle.length);
+    // zuerst ein Blatt aus allen Themen einer Schwierigkeit, die einzelnen Themen darunter, bei vielen zugeklappt
+    S.forEach(s => {
+      const l = o.sammel ? s.alle.map(x => x[0]).filter(o.sammelbar) : [];
+      if (l.length < 2) return;
+      neu('button', 'Mein Übungsblatt' + (S.length > 1 ? ' · ' + s.name : ''), 'btn mk-g').onclick = () => o.sammel(l, s.d);
+      if (l.length > o.max) neu('p', 'Mit ' + o.max + ' von ' + l.length + ' Themen. Die übrigen kommen dran, wenn du „Kann ich“ markierst.');
+    });
+    const e = neu('details', ''), kopf = document.createElement('summary');
+    kopf.textContent = L.length === 1 ? 'Einzelnes Thema' : 'Einzelne Themen (' + L.length + ')'; e.append(kopf);
+    e.open = auf === null ? L.length <= ZEIG : auf; kopf.onclick = () => { auf = !e.open; };
+    S.forEach(s => {
+      const h = document.createElement('h4'), u = document.createElement('ul'); h.textContent = s.name; e.append(h, u);
+      s.alle.forEach(x => { const z = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'mk-t'; b.textContent = o.name(x[0]); b.setAttribute('aria-label', 'Übungsblatt öffnen: ' + o.name(x[0]) + ', ' + s.name); b.onclick = () => o.blatt(x[0], x[1]); z.append(b); u.append(z); });
+    });
   }
-  if (o.sammel) ['Basis', 'Standard', 'Experte'].forEach((name, d) => {
-    const l = L.filter(x => x[1] === d && o.sammelbar(x[0])).map(x => x[0]);
-    if (l.length > 1) neu('button', 'Gemeinsames Blatt · ' + name, 'btn mk-g').onclick = () => o.sammel(l, d);
-  });
-  if (k) neu('p', 'Das kannst du schon: ' + k + (k === 1 ? ' Thema' : ' Themen') + '.');
-  if (nie) neu('p', 'Hattet ihr noch nicht: ' + nie + (nie === 1 ? ' Thema' : ' Themen') + '.');
+  const T = n => n + (n === 1 ? ' Thema' : ' Themen');
+  if (k) neu('p', 'Das kannst du schon: ' + T(k) + '.');
+  if (nie) neu('p', 'Hattet ihr noch nicht: ' + T(nie) + '.');
   neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
@@ -5101,7 +5117,7 @@ function sheetClick(e,x){
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 /* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */
-MTM.init({key:MERK+'-merkliste',gueltig:typ=>!!MT.byId[typ],name:(typ,d)=>MT.byId[typ].name+' · '+DIFF[d],
+MTM.init({key:MERK+'-merkliste',gueltig:typ=>!!MT.byId[typ],max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
   gruppen:()=>sheet.groups.map((g,i)=>({typ:g.typ,d:st.d,n:i+1,titel:g.title})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
 /* Quadratische Funktionen · Wege: Üben (auf Papier, am Bildschirm) · Verstehen · Testen. Aufbau wie bei „Gleichungen lösen“.
    weg: v verstehen, p auf Papier, b am Bildschirm, t testen. data-m an einem Element nennt die Wege, in denen es zu sehen ist.
@@ -5246,7 +5262,7 @@ function geh(w){
 function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
-  seg('sWeg',['Üben','Verstehen','Testen','Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
+  seg('sWeg',['Üben','Verstehen','Testen','Meine Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
   seg('sUeb',['Auf Papier','Am Bildschirm'],()=>'pb'.indexOf(weg),i=>geh('pb'[i]));
 }
 /* ?weg=uebersicht, ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &bereich=1 bis 6 oder &typ=E07 wählt die Aufgaben */

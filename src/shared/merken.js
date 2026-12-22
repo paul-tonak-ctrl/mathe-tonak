@@ -3,17 +3,19 @@
 
    MTM.init({ key,                           // Name im localStorage
      gueltig(typ, d),                        // gibt es diesen Aufgabentyp noch?
-     name(typ, d),                           // Beschriftung in der Liste
+     name(typ),                              // Name in der Liste, die Schwierigkeit steht als Überschrift darüber
      gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
      blatt(typ, d),                          // Übungsblatt dazu öffnen
      sammelbar(typ), sammel([typ, …], d)     // freiwillig: ein gemeinsames Blatt aus allen Themen einer Schwierigkeit
+     max,                                    // so viele Themen passen auf das gemeinsame Blatt
      geleert() })                            // freiwillig: nach „Markierungen löschen“
    Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
    MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
    MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort. */
 var MTM = (function () {
 'use strict';
-const ZEIG = 5;                                             // so viele Themen stehen gleich da
+const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
+const STUFE = ['Basis', 'Standard', 'Experte'];
 function lese(text, gueltig) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = {};
@@ -30,7 +32,7 @@ function eintragen(l, E) {
   return Object.values(alle).filter(x => x[2] || stand(l, x[0], x[1]) !== 2).reverse().reduce((m, x) => setze(m, ...x), l);
 }
 
-let o, layer, liste = [], alle = false, sicher = false;
+let o, layer, liste = [], auf = null, sicher = false;
 const $ = id => document.getElementById(id);
 const holen = () => { try { liste = lese(localStorage.getItem(o.key), o.gueltig); } catch (e) {} };
 const sichern = () => { try { if (liste.length) localStorage.setItem(o.key, JSON.stringify(liste)); else localStorage.removeItem(o.key); } catch (e) {} };
@@ -61,16 +63,26 @@ function kasten() {
   box.hidden = !liste.length; box.replaceChildren(); if (!liste.length) return;
   const neu = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; box.append(e); return e; };
   if (L.length) {
-    neu('b', 'Das übst du noch'); neu('p', 'Klicke auf ein Thema für ein Übungsblatt.');
-    L.slice(0, alle ? L.length : ZEIG).forEach(x => { neu('button', o.name(x[0], x[1]), 'mk-t').onclick = () => o.blatt(x[0], x[1]); });
-    if (L.length > ZEIG) neu('button', alle ? 'Weniger zeigen' : 'Alle ' + L.length + ' zeigen', 'mk-k').onclick = () => { alle = !alle; kasten(); };
+    neu('b', 'Das übst du noch');
+    const S = STUFE.map((name, d) => ({ name, d, alle: L.filter(x => x[1] === d) })).filter(s => s.alle.length);
+    // zuerst ein Blatt aus allen Themen einer Schwierigkeit, die einzelnen Themen darunter, bei vielen zugeklappt
+    S.forEach(s => {
+      const l = o.sammel ? s.alle.map(x => x[0]).filter(o.sammelbar) : [];
+      if (l.length < 2) return;
+      neu('button', 'Mein Übungsblatt' + (S.length > 1 ? ' · ' + s.name : ''), 'btn mk-g').onclick = () => o.sammel(l, s.d);
+      if (l.length > o.max) neu('p', 'Mit ' + o.max + ' von ' + l.length + ' Themen. Die übrigen kommen dran, wenn du „Kann ich“ markierst.');
+    });
+    const e = neu('details', ''), kopf = document.createElement('summary');
+    kopf.textContent = L.length === 1 ? 'Einzelnes Thema' : 'Einzelne Themen (' + L.length + ')'; e.append(kopf);
+    e.open = auf === null ? L.length <= ZEIG : auf; kopf.onclick = () => { auf = !e.open; };
+    S.forEach(s => {
+      const h = document.createElement('h4'), u = document.createElement('ul'); h.textContent = s.name; e.append(h, u);
+      s.alle.forEach(x => { const z = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'mk-t'; b.textContent = o.name(x[0]); b.setAttribute('aria-label', 'Übungsblatt öffnen: ' + o.name(x[0]) + ', ' + s.name); b.onclick = () => o.blatt(x[0], x[1]); z.append(b); u.append(z); });
+    });
   }
-  if (o.sammel) ['Basis', 'Standard', 'Experte'].forEach((name, d) => {
-    const l = L.filter(x => x[1] === d && o.sammelbar(x[0])).map(x => x[0]);
-    if (l.length > 1) neu('button', 'Gemeinsames Blatt · ' + name, 'btn mk-g').onclick = () => o.sammel(l, d);
-  });
-  if (k) neu('p', 'Das kannst du schon: ' + k + (k === 1 ? ' Thema' : ' Themen') + '.');
-  if (nie) neu('p', 'Hattet ihr noch nicht: ' + nie + (nie === 1 ? ' Thema' : ' Themen') + '.');
+  const T = n => n + (n === 1 ? ' Thema' : ' Themen');
+  if (k) neu('p', 'Das kannst du schon: ' + T(k) + '.');
+  if (nie) neu('p', 'Hattet ihr noch nicht: ' + T(nie) + '.');
   neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
