@@ -1,6 +1,12 @@
 /* mathe-tonak · Wege Verstehen, Üben, Testen und Antwort eintippen (gehört zu shared/eintippen.js) */
 .weg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px max(4vw,16px) 4px}
 .weg .haupt button{min-height:46px;padding:8px 18px;font-size:17px;font-weight:600}
+/* Leiste bleibt beim Scrollen oben, am Handy nur die erste Zeile */
+.weg.fest{position:sticky;top:0;z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
+@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:72px}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px);overflow:auto}.hopen .weg.fest~.wrap>.help{top:72px}}
+@media(min-width:1640px){.weg.fest~.wrap>.help{top:72px;max-height:calc(100vh - 84px)}}
+@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:0;z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
+.fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u]{scroll-margin-top:76px}
 [data-m][hidden]{display:none!important}
 .pan[inert]{opacity:.45}
 .pan #bW>h3,.pan .anz>h3{margin-top:14px}
@@ -38,8 +44,10 @@
 .ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
 .ei .btn:disabled{opacity:.4;cursor:default}
 /* Testen */
+.te-u{padding:0!important;list-style:none}.te-u li{margin:10px 0!important}.te-u .btn{display:flex;margin-top:6px;background:var(--panel)}
 .te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+.te-n .erg{width:auto;padding:0 14px}
 .te-n .da{background:var(--ak2);border-color:var(--ak)}.te-n [aria-current]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:700}
 .te-n button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .te-a{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
@@ -47,7 +55,7 @@
 .te-a.ok .te-k span{background:#237046}.te-a.leer .te-k span{background:#5b6475}
 .te-f{font-size:20px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
 .te-a details{margin-top:8px}.te-a summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2)}.te-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
-@media(max-width:600px){.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
+@media(max-width:600px){.weg.fest .haupt{gap:4px}.weg.fest .haupt button{font-size:15px;padding:8px 3px}.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
 /* Aufgaben mit mehreren Zeilen und Überblick mit zwei Spalten (Quadratische Funktionen) */
 .fz{display:block}.ei-g.zl{flex-basis:100%}.ff{display:block;font-size:24px;line-height:1.5;overflow-x:auto;overflow-y:hidden}
 .ve-p.q button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.ve-p.q b{font-weight:500}.ve-q{margin:10px 0 14px}

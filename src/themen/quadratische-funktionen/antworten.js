@@ -223,7 +223,8 @@ function aufgabe(t) {
   var q = (D.q ? D.q(t) : t.q).replace(/ (Prüfe in allgemeiner Form\.|Prüfe an einem dritten Punkt\.|Kennst du auch .*\?|Gib ggf\. .*\.)$/, '').replace(/ Begründe\.$/, '');
   return { q: q, felder: F, anz: D.anz, zeichen: term ? ['²'] : [], hinweis: term ? 'Schreibe zum Beispiel ' + (D.form ? '2x^2-8x+3' : '-2(x-3)^2+1') + '. Der Knopf x² fügt das Quadrat ein.' : D.menge ? 'Die Reihenfolge ist egal.' : '' };
 }
-var typen = function (block) { return M.types.filter(function (b) { return TYP[b.id] && (!block || TYP[b.id].block === block); }).map(function (b) { return b.id; }); };
+/* kern: nur die Kerntypen, so üben und testen „Gemischt“ und ganze Bereiche */
+var typen = function (block, kern) { return M.types.filter(function (b) { return TYP[b.id] && (!kern || b.kern) && (!block || TYP[b.id].block === block); }).map(function (b) { return b.id; }); };
 function eine(id, d, tr, seed) {
   var t, k = 0, D = TYP[id];
   do t = M.oneTask(id, Math.min(d, D.max === undefined ? 2 : D.max), tr, seed + 7 * k); while (D.geht && !D.geht(t) && k++ < 200);
@@ -238,7 +239,7 @@ function testAufgaben(wahl, d, tr, n, seed) {
   while (out.length < n) {
     var b = wahl, t, k = 0;
     if (!b) { if (!bloecke.length) bloecke = misch([1, 2, 3, 4, 5, 6]); b = bloecke.pop(); }
-    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b));
+    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b, true));
     var id = je[b].pop();
     do t = eine(id, d, tr, rnd(1000000)); while (da[gleiche(t)] && k++ < 60);
     da[gleiche(t)] = 1; out.push(t);

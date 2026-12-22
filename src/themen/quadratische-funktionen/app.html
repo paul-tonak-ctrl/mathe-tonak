@@ -11,6 +11,7 @@
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
 /*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -42,26 +43,29 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
-<div class="weg"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
+<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+  <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>Die Übersicht zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Übersicht öffnen</button></div>
+  <div data-m="pb"><div class="mk-b" id="mkBox" hidden></div></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div class="seg" id="sB2"></div>
-  <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div></details></div>
+  <details class="fein" id="bTyp2"><summary>Genauer auswählen<span id="tTyp2"></span></summary><div class="seg" id="sTyp2"></div><details class="fein" id="bMehr2"><summary>Weitere Aufgaben<span id="tMehr2"></span></summary><div class="seg" id="sMehr2"></div></details></details></div>
   <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
-  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
   <div data-m="t" class="anz" hidden><h3>Anzahl Aufgaben</h3><div class="seg" id="sN"></div></div>
   <div data-m="p" class="anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="15" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div></div>
 </aside>
 
 <main>
 <section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
+<section class="ei" id="ue" data-m="u" aria-label="Übersicht" hidden></section>
 <section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
 <section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
 <div data-m="p">
@@ -78,6 +82,7 @@
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Parabel verändern</button><button>Schnittpunkte</button><button>Durchfahrt</button><button>Quadratische Ergänzung</button><button>Schrittregel</button><button>Linearfaktoren</button><button>Zwei Parabeln</button><button>Fläche maximieren</button><button>Anzahl der Nullstellen</button></div>
 /*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
 </div>
 </main>
 <section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
@@ -101,6 +106,7 @@
 <script>
 /*GEN*/
 /*@include shared/eintippen.js*/
+/*@include shared/merken.js*/
 </script>
 <script>
 {
@@ -124,8 +130,8 @@ try{
   }
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
-const block=()=>single()?.block||st.choice;
-const title=()=>single()?.name||MT.blocks[st.choice];
+const block=()=>st.wahl?-1:single()?.block||st.choice;      // -1: Blatt aus einer eigenen Auswahl
+const title=()=>st.wahl?'Mein Übungsblatt':single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/quadratische-funktionen/kasten.js*/
 for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
@@ -208,7 +214,7 @@ function growers(it,extra){
 }
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
-  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`+
+  return `<h1>${esc(st.choice||st.wahl?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`+
     (anl?kastenHTML():'');
 }
 function itemHTML(it){
@@ -240,7 +246,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
@@ -284,7 +290,7 @@ function helpView(x){
       }return u;
     },
     ex:u=>text(aufgabentext(u))+helpFig(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
-    exShown:bind,whole:()=>{st.choice=b.choice;regen()},
+    exShown:bind,whole:()=>{delete st.wahl;st.choice=b.choice;regen()},
     animT:films[i]?.textContent,anim:i<0?null:el=>mount(el,i)};
 }
 function sheetClick(e,x){
@@ -294,6 +300,9 @@ function sheetClick(e,x){
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */
+MTM.init({key:MERK+'-merkliste',gueltig:typ=>!!MT.byId[typ],name:(typ,d)=>MT.byId[typ].name+' · '+DIFF[d],
+  gruppen:()=>sheet.groups.map((g,i)=>({typ:g.typ,d:st.d,n:i+1,titel:g.title})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
 /*@include themen/quadratische-funktionen/wege.js*/
 const AUF=location.search;
 /*@include shared/blatt-oeffnen.js*/

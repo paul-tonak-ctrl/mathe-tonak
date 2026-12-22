@@ -240,7 +240,8 @@ module.exports=function(){
     assert.deepEqual(MT.decode(sheet.code),s);
     assert.deepEqual(MT.makeSheet(MT.decode(sheet.code)),sheet);
     if(!choice){
-      const stories=sheet.groups.flatMap(g=>g.items).filter(t=>t.typ.startsWith('H'));
+      const stories=sheet.groups.flatMap(g=>g.items).filter(t=>!MT.byId[t.typ].kern);
+      assert(stories.every(t=>MT.ANWENDUNG[t.typ]));
       assert(stories.length<=(d&&MT.CNT[c]>=6?1:0));
       const areas=sheet.groups.map(g=>MT.byId[g.typ].block);
       assert.equal(new Set(areas).size,areas.length);
@@ -253,6 +254,30 @@ module.exports=function(){
     }
     for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
   }
+  // Kern und Zusatz: genug Kerntypen je Bereich, Gemischt und ganze Bereiche nur aus dem Kern, jeder Typ einzeln wählbar.
+  const kern=MT.types.filter(t=>t.kern);assert.equal(kern.length,22);assert(!MT.byId.B10.kern&&!MT.byId.B13.kern&&kern.every(t=>!t.nurExperte&&!t.id.startsWith('H')));
+  for(let b=1;b<MT.blocks.length;b++)assert(kern.filter(t=>t.block===b).length>=3,MT.blocks[b]);
+  assert.deepEqual(MT.REIHENFOLGE.slice().sort(),kern.map(t=>t.id).sort());
+  assert(MT.UEBERSICHT.every(id=>MT.byId[id].kern));for(let b=1;b<MT.blocks.length;b++)assert.equal(MT.UEBERSICHT.filter(id=>MT.byId[id].block===b).length,3);
+  // Blatt aus eigener Auswahl: Nummer hin und zurück, jeder gewählte Typ kommt vor, sonst keiner.
+  let z=1;const zz=n=>(z=z*48271%2147483647)%n;
+  for(let k=0;k<1500;k++){
+    const m=1+zz(MT.MAXWAHL),l=new Set();while(l.size<m)l.add(MT.REIHENFOLGE[zz(22)]);
+    const s={choice:0,wahl:MT.REIHENFOLGE.filter(id=>l.has(id)),d:zz(3),tr:!!zz(2),c:zz(4),seed:zz(99)},sheet=MT.makeSheet(s);
+    assert(/^\d{10}$/.test(sheet.code));assert.deepEqual(MT.decode(sheet.code),s);assert.deepEqual(MT.makeSheet(MT.decode(sheet.code)),sheet);
+    assert.deepEqual(MT.makeSheet({...s,seed:s.seed+99}),sheet);
+    assert.deepEqual([...new Set(sheet.groups.map(g=>g.typ))].sort(),s.wahl.slice().sort());assert.equal(sheet.groups.length,Math.max(MT.CNT[s.c]/2,m));
+    for(const g of sheet.groups)for(const t of g.items){check(t,s.tr);count++}
+  }
+  assert.equal(MT.decode('0000000000'),null);assert.equal(MT.decode('9999999999'),null);assert.equal(MT.previous('0482193517'),null);
+  const da=new Set(),apps=new Set();
+  for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(let seed=0;seed<MT.VAR;seed++){
+    const items=MT.makeSheet({choice:0,d,c,tr:false,seed}).groups.flatMap(g=>g.items),extra=items.filter(t=>!MT.byId[t.typ].kern);
+    assert(extra.length<=(d&&MT.CNT[c]>=6?1:0)&&extra.every(t=>MT.ANWENDUNG[t.typ]));items.forEach(t=>da.add(t.typ));extra.forEach(t=>apps.add(t.typ));count++;
+    if(seed<60)for(let b=1;b<MT.blocks.length;b++)for(const g of MT.makeSheet({choice:b,d,c,tr:false,seed}).groups)assert(MT.byId[g.typ].kern&&MT.byId[g.typ].block===b);
+  }
+  assert(kern.every(t=>da.has(t.id)));assert.equal(apps.size,Object.keys(MT.ANWENDUNG).length);
+  for(const t of MT.types)for(const g of MT.makeSheet({choice:t.choice,d:2,c:1,tr:false,seed:3}).groups)assert.equal(g.typ,t.id);
   // Normalbreite ablesen, Standard: Auf jedem Blatt ist mindestens eine Parabel gespiegelt. Koeffizienten, Standard: b) ohne x oder ohne Zahl.
   for(let seed=0;seed<60;seed++){
     for(const g of MT.makeSheet({choice:MT.byId.F01.choice,d:1,tr:false,c:1,seed}).groups){assert.equal(g.items[1].giv.a,-1);count++}

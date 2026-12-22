@@ -6,7 +6,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 
 ## Grundsätze (nicht verhandelbar)
 
-- **Keine Daten, kein Login, kein Tracking.** Es wird nichts gespeichert außer Einstellungen im `localStorage` des Geräts.
+- **Keine Daten, kein Login, kein Tracking.** Es wird nichts gespeichert außer Einstellungen und der Merkliste („Kann ich“, „Noch üben“) im `localStorage` des Geräts.
 - **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Alle Schriften und Bibliotheken liegen in `docs/`.
 - Statische Seite auf **GitHub Pages** aus dem Ordner `docs/` (Branch `main`).
 - **Schnell laden** (Schüler nutzen oft das Handy): Jede Seite lädt nur, was ihr Thema braucht. Die Startseite kommt ohne KaTeX und ohne Bibliotheken aus; das PDF entsteht ohne Bibliotheken (eigener Code in `src/shared/sheet.js`, die Schriften werden erst beim PDF-Klick eingebettet). Keine großen Bilder oder neuen Bibliotheken ohne Rücksprache; bei Änderungen die Seitengröße (Ausgabe von `node build.js`) im Blick behalten.
@@ -32,6 +32,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
 | `src/shared/eintippen.js`, `eintippen.css` | Baustein „Antwort eintippen“ (`MTI`): Eingaben lesen, Üben mit Hilfe in vier Stufen, Test mit Auswertung. Das Thema liefert Aufgabe, Prüfung und Lösungsweg (`src/themen/gleichungen/eintippen.js` und `antworten.js`, `src/themen/quadratische-funktionen/antworten.js`). Antworten sind Zahlen, Punkte, Terme oder eine Auswahl (`felder`); geprüft von `test/shared/eintippen.js` und `quadratische-antworten.js` |
+| `src/shared/merken.js`, `merken.css` | Merkliste „Kann ich“ und „Noch üben“ (`MTM`), nur auf dem Gerät; geprüft von `test/shared/merken.js` |
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
 | `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Klasse 8 Lineare Funktionen nutzt die `anim.js` aus `funktionen/` mit; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
@@ -83,6 +84,8 @@ cfg  = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*3 + w)   // 0 … 1511
 code = cfg * 661 + seed                                // seed 0 … 660, sechsstellig mit führenden Nullen
 ```
 
+**Zehn Stellen** (`#8b-1567491073`) hat nur das Blatt aus einer eigenen Auswahl bei Quadratische Funktionen (Klasse 9). Die Auswahl steht darin als Bits nach `REIHENFOLGE`, deshalb diese Liste nach dem Einfrieren nicht mehr ändern.
+
 Jedes Thema hat seine eigene 6-stellige Kodierung (siehe Kopf von `encode` in `src/themen/<slug>/gen.js`; dort gibt es zusätzlich Blätter mit nur einem Aufgabentyp für die Hilfe „Ganzes Arbeitsblatt“).
 
 ### Versionen (alte Nummern liefern immer dasselbe Blatt)
@@ -126,6 +129,9 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ## Auswahl der Aufgaben (Paul, 18.12.2026)
 
 - Ein System für alle Themen: **„Was möchtest du üben?“** mit höchstens sieben Knöpfen, zuerst „Gemischt“, darunter aufklappbar **„Genauer auswählen“** mit den Aufgabentypen nur dieses Bereichs. Danach Schwierigkeit, Hilfsmittel, Anzahl. Keine Kürzel wie G und H.
+- **Kern und Zusatz (Paul, 21.12.2026, gilt für alle Themen):** Im Hintergrund entstehen weiter viele Generatoren aus der Recherche. Schülerinnen und Schüler sehen zuerst nur die Kernthemen, drei bis fünf je Bereich. „Gemischt“ und ganze Bereiche ziehen nur aus dem Kern. Die Kernliste legt Paul vorher fest. Bisher umgesetzt bei Quadratische Funktionen (Klasse 9): `KERN` in `gen.js` (22 Typen), der Rest steht aufklappbar unter „Weitere Aufgaben“ und ist nur einzeln wählbar. `shared/auswahl.js` trennt beides, sobald Typen `kern: true` haben.
+- Einzige Ausnahme in „Gemischt“: ab Standard und ab 6 Aufgaben höchstens eine Anwendung aus `ANWENDUNG`, Teil a bereitet sie mit einem Kerntyp vor.
+- **Übersicht (Paul, 21.12.2026):** Wer nicht weiß, was dran ist, öffnet oben in den Einstellungen die Übersicht (`uebersicht` in `wege.js`, `?weg=uebersicht`). Sie ist ein eigener Knopf neben Üben, Verstehen und Testen. Sechs Schritte, je Bereich einer mit den drei wichtigsten Aufgaben (`UEBERSICHT` in `gen.js`), zum Einschätzen mit „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“. Nie alles auf einmal zeigen. Aus „Noch üben“ entsteht **„Mein Übungsblatt“**: ein Blatt mit genau diesen Themen, höchstens sechs, das Grundlegende zuerst (`REIHENFOLGE`). Dasselbe macht „Gemeinsames Blatt“ in der Merkliste. Der Test dient danach der Selbstüberprüfung. Am Ende des Tests steht bei jedem Thema, das noch zu üben ist, „Übungsblatt öffnen“ (`blatt` in `MTI.test`). Leere Aufgaben zählen dort als „zu üben“.
 - Umgesetzt auf den Seiten Quadratische Funktionen (Klasse 9) und Exponentialfunktionen. Die älteren Themen folgen erst nach Pauls Okay.
 - Exponentialfunktionen fragen zuerst „Kennst du den Logarithmus schon?“ (Ja ist voreingestellt). Bei „Ja“ enthält jedes gemischte Blatt eine Exponentialgleichung mit Logarithmus. Bei „Noch nicht“ gibt es stattdessen „Ziel durch Probieren“.
 - Anwendungen stehen im passenden Bereich, nicht in einem eigenen.
@@ -159,10 +165,12 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Eintippen (Am Bildschirm und Testen) gibt es für Nullprodukt, Umstellen, Ausklammern, pq-Formel und Substitution, einzeln oder gemischt (`antworten.js`, `MTA4`; pq-Formel in `MTPQ`). Nicht für das indirekte Verfahren. Richtig, aber nicht ausgerechnet oder ungenau gerundet, zählt im Test als „Fast richtig“ (Paul ist einverstanden).
 - **Test abgeben** geht von jeder Aufgabe aus. Sind noch Aufgaben leer, steht da zuerst, welche (Paul, 20.12.2026).
 - **Tipps nennen die Zahlen und Wörter der Aufgabe** (Paul, 20.12.2026), etwa „Haben f und g bei x = 1 beide den y-Wert −3?“ statt „Welche Höhen vergleichst du?“. Bei Quadratische Funktionen stehen die ersten Tipps in `TIPP` (`antworten.js`). Der Lösungsweg am Bildschirm hat dort zu jedem Schritt einen Satz (`wegHTML`).
-- **Schrittregel (Paul, 21.12.2026):** immer vom Scheitelpunkt aus: 1 zur Seite und 1² = 1 hoch, 2 zur Seite und 2² = 4 hoch, 3 zur Seite und 3² = 9 hoch, jeweils mal a. Nie von Punkt zu Punkt (1, 3, 5). Beide Achsen haben dabei dieselbe Einheit, nur in Experte (B08) sind sie absichtlich verschieden.
+- **Schrittregel (Paul, 21.12.2026):** immer vom Scheitelpunkt aus: 1 zur Seite und 1² = 1 hoch, 2 zur Seite und 2² = 4 hoch, 3 zur Seite und 3² = 9 hoch, jeweils mal a. Nie von Punkt zu Punkt (1, 3, 5). Beide Achsen haben dabei dieselbe Einheit, nur in Experte (B08) sind sie absichtlich verschieden. Bei „Achsen ergänzen“ (B10) sind sie immer gleich, 1 oder 2 Kästchen je Einheit.
 - **Zwei Graphen in einem Bild heißen f und g** und sind so beschriftet, nie A und B (Paul, 21.12.2026).
 - **Sekante, Tangente, Passante:** Immer erst die gemeinsamen Punkte berechnen (gleichsetzen, pq-Formel), dann aus ihrer Anzahl den Namen folgern (Paul, 20.12.2026).
-- Eingetippt wird nie auf dem Arbeitsblatt. Gerechnet wird auf Papier, eingetippt nur das Ergebnis. Nichts wird gespeichert oder verschickt.
+- Die Leiste mit Üben, Verstehen, Testen und Übersicht bleibt beim Scrollen oben stehen (`.weg.fest`, Paul 21.12.2026), bisher bei Quadratische Funktionen (Klasse 9).
+- Eingetippt wird nie auf dem Arbeitsblatt. Gerechnet wird auf Papier, eingetippt nur das Ergebnis. Antworten werden nicht gespeichert, nichts wird verschickt.
+- **Merkliste (Paul, 21.12.2026):** Neben jeder Aufgabe stehen „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“ (auf schmalen Bildschirmen und bei langen Überschriften unter dem Blatt, nie im PDF). Was noch nicht dran war, wird nicht zum Üben vorgeschlagen. Gemerkt wird je Aufgabentyp und Schwierigkeit, nur auf dem Gerät. Der Test trägt sein Ergebnis selbst ein. In den Einstellungen steht „Das übst du noch“ mit einem Übungsblatt je Thema. Baustein `shared/merken.js` (`MTM`), bisher nur bei Quadratische Funktionen (Klasse 9). Konten und Passwörter gibt es auf mathe-tonak nicht.
 - **Hilfe in vier Stufen:** stimmt noch nicht → Tipp → Fehlerstelle erklären → ganzer Lösungsweg. Der Schüler klickt jede Stufe selbst an. Macht er einen anderen Fehler, beginnt die Hilfe wieder beim ersten Tipp.
 - Der Tipp passt zum Fehler: `falsch` in `MTPQ` rechnet typische Fehler nach (Vorzeichen von p oder q, nicht geteilt, p nicht halbiert, Wurzel vergessen) und vergleicht. Passt keiner, hilft die Probe oder der erste Schritt. Tipps nennen nie die Lösungen.
 - Richtige Zahl in falscher Form (nicht ausgerechnet, falsch gerundet, gerundet statt mit Wurzel) ist kein Fehler, sondern ein Hinweis. Die Anzahl der Lösungen (keine bis vier) wählt der Schüler selbst, die Reihenfolge ist egal.

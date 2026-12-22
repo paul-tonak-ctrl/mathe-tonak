@@ -101,19 +101,20 @@ function vertiefung(R,typ,l,tr,teil=0){
         ...l===2?{tip:'Wie viele Kästchen sind $2$ Einheiten auf der y-Achse?'}:{}};
     }
     case 'B10':{
-      // Basis: eine Achse geht durch S. Standard: keine. Experte: x- und y-Richtung haben verschiedene Einheiten.
-      const [hx,hy]=l===2?pick([[.5,1],[1,2],[1,.5]]):[1,1],null0=l?0:pick([1,2]),u=null0===1?0:sign()*int(l?1:2,5),v=null0===2?0:sign()*int(l?1:2,5);
-      const w=pick(l<1?[1,-1]:l<2?[.5,-.5,2,-2,1,-1]:hx===.5?[1.5,-1.5,2,-2]:hy===2?[1,-1,2,-2]:[.5,-.5,.25,-.25]),x=+(u*hx).toFixed(2),y=v*hy;
-      Object.assign(giv,{U:x,V:y,A:w,hx,hy});
+      // Basis: eine Achse geht durch S. Standard: keine. Experte: allgemeine Form, also erst S berechnen. Beide Achsen haben immer dieselbe Einheit: 1 oder 2 Kästchen.
+      const h=l===2?pick([1,.5]):1,null0=l?0:pick([1,2]),weit=()=>sign()*(h===.5?2*int(1,2):int(l===1?1:2,5)),u=null0===1?0:weit(),v=null0===2?0:weit();   // u, v in Kästchen, h Einheiten je Kästchen
+      const w=pick(l<1?[1,-1]:l<2?[.5,-.5,2,-2,1,-1]:[1,-1,2,-2]),x=u*h,y=v*h;
+      Object.assign(giv,{U:x,V:y,A:w});
       // Ausschnitt so verschoben, dass der Ursprung nicht immer in der Mitte liegt. Fest je Aufgabe, damit a) und b) verschieden bleiben.
       const lage=(p,vor,nach,k)=>{const lo=Math.max(p+nach,1)-14,hi=Math.min(p-vor,-1);return lo+Math.abs(k)%(hi-lo+1)};
-      const xm=lage(u,3,3,5*u+3*v+40),ym=w>0?lage(v,1,7,u+4*v+30):lage(v,7,1,u+4*v+30),achse=(m,h)=>({min:m*h,max:(m+14)*h,step:h,box:1,every:2});
-      const zahl=(p,h)=>M(h===1?N(Math.abs(p)):N(Math.abs(p*h))+':'+N(h)+'='+Math.abs(p))+' Kästchen';
-      const einheit=l===2?'In x-Richtung ist ein Kästchen '+M(N(hx))+' '+(hx===1?'Einheit':'Einheiten')+', in y-Richtung '+M(N(hy))+' '+(hy===1?'Einheit':'Einheiten')+'.':'Ein Kästchen ist '+M('1')+' Einheit.';
-      return {...grid(out('Zum Graphen von '+eq(sp(w,x,y))+' fehlen die Achsen. '+einheit+' Ergänze beide Achsen.',[x,y],M(pt(x,y,'S')),
-        u?'Die y-Achse liegt '+zahl(u,hx)+' '+(u>0?'links':'rechts')+' von '+M('S')+'.':'Die y-Achse geht durch '+M('S')+'.',
-        v?'Die x-Achse liegt '+zahl(v,hy)+' '+(v>0?'unter ':'über ')+M('S')+'.':'Die x-Achse geht durch '+M('S')+'.'),[[w,x,y]],[],{noAxes:true,vor:[[x,y]],fenster:{x:achse(xm,hx),y:achse(ym,hy)}}),
-        ...l===2?{tip:'Wie viele Einheiten sind es vom Scheitelpunkt zur Achse? Wie viele Kästchen sind das?'}:{}};
+      const xm=lage(u,3,3,5*u+3*v+40),ym=w>0?lage(v,1,7,u+4*v+30):lage(v,7,1,u+4*v+30),achse=m=>({min:m*h,max:(m+14)*h,step:h,box:1,every:2});
+      const zahl=p=>(h===1?'':M(N(Math.abs(p*h)))+(Math.abs(p*h)===1?' Einheit':' Einheiten')+', also ')+M(Math.abs(p))+' Kästchen';
+      const einheit=(h===1?'Ein Kästchen ist':'Zwei Kästchen sind')+' auf beiden Achsen '+M('1')+' Einheit.';
+      const term=l===2?nf(w,-2*w*x,w*x*x+y):sp(w,x,y),s=l===2?[M('d=-\\frac{'+N(-2*w*x)+'}{2\\cdot '+par(w)+'}='+N(x)),M('f('+N(x)+')='+(w===1?'':w===-1?'-':N(w)+'\\cdot ')+par(x)+'^2'+(w*x>0?'-'+N(2*w*x):'+'+N(-2*w*x))+'\\cdot '+par(x)+addN(w*x*x+y)+'='+N(y))]:[];
+      return {...grid(out('Zum Graphen von '+eq(term)+' fehlen die Achsen. '+einheit+' Ergänze beide Achsen.',[x,y],...s,M(pt(x,y,'S')),
+        u?'Die y-Achse liegt '+zahl(u)+' '+(u>0?'links':'rechts')+' von '+M('S')+'.':'Die y-Achse geht durch '+M('S')+'.',
+        v?'Die x-Achse liegt '+zahl(v)+' '+(v>0?'unter ':'über ')+M('S')+'.':'Die x-Achse geht durch '+M('S')+'.'),[[w,x,y]],[],{noAxes:true,vor:[[x,y]],fenster:{x:achse(xm),y:achse(ym)}}),
+        ...l===2?{tip:'Berechne zuerst den Scheitelpunkt.'}:{}};
     }
     case 'B11':{
       // Basis: verschiedene Scheitelpunkte und Öffnungen. Standard: gleicher Scheitelpunkt, verschiedene Breite. Experte: allgemeine Form und Produktform.
