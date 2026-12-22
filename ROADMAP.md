@@ -124,6 +124,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 ## 5. Funktionen für Lehrkräfte
 
+- [x] **Prüfbereich für alle Generatoren** (Paul, 21.12.2026): private Claude-Seite, am Handy und am PC nutzbar, gebaut für Quadratische Funktionen (Klasse 9). Nutzung steht in `AGENTS.md`
+- [ ] Prüfbereich: die übrigen Themen anschließen (nach Pauls Probe am Handy)
 - [ ] **Gruppe A/B**: zwei gleichwertige Blätter auf einen Klick (für Tests und Partnerarbeit)
 - [ ] `.tex`-Export eines erzeugten Blatts
 - [ ] Lehrerseite mit Überblick: alle Themen, Einstellungen, Merkblätter, QR-Codes

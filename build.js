@@ -4,6 +4,7 @@
 //   src/themen/<vorlage>/app.html + <slug>/gen.js  (Thema mit vorlage in themen.js: nutzt die Seite eines anderen Themas mit)
 //   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden, sonst die der vorlage: Animationen, lädt die Seite erst auf Klick nach)
+//   src/vorschau/pruefen/index.html           ->  docs/vorschau/pruefen/              (nur lokal: Prüfbereich, wird als private Claude-Seite hochgeladen)
 //   src/vorschau/<name>.html                   ->  docs/vorschau/<name>.html          (nur lokal, nicht im Git: Bausteine ansehen)
 // Platzhalter: /*@include pfad*/ (Datei aus src/ einsetzen), /*GEN*/ (gen.js des Themas),
 //              %BASE% (relativer Weg zur Wurzel von docs/), %PDF% (true = echtes PDF),
@@ -18,8 +19,16 @@ const THEMEN = require('./src/themen.js');
 function includes(text) {
   return text.replace(/\/\*@include ([\w\/.-]+)\*\//g, (_, p) => includes(fs.readFileSync(path.join(src, p), 'utf8').trimEnd()));
 }
+/* Auszug aus einer Datei: /*@auszug pfad | Anfang | Ende*\/ (Anfang gehört dazu, Ende nicht). So zeichnet der Prüfbereich genau wie die Themenseite. */
+function auszug(text) {
+  return text.replace(/\/\*@auszug ([\w\/.-]+) \| (.+?) \| (.+?)\*\//g, (_, p, von, bis) => {
+    const q = fs.readFileSync(path.join(src, p), 'utf8'), a = q.indexOf(von), b = q.indexOf(bis, a + von.length);
+    if (a < 0 || b < 0) throw new Error(`Auszug aus ${p}: „${a < 0 ? von : bis}“ nicht gefunden`);
+    return q.slice(a, b).replace(/\/\*@include $/, '').trimEnd();   // Ende darf der Name einer eingebundenen Datei sein
+  });
+}
 function page(template, out, base, gen, t) {
-  let html = includes(fs.readFileSync(template, 'utf8'));
+  let html = includes(auszug(includes(fs.readFileSync(template, 'utf8'))));
   if (gen) html = html.replace('/*GEN*/', () => includes(fs.readFileSync(gen, 'utf8')));
   if (t) html = html.split('%ID%').join(t.id).split('%TITEL%').join(t.titel).split('%KLASSE%').join(t.klasse);
   if (t && t.vorlage) html = html.replace(/(<meta name="claude:search" content=")[^"]*/, (_, a) => `${a}Übungsblatt-Generator für Mathematik Klasse ${t.klasse} zum Thema ${t.titel}: ${t.text}. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.`);
@@ -44,3 +53,8 @@ for (const t of THEMEN.alle()) {
 /* Vorschauseiten für gemeinsame Bausteine (docs/vorschau/ steht in .gitignore und wird nicht veröffentlicht) */
 const vs = path.join(src, 'vorschau');
 if (fs.existsSync(vs)) for (const f of fs.readdirSync(vs)) if (f.endsWith('.html')) page(path.join(vs, f), path.join(docs, 'vorschau', f), '../');
+
+/* Prüfbereich für Paul: eigener Ordner mit KaTeX, damit er so wie er ist als private Claude-Seite hochgeladen werden kann */
+const pr = path.join(docs, 'vorschau', 'pruefen');
+page(path.join(vs, 'pruefen', 'index.html'), path.join(pr, 'index.html'), '');
+fs.cpSync(path.join(docs, 'katex'), path.join(pr, 'katex'), { recursive: true });
