@@ -117,6 +117,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 - **Nie „Äste“** (Paul, 20.12.2026). Stattdessen: „Die Parabel ist nach oben geöffnet“ und „S liegt unter der x-Achse“.
 - **Wörter (Paul, 22.12.2026, bisher Quadratische Funktionen Klasse 9):** „Wertetabelle“ statt „Tabelle“. „Gib die Funktionsgleichung an“ statt „Gib den Term an“. „Verschiebung um 3 Einheiten nach rechts“, nie nur „3 Einheiten nach rechts“. Schnittpunkt mit der y-Achse als S_y(0|4), Nullstellen als x₁ = 2. Δy beim ersten Auftreten erklären: Abstand zwischen zwei y-Werten, y₂ − y₁.
+- Exponentialfunktionen, Bereich „Prozent und Wachstum“: immer **„Wachstumsfaktor“**, nie nur „Faktor“, auch bei Abnahme (Paul, 22.12.2026).
 - Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“.
 - **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
 - Über dem Blatt erklärt „y oder f(x): Was ist der Unterschied?“ (`shared/y-oder-f.html`), dass beides dasselbe ist. Kommt auf dem Blatt y vor, steht es auch im Kasten.

@@ -131,12 +131,12 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | Nr. | Katalogziel | Status | Bereich und Auswahl oder Verweis |
 |---|---|---|---|
 | A01 | Änderung in Einheiten und Prozent | Umgesetzt | Prozent und Wachstum → Absolute und relative Änderung |
-| A02 | Prozentsatz in Faktor umrechnen | Umgesetzt | Prozent und Wachstum → Von Prozent zum Faktor |
-| A03 | Faktor in Rate zurückübersetzen | Umgesetzt | Prozent und Wachstum → Vom Faktor zur Rate |
+| A02 | Prozentsatz in Faktor umrechnen | Umgesetzt | Prozent und Wachstum → Von Prozent zum Wachstumsfaktor |
+| A03 | Faktor in Rate zurückübersetzen | Umgesetzt | Prozent und Wachstum → Vom Wachstumsfaktor zur Rate |
 | A04 | „Um“ und „auf“ unterscheiden | Umgesetzt | Prozent und Wachstum → „Um“ oder „auf“? |
 | A05 | Lineare und exponentielle Texte trennen | Umgesetzt | Prozent und Wachstum → Wachstum im Text erkennen |
 | A06 | Wertetabelle auf Wachstumstyp prüfen | Umgesetzt | Prozent und Wachstum → Tabellen untersuchen |
-| A07 | Wachstumsfaktor nachweisen | Umgesetzt | Prozent und Wachstum → Faktor nachweisen |
+| A07 | Wachstumsfaktor nachweisen | Umgesetzt | Prozent und Wachstum → Wachstumsfaktor nachweisen |
 | A08 | Rekursive Regel und Term verbinden | Umgesetzt | Prozent und Wachstum → Vom Folgeschritt zum Term |
 | A09 | Gesamtänderung über mehrere Schritte | Umgesetzt | Prozent und Wachstum → Gesamte Änderung |
 | A10 | Fehler in einer Wachstumsrechnung erklären | Umgesetzt | Prozent und Wachstum → Fehler finden |

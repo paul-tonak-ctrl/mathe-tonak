@@ -14,14 +14,14 @@ function add(block,id,name,tip,method,trap,film=-1){
   t.film=film; types.push(t); byId[id]=t;
 }
 add(1,'A01','Absolute und relative Änderung','Welche Zahl war zuerst da?','Ziehe den Anfangswert vom Endwert ab. Teile diese Änderung durch den Anfangswert.','In der Gegenrichtung ändert sich der Grundwert.');
-add(1,'A02','Von Prozent zum Faktor','Beginne mit 100 Prozent.','Addiere die Zunahme oder ziehe den Verlust ab. Teile durch 100.','Der Verlust ist nicht der Rest.');
-add(1,'A03','Vom Faktor zur Rate','Vergleiche den Faktor mit 1.','Ziehe 1 ab und multipliziere mit 100.','Ein Faktor unter 1 bedeutet Abnahme.');
+add(1,'A02','Von Prozent zum Wachstumsfaktor','Beginne mit 100 Prozent.','Addiere die Zunahme oder ziehe den Verlust ab. Teile durch 100.','Der Verlust ist nicht der Rest.');
+add(1,'A03','Vom Wachstumsfaktor zur Rate','Vergleiche den Wachstumsfaktor mit 1.','Ziehe 1 ab und multipliziere mit 100.','Ein Wachstumsfaktor unter 1 bedeutet Abnahme.');
 add(1,'A04','„Um“ oder „auf“?','Probiere es mit 100 Einheiten.','Bei „um“ berechnest du die Änderung. Bei „auf“ kennst du den Zielanteil.','Achte auf die Bezugsgröße.');
 add(1,'A05','Wachstum im Text erkennen','Was bleibt von Schritt zu Schritt gleich?','Ein fester Betrag führt zu einer Geraden. Ein fester Anteil des aktuellen Wertes führt zu einer Exponentialfunktion.','Prozent vom Anfangswert können einen festen Betrag bedeuten.');
 add(1,'A06','Tabellen untersuchen','Vergleiche die Abstände der Stellen.','Prüfe bei gleichen Schritten die Differenzen und Quotienten.','Prüfe auch den letzten Schritt.');
-add(1,'A07','Faktor nachweisen','Rechne vom ersten Wert aus.','Berechne jeden Wert mit einer Potenz. Vergleiche dann mit den Angaben.','Runde erst für den Vergleich.');
+add(1,'A07','Wachstumsfaktor nachweisen','Rechne vom ersten Wert aus.','Berechne jeden Wert mit einer Potenz. Vergleiche dann mit den Angaben.','Runde erst für den Vergleich.');
 add(1,'A08','Vom Folgeschritt zum Term','Markiere den Startindex.','Jeder Schritt multipliziert den letzten Wert mit b. Zähle die Schritte ab dem Start.','Der Start selbst ist noch kein Schritt.');
-add(1,'A09','Gesamte Änderung','Multipliziere die Faktoren.','Bilde die Potenz und vergleiche den Gesamtfaktor mit 1.','Prozentsätze nicht einfach addieren.');
+add(1,'A09','Gesamte Änderung','Multipliziere die Wachstumsfaktoren.','Bilde die Potenz und vergleiche den gesamten Wachstumsfaktor mit 1.','Prozentsätze nicht einfach addieren.');
 add(1,'A10','Fehler finden','Prüfe die Zeilen der Reihe nach.','Berechne den zweiten Zuwachs aus dem neuen Bestand.','Markiere nur den ersten Fehler.');
 add(2,'B01','Tabellenlücken','Suche zwei bekannte Werte.','Vorwärts mit b multiplizieren, rückwärts durch b teilen.','Beachte die Anzahl der Schritte.');
 add(2,'B02','Wachstumsmodell aufstellen','Wann ist x gleich null?','Ermittle Startwert und Faktor. Bilde den Term und gib die Zeiteinheit an.','Verwechsle Jahr und Zeitspanne nicht.');
@@ -105,6 +105,9 @@ add(2,"I04","Prognose überprüfen","Berechne die Vorhersage.","Vergleiche die a
 add(2,"I05","Grenzen einer Prognose","Welche natürliche Grenze gibt es?","Vergleiche die Vorhersage mit der verfügbaren Menge und begründe die Grenze des Modells.","Ein rechnerisch richtiger Wert kann unrealistisch sein.");
 add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den Endbestand der ersten Phase als Startwert der zweiten.","Addiere die Prozentsätze nicht.");
 
+// Bereich „Prozent und Wachstum“: ab Version 2 heißt es immer „Wachstumsfaktor“ (Paul, 22.12.2026). Blätter der Version 1 behalten ihren Text.
+const wort=x=>x.replace('die Gesamtfaktoren','die gesamten Wachstumsfaktoren').replace(/(^|[ („])Faktor(en)?(?![a-zäöü])/g,'$1Wachstumsfaktor$2');
+const heute=t=>byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
 // Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
 function previous(code){
   const V=770;
@@ -571,7 +574,7 @@ function makeSheet(s){
         key=JSON.stringify([t.q,t.table,t.graph]);
         if(!seen.has(key))break;
       }
-      seen.add(key);items.push(t);
+      seen.add(key);items.push(s.previous?t:heute(t));
     }
     groups.push({typ,items});
   }
@@ -581,6 +584,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,poolFor,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N};
+return {previous,types,byId,blocks,poolFor,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>heute(task(TT.makeRng(seed),typ,l,tr,seed%2)),N};
 })();
 if(typeof module!=='undefined')module.exports=MT;

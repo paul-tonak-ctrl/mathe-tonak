@@ -169,6 +169,8 @@ module.exports=function(){
   for(const [choice,B] of [[0,[1,2,3,4]],[6,MIT]])assert.deepEqual([...da[choice]].sort(),kern.filter(t=>B.includes(t.block)&&t.id!=='F07').map(t=>t.id).sort());
   // Ohne Logarithmus darf ihn kein Kerntyp der Bereiche 1 bis 5 brauchen.
   for(const t of kern.filter(t=>t.block<6))for(let d=0;d<3;d++)for(let i=0;i<40;i++){const x=MT.oneTask(t.id,d,!!(i%2),i);assert(!/log|\\ln/i.test([x.q,...x.sol].join()),t.id)}
+  // „Prozent und Wachstum“ schreibt immer „Wachstumsfaktor“.
+  for(const t of MT.types.filter(t=>t.block===1)){assert(!/(^|[^s])Faktor|Gesamtfaktor/.test([t.name,t.tip,t.method,t.trap].join()),t.id);for(let d=0;d<3;d++)for(let i=0;i<60;i++){const x=MT.oneTask(t.id,d,!!(i%2),i);assert(!/(^|[^s])Faktor|Gesamtfaktor/.test([x.q,...x.sol].join()),t.id+x.q)}}
   // Blatt aus eigener Auswahl: Nummer hin und zurück, jeder gewählte Typ kommt vor, sonst keiner.
   let z=1;const zz=n=>(z=z*48271%2147483647)%n,N=MT.REIHENFOLGE.length;
   for(let k=0;k<1500;k++){
