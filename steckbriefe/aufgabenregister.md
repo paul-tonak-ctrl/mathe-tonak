@@ -23,24 +23,24 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | A01 | Quadratischen Zusammenhang entdecken | Umgesetzt · B | Eigenschaften → Flächenwachstum |
 | A02 | Quadratische Terme erkennen | Umgesetzt | Eigenschaften → Quadratische Terme erkennen |
 | A03 | Parabeln von anderen Graphen unterscheiden | Umgesetzt · B | Zeichnen und Ablesen → Parabeln erkennen |
-| A04 | Wertetabelle der Normalparabel aufstellen | Umgesetzt | Zeichnen und Ablesen → Tabelle der Normalparabel |
+| A04 | Wertetabelle der Normalparabel aufstellen | Umgesetzt | Zeichnen und Ablesen → Wertetabelle der Normalparabel |
 | A05 | Normalparabel zeichnen | Umgesetzt | Zeichnen und Ablesen → Parabeln der Form ax² zeichnen |
 | A06 | Lineare und quadratische Änderung vergleichen | Umgesetzt | Eigenschaften → Änderungen vergleichen |
-| A07 | Quadratische Tabellen mit zweiten Differenzen prüfen | Umgesetzt · B | Zeichnen und Ablesen → Zweite Differenzen |
+| A07 | Quadratische Tabellen mit zweiten Differenzen prüfen | Umgesetzt · B | Zeichnen und Ablesen → Parabel an der Wertetabelle erkennen |
 | A08 | Funktionswert berechnen | Umgesetzt | Eigenschaften → Funktionswerte |
 | A09 | Punktprobe durchführen | Umgesetzt | Eigenschaften → Punktprobe |
-| A10 | Wertetabelle einer verschobenen Parabel ergänzen | Umgesetzt | Zeichnen und Ablesen → Tabelle einer Parabel |
+| A10 | Wertetabelle einer verschobenen Parabel ergänzen | Umgesetzt | Zeichnen und Ablesen → Wertetabelle einer Parabel |
 | B01 | Vertikale Verschiebung beschreiben | Umgesetzt | Verschieben und Strecken → Nach oben oder unten |
 | B02 | Horizontale Verschiebung beschreiben | Umgesetzt | Verschieben und Strecken → Nach links oder rechts |
 | B03 | Öffnung und Breite vergleichen | Umgesetzt | Verschieben und Strecken → Öffnung und Breite |
 | B04 | Wirkung eines Parameters digital untersuchen | Animation | „Parabel verändern“ untersucht die Parameter am Graphen. Kein eigener Druckauftrag. |
 | B05 | Transformationen in Worten beschreiben | Umgesetzt | Verschieben und Strecken → Veränderungen beschreiben |
-| B06 | Beschreibung in einen Term übersetzen | Umgesetzt | Verschieben und Strecken → Vom Text zum Term |
+| B06 | Beschreibung in einen Term übersetzen | Umgesetzt | Verschieben und Strecken → Vom Text zur Funktionsgleichung |
 | B07 | Scheitelpunkt und Symmetrieachse ablesen | Umgesetzt | Eigenschaften → Scheitelpunkt und Achse |
 | B08 | Parabel mit der Schrittregel skizzieren | Umgesetzt · B | Zeichnen und Ablesen → Skizzieren mit der Schrittregel |
-| B09 | Graph durch eine Wertetabelle zeichnen | Umgesetzt | Zeichnen und Ablesen → Mit Tabelle zeichnen |
+| B09 | Graph durch eine Wertetabelle zeichnen | Umgesetzt | Zeichnen und Ablesen → Mit Wertetabelle zeichnen |
 | B10 | Achsen in eine Parabelskizze eintragen | Umgesetzt · B | Zeichnen und Ablesen → Achsen ergänzen |
-| B11 | Graphen und Terme zuordnen | Umgesetzt · B | Zeichnen und Ablesen → Graphen und Terme zuordnen |
+| B11 | Graphen und Terme zuordnen | Umgesetzt · B | Zeichnen und Ablesen → Graphen und Gleichungen zuordnen |
 | B12 | Eine gegebene Parabel verschieben | Umgesetzt · B | Verschieben und Strecken → Parabel verschieben |
 | B13 | Parabel an einer Achse spiegeln | Umgesetzt · B | Verschieben und Strecken → Achsenspiegelung |
 | C01 | Kennpunkte am Graphen ablesen | Umgesetzt | Zeichnen und Ablesen → Kennpunkte ablesen |
@@ -82,7 +82,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | F04 | Horizontale Verschiebungen aus einem Punkt finden | Umgesetzt · B | Gleichung aufstellen → Horizontale Verschiebung |
 | F05 | Term aus Scheitelpunkt und weiterem Punkt bestimmen | Umgesetzt | Gleichung aufstellen → Scheitelpunkt und Punkt |
 | F06 | Term einer beliebigen Parabel aus dem Graphen ermitteln | Umgesetzt | Gleichung aufstellen → Gleichung aus dem Graphen |
-| F07 | Term aus einer Wertetabelle rekonstruieren | Umgesetzt · B | Gleichung aufstellen → Term aus Tabelle |
+| F07 | Term aus einer Wertetabelle rekonstruieren | Umgesetzt · B | Gleichung aufstellen → Gleichung aus Wertetabelle |
 | F08 | Aus zwei Punkten bei bekanntem a rekonstruieren | Umgesetzt · B | Gleichung aufstellen → Zwei Punkte und bekanntes a |
 | F09 | Durch drei Punkte eine Parabel legen | Umgesetzt · B | Gleichung aufstellen → Parabel durch drei Punkte |
 | F10 | Term aus Nullstellen und Leitkoeffizient aufstellen | Umgesetzt · B | Gleichung aufstellen → Aus Nullstellen und a |

@@ -2714,7 +2714,7 @@ var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { retu
 function gruppen(a) { var G = []; a.felder.forEach(function (f, i) { if (f.zu) G[G.length - 1].push(i); else G.push([i]); }); return G; }
 function eigene(a, knopf) {
   var feld = function (i) {
-    var f = a.felder[i], vor = esc(f.vor || ''), nach = esc(f.nach || ''), name = esc(f.name || f.vor || '');
+    var f = a.felder[i], vor = esc(f.vor || '').replace('S_y', 'S<sub>y</sub>'), nach = esc(f.nach || ''), name = esc(f.name || f.vor || '');
     return '<span>' + vor + '</span>' + (f.art === 'wahl' ? '<span class="seg ei-o" role="group" aria-label="' + name + '">' + f.opt.map(function (o) { return '<button type="button" data-v="' + esc(o) + '" aria-pressed="false">' + esc(o) + '</button>'; }).join('') + '<input type="hidden"></span>' :
       '<input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"' + (f.art === 'term' ? ' class="lang"' : '') + ' aria-label="' + name + '">') + '<span>' + nach + '</span>';
   };
@@ -2885,7 +2885,7 @@ function test(opt) {
           '<details><summary>Lösungsweg</summary><div class="out"><div class="sol">' + opt.loesung(a) + '</div></div></details></section>';
       }).join('') +
       '<div class="ei-b"><button type="button" class="btn" data-b="los">Neuer Test</button>' + opt.danach.map(function (d, k) { return '<button type="button" class="btn o" data-d="' + k + '">' + d[0] + '</button>'; }).join('') + '</div>';
-    box.querySelectorAll('.te-w').forEach(function (b) { var k = +b.dataset.w; b.textContent = antwortText(L[k], A[k].n, E[k].w); });   // Eingaben nur als Text einsetzen
+    box.querySelectorAll('.te-w').forEach(function (b) { var k = +b.dataset.w; b.textContent = antwortText(L[k], A[k].n, E[k].w); b.innerHTML = b.innerHTML.replace(/S_y/g, 'S<sub>y</sub>'); });   // Eingaben nur als Text einsetzen
   }
   function zeig() {
     if (phase === 'lauf') aufgabe(); else if (phase === 'aus') auswertung();

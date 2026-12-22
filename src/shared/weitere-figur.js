@@ -21,7 +21,8 @@ function weitereFigur(t,solution){
       p===0?x=>u*x+v:x=>p*(x-u)**2+v;
     return [{f,dash:!!i,...bereich?{from:bereich[i][0],to:bereich[i][1]}:{}}];
   });
-  if(namen)graphs.forEach((g,i)=>{g.label='fg'[i];g.at=namensPlatz(graphs,i,x,y)});
+  // namen als Text, etwa 'gf': Die Namen gehören zur Lösung und fehlen auf dem Aufgabenblatt.
+  if(namen===true||namen&&solution)graphs.forEach((g,i)=>{g.label=(namen===true?'fg':namen)[i];g.at=namensPlatz(graphs,i,x,y)});
   const lines=inverse&&solution?[{x1:-3,y1:-3,x2:3,y2:3,dash:true}]:[];
   const svg=MTK.draw({x,y,graphs,lines,lsg:solution,axes:!noAxes||solution,
     points:[...solution?points.map(([x,y])=>({x,y})):[],...vor.map(([x,y])=>({x,y,label:'S',pos:curves[0][0]>0?'u':'o'}))]}).svg;

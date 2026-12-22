@@ -133,7 +133,7 @@ function check(t,tr){
     case 'B03':assert.equal(z.cmp,Math.sign(Math.abs(f(1))-Math.abs(v.b)));has(z.cmp===0?'Gleich breit':z.cmp>0?'f ist schmaler':'g ist schmaler');break;
     case 'B05':near(z.dy,l===2?-e:e);has(d<0?'nach links':'nach rechts');has(e<0?'nach unten':'nach oben');break;
     case 'B06':near(z.a,a);has('S'+point(d,e));assert(printed.includes(d<0?'nach links':'nach rechts'));break;
-    case 'C01':assert(t.graph.points.every(([x,y])=>Number.isInteger(2*x)&&Number.isInteger(2*y)));roots(z.xs,0,0);near(z.y,f(0));has('Y'+point(0,f(0)));has('S'+point(d,e));break;
+    case 'C01':assert(t.graph.points.every(([x,y])=>Number.isInteger(2*x)&&Number.isInteger(2*y)));roots(z.xs,0,0);near(z.y,f(0));has('S_y'+point(0,f(0)));z.xs.forEach((x,i)=>has('x_'+(i+1)+'='+number(x)));has('S'+point(d,e));break;
     case 'C02':near((v.u+z.v)/2,d);near(z.y,y);has(point(z.v,y));break;
     case 'C03':near(z.d,(v.u+v.v)/2);has('x='+number(d));assert.equal(!!t.table,l===2);
       if(t.table){const {xs,ys}=t.table,i=ys.findIndex((y,i)=>ys.indexOf(y,i+1)>=0),j=ys.indexOf(ys[i],i+1);assert.equal(new Set(ys).size,3);near((xs[i]+xs[j])/2,z.d);assert(!xs.includes(z.d));has('P'+point(xs[i],ys[i]))}break;
@@ -147,8 +147,8 @@ function check(t,tr){
       near(f(z.d),z.e);near(f(z.d-1),f(z.d+1));
       if(x!==undefined){near(f(x),y);near(z.a,(y-e)/(x-d)**2);has('a='+number(a))}
       else has(f(d)<f(d+1)?'Minimum':'Maximum');break;
-    case 'C08':if(v.exclude){assert.equal(z.y,null);has('Kein Schnittpunkt')}else{near(z.y,c);has('Y'+point(0,c))}break;
-    case 'C10':has('S'+point(d,e));has('x='+d);if(l){roots(z.xs,0,0);pq(0,0);has('Y'+point(0,c))}break;
+    case 'C08':if(v.exclude){assert.equal(z.y,null);has('Kein Schnittpunkt')}else{near(z.y,c);has('S_y'+point(0,c))}break;
+    case 'C10':has('S'+point(d,e));has('x='+d);if(l){roots(z.xs,0,0);pq(0,0);has('S_y'+point(0,c))}break;
     case 'D02':
       assert.deepEqual(z.coeff,[a,b,c]);
       for(const s of sol.slice(0,2))compare(s.slice(1,-1).split('=').at(-1),f);break;

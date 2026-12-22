@@ -38,7 +38,7 @@ function rechenfehler(g, xs) {
 
 /* block: Bereich wie auf dem Blatt · max: höchste Stufe, die sich eintippen lässt · geht: nur passende Aufgaben · q: anderer Aufgabentext */
 var TYP = {
-  C01: { block: 1, felder: function () { return P('S', 'S').concat([Z('Y(0|', ')', 'Y')], X('x')); }, anz: anz('Wie viele Nullstellen gibt es?', 'Nullstellen'), q: function () { return 'Lies den Scheitelpunkt, den Schnittpunkt mit der y-Achse und die Nullstellen ab.'; },
+  C01: { block: 1, felder: function () { return P('S', 'S').concat([Z('S_y(0|', ')', 'der y-Wert')], X('x')); }, anz: anz('Wie viele Nullstellen gibt es?', 'Nullstellen'), q: function () { return 'Lies den Scheitelpunkt, den Schnittpunkt mit der y-Achse und die Nullstellen ab.'; },
     soll: function (t) { return [t.ans.d, t.ans.e, t.ans.y]; }, menge: function (t) { return xy(t.ans.xs); }, fehler: function (t) { return { werte: [['tausch', 0, t.ans.e], ['tausch', 1, t.ans.d]] }; } },
   A10: { block: 1, felder: function (t) { return t.table.xs.map(function (x) { return Z('f(' + de(x) + ') = ', '', 'f(' + de(x) + ')'); }); }, q: function (t) { return t.q.split('\n')[0] + '\nBerechne die Funktionswerte für eine Wertetabelle.'; },
     soll: function (t) { return t.table.xs.map(function (x) { return f(t.giv, x); }); }, fehler: function (t) { return { werte: rechenfehler(t.giv, t.table.xs) }; } },
@@ -62,7 +62,7 @@ var TYP = {
   C06: { block: 3, felder: function (t) { return t.ans.ext ? [W('', ['Minimum', 'Maximum'], 'die Art'), Z('mit dem Wert ', '', 'der Wert'), Z('an der Stelle x = ', '', 'die Stelle')] : T(); }, q: function (t) { return t.ans.ext ? t.q.split('\n')[0] + '\nHat $f$ ein Minimum oder ein Maximum? Gib den Wert und die Stelle an.' : t.q; },
     soll: function (t) { return t.ans.ext ? [t.ans.ext, t.ans.e, t.ans.d] : T_(t); },
     fehler: function (t) { var n = t.ans; return n.ext ? { werte: [['oeffnung', 0, n.ext === 'Minimum' ? 'Maximum' : 'Minimum'], ['stelle', 1, n.d], ['stelle', 2, n.e], ['dvorz', 2, -n.d], ['evorz', 1, -n.e]] } : FT(t); } },
-  C08: { block: 3, geht: function (t) { return t.ans.y !== null; }, felder: function () { return [Z('Y(0|', ')', 'der y-Wert')]; }, q: function (t) { return t.q.split('\n')[0] + '\nBestimme den Schnittpunkt mit der y-Achse.'; }, soll: function (t) { return [t.ans.y]; },
+  C08: { block: 3, geht: function (t) { return t.ans.y !== null; }, felder: function () { return [Z('S_y(0|', ')', 'der y-Wert')]; }, q: function (t) { return t.q.split('\n')[0] + '\nBestimme den Schnittpunkt mit der y-Achse.'; }, soll: function (t) { return [t.ans.y]; },
     fehler: function (t) { return { werte: [['hoehexy', 0, t.giv.e], ['stelle0', 0, t.giv.d]].concat(rechenfehler(t.giv, [0])) }; } },
   H05: { block: 3, felder: function (t) { return [Z('Höhe: ', t.giv.road ? ' cm' : ' m', 'die Höhe')]; }, soll: function (t) { return [t.ans.height]; },
     fehler: function (t) { var g = t.giv, u = g.road ? 100 : 1; return { werte: [['rand', 0, t.q.indexOf('vor dem') < 0 ? null : (f(g, g.w - g.x) - g.road) * u], ['bahn', 0, g.road ? f(g, g.x) * u : null], ['cm', 0, g.road ? f(g, g.x) - g.road : null]].concat(g.road ? [] : rechenfehler(g, [g.x])) }; } },

@@ -107,29 +107,31 @@ function vertiefung(R,typ,l,tr,teil=0){
       const [w,s]=l===2?pick([[1,2],[-1,2],[.5,2],[-.5,2],[2,2],[2,.5],[-2,.5],[4,.5],[-4,.5]]):[pick(l?[1,-1,2,-2,3]:[1,-1,2]),1],m=int(-2,2),y0=int(-4,4),n0=l?5:4;
       const X=Array.from({length:n0},(_,i)=>(i-pos)*s),ys=X.map(x=>w*(x-m)**2+y0),D1=delta(ys),D2=delta(D1)[0],reihe=v=>M(v.map(N).join(';\\;'));
       Object.assign(giv,{a:w,d:m,e:y0,schritt:s});
-      const q=l===2?'Die Tabelle gehört zu einer quadratischen Funktion. Bestimme '+M('a')+'. Achte auf die Schrittweite der '+M('x')+'-Werte.':l?'Prüfe mit den zweiten Differenzen, ob die Tabelle zu einer quadratischen Funktion passt. Gib '+M('a')+' an.':
-        'Von einem '+M('y')+'-Wert zum nächsten sind es '+reihe(D1)+'. Das sind die ersten Differenzen. Bestimme die zweiten Differenzen und '+M('a')+'.';
-      const ende=l===2?['Die Schrittweite ist '+M('h='+N(s))+'. Dann sind die zweiten Differenzen '+M('2a\\cdot h^2')+':',M(N(D2)+'=2a\\cdot '+N(s)+'^2'),M(N(D2)+'='+coef(2*s*s)+'a'+(2*s*s===1?'':'\\quad | :'+N(2*s*s))),M('a='+N(w))]:
-        [...l?['Die zweiten Differenzen sind alle gleich. Die Tabelle passt.']:[],'Bei Schrittweite '+M('1')+' sind die zweiten Differenzen '+M('2a')+':',M(N(D2)+'=2a\\quad | :2'),M('a='+N(w))];
-      return {...out(q,w,...l?['Erste Differenzen: '+reihe(D1)]:[],'Zweite Differenzen: '+reihe(delta(D1)),...ende),table:{xs:X,ys,holes:[],filled:true},show:20,...l===2?{tip:'Wie groß ist der Abstand von einem $x$-Wert zum nächsten?'}:{}};
+      const q=l===2?'Die Wertetabelle gehört zu einer Parabel. Bestimme '+M('a')+'. Achte darauf, um wie viel '+M('x')+' in jedem Schritt wächst.':
+        l?'Schreibe auf, wie weit es von einem '+M('y')+'-Wert zum nächsten ist. Ändern sich diese Zahlen immer um gleich viel, gehört die Wertetabelle zu einer Parabel. Prüfe das und bestimme '+M('a')+'.':
+        'Die Wertetabelle gehört zu einer Parabel. Von einem '+M('y')+'-Wert zum nächsten sind es '+reihe(D1)+'. Um wie viel ändern sich diese Zahlen in jedem Schritt? Die Hälfte davon ist '+M('a')+'. Bestimme '+M('a')+'.';
+      const ende=l===2?[M('x')+' wächst immer um '+M('h='+N(s))+'. Dann ist diese Änderung '+M('2a\\cdot h^2')+':',M(N(D2)+'=2a\\cdot '+N(s)+'^2'),M(N(D2)+'='+coef(2*s*s)+'a'+(2*s*s===1?'':'\\quad | :'+N(2*s*s))),M('a='+N(w))]:
+        [...l?['Das ist immer gleich viel. Die Wertetabelle gehört zu einer Parabel.']:[],M('x')+' wächst immer um '+M('1')+'. Dann ist diese Änderung '+M('2a')+':',M(N(D2)+'=2a\\quad | :2'),M('a='+N(w))];
+      return {...out(q,w,...l?['Von einem '+M('y')+'-Wert zum nächsten: '+reihe(D1)]:[],'Diese Zahlen ändern sich um: '+reihe(delta(D1)),...ende),table:{xs:X,ys,holes:[],filled:true},show:20,...l===2?{tip:'Wie groß ist der Abstand von einem $x$-Wert zum nächsten?'}:{}};
     }
     case 'B08':{
       // Schrittregel immer vom Scheitelpunkt aus: s zur Seite, a mal s² nach oben oder unten.
-      // Basis: S steht schon im Bild. Standard: Bruchfaktor. Experte: nur eine Seite, auf der y-Achse ist ein Kästchen 2 Einheiten.
-      const w=pick([[1,-1],[-.5,-1.5],[1,-1,2,-2]][l]),u=l===2?sign()*int(1,3):U,y=-Math.sign(w)*(l===2?2:1)*Math.abs(V),seite=l===2?[sign()]:[-1,1];
+      // Basis: S steht schon im Bild. Standard: einfache Faktoren, positiv und negativ. Experte: auf der y-Achse ist ein Kästchen 2 Einheiten.
+      // Basis ohne Faktor, immer beide Seiten (Paul, 22.12.2026).
+      const w=pick([[1],[-1,2,-2,.5,-.5],[1,-1,2,-2]][l]),u=l===1?U:sign()*int(1,3),y=-Math.sign(w)*(l===2?2:1)*Math.abs(V),seite=[-1,1];
       const weit=l===1?[1,2]:[1,2,3],alle=weit.map(j=>seite.map(s=>[u+s*j,y+w*j*j])),pts=[[u,y],...alle.flat()].sort((p,q)=>p[0]-q[0]);
       const zeile=(p,i)=>{const j=weit[i],h=w*j*j;return M(j)+' zur Seite: '+M((w===1?'':N(w)+'\\cdot ')+j+'^2='+N(h))+', also '+M(N(Math.abs(h)))+(w>0?' hoch':' runter')+' zu '+p.map(v=>M(pt(...v))).join(' und ')};
-      Object.assign(giv,{U:u,V:y,A:w,seite:l===2?seite[0]:0});
-      const teilS=seite[0]>0?'rechts':'links',q=l===2?'Skizziere mit der Schrittregel nur den Teil '+teilS+' vom Scheitelpunkt. Auf der x-Achse ist ein Kästchen '+M('1')+' Einheit, auf der y-Achse '+M('2')+' Einheiten.':'Skizziere die Parabel mit der Schrittregel.'+(l?'':' Der Scheitelpunkt ist schon eingezeichnet.');
-      const achse=(m,h)=>({min:-m,max:m,step:h,box:1,every:2}),fenster=l===1?{x:{min:u>1?-2:u<-1?-5:-3.5,max:u>1?5:u<-1?2:3.5,box:2},y:{min:-5,max:5,box:2}}:{x:achse(7,1),y:l?achse(18,2):achse(9,1)};
+      Object.assign(giv,{U:u,V:y,A:w});
+      const q=l===2?'Skizziere die Parabel mit der Schrittregel. Auf der x-Achse ist ein Kästchen '+M('1')+' Einheit, auf der y-Achse '+M('2')+' Einheiten.':'Skizziere die Parabel mit der Schrittregel.'+(l?'':' Der Scheitelpunkt ist schon eingezeichnet.');
+      const achse=(m,h)=>({min:-m,max:m,step:h,box:1,every:2}),fenster=l===1?{x:{min:u>1?-2:u<-1?-5:-3.5,max:u>1?5:u<-1?2:3.5,box:2},y:Math.abs(w)===2?{min:w>0?-3:-7,max:w>0?7:3,box:2}:{min:-5,max:5,box:2}}:{x:achse(7,1),y:l?achse(18,2):achse(9,1)};
       return {...grid(out(q+'\n'+eq(sp(w,u,y)),pts,M(pt(u,y,'S'))+'. Gehe immer von '+M('S')+' aus.',...alle.map(zeile)),[[w,u,y]],pts,
-        {blank:true,fenster,...l?{}:{vor:[[u,y]]},...l===2?{bereich:[seite[0]>0?[u,7]:[-7,u]]}:{}}),
+        {blank:true,fenster,...l?{}:{vor:[[u,y]]}}),
         ...l===2?{tip:'Wie viele Kästchen sind $2$ Einheiten auf der y-Achse?'}:{}};
     }
     case 'B10':{
       // Basis: eine Achse geht durch S. Standard: keine. Experte: allgemeine Form, also erst S berechnen. Beide Achsen haben immer dieselbe Einheit: 1 oder 2 Kästchen.
       const h=l===2?pick([1,.5]):1,null0=l?0:pick([1,2]),weit=()=>sign()*(h===.5?2*int(1,2):int(l===1?1:2,5)),u=null0===1?0:weit(),v=null0===2?0:weit();   // u, v in Kästchen, h Einheiten je Kästchen
-      const w=pick(l<1?[1,-1]:l<2?[.5,-.5,2,-2,1,-1]:[1,-1,2,-2]),x=u*h,y=v*h;
+      const w=pick(l<2?[1,-1]:[1,-1,2,-2]),x=u*h,y=v*h;
       Object.assign(giv,{U:x,V:y,A:w});
       // Ausschnitt so verschoben, dass der Ursprung nicht immer in der Mitte liegt. Fest je Aufgabe, damit a) und b) verschieden bleiben.
       const lage=(p,vor,nach,k)=>{const lo=Math.max(p+nach,1)-14,hi=Math.min(p-vor,-1);return lo+Math.abs(k)%(hi-lo+1)};
@@ -144,45 +146,47 @@ function vertiefung(R,typ,l,tr,teil=0){
     }
     case 'B11':{
       // Basis: verschiedene Scheitelpunkte und Öffnungen. Standard: gleicher Scheitelpunkt, verschiedene Breite. Experte: allgemeine Form und Produktform.
-      const auftrag=T=>'Welcher Term gehört zum Graphen von '+M('f')+', welcher zum Graphen von '+M('g')+'?\n'+order(...T.map(x=>M(x))).join(' und '),ende=T=>'Also ist '+eq(T[0])+' und '+eq(T[1],'g')+'.',namen={namen:true};
+      // Die Gleichungen von f und g stehen da, die Namen am Bild erst in der Lösung. Welcher Graph zuerst (durchgezogen) kommt, ist Zufall.
+      const dreh=int(0,1),paar=K=>dreh?[K[1],K[0]]:K,auftrag=T=>eq(T[0])+'\n'+eq(T[1],'g')+'\nWelcher Graph gehört zu '+M('f')+', welcher zu '+M('g')+'? Beschrifte beide Graphen.',namen={namen:dreh?'gf':'fg'};
+      const ende='Der durchgezogene Graph gehört zu '+M(dreh?'g':'f')+', der gestrichelte zu '+M(dreh?'f':'g')+'.',zu=dreh?['g','f']:['f','g'];
       if(!l){
-        const T=[sp(A,U,V),sp(-A,-U,-V)],satz=(s,z,x,y)=>M(s)+' hat '+M(pt(x,y,'S'))+' und ist nach '+(z>0?'oben':'unten')+' geöffnet.';
-        return grid(out(auftrag(T),T,satz(T[0],A,U,V),satz(T[1],-A,-U,-V),ende(T)),[[A,U,V],[-A,-U,-V]],[],namen);
+        const T=[sp(A,U,V),sp(-A,-U,-V)],satz=(n,z,x,y)=>'Der Graph von '+M(n)+' hat '+M(pt(x,y,'S'))+' und ist nach '+(z>0?'oben':'unten')+' geöffnet.';
+        return grid(out(auftrag(T),zu,satz('f',A,U,V),satz('g',-A,-U,-V),ende),paar([[A,U,V],[-A,-U,-V]]),[],namen);
       }
       if(l===1){
         const s=sign(),P=R.shuffle(pick([[1,3],[1,.25],[.5,2],[.25,2],[.5,3]])).map(x=>x*s),y=-s*int(0,3),T=P.map(w=>sp(w,U,y));
-        const satz=(w,i)=>'Der Graph von '+M('fg'[i])+' geht vom Scheitelpunkt '+M('1')+' zur Seite und '+M(N(Math.abs(w)))+(s>0?' hoch':' runter')+', also ist '+M('a='+N(w))+'.';
+        const satz=(w,i)=>'Bei '+M('fg'[i])+' ist '+M('a='+N(w))+'. Vom Scheitelpunkt '+M('1')+' zur Seite geht es '+M(N(Math.abs(w)))+(s>0?' hoch.':' runter.');
         Object.assign(giv,{V:y,A:P[0]});
-        return {...grid(out(auftrag(T),T,'Beide Graphen haben '+M(pt(U,y,'S'))+'. Vergleiche die Breite.',...P.map(satz),ende(T)),P.map(w=>[w,U,y]),[],namen),tip:'Gehe vom Scheitelpunkt $1$ zur Seite. Wie weit geht es dann hoch oder runter?'};
+        return {...grid(out(auftrag(T),zu,'Beide Graphen haben '+M(pt(U,y,'S'))+'. Vergleiche die Breite.',...P.map(satz),ende),paar(P.map(w=>[w,U,y])),[],namen),tip:'Gehe vom Scheitelpunkt $1$ zur Seite. Wie weit geht es dann hoch oder runter?'};
       }
       const w=sign(),[d1,d2]=R.shuffle([-2,-1,1,2]),k1=int(1,2),k2=int(1,2),wer=int(0,1),S=[[d1,k1],[d2,k2]],kurven=S.map(([x,j])=>[w,x,-w*j*j]);
       const T=S.map(([x,j],i)=>i===wer?x===j||x===-j?coef(w)+'x(x'+addN(-2*x)+')':prod(x-j,x+j,w):nf(w,-2*w*x,w*(x*x-j*j)));
       const [x,j]=S[wer],[x2]=S[1-wer];Object.assign(giv,{A:w,U:d1,V:-w*k1*k1});
-      return {...grid(out(auftrag(T),T,'Produktform: Die Nullstellen sind '+M(N(x-j))+' und '+M(N(x+j))+'. Genau in der Mitte, bei '+M('x='+N(x))+', liegt der Scheitelpunkt.',
-        'Allgemeine Form: '+M('d=\\frac{'+N(2*w*x2)+'}{2\\cdot '+par(w)+'}='+N(x2))+'. Bei '+M('x='+N(x2))+' liegt der Scheitelpunkt.',ende(T)),kurven,[],namen),tip:'An welcher Stelle liegt bei jedem Term der Scheitelpunkt?'};
+      return {...grid(out(auftrag(T),zu,'Produktform: Die Nullstellen sind '+M(N(x-j))+' und '+M(N(x+j))+'. Genau in der Mitte, bei '+M('x='+N(x))+', liegt der Scheitelpunkt.',
+        'Allgemeine Form: '+M('d=\\frac{'+N(2*w*x2)+'}{2\\cdot '+par(w)+'}='+N(x2))+'. Bei '+M('x='+N(x2))+' liegt der Scheitelpunkt.',ende),paar(kurven),[],namen),tip:'An welcher Stelle liegt bei jeder Funktion der Scheitelpunkt?'};
     }
     case 'B12':{
       // Basis: x² und eine Richtung. Standard: verschobene Parabel, zwei Richtungen. Experte: Ergebnis ohne Klammern.
       const wird=(t,weg,frage)=>t+' wird um '+weg+' verschoben. '+frage;
       if(!l){
         const w=sign()*int(1,6),x=pos?w:0,y=pos?0:w;Object.assign(giv,{a:1,d:0,e:0,U:x,V:y});
-        return out(wird(eq('x^2'),pos?horiz(w):vert(w),'Gib den neuen Term an.'),[1,x,y],M(pt(0,0,'S')),M(pt(x,y,'S_{neu}')),eq(sp(1,x,y)));
+        return out(wird(eq('x^2'),pos?horiz(w):vert(w),'Gib die neue Funktionsgleichung an.'),[1,x,y],M(pt(0,0,'S')),M(pt(x,y,'S_{neu}')),eq(sp(1,x,y)));
       }
-      if(l===1)return out(wird(normal,horiz(U)+' und '+vert(V),'Gib den neuen Term an.'),[a,d+U,e+V],vertex,M(pt(d+U,e+V,'S_{neu}')),eq(sp(a,d+U,e+V)));
+      if(l===1)return out(wird(normal,horiz(U)+' und '+vert(V),'Gib die neue Funktionsgleichung an.'),[a,d+U,e+V],vertex,M(pt(d+U,e+V,'S_{neu}')),eq(sp(a,d+U,e+V)));
       const w=pick([-2,-1,2,3]),x=pick([-3,-2,-1,1,2,3].filter(x=>x+U)),D=x+U,E=e+V;Object.assign(giv,{a:w,d:x});
-      return {...out(wird(eq(sp(w,x,e)),horiz(U)+' und '+vert(V),'Gib den neuen Term ohne Klammern an.'),[w,D,E],M(pt(x,e,'S')),M(pt(D,E,'S_{neu}')),eq(sp(w,D,E)),
+      return {...out(wird(eq(sp(w,x,e)),horiz(U)+' und '+vert(V),'Gib die neue Funktionsgleichung ohne Klammern an.'),[w,D,E],M(pt(x,e,'S')),M(pt(D,E,'S_{neu}')),eq(sp(w,D,E)),
         M('f(x)='+coef(w)+'('+nf(1,-2*D,D*D)+')'+addN(E)),M('='+nf(w,-2*w*D,w*D*D)+addN(E)),eq(nf(w,-2*w*D,w*D*D+E))),tip:'Verschiebe zuerst den Scheitelpunkt. Löse erst am Ende die Klammer auf.'};
     }
     case 'B13':{
       // Basis: allgemeine Form an der x-Achse. Standard: beide Achsen getrennt. Experte: an einer anderen Geraden.
       if(!l){
         const w=pick([1,-1,2,-2]),v=sign()*int(1,6);Object.assign(giv,{a:w,d:-v/(2*w),e:-v*v/(4*w)});
-        return out(eq(nf(w,v,0))+'. Spiegle den Graphen an der x-Achse. Gib den neuen Term an.',[-w,-v,0],'Jede Höhe wechselt das Vorzeichen:',M('-('+nf(w,v,0)+')='+nf(-w,-v,0)),eq(nf(-w,-v,0)));
+        return out(eq(nf(w,v,0))+'. Spiegle den Graphen an der x-Achse. Gib die neue Funktionsgleichung an.',[-w,-v,0],'Jede Höhe wechselt das Vorzeichen:',M('-('+nf(w,v,0)+')='+nf(-w,-v,0)),eq(nf(-w,-v,0)));
       }
-      if(l===1)return out(normal+'. Spiegle den Graphen einmal an der x-Achse und einmal an der y-Achse. Gib beide Terme an.',[[-a,d,-e],[a,-d,e]],vertex,
+      if(l===1)return out(normal+'. Spiegle den Graphen einmal an der x-Achse und einmal an der y-Achse. Gib beide neuen Funktionsgleichungen an.',[[-a,d,-e],[a,-d,e]],vertex,
         'An der x-Achse: '+M(pt(d,-e,'S_{neu}'))+', die Öffnung dreht sich um.',eq(sp(-a,d,-e)),'An der y-Achse: '+M(pt(-d,e,'S_{neu}'))+', die Öffnung bleibt.',eq(sp(a,-d,e)));
       const alt=pos?e:d,weg=pick([-3,-2,-1,1,2,3].filter(w=>alt-w)),g=alt-weg,neu=g-weg,Z=pos?[-a,d,neu]:[a,neu,e];giv.g=g;
-      return {...out(normal+'. Spiegle den Graphen an der Geraden '+M((pos?'y=':'x=')+N(g))+'. Gib den neuen Term an.',Z,vertex,
+      return {...out(normal+'. Spiegle den Graphen an der Geraden '+M((pos?'y=':'x=')+N(g))+'. Gib die neue Funktionsgleichung an.',Z,vertex,
         M('S')+' liegt '+M(N(Math.abs(weg)))+' '+(Math.abs(weg)===1?'Einheit':'Einheiten')+' '+(pos?weg>0?'über':'unter':weg>0?'rechts von':'links von')+' der Geraden. Gehe auf der anderen Seite genauso weit.',
         M(pt(Z[1],Z[2],'S_{neu}')),pos?'Die Öffnung dreht sich um.':'Die Öffnung bleibt.',eq(sp(...Z))),tip:'Wie weit ist der Scheitelpunkt von der Geraden entfernt?'};
     }
@@ -283,10 +287,10 @@ function vertiefung(R,typ,l,tr,teil=0){
       // Basis: zwei Formen, zwei Merkmale. Standard: drei Formen, eine Frage. Experte: drei Formen, drei Fragen.
       const A=l?pick(l===1?[1,-1,2]:[-1,2,-2]):1,x=ganz(4),w=pick([1,2,3,4].filter(t=>t!==Math.abs(x))),u=x-w,v=x+w,E=-A*w*w,z=A*u*v,j=int(0,2);setze(A,x,z);Object.assign(giv,{j});
       const F=[prod(u,v,A),sp(A,x,E),nf(A,-2*A*x,z)].map(s=>eq(s)),S=M(pt(x,E,'S')),mitS=['Scheitelpunktform:',S],mitY=['Allgemeine Form, denn für '+M('x=0')+' bleibt nur die letzte Zahl:',M('f(0)='+N(z))];
-      if(!l)return out('Beide Terme gehören zur Funktion '+M('f')+'. Welche Form nimmst du für den Scheitelpunkt, welche für den Schnittpunkt mit der y-Achse? Lies beide Punkte ab.\n'+order(F[1],F[2]).join('\n'),[x,E,z],...mitS,...mitY,M(pt(0,z,'Y')));
+      if(!l)return out('Beide Terme gehören zur Funktion '+M('f')+'. Welche Form nimmst du für den Scheitelpunkt, welche für den Schnittpunkt mit der y-Achse? Lies beide Punkte ab.\n'+order(F[1],F[2]).join('\n'),[x,E,z],...mitS,...mitY,M(pt(0,z,'S_y')));
       const T=R.shuffle(F).join('\n');
       if(l===1)return out('Alle drei Terme gehören zur Funktion '+M('f')+'. Welche Form eignet sich am besten zum Ablesen '+['der Nullstellen','des Scheitelpunkts','des Schnittpunkts mit der y-Achse'][j]+'? Begründe und lies ab.\n'+T,[[u,v],[x,E],[0,z]][j],
-        ...[['Produktform, denn jede Klammer kann null werden:',roots(u,v)],['Scheitelpunktform, denn für '+M('x='+N(x))+' wird die Klammer null:',S],[...mitY,M(pt(0,z,'Y'))]][j]);
+        ...[['Produktform, denn jede Klammer kann null werden:',roots(u,v)],['Scheitelpunktform, denn für '+M('x='+N(x))+' wird die Klammer null:',S],[...mitY,M(pt(0,z,'S_y'))]][j]);
       const wert=A>0?'kleinste':'größte';
       return out('Alle drei Terme gehören zur Funktion '+M('f')+'. Bestimme die Nullstellen, den '+wert+'n Funktionswert und '+M('f(0)')+'. Wähle jedes Mal die Form, bei der du am wenigsten rechnen musst, und begründe.\n'+T,[u,v,E,z],
         'Produktform, denn jede Klammer kann null werden:',roots(u,v),'Scheitelpunktform, denn das Quadrat ist mindestens null:','Der '+wert+' Funktionswert ist '+M(N(E))+' bei '+M('x='+N(x))+'.',...mitY);
@@ -442,10 +446,10 @@ function vertiefung(R,typ,l,tr,teil=0){
     case 'F07':{
       // Basis Scheitelpunkt genannt, Standard Scheitelpunkt aus gleichen Werten finden, Experte Scheitelpunkt nicht in der Tabelle
       const sp1=[M('f(x)=a'+(d?'(x'+addN(-d)+')^2':'x^2')+addN(e)),'Setze den Punkt '+P(d+1)+' ein:',M(N(f(d+1))+'=a'+addN(e))+' '+M(strich(weg(e))),M('a='+N(a)),normal];
-      if(l===0)return tab({...out('Bestimme die Funktionsgleichung aus der Tabelle. Der Scheitelpunkt ist '+vertex+'.',[a,d,e],...sp1),tip:'Setze den Scheitelpunkt in $a(x-d)^2+e$ ein.'},[d-1,d,d+1]);
-      if(l===1)return tab({...out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Gleiche Werte bei '+M('x='+N(d-1))+' und '+M('x='+N(d+1))+'. In der Mitte liegt der Scheitelpunkt '+vertex+'.',...sp1),tip:'Suche zwei gleiche $y$-Werte.'},pos?[d-1,d,d+1,d+2,d+3]:[d-3,d-2,d-1,d,d+1]);
+      if(l===0)return tab({...out('Bestimme die Funktionsgleichung aus der Wertetabelle. Der Scheitelpunkt ist '+vertex+'.',[a,d,e],...sp1),tip:'Setze den Scheitelpunkt in $a(x-d)^2+e$ ein.'},[d-1,d,d+1]);
+      if(l===1)return tab({...out('Bestimme die Funktionsgleichung aus der Wertetabelle.',[a,d,e],'Gleiche Werte bei '+M('x='+N(d-1))+' und '+M('x='+N(d+1))+'. In der Mitte liegt der Scheitelpunkt '+vertex+'.',...sp1),tip:'Suche zwei gleiche $y$-Werte.'},pos?[d-1,d,d+1,d+2,d+3]:[d-3,d-2,d-1,d,d+1]);
       const X=d>0&&d<=2?[-2,-1,0]:[0,1,2],t=X[1]+X[2]>0?1:-1,y1=f(t),y2=f(2*t),C=f(0),pm=t>0?'+':'-';
-      return tab({...out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Der Scheitelpunkt steht nicht in der Tabelle. Setze an:',M('f(x)=ax^2+bx+c'),'Aus '+M('x=0')+': '+M('c='+N(C)),
+      return tab({...out('Bestimme die Funktionsgleichung aus der Wertetabelle.',[a,d,e],'Der Scheitelpunkt steht nicht in der Wertetabelle. Setze an:',M('f(x)=ax^2+bx+c'),'Aus '+M('x=0')+': '+M('c='+N(C)),
         'Aus '+M('x='+N(t))+': '+M(N(y1)+'=a'+pm+'b'+addN(C))+' '+M(strich(weg(C))),M(N(y1-C)+'=a'+pm+'b'),'Aus '+M('x='+N(2*t))+': '+M(N(y2)+'=4a'+pm+'2b'+addN(C))+' '+M(strich(weg(C))),M(N(y2-C)+'=4a'+pm+'2b'),
         'Zweite Gleichung minus zweimal die erste:',M(N(y2-C-2*(y1-C))+'=2a,\\quad a='+N(a)),M(N(y1-C)+'='+N(a)+pm+'b,\\quad b='+N(b)),fun),tip:'Lies bei $x=0$ die Zahl $c$ ab.'},X);
     }
