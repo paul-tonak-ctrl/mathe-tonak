@@ -258,6 +258,7 @@ module.exports=function(){
   const kern=MT.types.filter(t=>t.kern);assert.equal(kern.length,22);assert(!MT.byId.B10.kern&&!MT.byId.B13.kern&&kern.every(t=>!t.nurExperte&&!t.id.startsWith('H')));
   for(let b=1;b<MT.blocks.length;b++)assert(kern.filter(t=>t.block===b).length>=3,MT.blocks[b]);
   assert.deepEqual(MT.REIHENFOLGE.slice().sort(),kern.map(t=>t.id).sort());
+  assert.deepEqual(MT.types.filter(t=>t.aus).map(t=>t.id),['A07']);assert(MT.types.every(t=>!t.aus||!t.kern));
   assert(MT.UEBERSICHT.every(id=>MT.byId[id].kern));for(let b=1;b<MT.blocks.length;b++)assert.equal(MT.UEBERSICHT.filter(id=>MT.byId[id].block===b).length,3);
   // Blatt aus eigener Auswahl: Nummer hin und zurück, jeder gewählte Typ kommt vor, sonst keiner.
   let z=1;const zz=n=>(z=z*48271%2147483647)%n;

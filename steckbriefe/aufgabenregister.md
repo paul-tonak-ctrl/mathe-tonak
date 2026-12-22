@@ -26,7 +26,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | A04 | Wertetabelle der Normalparabel aufstellen | Umgesetzt | Zeichnen und Ablesen → Wertetabelle der Normalparabel |
 | A05 | Normalparabel zeichnen | Umgesetzt | Zeichnen und Ablesen → Parabeln der Form ax² zeichnen |
 | A06 | Lineare und quadratische Änderung vergleichen | Umgesetzt | Eigenschaften → Änderungen vergleichen |
-| A07 | Quadratische Tabellen mit zweiten Differenzen prüfen | Umgesetzt · B | Zeichnen und Ablesen → Parabel an der Wertetabelle erkennen |
+| A07 | Quadratische Tabellen mit zweiten Differenzen prüfen | Umgesetzt · B | Zeichnen und Ablesen → seit 22.12.2026 nicht mehr wählbar (Paul), Blattnummern gelten weiter |
 | A08 | Funktionswert berechnen | Umgesetzt | Eigenschaften → Funktionswerte |
 | A09 | Punktprobe durchführen | Umgesetzt | Eigenschaften → Punktprobe |
 | A10 | Wertetabelle einer verschobenen Parabel ergänzen | Umgesetzt | Zeichnen und Ablesen → Wertetabelle einer Parabel |

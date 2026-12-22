@@ -17,7 +17,7 @@ const aufgabentext=t=>t.einstieg?t.einstieg+'\n'+t.q:t.q;
 const bild=(t,fertig)=>tableHTML(t,fertig)+(t.graph?figure(t,fertig).svg:'');
 return {
   slug:'quadratische-funktionen',titel:'Quadratische Funktionen',
-  typen:[...MT.types].sort((a,b)=>a.block-b.block).map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern})),
+  typen:MT.types.filter(t=>!t.aus).sort((a,b)=>a.block-b.block).map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern})),
   beispiel(id,d,tr,zufall){
     st={d,tr};
     let t=MT.oneTask(id,d,tr,zufall);

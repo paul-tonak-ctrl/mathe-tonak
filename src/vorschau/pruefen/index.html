@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Aufgaben prüfen</title>
-<meta name="claude:search" content="Prüfbereich für die Aufgabengeneratoren von mathe-tonak. Zeigt zu jedem Aufgabentyp Beispiele mit Lösung in drei Stufen, die als gut oder überarbeiten bewertet und mit einer Notiz versehen werden. Checkliste, Review, Quadratische Funktionen.">
+<meta name="claude:search" content="Prüfbereich für die Aufgabengeneratoren von mathe-tonak. Zeigt zu jedem Aufgabentyp Beispiele mit Lösung in drei Stufen, die mit „Passt“ oder „Ändern“ bewertet und mit einer Notiz versehen werden. Checkliste, Review, Quadratische Funktionen.">
 <link rel="stylesheet" href="katex/katex.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10151d);--flaeche:light-dark(#eef2f7,#1a222e);--ink:light-dark(#14171f,#eef1f6);--leise:light-dark(#556072,#a5b0c0);--linie:light-dark(#d3dae4,#303b4b);--blau:light-dark(#22598f,#8dbdf2);--voll:#2a65a8;--gut:light-dark(#14685b,#6fd0bd);--gutv:#14685b;--rot:light-dark(#a83606,#ffa27a);--rotv:#a83606}
@@ -43,9 +43,9 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 .urteil .p{display:grid;grid-template-columns:1fr 1fr;gap:8px}.urteil button{min-height:50px;font-weight:600}
 #gut{color:var(--gut);border-color:currentColor}#ueber{color:var(--rot);border-color:currentColor}
 #gut[aria-pressed=true]{background:var(--gutv);color:#fff}#ueber[aria-pressed=true]{background:var(--rotv);color:#fff}
-#danach{margin-bottom:8px}.gilt{display:flex;margin-bottom:8px}.gilt button{flex:1;min-height:44px;font-weight:400;padding:0 6px;border-radius:0}.gilt button:first-child{border-radius:8px 0 0 8px}.gilt button+button{border-left:0;border-radius:0 8px 8px 0}.gilt button[aria-pressed=true]{background:var(--flaeche);font-weight:700;box-shadow:inset 0 -3px var(--blau)}
+.gilt{display:flex;margin-bottom:8px}.gilt button{flex:1;min-height:44px;font-weight:400;padding:0 6px;border-radius:0}.gilt button:first-child{border-radius:8px 0 0 8px}.gilt button+button{border-left:0;border-radius:0 8px 8px 0}.gilt button[aria-pressed=true]{background:var(--flaeche);font-weight:700;box-shadow:inset 0 -3px var(--blau)}
 #fertig{display:none;width:100%;background:var(--voll);border-color:var(--voll);color:#fff}
-@media(max-width:899px){.tippt #fertig{display:block}.tippt #knoepfe,.tippt #danach,.tippt #meld{display:none}}
+@media(max-width:899px){.tippt #fertig{display:block}.tippt #knoepfe,.tippt #meld{display:none}}
 #meld:empty{display:none}#meld{font-size:.9rem;color:var(--leise);margin:0 0 6px}
 .geaendert{color:var(--rot);font-weight:600;margin:6px 0 0}
 label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-height:92px;padding:10px;border:1px solid var(--linie);border-radius:8px;background:var(--bg);margin-top:6px;resize:vertical}
@@ -63,14 +63,14 @@ label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-h
   <div class="filter">
     <label id="lThema">Thema<select id="fThema"></select></label>
     <label>Bereich<select id="fBereich"></select></label>
-    <label>Stand<select id="fStand"><option value="">Alle</option><option value="offen">Offen</option><option value="ueber">Überarbeiten</option><option value="gut">Gut</option><option value="notiz">Mit Notiz</option><option value="neu">Seitdem geändert</option></select></label>
+    <label>Stand<select id="fStand"><option value="">Alle</option><option value="offen">Offen</option><option value="ueber">Ändern</option><option value="gut">Passt</option><option value="notiz">Mit Notiz</option><option value="neu">Seitdem geändert</option></select></label>
     <label id="lKern">Kern oder Zusatz<select id="fKern"><option value="">Beides</option><option value="1">Kern</option><option value="0">Zusatz</option></select></label>
   </div>
   <div id="liste"></div>
 </section>
 <main class="rechts">
   <button type="button" id="zurListe" style="margin-top:12px">Zur Liste</button>
-  <div style="margin-top:14px"><h2 id="name" tabindex="-1"></h2><p class="unter" id="wo"></p><p class="geaendert" id="alt" hidden>Die Aufgabe wurde seit deiner Bewertung geändert. Bitte noch einmal ansehen.</p></div>
+  <div style="margin-top:14px"><h2 id="name" tabindex="-1"></h2><p class="unter" id="wo"></p><p class="geaendert" id="alt" hidden>Die Aufgabe wurde seit deiner Bewertung geändert. Ist es jetzt richtig, tippe auf „Passt“.</p></div>
   <div class="wahl drei" id="stufen" role="group" aria-label="Stufe"></div>
   <div class="blatt"><section class="papier"><h3>Aufgabe</h3><div id="aufgabe"></div></section><section class="papier"><h3>Lösung</h3><div class="loes" id="loesung"></div></section></div>
   <div class="wahl"><button type="button" id="frisch">Neues Beispiel</button><button type="button" id="tr" aria-pressed="false">Mit Taschenrechner</button></div>
@@ -81,8 +81,7 @@ label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-h
   <p class="unter" id="auch"></p>
   <div class="fuss"><button type="button" id="vor">Zurück</button><button type="button" id="weiter">Weiter</button></div>
   <div class="urteil"><p id="meld" role="status"></p>
-    <div class="p" id="danach" hidden><button type="button" id="schreiben">Notiz schreiben</button><button type="button" id="offen">Nächste offene</button></div>
-    <div class="gilt" id="gilt" role="group" aria-label="Bewertung und Notiz gelten für"></div><button type="button" id="fertig">Fertig</button><div class="p" id="knoepfe"><button type="button" id="gut">Gut</button><button type="button" id="ueber">Überarbeiten</button></div></div>
+    <div class="gilt" id="gilt" role="group" aria-label="Bewertung und Notiz gelten für"></div><button type="button" id="fertig">Fertig</button><div class="p" id="knoepfe"><button type="button" id="gut">Passt</button><button type="button" id="ueber">Ändern</button></div></div>
 </main>
 </div>
 <script src="katex/katex.min.js"></script>

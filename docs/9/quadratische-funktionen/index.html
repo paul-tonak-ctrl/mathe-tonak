@@ -3513,6 +3513,8 @@ function task(R,typ,l,tr,k=0,v1=false){
 
 // Überschriften auf Blättern der Version 1
 const NAME1={A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mit Tabelle zeichnen',B06:'Vom Text zum Term'};
+// Aus der Auswahl genommen (Paul, 22.12.2026). Generator und Blattnummern bleiben gültig, deshalb hier nicht löschen.
+for(const id of ['A07'])byId[id].aus=true;
 const allTypes=types;
 function makeSheet(s){
   const v1=!!s.previous,types=v1?alt:allTypes;
@@ -3988,6 +3990,7 @@ const title=()=>st.wahl?'Mein Übungsblatt':single()?.name||MT.blocks[st.choice]
 /* Auswahl in zwei Schritten: erst der Bereich (Knöpfe), dann freiwillig ein einzelner Aufgabentyp.
    Die Seite braucht #sB, <details id="bTyp"> mit #tTyp und #sTyp, dazu block() und single().
    areas: [[Nummer in st.choice, Beschriftung], …], „Gemischt“ zuerst.
+   Typen mit aus: true sind nicht wählbar, ihre alten Blattnummern gehen weiter.
    Kern und Zusatz: Hat MT.types Einträge mit kern: true, stehen oben nur diese, der Rest aufklappbar unter „Weitere Aufgaben“.
    Dafür braucht die Seite in #bTyp ein <details id="bMehr"> mit #tMehr und #sMehr. Ohne Kernliste bleibt alles in einer Liste. */
 function typWahl(nr,types,one,set){
@@ -4001,7 +4004,7 @@ function typWahl(nr,types,one,set){
   seg('sMehr'+nr,mehr.map(t=>t.name),()=>mehr.indexOf(one),i=>set(mehr[i]));
 }
 function auswahl(areas){
-  const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&(!t.nurExperte||st.d===2));
+  const b=block(),one=single(),types=MT.types.filter(t=>t.block===b&&!t.aus&&(!t.nurExperte||st.d===2));
   seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{delete st.wahl;st.choice=areas[i][0];regen()});
   typWahl('',types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
 }

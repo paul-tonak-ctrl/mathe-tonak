@@ -642,6 +642,8 @@ function task(R,typ,l,tr,k=0,v1=false){
 
 // Überschriften auf Blättern der Version 1
 const NAME1={A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mit Tabelle zeichnen',B06:'Vom Text zum Term'};
+// Aus der Auswahl genommen (Paul, 22.12.2026). Generator und Blattnummern bleiben gültig, deshalb hier nicht löschen.
+for(const id of ['A07'])byId[id].aus=true;
 const allTypes=types;
 function makeSheet(s){
   const v1=!!s.previous,types=v1?alt:allTypes;
