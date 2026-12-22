@@ -1,21 +1,39 @@
-/* #9b · Die Rechenverfahren aus Version 1 werden weiterhin genutzt.
-   Im Browser steht der unveränderte Baustein direkt vor diesem Skript. */
+/* #9b · Aufgabentypen nach dem Katalog (Kennungen A1 bis E4). Version 1 (gen-v1.js) bleibt für alte Nummern
+   und liefert die Systeme mit drei Variablen. Im Browser steht gen-v1.js direkt vor diesem Skript.
+   Aufgabe: { typ, q (Zeilen; „I $…$“ = Gleichung des Systems), sol (Zeilen), rows [[a,b,c]] für ax+by=c, v = Lösung, giv } */
 var MT=(function(old){
 'use strict';
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
-const blocks=['Gemischt','Gleichsetzungsverfahren','Einsetzungsverfahren','Additionsverfahren',
-  'Subtraktionsverfahren','Grafisch lösen','Sonderfälle','Drei Variablen','Sachaufgaben'];
+const blocks=['Gemischt','Zahlenpaare prüfen','Grafisch lösen','Rechnerisch lösen','Verfahren und Sonderfälle','Sachaufgaben','Drei Variablen'];
+const KERN=['A1','B1','B3','C1','C2','C3','C4','D1','D3','E1','E4'];
 const types=[
-  ...old.types.map(t=>[t.block===4?7:t.id==='gleich'?1:t.block+1,t.id,t.name]),
-  [5,'zeichnen','Zeichne beide Geraden und lies den Schnittpunkt ab.'],
-  [5,'ablesen','Lies den Schnittpunkt ab und bestimme beide Gleichungen.'],
-  [6,'anzahl','Wie viele Lösungen gibt es? Begründe mit der Lage der Geraden.'],
-  [6,'rest','Löse das System und deute die letzte Gleichung.'],
-  [8,'karten','Eintrittskarten'],[8,'hof','Fahrzeuge und Räder'],[8,'tarif','Tarife vergleichen']
-].map(([block,id,name],i)=>({block,id,name,choice:blocks.length+i}));
+  [1,'A1','Zahlenpaare prüfen','Setze zuerst $x$ und $y$ in Gleichung I ein, dann dieselben Zahlen in II.','Ein Paar ist erst dann eine Lösung, wenn beide Gleichungen stimmen.'],
+  [1,'A2','Lösung durch Probieren finden','Setze eine Zahl für $x$ in I ein und berechne $y$. Prüfe dann II.','Probiere der Reihe nach, sonst übersiehst du leicht eine Zahl.'],
+  [1,'A3','Eine Gleichung oder ein System','Wähle eine Zahl für $x$ und berechne das passende $y$.','Eine einzelne Gleichung hat viele Lösungen. Das System verlangt, dass beide stimmen.'],
+  [2,'B1','Grafisch lösen','Beginne beim Schnittpunkt mit der $y$-Achse und gehe mit der Steigung weiter.','$x=2$ ist eine senkrechte Gerade, $y=2$ eine waagerechte.'],
+  [2,'B2','Gleichungen am Graphen ablesen','Lies zuerst $n$ auf der $y$-Achse ab, dann die Steigung.','Verwechsle Steigung und Achsenabschnitt nicht.'],
+  [2,'B3','Anzahl der Lösungen begründen','Vergleiche zuerst die beiden Steigungen.','Dass man im Bild keinen Schnittpunkt sieht, heißt nicht, dass es keinen gibt.'],
+  [3,'C1','Gleichsetzungsverfahren','Auf den linken Seiten steht dasselbe. Also sind auch die rechten Seiten gleich.','Berechne am Ende auch die zweite Variable.'],
+  [3,'C2','Einsetzungsverfahren','Suche die Gleichung, in der eine Variable allein steht oder leicht allein zu stellen ist.','Setze den ganzen Term in Klammern ein, besonders nach einem Minus.'],
+  [3,'C3','Additionsverfahren','Suche eine Variable, vor der Gegenzahlen stehen, zum Beispiel $3y$ und $-3y$.','Beim Vervielfachen musst du auch die rechte Seite malnehmen.'],
+  [3,'C4','Subtraktionsverfahren','Suche eine Variable, vor der in beiden Gleichungen dieselbe Zahl steht.','Beim Abziehen wechseln alle Vorzeichen der zweiten Gleichung, auch rechts.'],
+  [4,'D1','Verfahren wählen und begründen','Steht eine Variable allein? Stehen vor einer Variable gleiche Zahlen oder Gegenzahlen?','Auch andere Wege führen zum Ziel. Gesucht ist der kürzeste.'],
+  [4,'D2','Fehler finden','Prüfe Zeile für Zeile: Folgt sie wirklich aus der Zeile davor?','Gesucht ist die erste falsche Zeile. Die Zeilen danach sind nur Folgefehler.'],
+  [4,'D3','Letzte Gleichung deuten','Rechne, bis eine Variable wegfällt. Ist die letzte Gleichung wahr oder falsch?','$0=0$ heißt nicht $x=0$, sondern unendlich viele Lösungen.'],
+  [5,'E1','Gleichungen aus dem Text aufstellen','Schreibe je Angabe im Text eine Gleichung auf.','Zähle in einer Gleichung nur Gleiches zusammen, also nur Stückzahlen oder nur Euro.'],
+  [5,'E2','Geschichte erfinden','Überlege zuerst, wofür $x$ und $y$ stehen sollen.','Jede Zahl aus den Gleichungen braucht in deiner Geschichte eine Bedeutung.'],
+  [5,'E3','Ergebnis im Sachzusammenhang prüfen','Löse zuerst das System. Frage dann: Kann es diese Anzahl geben?','Eine Lösung der Gleichungen muss nicht zur Situation passen.'],
+  [5,'E4','Sachaufgabe ganz lösen','Schreibe zuerst auf, wofür $x$ und $y$ stehen.','Beantworte am Ende die Frage aus dem Text, nicht nur „$x=5$“.'],
+  [6,'C5a','Drei Variablen mit beiden Verfahren','Beseitige $z$ zweimal: aus I und II, dann aus I und III.','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.'],
+  [6,'C5b','Drei Variablen durch Addition','Beseitige $z$ zweimal: aus I und II, dann aus I und III.','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.'],
+  [6,'C5c','Drei Variablen durch Subtraktion','Beseitige $z$ zweimal: aus I und II, dann aus I und III.','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.']
+].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:KERN.includes(id)}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t]));
-// 25 Auswahlen × 24 Einstellungen × 1666 Varianten.
-const VAR=1666,CNT=old.CNT;
+// Typnamen aus Version 1, damit Hilfe und Kasten auch bei alten Blättern passen
+const ALT={gleich:'C1',ein:'C2',ax:'C3',ay:'C3',sx:'C4',sy:'C4',mix:'C5a',aaa:'C5b',sss:'C5c'};
+for(const t of old.types)byId[t.id]={...byId[ALT[t.id]],id:t.id,name:t.name};
+// 27 Auswahlen × 3 Stufen × 2 Hilfsmittel × 4 Längen × 1543 Varianten.
+const VAR=1543,CNT=old.CNT;
 function encode({choice,d,tr,c,seed}){
   return String((((choice*3+d)*2+Number(tr))*4+c)*VAR+seed).padStart(6,'0');
 }
@@ -28,121 +46,506 @@ function previous(code){
   const s=old.decode(code);
   if(!s)return null;
   const one=old.types[s.choice-old.blocks.length];
-  const choice=one?byId[one.id].choice:[0,0,3,4,7][s.choice];
+  const choice=one?byId[ALT[one.id]].choice:[0,3,byId.C3.choice,byId.C4.choice,6][s.choice];
   return {...s,choice,previous:code};
 }
-const signed=n=>n>0?'+'+n:n<0?String(n):'';
-const coeff=n=>n===1?'':n===-1?'-':String(n);
-const line=(m,b)=>'y='+coeff(m)+'x'+signed(b);
-const pair=(x,y)=>'('+x+'|'+y+')';
-function graphTask(R,typ,d){
-  const x=R.sign()*R.int(1,d===0?2:3),y=R.sign()*R.int(1,3);
-  const slopes=R.shuffle(d===0?[1,-1]:[-2,-1,1,2]);
-  const vertical=d===2&&R.sign()>0;
-  const lines=slopes.slice(0,2).map((m,i)=>{
-    if(vertical&&!i)return {x};
-    if(Math.abs(y-m*x)>5)m=Math.sign(y*x)*Math.abs(m);
-    return {m,b:y-m*x};
+
+/* ---- Schreibhilfen ---- */
+const R9=v=>+v.toFixed(9);
+// ganze Zahl oder Bruch mit Nenner bis 6
+function fr(v){
+  for(const d of [1,2,3,4,5,6]){const n=Math.round(v*d);if(Math.abs(v*d-n)<1e-9)return d===1?String(n):(n<0?'-':'')+'\\tfrac{'+Math.abs(n)+'}{'+d+'}'}
+  throw Error('Bruch '+v);
+}
+const par=v=>v<0?'('+fr(v)+')':fr(v);
+const mal=(c,u)=>c===1?u:c===-1?'-'+u:fr(c)+u;
+// Summe aus [Zahl, Variable], Nullen fallen weg
+function poly(...ts){
+  let s='';
+  for(const [c,u] of ts){if(!c)continue;const x=u?mal(c,u):fr(c);s+=s&&c>0?'+'+x:x}
+  return s||'0';
+}
+const eq=([a,b,c])=>poly([a,'x'],[b,'y'])+'='+c;
+const line=(m,b)=>'y='+poly([m,'x'],[b,'']);
+const pair=(x,y)=>'('+fr(x)+'|'+fr(y)+')';
+// eingesetzte Zahlen: 2·3+(−1)
+const ein=(c,v,first)=>{
+  const z=Math.abs(c)===1?(first&&c>0?fr(v):par(v)):fr(Math.abs(c))+'\\cdot '+par(v);
+  return (c<0?'-':first?'':'+')+z;
+};
+const wert=([a,b],[x,y])=>a&&b?ein(a,x,true)+ein(b,y):a?ein(a,x,true):ein(b,y,true);
+const S=s=>'$'+s+'$';
+const op=s=>'\\quad|\\,'+s;
+const minus=(c,u)=>op((c>0?'-':'+')+(u?mal(Math.abs(c),u):fr(Math.abs(c))));
+const durch=a=>op('{:}\\,'+par(a));
+/* a·u + b = c·u + d Zeile für Zeile lösen; vor = Text vor der ersten Zeile */
+function loese(L,u,a,b,c,d,vor=''){
+  const z=o=>{L.push(vor+S(poly([a,u],[b,''])+'='+poly([c,u],[d,''])+o));vor=''};
+  if(c){z(minus(c,u));a-=c;c=0}
+  if(b){z(minus(b));d-=b;b=0}
+  if(a!==1){z(durch(a));d=R9(d/a);a=1}
+  z('');
+  return d;
+}
+/* bekannten Wert in eine Gleichung einsetzen und nach der anderen Variable auflösen; j = 0: x ist bekannt */
+function rest(L,row,j,v,name){
+  const A=row[j],B=row[1-j],w='xy'[1-j],known=A*v[j],teil=[[B,w]];
+  const roh=j?poly([B,w])+ein(A,v[1]):ein(A,v[0],true)+(B>0?'+':'')+mal(B,w);
+  L.push(S('xy'[j])+' in '+name+' einsetzen:');
+  if(!known){L.push(S(roh+'='+row[2]));loese(L,w,B,0,0,row[2]);return}
+  if(Math.abs(A)===1&&v[j]>0)L.push(S(roh+'='+row[2]+minus(known)));
+  else {L.push(S(roh+'='+row[2]));L.push(S((j?poly([B,w],[known,'']):poly([known,''],[B,w]))+'='+row[2]+minus(known)))}
+  loese(L,w,B,0,0,row[2]-known);
+}
+const lsg=v=>'Lösung: '+S(pair(...v));
+const probe=(rows,v)=>rows.map((r,i)=>(i?'Probe in II: ':'Probe in I: ')+S(wert(r,v)+'='+r[2]));
+const sys=(a,b)=>'I '+S(a)+'\nII '+S(b);
+const row=(a,b,v)=>[a,b,R9(a*v[0]+b*v[1])];
+const det=(p,q)=>p[0]*q[1]-p[1]*q[0];
+const WAHL=(arr,i)=>arr[i%arr.length];
+function bis(f){for(let i=0;i<5000;i++){const x=f();if(x)return x}throw Error('keine Aufgabe gefunden')}
+const punkt=(R,d,tr)=>{const m=[6,7,9][d]+(tr?4:0);return d?[R.sign()*R.int(1,m),R.sign()*R.int(1,m)]:[R.int(1,m),R.int(1,m)]};
+const nz=(R,m)=>R.sign()*R.int(1,m);
+
+/* ---- A · Zahlenpaare ---- */
+function a1(R,d,tr,i){
+  const rows=[],stimmt=(r,p)=>Math.abs(r[0]*p[0]+r[1]*p[1]-r[2])<1e-9;
+  const zeile=(r,p)=>{const w=R9(r[0]*p[0]+r[1]*p[1]),links=wert(r,p);
+    return S(links+(links===fr(w)?'':'='+fr(w))+(stimmt(r,p)?'':'\\neq '+r[2]))+(stimmt(r,p)?' stimmt':' stimmt nicht')};
+  if(!d)return bis(()=>{
+    const v=punkt(R,0,tr),r1=row(1,1,v),r2=R.pick([row(1,-1,v),row(2,1,v),row(1,2,v),row(2,-1,v)]);
+    const t=R.int(1,3)*R.sign(),nur1=[v[0]+t,v[1]-t],s=R.sign(),nur2=r2[1]===1?[v[0]+s,v[1]-2*s]:r2[0]===1?[v[0]-r2[1]*s,v[1]+s]:[v[0]+s,v[1]+2*s],keins=[v[1],v[0]];
+    const ps=[v,nur1,nur2,keins];
+    if(ps.flat().some(x=>x<0)||r2[2]<0||new Set(ps.map(String)).size<4||stimmt(r1,nur2)||stimmt(r2,nur1)||!stimmt(r2,nur2)||stimmt(r2,keins))return null;
+    // „keins“ darf I erfüllen (vertauscht): dann um 1 verändern
+    if(stimmt(r1,keins))keins[0]+=1;
+    if(stimmt(r2,keins)||ps.filter(p=>String(p)===String(keins)).length>1)return null;
+    const M=R.shuffle(ps),sol=[];
+    M.forEach(p=>{sol.push(S(pair(...p))+' in I: '+zeile(r1,p));sol.push(S(pair(...p))+' in II: '+zeile(r2,p))});
+    sol.push('Nur '+S(pair(...v))+' erfüllt beide Gleichungen und ist die Lösung.');
+    return {q:'Prüfe jedes Zahlenpaar in beiden Gleichungen. Welches Paar ist die Lösung des Systems?\n'+sys(eq(r1),eq(r2))+'\n'+M.map(p=>S(pair(...p))).join(', '),sol,rows:[r1,r2],v,giv:{paare:M}};
   });
-  if(!vertical&&lines[0].m===lines[1].m){
-    lines[1].m=Math.sign(y*x)*(Math.abs(lines[0].m)===1?2:1);
-    lines[1].b=y-lines[1].m*x;
+  return bis(()=>{
+    const p=d===1?[nz(R,5),nz(R,5)]:R.shuffle([R.sign()*R.pick([1/2,1/3,2/3,3/2,1/4,3/4]),nz(R,4)]);
+    const nenner=x=>[1,2,3,4].find(n=>Math.abs(x*n-Math.round(x*n))<1e-9),k=nenner(p[0]),l=nenner(p[1]);
+    const art=WAHL(['beide','I','II','beide','keine'],i),rs=[0,1].map(j=>row(k*nz(R,d===1?4:k>1?2:4),l*nz(R,d===1?4:l>1?2:4),p));
+    if(d===1&&(p[0]>0&&p[1]>0)||!det(...rs))return null;
+    if(art==='I'||art==='keine')rs[1][2]+=nz(R,4);
+    if(art==='II'||art==='keine')rs[0][2]+=nz(R,4);
+    const sol=[];
+    rs.forEach((r,j)=>sol.push((j?'In II: ':'In I: ')+zeile(r,p)));
+    sol.push(art==='beide'?S(pair(...p))+' erfüllt beide Gleichungen und ist die Lösung des Systems.':
+      art==='keine'?S(pair(...p))+' erfüllt keine der beiden Gleichungen.':S(pair(...p))+' erfüllt nur Gleichung '+art+' und ist keine Lösung des Systems.');
+    return {q:'Welche Gleichungen erfüllt das Zahlenpaar '+S(pair(...p))+'? Ist es eine Lösung des Systems?\n'+sys(eq(rs[0]),eq(rs[1])),sol,rows:rs,giv:{p,art}};
+  });
+}
+const dez=v=>String(v).replace('.','{,}');
+function a2(R,d,tr){
+  return bis(()=>{
+    const n=d===2?3:R.int(4,d?6:5),x=d===2?R.int(1,3)-.5:R.int(1,n-1),m=d===2?R.pick([3,5]):d?R.int(2,3):0;
+    const s=d===2?R.int(3,9):R.int(n,n+5),y=s-x,r1=[1,1,s],r2=d?[m,1,m*x+y]:[1,-1,x-y];
+    if(y<0||r2[2]!==Math.round(r2[2]))return null;
+    const sol=['I nach $y$ umstellen: '+S('y='+s+'-x')],zeile=u=>{
+      const w=s-u,e=r2[0]*u+r2[1]*w;
+      sol.push(S('x='+dez(u)+'{:}\\ y='+dez(w))+', in II '+S((m?m+'\\cdot ':'')+dez(u)+(m?'+':'-')+dez(w)+'='+dez(e)+(e===r2[2]?'':'\\neq '+r2[2])))};
+    for(let u=0;u<=(d===2?n:x);u++)zeile(u);
+    if(d===2){sol.push('Zwischen '+S('x='+(x-.5))+' und '+S('x='+(x+.5))+' wird '+r2[2]+' übersprungen. Probiere die Mitte:');zeile(x)}
+    sol.push('Lösung: '+S('('+dez(x)+'|'+dez(y)+')'));
+    return {q:(d===2?'Finde die Lösung durch Probieren. Setze für $x$ zuerst '+S('0, 1, 2, 3')+' ein. Wähle dann kleinere Schritte.':'Finde die Lösung durch Probieren. Setze für $x$ der Reihe nach '+S('0, 1, 2, \\ldots')+' ein.')+'\n'+sys(eq(r1),eq(r2)),sol,rows:[r1,r2],v:[x,y]};
+  });
+}
+function a3(R,d,tr){
+  const v=[R.int(1,5),R.int(1,5)],m=R.int(1,3);
+  if(!d){
+    const c=R.int(5,12)+(m-1),r=[m,1,c],y=u=>c-m*u;
+    return {q:'Nenne zwei verschiedene Lösungen der Gleichung.\n'+S(eq(r)),sol:['Wähle '+S('x=0')+': '+S('y='+y(0)),'Wähle '+S('x=1')+': '+S(ein(m,1,true)+'+y='+c)+', also '+S('y='+y(1)),
+      'Zum Beispiel '+S(pair(0,y(0)))+' und '+S(pair(1,y(1))),'Es gibt noch viele weitere Lösungen.'],rows:[r],giv:{ps:[[0,y(0)],[1,y(1)]]}};
   }
-  const eqs=lines.map(l=>l.x!==undefined?'x='+x:line(l.m,l.b));
-  const read=typ==='ablesen';
-  const q=read?'Bestimme $S$ und die Gleichungen der durchgezogenen und gestrichelten Geraden.':
-    eqs.map((s,i)=>(i?'II':'I')+' $'+s+'$').join('\n');
-  const sol=[];
-  if(read)sol.push('$S'+pair(x,y)+'$');
-  lines.forEach((l,i)=>{
-    const label=i?'II':'I';
-    if(l.x!==undefined)sol.push(label+' senkrecht bei $x='+x+'$');
-    else if(read)sol.push(label+' $n='+l.b+',\\ m='+l.m+'$','$'+eqs[i]+'$');
-    else {
-      const step=Math.abs(l.b+l.m)>5?-1:1;
-      sol.push(label+' $'+pair(0,l.b)+'$, $'+pair(step,l.b+step*l.m)+'$');
+  if(d===1)return bis(()=>{
+    const r1=row(1,1,v),r2=row(R.int(2,4),R.pick([1,-1]),v),t=R.sign()*R.int(1,2),w=[v[0]+t,v[1]-t];
+    if(w[1]<0||w[0]<0)return null;
+    const ps=R.shuffle([v,w]),e=r2[0]*w[0]+r2[1]*w[1];
+    return {q:'Beide Paare '+S(pair(...ps[0]))+' und '+S(pair(...ps[1]))+' erfüllen Gleichung I. Welches Paar löst auch das System?\n'+sys(eq(r1),eq(r2)),
+      sol:ps.map(p=>S(pair(...p))+' in II: '+S(wert(r2,p)+'='+(p===v?r2[2]:e+'\\neq '+r2[2]))),rows:[r1,r2],v,fin:'Nur '+S(pair(...v))+' löst das System.'};
+  });
+  const c=R.int(3,9),k=R.int(2,4),r1=[m,1,c];
+  return {q:'Gib alle Lösungen des Systems an und nenne zwei Beispiele.\n'+sys(eq(r1),eq(r1.map(z=>z*k))),sol:['II ist das '+['Doppelte','Dreifache','Vierfache'][k-2]+' von I. Beide Gleichungen haben dieselben Lösungen.',
+    'I umstellen: '+S('y='+poly([-m,'x'],[c,''])),'Lösungen sind alle Paare '+S('(x|'+poly([-m,'x'],[c,''])+')')+'.','Zum Beispiel '+S(pair(0,c))+' und '+S(pair(1,c-m))],rows:[r1,r1.map(z=>z*k)],kind:'same',giv:{ps:[[0,c],[1,c-m]]}};
+}
+
+/* ---- B · Geraden ---- */
+function graphTask(R,typ,d,tr,i){
+  return bis(()=>{
+    const halb=d>0,x=halb?2*R.sign()*R.int(1,2):nz(R,3),y=nz(R,d?4:3),read=typ==='B2',senk=d===2&&(typ==='B1'||i%2===0);
+    const ms=d===0?[1,-1,2,-2,0]:R.shuffle([.5,-.5]).slice(0,1).concat(R.shuffle(d===2?[1.5,-1.5,1,-1]:[1,-1,2,-2]));
+    let lines=R.shuffle(d===0?R.shuffle(ms).slice(0,2):ms.slice(0,2)).map(m=>({m,b:R9(y-m*x)}));
+    if(senk)lines[0]={x};
+    if(lines.some(l=>l.m!==undefined&&Math.abs(l.b)>5)||lines.every(l=>l.m===undefined))return null;
+    const eqs=lines.map(l=>l.x!==undefined?'x='+l.x:l.m?line(l.m,l.b):'y='+l.b),sol=[],N=['I','II'];
+    if(read)sol.push('Schnittpunkt: '+S('S'+pair(x,y)));
+    let gut=true;
+    lines.forEach((l,j)=>{
+      if(l.x!==undefined){sol.push(N[j]+' ist senkrecht: '+(read?S(eqs[j]):'alle Punkte mit '+S(eqs[j])));return}
+      if(!l.m){sol.push(N[j]+' ist waagerecht: '+(read?S(eqs[j]):'alle Punkte mit '+S(eqs[j])));return}
+      if(read){sol.push(N[j]+': '+S('n='+l.b)+', '+S('m='+fr(l.m)));sol.push('also '+S(eqs[j]));return}
+      const st=[2,-2,1,-1,4,-4].find(s=>Number.isInteger(l.b+s*l.m)&&Math.abs(l.b+s*l.m)<=5&&(s!==x||Math.abs(s)>2));
+      if(!st){gut=false;return}
+      sol.push(N[j]+' geht durch '+S(pair(0,l.b))+' und '+S(pair(st,l.b+st*l.m))+'.');
+    });
+    if(!gut)return null;
+    if(!read)sol.push('Schnittpunkt: '+S('S'+pair(x,y)));
+    lines.forEach((l,j)=>{if(l.m)sol.push('Probe in '+N[j]+': '+S(ein(l.m,x,true)+(l.b?poly([1,'#'],[l.b,'']).slice(1):'')+'='+y))});
+    if(!read)sol.push('Lösung: '+S(pair(x,y)));
+    return {q:read?'Lies den Schnittpunkt $S$ ab. Bestimme dann die Gleichungen beider Geraden. I ist durchgezogen, II gestrichelt.':'Zeichne beide Geraden und lies die Lösung ab.\n'+sys(...eqs),sol,
+      rows:lines.map(l=>l.x!==undefined?[1,0,x]:[-l.m,1,l.b]),v:[x,y],graph:{lines,x,y,read}};
+  });
+}
+const ANZ={one:'genau eine Lösung',none:'keine Lösung',same:'unendlich viele Lösungen'};
+function b3(R,d,tr,i){
+  if(d===2)return bis(()=>{
+    // Schnittpunkt außerhalb des gezeichneten Bereichs (−5 bis 5), gemischt mit echten Parallelen
+    const one=i%3!==1,m=R.pick([.5,-.5,1,-1,0]),n=one?m+R.pick([.5,-.5]):m,x=R.sign()*2*R.int(3,5),b=nz(R,4),c=one?R9(b+(m-n)*x):b+nz(R,4);
+    if(!m&&one||!n||Math.abs(c)>4||!m||Math.abs(m)===1&&one&&Math.abs(n)>1)return null;
+    const y=R9(m*x+b);if(one&&(!Number.isInteger(y)||!Number.isInteger(c)))return null;
+    const wer=R.pick(['Tom','Lea','Emre','Mia']),rows=[[-m,1,b],[-n,1,c]];
+    const sol=['Steigungen: '+S('m_1='+fr(m))+' und '+S('m_2='+fr(n))];
+    if(one){sol.push('Sie sind verschieden. Die Geraden schneiden sich in genau einem Punkt.','Gleichsetzen:');loese(sol,'x',m,b,n,c);
+      sol.push(S('y='+ein(m,x,true)+(b<0?'':'+')+b+'='+y),S('S'+pair(x,y))+' liegt außerhalb des Bildes.',wer+' hat nicht recht. Es gibt genau eine Lösung.')}
+    else sol.push('Sie sind gleich, die Achsenabschnitte '+S(b)+' und '+S(c)+' aber nicht.','Die Geraden sind parallel und treffen sich nie.',wer+' hat recht. Es gibt keine Lösung.');
+    return {q:'Im Bild ist kein Schnittpunkt zu sehen. '+wer+' sagt: „Das System hat keine Lösung.“ Hat '+wer+' recht? Begründe.\n'+sys(line(m,b),line(n,c)),sol,rows,kind:one?'one':'none',v:one?[x,y]:undefined,
+      graph:{lines:[{m,b},{m:n,b:c}],x,y,read:true,fern:true}};
+  });
+  const kind=WAHL(['none','one','same'],i);
+  return bis(()=>{
+    if(!d&&kind==='same')return b3Basis(R);
+    const m=nz(R,3),b=nz(R,5),h=kind==='one'?nz(R,3):m,c=kind==='same'?b:nz(R,5),k=d?R.int(2,4):1;
+    if(kind==='one'&&h===m||kind==='none'&&c===b)return null;
+    const sol=[];
+    if(k>1){sol.push('II umformen:',S(mal(k,'y')+'='+poly([k*h,'x'],[k*c,''])+durch(k)),S(line(h,c)))}
+    return b3Fertig(sol,sys(line(m,b),mal(k,'y')+'='+poly([k*h,'x'],[k*c,''])),m,b,h,c,k,kind);
+  });
+}
+function b3Fertig(sol,q,m,b,h,c,k,kind){
+  sol.push('Steigungen: '+S('m_1='+m)+' und '+S('m_2='+h));
+  if(kind==='one')sol.push('Die Steigungen sind verschieden, die Geraden schneiden sich einmal.');
+  else {sol.push('Achsenabschnitte: '+S('n_1='+b)+' und '+S('n_2='+c));
+    sol.push(kind==='none'?'Gleiche Steigung, verschiedene Achsenabschnitte: Die Geraden sind parallel.':'Alles ist gleich: Beide Gleichungen beschreiben dieselbe Gerade.')}
+  sol.push('Es gibt '+ANZ[kind]+'.');
+  return {q:'Wie viele Lösungen hat das System? Begründe mit der Lage der Geraden, ohne die Lösung zu berechnen.\n'+q,sol,rows:[[-m,1,b],[-k*h,k,k*c]],kind};
+}
+// Basis, dieselbe Gerade: nur die Reihenfolge der Summanden ist vertauscht
+function b3Basis(R){
+  const m=nz(R,3),b=R.int(1,5);
+  return b3Fertig([],sys(line(m,b),'y='+poly([b,''],[m,'x'])),m,b,m,b,1,'same');
+}
+
+/* ---- C · Rechnen ---- */
+function c1(R,d,tr){
+  return bis(()=>{
+    const v=punkt(R,d,tr),j=d===0?1:d===1?0:R.int(0,1),w='xy'[j],u='xy'[1-j],k=d===2?R.int(2,4):1;   // k·w = Term mit u
+    const m=d?nz(R,4):R.int(1,3),n=nz(R,d?4:3),b=k*v[j]-m*v[1-j],c=k*v[j]-n*v[1-j];
+    if(m===n||!b||!c||Math.abs(b)>30||Math.abs(c)>30||d===2&&[m,b].every(z=>z%k===0)&&[n,c].every(z=>z%k===0))return null;
+    const T=[poly([m,u],[b,'']),poly([n,u],[c,''])],sol=['Gleichsetzen:'];
+    loese(sol,u,m,b,n,c);
+    sol.push(S(u)+' in I einsetzen:',S(mal(k,w)+'='+ein(m,v[1-j],true)+(b<0?'':'+')+b));
+    sol.push(S(mal(k,w)+'='+k*v[j]+(k>1?durch(k):'')));if(k>1)sol.push(S(w+'='+v[j]));
+    sol.push(lsg(v),'Probe in II: '+S((k>1?k+'\\cdot '+par(v[j]):v[j])+'='+ein(n,v[1-j],true)+(c<0?'':'+')+c));
+    return {q:sys(mal(k,w)+'='+T[0],mal(k,w)+'='+T[1]),sol,rows:[[m,b],[n,c]].map(([p,q])=>j?[-p,k,q]:[k,-p,q]),v};
+  });
+}
+function c2(R,d,tr){
+  return bis(()=>{
+    const v=punkt(R,d,tr),j=R.int(0,1),w='xy'[j],u='xy'[1-j],L=[];                // w wird ersetzt
+    const zu=(a,e)=>j?row(a,e,v):row(e,a,v);
+    if(!d){
+      const r1=j?[0,1,v[1]]:[1,0,v[0]],r2=zu(R.int(1,3),R.int(1,3));
+      rest(L,r2,j,v,'II');L.push(lsg(v),'Probe in II: '+S(wert(r2,v)+'='+r2[2]));
+      return {q:sys(w+'='+v[j],eq(r2)),sol:L,rows:[r1,r2],v};
     }
+    const m=nz(R,3),b=v[j]-m*v[1-j],a=nz(R,4),e=d===1?-1:R.sign()*R.int(2,4),r2=zu(a,e);
+    if(!b||Math.abs(b)>20||Math.abs(r2[2])>60||!(a+e*m))return null;
+    const T=poly([m,u],[b,'']),r1=zu(-m,1);
+    if(d===2)L.push('I nach '+S(w)+' umstellen:',S(eq(r1)+minus(-m,u)),S(w+'='+T));
+    const kl=(e<0?'-':'')+(Math.abs(e)>1?Math.abs(e):'')+'('+T+')',teil=j?[poly([a,u])+(e>0?'+':'')+kl]:[kl+(a>0?'+':'')+mal(a,u)];
+    L.push((d===2?'In II':'I in II')+' einsetzen:',S(teil[0]+'='+r2[2]));
+    L.push(S((j?poly([a,u],[e*m,u],[e*b,'']):poly([e*m,u],[e*b,''],[a,u]))+'='+r2[2]));
+    loese(L,u,a+e*m,e*b,0,r2[2]);
+    L.push(S(u)+' in I einsetzen:',S(w+'='+ein(m,v[1-j],true)+(b<0?'':'+')+b+'='+v[j]),lsg(v),'Probe in II: '+S(wert(r2,v)+'='+r2[2]));
+    return {q:sys(d===2?eq(r1):w+'='+T,eq(r2)),sol:L,rows:[r1,r2],v};
   });
-  if(!read)sol.push('$S'+pair(x,y)+'$');
-  return {typ,q,sol,graph:{lines,x,y,read}};
 }
-function special(R,typ,d,kind){
-  const m=R.sign()*R.int(1,d+2),b=R.int(-5,5);
-  const k=d===0?1:d===1?R.int(2,4):-R.int(2,5);
-  const delta=kind==='one'?R.sign():0,offset=kind==='same'?0:R.sign()*R.int(1,5);
-  const h=m+delta,c=b+offset;
-  const eq2=coeff(k)+'y='+coeff(k*h)+'x'+signed(k*c);
-  const q='I $'+line(m,b)+'$\nII $'+eq2+'$';
-  const sol=[];
-  if(k!==1)sol.push('II durch $('+k+')$ teilen','$'+line(h,c)+'$');
-  if(typ==='rest')sol.push('II − I ergibt $0='+(delta?coeff(delta)+'x'+signed(offset):offset)+'$');
-  if(delta){
-    const x=-offset/delta;
-    sol.push('Verschiedene Steigungen','Eine Lösung $'+pair(x,m*x+b)+'$');
-  }else if(offset)sol.push('Verschiedene parallele Geraden','Keine Lösung');
-  else sol.push('Beide Geraden sind identisch.','Unendlich viele Lösungen','$'+pair('t',coeff(m)+'t'+signed(b))+'$, $t\\in\\mathbb R$');
-  return {typ,q,sol,kind,rows:[[-m,1,b],[-k*h,k,k*c]]};
+const ggt=(a,b)=>b?ggt(b,a%b):Math.abs(a);
+const fak=(f,n)=>(f>1?f+' · ':'')+n;
+// j wird beseitigt; f, g = Faktoren vor I und II; plus = addieren
+function elim(R,d,tr,plus){
+  return bis(()=>{
+    const v=punkt(R,d,tr),j=R.int(0,1),h=d===0?R.int(1,3):1;
+    let [p,q]=d===0?[h,h]:d===1?R.shuffle([1,R.int(2,4)]):R.pick([[2,3],[3,2],[3,4],[4,3],[2,5],[5,2],[3,5],[5,3]]);
+    const s=R.sign()<0&&d?-1:1,a=nz(R,d?4:3),b=nz(R,d?4:3),zu=(c,o)=>j?row(o,c,v):row(c,o,v);
+    const r1=zu(s*p,a),r2=zu((plus?-s:s)*q,b),f=q/ggt(p,q),g=p/ggt(p,q),z=plus?1:-1,A=f*a+z*g*b,C=f*r1[2]+z*g*r2[2];
+    if(!A||[r1,r2].some(r=>ggt(ggt(r[0],r[1]),r[2])>1)||Math.abs(A)>40)return null;
+    if(d<2&&Math.abs(a)===Math.abs(b)&&d===0)return null;                          // sonst ginge es mit beiden Variablen sofort
+    return {v,j,r1,r2,f,g,A,C,plus};
+  });
 }
-function context(R,typ,d,tr){
-  const limit=[6,12,20][d]+(tr?8:0);
-  const x=R.int(2,limit),y=R.int(2,limit),total=x+y;
-  if(typ==='tarif'){
-    const a=R.int(2,d+4),b=R.int(1,a-1),base=R.int(2,limit);
-    const other=base+(a-b)*x,price=base+a*x;
-    const q='Radverleih A verlangt '+base+' € Grundpreis und '+a+' € pro Stunde. Bei B sind es '+other+
-      ' € Grundpreis und '+b+' € pro Stunde. Nach wie vielen Stunden kosten beide gleich viel? Wie viel ist das?';
-    const sol=['$x$ Stunden, $y$ Kosten in Euro','$'+line(a,base)+'$, $'+line(b,other)+'$',
-      '$'+coeff(a)+'x+'+base+'='+coeff(b)+'x+'+other+'$',
-      '$'+coeff(a-b)+'x='+(other-base)+'$, $x='+x+'$',
-      '$y='+a+'\\cdot '+x+'+'+base+'='+price+'$',
-      'Probe $'+b+'\\cdot '+x+'+'+other+'='+price+'$',
-      'Nach '+x+' Stunden jeweils '+price+' €.'];
-    return {typ,q,sol,rows:[[-a,1,base],[-b,1,other]],v:[x,price]};
+const wie=x=>fak(x.f,'I')+(x.plus?' + ':' − ')+fak(x.g,'II');
+function c34(R,typ,d,tr){
+  const x=elim(R,d,tr,typ==='C3'),{v,j,r1,r2,f,g,A,C}=x,L=[],u='xy'[1-j];
+  L.push(S('xy'[j])+' beseitigen:');
+  if(f>1)L.push(fak(f,'I')+': '+S(eq(r1.map(z=>z*f))));
+  if(g>1)L.push(fak(g,'II')+': '+S(eq(r2.map(z=>z*g))));
+  loese(L,u,A,0,0,C,wie(x)+': ');
+  rest(L,r1,1-j,v,'I');
+  L.push(lsg(v),'Probe in II: '+S(wert(r2,v)+'='+r2[2]));
+  return {q:sys(eq(r1),eq(r2)),sol:L,rows:[r1,r2],v,giv:{j}};
+}
+
+/* ---- D · Verfahren und Sonderfälle ---- */
+function d1(R,d,tr,i){
+  const frage='Welches Verfahren passt hier am besten? Begründe, ohne die Lösung zu berechnen.\n',auch='Andere Verfahren sind auch richtig, dauern aber länger.';
+  if(d===2){
+    const plus=i%2===0,x=bis(()=>{const y=elim(R,0,tr,plus),a=Math.abs(y.r1[1-y.j]),b=Math.abs(y.r2[1-y.j]);return a>1&&b>1&&a%b&&b%a&&y}),{v,j,r1,r2,A,C}=x,o=1-j;
+    const a=r1[o],b=r2[o],t=ggt(a,b),F=Math.abs(b)/t,G=Math.abs(a)/t,z=a*b<0?1:-1,B=F*r1[j]+z*G*r2[j],D=F*r1[2]+z*G*r2[2];
+    if(!B)return d1(R,d,tr,i);
+    return {q:'Vergleiche zwei Wege: Beseitige einmal $x$ und einmal $y$. Rechne jeweils bis zur Gleichung mit nur einer Variable. Welcher Weg ist kürzer?\n'+sys(eq(r1),eq(r2)),rows:[r1,r2],v,
+      sol:[S('xy'[j])+' beseitigen:',wie(x)+': '+S(poly([A,'xy'[o]])+'='+C),S('xy'[o])+' beseitigen:',fak(F,'I')+': '+S(eq(r1.map(k=>k*F))),fak(G,'II')+': '+S(eq(r2.map(k=>k*G))),
+        fak(F,'I')+(z>0?' + ':' − ')+fak(G,'II')+': '+S(poly([B,'xy'[j]])+'='+D),'Kürzer ist es, '+S('xy'[j])+' zu beseitigen: Vor '+S('xy'[j])+(plus?' stehen schon Gegenzahlen.':' steht schon dieselbe Zahl.'),
+        'Beide Wege führen zu '+S(pair(...v))+'.'],giv:{plus}};
   }
-  const tickets=typ==='karten',a=tickets?R.int(3,6):2,b=tickets?a+R.int(1,d+3):3;
-  const impossible=!tickets&&d===2&&R.sign()<0;
-  const amount=impossible?3*total+R.int(1,4):a*x+b*y;
-  const Y=(amount-a*total)/(b-a),X=total-Y;
-  const q=tickets?'Im Kino kosten Kinderkarten '+a+' € und Erwachsenenkarten '+b+' €. Für '+total+
-    ' Karten werden '+amount+' € bezahlt. Wie viele Karten jeder Sorte wurden verkauft?':
-    'Auf dem Hof stehen insgesamt '+total+' Fahrräder und Dreiräder mit zusammen '+amount+
-    ' Rädern. Wie viele sind es jeweils?'+(d===2?' Prüfe, ob die Angaben möglich sind.':'');
-  const sol=[tickets?'$x$ Kinder, $y$ Erwachsene':'$x$ Fahrräder, $y$ Dreiräder',
-    'I $x+y='+total+'$','II $'+a+'x+'+b+'y='+amount+'$',
-    'II − '+a+'I ergibt $'+coeff(b-a)+'y='+(amount-a*total)+'$',
-    '$y='+Y+'$, $x='+total+'-'+Y+'='+X+'$',
-    'Probe $'+a+'\\cdot '+(X<0?'('+X+')':X)+'+'+b+'\\cdot '+Y+'='+amount+'$'];
-  if(impossible)sol.push('Unmöglich. Höchstens $'+3*total+'$ Räder.');
-  else sol.push(tickets?X+' Kinderkarten, '+Y+' für Erwachsene.':X+' Fahrräder und '+Y+' Dreiräder.');
-  return {typ,q,sol,rows:[[1,1,total],[a,b,amount]],v:[X,Y],impossible};
+  const art=WAHL([d?'C2':'C1','C3',d?'C2':'C1','C4'],i);
+  if(art==='C1'){
+    const t=c1(R,0,tr),[r,s]=t.rows,T=z=>poly([-z[0],'x'],[z[2],'']);
+    return {q:frage+t.q,rows:t.rows,v:t.v,giv:{art},sol:['Gleichsetzungsverfahren','Beide Gleichungen sind schon nach $y$ aufgelöst.','Du kannst sofort gleichsetzen: '+S(T(r)+'='+T(s)),'Danach gibt es nur noch $x$.',auch]};
+  }
+  if(art==='C2')return bis(()=>{
+    const t=c2(R,1,tr),[kopf,zwei]=t.q.split('\n'),[w,T]=kopf.split('$')[1].split('='),j=w==='y'?1:0,a=t.rows[1][1-j];
+    if(Math.abs(a)===1)return null;
+    return {q:frage+t.q,rows:t.rows,v:t.v,giv:{art},sol:['Einsetzungsverfahren','In I steht '+S(w)+' schon allein.','Du ersetzt '+S(w)+' in II durch '+S('('+T+')')+'.','Danach gibt es nur noch '+S('xy'[1-j])+'.',auch]};
+  });
+  const plus=art==='C3',x=bis(()=>{const y=elim(R,0,tr,plus);return Math.abs(y.r1[y.j])>1&&y}),w='xy'[x.j];
+  return {q:frage+sys(eq(x.r1),eq(x.r2)),rows:[x.r1,x.r2],v:x.v,giv:{art},sol:[plus?'Additionsverfahren':'Subtraktionsverfahren',
+    'Vor '+S(w)+(plus?' stehen Gegenzahlen: ':' steht zweimal dieselbe Zahl: ')+S(poly([x.r1[x.j],w]))+' und '+S(poly([x.r2[x.j],w]))+'.','Bei '+wie(x)+' fällt '+S(w)+' sofort weg.','Danach gibt es nur noch '+S('xy'[1-x.j])+'.',auch]};
 }
-function task(R,typ,d,tr,kind){
-  if(old.byId[typ])return old.oneTask(typ,d,tr,R.int(0,999999));
-  if(byId[typ].block===5)return graphTask(R,typ,d);
-  if(byId[typ].block===6)return special(R,typ,d,kind||R.pick(['same','none','one']));
-  return context(R,typ,d,tr);
+function d3(R,d,tr,i){
+  const frage='Rechne, bis eine Variable wegfällt. Was sagt dir die letzte Gleichung über die Lösungen?\n';
+  if(d===2)return bis(()=>{
+    const a=nz(R,3),b=R.sign()*R.int(1,3),c=nz(R,6),k=R.int(2,4),I=S(eq([a,b,c])),links=poly([k*a,'x'],[k*b,'y']);
+    if(Math.abs(a)===1&&Math.abs(b)===1||ggt(a,b)>1)return null;
+    if(i%2===0)return {q:'Für welche Zahlen $k$ hat das System unendlich viele Lösungen, für welche keine?\nI '+I+'\nII '+S(links+'=k'),rows:[[a,b,c],[k*a,k*b,null]],giv:{k:k*c,wo:2},
+      sol:[k+' · I: '+S(links+'='+k*c),k+' · I − II: '+S('0='+k*c+'-k'),'Für '+S('k='+k*c)+' steht da '+S('0=0')+'. Das ist immer wahr: unendlich viele Lösungen.','Für alle anderen $k$ ist die Gleichung falsch: keine Lösung.','Genau eine Lösung gibt es nie, weil beide Geraden dieselbe Steigung haben.']};
+    const e=k*c+nz(R,5),A=k*a;
+    return {q:'Für welche Zahl $k$ hat das System keine Lösung? Wie viele Lösungen hat es für alle anderen $k$?\nI '+I+'\nII '+S(poly([A,'x'])+'+ky='+e),rows:[[a,b,c],[A,null,e]],giv:{k:k*b,wo:1},
+      sol:[k+' · I: '+S(links+'='+k*c),k+' · I − II: '+S('('+k*b+'-k)\\cdot y='+(k*c-e)),'Für '+S('k='+k*b)+' steht da '+S('0='+(k*c-e))+'. Das ist falsch: keine Lösung.','Für alle anderen $k$ kannst du durch die Klammer teilen: genau eine Lösung.']};
+  });
+  const kind=d?WAHL(['same','none','same'],i):WAHL(['none','one','none'],i);
+  return bis(()=>{
+    const a=nz(R,3),b=d?R.sign():R.pick([1,-1,2,3]),v=punkt(R,d,tr),r1=row(a,b,v),k=d?R.int(2,4):1,sol=[];
+    if(!r1[2])return null;
+    const r2=r1.map(z=>z*k);
+    if(kind==='none')r2[2]+=nz(R,5);
+    if(kind==='one'){r2[0]+=R.int(1,3);r2[2]=r2[0]*v[0]+r2[1]*v[1];if(!r2[0])return null}
+    if(k>1)sol.push(k+' · I: '+S(eq(r1.map(z=>z*k))));
+    const D=r2[2]-k*r1[2],A=r2[0]-k*r1[0],vor='II − '+fak(k,'I')+': ';
+    if(kind==='one'){loese(sol,'x',A,0,0,D,vor);rest(sol,r1,0,v,'I');sol.push('$y$ fällt weg, $x$ bleibt übrig: genau eine Lösung '+S(pair(...v)))}
+    else {sol.push(vor+S('0='+D));
+      if(kind==='none')sol.push('Das ist immer falsch. Das System hat keine Lösung.','Die Geraden sind parallel.');
+      else {const n=r1[2]/b,m=-a/b;sol.push('Das ist immer wahr. Das System hat unendlich viele Lösungen.','Beide Gleichungen beschreiben dieselbe Gerade '+S(line(m,n))+'.','Lösungen sind zum Beispiel '+S(pair(0,n))+' und '+S(pair(1,m+n))+'.')}}
+    return {q:frage+sys(eq(r1),eq(r2)),sol,rows:[r1,r2],kind,v:kind==='one'?v:undefined};
+  });
+}
+const KREIS=['①','②','③','④','⑤'];
+function d2(R,d,tr,i){
+  return bis(()=>{
+    let q,z,falsch,grund,gut,v=[R.int(1,6),R.int(1,6)],rows;
+    if(!d){
+      const a=i%2?R.int(2,4):1,c=a*v[0]+v[1];rows=[[a,1,c],[1,0,v[0]]];q=sys(eq(rows[0]),'x='+v[0]);
+      if(a===1){z=[S(v[0]+'+y='+c),S('y='+c+'+'+v[0]),S('y='+(c+v[0]))];falsch=1;grund='Um '+S(v[0])+' auf die andere Seite zu bringen, musst du abziehen.';gut=[S('y='+c+'-'+v[0]),S('y='+v[1])]}
+      else {const f=a+v[0];if(f===a*v[0]||c-f<=0)return null;z=[S(a+'\\cdot '+v[0]+'+y='+c),S(f+'+y='+c),S('y='+(c-f))];falsch=1;grund=S(a+'\\cdot '+v[0])+' ist '+a*v[0]+', nicht '+f+'.';gut=[S(a*v[0]+'+y='+c),S('y='+v[1])]}
+    }else if(d===1&&i%2===0){
+      const m=R.int(1,3),b=v[1]-m*v[0],a=m+R.int(1,3),c=a*v[0]-v[1],n=a-m,x=(c-b)/n;if(!b||!Number.isInteger(x))return null;
+      rows=[[-m,1,b],[a,-1,c]];q=sys(line(m,b),eq(rows[1]));
+      z=[S(mal(a,'x')+'-('+poly([m,'x'],[b,''])+')='+c),S(poly([a,'x'],[-m,'x'],[b,''])+'='+c),S(poly([n,'x'],[b,''])+'='+c),S('x='+x)];falsch=1;
+      grund='Das Minus vor der Klammer gilt auch für '+S(b)+'.';gut=[S(poly([a,'x'],[-m,'x'],[-b,''])+'='+c),S(poly([n,'x'],[-b,''])+'='+c),S('x='+v[0])];
+    }else if(d===1){
+      const b=R.int(1,4),a2=R.int(1,3),a1=a2+R.int(2,4),r1=row(a1,b,v),r2=row(a2,b,v),n=a1-a2,x=(r1[2]+r2[2])/n;if(!Number.isInteger(x))return null;
+      rows=[r1,r2];q=sys(eq(r1),eq(r2));z=['I − II: '+S(mal(n,'x')+'='+r1[2]+'+'+r2[2]),S(mal(n,'x')+'='+(r1[2]+r2[2])),S('x='+x)];falsch=0;
+      grund='Auch die rechten Seiten musst du voneinander abziehen.';gut=['I − II: '+S(mal(n,'x')+'='+r1[2]+'-'+r2[2]),S(mal(n,'x')+'='+n*v[0]),S('x='+v[0])];
+    }else if(i%2===0){
+      const k=R.int(2,3),a=R.int(1,3),e=R.int(1,3),r1=row(a,1,v),r2=row(e,-k,v),n=k*a+e,x=(r1[2]+r2[2])/n;if(!Number.isInteger(x)||x<=0)return null;
+      rows=[r1,r2];q=sys(eq(r1),eq(r2));z=[k+' · I: '+S(poly([k*a,'x'],[k,'y'])+'='+r1[2]),k+' · I + II: '+S(mal(n,'x')+'='+(r1[2]+r2[2])),S('x='+x)];falsch=0;
+      grund='Auch die rechte Seite von I musst du mit '+k+' malnehmen.';gut=[k+' · I: '+S(poly([k*a,'x'],[k,'y'])+'='+k*r1[2]),k+' · I + II: '+S(mal(n,'x')+'='+n*v[0]),S('x='+v[0])];
+    }else{
+      const a=R.int(1,3),k=R.int(2,4),r1=row(a,-1,v);if(!r1[2])return null;rows=[r1,r1.map(t=>t*k)];q=sys(eq(r1),eq(rows[1]));
+      z=[k+' · I: '+S(eq(rows[1])),k+' · I − II: '+S('0=0'),'Also ist '+S('x=0')+' und '+S('y=0')+'.'];falsch=2;v=undefined;
+      grund=S('0=0')+' ist immer wahr. Über $x$ sagt das nichts aus.';gut=['Es gibt unendlich viele Lösungen, zum Beispiel '+S(pair(0,-r1[2]))+' und '+S(pair(1,a-r1[2]))+'.'];
+    }
+    if(v&&gut.at(-1).includes('x=')){gut.push('Einsetzen ergibt '+S('y='+v[1])+'.')}
+    return {q:'In der Rechnung ist ein Fehler. Finde die erste falsche Zeile, erkläre den Fehler und rechne richtig weiter.\n'+q+'\n'+z.map((s,k)=>KREIS[k]+' '+s).join('\n'),
+      sol:['Zeile '+KREIS[falsch]+' ist falsch.',grund,'Richtig:',...gut].concat(v?[lsg(v)]:[]),rows,v,giv:{falsch,zeilen:z,gut}};
+  });
+}
+
+/* ---- E · Sachaufgaben ---- */
+const CTX=[
+  {n:n=>`Auf einem Hof stehen ${n} Fahrzeuge, nur Fahrräder und Dreiräder.`,s:s=>`Zusammen haben sie ${s} Räder.`,A:'Fahrräder',B:'Dreiräder',alle:'Fahrzeuge',mass:'Räder',a:2,b:3,mehr:(P,k,Q)=>`Die ${P} haben zusammen ${k===1?'1 Rad':k+' Räder'} mehr als die ${Q}.`},
+  {n:n=>`In einem Stall leben ${n} Tiere, nur Hühner und Kaninchen.`,s:s=>`Zusammen haben sie ${s} Beine.`,A:'Hühner',B:'Kaninchen',alle:'Tiere',mass:'Beine',a:2,b:4,mehr:(P,k,Q)=>`Die ${P} haben zusammen ${k} Beine mehr als die ${Q}.`},
+  {n:n=>`In einem Café stehen ${n} Tische, nur Zweiertische und Vierertische.`,s:s=>`Zusammen haben sie ${s} Plätze.`,A:'Zweiertische',B:'Vierertische',alle:'Tische',mass:'Plätze',a:2,b:4,mehr:(P,k,Q)=>`Die ${P} haben zusammen ${k} Plätze mehr als die ${Q}.`},
+  {n:n=>`In einer Kasse liegen ${n} Geldscheine, nur Scheine zu 5 € und Scheine zu 10 €.`,s:s=>`Zusammen sind sie ${s} € wert.`,A:'Scheine zu 5 €',B:'Scheine zu 10 €',alle:'Geldscheine',mass:'Euro',a:5,b:10,mehr:(P,k,Q)=>`Die ${P} sind zusammen ${k} € mehr wert als die ${Q}.`},
+  {kino:1,n:(n,a,b)=>`Eine Gruppe kauft ${n} Kinokarten. Eine Kinderkarte kostet ${a} €, eine Erwachsenenkarte ${b} €.`,s:s=>`Zusammen bezahlt sie ${s} €.`,A:'Kinderkarten',B:'Erwachsenenkarten',alle:'Karten',mass:'Euro',mehr:(P,k,Q)=>`Die ${P} kosten zusammen ${k} € mehr als die ${Q}.`}
+];
+function lage(R,d,tr,i,ohne){
+  let c=CTX[i%(ohne?4:5)];
+  if(c.kino){const a=R.int(4,7);c={...c,a,b:a+R.int(2,4)}}
+  const m=[7,9,12][d]+(tr?8:0),x=R.int(2,m),y=R.int(2,m);
+  return {c,x,y,n:x+y,s:c.a*x+c.b*y};
+}
+// Dativ: „zu den Fahrrädern“
+const dat=w=>w.replace(/^\S+/,x=>x.endsWith('n')?x:x+'n');
+const anz=c=>'$x$ ist die Anzahl der '+c.A+', $y$ die Anzahl der '+c.B+'.';
+const sagen=(c,x,y)=>`Es sind ${x} ${c.A} und ${y} ${c.B}.`;
+function rechne(L,c,n,s){
+  const D=c.b-c.a;
+  L.push('I '+S('x+y='+n)+' ('+c.alle+')','II '+S(c.a+'x+'+c.b+'y='+s)+' ('+c.mass+')',c.a+' · I: '+S(c.a+'x+'+c.a+'y='+c.a*n));
+  const y=(s-c.a*n)/D;
+  if(Number.isInteger(y)){loese(L,'y',D,0,0,s-c.a*n,'II − '+c.a+' · I: ');rest(L,[1,1,n],1,[n-y,y],'I')}
+  else L.push('II − '+c.a+' · I: '+S(D+'y='+(s-c.a*n)+durch(D)),S('y='+dez(y)));
+  return y;
+}
+function e1(R,d,tr,i){
+  if(d<2){
+    const {c,x,y,n,s}=lage(R,d,tr,i),kopf=c.n(n,c.a,c.b)+' '+c.s(s)+' '+anz(c),I=S('x+y='+n),II=S(c.a+'x+'+c.b+'y='+s),rows=[[1,1,n],[c.a,c.b,s]];
+    if(!d){const zwei=i%2===1;
+      return {q:kopf+' Stelle nur eine Gleichung auf, und zwar für '+(zwei?(c.mass==='Euro'?'das Geld':'die '+c.mass):'die Anzahl der '+c.alle)+'.',rows:[rows[+zwei]],v:[x,y],giv:{c,n,s,zwei},
+        sol:zwei?[S(c.a+'x')+' gehört zu den '+dat(c.A)+', '+S(c.b+'y')+' zu den '+dat(c.B)+'.',II]:[c.A+' und '+c.B+' sind zusammen '+n+' '+c.alle+'.',I]}}
+    return {q:kopf+' Stelle zwei Gleichungen auf. Du musst sie nicht lösen.',rows,v:[x,y],giv:{c,n,s},
+      sol:['Anzahl der '+c.alle+':','I '+I,(c.mass==='Euro'?'Geld':c.mass)+': '+S(c.a+'x')+' für die '+c.A+', '+S(c.b+'y')+' für die '+c.B,'II '+II]};
+  }
+  return bis(()=>{
+    const l=lage(R,d,tr,i),{c}=l,kopf=n=>c.n(n,c.a,c.b)+' ';
+    if(i%2){const k=R.int(2,3),y=R.int(2,5+(tr?4:0)),x=k*y,umg=R.sign()<0,n=x+y,[P,Q,p,q]=umg?[c.B,c.A,'y','x']:[c.A,c.B,'x','y'];
+      return {q:kopf(n)+`Es sind ${k===2?'doppelt':'dreimal'} so viele ${P} wie ${Q}. `+anz(c)+' Stelle zwei Gleichungen auf. Du musst sie nicht lösen.',rows:[[1,1,n],umg?[-k,1,0]:[1,-k,0]],v:umg?[y,x]:[x,y],giv:{c,n,k},
+        sol:['I '+S('x+y='+n),`Es gibt mehr ${P}. Deshalb musst du die Anzahl der ${Q} mit ${k} malnehmen.`,'II '+S(p+'='+k+q),'Kontrolle: Für '+S(q+'=1')+' ist '+S(p+'='+k)+`. Es sind also mehr ${P}.`]}}
+    const D=c.b*l.y-c.a*l.x;if(!D||Math.abs(D)>20)return null;
+    const k=Math.abs(D),[P,Q,g,h]=D>0?[c.B,c.A,c.b+'y',c.a+'x']:[c.A,c.B,c.a+'x',c.b+'y'];
+    return {q:kopf(l.n)+c.mehr(P,k,Q)+' '+anz(c)+' Stelle zwei Gleichungen auf. Du musst sie nicht lösen.',rows:[[1,1,l.n],D>0?[-c.a,c.b,k]:[c.a,-c.b,k]],v:[l.x,l.y],giv:{c,n:l.n,k},
+      sol:['I '+S('x+y='+l.n),`${c.mass}: ${P} ${S(g)}, ${Q} ${S(h)}`,`Auf der Seite der ${Q} fehlen ${k}, damit beide Seiten gleich sind:`,'II '+S(g+'='+h+'+'+k)]};
+  });
+}
+const TARIF=[
+  {A:'Verleih A',B:'Verleih B',g:'Grundpreis',je:'je Stunde',e:'Stunden',E:'Stunden',was:'Du leihst ein Fahrrad.'},
+  {A:'Halle A',B:'Halle B',g:'Monatsbeitrag',je:'je Besuch',e:'Besuchen',E:'Besuche',was:'Du möchtest klettern gehen und vergleichst zwei Hallen für einen Monat.'},
+  {A:'Anbieter A',B:'Anbieter B',g:'Versand',je:'je Fotobuch',e:'Fotobüchern',E:'Fotobücher',was:'Du bestellst Fotobücher.'}
+];
+function tarif(R,d,tr,i){
+  const T=TARIF[i%3],lo=T.je==='je Stunde'?1:4,b=R.int(lo,lo+2),a=b+R.int(1,3),x=R.int(3,8+(tr?6:0)),g=R.int(3,9),h=g+(a-b)*x,tausch=R.sign()<0;
+  // die erste Rate ist die teurere je Stück; tausch dreht die Namen
+  const [p,q]=tausch?[[b,h],[a,g]]:[[a,g],[b,h]];
+  const satz=(N,[m,n],zwei)=>`${N}${zwei?'':' nimmt'} ${n} € ${T.g} und ${m} € ${T.je}`;
+  return {T,p,q,x,y:a*x+g,gut:tausch?T.A:T.B,text:T.was+' '+satz(T.A,p)+', '+satz(T.B,q,1)+'.',je:[a,g,b,h]};
+}
+const RECHT=[['Ein rechteckiger Garten','Er','m'],['Ein rechteckiges Bild','Es','cm'],['Ein rechteckiger Spielplatz','Er','m'],['Ein rechteckiges Heft','Es','cm']];
+function e4(R,d,tr,i){
+  if(!d){
+    const {c,x,y,n,s}=lage(R,0,tr,i),L=[];
+    rechne(L,c,n,s);L.push('Probe in II: '+S(wert([c.a,c.b],[x,y])+'='+s),sagen(c,x,y));
+    return {q:c.n(n,c.a,c.b)+' '+c.s(s)+' '+anz(c)+' Wie viele sind es jeweils?',sol:L,rows:[[1,1,n],[c.a,c.b,s]],v:[x,y],giv:{c,n,s}};
+  }
+  if(d===2){
+    const t=tarif(R,d,tr,i),{p,q,x,y,T,gut}=t,L=['$x$: Anzahl der '+T.E+', $y$: Preis in Euro','I '+S(line(...p)),'II '+S(line(...q)),'Gleichsetzen:'];
+    loese(L,'x',p[0],p[1],q[0],q[1]);
+    L.push(S('y='+p[0]+'\\cdot '+x+'+'+p[1]+'='+y),'Probe in II: '+S(q[0]+'\\cdot '+x+'+'+q[1]+'='+y),`Bei ${x} ${T.e} kosten beide ${y} €.`,`${gut} nimmt weniger ${T.je} und ist bei mehr als ${x} ${T.e} günstiger.`);
+    return {q:t.text+' Wann kosten beide gleich viel? Ab wann ist '+gut+' günstiger?',sol:L,rows:[[-p[0],1,p[1]],[-q[0],1,q[1]]],v:[x,y],giv:{tarif:1,p,q,gut}};
+  }
+  const L=[],art=i%3;
+  if(art===0){
+    const [was,er,e]=RECHT[Math.floor(i/3)%4],k=R.int(2,6),b=R.int(4,12+(tr?10:0)),l=b+k,U=2*(l+b);
+    L.push('$x$: Länge in '+e+', $y$: Breite in '+e,'I '+S('2x+2y='+U)+' (Umfang)','II '+S('x=y+'+k),'II in I einsetzen:',S('2\\cdot (y+'+k+')+2y='+U),S('2y+'+2*k+'+2y='+U));
+    loese(L,'y',4,2*k,0,U);L.push(S('x='+b+'+'+k+'='+l),'Probe in I: '+S('2\\cdot '+l+'+2\\cdot '+b+'='+U),er+` ist ${l} ${e} lang und ${b} ${e} breit.`);
+    return {q:`${was} hat einen Umfang von ${U} ${e}. ${er} ist ${k} ${e} länger als breit. Wie lang und wie breit ist ${er.toLowerCase()}? Lege zuerst fest, wofür $x$ und $y$ stehen.`,sol:L,rows:[[2,2,U],[1,-1,k]],v:[l,b],giv:{recht:1,U,k,e,l,b}};
+  }
+  if(art===1){
+    const k=R.int(3,4),kind=k===3?R.int(11,15):R.int(8,11),el=k*kind,n=kind+el,[K,E,die]=R.pick([['Mia','Vater','ihr'],['Tom','Mutter','seine'],['Lea','Mutter','ihre'],['Emre','Vater','sein']]);
+    const Art=E==='Vater'?'Der Vater':'Die Mutter';
+    L.push('$x$: Alter von '+K+', $y$: Alter '+(E==='Vater'?'des Vaters':'der Mutter'),'I '+S('x+y='+n),'II '+S('y='+k+'x'),'II in I einsetzen:',S('x+'+k+'x='+n));
+    loese(L,'x',k+1,0,0,n);L.push(S('y='+k+'\\cdot '+kind+'='+el),'Probe in I: '+S(kind+'+'+el+'='+n),`${K} ist ${kind} Jahre alt, ${E==='Vater'?'der Vater':'die Mutter'} ${el}.`);
+    return {q:`${K} und ${die} ${E} sind zusammen ${n} Jahre alt. ${Art} ist ${k===3?'dreimal':'viermal'} so alt wie ${K}. Wie alt sind beide? Lege zuerst fest, wofür $x$ und $y$ stehen.`,sol:L,rows:[[1,1,n],[-k,1,0]],v:[kind,el],giv:{n,k}};
+  }
+  return bis(()=>{
+    const x=R.int(3,14+(tr?10:0)),y=R.int(3,14+(tr?10:0)),k=2*x-y,n=x+y;if(k<1||k>15)return null;
+    const l=['$x$: erste Zahl, $y$: zweite Zahl','I '+S('x+y='+n),'II '+S('2x=y+'+k),'II umstellen: '+S('y=2x-'+k),'In I einsetzen:',S('x+(2x-'+k+')='+n)];
+    loese(l,'x',3,-k,0,n);rest(l,[1,1,n],0,[x,y],'I');l.push('Probe in II: '+S('2\\cdot '+x+'='+y+'+'+k),`Die erste Zahl ist ${x}, die zweite ${y}.`);
+    return {q:`Die Summe zweier Zahlen ist ${n}. Das Doppelte der ersten Zahl ist um ${k} größer als die zweite Zahl. Wie heißen die Zahlen? Lege zuerst fest, wofür $x$ und $y$ stehen.`,sol:l,rows:[[1,1,n],[2,-1,k]],v:[x,y],giv:{n,k}};
+  });
+}
+function e3(R,d,tr,i){
+  if(d===2){
+    const l=lage(R,1,tr,i,true),{c}=l,h=R.int(3,9+(tr?8:0)),n=2*h,wahr=(c.a+c.b)*h,passt=i%3===1,s=passt?wahr:wahr+R.sign()*(c.b-c.a)*R.int(1,2);
+    return {q:c.n(n)+' '+c.s(s)+' Außerdem sind es von jeder Sorte gleich viele. Passen alle drei Angaben zusammen? '+anz(c),rows:[[1,1,n],[1,-1,0]],v:[h,h],giv:{c,n,s,passt},
+      sol:['Gleich viele: '+S('x=y'),'In '+S('x+y='+n)+' einsetzen:',S('2x='+n+durch(2)),S('x='+h)+', also auch '+S('y='+h),c.mass+': '+S(c.a+'\\cdot '+h+'+'+c.b+'\\cdot '+h+'='+wahr),passt?'Das stimmt mit der Angabe überein. Alle drei Angaben passen zusammen.':`Im Text stehen aber ${s}. Die drei Angaben passen nicht zusammen.`]};
+  }
+  const art=WAHL(d?['minus','gut','bruch']:['gut','bruch'],i);
+  return bis(()=>{
+    const l=lage(R,d,tr,art==='bruch'?1+i%2:Math.floor(i/2),true),{c,n}=l,D=c.b-c.a;
+    const s=art==='gut'?l.s:art==='bruch'?l.s+1:c.b*n+D*R.int(1,3),L=[],y=rechne(L,c,n,s);
+    if(art==='bruch'&&Math.abs(y%1)!==.5)return null;
+    L.push(art==='gut'?'Beide Anzahlen sind ganze Zahlen und nicht negativ. '+sagen(c,n-y,y):art==='bruch'?`Halbe ${c.alle} gibt es nicht. Die Angaben können nicht stimmen.`:
+      `Eine negative Anzahl gibt es nicht. Bei ${n} ${c.alle}n sind höchstens ${c.b*n} ${c.mass} möglich.`);
+    return {q:c.n(n)+' '+c.s(s)+' '+anz(c)+' Wie viele sind es jeweils? Prüfe, ob dein Ergebnis zur Situation passt.',sol:L,rows:[[1,1,n],[c.a,c.b,s]],v:[n-y,y],giv:{c,n,s,art}};
+  });
+}
+function e2(R,d,tr,i){
+  const frage='Erfinde eine Situation, die zu diesen Gleichungen passt. Schreibe auch auf, wofür $x$ und $y$ stehen.\n';
+  if(!d){
+    const x=R.int(2,8),y=R.int(2,9),n=x+y,[text,a,b]=WAHL([[`In einer Schale liegen ${n} Kugeln, nur rote und blaue. ${x} Kugeln sind rot.`,'roten Kugeln','blauen Kugeln'],[`In einer Gruppe sind ${n} Kinder. ${x} Kinder kommen mit dem Bus, die anderen zu Fuß.`,'Kinder mit Bus','Kinder zu Fuß'],[`Ein Regal hat ${n} Bücher, nur Romane und Comics. ${x} sind Romane.`,'Romane','Comics']],i);
+    return {q:frage+sys('x+y='+n,'x='+x),sol:['Zum Beispiel:',text,`$x$: Anzahl der ${a}, $y$: Anzahl der ${b}`,'Lösung: '+S(pair(x,y))],rows:[[1,1,n],[1,0,x]],v:[x,y]};
+  }
+  if(d===1){const {c,x,y,n,s}=lage(R,d,tr,i);return {q:frage+sys('x+y='+n,c.a+'x+'+c.b+'y='+s),sol:['Zum Beispiel:',c.n(n,c.a,c.b)+' '+c.s(s),anz(c),'Lösung: '+S(pair(x,y))],rows:[[1,1,n],[c.a,c.b,s]],v:[x,y]}}
+  const t=tarif(R,d,tr,i);
+  return {q:frage+sys(line(...t.p),line(...t.q)),sol:['Zum Beispiel:',t.text,'$x$: Anzahl der '+t.T.E+', $y$: Preis in Euro','Lösung: '+S(pair(t.x,t.y))+'. Dort kosten beide gleich viel.'],rows:[[-t.p[0],1,t.p[1]],[-t.q[0],1,t.q[1]]],v:[t.x,t.y]};
+}
+// Auftrag über den reinen Rechenaufgaben; steht auf dem Blatt einmal in der Überschrift
+const AUFTRAG={C1:'Löse das System mit dem Gleichsetzungsverfahren.',C2:'Löse das System mit dem Einsetzungsverfahren.',C3:'Löse das System mit dem Additionsverfahren.',C4:'Löse das System mit dem Subtraktionsverfahren.',
+  C5a:'Löse das System. Addiere und subtrahiere dazu Gleichungen.',C5b:'Löse das System mit dem Additionsverfahren.',C5c:'Löse das System mit dem Subtraktionsverfahren.'};
+const BAU={A1:a1,A2:a2,A3:a3,B3:b3,C1:c1,C2:c2,D1:d1,D2:d2,D3:d3,E1:e1,E2:e2,E3:e3,E4:e4};
+/* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Antwort steht */
+function task(R,typ,d,tr,i=R.int(0,59)){
+  const alt=Object.keys(ALT).find(k=>/^C5/.test(typ)&&ALT[k]===typ);
+  if(alt||old.byId[typ]){const t=old.oneTask(alt||typ,d,tr,R.int(0,999999));return {...t,typ,q:(alt?AUFTRAG[typ]+'\n':'')+t.q}}
+  const t=typ==='B1'||typ==='B2'?graphTask(R,typ,d,tr,i):typ==='C3'||typ==='C4'?c34(R,typ,d,tr):BAU[typ](R,d,tr,i);
+  if(t.fin){t.sol.push(t.fin);delete t.fin}
+  if(t.giv?.c)t.giv={...t.giv,c:{a:t.giv.c.a,b:t.giv.c.b,A:t.giv.c.A,B:t.giv.c.B}};
+  if(AUFTRAG[typ])t.q=AUFTRAG[typ]+'\n'+t.q;
+  return {typ,...t};
+}
+/* Welche Typen kommen auf das Blatt? Gemischt: nur Kern, zuerst ein Rechenverfahren, höchstens eine Sachaufgabe je Runde */
+function folge(R,s,n){
+  const one=types[s.choice-blocks.length];
+  if(one)return Array(n).fill(one);
+  const aus=b=>{const l=types.filter(t=>t.block===b),k=l.filter(t=>t.kern);return k.length?k:l};
+  const out=[];
+  if(s.choice){let v=[];while(out.length<n){if(!v.length)v=R.shuffle(aus(s.choice));out.push(v.pop())}return out}
+  const vorrat={};
+  const zieh=b=>{if(!vorrat[b]?.length)vorrat[b]=R.shuffle(aus(b));return vorrat[b].pop()};
+  let runde=[];
+  while(out.length<n){if(!runde.length)runde=[3].concat(R.shuffle([1,2,4,5]));out.push(zieh(runde.shift()))}
+  return out.sort((a,b)=>a.choice-b.choice);
 }
 function makeSheet(s){
   if(s.previous)return old.makeSheet(old.decode(s.previous));
-  const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
-  const single=types[s.choice-blocks.length];
-  const pool=single?[single]:types.filter(t=>s.choice?t.block===s.choice:t.block!==7);
-  let order=[],kinds=[];
-  while(groups.length<n/2){
-    if(!order.length)order=R.shuffle(pool);
-    const b=order.pop(),items=[];
-    while(items.length<2){
-      if(b.block===6&&!kinds.length)kinds=R.shuffle(['same','none','one']);
-      const t=task(R,b.id,s.d,s.tr,kinds.at(-1)),key=t.q+JSON.stringify(t.graph?.lines);
-      if(seen.has(key))continue;
-      if(b.block===6)kinds.pop();
-      seen.add(key);items.push(t);
+  const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set(),lauf={};
+  for(const b of folge(R,s,n/2)){
+    const items=[];
+    lauf[b.id]??=R.int(0,59);
+    for(let versuch=0;items.length<2;versuch++){
+      const t=task(R,b.id,s.d,s.tr,lauf[b.id]),key=t.q+JSON.stringify(t.graph?.lines);
+      if(seen.has(key)&&versuch<200)continue;
+      lauf[b.id]++;seen.add(key);items.push(t);
     }
     groups.push({typ:b.id,title:b.name,items});
   }
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,['T2','T3','T5'][i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,CNT,VAR,encode,decode,previous,makeSheet,oneTask:(typ,d,tr,seed)=>task(TT.makeRng(seed),typ,d,tr)};
+return {types,byId,blocks,KERN,CNT,VAR,encode,decode,previous,makeSheet,oneTask:(typ,d,tr,seed)=>task(TT.makeRng(seed),typ,d,tr)};
 })(typeof module!=='undefined'?require('./gen-v1.js'):MT);
 if(typeof module!=='undefined')module.exports=MT;

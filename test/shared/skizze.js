@@ -2,8 +2,8 @@
 const MTZ = require('../../src/shared/skizze.js');
 module.exports = function () {
   global.MTZ = MTZ;
-  const Q = require('../../src/themen/quadratische-funktionen/gen.js'), L = require('../../src/themen/funktionen/gen.js'), S = require('../../src/themen/trig-funktionen/gen.js'), E = require('../../src/themen/exponential/gen.js');
-  const zuQ = require('../../src/themen/quadratische-funktionen/skizzen.js'), zuL = require('../../src/themen/funktionen/skizzen.js'), zuS = require('../../src/themen/trig-funktionen/skizzen.js'), zuE = require('../../src/themen/exponential/skizzen.js');
+  const Q = require('../../src/themen/quadratische-funktionen/gen.js'), L = require('../../src/themen/funktionen/gen.js'), S = require('../../src/themen/trig-funktionen/gen.js'), E = require('../../src/themen/exponential/gen.js'), G = require('../../src/themen/lgs/gen.js');
+  const zuQ = require('../../src/themen/quadratische-funktionen/skizzen.js'), zuL = require('../../src/themen/funktionen/skizzen.js'), zuS = require('../../src/themen/trig-funktionen/skizzen.js'), zuE = require('../../src/themen/exponential/skizzen.js'), zuG = require('../../src/themen/lgs/skizzen.js');
   let count = 0, bad = 0; const da = {};
   const zahlen = s => (s.replace(/\{,\}/g, ',').match(/\d+(,\d+)?/g) || []);
   const labels = s => [...s.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(m => m[1].replace(/<[^>]*>/g, ''));
@@ -25,8 +25,9 @@ module.exports = function () {
     for (const id of ['H08', 'H09', 'H10']) { const f = Q.oneTask(id, l, false, i), a = f.ans; if (id === 'H10' && !l) { if (zuQ(f, false) || f.graph.mode !== 'zeit') { bad++; console.log('FALSCH H10 Basis: Graph statt Skizze'); } continue; } check(id, f, zuQ, id === 'H10' ? f.giv.zeiten.concat(a) : id === 'H09' ? [a.t] : l ? [a.d, a.e, a.gain] : [a.d, a.e]); }
     for (const id of ['G02', 'G03', 'G04', 'G05', 'G06', 'G08']) { const e = E.oneTask(id, l, i % 2 === 1, i); check(id, e, zuE, [+(id === 'G03' ? e.ans[3] : e.ans).toFixed(id === 'G02' || id === 'G03' ? 4 : 2)]); }
     const w = L.oneTask('L11', l, true, i); check('L11.' + w.giv.v, w, zuL, [w.ans.a === undefined ? w.ans.m : w.ans.a]);
+    const g = G.oneTask('E4', l, i % 2 === 1, i); if (zuG(g)) check('E4', g, zuG, g.v);
     const r = S.oneTask('S5', l, i); if (zuS(r)) check('S5.' + r.ctx, r, zuS, [(r.giv.max + r.giv.min) / 2, (r.giv.max - r.giv.min) / 2]);
   }
-  if (Object.keys(da).length !== 26) { bad++; console.log('FALSCH Skizzen fehlen: ' + Object.keys(da)); }
+  if (Object.keys(da).length !== 27) { bad++; console.log('FALSCH Skizzen fehlen: ' + Object.keys(da)); }
   return { name: 'Skizzen zu Sachaufgaben', count, bad };
 };

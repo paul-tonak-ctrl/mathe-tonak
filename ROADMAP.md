@@ -18,8 +18,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
 - [x] **Kernthemen für Exponentialfunktionen** (Paul, 22.12.2026): 31 Kerntypen, 57 Zusatz
 - [ ] **(P)** Exponentialfunktionen auf der privaten Prüfseite durchsehen, danach „Arbeite die Liste ab“
-- [ ] **(P)** Kernthemen für Lineare Gleichungssysteme und Ableitungen festlegen
-- [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge bei Exponentialfunktionen, Lineare Gleichungssysteme und Ableitungen, ausgearbeitete Stufen bei Ableitungen
+- [ ] **(P)** Kernthemen für Ableitungen festlegen
+- [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge bei Exponentialfunktionen und Ableitungen, ausgearbeitete Stufen bei Ableitungen
 - [~] **Lineare Funktionen, Kern** (22.12.2026): 25 Kerntypen von Paul bestätigt, 75 Aufgaben mit Lösungsweg im Katalog, nachgerechnet, von Paul freigegeben. Vergleich mit den Generatoren liegt lokal in `material/recherchen/lineare-funktionen/abgleich.md`: 41 von 75 Stufen passen, 26 anpassen, 8 fehlen. Als Nächstes bauen, sobald Exponentialfunktionen fertig ist. Dort vier Hilfen für 18 Experte vorsehen
 - [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Gebaut wird erst nach den fünf Themen in der nächsten Zeile.
 - [ ] **Reihenfolge der nächsten Themen (Vorschlag, Paul prüft)**: Quadratische Funktionen abschließen → Exponentialfunktionen → Lineare Gleichungssysteme → Lineare Funktionen → Ableitungen, danach Trigonometrie. Je Thema: Kernliste, Stufen, Bauen, Durchsicht im Prüfbereich, Liste abarbeiten
@@ -27,7 +27,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
 - [x] **Lineare Gleichungssysteme rechnen** · Klasse 8, #9. Gleichsetzen, Einsetzen, Addition, Subtraktion und separat drei Variablen. Beispiel #9-312522 enthält alle drei Wege für drei Variablen.
 - [x] **LGS #9b** · Gleichsetzen und Einsetzen separat, Geraden zeichnen und ablesen, Lösungsanzahl und Restgleichung, Sachaufgaben mit Eintrittskarten, Fahrzeugen und Tarifen. Alte Nummern #9 bleiben gültig.
-- [ ] **(P)** Einordnung in Klasse 8 und Rechenwege prüfen. Weitere LGS-Lernziele aus dem Steckbrief sind offen (Zahlenpaare prüfen, Verfahren wählen, Fehler finden und Geschichten erfinden).
+- [x] **LGS nach dem Katalog** (22.12.2026) · Kern und Stufen von Paul freigegeben: 11 Kerntypen, dazu 7 im Zusatz. Alle Lernziele haben einen Generator, Rechteckaufgaben eine Skizze. Im Prüfbereich wählbar.
+- [ ] **(P)** LGS im Prüfbereich durchsehen
+- [ ] LGS: Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen (erst nach Pauls Durchsicht)
 
 - [ ] **Steckbriefe für Schülerinnen und Schüler** · Ältere Themenbeschreibungen schrittweise in `steckbriefe/` zusammenführen. Daraus je Thema kurze Lernhilfen mit Beispiel, typischem Fehler, Selbsttest und passenden Übungsblättern entwickeln. Ein erster Entwurf steht im [Steckbrief Exponentialfunktionen](steckbriefe/exponentialfunktionen.md#beispiel-für-eine-schülerfassung).
 - [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt f(x) = a · bˣ oder y = a · bˣ, je Aufgabe nur eines. Die Verschiebung + c erst bei Bedarf einführen.

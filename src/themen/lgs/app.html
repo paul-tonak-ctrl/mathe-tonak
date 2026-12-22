@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%TITEL% · Klasse %KLASSE% · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Lineare Gleichungssysteme mit zwei oder drei Variablen lösen. Übungsblätter mit Rechenwegen und Probe als PDF.">
+<meta name="description" content="Lineare Gleichungssysteme zeichnerisch und rechnerisch lösen, Sonderfälle und Sachaufgaben. Übungsblätter mit Rechenwegen und Probe als PDF.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
@@ -22,8 +22,8 @@
 /* Zahlen und Formeln im Satz so groß wie der Text (KaTeX: sonst 1,21em); allein stehende Terme bleiben größer */
 .sa .katex,.pg .auf .katex,.pg .box .katex{font-size:1em}
 .pg .tq.tx{display:grid;grid-template-columns:6mm 1fr}
-.pg .system{display:grid;grid-template-columns:8mm 1fr;align-items:baseline}
-.pg .ls>div{white-space:nowrap}
+.system{display:grid;grid-template-columns:8mm 1fr;align-items:baseline}
+.pg .ls .katex{white-space:nowrap}
 .pg .ks2{margin-bottom:2mm}
 .pg .ks2 .kl,.show-lsg .pg .ks2 .ka{display:none}
 .show-lsg .pg .ks2 .kl{display:block}
@@ -38,9 +38,8 @@
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Was möchtest du üben?</h3><div id="sArt" class="seg"></div>
-  <h3 id="focusTitle">Schwerpunkt</h3><div id="sB" class="seg"></div>
-  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details>
+  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
   <h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
@@ -98,7 +97,7 @@ const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1
 const fest=s=>esc(s).replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
-const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-lgs-2';
+const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-lgs-3';
 const random=()=>Math.floor(Math.random()*MT.VAR);
 let st={choice:0,d:1,tr:false,c:1,seed:random()},view='A',anl=true,sheet=null;
 try{
@@ -114,15 +113,10 @@ const title=()=>st.previous&&Math.floor(+st.previous/(2976*24))===1?'Gleichsetze
 /*@include shared/auswahl.js*/
 /*@include themen/lgs/kasten.js*/
 /*@include shared/kasten.js*/
+/*@include shared/skizze.js*/
+/*@include themen/lgs/skizzen.js*/
 function controls(){
-  const b=block(),area=b<7?0:b;
-  seg('sArt',['Zwei Variablen','Drei Variablen','Sachaufgaben'],()=>[0,7,8].indexOf(area),i=>{
-    st.choice=[0,7,8][i];regen();
-  });
-  auswahl(MT.blocks.slice(0,7).map((n,i)=>[i,n]));
-  $('sB').style.display=area?'none':'';
-  $('focusTitle').hidden=!!area;
-  if(b===1||b===2)$('bTyp').hidden=true;
+  auswahl(MT.blocks.map((n,i)=>[i,n]));
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
@@ -144,15 +138,28 @@ $('anl').onchange=e=>{
 
 // erst am Zeilenumbruch trennen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche
 const text=s=>s.split('\n').map(KM).join('<br>');
+/* „I $…$“, „II $…$“ und nummerierte Rechenzeilen stehen untereinander, alles andere ist Text */
+const ZEILE=/^(I{1,3}|[①-⑤]) (.+)$/;
+function system(q){
+  let h='',txt=[];
+  const raus=()=>{if(txt.length)h+='<div>'+txt.map(KM).join('<br>')+'</div>';txt=[]};
+  for(const z of q.split('\n')){const m=z.match(ZEILE);if(!m||/^I+$/.test(m[1])&&m[2][0]!=='$')txt.push(z);else {raus();h+='<div class="system"><span>'+m[1]+'</span><span>'+KM(m[2])+'</span></div>'}}
+  raus();return h;
+}
+/* Haben a) und b) denselben Auftrag, steht er nur einmal über der Aufgabe */
+function auftrag(g){
+  const a=g.items.map(t=>t.q.split('\n')[0]);
+  return !ZEILE.test(a[0])&&a.every(s=>s===a[0])?a[0]:'';
+}
 const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
 function picture(t,solution){
-  const {lines,x,y,read}=t.graph;
-  const curves=read||solution?lines:[];
+  const {lines,x,y,read,fern}=t.graph;               // fern: Schnittpunkt liegt außerhalb des Bildes
+  const curves=read||solution?lines:[],X=fern?5:7,Y=fern?5:6;
   return MTK.draw({
-    x:{min:-7,max:7},y:{min:-6,max:6},
+    x:{min:-X,max:X},y:{min:-Y,max:Y},
     graphs:curves.flatMap((l,i)=>l.x===undefined?[{f:u=>l.m*u+l.b,dash:i===1}]:[]),
     lines:curves.filter(l=>l.x!==undefined),
-    points:solution?[{x,y,label:'S',pos:lines[0].x!==undefined?(lines[1].m>0?'lo':'ro'):x<0?'l':'r'}]:[],lsg:solution
+    points:solution&&!fern?[{x,y,label:'S',pos:lines[0].x!==undefined?(lines[1].m>0?'lo':'ro'):x<0?'l':'r'}]:[],lsg:solution
   }).svg;
 }
 function drawing(t){
@@ -165,13 +172,13 @@ function graphData(t){
     lines:lines.flatMap((l,i)=>l.m===undefined?[]:[{m:l.m,n:l.b,name:i?'II':'I'}])};
 }
 function helpGraph(t,done){
-  return t.graph?MTH.figHTML(picture(t,done),done?graphData(t):null):'';
+  return t.graph?MTH.figHTML(picture(t,done),done&&!t.graph.fern?graphData(t):null):'';
 }
 function bindGraph(t,el){
-  if(t.graph)MTH.bind(el.querySelector('.fig'),graphData(t),null,'Klicke auf den Schnittpunkt oder eine Gerade.');
+  if(t.graph&&!t.graph.fern)MTH.bind(el.querySelector('.fig'),graphData(t),null,'Klicke auf den Schnittpunkt oder eine Gerade.');
 }
 function sheetClick(e,x){
-  if(view!=='L'||!x?.t?.graph||MTH.scale()<.7)return false;
+  if(view!=='L'||!x?.t?.graph||x.t.graph.fern||MTH.scale()<.7)return false;
   const data=graphData(x.t),hit=MTH.hit(e,data,50);
   if(!hit)return false;
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),data,hit);return true;
@@ -189,14 +196,11 @@ function headHTML(){
 }
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
-  const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   if(it.k==='row'){
-    const system=t=>t.graph?.read?'I durchgezogen, II gestrichelt':!t.q.startsWith('I $')?text(t.q):'<div class="system">'+t.q.split('\n').map(line=>{
-      const [label,formula]=line.split('$');
-      return '<span>'+esc(label)+'</span><span>'+K(formula)+'</span>';
-    }).join('')+'</div>';
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${system(t)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+    const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${system(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
+  const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
     `<div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm;margin-bottom:${3+(it.gap||0)}mm">${it.g.items.map((x,i)=>`<div style="width:${it.w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${field(it.w,x.html,true)}</div>`).join('')}</div>`;
 }
@@ -233,16 +237,17 @@ function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
 
   const t=x.t,b=MT.byId[t.typ];
-  return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
-    expl:{e:b.name+'.',s:schritte(t),a:'Prüfe beide Seiten jeder Gleichung.'},
-    n:t.sol.length,step:(k,done)=>helpGraph(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
+  return {head:system(t.q),typ:b.name+' · '+DIFF[st.d],
+    skizze:skizzeL(t)&&(()=>{const s=skizzeL(t);return MTH.figHTML(s.svg)+s.text}),
+    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:b.tip,
+    n:t.sol.length,step:(k,done)=>{const s=skizzeL(t,done);return (s?MTH.figHTML(s.svg):helpGraph(t,done))+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>'},
     shown:(k,done,el)=>{if(done)bindGraph(t,el)},
     fresh:()=>{
       let u;
       do{u=MT.oneTask(t.typ,st.d,st.tr,Math.floor(Math.random()*1e6))}while(u.q===t.q&&JSON.stringify(u.graph)===JSON.stringify(t.graph));
       return u;
     },
-    ex:u=>text(u.q)+helpGraph(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
+    ex:u=>system(u.q)+helpGraph(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
     exShown:bindGraph,
     whole:()=>{st.choice=b.choice;regen()}};
 }
