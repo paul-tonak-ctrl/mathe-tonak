@@ -18,7 +18,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
 - [ ] **(P)** Kernthemen für Exponentialfunktionen, Lineare Funktionen, Lineare Gleichungssysteme und Ableitungen festlegen
 - [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge (außer Quadratische Funktionen), Kompetenzen bei Lineare Funktionen, ausgearbeitete Stufen bei Lineare Funktionen und Ableitungen
-- [ ] **Nächste Recherche: Trigonometrie, Klasse 10**
+- [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Gebaut wird erst nach den fünf Themen in der nächsten Zeile.
+- [ ] **Reihenfolge der nächsten Themen (Vorschlag, Paul prüft)**: Quadratische Funktionen abschließen → Exponentialfunktionen → Lineare Gleichungssysteme → Lineare Funktionen → Ableitungen, danach Trigonometrie. Je Thema: Kernliste, Stufen, Bauen, Durchsicht im Prüfbereich, Liste abarbeiten
 
 - [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
 - [x] **Lineare Gleichungssysteme rechnen** · Klasse 8, #9. Gleichsetzen, Einsetzen, Addition, Subtraktion und separat drei Variablen. Beispiel #9-312522 enthält alle drei Wege für drei Variablen.
