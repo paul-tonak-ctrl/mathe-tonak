@@ -116,6 +116,8 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ## Schreibweise und Kasten (alle Themen, Paul 18.12.2026)
 
 - **Nie „Äste“** (Paul, 20.12.2026). Stattdessen: „Die Parabel ist nach oben geöffnet“ und „S liegt unter der x-Achse“.
+- **Exponent statt Hochzahl** (Paul, 22.12.2026, alle Themen): in neuen und geänderten Texten immer „Exponent“. In älteren Themen steht noch „Hochzahl“.
+- **Bereiche als Intervalle** (Paul, 22.12.2026, bisher Ableitungen): „fällt für x ∈ [−1; 2]“ statt „für −1 < x < 2“. Extremstellen gehören mit eckiger Klammer zu beiden Intervallen, bei ∞ steht eine runde Klammer.
 - **Wörter (Paul, 22.12.2026, bisher Quadratische Funktionen Klasse 9):** „Wertetabelle“ statt „Tabelle“. „Gib die Funktionsgleichung an“ statt „Gib den Term an“. „Verschiebung um 3 Einheiten nach rechts“, nie nur „3 Einheiten nach rechts“. Schnittpunkt mit der y-Achse als S_y(0|4), Nullstellen als x₁ = 2. Δy beim ersten Auftreten erklären: Abstand zwischen zwei y-Werten, y₂ − y₁.
 - Exponentialfunktionen, Bereich „Prozent und Wachstum“: immer **„Wachstumsfaktor“**, nie nur „Faktor“, auch bei Abnahme (Paul, 22.12.2026).
 - Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“.
