@@ -359,13 +359,107 @@ function vertiefung(R,typ,l,tr,teil=0){
         ...Z.flatMap(([x,z],i)=>{const s=Math.sqrt(z),kl='(x'+addN(-x)+')';return ['Für '+M(F[i])+' unter der Wurzel der pq-Formel:',M('\\left(\\frac p2\\right)^2-q='+par(-x)+'^2-'+par(x*x-z)+'='+N(z)),
           ...(z<0?['Es gibt keine Nullstelle, also auch keine Produktform.']:z?[M('x_1='+N(x)+'+'+s+'='+N(x+s)),M('x_2='+N(x)+'-'+s+'='+N(x-s)),eq(prod(x+s,x-s),F[i])]:['Es gibt nur eine Nullstelle: '+M('x='+N(x))+'. Beide Klammern sind gleich.',eq(kl+kl+'='+kl+'^2',F[i])])]})),tip:'Wie viele Nullstellen gibt es jeweils?'};
     }
-    case 'F10':case 'F11':case 'F12':{
-      const u=typ==='F12'?d:r,v=typ==='F12'?d:s,x=v+1,y=a*(x-u)*(x-v),given=typ==='F10';
-      return out('Eine Parabel hat die '+(typ==='F12'?'doppelte Nullstelle '+M('x='+d):'Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v)))+(given?'. Es gilt '+M('a='+N(a)):' und geht durch '+M(pt(x,y,'P')))+'. Gib '+'die allgemeine Form'+' an.',[a,u,v],M('f(x)=a'+prod(u,v)),...given?[]:[M(N(y)+'=a\\cdot '+N(x-u)+'\\cdot '+N(x-v)),M('a='+N(a))],eq(prod(u,v,a)),eq(nf(a,-a*(u+v),a*u*v)));
+    case 'F10':{
+      // Basis ganze Nullstellen und a = 1, Standard a negativ und Nullstellen mit verschiedenen Vorzeichen, Experte doppelt oder mit Wurzel
+      let A,u,v,m=0;
+      if(l===0){A=1;[u,v]=[r,s]}else if(l===1){A=pick([-1,-2,-3]);u=-int(1,5);v=int(1,5)}
+      else if(teil%2===0){A=pick([2,-2,3,.5,-1]);u=v=sign()*int(1,5)}else{A=pick([2,-1,3,-2]);m=pick([2,3,5,6,7]);u=-Math.sqrt(m);v=Math.sqrt(m)}
+      giv.m=m;const rt=x=>m?(x<0?'-':'')+'\\sqrt{'+m+'}':N(x),kl=x=>x===0?'x':'(x'+(x<0?'+':'-')+(m?'\\sqrt{'+m+'}':N(Math.abs(x)))+')',S=Math.round(u+v),Pr=Math.round(u*v);
+      const q='Eine Parabel hat '+(u===v?'die doppelte Nullstelle '+M('x='+N(u)):'die Nullstellen '+M('x_1='+rt(u))+' und '+M('x_2='+rt(v)))+'. Die Zahl vor '+M('x^2')+' ist '+M('a='+N(A))+'. Gib die allgemeine Form an.';
+      return {...out(q,[A,u,v],M('f(x)=a(x-x_1)(x-x_2)'),eq(coef(A)+(u===v?kl(u)+'^2':v===0?kl(v)+kl(u):kl(u)+kl(v))),'Klammern ausmultiplizieren:',...A===1?[]:[eq(coef(A)+'('+nf(1,-S,Pr)+')')],eq(nf(A,-A*S,A*Pr))),
+        tip:u===v?'Bei einer doppelten Nullstelle sind beide Klammern gleich.':'Jede Nullstelle liefert eine Klammer. Das Vorzeichen dreht sich um.'};
     }
-    case 'F03':return out('Der Graph geht durch den Punkt '+P(d+k)+'. Bestimme '+M('e')+'.\n'+eq(sp(a,d,0)+'+e'),e,M(N(f(d+k))+'='+N(a*k*k)+'+e'),M('e='+N(e)),normal);
-    case 'F04':return out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+P(d+k)+'?\n'+eq(coef(a)+'(x-d)^2'+addN(e)),[d,d+2*k],M('('+N(d+k)+'-d)^2='+k*k),M('d='+N(d+k)+'\\pm '+k),M('d_1='+d+',\\ d_2='+N(d+2*k)));
-    case 'F07':return tab(out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Die äußeren Werte sind gleich.',vertex,M(N(f(d+1))+'=a'+addN(e)),normal),xs);
+    case 'F11':{
+      // Basis Punkt auf der y-Achse, Standard beliebiger Punkt, Experte prüfen, ob die Angaben reichen
+      const u=r||-1,v=s||1,fall=l===2?teil%2:1,x0=l===0?0:!fall?pick([u,v]):pos?v+l:u-l,x=l&&!x0?(v+1||u-1):x0,y=a*(x-u)*(x-v),p=(x-u)*(x-v),kl=w=>'(x'+addN(-w)+')';
+      const q='Eine Parabel hat die Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v))+' und geht durch '+M(pt(x,y,'P'))+'. '+(l===2?'Ist sie dadurch eindeutig bestimmt? Wenn ja, gib die allgemeine Form an.':'Gib die allgemeine Form an.');
+      const start=[M('f(x)=a'+kl(u)+kl(v)),'Setze '+M('P')+' ein:',M(N(y)+'=a\\cdot '+par(x-u)+'\\cdot '+par(x-v))];
+      if(!fall)return {...out(q,false,...start,M('0=0'),'Das gilt für jedes '+M('a')+', denn '+M('P')+' ist selbst eine Nullstelle.','Nein. Jede Funktion '+M('f(x)=a'+kl(u)+kl(v))+' mit '+M('a\\neq 0')+' passt.'),tip:'Liegt $P$ auf der $x$-Achse?'};
+      return {...out(q,[a,u,v],...start,M(N(y)+'='+coef(p)+'a')+(p===1?'':' '+M(strich(':'+par(p)))),M('a='+N(a)),eq(prod(u,v,a)),eq(nf(a,-a*(u+v),a*u*v)),...l===2?['Ja, die Parabel ist eindeutig bestimmt.']:[]),tip:'Setze $P$ in $a(x-x_1)(x-x_2)$ ein.'};
+    }
+    case 'F12':{
+      // Basis doppelte Nullstelle, Standard „berührt die x-Achse“, Experte berührt eine waagerechte Gerade
+      const A=l?pick([.5,-.5,2,-2,3,-3]):a,w=l?pick([1,2,-1,-2]):1,K=l===2?sign()*int(1,6):0,x=d+w,y=A*w*w+K,kl='(x'+addN(-d)+')^2';
+      const q=['Eine Parabel hat die doppelte Nullstelle '+M('x='+N(d)),'Eine Parabel berührt die '+M('x')+'-Achse bei '+M('x='+N(d)),'Eine Parabel berührt die Gerade '+M('y='+N(K))+' bei '+M('x='+N(d))][l]+' und geht durch '+M(pt(x,y,'P'))+'. Gib die Gleichung in Scheitelpunktform und in allgemeiner Form an.';
+      const sol=[[ 'An der doppelten Nullstelle liegt der Scheitelpunkt:','Wo die Parabel die '+M('x')+'-Achse berührt, liegt der Scheitelpunkt:','Die Parabel berührt die waagerechte Gerade in ihrem Scheitelpunkt:'][l]+' '+M(pt(d,K,'S')),
+        M('f(x)=a'+kl+addN(K)),'Setze '+M('P')+' ein:',M(N(y)+'=a\\cdot '+par(w)+'^2'+addN(K))+(K?' '+M(strich(weg(K))):''),...w*w===1?[]:[M(N(y-K)+'='+N(w*w)+'a')+' '+M(strich(':'+N(w*w)))],M('a='+N(A)),eq(sp(A,d,K)),eq(nf(A,-2*A*d,A*d*d+K))];
+      return {...out(q,[A,d,K],...sol),tip:'Wo liegt der Scheitelpunkt?'};
+    }
+    case 'F03':{
+      // Basis x² + e, Standard mit Klammer und Zahl davor, Experte Punkt mit Komma
+      if(l===2){
+        const A=pick([2,3,4,-2,-4]),x=pick([.5,-.5,1.5,-1.5]),Q=A*x*x,y=Q+e;
+        return {...out('Der Graph geht durch den Punkt '+M(pt(x,y,'P'))+'. Bestimme '+M('e')+'.\n'+eq(coef(A)+'x^2+e'),e,M(N(y)+'='+N(A)+'\\cdot '+par(x)+'^2+e'),M(N(y)+'='+N(Q)+'+e')+' '+M(strich(weg(Q))),M('e='+N(e)),eq(coef(A)+'x^2'+addN(e))),tip:'Rechne zuerst das Quadrat der Kommazahl aus.'};
+      }
+      const A=l?a:1,Dd=l?d:0,x=l?d+k:sign()*int(1,4),Q=A*(x-Dd)**2,y=Q+e,teil1=(A===1?'':A===-1?'-':N(A)+'\\cdot ');
+      return {...out('Der Graph geht durch den Punkt '+M(pt(x,y,'P'))+'. Bestimme '+M('e')+'.\n'+eq(sp(A,Dd,0)+'+e'),e,M(N(y)+'='+teil1+(Dd?'('+N(x)+addN(-Dd)+')^2':par(x)+'^2')+'+e'),
+        ...Dd?[M(N(y)+'='+teil1+par(x-Dd)+'^2+e')]:[],M(N(y)+'='+N(Q)+'+e')+' '+M(strich(weg(Q))),M('e='+N(e)),eq(sp(A,Dd,e))),tip:'Setze die Koordinaten von $P$ ein.'};
+    }
+    case 'F04':{
+      // Basis eine Lösung über die Lage, Standard beide Werte, Experte Anzahl abhängig von der Höhe
+      if(l===2){
+        const A=pick([1,2,-1]),E=e,x0=sign()*int(1,4),kl='('+N(x0)+'-d)^2',kein=A>0?'<':'>',zwei=A>0?'>':'<';
+        return {...out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+M('P('+N(x0)+'|h)')+'? Wie viele Werte gibt es? Unterscheide nach '+M('h')+'.\n'+eq(coef(A)+'(x-d)^2'+addN(E)),[E,x0,A>0],
+          'Setze '+M('P')+' ein:',M('h='+coef(A)+kl+addN(E))+' '+M(strich(weg(E))),M('h'+addN(-E)+'='+coef(A)+kl),'Ein Quadrat ist nie negativ. Die rechte Seite ist also nie '+(A>0?'negativ.':'positiv.'),
+          M('h'+kein+N(E))+': kein Wert.',M('h='+N(E))+': ein Wert, nämlich '+M('d='+N(x0))+'.',M('h'+zwei+N(E))+': zwei Werte.'),tip:'Wann ist die Gleichung für das Quadrat lösbar?'};
+      }
+      const A=l?a:1,E=l?e:0,x0=l?d+k:sign()*int(1,3),y=A*k*k+E,rechts=R.int(0,1),dd=l?d:rechts?x0+k:x0-k,kl='('+N(x0)+'-d)^2';
+      const sol=['Setze '+M('P')+' ein:',...E?[M(N(y)+'='+coef(A)+kl+addN(E))+' '+M(strich(weg(E)))]:[],...A!==1?[M(N(y-E)+'='+coef(A)+kl)+' '+M(strich(':'+par(A)))]:[],
+        M(N(k*k)+'='+kl)+' '+M(strich(WZ)),M('\\pm '+k+'='+N(x0)+'-d'),M('d='+N(x0)+'\\mp '+k),M('d_1='+N(x0-k)+',\\quad d_2='+N(x0+k))];
+      if(l)return {...out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+M(pt(x0,y,'P'))+'?\n'+eq(coef(A)+'(x-d)^2'+addN(E)),[x0-k,x0+k],...sol),tip:'Es gibt zwei Werte.'};
+      return {...out('Der Graph geht durch den Punkt '+M(pt(x0,y,'P'))+'. Sein Scheitelpunkt liegt '+(rechts?'rechts':'links')+' von '+M('P')+'. Bestimme '+M('d')+'.\n'+eq('(x-d)^2'),dd,...sol,
+        'Der Scheitelpunkt liegt '+(rechts?'rechts':'links')+' von '+M('P')+', also ist '+M('d')+' '+(rechts?'größer':'kleiner')+' als '+M(N(x0))+': '+M('d='+N(dd))+'.'),tip:'Setze $P$ ein und ziehe die Wurzel.'};
+    }
+    case 'F07':{
+      // Basis Scheitelpunkt genannt, Standard Scheitelpunkt aus gleichen Werten finden, Experte Scheitelpunkt nicht in der Tabelle
+      const sp1=[M('f(x)=a'+(d?'(x'+addN(-d)+')^2':'x^2')+addN(e)),'Setze den Punkt '+P(d+1)+' ein:',M(N(f(d+1))+'=a'+addN(e))+' '+M(strich(weg(e))),M('a='+N(a)),normal];
+      if(l===0)return tab({...out('Bestimme die Funktionsgleichung aus der Tabelle. Der Scheitelpunkt ist '+vertex+'.',[a,d,e],...sp1),tip:'Setze den Scheitelpunkt in $a(x-d)^2+e$ ein.'},[d-1,d,d+1]);
+      if(l===1)return tab({...out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Gleiche Werte bei '+M('x='+N(d-1))+' und '+M('x='+N(d+1))+'. In der Mitte liegt der Scheitelpunkt '+vertex+'.',...sp1),tip:'Suche zwei gleiche $y$-Werte.'},pos?[d-1,d,d+1,d+2,d+3]:[d-3,d-2,d-1,d,d+1]);
+      const X=d>0&&d<=2?[-2,-1,0]:[0,1,2],t=X[1]+X[2]>0?1:-1,y1=f(t),y2=f(2*t),C=f(0),pm=t>0?'+':'-';
+      return tab({...out('Bestimme die Funktionsgleichung aus der Tabelle.',[a,d,e],'Der Scheitelpunkt steht nicht in der Tabelle. Setze an:',M('f(x)=ax^2+bx+c'),'Aus '+M('x=0')+': '+M('c='+N(C)),
+        'Aus '+M('x='+N(t))+': '+M(N(y1)+'=a'+pm+'b'+addN(C))+' '+M(strich(weg(C))),M(N(y1-C)+'=a'+pm+'b'),'Aus '+M('x='+N(2*t))+': '+M(N(y2)+'=4a'+pm+'2b'+addN(C))+' '+M(strich(weg(C))),M(N(y2-C)+'=4a'+pm+'2b'),
+        'Zweite Gleichung minus zweimal die erste:',M(N(y2-C-2*(y1-C))+'=2a,\\quad a='+N(a)),M(N(y1-C)+'='+N(a)+pm+'b,\\quad b='+N(b)),fun),tip:'Lies bei $x=0$ die Zahl $c$ ab.'},X);
+    }
+    case 'F08':{
+      // Basis ein Punkt auf der y-Achse, Standard zwei Stellen ungleich null, Experte Kommazahl für a, Stellen weiter auseinander, eindeutig?
+      const A=l===2?pick([.5,-.5,1.5,-1.5]):l?pick([1,-1,2]):1,B=sign()*int(1,5),C=sign()*int(1,6),g=x=>A*x*x+B*x+C,x1=l?(U>0?U:U-1):0,x2=x1+(l===2?pick([2,3]):1);
+      const zeile=x=>[M(N(g(x))+'='+(x?(A===1?'':A===-1?'-':N(A)+'\\cdot ')+par(x)+'^2'+(x<0?'-':'+')+coef(Math.abs(x))+'b+':'')+'c')+(x?' '+M(strich(weg(A*x*x))):''),...x?[M(N(g(x)-A*x*x)+'='+coef(x)+'b+c')]:[]];
+      const r1=g(x1)-A*x1*x1,r2=g(x2)-A*x2*x2;
+      return {...out('Eine Parabel geht durch '+M(pt(x1,g(x1)))+' und '+M(pt(x2,g(x2)))+'. Die Zahl vor '+M('x^2')+' ist '+M('a='+N(A))+'. Bestimme die allgemeine Form.'+(l===2?' Ist die Parabel dadurch eindeutig bestimmt?':''),[A,B,C],
+        M('f(x)='+coef(A)+'x^2+bx+c'),'Setze beide Punkte ein:',...zeile(x1),...zeile(x2),'Zweite minus erste Gleichung:',M(N(r2-r1)+'='+coef(x2-x1)+'b')+(x2-x1>1?' '+M(strich(':'+N(x2-x1))):''),...x2-x1>1?[M('b='+N(B))]:[],
+        ...x1?['Setze '+M('b')+' in die erste Gleichung ein:',M('c='+N(r1)+'-'+par(x1)+'\\cdot '+par(B)+'='+N(C))]:[],eq(nf(A,B,C)),...l===2?['Ja, sie ist eindeutig bestimmt. Zwei verschiedene Stellen ergeben genau ein '+M('b')+' und ein '+M('c')+'.']:[]),tip:'Setze beide Punkte ein und ziehe die Gleichungen voneinander ab.'};
+    }
+    case 'F13':{
+      const fk=w=>w?'(x'+addN(-w)+')':'x',paar=(u,v)=>v===0?fk(v)+fk(u):fk(u)+fk(v);
+      // Basis zwei Terme zum selben Scheitelpunkt prüfen, Standard zwei eigene Parabeln, Experte keine, eine oder unendlich viele
+      if(l===0){const w=pick([2,3,-1,.5,-2]);
+        return {...out('Eine Parabel hat den Scheitelpunkt '+vertex+'. Passen '+eq(sp(1,d,e))+' und '+eq(sp(w,d,e),'g')+'? Ist die Parabel durch den Scheitelpunkt eindeutig bestimmt?',false,
+          'Beide Terme sind in Scheitelpunktform mit '+M('d='+N(d))+' und '+M('e='+N(e))+'.','Beide haben also den Scheitelpunkt '+vertex+'. Beide passen.','Nein, die Parabel ist nicht eindeutig bestimmt. Die Zahl vor der Klammer ist frei.'),tip:'Lies an beiden Termen den Scheitelpunkt ab.'};}
+      if(l===1){const u=r,v=s,kl=paar(u,v);
+        return {...out('Gib zwei verschiedene Parabeln an, die durch '+M(pt(u,0))+' und '+M(pt(v,0))+' gehen. Was folgt daraus?',[u,v],'Beide Punkte liegen auf der '+M('x')+'-Achse. Es sind Nullstellen.',
+          'Zum Beispiel:',eq(kl+'='+nf(1,-(u+v),u*v)),eq('-'+kl+'='+nf(-1,u+v,-u*v),'g'),'Jede Zahl '+M('a\\neq 0')+' vor den Klammern passt. Zwei Punkte legen eine Parabel nicht fest.'),tip:'Die beiden Punkte liegen auf der $x$-Achse.'};}
+      const reihe=R.shuffle([0,1,2]),A=pick([1,2,-1,3,-2]),w=pick([1,2,-1,-2]),u=r,v=s;
+      const angabe=c=>c===0?'Scheitelpunkt '+vertex+', Punkt '+M(pt(d+w,e,'P')):c===1?'Scheitelpunkt '+vertex+', Punkt '+M(pt(d+w,e+A*w*w,'P')):'Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v));
+      const loes=(c,i)=>{const nr='('+(i+1)+') ';
+        if(c===0)return [nr+'Setze '+M('P')+' in '+M('a(x-d)^2+e')+' ein:',M(N(e)+'=a\\cdot '+par(w)+'^2'+addN(e))+' '+M(strich(weg(e))),M('0='+coef(w*w)+'a'),'Dann wäre '+M('a=0')+', das ist keine Parabel. Es passt keine.'];
+        if(c===1)return [nr+'Setze '+M('P')+' in '+M('a(x-d)^2+e')+' ein:',M(N(e+A*w*w)+'=a\\cdot '+par(w)+'^2'+addN(e))+' '+M(strich(weg(e))),M(N(A*w*w)+'='+coef(w*w)+'a'+(w*w===1?'':',\\quad a='+N(A))),'Genau eine: '+eq(sp(A,d,e))];
+        return [nr+'Jede Funktion '+M('f(x)=a'+(paar(u,v)[0]==='x'?'\\cdot ':'')+paar(u,v))+' mit '+M('a\\neq 0')+' passt. Es passen unendlich viele.'];};
+      giv.reihe=reihe;
+      return {...out('Wie viele Parabeln passen zu den Angaben? Begründe.\n'+reihe.map((c,i)=>'('+(i+1)+') '+angabe(c)).join('\n'),reihe.map(c=>[0,1,'viele'][c]),...reihe.flatMap(loes)),tip:'Setze die Angaben ein. Bleibt $a$ frei, oder ergibt sich $a=0$?'};
+    }
+    case 'F14':{
+      // Basis c fehlt, Standard b fehlt, Experte erkennen, ob b sich bestimmen lässt
+      const vor=A=>A===1?'':A===-1?'-':N(A)+'\\cdot ',bx=(B,x)=>(B<0?'-':'+')+(Math.abs(B)===1?'':N(Math.abs(B))+'\\cdot ')+par(x);
+      if(l===0){let B=sign()*int(1,6);if(d*d+B*d===0)B++;const Q=d*d+B*d;
+        return {...out('Die Funktion hat die Nullstelle '+M('x='+N(d))+'. Bestimme '+M('c')+'.\n'+eq(nf(1,B,0)+'+c'),-Q,'Setze die Nullstelle ein. Der Funktionswert ist null:',M('0='+par(d)+'^2'+(B?bx(B,d):'')+'+c'),M('0='+N(Q)+'+c')+' '+M(strich(weg(Q))),M('c='+N(-Q))),tip:'Setze $x='+N(d)+'$ ein.'};}
+      const fall=l===2?teil%2:1;
+      if(!fall){const A=pick([1,2,-1,3,-2,4,-3,.5]),C0=R.int(0,1)?0:sign()*int(1,6),frage='Die Funktion hat die Nullstelle '+M('x=0')+'. Kannst du '+M('b')+' bestimmen? Begründe.\n'+eq(coef(A)+'x^2+bx'+addN(C0));
+        if(C0)return {...out(frage,'nie','Setze die Nullstelle ein:',M('f(0)='+vor(A)+'0^2+b\\cdot 0'+addN(C0)+'='+N(C0)),'Für jedes '+M('b')+' ist '+M('f(0)='+N(C0))+', also nicht null.','Nein. Dann kann '+M('x=0')+' gar keine Nullstelle sein. Die Angabe ist falsch.'),tip:'Was passiert mit $b$, wenn du $x=0$ einsetzt?'};
+        return {...out(frage,null,'Setze die Nullstelle ein:',M('0='+vor(A)+'0^2+b\\cdot 0'),M('0=0'),'Das gilt für jedes '+M('b')+'.','Nein, '+M('b')+' lässt sich nicht bestimmen.'),tip:'Was passiert mit $b$, wenn du $x=0$ einsetzt?'};}
+      const C=-a*d*d-k*d,Q=a*d*d+C;
+      return {...out('Die Funktion hat die Nullstelle '+M('x='+N(d))+'. '+(l===2?'Kannst du '+M('b')+' bestimmen? Wenn ja, bestimme '+M('b')+'.':'Bestimme '+M('b')+'.')+'\n'+eq(nf(a,0,C)+'+bx'),k,'Setze die Nullstelle ein:',
+        M('0='+vor(a)+par(d)+'^2'+addN(C)+'+b\\cdot '+par(d)),M('0='+N(Q)+'+b\\cdot '+par(d))+' '+M(strich(weg(Q))),M(N(-Q)+'=b\\cdot '+par(d))+' '+M(strich(':'+par(d))),M('b='+N(k)),...l===2?['Ja, '+M('b')+' lässt sich bestimmen, weil die Nullstelle nicht bei '+M('x=0')+' liegt.']:[]),tip:'Setze die Nullstelle für $x$ ein.'};
+    }
     case 'F09':{
       const w=pick([[1,-1,2],[1,-1,2,-2],[1,-1,2]][l]),X=pick([[[-1,0,1]],[[1,2,3],[2,3,4],[-3,-2,-1]],[[0,1,2],[1,2,3],[-2,-1,0]]][l]);
       let v,z;const g=x=>w*x*x+v*x+z;
@@ -399,15 +493,6 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(fall)return {...out(auftrag(p),false,...kopf,'Beide Steigungen sind gleich. Die drei Punkte liegen auf einer Geraden.','Nein. Eine Parabel trifft eine Gerade höchstens zweimal.'),tip};
       return {...out(auftrag(p),[w,v,z],...kopf,'Die Steigungen sind verschieden, also liegen die Punkte nicht auf einer Geraden. Ja, es gibt eine Parabel.',...schritte(p.map(x=>x[0]))),tip};
     }
-    case 'F08':case 'F13':{
-      const j=l?U:0, known=typ==='F08',few=typ==='F13'&&pos, X=known||few?[j,j+1]:[j,j+1,j+2];
-      const m=f(j+1)-f(j), w=f(j+2)-f(j+1);
-      const q='Eine Parabel geht durch '+X.slice(0,-1).map(P).join(', ')+' und '+P(X.at(-1))+'. '+(known?'Es gilt '+M('a='+N(a))+'. ':'')+(typ==='F13'?'Ist sie dadurch eindeutig festgelegt? Begründe.':'Bestimme die allgemeine Form.');
-      if(few)return out(q,false,'Nein. Beide Terme passen:',fun,eq(nf(a+4,b-4*(2*j+1),c+4*j*(j+1))),'Die Differenz verschwindet an beiden Stellen.');
-      return out(q,typ==='F13'?true:[a,b,c],...typ==='F13'?['Ja, drei verschiedene Stellen und ein quadratischer Term.']:[],
-        M('f(x)=ax^2+bx+c'),...X.map(x=>M(N(f(x))+'='+(x?coef(x*x)+'a'+(x<0?'':'+')+coef(x)+'b+':'')+'c')),'Subtrahiere die Nachbargleichungen.',M(N(m)+'='+coef(2*j+1)+'a+b'),...known?[]:[M(N(w)+'='+coef(2*j+3)+'a+b'),M('2a='+N(w-m)+',\\ a='+N(a))],M('b='+N(m)+'-'+par((2*j+1)*a)+'='+N(b)),M('c='+N(f(j))+'-'+par(a*j*j+b*j)+'='+N(c)),fun);
-    }
-    case 'F14':return out('Die Funktion hat die Nullstelle '+M('x='+d)+'. Bestimme '+M('b')+'.\n'+eq(nf(a,0,-a*d*d-k*d)+'+bx'),k,M('0='+N(-k*d)+'+b\\cdot '+par(d)),M('b='+k));
     case 'G05':case 'G06':{
       const same=typ==='G05',B=same?a:-a,L=same?b+k:b+4*a*d,C=same?c-k*d:c-2*a*r*s, X=same?[d]:[r,s];
       const lines=[];

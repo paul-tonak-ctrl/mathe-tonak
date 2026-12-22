@@ -151,8 +151,46 @@ function check(t,quad){
         if(l===1)assert(!sortiert,term);
         return;
       }
-      case 'F08':return [-1,0,1].forEach(x=>eq(v[0]*x*x+v[1]*x+v[2],f(x)));
-      case 'F07':return eq(v,[a,d,e]);
+      case 'F03':case 'F04':case 'F07':case 'F08':case 'F10':case 'F11':case 'F12':case 'F13':case 'F14':{
+        // Bereich F: Punkte, Nullstellen und Terme aus dem gedruckten Text lesen und unabhängig nachrechnen
+        const Z=zahl(q),T=zahl(sol.join('\n')),pts=[...Z.matchAll(/\((-?[\d.]+)\|(-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]]);
+        const zeile=s=>(s.match(/^\$(?:[fg]\(x\)|y)=([^$]+)\$$/)||[])[1],terme=q.split('\n').map(zeile).filter(Boolean);
+        const mit=(t,o)=>wertvon(Object.entries(o).reduce((u,[k,w])=>u.split(k).join('('+w+')'),t)),ende=(i=1)=>wertvon(sol.map(zeile).filter(Boolean).at(-i).split('=').pop());
+        const gleich=(g,h)=>[-2,-1,0,1,3].forEach(x=>eq(g(x),h(x))),wert=(re,u=Z)=>{const m=u.match(re);assert(m,re+' '+u);return wertvon(m[1])(0)};
+        const Nst=()=>[...q.matchAll(/x(?:_[12])?=([^$]+)\$/g)].map(m=>wertvon(m[1])(0)),A=()=>wert(/a=(-?[\d.]+)/);
+        if(typ==='F03'){const [t]=terme,[P]=pts,g=mit(t,{e:v});eq(g(P[0]),P[1]);gleich(ende(),g);if(l===0)assert.equal(t,'x^2+e');return assert.equal(istGanz(P[0]),l<2)}
+        if(typ==='F04'){
+          const [t]=terme;
+          if(l<2){const [P]=pts,alle=[];for(let w=-30;w<=30;w++)if(Math.abs(mit(t,{d:w})(P[0])-P[1])<1e-9)alle.push(w);eq(alle.length,2);
+            if(l===1)return menge(v,alle);assert(!t.includes('+')&&!/^-|^\d/.test(t));return eq(v,q.includes('rechts von')?Math.max(...alle):Math.min(...alle))}
+          const x0=wert(/P\((-?\d+)\|h\)/),G=wertvon(t.split('x').join('('+x0+')').split('d').join('x')),E=v[0];
+          return [['<',E-1],['=',E],['>',E+1]].forEach(([o,h])=>{const n=nullst(w=>G(w)-h).length,z=sol.map(zahl).find(u=>u.startsWith('$h'+o+E+'$'));assert(z,o);assert(z.includes(['kein','ein Wert','zwei'][n]),z)});
+        }
+        if(typ==='F07'){const {xs,ys}=table,g=x=>v[0]*(x-v[1])**2+v[2];xs.forEach((x,i)=>eq(g(x),ys[i]));gleich(ende(),g);
+          if(l===0)return assert(q.includes('Scheitelpunkt ist')&&xs.length===3&&xs.includes(v[1]));
+          if(l===1)return assert(!q.includes('Scheitelpunkt ist')&&xs.length===5&&xs.includes(v[1])&&xs[2]!==v[1]);
+          return assert(!xs.includes(v[1])&&xs.includes(0)&&new Set(ys).size===ys.length)}
+        if(typ==='F08'){const g=ende(),[p,o]=pts;eq(pts.length,2);pts.forEach(([x,y])=>eq(g(x),y));eq(koeff(g)[0],A());eq(v,koeff(g));
+          if(l===0)return eq(p[0],0);if(l===1)return assert(p[0]&&o[0]&&o[0]-p[0]===1);return assert(o[0]-p[0]>=2&&!istGanz(A())&&T.includes('eindeutig'))}
+        if(typ==='F10'){const R=Nst(),g=ende(),dop=q.includes('doppelte'),a0=A();R.forEach(x=>eq(g(x),0));eq(koeff(g)[0],a0);eq(nullst(g).length,dop?1:2);menge(v.slice(1),dop?[R[0],R[0]]:R);eq(v[0],a0);
+          if(l===0)return assert(a0===1&&R.every(istGanz));if(l===1)return assert(a0<0&&R[0]*R[1]<0);return assert(dop||!istGanz(R[0]))}
+        if(typ==='F11'){const R=Nst(),[P]=pts;assert(R.every(Boolean));
+          if(v===false)return assert(l===2&&P[1]===0&&R.includes(P[0])&&T.includes('Nein'));
+          const g=ende();R.forEach(x=>eq(g(x),0));eq(g(P[0]),P[1]);eq(v[0],koeff(g)[0]);assert.equal(P[0]===0,l===0);return assert.equal(T.includes('Ja,'),l===2)}
+        if(typ==='F12'){const x0=wert(/\$x=(-?[\d.]+)\$/),K=l===2?wert(/Gerade \$y=(-?\d+)\$/):0,P=pts.at(-1),g=ende(),[ka,kb]=koeff(g);
+          eq(g(x0),K);eq(-kb/2/ka,x0);eq(g(P[0]),P[1]);eq(v,[ka,x0,K]);gleich(ende(2),g);return assert(q.includes(['doppelte','berührt die $x$-Achse','Gerade'][l]))}
+        if(typ==='F13'){
+          if(l===0){const G=[...q.matchAll(/\$(?:[fg]\(x\)|y)=([^$]+)\$/g)].map(m=>wertvon(m[1])),[S]=pts;eq(G.length,2);G.forEach(g=>{const [ka,kb]=koeff(g);eq(g(S[0]),S[1]);eq(-kb/2/ka,S[0])});eq(v,false);return assert(T.includes('nicht eindeutig'))}
+          if(l===1){const G=sol.map(zeile).filter(Boolean).map(t=>wertvon(t.split('=').pop()));assert(G.length>=2&&Math.abs(G[0](0.37)-G[1](0.37))>1e-9);G.forEach(g=>pts.forEach(([x,y])=>eq(g(x),y)));return assert(pts.every(p=>p[1]===0))}
+          const L=q.split('\n').slice(1);eq(L.length,3);eq(new Set(v).size,3);
+          return L.forEach((z,i)=>{const B=T.split('\n('+(i+1)+')')[1]||T.split('('+(i+1)+')')[1];
+            if(z.includes('Nullstellen')){eq(v[i],'viele');return assert(B.split('\n(')[0].includes('unendlich'))}
+            const [S,P]=[...zahl(z).matchAll(/\((-?[\d.]+)\|(-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]]),a0=(P[1]-S[1])/(P[0]-S[0])**2;eq(v[i],a0?1:0);assert(B.split('\n(')[0].includes(a0?'Genau eine':'keine'))})}
+        // F14
+        const [t]=terme,x0=wert(/\$x=(-?[\d.]+)\$/),L=t.includes('c')?'c':'b';
+        if(v===null||v==='nie'){assert(l===2&&x0===0&&L==='b');const z=mit(t,{b:1})(0);eq(z,mit(t,{b:5})(0));assert.equal(v===null,z===0);return assert(T.includes(v?'gar keine':'nicht bestimmen'))}
+        eq(mit(t,{[L]:v})(x0),0);return assert(l===0?L==='c':L==='b'&&x0!==0);
+      }
       case 'D03':case 'D04':case 'D05':case 'D06':case 'D07':case 'D08':{
         // Brüche in Zahlen umwandeln, dann jeden gedruckten Term auswerten.
         const term=s=>(s.match(/^(?:\(\d\) )?\$(?:(?:[fg]\(x\)|y)?=)?([^$=]*x[^$=]*)\$$/)||[])[1],T=q.split('\n').map(term).filter(Boolean),X=[-2,0,1,3],gleich=(g,h)=>X.every(x=>Math.abs(g(x)-h(x))<1e-6);
@@ -228,9 +266,6 @@ function check(t,quad){
         assert(W.some(x=>x.length<2));
         return W.forEach((x,i)=>{menge(v[i],x);const s=teile()[i];if(!x.length)return assert(/keine Produktform/.test(s.at(-1)));for(const p of s.at(-1).slice(1,-1).split('=').slice(1))gleich(p,G[i])});
       }
-      case 'F10':case 'F11':case 'F12':return eq(v,[a,typ==='F12'?d:r,typ==='F12'?d:s]);
-      case 'F03':return eq(v,f(s)-a*k*k);
-      case 'F04':return v.forEach(x=>eq(a*(s-x)**2+e,f(s)));
       case 'F09':{
         // Nur mit den gedruckten Punkten nachrechnen.
         const p=[...q.replace(/\{,\}/g,'.').matchAll(/[ABC]\(([^|]+)\|([^)]+)\)/g)].map(m=>[+m[1],+m[2]]),X=p.map(u=>u[0]),text=sol.join(' ');
@@ -242,8 +277,6 @@ function check(t,quad){
         assert(q.startsWith('Gibt es'));assert.equal(!!v,!doppelt&&!gerade);assert(!v||v[0]);
         return assert(text.includes(v?'Ja,':'Nein')&&text.includes('denselben')===doppelt&&text.includes('auf einer Geraden. Nein')===(gerade&&!doppelt),text);
       }
-      case 'F13':return eq(v,(q.match(/\|/g)||[]).length===3);
-      case 'F14':return eq(a*d*d+v*d-a*d*d-k*d,0);
       case 'G05':case 'G06':return v.forEach(([x,y])=>{eq(y,f(x));eq(y,typ==='G05'?f(x)+k*(x-d):f(x)-2*a*(x-r)*(x-s))});
       case 'G09':zeilen(sol,[r,s]);return eq(v,[r,s,f(s+1)>f(s)]);
       case 'H02':{
