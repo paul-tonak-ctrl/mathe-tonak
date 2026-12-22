@@ -1,6 +1,6 @@
 /* Prüfbereich: Anschluss für „Quadratische Funktionen“ (Klasse 9).
    Ein Anschluss je Thema, jeder in einer eigenen Funktion, weil alle gen.js den Namen MT benutzen. Er liefert
-   { slug, titel, typen: [{ id, name, bereich, kern }] nach Bereich sortiert, beispiel(id, stufe, tr, zufall), spur(id, stufe) }.
+   { slug, titel, typen: [{ id, name, bereich, kern, stufen }] nach Bereich sortiert (stufen nur, wenn es nicht alle drei gibt), beispiel(id, stufe, tr, zufall), spur(id, stufe) }.
    beispiel: { aufgabe, loesung, skizze, kasten: [ … ], tipp, achtung } als HTML · spur: Text, aus dem der Fingerabdruck entsteht. */
 THEMEN_PRUEFEN.push((function(){
 /*@include themen/quadratische-funktionen/gen.js*/

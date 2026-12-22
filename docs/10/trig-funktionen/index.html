@@ -417,7 +417,7 @@ function themeCtl() {
    Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
    Version 1 hat keinen Buchstaben, damit schon gedruckte Nummern gültig bleiben.
    Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema).
-   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (bisher Quadratische Funktionen, Klasse 9). */
+   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (Quadratische Funktionen Klasse 9, Exponentialfunktionen). */
 const verChar = v => v > 1 ? String.fromCharCode(96 + v) : '';
 function fmtNr(themaId, code, ver) { return themaId + verChar(ver || 1) + '-' + code; }
 function parseNr(s) {

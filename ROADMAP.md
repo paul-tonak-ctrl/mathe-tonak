@@ -16,7 +16,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] **Recherche-Ablage für alle Themen** (22.12.2026) · lokal in `material/recherchen/`, Anleitung dort in `README.md`: Masterprompt 1.3, Prüfung und Übernahme neuer Kataloge, Gesamtmatrix mit 405 Lernzielen aus fünf Themen, Grundlage für Sequenzen
 - [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
-- [ ] **(P)** Kernthemen für Exponentialfunktionen, Lineare Gleichungssysteme und Ableitungen festlegen
+- [x] **Kernthemen für Exponentialfunktionen** (Paul, 22.12.2026): 31 Kerntypen, 57 Zusatz
+- [ ] **(P)** Exponentialfunktionen auf der privaten Prüfseite durchsehen, danach „Arbeite die Liste ab“
+- [ ] **(P)** Kernthemen für Lineare Gleichungssysteme und Ableitungen festlegen
 - [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge bei Exponentialfunktionen, Lineare Gleichungssysteme und Ableitungen, ausgearbeitete Stufen bei Ableitungen
 - [~] **Lineare Funktionen, Kern** (22.12.2026): 25 Kerntypen von Paul bestätigt, 75 Aufgaben mit Lösungsweg im Katalog, nachgerechnet. **(P)** Aufgaben und Stufen durchsehen und freigeben. Danach die vorhandenen Generatoren abgleichen, sechs decken ihren Typ nur teilweise ab (06, 27, 57, 63, 64, 66)
 - [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Gebaut wird erst nach den fünf Themen in der nächsten Zeile.
@@ -123,6 +125,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Auswahl bei Quadratische Funktionen vereinfacht** (21.12.2026): 22 Kerntypen, 66 unter „Weitere Aufgaben“, „Gemischt“ und Bereiche nur aus dem Kern, Hinweis auf den kurzen Test, nach dem Test „Übungsblatt öffnen“. „Achsen ergänzen“ in Experte mit allgemeiner Form statt verschiedener Einheiten. **(P)** Ansehen
 - [x] **„Meine Übersicht“ der Kernthemen** bei Quadratische Funktionen (21.12.2026): sechs Schritte mit je drei Aufgaben, daraus „Mein Übungsblatt“ mit den gewählten Themen (zehnstellige Nummer), Leiste bleibt oben. **(P)** Ausprobieren. Später vielleicht auch als Blatt zum Ausdrucken
 - [x] **Merkliste** bei Quadratische Funktionen (21.12.2026): „Kann ich“ und „Noch üben“ am Blatt, der Test füllt sie mit, Übungsblatt je Thema. Nur auf dem Gerät. **(P)** Ausprobieren, danach auf die übrigen Themen übertragen
+- [x] **Exponentialfunktionen: Kern und Zusatz, „Meine Übersicht“, Merkliste und „Mein Übungsblatt“** (22.12.2026), gemeinsamer Baustein `src/shared/uebersicht.js`. Gemischte Blätter und Bereiche von #6b ziehen nur noch aus dem Kern, ihre alten Nummern zeigen deshalb andere Aufgaben. **(P)** Ausprobieren
 - [ ] Kern und Zusatz auf die übrigen Themen übertragen, je Thema zuerst Pauls Okay zur Kernliste
 - [~] Üben, Verstehen, Testen bei Quadratische Funktionen, Klasse 9 (20.12.2026). **(P)** Überblick, Beispiele und Tipps ansehen
 - [ ] Üben, Verstehen, Testen auf die übrigen Themen übertragen
@@ -136,7 +139,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 ## 5. Funktionen für Lehrkräfte
 
 - [x] **Prüfbereich für alle Generatoren** (Paul, 21.12.2026): private Claude-Seite, am Handy und am PC nutzbar, gebaut für Quadratische Funktionen (Klasse 9). Nutzung steht in `AGENTS.md`
-- [ ] Prüfbereich: die übrigen Themen anschließen (nach Pauls Probe am Handy)
+- [x] Prüfbereich: Exponentialfunktionen angeschlossen (22.12.2026)
+- [ ] Prüfbereich: die übrigen Themen anschließen
 - [ ] **Gruppe A/B**: zwei gleichwertige Blätter auf einen Klick (für Tests und Partnerarbeit)
 - [ ] `.tex`-Export eines erzeugten Blatts
 - [ ] Lehrerseite mit Überblick: alle Themen, Einstellungen, Merkblätter, QR-Codes

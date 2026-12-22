@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Aufgaben prüfen</title>
-<meta name="claude:search" content="Prüfbereich für die Aufgabengeneratoren von mathe-tonak. Zeigt zu jedem Aufgabentyp Beispiele mit Lösung in drei Stufen, die mit „Passt“ oder „Ändern“ bewertet und mit einer Notiz versehen werden. Checkliste, Review, Quadratische Funktionen.">
+<meta name="claude:search" content="Prüfbereich für die Aufgabengeneratoren von mathe-tonak. Zeigt zu jedem Aufgabentyp Beispiele mit Lösung in drei Stufen, die mit „Passt“ oder „Ändern“ bewertet und mit einer Notiz versehen werden. Checkliste, Review, Quadratische Funktionen, Exponentialfunktionen.">
 <link rel="stylesheet" href="katex/katex.min.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10151d);--flaeche:light-dark(#eef2f7,#1a222e);--ink:light-dark(#14171f,#eef1f6);--leise:light-dark(#556072,#a5b0c0);--linie:light-dark(#d3dae4,#303b4b);--blau:light-dark(#22598f,#8dbdf2);--voll:#2a65a8;--gut:light-dark(#14685b,#6fd0bd);--gutv:#14685b;--rot:light-dark(#a83606,#ffa27a);--rotv:#a83606}
@@ -14,6 +14,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:clip}
 button,select,textarea{font:inherit;color:inherit}
 button,select{min-height:44px;border:1px solid var(--linie);border-radius:8px;background:var(--bg);padding:0 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--blau);outline-offset:2px}
 h1{font-size:1.5rem;line-height:1.2;margin:0}h2{font-size:1.4rem;line-height:1.2;margin:0}h3{font-size:1rem;margin:0 0 6px}
 .kopf{padding:16px 0 10px}.kopf p{margin:4px 0 8px;color:var(--leise)}
@@ -96,6 +97,7 @@ label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-h
 const {$,esc}=MTC;
 const THEMEN_PRUEFEN=[];
 /*@include vorschau/pruefen/quadratische-funktionen.js*/
+/*@include vorschau/pruefen/exponential.js*/
 /*@include vorschau/pruefen/seite.js*/
 }
 </script>

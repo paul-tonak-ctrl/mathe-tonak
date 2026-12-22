@@ -4,8 +4,13 @@ var MT = (function(){
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Prozent und Wachstum','Bestände und Raten','Tabellen und Graphen','Ziel durch Probieren','Eigenschaften','Gemischt mit Logarithmus','Logarithmus','Gleichungen lösen'];
 const CNT=[4,6,8,12],VAR=429,types=[],byId={};
+/* Kern (Paul, 22.12.2026) vom Grundlegenden zum Schwierigen: In dieser Reihenfolge kommen die Typen auf das Blatt aus einer eigenen Auswahl.
+   Alles andere steht unter „Weitere Aufgaben“. Die Plätze stecken in der zehnstelligen Blattnummer (wahlNr), nach dem Einfrieren also nicht mehr ändern. */
+const REIHENFOLGE=['A02','A03','A05','A06','B05','B02','B03','A09','B08','B09','C05','E01','E02','G11','G01','G02','F02','G09','C08','D04','D01','D03','E04','F03','F04','F07','F08','F09','G07','G04','G05'];
+/* Übersicht: je Bereich die wichtigsten Typen zum Einschätzen. Block 4 gibt es nur ohne, 7 und 8 nur mit Logarithmus. */
+const UEBERSICHT=['A02','A03','A05','A09','B02','B03','B05','B08','B09','E01','E02','G11','G01','G02','G09','C08','D03','E04','F03','F04','G05','F07','F08','G07'];
 function add(block,id,name,tip,method,trap,film=-1){
-  const t={block,id,name,tip,method,trap,choice:blocks.length+types.length};
+  const t={block,id,name,tip,method,trap,choice:blocks.length+types.length,kern:REIHENFOLGE.includes(id)};
   t.film=film; types.push(t); byId[id]=t;
 }
 add(1,'A01','Absolute und relative Änderung','Welche Zahl war zuerst da?','Ziehe den Anfangswert vom Endwert ab. Teile diese Änderung durch den Anfangswert.','In der Gegenrichtung ändert sich der Grundwert.');
@@ -111,7 +116,22 @@ function previous(code){
 // bleiben als zusätzliche Expertenvarianten für vollständige Blattnummern lesbar.
 byId.F13.nurExperte=true;
 const erlaubt=(t,d)=>!t.nurExperte||d===2;
+/* Zehn Stellen: Blatt aus einer eigenen Auswahl von höchstens MAXWAHL Kerntypen.
+   Nummer der Auswahl (nach Größe, dann nach REIHENFOLGE) · Schwierigkeit · Taschenrechner · Anzahl · 99 Varianten */
+const WVAR=99,MAXWAHL=6;
+const ueber=(n,k)=>{let v=1;for(let i=1;i<=k;i++)v=v*(n-k+i)/i;return n<k?0:v};
+const wahlNr=ids=>{
+  let v=0;for(let k=1;k<ids.length;k++)v+=ueber(REIHENFOLGE.length,k);
+  return ids.map(id=>REIHENFOLGE.indexOf(id)).sort((a,b)=>a-b).reduce((m,p,i)=>m+ueber(p,i+1),v);
+};
+function wahlAus(v){
+  let k=1;while(k<=MAXWAHL&&v>=ueber(REIHENFOLGE.length,k))v-=ueber(REIHENFOLGE.length,k++);
+  if(k>MAXWAHL)return null;
+  const l=[];for(let p=REIHENFOLGE.length-1;k;p--)if(ueber(p,k)<=v){v-=ueber(p,k--);l.unshift(REIHENFOLGE[p])}
+  return l;
+}
 function encode(s){
+  if(s.wahl)return String((((wahlNr(s.wahl)*3+s.d)*2+Number(s.tr))*4+s.c)*WVAR+s.seed%WVAR).padStart(10,'0');
   if(s.choice===byId.F13.choice){
     if(s.d!==2)throw RangeError('Substitution nur in Experte');
     s={...s,d:(2+Math.floor(s.seed/VAR))%3,seed:s.seed%VAR};
@@ -120,6 +140,10 @@ function encode(s){
   return String(cfg*VAR+s.seed).padStart(6,'0');
 }
 function decode(code){
+  if(/^\d{10}$/.test(code)){
+    const v=Math.floor(+code/WVAR),wahl=wahlAus(Math.floor(v/24));
+    return wahl&&{choice:0,wahl,d:Math.floor(v/8)%3,tr:!!(v&4),c:v%4,seed:+code%WVAR};
+  }
   if(!/^\d{6}$/.test(code)||+code>=(blocks.length+types.length)*24*VAR)return null;
   const v=Math.floor(+code/VAR);
   const s={choice:Math.floor(v/24),d:Math.floor(v/8)%3,tr:!!(v&4),c:v%4,seed:+code%VAR};
@@ -511,24 +535,30 @@ function context(R,l,tr,H){
 }
 /* Bereiche der gemischten Blätter: 0 ohne, 6 mit Logarithmus */
 const MIX={0:[1,2,3,4],6:[1,2,3,5,7,8]};
-function poolFor(b,d=2,pool=types){return pool.filter(t=>erlaubt(t,d)&&(MIX[b]?MIX[b].includes(t.block):t.block===b))}
+/* Gemischt und Bereiche ziehen nur aus dem Kern */
+function poolFor(b,d=2,pool=types.filter(t=>t.kern)){return pool.filter(t=>erlaubt(t,d)&&(MIX[b]?MIX[b].includes(t.block):t.block===b))}
 const allTypes=types;
 function makeSheet(s){
-  const types=s.previous?alt:allTypes;
-  const code=s.previous||encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set();
-  const single=types[s.choice-blocks.length],mix=MIX[s.choice];
+  const types=s.previous?alt:allTypes,pool=s.previous?alt:types.filter(t=>t.kern);
+  // Eigene Auswahl: jeder Typ mindestens einmal
+  const code=s.previous||encode(s),R=TT.makeRng(+code),n=s.wahl?Math.max(CNT[s.c],2*s.wahl.length):CNT[s.c],groups=[],seen=new Set();
+  const single=types[s.choice-blocks.length],mix=!s.wahl&&MIX[s.choice];
   // Ab acht Aufgaben auf etwa jedem zweiten gemischten Blatt eine Situation in vier Teilen.
   const story=mix&&n>=8&&R.f()<.5,size=n/2-(story?2:0);
   let order=[];
-  if(mix){
+  if(s.wahl){
+    const l=REIHENFOLGE.filter(id=>s.wahl.includes(id));
+    while(order.length<size)order.push(byId[l[order.length%l.length]]);
+    order.sort((x,y)=>REIHENFOLGE.indexOf(x.id)-REIHENFOLGE.indexOf(y.id));
+  }else if(mix){
     // Reihum aus jedem Bereich ein Typ, damit kein Bereich ein Blatt beherrscht.
     const areas=R.shuffle(mix.slice());
     // Mit Logarithmus gehört immer eine Exponentialgleichung dazu.
     if(s.choice===6)areas.sort((u,v)=>(v===8)-(u===8));
-    for(let i=0;i<size;i++)order.push(R.pick(types.filter(t=>erlaubt(t,s.d)&&t.block===areas[i%areas.length]&&!order.includes(t)&&(s.previous||i!==0||s.choice!==6||['F08','G07','F09','G10','F14'].includes(t.id)))));
+    for(let i=0;i<size;i++)order.push(R.pick(pool.filter(t=>erlaubt(t,s.d)&&t.block===areas[i%areas.length]&&!order.includes(t)&&(s.previous||i!==0||s.choice!==6||['F08','G07','F09','G10','F14'].includes(t.id)))));
   }else{
-    const pool=single?[single]:poolFor(s.choice,s.d,types);
-    while(order.length<size)order.push(...R.shuffle(pool.slice()));
+    const own=single?[single]:poolFor(s.choice,s.d,pool);
+    while(order.length<size)order.push(...R.shuffle(own.slice()));
     order.length=size;
   }
   order.sort((u,v)=>u.block-v.block);
@@ -551,6 +581,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,poolFor,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N};
+return {previous,types,byId,blocks,poolFor,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N};
 })();
 if(typeof module!=='undefined')module.exports=MT;

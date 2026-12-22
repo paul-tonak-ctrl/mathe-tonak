@@ -10,6 +10,8 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -41,21 +43,26 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+  <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
+  <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
   <h3>Kennst du den Logarithmus schon?</h3><div class="seg" id="sU"></div>
-  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
-  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div></details>
+  <div data-m="p" class="anz"><h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
-  <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
+  <div data-m="p" class="anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
-  <div class="msg" id="mOpen"></div>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="15" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <div class="msg" id="mOpen"></div></div>
 </aside>
 
 <main>
+<section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -69,9 +76,10 @@
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Plus oder mal?</button><button>Grenze erreichen</button><button>Kurve verändern</button><button>Was ist der Logarithmus?</button><button>Verdopplung und Halbwertszeit</button><button>Zwei Prognosen</button><button>Zwei Wachstumsmodelle</button><button>Umkehrgraph</button><button>Zinseszins</button></div>
 /*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -91,6 +99,7 @@
 </script>
 <script>
 /*GEN*/
+/*@include shared/merken.js*/
 </script>
 <script>
 {
@@ -101,7 +110,7 @@ const NR=()=>MTC.fmtNr(THEMA,sheet.code,st.previous?1:VER);  // z. B. 3-482193
 const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1|−2) ohne Lücke vor dem Minus
   {throwOnError:false})}catch(e){return esc(t)}};
 /* Text mit $Formeln$; „y-Achse“ und „$40$ €“ werden am Zeilenende nicht getrennt */
-const fest=s=>esc(s).replaceAll('＄','$').replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ €/g,'\u00a0€');
+const fest=s=>esc(s).replaceAll('＄','$').replace(/\b([xy])-(?=[A-Z])/g,'$1-\u2060').replace(/ ([€%])/g,'\u00a0$1');
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span style="white-space:nowrap">${K(p)}\u00a0€</span>`:K(p)):fest(i?p.replace(/^ €/,''):p)).join('');
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-exponential10-2';
@@ -114,8 +123,8 @@ try{
   }
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
-const block=()=>single()?.block||st.choice;
-const title=()=>single()?.name||MT.blocks[st.choice];
+const block=()=>st.wahl?-1:single()?.block||st.choice;      // -1: Blatt aus einer eigenen Auswahl
+const title=()=>st.wahl?'Mein Übungsblatt':single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/exponential/kasten.js*/
 for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
@@ -123,19 +132,20 @@ for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
 function controls(){
   if(single()?.nurExperte&&st.d!==2)st.choice=single().block;
   // Gemischt gibt es mit und ohne Logarithmus, „Ziel durch Probieren“ nur ohne. Die übrigen Bereiche gehören zu beiden.
-  if(block()>=6)log=true;else if(!(block()%4))log=false;
-  seg('sU',['Noch nicht','Ja'],()=>+log,i=>{log=!!i;st.choice=i?6:0;regen()});
+  const da=st.wahl?st.wahl.map(id=>MT.byId[id].block):[block()];
+  if(da.some(b=>b>=6))log=true;else if(da.some(b=>!(b%4)))log=false;
+  seg('sU',['Noch nicht','Ja'],()=>+log,i=>{const e=ueS===ueN();log=!!i;delete st.wahl;st.choice=i?6:0;ueS=e?ueN():0;regen()});
   auswahl((log?[6,1,2,3,5,7,8]:[0,1,2,3,4,5]).map(i=>[i,i===6?'Gemischt':MT.blocks[i]]));
   seg('sD',DIFF,()=>st.d,i=>{if(single()?.nurExperte&&i!==2)st.choice=single().block;st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl;
+  $('anl').checked=anl;wegCtl();
 }
 function regen(){
   view='A';delete st.previous;st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl,log}))}catch(e){}
-  controls();build();
+  controls();if(weg==='u')uebersicht();else build();
 }
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
@@ -184,7 +194,7 @@ function growers(it,extra){
 }
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
-  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div><div class="info">Falls nötig erst am Ende auf zwei Nachkommastellen runden.</div>`+
+  return `<h1>${esc(st.choice||st.wahl?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div><div class="info">Falls nötig erst am Ende auf zwei Nachkommastellen runden.</div>`+
     (anl?kastenHTML():'');
 }
 function itemHTML(it){
@@ -213,7 +223,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
@@ -227,6 +237,7 @@ function applyView(){
 /*@include shared/animation-laden.js*/
 /*@include shared/skizze.js*/
 /*@include themen/exponential/skizzen.js*/
+const skizzeZu=skizzeE,aufgabentext=t=>(t.story?t.story+'\n':'')+t.q;
 function helpFig(t,done){
   const s=skizzeE(t,done);if(s)return MTH.figHTML(s.svg)+(done&&s.schluss?'<p>'+s.schluss+'</p>':'');
   if(!t.graph)return t.table?MTH.figHTML('',null,tableHTML(t,done)):'';
@@ -244,7 +255,7 @@ function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=filmOf(t);
-  return {head:text((t.story?t.story+'\n':'')+t.q),typ:b.name+' · '+DIFF[st.d],
+  return {head:text(aufgabentext(t)),typ:b.name+' · '+DIFF[st.d],
     skizze:skizzeE(t)&&(()=>{const s=skizzeE(t);return MTH.figHTML(s.svg)+s.text}),
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
@@ -257,7 +268,7 @@ function helpView(x){
       }return u;
     },
     ex:u=>text(u.q)+helpFig(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
-    exShown:bind,whole:()=>{st.choice=b.choice;regen()},
+    exShown:bind,whole:()=>{delete st.wahl;st.choice=b.choice;regen()},
     animT:films[i]?.textContent,anim:i<0?null:el=>mount(el,i)};
 }
 function sheetClick(e,x){
@@ -267,8 +278,25 @@ function sheetClick(e,x){
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
-$('neu').onclick=regen;
+/* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät. In einer Situation mit vier Teilen zählt je Aufgabe der Kerntyp, der zur Antwort auf die Logarithmus-Frage passt. */
+const merkTyp=g=>g.title&&g.items.map(t=>MT.byId[t.typ]).find(b=>b.kern&&!(log&&b.block===4))?.id||g.typ;
+MTM.init({key:MERK+'-merkliste',gueltig:(typ,d)=>!!MT.byId[typ]&&(d===2||!MT.byId[typ].nurExperte),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
+  gruppen:()=>sheet.groups.map((g,i)=>({typ:merkTyp(g),d:st.d,n:i+1,titel:MT.byId[merkTyp(g)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)}});
+/* Bereiche der Seite: p Übungsblatt, u Meine Übersicht. data-m an einem Element nennt die Bereiche, in denen es zu sehen ist. Verstehen und Testen fehlen hier noch. */
+let weg='p';
+const ueBereiche=()=>log?[1,2,3,5,7,8]:[1,2,3,4,5],ueTest=null;
+/*@include shared/uebersicht.js*/
+function wegCtl(){seg('sWeg',['Üben','Meine Übersicht'],()=>+(weg==='u'),i=>i?ueStart():geh('p'))}
+function geh(w){
+  if(w===weg)return;
+  if(weg==='p')MTH.close();
+  weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
+  controls();if(w==='p')build();else uebersicht();
+  if(scrollY>200)scrollTo(0,0);
+}
+const AUF=location.search;
 /*@include shared/blatt-oeffnen.js*/
+if(new URLSearchParams(AUF).get('weg')==='uebersicht')ueStart();
 }
 </script>
 </body>

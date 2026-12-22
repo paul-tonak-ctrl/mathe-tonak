@@ -132,7 +132,6 @@ module.exports=function(){
     assert.throws(()=>MT.makeSheet({choice:sub.choice,d,tr:true,c:0,seed:1}),/Experte/);
     for(const choice of [0,6,8])assert(!MT.poolFor(choice,d).includes(sub));
   }
-  assert(MT.poolFor(8,2).includes(sub));
   for(let i=0;i<1e6;i++){
     const code=String(i).padStart(6,'0'),s=MT.decode(code);
     if(s?.choice===sub.choice)eq(s.d,2);
@@ -153,5 +152,35 @@ module.exports=function(){
     if([0,6].includes(choice)&&!sheet.groups.some(g=>g.title)&&c<2)assert.equal(new Set(sheet.groups.map(g=>MT.byId[g.typ].block)).size,sheet.groups.length);
     for(const g of [...sheet.grund,...sheet.mehr])for(const x of g.items){assert.equal(TT.check(x),'');count++}
   }
+  // Kern und Zusatz: Gemischt und Bereiche nur aus dem Kern (außer der Situation in vier Teilen), jeder Typ einzeln wählbar.
+  const kern=MT.types.filter(t=>t.kern),OHNE=[1,2,3,4,5],MIT=[1,2,3,5,7,8];
+  assert.equal(kern.length,31);assert(kern.every(t=>!t.nurExperte));
+  assert.deepEqual(MT.REIHENFOLGE.slice().sort(),kern.map(t=>t.id).sort());
+  for(const b of new Set([...OHNE,...MIT])){assert(kern.filter(t=>t.block===b).length>=4);assert(MT.UEBERSICHT.filter(id=>MT.byId[id].block===b).length>=3)}
+  assert(MT.UEBERSICHT.every(id=>MT.byId[id].kern));
+  assert.deepEqual(MT.UEBERSICHT.map(id=>MT.byId[id].block),MT.UEBERSICHT.map(id=>MT.byId[id].block).sort((a,b)=>a-b));
+  const da={0:new Set(),6:new Set()};
+  for(const choice of [0,1,2,3,4,5,6,7,8])for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(let seed=0;seed<60;seed++){
+    const g=MT.makeSheet({choice,d,c,tr:!!(seed%2),seed}).groups.filter(g=>!g.title);
+    assert(g.every(g=>MT.byId[g.typ].kern));if(da[choice])g.forEach(g=>da[choice].add(g.typ));
+    if(choice===6)assert(g.some(g=>['F08','F09','G07'].includes(g.typ)));count++;
+  }
+  // F07 geht ohne Logarithmus. Der Platz für „Gleichungen lösen“ ist in „Gemischt“ aber für eine Gleichung mit Logarithmus reserviert.
+  for(const [choice,B] of [[0,[1,2,3,4]],[6,MIT]])assert.deepEqual([...da[choice]].sort(),kern.filter(t=>B.includes(t.block)&&t.id!=='F07').map(t=>t.id).sort());
+  // Ohne Logarithmus darf ihn kein Kerntyp der Bereiche 1 bis 5 brauchen.
+  for(const t of kern.filter(t=>t.block<6))for(let d=0;d<3;d++)for(let i=0;i<40;i++){const x=MT.oneTask(t.id,d,!!(i%2),i);assert(!/log|\\ln/i.test([x.q,...x.sol].join()),t.id)}
+  // Blatt aus eigener Auswahl: Nummer hin und zurück, jeder gewählte Typ kommt vor, sonst keiner.
+  let z=1;const zz=n=>(z=z*48271%2147483647)%n,N=MT.REIHENFOLGE.length;
+  for(let k=0;k<1500;k++){
+    const m=1+zz(MT.MAXWAHL),l=new Set();while(l.size<m)l.add(MT.REIHENFOLGE[zz(N)]);
+    const s={choice:0,wahl:MT.REIHENFOLGE.filter(id=>l.has(id)),d:zz(3),tr:!!zz(2),c:zz(4),seed:zz(99)},sheet=MT.makeSheet(s);
+    assert(/^\d{10}$/.test(sheet.code));assert.deepEqual(MT.decode(sheet.code),s);assert.deepEqual(MT.makeSheet(MT.decode(sheet.code)),sheet);
+    assert.deepEqual([...new Set(sheet.groups.map(g=>g.typ))].sort(),s.wahl.slice().sort());eq(sheet.groups.length,Math.max(MT.CNT[s.c]/2,m));
+    for(const g of sheet.groups)for(const t of g.items)verify(t);
+  }
+  // Jede Auswahl hat genau eine Nummer: alle Plätze der Reihe nach.
+  let platz=0;for(;;platz++){const code=String(platz*24*99).padStart(10,'0'),s=MT.decode(code);if(!s)break;if(MT.encode(s)!==code)assert.fail(code);count++}
+  let alle=0,v=1;for(let k=1;k<=MT.MAXWAHL;k++){v=v*(N-k+1)/k;alle+=v}
+  eq(platz,alle);eq(MT.decode('9999999999'),null);eq(MT.previous('0000000001'),null);
   return {name:'Exponentialfunktionen',count,bad};
 };
