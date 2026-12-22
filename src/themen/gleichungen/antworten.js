@@ -72,7 +72,7 @@ function texte(x, t, F, s) {
   case 'teilen': return { tipp: 'Steht $' + pot(f.n) + '$ schon allein? Schau auf die Zahl davor.', erkl: 'Nach dem Umstellen steht da: ' + umgestellt(f) + '\nTeile noch beide Seiten durch $' + zahl(f.a) + '$.' };
   case 'wurzel': return { tipp: 'Du hast $' + pot(f.n) + '$ ausgerechnet. Gesucht ist aber $x$.', erkl: 'Du bist bei ' + allein(f) + '.\nZiehe jetzt noch die ' + wurzelname(f.n) + '.' };
   case 'negativ': return { tipp: 'Kann ein Quadrat negativ sein?', erkl: (f ? 'Aus ' + tex(f) + ' wird ' + allein(f) + '.' : 'Für einen Wert von $u$ steht da: $x^2 = ' + String(Math.round(x.u * 100) / 100).replace('.', '{,}') + '$.') + '\nEine Zahl mal sich selbst ist nie negativ. Hier gibt es also keine Lösung.' };
-  case 'ungerade': return { tipp: 'Die Hochzahl ist ungerade. Mache die Probe mit beiden Vorzeichen.', erkl: 'Bei $x^' + x.n + '$ gibt es nur eine Lösung.\nMinus mal minus mal minus ergibt minus. Das Vorzeichen bleibt also gleich.' };
+  case 'ungerade': return { tipp: 'Der Exponent ist ungerade. Mache die Probe mit beiden Vorzeichen.', erkl: 'Bei $x^' + x.n + '$ gibt es nur eine Lösung.\nMinus mal minus mal minus ergibt minus. Das Vorzeichen bleibt also gleich.' };
   case 'plusminus': return { tipp: 'Beim Wurzelziehen kann es zwei Lösungen geben. Hast du beide?', erkl: 'Bei $x^2$ passt immer auch die negative Zahl, denn minus mal minus ergibt plus.\nBeispiel: $3^2 = 9$ und $(-3)^2 = 9$.' };
   case 'null': return { tipp: 'Du hast $x$ ausgeklammert. Welche Lösung liefert dieser Faktor vor der Klammer?', erkl: 'Ausgeklammert steht da: $0 = ' + M.ptex(F[0].p) + ' \\cdot (' + M.ptex(F[1].p) + ')$\nEin Produkt ist $0$, wenn ein Faktor $0$ ist. Das gilt auch für den Faktor vor der Klammer.\nTeile deshalb nie durch $x$.' };
   case 'pqteil': return { tipp: 'Einen Teil der Aufgabe löst du mit der pq-Formel. Prüfe dort die Vorzeichen.', erkl: 'Diese Gleichung löst du mit der pq-Formel:\n' + tex(f) + '\nHier ist $p = ' + zahl((f.p[1] || M.F(0)).div(f.p[2])) + '$ und $q = ' + zahl(f.p[0].div(f.p[2])) + '$.' };
@@ -134,7 +134,7 @@ function pruefe(t, tr, anzahl, ein) {
 }
 
 /* was nach einem Test zu üben ist */
-var UEBEN = { vorz: 'Vorzeichen beim Umstellen', teilen: 'Durch die Zahl vor dem $x$ teilen', wurzel: 'Am Ende die Wurzel ziehen', negativ: 'Wann es keine Lösung gibt: Ein Quadrat ist nie negativ', ungerade: 'Bei einer ungeraden Hochzahl gibt es nur eine Lösung',
+var UEBEN = { vorz: 'Vorzeichen beim Umstellen', teilen: 'Durch die Zahl vor dem $x$ teilen', wurzel: 'Am Ende die Wurzel ziehen', negativ: 'Wann es keine Lösung gibt: Ein Quadrat ist nie negativ', ungerade: 'Bei einem ungeraden Exponenten gibt es nur eine Lösung',
   plusminus: 'Beim Wurzelziehen an plus und minus denken', null: 'Nach dem Ausklammern die Lösung $x = 0$ nicht vergessen', pqteil: 'Die pq-Formel in einem Faktor anwenden', zurueck: 'Nach der Substitution von $u$ zurück zu $x$ rechnen' };
 var ALLGEMEIN = { N: 'Jeden Faktor einzeln $= 0$ setzen', U: '$x$ Schritt für Schritt allein auf eine Seite bringen', A: '$x$ ausklammern und beide Faktoren $= 0$ setzen', S: '$u$ für $x^2$ einsetzen und die neue Gleichung lösen' };
 var ueben = function (verf, art) { return verf === 'P' ? PQ.UEBEN[art] || PQ.UEBEN.sonst : UEBEN[art] || ALLGEMEIN[verf]; };

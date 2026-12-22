@@ -323,7 +323,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 .pg svg.ks{display:block}
 .pg .ft{position:absolute;left:20mm;right:20mm;bottom:7mm;font-size:8pt;color:#777;text-align:center}
 @media print{@page{size:A4;margin:0}body{margin:0;background:#fff}.pg{page-break-after:always;break-after:page}}
-/* Polynomdivision: Raster, Spalte = Hochzahl; abgezogene Teile unterstrichen */
+/* Polynomdivision: Raster, Spalte = Exponent; abgezogene Teile unterstrichen */
 .pg .ls>div.pd{display:grid;justify-content:start;row-gap:.5mm;margin-bottom:calc(var(--lg,.8mm) + 1mm)}
 .pg .pd>span{text-align:right;padding:0 0 0 1mm;white-space:nowrap}
 .pg .pd>span.u{border-bottom:.6pt solid currentColor}
@@ -1113,7 +1113,7 @@ function parse(s) {
   var r = eq(); if (p < T.length) throw new Error('Rest in ' + s);
   return (cache[s] = r);
 }
-function tx(a, e) {               // e = in einer Hochzahl (kleine Brüche)
+function tx(a, e) {               // e = in einem Exponenten (kleine Brüche)
   switch (a.t) {
     case 'n': return a.v.replace('.', '{,}');
     case 'v': return a.v;
@@ -1168,7 +1168,7 @@ function mono(c, m) {
 }
 function sqr(t) { return /^[a-z0-9]$|^\d+$/.test(t) ? t + '^{2}' : '(' + t + ')^{2}'; }
 
-/* ---------- Polynome in mehreren Variablen (auch negative Hochzahlen) ---------- */
+/* ---------- Polynome in mehreren Variablen (auch negative Exponenten) ---------- */
 function clean(m) { var r = {}; for (var k in m) if (m[k]) r[k] = m[k]; return r; }
 function key(m) { return Object.keys(m).filter(function (k) { return m[k]; }).sort().map(function (k) { return k + m[k]; }).join(','); }
 function add1(p, c, m) { var k = key(m); c = F.of(c); if (p[k]) { p[k].c = p[k].c.add(c); if (p[k].c.isZero()) delete p[k]; } else if (!c.isZero()) p[k] = { c: c, m: clean(m) }; }
@@ -1192,7 +1192,7 @@ function L2(a, v, b, w) { var m = {}, n = {}; m[v] = 1; n[w] = 1; return Poly([[
 function M(v, e) { var m = {}; m[v] = e === undefined ? 1 : e; return m; }
 /* Ausmultiplizieren „jeder mit jedem“: alle Produkte als Summanden, in der Reihenfolge des Rechnens */
 function expand(P, Q) { var out = []; terms(P).forEach(function (a) { terms(Q).forEach(function (b) { out.push(mono(a.c.mul(b.c), mmul(a.m, b.m))); }); }); return S(out); }
-/* Ergebnis ohne negative Hochzahlen: Bruch aus Zähler- und Nennermonom */
+/* Ergebnis ohne negative Exponenten: Bruch aus Zähler- und Nennermonom */
 function fm(c, m) {
   c = F.of(c); var up = {}, dn = {};
   for (var k in m) { if (m[k] > 0) up[k] = m[k]; else if (m[k] < 0) dn[k] = -m[k]; }
@@ -1527,7 +1527,7 @@ G.T9 = function (R, d, o) {
   return { qs: '(' + P(v, x1) + ')^{' + x2 + '} : (' + P(v, y1) + ')^{' + y2 + '}', ss: [P(v, x1 * x2) + ' : ' + P(v, y1 * y2), v + '^{' + x1 * x2 + ' - ' + y1 * y2 + '}', P(v, x1 * x2 - y1 * y2)] };
 };
 
-/* T10 Negative Hochzahlen und Hochzahl 0 */
+/* T10 Negative Exponenten und Exponent 0 */
 G.T10 = function (R, d, o) {
   var V = variant(o, 4), v = v1(R, o), pw = v2(R, o), w = pw[0] === v ? pw[1] : pw[0], k, n, a, b, K;
   if (d === 0) {
@@ -1590,7 +1590,7 @@ G.T11 = function (R, d, o) {
   return { qs: 'sqrt(' + a + ') : sqrt(' + b + ')', ss: ['sqrt(' + a + ' : ' + b + ')', 'sqrt(' + cq + ')', rs(f[0], f[1])].filter(function (x, i, arr) { return arr.indexOf(x) === i; }) };
 };
 
-/* T12 Gebrochene Hochzahlen: Wurzeln und Potenzen */
+/* T12 Gebrochene Exponenten: Wurzeln und Potenzen */
 function rt(n, x) { return n === 2 ? 'sqrt(' + x + ')' : 'root(' + n + ', ' + x + ')'; }
 function ex(f) { f = F.of(f); return f.isInt() ? String(f.n) : fs(f); }
 function pv(v, f) { f = F.of(f); return f.eq(1) ? v : v + '^{' + ex(f) + '}'; }
@@ -1713,7 +1713,7 @@ FF.kuerzen = function (R, d, o) {          // aus Summen gekürzt
 FF.malhoch = function (R, d, o) {          // x^a · x^b = x^{a·b}
   var v = v1(R, o), a = R.int(2, 4), b = R.int(2, 5), c = R.int(2, 4);
   return { qs: '(' + v + '^{' + a + '})^{2} * ' + v + '^{' + b + '}', ws: [v + '^{' + 2 * a + '} * ' + v + '^{' + b + '}', v + '^{' + 2 * a * b + '}'], bad: 1,
-    rs: [v + '^{' + 2 * a + '} * ' + v + '^{' + b + '}', v + '^{' + 2 * a + ' + ' + b + '}', v + '^{' + (2 * a + b) + '}'], why: 'Beim Malnehmen gleicher Basen werden die Hochzahlen addiert, nicht malgenommen.' };
+    rs: [v + '^{' + 2 * a + '} * ' + v + '^{' + b + '}', v + '^{' + 2 * a + ' + ' + b + '}', v + '^{' + (2 * a + b) + '}'], why: 'Beim Malnehmen gleicher Basen werden die Exponenten addiert, nicht malgenommen.' };
 };
 FF.klhoch = function (R, d, o) {           // (k x^a)^n = k x^{an}
   var v = v1(R, o), k = R.int(2, 5), a = R.int(2, 4), n = R.int(2, 3), K = Math.pow(k, n);
@@ -1723,7 +1723,7 @@ FF.klhoch = function (R, d, o) {           // (k x^a)^n = k x^{an}
 FF.neghoch = function (R, d, o) {          // k^{-n} = -k^n
   var k = R.int(2, 5), n = R.int(2, 3), K = Math.pow(k, n), c = R.int(1, 5);
   return { qs: S(k + '^{-' + n + '}', String(c)), ws: [S(String(-K), String(c)), String(c - K)], bad: 0,
-    rs: [S('frac(1, ' + K + ')', String(c)), fs(F(1, K).add(c))], why: 'Eine negative Hochzahl macht die Zahl nicht negativ: $' + k + '^{-' + n + '} = \\frac{1}{' + K + '}$.' };
+    rs: [S('frac(1, ' + K + ')', String(c)), fs(F(1, K).add(c))], why: 'Ein negativer Exponent macht die Zahl nicht negativ: $' + k + '^{-' + n + '} = \\frac{1}{' + K + '}$.' };
 };
 FF.wurzelplus = function (R, d, o) {       // √(a + b) = √a + √b
   var t = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 6, 10], [12, 5, 13]]), k = d ? R.int(1, 2) : 1, p = t[0] * k, q = t[1] * k, r = t[2] * k;
@@ -1753,9 +1753,9 @@ var TYPES = [
   { id: 'T7', b: 2, name: 'Binomische Formeln rückwärts', title: 'Schreibe als Produkt.', gap: 'Fülle die Lücken.' },
   { id: 'T8', b: 3, name: 'Bruchterme', title: 'Vereinfache.', t2: 'Vereinfache und gib die Definitionsmenge an.', wide: [false, true, true] },
   { id: 'T9', b: 4, name: 'Potenzgesetze', title: 'Vereinfache mit den Potenzgesetzen.' },
-  { id: 'T10', b: 4, name: 'Negative Hochzahlen', title: 'Vereinfache. Schreibe ohne negative Hochzahlen.' },
+  { id: 'T10', b: 4, name: 'Negative Exponenten', title: 'Vereinfache. Schreibe ohne negative Exponenten.' },
   { id: 'T11', b: 4, name: 'Wurzelgesetze', title: 'Vereinfache. Ziehe die Wurzel, so weit es geht.' },
-  { id: 'T12', b: 4, name: 'Gebrochene Hochzahlen', title: 'Schreibe als Potenz bzw. als Wurzel und vereinfache.' },
+  { id: 'T12', b: 4, name: 'Gebrochene Exponenten', title: 'Schreibe als Potenz bzw. als Wurzel und vereinfache.' },
   { id: 'T13', b: 5, name: 'Termwerte berechnen', title: 'Berechne den Termwert.', t2: 'Setze ein und vereinfache.', wide: [true, true, true] }
 ];
 var TIDX = {}; TYPES.forEach(function (t, i) { TIDX[t.id] = i; });
@@ -1763,19 +1763,19 @@ var BEREICHE = ['Gemischt', 'Terme', 'Binomische Formeln', 'Brüche', 'Potenzen 
 
 var EXPL = {
   T1: { e: 'Rechnen mit Brüchen: Punkt vor Strich, Klammern zuerst.', s: ['Plus und minus: Auf den Hauptnenner erweitern, dann die Zähler zusammenrechnen.', 'Mal: Zähler mal Zähler, Nenner mal Nenner.', 'Geteilt: Mit dem Kehrwert malnehmen, z. B. $\\frac{3}{4} : \\frac{2}{5} = \\frac{3}{4} \\cdot \\frac{5}{2}$.', 'Am Ende kürzen.'], a: 'Nenner werden nie addiert: $\\frac{1}{2} + \\frac{1}{3} = \\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}$.' },
-  T2: { e: 'Nur gleiche Sorten lassen sich zusammenfassen.', s: ['Gleiche Sorten suchen: $x^2$ zu $x^2$, $x$ zu $x$, $ab$ zu $ab$, Zahl zu Zahl.', 'Die Zahlen davor zusammenrechnen, das Vorzeichen gehört dazu.', 'Ordnen: höchste Hochzahl zuerst, Buchstaben alphabetisch.'], a: '$x^2$ und $x$ sind verschiedene Sorten: $3x^2 + 2x$ bleibt so stehen. $ba$ ist dasselbe wie $ab$.' },
+  T2: { e: 'Nur gleiche Sorten lassen sich zusammenfassen.', s: ['Gleiche Sorten suchen: $x^2$ zu $x^2$, $x$ zu $x$, $ab$ zu $ab$, Zahl zu Zahl.', 'Die Zahlen davor zusammenrechnen, das Vorzeichen gehört dazu.', 'Ordnen: höchster Exponent zuerst, Buchstaben alphabetisch.'], a: '$x^2$ und $x$ sind verschiedene Sorten: $3x^2 + 2x$ bleibt so stehen. $ba$ ist dasselbe wie $ab$.' },
   T3: { e: 'Ein Faktor vor der Klammer wird mit jedem Summanden in der Klammer malgenommen.', s: ['Den Faktor vor der Klammer mit jedem Summanden malnehmen.', 'Auf die Vorzeichen achten.', 'Bei mehreren Klammern: innen anfangen.', 'Gleiche Sorten zusammenfassen.'], a: 'Steht ein Minus vor der Klammer, dreht sich jedes Vorzeichen in der Klammer um: $-(x - 3) = -x + 3$.' },
   T4: { e: 'Zwei Klammern: Jeder Summand der ersten Klammer wird mit jedem Summanden der zweiten malgenommen.', s: ['Ersten Summanden der ersten Klammer mit jedem Summanden der zweiten malnehmen.', 'Dann den zweiten Summanden der ersten Klammer genauso.', 'Gleiche Sorten zusammenfassen.'], a: 'Bei $(x + 3)(x - 2)$ entstehen vier Produkte: $x^2 - 2x + 3x - 6$.' },
-  T5: { e: 'Ausklammern ist das Gegenteil von Klammern auflösen.', s: ['Den größten gemeinsamen Teiler der Zahlen suchen.', 'Die kleinste Hochzahl jeder Variablen suchen, die in allen Summanden vorkommt.', 'Beides vor die Klammer schreiben. In der Klammer steht, was übrig bleibt.', 'Probe: Klammer wieder auflösen.'], a: 'In der Klammer darf nichts Gemeinsames mehr stehen. Kommt der Faktor genau einmal vor, bleibt eine $1$: $3x + 3 = 3(x + 1)$.' },
+  T5: { e: 'Ausklammern ist das Gegenteil von Klammern auflösen.', s: ['Den größten gemeinsamen Teiler der Zahlen suchen.', 'Den kleinsten Exponenten jeder Variablen suchen, die in allen Summanden vorkommt.', 'Beides vor die Klammer schreiben. In der Klammer steht, was übrig bleibt.', 'Probe: Klammer wieder auflösen.'], a: 'In der Klammer darf nichts Gemeinsames mehr stehen. Kommt der Faktor genau einmal vor, bleibt eine $1$: $3x + 3 = 3(x + 1)$.' },
   T6: { e: 'Die binomischen Formeln sparen das Ausmultiplizieren.', s: ['Passende Formel suchen:\n$(a + b)^2 = a^2 + 2ab + b^2$\n$(a - b)^2 = a^2 - 2ab + b^2$\n$(a + b)(a - b) = a^2 - b^2$', '$a$ und $b$ bestimmen.', 'Einsetzen und ausrechnen. Bei $(2x)^2$ wird auch die $2$ quadriert.'], a: 'Den mittleren Summanden $2ab$ nicht vergessen: $(x + 3)^2 \\neq x^2 + 9$.' },
   T7: { e: 'Hier geht die binomische Formel rückwärts: Aus einer Summe wird ein Produkt.', s: ['Gibt es einen gemeinsamen Faktor? Dann zuerst ausklammern.', 'Zwei Quadrate mit Minus dazwischen: $a^2 - b^2 = (a + b)(a - b)$.', 'Drei Summanden: $a$ und $b$ sind die Wurzeln der Quadrate. Prüfen, ob der mittlere Summand $2ab$ ist.'], a: 'Passt $2ab$ nicht, ist es kein Quadrat einer Klammer.' },
   T8: { e: 'Bruchterme rechnet man wie Brüche mit Zahlen.', s: ['Kürzen geht nur bei Produkten: Zähler und Nenner zuerst als Produkt schreiben (ausklammern, binomische Formeln).', 'Plus und minus: auf den Hauptnenner erweitern.', 'Mal: Zähler mal Zähler, Nenner mal Nenner. Geteilt: mit dem Kehrwert malnehmen.', 'Definitionsmenge: Alle Zahlen, für die ein Nenner $0$ wird, gehören nicht dazu.'], a: 'Aus Summen kürzen nur die Dummen: $\\frac{x + 3}{3}$ ist nicht $x$.' },
-  T9: { e: 'Potenzgesetze gelten für Potenzen mit derselben Basis oder derselben Hochzahl.', s: ['Mal: Hochzahlen addieren, $a^m \\cdot a^n = a^{m + n}$.', 'Geteilt: Hochzahlen subtrahieren, $a^m : a^n = a^{m - n}$.', 'Potenz einer Potenz: Hochzahlen malnehmen, $(a^m)^n = a^{m \\cdot n}$.', 'Gleiche Hochzahl: $a^n \\cdot b^n = (a \\cdot b)^n$.'], a: 'Eine Zahl in der Klammer wird mit potenziert: $(2x^3)^2 = 4x^6$.' },
-  T10: { e: 'Eine negative Hochzahl bedeutet „1 geteilt durch“.', s: ['$a^{-n} = \\frac{1}{a^n}$, z. B. $2^{-3} = \\frac{1}{8}$.', 'Für jede Zahl außer $0$ gilt $a^0 = 1$.', 'Die Potenzgesetze gelten auch für negative Hochzahlen.', 'Am Ende die negativen Hochzahlen in den Nenner bringen.'], a: 'Eine negative Hochzahl macht die Zahl nicht negativ: $2^{-3} \\neq -8$.' },
+  T9: { e: 'Potenzgesetze gelten für Potenzen mit derselben Basis oder demselben Exponenten.', s: ['Mal: Exponenten addieren, $a^m \\cdot a^n = a^{m + n}$.', 'Geteilt: Exponenten subtrahieren, $a^m : a^n = a^{m - n}$.', 'Potenz einer Potenz: Exponenten malnehmen, $(a^m)^n = a^{m \\cdot n}$.', 'Gleicher Exponent: $a^n \\cdot b^n = (a \\cdot b)^n$.'], a: 'Eine Zahl in der Klammer wird mit potenziert: $(2x^3)^2 = 4x^6$.' },
+  T10: { e: 'Ein negativer Exponent bedeutet „1 geteilt durch“.', s: ['$a^{-n} = \\frac{1}{a^n}$, z. B. $2^{-3} = \\frac{1}{8}$.', 'Für jede Zahl außer $0$ gilt $a^0 = 1$.', 'Die Potenzgesetze gelten auch für negative Exponenten.', 'Am Ende die negativen Exponenten in den Nenner bringen.'], a: 'Ein negativer Exponent macht die Zahl nicht negativ: $2^{-3} \\neq -8$.' },
   T11: { e: 'Wurzeln kann man bei Produkten und Quotienten aufteilen.', s: ['$\\sqrt{a \\cdot b} = \\sqrt{a} \\cdot \\sqrt{b}$ und $\\sqrt{a} : \\sqrt{b} = \\sqrt{a : b}$.', 'Teilweise Wurzel ziehen: eine Quadratzahl abspalten, $\\sqrt{50} = \\sqrt{25 \\cdot 2} = 5\\sqrt{2}$.', 'Gleiche Wurzeln zusammenfassen wie gleiche Sorten: $3\\sqrt{2} + 5\\sqrt{2} = 8\\sqrt{2}$.'], a: 'Bei Summen geht das nicht: $\\sqrt{9 + 16} = \\sqrt{25} = 5$, nicht $3 + 4$.' },
-  T12: { e: 'Wurzeln lassen sich als Potenzen mit Bruch in der Hochzahl schreiben.', s: ['$\\sqrt{a} = a^{\\frac{1}{2}}$ und $\\sqrt[n]{a} = a^{\\frac{1}{n}}$.', '$\\sqrt[n]{a^m} = a^{\\frac{m}{n}}$: Die Hochzahl steht oben, der Wurzelexponent unten.', 'Danach gelten die Potenzgesetze, mit Bruchrechnung in der Hochzahl.'], a: 'Bei $27^{\\frac{2}{3}}$ zuerst die Wurzel ziehen, dann quadrieren: $3^2 = 9$. So bleiben die Zahlen klein.' },
+  T12: { e: 'Wurzeln lassen sich als Potenzen mit Bruch im Exponenten schreiben.', s: ['$\\sqrt{a} = a^{\\frac{1}{2}}$ und $\\sqrt[n]{a} = a^{\\frac{1}{n}}$.', '$\\sqrt[n]{a^m} = a^{\\frac{m}{n}}$: Der Exponent steht oben, der Wurzelexponent unten.', 'Danach gelten die Potenzgesetze, mit Bruchrechnung im Exponenten.'], a: 'Bei $27^{\\frac{2}{3}}$ zuerst die Wurzel ziehen, dann quadrieren: $3^2 = 9$. So bleiben die Zahlen klein.' },
   T13: { e: 'Für die Variable wird eine Zahl oder ein Term eingesetzt.', s: ['Jede Variable durch die Zahl ersetzen. Negative Zahlen und Brüche in Klammern.', 'Rechnen: Klammern, dann Potenzen, dann Punkt vor Strich.', 'Oft lohnt es sich, den Term vorher zu vereinfachen.', 'Wird ein Term eingesetzt, kommt er in Klammern, dann Klammern auflösen.'], a: '$-3^2 = -9$, aber $(-3)^2 = 9$.' },
-  FF: { e: 'In der Rechnung steckt genau ein typischer Fehler.', s: ['Gehe Zeile für Zeile durch: Ist jede Zeile gleich der Zeile davor?', 'Rechne die verdächtige Zeile selbst nach.', 'Kreise die falsche Zeile ein und rechne ab dort richtig weiter.'], a: 'Häufige Fehler: Minus vor der Klammer, $2ab$ vergessen, aus Summen gekürzt, Hochzahlen malgenommen statt addiert.' }
+  FF: { e: 'In der Rechnung steckt genau ein typischer Fehler.', s: ['Gehe Zeile für Zeile durch: Ist jede Zeile gleich der Zeile davor?', 'Rechne die verdächtige Zeile selbst nach.', 'Kreise die falsche Zeile ein und rechne ab dort richtig weiter.'], a: 'Häufige Fehler: Minus vor der Klammer, $2ab$ vergessen, aus Summen gekürzt, Exponenten malgenommen statt addiert.' }
 };
 
 /* Kasten „So gehst du vor“ je Bereich (LaTeX in $…$) */
@@ -1957,7 +1957,7 @@ function decTex(f) { f = F.of(f); if (f.isInt()) return String(f.n); return term
 function par(t) { return t.charAt(0) === '-' ? '\\left(' + t + '\\right)' : t; }
 function parS(t) { return t.charAt(0) === '-' ? '(' + t + ')' : t; }
 
-/* ---------- Polynome: {Hochzahl: Bruch} ---------- */
+/* ---------- Polynome: {Exponent: Bruch} ---------- */
 function P(pairs) { var p = {}; pairs.forEach(function (e) { var c = F.of(e[1]); if (!c.isZero()) p[e[0]] = c.add(p[e[0]] || 0); if (p[e[0]] && p[e[0]].isZero()) delete p[e[0]]; }); return p; }
 function exps(p) { return Object.keys(p).map(Number).filter(function (e) { return !p[e].isZero(); }).sort(function (a, b) { return b - a; }); }
 function coef(p, e) { return p[e] ? p[e] : F(0); }
@@ -2065,7 +2065,7 @@ function finishRoot(kk, n, c, v) {
   if (even && kk.sgn() < 0) { c.line(['t', 'Wurzel aus einer negativen Zahl: '], ['m', '\\Rightarrow'], ['t', ' keine Lösung']); return; }
   if (kk.isZero()) { var l0 = c.sol(0); c.line(['m', l0 + ' = 0']); return; }
   var r = nthRoot(kk, n);
-  if (!even) { var l = c.sol(Math.cbrt(kk.v())); c.line(['m', l + ' = ' + valTex(r)]); c.line(['t', 'Ungerade Hochzahl ⇒ nur eine Lösung']); return; }
+  if (!even) { var l = c.sol(Math.cbrt(kk.v())); c.line(['m', l + ' = ' + valTex(r)]); c.line(['t', 'Ungerader Exponent ⇒ nur eine Lösung']); return; }
   var la, lb;
   if (r) { la = c.sol(r.v()); lb = c.sol(-r.v()); c.row(la, valTex(r) + ', \\quad ' + lb + ' = ' + valTex(r.neg())); return; }
   var rv = Math.pow(kk.v(), 1 / n);
@@ -2238,7 +2238,7 @@ function solveIndirect(p, c, given) {
   var n = maxE(p), a = coef(p, n), top = !c.ind;
   c.ind = true;
   if (!a.eq(1)) { c.row('0', ptex(p), divOp(a)); p = pscale(p, F(1).div(a)); c.row('0', ptex(p)); }
-  if (exps(p).length < n + 1) c.line(['m', '0 = ' + coeffs(p).map(function (k, j) { return termTex(k, n - j, !j); }).join(' ')], ['t', '  (fehlende Hochzahl: 0 eintragen)']);
+  if (exps(p).length < n + 1) c.line(['m', '0 = ' + coeffs(p).map(function (k, j) { return termTex(k, n - j, !j); }).join(' ')], ['t', '  (fehlender Exponent: 0 eintragen)']);
   var r, lab;
   if (given !== undefined) { r = given; lab = c.sol(r); c.line(['t', 'Gegeben: '], ['m', lab + ' = ' + r]); }
   else {
@@ -2493,7 +2493,7 @@ function genI(R, d, tr) {
 }
 
 /* Nur Division: erst Ergebnis (Quotient) und Rest wählen, dann ausmultiplizieren.
-   int = alle Hochzahlen, gap = eine fehlt, lead = Zahl vor x^3, deg4 = 4. Grad, rest = es bleibt ein Rest */
+   int = alle Exponenten, gap = eine fehlt, lead = Zahl vor x^3, deg4 = 4. Grad, rest = es bleibt ein Rest */
 var DIVS = [['int'], ['int', 'gap'], ['gap', 'lead', 'rest', 'deg4']];
 function genDiv(R, s, d) {
   for (var i = 0; i < 2000; i++) {
@@ -2511,7 +2511,7 @@ function genDiv(R, s, d) {
 }
 
 var NAMES = { N: 'Satz vom Nullprodukt', U: 'Umstellen', A: 'Ausklammern', P: 'pq-Formel', S: 'Substitution', I: 'Indirektes Verfahren' };
-var HINT = { N: 'Frage 1: Produkt = 0', U: 'Frage 2: nur ein Summand mit x', A: 'Frage 3: jeder Summand hat ein x', P: 'Frage 4: höchste Hochzahl 2', S: 'Frage 5: nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
+var HINT = { N: 'Frage 1: Produkt = 0', U: 'Frage 2: nur ein Summand mit x', A: 'Frage 3: jeder Summand hat ein x', P: 'Frage 4: höchster Exponent 2', S: 'Frage 5: nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
 
 function makeTask(R, verf, d, tr) {
   for (var i = 0; i < 50; i++) {
@@ -3069,7 +3069,7 @@ function texte(x, t, F, s) {
   case 'teilen': return { tipp: 'Steht $' + pot(f.n) + '$ schon allein? Schau auf die Zahl davor.', erkl: 'Nach dem Umstellen steht da: ' + umgestellt(f) + '\nTeile noch beide Seiten durch $' + zahl(f.a) + '$.' };
   case 'wurzel': return { tipp: 'Du hast $' + pot(f.n) + '$ ausgerechnet. Gesucht ist aber $x$.', erkl: 'Du bist bei ' + allein(f) + '.\nZiehe jetzt noch die ' + wurzelname(f.n) + '.' };
   case 'negativ': return { tipp: 'Kann ein Quadrat negativ sein?', erkl: (f ? 'Aus ' + tex(f) + ' wird ' + allein(f) + '.' : 'Für einen Wert von $u$ steht da: $x^2 = ' + String(Math.round(x.u * 100) / 100).replace('.', '{,}') + '$.') + '\nEine Zahl mal sich selbst ist nie negativ. Hier gibt es also keine Lösung.' };
-  case 'ungerade': return { tipp: 'Die Hochzahl ist ungerade. Mache die Probe mit beiden Vorzeichen.', erkl: 'Bei $x^' + x.n + '$ gibt es nur eine Lösung.\nMinus mal minus mal minus ergibt minus. Das Vorzeichen bleibt also gleich.' };
+  case 'ungerade': return { tipp: 'Der Exponent ist ungerade. Mache die Probe mit beiden Vorzeichen.', erkl: 'Bei $x^' + x.n + '$ gibt es nur eine Lösung.\nMinus mal minus mal minus ergibt minus. Das Vorzeichen bleibt also gleich.' };
   case 'plusminus': return { tipp: 'Beim Wurzelziehen kann es zwei Lösungen geben. Hast du beide?', erkl: 'Bei $x^2$ passt immer auch die negative Zahl, denn minus mal minus ergibt plus.\nBeispiel: $3^2 = 9$ und $(-3)^2 = 9$.' };
   case 'null': return { tipp: 'Du hast $x$ ausgeklammert. Welche Lösung liefert dieser Faktor vor der Klammer?', erkl: 'Ausgeklammert steht da: $0 = ' + M.ptex(F[0].p) + ' \\cdot (' + M.ptex(F[1].p) + ')$\nEin Produkt ist $0$, wenn ein Faktor $0$ ist. Das gilt auch für den Faktor vor der Klammer.\nTeile deshalb nie durch $x$.' };
   case 'pqteil': return { tipp: 'Einen Teil der Aufgabe löst du mit der pq-Formel. Prüfe dort die Vorzeichen.', erkl: 'Diese Gleichung löst du mit der pq-Formel:\n' + tex(f) + '\nHier ist $p = ' + zahl((f.p[1] || M.F(0)).div(f.p[2])) + '$ und $q = ' + zahl(f.p[0].div(f.p[2])) + '$.' };
@@ -3131,7 +3131,7 @@ function pruefe(t, tr, anzahl, ein) {
 }
 
 /* was nach einem Test zu üben ist */
-var UEBEN = { vorz: 'Vorzeichen beim Umstellen', teilen: 'Durch die Zahl vor dem $x$ teilen', wurzel: 'Am Ende die Wurzel ziehen', negativ: 'Wann es keine Lösung gibt: Ein Quadrat ist nie negativ', ungerade: 'Bei einer ungeraden Hochzahl gibt es nur eine Lösung',
+var UEBEN = { vorz: 'Vorzeichen beim Umstellen', teilen: 'Durch die Zahl vor dem $x$ teilen', wurzel: 'Am Ende die Wurzel ziehen', negativ: 'Wann es keine Lösung gibt: Ein Quadrat ist nie negativ', ungerade: 'Bei einem ungeraden Exponenten gibt es nur eine Lösung',
   plusminus: 'Beim Wurzelziehen an plus und minus denken', null: 'Nach dem Ausklammern die Lösung $x = 0$ nicht vergessen', pqteil: 'Die pq-Formel in einem Faktor anwenden', zurueck: 'Nach der Substitution von $u$ zurück zu $x$ rechnen' };
 var ALLGEMEIN = { N: 'Jeden Faktor einzeln $= 0$ setzen', U: '$x$ Schritt für Schritt allein auf eine Seite bringen', A: '$x$ ausklammern und beide Faktoren $= 0$ setzen', S: '$u$ für $x^2$ einsetzen und die neue Gleichung lösen' };
 var ueben = function (verf, art) { return verf === 'P' ? PQ.UEBEN[art] || PQ.UEBEN.sonst : UEBEN[art] || ALLGEMEIN[verf]; };
@@ -3175,7 +3175,7 @@ var PLAN = [
   { v: 'N', f: 'Steht da ein Produkt $= 0$?', b: '0 = (x - 2) \\cdot (x + 5)', nein: 'Hier steht kein Produkt, sondern eine Summe.' },
   { v: 'U', f: 'Kommt $x$ nur in einem Summanden vor?', b: '0 = 2x^2 - 32', nein: 'Hier kommt $x$ in mehreren Summanden vor.' },
   { v: 'A', f: 'Hat jeder Summand ein $x$?', b: '0 = x^3 - 9x', nein: 'Hier gibt es einen Summanden ohne $x$.' },
-  { v: 'P', f: 'Ist die höchste Hochzahl $2$?', b: '0 = x^2 - 2x - 15', nein: 'Hier ist die höchste Hochzahl größer als $2$.' },
+  { v: 'P', f: 'Ist der höchste Exponent $2$?', b: '0 = x^2 - 2x - 15', nein: 'Hier ist der höchste Exponent größer als $2$.' },
   { v: 'S', f: 'Gibt es nur $x^4$, $x^2$ und eine Zahl?', b: '0 = x^4 - 13x^2 + 36', nein: '' }];
 var nr = function (v) { return PLAN.findIndex(function (p) { return p.v === v; }); };
 var eineSeite = function (t) { return t.kind === 'eq' ? 'Bringe zuerst alles auf eine Seite: $0 = ' + M.ptex(M.polyOf(t)) + '$\n' : ''; };
@@ -3220,18 +3220,18 @@ function satz(t, rows, i) {
   if (/^Faktor \d: /.test(tx)) return 'Dieser Faktor ist nur $x$. Er ist $0$, wenn $x = 0$ ist.';
   if (/^p = /.test(tx)) { var u = /^u = /.test(v && v.parts ? v.parts[0][1] : ''); return 'Lies $p$ und $q$ mit ihren Vorzeichen ab: $p$ steht vor $' + (u ? 'u' : 'x') + '$, $q$ ist die Zahl allein.'; }
   if (/nur eine Lösung\)/.test(tx)) return 'Plus $0$ und minus $0$ ergeben dasselbe. Es gibt nur eine Lösung.';
-  if (/^Ungerade/.test(tx)) return 'Bei einer ungeraden Hochzahl gibt es genau eine Lösung.';
+  if (/^Ungerade/.test(tx)) return 'Bei einem ungeraden Exponenten gibt es genau eine Lösung.';
   if (/ und$/.test(tx)) return 'Ein Produkt ist $0$, wenn ein Faktor $0$ ist. Der Faktor vor der Klammer liefert die erste Lösung.';
-  if (/^u = /.test(tx)) return 'Schreibe $u$ statt $' + (/x\^\{3\}/.test(tx) ? 'x^3' : 'x^2') + '$. Dann ist die höchste Hochzahl $2$ und die pq-Formel passt.';
+  if (/^u = /.test(tx)) return 'Schreibe $u$ statt $' + (/x\^\{3\}/.test(tx) ? 'x^3' : 'x^2') + '$. Dann ist der höchste Exponent $2$ und die pq-Formel passt.';
   if (/^Zurück/.test(tx)) return 'Du kennst jetzt $u$, gesucht ist aber $x$. Setze für $u$ wieder $' + (/x\^\{3\}/.test(tx) ? 'x^3' : 'x^2') + '$ ein.';
   if (/^x\^\{\d\} = /.test(tx)) return /keine Lösung/.test(tx) ? '$x^2$ ist nie negativ. Dieser Wert von $u$ liefert keine Lösung.' : /sqrt\[3\]/.test(tx) ? 'Ziehe die dritte Wurzel.' : /= 0$/.test(tx) ? 'Das ist nur für $x = 0$ richtig.' : 'Ziehe die Wurzel. Denke an plus und minus.';
   if (/^Gegeben/.test(tx)) return 'Diese Lösung steht schon in der Aufgabe.';
   if (/^Raten/.test(tx)) return 'Die erste Lösung findest du durch Probieren. Es kommen nur Teiler der Zahl ohne $x$ infrage.';
   if (/\\times/.test(tx)) return 'Hier kommt nicht $0$ heraus. Probiere den nächsten Teiler.';
   if (/\\checkmark/.test(tx)) return 'Jetzt kommt $0$ heraus. Das ist die erste Lösung.';
-  if (/fehlende Hochzahl/.test(tx)) return 'Eine Hochzahl fehlt. Schreibe dafür eine $0$ hin, damit nichts verrutscht.';
+  if (/fehlender Exponent/.test(tx)) return 'Ein Exponent fehlt. Schreibe dafür eine $0$ hin, damit nichts verrutscht.';
   if (/array/.test(tx)) return 'Hole die erste Zahl herunter. Dann immer malnehmen und addieren. Die letzte Zahl muss $0$ sein.';
-  if (/^Neue Gleichung/.test(tx)) return 'Die neue Gleichung ist eine Hochzahl kleiner. Löse sie mit dem Ablaufplan.';
+  if (/^Neue Gleichung/.test(tx)) return 'In der neuen Gleichung ist der höchste Exponent um $1$ kleiner. Löse sie mit dem Ablaufplan.';
   if (/^Alle Lösungen/.test(tx)) return 'Schreibe alle Lösungen auf. Vergiss die erste nicht.';
   if (/^[xu]_\{\d\} \\approx/.test(tx)) return 'Rechne einmal mit plus und einmal mit minus. Runde erst ganz am Ende.';
   if (/quad/.test(tx) && /sqrt/.test(tx)) return 'Einmal plus, einmal minus. Die Wurzel bleibt stehen, so ist das Ergebnis genau.';
@@ -3393,9 +3393,9 @@ function headHTML(){
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl)h+=`<div class="box"><b class="t">So gehst du vor</b><div>${sheet.recog.length&&!sheet.tasks.length?
     'Kreuze an, mit welchem Verfahren du die Gleichung löst. <b>Du musst nicht rechnen.</b><br>Steht noch nicht auf einer Seite '+K('0')+'? Dann bringe zuerst alles auf eine Seite (<b>Schritt 1</b>). Beantworte danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach.':
-    DIV()?(st.w===2?'<b>1. Teilen:</b> vorderen Summanden durch '+K('x')+' teilen. <b>2. Malnehmen:</b> Ergebnis mal die Klammer, darunter schreiben.<br><b>3. Abziehen:</b> Minus-Klammer, alle Vorzeichen drehen sich um. <b>4. Runterholen:</b> nächsten Summanden dazuschreiben.<br>Wiederhole das, bis kein Summand mehr übrig ist. Fehlt eine Hochzahl, trage eine '+K('0')+' ein, z. B. '+K('0x^2')+'.':
-      '<b>1.</b> Setze die Klammer '+K('=0')+': Bei '+K('(x - 2)')+' steht links '+K('2')+', bei '+K('(x + 2)')+' steht links '+K('-2')+'.<br><b>2.</b> Schreibe die Zahlen vor den '+K('x')+' in die 1. Zeile. Fehlt eine Hochzahl, trage eine '+K('0')+' ein.<br><b>3.</b> Erste Zahl runterholen, dann immer abwechselnd malnehmen (schräg hoch) und addieren (runter).<br><b>4.</b> Lies das Ergebnis ab, eine Hochzahl kleiner. Die letzte Zahl ist der Rest.'):
-    VERF[st.v]==='I'?'<b>1.</b> Finde eine Lösung '+K('x_1')+': Ist sie nicht angegeben, setze die Teiler der Zahl ohne '+K('x')+' ein <span style="white-space:nowrap">('+K('1, -1, 2, -2, \\ldots')+')</span>, bis '+K('0')+' herauskommt.<br><b>2.</b> '+(st.w===2?'Polynomdivision durch '+K('(x - x_1)'):'Horner-Schema mit '+K('x_1'))+'. Fehlt eine Hochzahl, trage eine '+K('0')+' ein. Der Rest muss '+K('0')+' sein.<br><b>3.</b> Löse die neue Gleichung mit dem Ablaufplan und gib alle Lösungen an.':
+    DIV()?(st.w===2?'<b>1. Teilen:</b> vorderen Summanden durch '+K('x')+' teilen. <b>2. Malnehmen:</b> Ergebnis mal die Klammer, darunter schreiben.<br><b>3. Abziehen:</b> Minus-Klammer, alle Vorzeichen drehen sich um. <b>4. Runterholen:</b> nächsten Summanden dazuschreiben.<br>Wiederhole das, bis kein Summand mehr übrig ist. Fehlt ein Exponent, trage eine '+K('0')+' ein, z. B. '+K('0x^2')+'.':
+      '<b>1.</b> Setze die Klammer '+K('=0')+': Bei '+K('(x - 2)')+' steht links '+K('2')+', bei '+K('(x + 2)')+' steht links '+K('-2')+'.<br><b>2.</b> Schreibe die Zahlen vor den '+K('x')+' in die 1. Zeile. Fehlt ein Exponent, trage eine '+K('0')+' ein.<br><b>3.</b> Erste Zahl runterholen, dann immer abwechselnd malnehmen (schräg hoch) und addieren (runter).<br><b>4.</b> Lies das Ergebnis ab, der höchste Exponent ist um 1 kleiner. Die letzte Zahl ist der Rest.'):
+    VERF[st.v]==='I'?'<b>1.</b> Finde eine Lösung '+K('x_1')+': Ist sie nicht angegeben, setze die Teiler der Zahl ohne '+K('x')+' ein <span style="white-space:nowrap">('+K('1, -1, 2, -2, \\ldots')+')</span>, bis '+K('0')+' herauskommt.<br><b>2.</b> '+(st.w===2?'Polynomdivision durch '+K('(x - x_1)'):'Horner-Schema mit '+K('x_1'))+'. Fehlt ein Exponent, trage eine '+K('0')+' ein. Der Rest muss '+K('0')+' sein.<br><b>3.</b> Löse die neue Gleichung mit dem Ablaufplan und gib alle Lösungen an.':
     '<b>1.</b> Setze '+K('f(x)=0')+' bzw. bringe alles auf eine Seite, sodass auf einer Seite '+K('0')+' steht.<br><b>2.</b> Wähle mit dem Ablaufplan das Verfahren und trage es ein.<br><b>3.</b> Rechne Schritt für Schritt und gib alle Lösungen an.'}</div></div>`;
   return h;
 }
@@ -3474,18 +3474,18 @@ $('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.c
 /* ---------- Hilfe ---------- */
 const EXPL={
  N:{e:'Steht da ein Produkt $= 0$? (Frage 1 im Ablaufplan)',s:['Jeden Faktor einzeln $= 0$ setzen.','Jeden Faktor wieder mit dem Ablaufplan ab Frage 1 lösen.','Alle Lösungen angeben.'],a:'Ein Produkt ist nur dann $0$, wenn ein Faktor $0$ ist.'},
- U:{e:'$x$ kommt nur in einem Summanden vor, z. B. $0 = 2x^2 - 32$ (Frage 2).',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor $x$ teilen.','Bei $x^2$, $x^3$, … am Ende die Wurzel ziehen.'],a:'Gerade Hochzahl ⇒ zwei Lösungen ($\\pm$). Ungerade Hochzahl ⇒ eine Lösung. Negative Zahl unter der Wurzel ⇒ keine Lösung.'},
- A:{e:'Jeder Summand hat ein $x$, es gibt keine Zahl allein, z. B. $0 = x^3 - 9x$ (Frage 3).',s:['$x$ mit der kleinsten Hochzahl ausklammern.','Satz vom Nullprodukt: $x_1 = 0$.','Die Klammer $= 0$ setzen und mit dem Ablaufplan lösen.'],a:'Nicht durch $x$ teilen, sonst geht die Lösung $x = 0$ verloren.'},
- P:{e:'Die höchste Hochzahl ist 2, z. B. $0 = x^2 - 2x - 15$ (Frage 4).',s:['Normalform: durch die Zahl vor $x^2$ teilen.','$p$ und $q$ mit Vorzeichen ablesen.','Einsetzen: $x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$'],a:'Unter der Wurzel negativ ⇒ keine Lösung. Genau $0$ ⇒ eine Lösung.'},
+ U:{e:'$x$ kommt nur in einem Summanden vor, z. B. $0 = 2x^2 - 32$ (Frage 2).',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor $x$ teilen.','Bei $x^2$, $x^3$, … am Ende die Wurzel ziehen.'],a:'Gerader Exponent ⇒ zwei Lösungen ($\\pm$). Ungerader Exponent ⇒ eine Lösung. Negative Zahl unter der Wurzel ⇒ keine Lösung.'},
+ A:{e:'Jeder Summand hat ein $x$, es gibt keine Zahl allein, z. B. $0 = x^3 - 9x$ (Frage 3).',s:['$x$ mit dem kleinsten Exponenten ausklammern.','Satz vom Nullprodukt: $x_1 = 0$.','Die Klammer $= 0$ setzen und mit dem Ablaufplan lösen.'],a:'Nicht durch $x$ teilen, sonst geht die Lösung $x = 0$ verloren.'},
+ P:{e:'Der höchste Exponent ist 2, z. B. $0 = x^2 - 2x - 15$ (Frage 4).',s:['Normalform: durch die Zahl vor $x^2$ teilen.','$p$ und $q$ mit Vorzeichen ablesen.','Einsetzen: $x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$'],a:'Unter der Wurzel negativ ⇒ keine Lösung. Genau $0$ ⇒ eine Lösung.'},
  S:{e:'Es gibt nur $x^4$, $x^2$ und eine Zahl (Frage 5).',s:['Durch die Zahl vor $x^4$ teilen.','$u = x^2$ einsetzen und die pq-Formel für $u$ lösen.','Zurück: $x^2 = u_1$ und $x^2 = u_2$ lösen.'],a:'Ist ein $u$ negativ, gibt es dafür keine Lösung.'},
- I:{e:'Die Fragen 1 bis 5 sind alle mit nein beantwortet, z. B. $0 = x^3 - 6x^2 + 11x - 6$.',s:['Eine Lösung $x_1$ finden: Teiler der Zahl ohne $x$ einsetzen ($1, -1, 2, -2, \\ldots$), bis $0$ herauskommt.','Horner-Schema mit $x_1$ oder Polynomdivision durch $(x - x_1)$. Fehlt eine Hochzahl, eine $0$ eintragen.','Die neue Gleichung (eine Hochzahl kleiner) mit dem Ablaufplan lösen, meistens mit der pq-Formel.'],a:'Der Rest muss $0$ sein, sonst hast du falsch geraten oder dich verrechnet. Die geratene Lösung $x_1$ am Ende nicht vergessen!'}
+ I:{e:'Die Fragen 1 bis 5 sind alle mit nein beantwortet, z. B. $0 = x^3 - 6x^2 + 11x - 6$.',s:['Eine Lösung $x_1$ finden: Teiler der Zahl ohne $x$ einsetzen ($1, -1, 2, -2, \\ldots$), bis $0$ herauskommt.','Horner-Schema mit $x_1$ oder Polynomdivision durch $(x - x_1)$. Fehlt ein Exponent, eine $0$ eintragen.','Die neue Gleichung (höchster Exponent um $1$ kleiner) mit dem Ablaufplan lösen, meistens mit der pq-Formel.'],a:'Der Rest muss $0$ sein, sonst hast du falsch geraten oder dich verrechnet. Die geratene Lösung $x_1$ am Ende nicht vergessen!'}
 };
 /* Nur dividieren: [Horner-Schema, Polynomdivision] */
 const DEXPL=[
- {e:'Das Horner-Schema ist die kurze Schreibweise der Division durch $(x - x_1)$. Du rechnest nur mit den Zahlen vor den $x$.',s:['Klammer $= 0$ setzen: Bei $(x - 2)$ steht links $2$, bei $(x + 2)$ steht links $-2$.','Zahlen vor den $x$ in die 1. Zeile schreiben. Fehlt eine Hochzahl, eine $0$ eintragen.','Erste Zahl einfach runterholen.','Schräg hoch: mit der Zahl links malnehmen. Runter: die beiden Zahlen addieren. Bis zum Ende wiederholen.','Letzte Zeile ablesen: Das Ergebnis ist eine Hochzahl kleiner, die letzte Zahl ist der Rest.'],a:'Auf das Vorzeichen der Zahl links achten. Bleibt ein Rest, kommt er als Bruch dazu, z. B. $+ \\frac{3}{x - 2}$.'},
- {e:'Du teilst wie beim schriftlichen Dividieren, nur mit Summanden statt Ziffern. In jeder Runde machst du die gleichen 4 Schritte.',s:['Teilen: vorderen Summanden durch $x$ teilen.','Malnehmen: Ergebnis mal die Klammer, darunter schreiben.','Abziehen: Spalte für Spalte minus rechnen.','Runterholen: nächsten Summanden dazuschreiben und von vorne beginnen.'],a:'Minus-Klammer: Alle Vorzeichen in der Klammer drehen sich um. Fehlt eine Hochzahl, eine $0$ eintragen, z. B. $0x^2$. Bleibt ein Rest, kommt er als Bruch dazu, z. B. $+ \\frac{3}{x - 2}$.'}
+ {e:'Das Horner-Schema ist die kurze Schreibweise der Division durch $(x - x_1)$. Du rechnest nur mit den Zahlen vor den $x$.',s:['Klammer $= 0$ setzen: Bei $(x - 2)$ steht links $2$, bei $(x + 2)$ steht links $-2$.','Zahlen vor den $x$ in die 1. Zeile schreiben. Fehlt ein Exponent, eine $0$ eintragen.','Erste Zahl einfach runterholen.','Schräg hoch: mit der Zahl links malnehmen. Runter: die beiden Zahlen addieren. Bis zum Ende wiederholen.','Letzte Zeile ablesen: Im Ergebnis ist der höchste Exponent um $1$ kleiner, die letzte Zahl ist der Rest.'],a:'Auf das Vorzeichen der Zahl links achten. Bleibt ein Rest, kommt er als Bruch dazu, z. B. $+ \\frac{3}{x - 2}$.'},
+ {e:'Du teilst wie beim schriftlichen Dividieren, nur mit Summanden statt Ziffern. In jeder Runde machst du die gleichen 4 Schritte.',s:['Teilen: vorderen Summanden durch $x$ teilen.','Malnehmen: Ergebnis mal die Klammer, darunter schreiben.','Abziehen: Spalte für Spalte minus rechnen.','Runterholen: nächsten Summanden dazuschreiben und von vorne beginnen.'],a:'Minus-Klammer: Alle Vorzeichen in der Klammer drehen sich um. Fehlt ein Exponent, eine $0$ eintragen, z. B. $0x^2$. Bleibt ein Rest, kommt er als Bruch dazu, z. B. $+ \\frac{3}{x - 2}$.'}
 ];
-const DTIP=['Setze die Klammer $= 0$. Diese Zahl steht links im Schema.','Teile zuerst den vordersten Summanden durch $x$. Fehlt eine Hochzahl, trage vorher eine $0$ ein.'];
+const DTIP=['Setze die Klammer $= 0$. Diese Zahl steht links im Schema.','Teile zuerst den vordersten Summanden durch $x$. Fehlt ein Exponent, trage vorher eine $0$ ein.'];
 function divView(t){
   const art=t.typ;
   return {head:K(t.tex),typ:(t.w?'Polynomdivision':'Horner-Schema')+' · '+DIFF[t.d],expl:DEXPL[t.w],tip:DTIP[t.w],

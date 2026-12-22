@@ -60,7 +60,7 @@ function decTex(f) { f = F.of(f); if (f.isInt()) return String(f.n); return term
 function par(t) { return t.charAt(0) === '-' ? '\\left(' + t + '\\right)' : t; }
 function parS(t) { return t.charAt(0) === '-' ? '(' + t + ')' : t; }
 
-/* ---------- Polynome: {Hochzahl: Bruch} ---------- */
+/* ---------- Polynome: {Exponent: Bruch} ---------- */
 function P(pairs) { var p = {}; pairs.forEach(function (e) { var c = F.of(e[1]); if (!c.isZero()) p[e[0]] = c.add(p[e[0]] || 0); if (p[e[0]] && p[e[0]].isZero()) delete p[e[0]]; }); return p; }
 function exps(p) { return Object.keys(p).map(Number).filter(function (e) { return !p[e].isZero(); }).sort(function (a, b) { return b - a; }); }
 function coef(p, e) { return p[e] ? p[e] : F(0); }
@@ -168,7 +168,7 @@ function finishRoot(kk, n, c, v) {
   if (even && kk.sgn() < 0) { c.line(['t', 'Wurzel aus einer negativen Zahl: '], ['m', '\\Rightarrow'], ['t', ' keine Lösung']); return; }
   if (kk.isZero()) { var l0 = c.sol(0); c.line(['m', l0 + ' = 0']); return; }
   var r = nthRoot(kk, n);
-  if (!even) { var l = c.sol(Math.cbrt(kk.v())); c.line(['m', l + ' = ' + valTex(r)]); c.line(['t', 'Ungerade Hochzahl ⇒ nur eine Lösung']); return; }
+  if (!even) { var l = c.sol(Math.cbrt(kk.v())); c.line(['m', l + ' = ' + valTex(r)]); c.line(['t', 'Ungerader Exponent ⇒ nur eine Lösung']); return; }
   var la, lb;
   if (r) { la = c.sol(r.v()); lb = c.sol(-r.v()); c.row(la, valTex(r) + ', \\quad ' + lb + ' = ' + valTex(r.neg())); return; }
   var rv = Math.pow(kk.v(), 1 / n);
@@ -341,7 +341,7 @@ function solveIndirect(p, c, given) {
   var n = maxE(p), a = coef(p, n), top = !c.ind;
   c.ind = true;
   if (!a.eq(1)) { c.row('0', ptex(p), divOp(a)); p = pscale(p, F(1).div(a)); c.row('0', ptex(p)); }
-  if (exps(p).length < n + 1) c.line(['m', '0 = ' + coeffs(p).map(function (k, j) { return termTex(k, n - j, !j); }).join(' ')], ['t', '  (fehlende Hochzahl: 0 eintragen)']);
+  if (exps(p).length < n + 1) c.line(['m', '0 = ' + coeffs(p).map(function (k, j) { return termTex(k, n - j, !j); }).join(' ')], ['t', '  (fehlender Exponent: 0 eintragen)']);
   var r, lab;
   if (given !== undefined) { r = given; lab = c.sol(r); c.line(['t', 'Gegeben: '], ['m', lab + ' = ' + r]); }
   else {
@@ -596,7 +596,7 @@ function genI(R, d, tr) {
 }
 
 /* Nur Division: erst Ergebnis (Quotient) und Rest wählen, dann ausmultiplizieren.
-   int = alle Hochzahlen, gap = eine fehlt, lead = Zahl vor x^3, deg4 = 4. Grad, rest = es bleibt ein Rest */
+   int = alle Exponenten, gap = eine fehlt, lead = Zahl vor x^3, deg4 = 4. Grad, rest = es bleibt ein Rest */
 var DIVS = [['int'], ['int', 'gap'], ['gap', 'lead', 'rest', 'deg4']];
 function genDiv(R, s, d) {
   for (var i = 0; i < 2000; i++) {
@@ -614,7 +614,7 @@ function genDiv(R, s, d) {
 }
 
 var NAMES = { N: 'Satz vom Nullprodukt', U: 'Umstellen', A: 'Ausklammern', P: 'pq-Formel', S: 'Substitution', I: 'Indirektes Verfahren' };
-var HINT = { N: 'Frage 1: Produkt = 0', U: 'Frage 2: nur ein Summand mit x', A: 'Frage 3: jeder Summand hat ein x', P: 'Frage 4: höchste Hochzahl 2', S: 'Frage 5: nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
+var HINT = { N: 'Frage 1: Produkt = 0', U: 'Frage 2: nur ein Summand mit x', A: 'Frage 3: jeder Summand hat ein x', P: 'Frage 4: höchster Exponent 2', S: 'Frage 5: nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
 
 function makeTask(R, verf, d, tr) {
   for (var i = 0; i < 50; i++) {

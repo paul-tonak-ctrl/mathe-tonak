@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terme und Rechenregeln · Klasse 10 · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-<meta name="claude:search" content="Übungsblatt-Generator für Mathematik zum Thema Terme und Rechenregeln: Brüche, Terme zusammenfassen, Klammern auflösen, Ausklammern, binomische Formeln, Bruchterme, Potenzgesetze, negative und gebrochene Hochzahlen, Wurzelgesetze, Termwerte. Druckbare A4-Arbeitsblätter mit Lösungsblatt, Aufgabenart „Fehler finden“ und Hilfe zu jeder Aufgabe.">
+<meta name="claude:search" content="Übungsblatt-Generator für Mathematik zum Thema Terme und Rechenregeln: Brüche, Terme zusammenfassen, Klammern auflösen, Ausklammern, binomische Formeln, Bruchterme, Potenzgesetze, negative und gebrochene Exponenten, Wurzelgesetze, Termwerte. Druckbare A4-Arbeitsblätter mit Lösungsblatt, Aufgabenart „Fehler finden“ und Hilfe zu jeder Aufgabe.">
 <link rel="stylesheet" href="../../katex/katex.min.css">
 <style>
 /* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
@@ -1038,7 +1038,7 @@ function parse(s) {
   var r = eq(); if (p < T.length) throw new Error('Rest in ' + s);
   return (cache[s] = r);
 }
-function tx(a, e) {               // e = in einer Hochzahl (kleine Brüche)
+function tx(a, e) {               // e = in einem Exponenten (kleine Brüche)
   switch (a.t) {
     case 'n': return a.v.replace('.', '{,}');
     case 'v': return a.v;
@@ -1093,7 +1093,7 @@ function mono(c, m) {
 }
 function sqr(t) { return /^[a-z0-9]$|^\d+$/.test(t) ? t + '^{2}' : '(' + t + ')^{2}'; }
 
-/* ---------- Polynome in mehreren Variablen (auch negative Hochzahlen) ---------- */
+/* ---------- Polynome in mehreren Variablen (auch negative Exponenten) ---------- */
 function clean(m) { var r = {}; for (var k in m) if (m[k]) r[k] = m[k]; return r; }
 function key(m) { return Object.keys(m).filter(function (k) { return m[k]; }).sort().map(function (k) { return k + m[k]; }).join(','); }
 function add1(p, c, m) { var k = key(m); c = F.of(c); if (p[k]) { p[k].c = p[k].c.add(c); if (p[k].c.isZero()) delete p[k]; } else if (!c.isZero()) p[k] = { c: c, m: clean(m) }; }
@@ -1117,7 +1117,7 @@ function L2(a, v, b, w) { var m = {}, n = {}; m[v] = 1; n[w] = 1; return Poly([[
 function M(v, e) { var m = {}; m[v] = e === undefined ? 1 : e; return m; }
 /* Ausmultiplizieren „jeder mit jedem“: alle Produkte als Summanden, in der Reihenfolge des Rechnens */
 function expand(P, Q) { var out = []; terms(P).forEach(function (a) { terms(Q).forEach(function (b) { out.push(mono(a.c.mul(b.c), mmul(a.m, b.m))); }); }); return S(out); }
-/* Ergebnis ohne negative Hochzahlen: Bruch aus Zähler- und Nennermonom */
+/* Ergebnis ohne negative Exponenten: Bruch aus Zähler- und Nennermonom */
 function fm(c, m) {
   c = F.of(c); var up = {}, dn = {};
   for (var k in m) { if (m[k] > 0) up[k] = m[k]; else if (m[k] < 0) dn[k] = -m[k]; }
@@ -1452,7 +1452,7 @@ G.T9 = function (R, d, o) {
   return { qs: '(' + P(v, x1) + ')^{' + x2 + '} : (' + P(v, y1) + ')^{' + y2 + '}', ss: [P(v, x1 * x2) + ' : ' + P(v, y1 * y2), v + '^{' + x1 * x2 + ' - ' + y1 * y2 + '}', P(v, x1 * x2 - y1 * y2)] };
 };
 
-/* T10 Negative Hochzahlen und Hochzahl 0 */
+/* T10 Negative Exponenten und Exponent 0 */
 G.T10 = function (R, d, o) {
   var V = variant(o, 4), v = v1(R, o), pw = v2(R, o), w = pw[0] === v ? pw[1] : pw[0], k, n, a, b, K;
   if (d === 0) {
@@ -1515,7 +1515,7 @@ G.T11 = function (R, d, o) {
   return { qs: 'sqrt(' + a + ') : sqrt(' + b + ')', ss: ['sqrt(' + a + ' : ' + b + ')', 'sqrt(' + cq + ')', rs(f[0], f[1])].filter(function (x, i, arr) { return arr.indexOf(x) === i; }) };
 };
 
-/* T12 Gebrochene Hochzahlen: Wurzeln und Potenzen */
+/* T12 Gebrochene Exponenten: Wurzeln und Potenzen */
 function rt(n, x) { return n === 2 ? 'sqrt(' + x + ')' : 'root(' + n + ', ' + x + ')'; }
 function ex(f) { f = F.of(f); return f.isInt() ? String(f.n) : fs(f); }
 function pv(v, f) { f = F.of(f); return f.eq(1) ? v : v + '^{' + ex(f) + '}'; }
@@ -1638,7 +1638,7 @@ FF.kuerzen = function (R, d, o) {          // aus Summen gekürzt
 FF.malhoch = function (R, d, o) {          // x^a · x^b = x^{a·b}
   var v = v1(R, o), a = R.int(2, 4), b = R.int(2, 5), c = R.int(2, 4);
   return { qs: '(' + v + '^{' + a + '})^{2} * ' + v + '^{' + b + '}', ws: [v + '^{' + 2 * a + '} * ' + v + '^{' + b + '}', v + '^{' + 2 * a * b + '}'], bad: 1,
-    rs: [v + '^{' + 2 * a + '} * ' + v + '^{' + b + '}', v + '^{' + 2 * a + ' + ' + b + '}', v + '^{' + (2 * a + b) + '}'], why: 'Beim Malnehmen gleicher Basen werden die Hochzahlen addiert, nicht malgenommen.' };
+    rs: [v + '^{' + 2 * a + '} * ' + v + '^{' + b + '}', v + '^{' + 2 * a + ' + ' + b + '}', v + '^{' + (2 * a + b) + '}'], why: 'Beim Malnehmen gleicher Basen werden die Exponenten addiert, nicht malgenommen.' };
 };
 FF.klhoch = function (R, d, o) {           // (k x^a)^n = k x^{an}
   var v = v1(R, o), k = R.int(2, 5), a = R.int(2, 4), n = R.int(2, 3), K = Math.pow(k, n);
@@ -1648,7 +1648,7 @@ FF.klhoch = function (R, d, o) {           // (k x^a)^n = k x^{an}
 FF.neghoch = function (R, d, o) {          // k^{-n} = -k^n
   var k = R.int(2, 5), n = R.int(2, 3), K = Math.pow(k, n), c = R.int(1, 5);
   return { qs: S(k + '^{-' + n + '}', String(c)), ws: [S(String(-K), String(c)), String(c - K)], bad: 0,
-    rs: [S('frac(1, ' + K + ')', String(c)), fs(F(1, K).add(c))], why: 'Eine negative Hochzahl macht die Zahl nicht negativ: $' + k + '^{-' + n + '} = \\frac{1}{' + K + '}$.' };
+    rs: [S('frac(1, ' + K + ')', String(c)), fs(F(1, K).add(c))], why: 'Ein negativer Exponent macht die Zahl nicht negativ: $' + k + '^{-' + n + '} = \\frac{1}{' + K + '}$.' };
 };
 FF.wurzelplus = function (R, d, o) {       // √(a + b) = √a + √b
   var t = R.pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 6, 10], [12, 5, 13]]), k = d ? R.int(1, 2) : 1, p = t[0] * k, q = t[1] * k, r = t[2] * k;
@@ -1678,9 +1678,9 @@ var TYPES = [
   { id: 'T7', b: 2, name: 'Binomische Formeln rückwärts', title: 'Schreibe als Produkt.', gap: 'Fülle die Lücken.' },
   { id: 'T8', b: 3, name: 'Bruchterme', title: 'Vereinfache.', t2: 'Vereinfache und gib die Definitionsmenge an.', wide: [false, true, true] },
   { id: 'T9', b: 4, name: 'Potenzgesetze', title: 'Vereinfache mit den Potenzgesetzen.' },
-  { id: 'T10', b: 4, name: 'Negative Hochzahlen', title: 'Vereinfache. Schreibe ohne negative Hochzahlen.' },
+  { id: 'T10', b: 4, name: 'Negative Exponenten', title: 'Vereinfache. Schreibe ohne negative Exponenten.' },
   { id: 'T11', b: 4, name: 'Wurzelgesetze', title: 'Vereinfache. Ziehe die Wurzel, so weit es geht.' },
-  { id: 'T12', b: 4, name: 'Gebrochene Hochzahlen', title: 'Schreibe als Potenz bzw. als Wurzel und vereinfache.' },
+  { id: 'T12', b: 4, name: 'Gebrochene Exponenten', title: 'Schreibe als Potenz bzw. als Wurzel und vereinfache.' },
   { id: 'T13', b: 5, name: 'Termwerte berechnen', title: 'Berechne den Termwert.', t2: 'Setze ein und vereinfache.', wide: [true, true, true] }
 ];
 var TIDX = {}; TYPES.forEach(function (t, i) { TIDX[t.id] = i; });
@@ -1688,19 +1688,19 @@ var BEREICHE = ['Gemischt', 'Terme', 'Binomische Formeln', 'Brüche', 'Potenzen 
 
 var EXPL = {
   T1: { e: 'Rechnen mit Brüchen: Punkt vor Strich, Klammern zuerst.', s: ['Plus und minus: Auf den Hauptnenner erweitern, dann die Zähler zusammenrechnen.', 'Mal: Zähler mal Zähler, Nenner mal Nenner.', 'Geteilt: Mit dem Kehrwert malnehmen, z. B. $\\frac{3}{4} : \\frac{2}{5} = \\frac{3}{4} \\cdot \\frac{5}{2}$.', 'Am Ende kürzen.'], a: 'Nenner werden nie addiert: $\\frac{1}{2} + \\frac{1}{3} = \\frac{3}{6} + \\frac{2}{6} = \\frac{5}{6}$.' },
-  T2: { e: 'Nur gleiche Sorten lassen sich zusammenfassen.', s: ['Gleiche Sorten suchen: $x^2$ zu $x^2$, $x$ zu $x$, $ab$ zu $ab$, Zahl zu Zahl.', 'Die Zahlen davor zusammenrechnen, das Vorzeichen gehört dazu.', 'Ordnen: höchste Hochzahl zuerst, Buchstaben alphabetisch.'], a: '$x^2$ und $x$ sind verschiedene Sorten: $3x^2 + 2x$ bleibt so stehen. $ba$ ist dasselbe wie $ab$.' },
+  T2: { e: 'Nur gleiche Sorten lassen sich zusammenfassen.', s: ['Gleiche Sorten suchen: $x^2$ zu $x^2$, $x$ zu $x$, $ab$ zu $ab$, Zahl zu Zahl.', 'Die Zahlen davor zusammenrechnen, das Vorzeichen gehört dazu.', 'Ordnen: höchster Exponent zuerst, Buchstaben alphabetisch.'], a: '$x^2$ und $x$ sind verschiedene Sorten: $3x^2 + 2x$ bleibt so stehen. $ba$ ist dasselbe wie $ab$.' },
   T3: { e: 'Ein Faktor vor der Klammer wird mit jedem Summanden in der Klammer malgenommen.', s: ['Den Faktor vor der Klammer mit jedem Summanden malnehmen.', 'Auf die Vorzeichen achten.', 'Bei mehreren Klammern: innen anfangen.', 'Gleiche Sorten zusammenfassen.'], a: 'Steht ein Minus vor der Klammer, dreht sich jedes Vorzeichen in der Klammer um: $-(x - 3) = -x + 3$.' },
   T4: { e: 'Zwei Klammern: Jeder Summand der ersten Klammer wird mit jedem Summanden der zweiten malgenommen.', s: ['Ersten Summanden der ersten Klammer mit jedem Summanden der zweiten malnehmen.', 'Dann den zweiten Summanden der ersten Klammer genauso.', 'Gleiche Sorten zusammenfassen.'], a: 'Bei $(x + 3)(x - 2)$ entstehen vier Produkte: $x^2 - 2x + 3x - 6$.' },
-  T5: { e: 'Ausklammern ist das Gegenteil von Klammern auflösen.', s: ['Den größten gemeinsamen Teiler der Zahlen suchen.', 'Die kleinste Hochzahl jeder Variablen suchen, die in allen Summanden vorkommt.', 'Beides vor die Klammer schreiben. In der Klammer steht, was übrig bleibt.', 'Probe: Klammer wieder auflösen.'], a: 'In der Klammer darf nichts Gemeinsames mehr stehen. Kommt der Faktor genau einmal vor, bleibt eine $1$: $3x + 3 = 3(x + 1)$.' },
+  T5: { e: 'Ausklammern ist das Gegenteil von Klammern auflösen.', s: ['Den größten gemeinsamen Teiler der Zahlen suchen.', 'Den kleinsten Exponenten jeder Variablen suchen, die in allen Summanden vorkommt.', 'Beides vor die Klammer schreiben. In der Klammer steht, was übrig bleibt.', 'Probe: Klammer wieder auflösen.'], a: 'In der Klammer darf nichts Gemeinsames mehr stehen. Kommt der Faktor genau einmal vor, bleibt eine $1$: $3x + 3 = 3(x + 1)$.' },
   T6: { e: 'Die binomischen Formeln sparen das Ausmultiplizieren.', s: ['Passende Formel suchen:\n$(a + b)^2 = a^2 + 2ab + b^2$\n$(a - b)^2 = a^2 - 2ab + b^2$\n$(a + b)(a - b) = a^2 - b^2$', '$a$ und $b$ bestimmen.', 'Einsetzen und ausrechnen. Bei $(2x)^2$ wird auch die $2$ quadriert.'], a: 'Den mittleren Summanden $2ab$ nicht vergessen: $(x + 3)^2 \\neq x^2 + 9$.' },
   T7: { e: 'Hier geht die binomische Formel rückwärts: Aus einer Summe wird ein Produkt.', s: ['Gibt es einen gemeinsamen Faktor? Dann zuerst ausklammern.', 'Zwei Quadrate mit Minus dazwischen: $a^2 - b^2 = (a + b)(a - b)$.', 'Drei Summanden: $a$ und $b$ sind die Wurzeln der Quadrate. Prüfen, ob der mittlere Summand $2ab$ ist.'], a: 'Passt $2ab$ nicht, ist es kein Quadrat einer Klammer.' },
   T8: { e: 'Bruchterme rechnet man wie Brüche mit Zahlen.', s: ['Kürzen geht nur bei Produkten: Zähler und Nenner zuerst als Produkt schreiben (ausklammern, binomische Formeln).', 'Plus und minus: auf den Hauptnenner erweitern.', 'Mal: Zähler mal Zähler, Nenner mal Nenner. Geteilt: mit dem Kehrwert malnehmen.', 'Definitionsmenge: Alle Zahlen, für die ein Nenner $0$ wird, gehören nicht dazu.'], a: 'Aus Summen kürzen nur die Dummen: $\\frac{x + 3}{3}$ ist nicht $x$.' },
-  T9: { e: 'Potenzgesetze gelten für Potenzen mit derselben Basis oder derselben Hochzahl.', s: ['Mal: Hochzahlen addieren, $a^m \\cdot a^n = a^{m + n}$.', 'Geteilt: Hochzahlen subtrahieren, $a^m : a^n = a^{m - n}$.', 'Potenz einer Potenz: Hochzahlen malnehmen, $(a^m)^n = a^{m \\cdot n}$.', 'Gleiche Hochzahl: $a^n \\cdot b^n = (a \\cdot b)^n$.'], a: 'Eine Zahl in der Klammer wird mit potenziert: $(2x^3)^2 = 4x^6$.' },
-  T10: { e: 'Eine negative Hochzahl bedeutet „1 geteilt durch“.', s: ['$a^{-n} = \\frac{1}{a^n}$, z. B. $2^{-3} = \\frac{1}{8}$.', 'Für jede Zahl außer $0$ gilt $a^0 = 1$.', 'Die Potenzgesetze gelten auch für negative Hochzahlen.', 'Am Ende die negativen Hochzahlen in den Nenner bringen.'], a: 'Eine negative Hochzahl macht die Zahl nicht negativ: $2^{-3} \\neq -8$.' },
+  T9: { e: 'Potenzgesetze gelten für Potenzen mit derselben Basis oder demselben Exponenten.', s: ['Mal: Exponenten addieren, $a^m \\cdot a^n = a^{m + n}$.', 'Geteilt: Exponenten subtrahieren, $a^m : a^n = a^{m - n}$.', 'Potenz einer Potenz: Exponenten malnehmen, $(a^m)^n = a^{m \\cdot n}$.', 'Gleicher Exponent: $a^n \\cdot b^n = (a \\cdot b)^n$.'], a: 'Eine Zahl in der Klammer wird mit potenziert: $(2x^3)^2 = 4x^6$.' },
+  T10: { e: 'Ein negativer Exponent bedeutet „1 geteilt durch“.', s: ['$a^{-n} = \\frac{1}{a^n}$, z. B. $2^{-3} = \\frac{1}{8}$.', 'Für jede Zahl außer $0$ gilt $a^0 = 1$.', 'Die Potenzgesetze gelten auch für negative Exponenten.', 'Am Ende die negativen Exponenten in den Nenner bringen.'], a: 'Ein negativer Exponent macht die Zahl nicht negativ: $2^{-3} \\neq -8$.' },
   T11: { e: 'Wurzeln kann man bei Produkten und Quotienten aufteilen.', s: ['$\\sqrt{a \\cdot b} = \\sqrt{a} \\cdot \\sqrt{b}$ und $\\sqrt{a} : \\sqrt{b} = \\sqrt{a : b}$.', 'Teilweise Wurzel ziehen: eine Quadratzahl abspalten, $\\sqrt{50} = \\sqrt{25 \\cdot 2} = 5\\sqrt{2}$.', 'Gleiche Wurzeln zusammenfassen wie gleiche Sorten: $3\\sqrt{2} + 5\\sqrt{2} = 8\\sqrt{2}$.'], a: 'Bei Summen geht das nicht: $\\sqrt{9 + 16} = \\sqrt{25} = 5$, nicht $3 + 4$.' },
-  T12: { e: 'Wurzeln lassen sich als Potenzen mit Bruch in der Hochzahl schreiben.', s: ['$\\sqrt{a} = a^{\\frac{1}{2}}$ und $\\sqrt[n]{a} = a^{\\frac{1}{n}}$.', '$\\sqrt[n]{a^m} = a^{\\frac{m}{n}}$: Die Hochzahl steht oben, der Wurzelexponent unten.', 'Danach gelten die Potenzgesetze, mit Bruchrechnung in der Hochzahl.'], a: 'Bei $27^{\\frac{2}{3}}$ zuerst die Wurzel ziehen, dann quadrieren: $3^2 = 9$. So bleiben die Zahlen klein.' },
+  T12: { e: 'Wurzeln lassen sich als Potenzen mit Bruch im Exponenten schreiben.', s: ['$\\sqrt{a} = a^{\\frac{1}{2}}$ und $\\sqrt[n]{a} = a^{\\frac{1}{n}}$.', '$\\sqrt[n]{a^m} = a^{\\frac{m}{n}}$: Der Exponent steht oben, der Wurzelexponent unten.', 'Danach gelten die Potenzgesetze, mit Bruchrechnung im Exponenten.'], a: 'Bei $27^{\\frac{2}{3}}$ zuerst die Wurzel ziehen, dann quadrieren: $3^2 = 9$. So bleiben die Zahlen klein.' },
   T13: { e: 'Für die Variable wird eine Zahl oder ein Term eingesetzt.', s: ['Jede Variable durch die Zahl ersetzen. Negative Zahlen und Brüche in Klammern.', 'Rechnen: Klammern, dann Potenzen, dann Punkt vor Strich.', 'Oft lohnt es sich, den Term vorher zu vereinfachen.', 'Wird ein Term eingesetzt, kommt er in Klammern, dann Klammern auflösen.'], a: '$-3^2 = -9$, aber $(-3)^2 = 9$.' },
-  FF: { e: 'In der Rechnung steckt genau ein typischer Fehler.', s: ['Gehe Zeile für Zeile durch: Ist jede Zeile gleich der Zeile davor?', 'Rechne die verdächtige Zeile selbst nach.', 'Kreise die falsche Zeile ein und rechne ab dort richtig weiter.'], a: 'Häufige Fehler: Minus vor der Klammer, $2ab$ vergessen, aus Summen gekürzt, Hochzahlen malgenommen statt addiert.' }
+  FF: { e: 'In der Rechnung steckt genau ein typischer Fehler.', s: ['Gehe Zeile für Zeile durch: Ist jede Zeile gleich der Zeile davor?', 'Rechne die verdächtige Zeile selbst nach.', 'Kreise die falsche Zeile ein und rechne ab dort richtig weiter.'], a: 'Häufige Fehler: Minus vor der Klammer, $2ab$ vergessen, aus Summen gekürzt, Exponenten malgenommen statt addiert.' }
 };
 
 /* Kasten „So gehst du vor“ je Bereich (LaTeX in $…$) */

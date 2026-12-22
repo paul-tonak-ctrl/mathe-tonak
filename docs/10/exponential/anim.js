@@ -294,7 +294,7 @@ const geld = { grund: 10,
     { v: { w: 6 }, f: '', t: 'Wir warten noch zwei Wochen.', d: 'Blau hat etwa $113{,}91$ €, Orange $70$ €. Orange bekommt immer gleich viel, Blau jede Woche mehr.' },
     { v: { w: 6 }, neu: 'Gleichungen aufstellen', f: '', t: 'Orange: Am Anfang sind es $10$ €. Nach $x$ Wochen kamen $x$-mal $10$ € dazu.\nDas ist lineares Wachstum.', r: ['$g(x) = 10 + 10x$'] },
     { v: { w: 6 }, f: '', leer: 1, t: 'Blau: Am Anfang sind es $10$ €. Nach $3$ Wochen wurde dreimal mit $1{,}5$ malgenommen.', r: ['$f(3) = 10 \\cdot 1{,}5 \\cdot 1{,}5 \\cdot 1{,}5$', '$= 10 \\cdot 1{,}5^3$'] },
-    { v: { w: 6 }, f: '', leer: 1, t: 'Nach $x$ Wochen steht deshalb $x$ in der Hochzahl.\nDas ist exponentielles Wachstum.', r: ['$f(x) = 10 \\cdot 1{,}5^x$'] },
+    { v: { w: 6 }, f: '', leer: 1, t: 'Nach $x$ Wochen steht deshalb $x$ im Exponenten.\nDas ist exponentielles Wachstum.', r: ['$f(x) = 10 \\cdot 1{,}5^x$'] },
     { v: { w: 6, b: 1.2 }, neu: 'Kleinerer Faktor', t: 'Was passiert, wenn Blau jede Woche nur $20\\,\\%$ dazubekommt? Der Faktor ist dann $1{,}2$.', d: 'Nach $6$ Wochen liegt Blau noch weit hinten. Auch jetzt wird der Zuwachs jede Woche größer, deshalb überholt Blau später doch noch.' }],
   raetsel(zu) {
     const p = aus(zu, [5, 10, 15]); let k; do k = vorn({ b: aus(zu, [1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8]), p }); while (k < 2);
@@ -328,7 +328,7 @@ const grenze = {
     { v: { t: 1 }, f: '', t: 'Eine Stunde vergeht. Die Hälfte von $80$ mg ist noch da.', r: ['$80 \\cdot 0{,}5 = 40$'], d: '$40$ mg sind noch zu viel. Der Punkt liegt über der Grenze.' },
     { v: { t: 2 }, f: '', t: 'Noch eine Stunde. Jetzt ist die Hälfte von $40$ mg da.', r: ['$40 \\cdot 0{,}5 = 20$'], d: 'Das sind genau $20$ mg. „Höchstens $20$“ heißt: $20$ oder weniger. Die Antwort ist: ab Stunde $2$.' },
     { v: { t: 2 }, f: '', leer: 1, t: 'Jetzt die Gleichung. Nach $2$ Stunden wurde zweimal mit $0{,}5$ malgenommen.', r: ['$f(2) = 80 \\cdot 0{,}5 \\cdot 0{,}5$', '$= 80 \\cdot 0{,}5^2$', '$= 20$'] },
-    { v: { t: 2 }, f: '', leer: 1, t: 'Nach $x$ Stunden steht $x$ in der Hochzahl.', r: ['$f(x) = 80 \\cdot 0{,}5^x$'] },
+    { v: { t: 2 }, f: '', leer: 1, t: 'Nach $x$ Stunden steht $x$ im Exponenten.', r: ['$f(x) = 80 \\cdot 0{,}5^x$'] },
     { v: { t: 2, unter: 1 }, neu: 'Weniger als 20 mg', t: 'Jetzt ist die Frage etwas anders: Ab wann sind es weniger als $20$ mg?\nGenau $20$ mg zählen dann nicht mehr.' },
     { v: { t: 3, unter: 1 }, t: 'Also müssen wir noch eine Stunde warten.', r: ['$f(3) = 80 \\cdot 0{,}5^3 = 10$'], d: '$10$ mg sind weniger als $20$ mg. Die Antwort ist: ab Stunde $3$.' },
     { v: { t: 1, g: 30 }, neu: 'Zwischen zwei Stunden', t: 'Die Grenze ist jetzt $30$ mg. Nach $1$ Stunde sind es $40$ mg.\nDas ist noch zu viel.' },
@@ -382,8 +382,8 @@ const kurve = {
 const potenz = (b, x) => x >= 0 ? z(Math.pow(b, x)) : b === 2 ? z(Math.pow(b, x), 3) : `\\frac{1}{${Math.pow(b, -x)}}`;
 const logTex = (b, x) => `\\log_{${b}}${potenz(b, x).includes('frac') ? `\\left(${potenz(b, x)}\\right)` : `(${potenz(b, x)})`}`;
 const umkehr = {
-  worum: 'Vorwärts fragst du: Was ergibt $2^3$? Rückwärts fragst du: $2$ hoch welche Zahl ergibt $8$? Diese gesuchte Hochzahl heißt Logarithmus.',
-  regler: [{ id: 'x', n: 'Hochzahl $x$', min: -3, max: 3, step: 1, v: 1 }, { id: 'b', n: 'Basis', min: 2, max: 3, step: 1, v: 2 }, { id: 'k', n: 'Umklappen', min: 0, max: 1, step: .1, v: 1 }],
+  worum: 'Vorwärts fragst du: Was ergibt $2^3$? Rückwärts fragst du: $2$ hoch welche Zahl ergibt $8$? Dieser gesuchte Exponent heißt Logarithmus.',
+  regler: [{ id: 'x', n: 'Exponent $x$', min: -3, max: 3, step: 1, v: 1 }, { id: 'b', n: 'Basis', min: 2, max: 3, step: 1, v: 2 }, { id: 'k', n: 'Umklappen', min: 0, max: 1, step: .1, v: 1 }],
   leg: [[C.blau, 'hoch nehmen'], [C.rot, 'Logarithmus'], [C.grau, '$y = x$', 1]],
   formel: v => `Blau: $f(x) = ${z(v.b)}^x$ \u2003 Orange: $g(x) = \\log_{${z(v.b)}}(x)$`,
   bild(v, o) {
@@ -403,15 +403,15 @@ const umkehr = {
   folge: [
     { v: { x: 2, k: 0 }, neu: 'Vorwärts fragen', f: '$f(x) = 2^x$', t: 'Stell dir ein Bakterium vor. Jede Stunde gibt es doppelt so viele.\nWie viele sind es nach $2$ Stunden?', r: ['$2^2 = 4$'] },
     { v: { x: 3, k: 0 }, f: '$f(x) = 2^x$', t: 'Und nach $3$ Stunden?', r: ['$2^3 = 8$'], d: 'Es sind $8$ Bakterien. Im Bild ist das der Punkt $P(3|8)$.' },
-    { v: { x: 3, k: 0 }, neu: 'Rückwärts fragen', f: '$f(x) = 2^x$', t: 'Jetzt andersherum: Nach wie vielen Stunden sind es $8$ Bakterien?\nGesucht ist die Hochzahl.', r: ['$2^x = 8$'] },
-    { v: { x: 3, k: 0 }, f: '$f(x) = 2^x$', t: 'Diese Hochzahl heißt Logarithmus. Du liest: Logarithmus von $8$ zur Basis $2$.', r: ['$x = \\log_2(8)$', '$= 3$'] },
+    { v: { x: 3, k: 0 }, neu: 'Rückwärts fragen', f: '$f(x) = 2^x$', t: 'Jetzt andersherum: Nach wie vielen Stunden sind es $8$ Bakterien?\nGesucht ist der Exponent.', r: ['$2^x = 8$'] },
+    { v: { x: 3, k: 0 }, f: '$f(x) = 2^x$', t: 'Dieser Exponent heißt Logarithmus. Du liest: Logarithmus von $8$ zur Basis $2$.', r: ['$x = \\log_2(8)$', '$= 3$'] },
     { v: { x: 3, k: 1 }, neu: 'Im Bild', t: 'Beim Rückwärtsfragen tauschen $x$ und $y$ ihre Plätze. Aus $P(3|8)$ wird $Q(8|3)$.\nDafür klappen wir die Kurve um die graue Gerade.', d: 'Die orange Kurve ist der Logarithmus. Unten liest du die Anzahl ab, links die Stunden.' },
     { v: { x: 0, k: 1 }, neu: 'Besondere Werte', t: 'Was ist $\\log_2(1)$?\nFrage dich: $2$ hoch wie viel ergibt $1$?', r: ['$2^0 = 1$', '$\\log_2(1) = 0$'], d: 'Die orange Kurve schneidet die x-Achse bei $1$.' },
     { v: { x: -1, k: 1 }, leer: 1, t: 'Was ist $\\log_2(0{,}5)$?\nFrage dich: $2$ hoch wie viel ergibt $0{,}5$?', r: ['$2^{-1} = 0{,}5$', '$\\log_2(0{,}5) = -1$'], d: 'Bei Zahlen zwischen $0$ und $1$ ist der Logarithmus negativ.' },
     { v: { x: -3, k: 1 }, leer: 1, t: 'Wir gehen auf der blauen Kurve noch weiter nach links. Wird $2^x$ irgendwann $0$?', d: 'Nein, $2^x$ ist immer größer als $0$. Deshalb gibt es den Logarithmus nur für Zahlen größer als $0$.' }],
   raetsel(zu) {
     const [b, x] = aus(zu, [[2, -2], [2, -1], [2, 0], [2, 1], [2, 2], [2, 3], [3, -1], [3, 0], [3, 1], [3, 2]]);
-    return { t: `Wie groß ist $${logTex(b, x)}$? Stelle die passende Hochzahl $x$ ein.`, v: { b, x: x === 1 ? 2 : 1, k: 1 }, fest: ['b', 'k'], lob: `$${b}^{${x}} = ${potenz(b, x)}$`,
+    return { t: `Wie groß ist $${logTex(b, x)}$? Stelle den passenden Exponenten $x$ ein.`, v: { b, x: x === 1 ? 2 : 1, k: 1 }, fest: ['b', 'k'], lob: `$${b}^{${x}} = ${potenz(b, x)}$`,
       ok: v => near(v.x, x), tipp: v => `$${b}^{${v.x}} = ${potenz(b, v.x)}$. Das ist zu ${v.x > x ? 'groß' : 'klein'}.` };
   } };
 
@@ -445,14 +445,14 @@ const zeit = {
     { v: { t: 3 }, f: '', t: 'Jetzt vergehen $3$ Stunden.\nWie viele Bakterien sind es dann?', r: ['$4 \\cdot 2 = 8$'], d: 'Die Anzahl hat sich einmal verdoppelt.' },
     { v: { t: 6 }, f: '', t: 'Es vergehen noch einmal $3$ Stunden.', r: ['$8 \\cdot 2 = 16$'], d: 'Nach $6$ Stunden hat sich die Anzahl zweimal verdoppelt.' },
     { v: { t: 6 }, f: '', leer: 1, t: 'Das geht auch in einem Schritt. Wie oft passt die Verdopplungszeit in $6$ Stunden?', r: ['$6 : 3 = 2$'] },
-    { v: { t: 6 }, f: '', t: 'Also wird zweimal verdoppelt. Das schreibst du als Hochzahl.', r: ['$4 \\cdot 2^2 = 16$'] },
+    { v: { t: 6 }, f: '', t: 'Also wird zweimal verdoppelt. Das schreibst du als Exponenten.', r: ['$4 \\cdot 2^2 = 16$'] },
     { v: { t: 12 }, f: '', leer: 1, t: 'Wie viele Bakterien sind es nach $12$ Stunden?\nRechne wieder zuerst aus, wie oft verdoppelt wird.', r: ['$12 : 3 = 4$', '$4 \\cdot 2^4 = 64$'], d: 'Es wurde viermal verdoppelt.' },
-    { v: { t: 12 }, f: '', leer: 1, t: 'Für eine beliebige Zeit $x$ teilst du $x$ durch $3$.\nDas ist die Hochzahl.', r: ['$f(x) = 4 \\cdot 2^{\\frac{x}{3}}$'] },
+    { v: { t: 12 }, f: '', leer: 1, t: 'Für eine beliebige Zeit $x$ teilst du $x$ durch $3$.\nDas ist der Exponent.', r: ['$f(x) = 4 \\cdot 2^{\\frac{x}{3}}$'] },
     { v: { art: 1 }, neu: 'Halbwertszeit', gleich: 1, f: '', t: 'Jetzt wird es weniger statt mehr. Ein Stoff zerfällt.\nAm Anfang sind es $64$ mg, jeder Punkt ist $1$ mg.' },
     { v: { art: 1, t: 3 }, f: '', t: 'Es vergehen $3$ Stunden. Wie viel ist noch da?', r: ['$64 \\cdot 0{,}5 = 32$'], d: 'Die Hälfte ist zerfallen, $32$ mg sind noch da.' },
     { v: { art: 1, t: 6 }, f: '', t: 'Es vergehen noch einmal $3$ Stunden.\nVorsicht: Danach ist nicht alles weg.', r: ['$32 \\cdot 0{,}5 = 16$'], d: 'Jetzt ist die Hälfte von $32$ mg zerfallen. Es bleiben $16$ mg.' },
     { v: { art: 1, t: 6 }, f: '', leer: 1, t: 'In einem Schritt: Wie oft wird in $6$ Stunden halbiert?', r: ['$6 : 3 = 2$', '$64 \\cdot 0{,}5^2 = 16$'] },
-    { v: { art: 1, t: 6 }, f: '', leer: 1, t: 'Für eine beliebige Zeit $x$ ist die Hochzahl wieder $x$ durch $3$.', r: ['$f(x) = 64 \\cdot 0{,}5^{\\frac{x}{3}}$'] },
+    { v: { art: 1, t: 6 }, f: '', leer: 1, t: 'Für eine beliebige Zeit $x$ ist der Exponent wieder $x$ durch $3$.', r: ['$f(x) = 64 \\cdot 0{,}5^{\\frac{x}{3}}$'] },
     { v: { art: 1, t: 6, T: 2 }, z: 'k', neu: 'Kürzere Halbwertszeit', t: 'Wie ändert sich die Kurve, wenn die Halbwertszeit nur $2$ Stunden beträgt?', r: ['$6 : 2 = 3$', '$64 \\cdot 0{,}5^3 = 8$'], d: 'In $6$ Stunden wird jetzt dreimal halbiert. Der Stoff zerfällt schneller.' }],
   raetsel(zu) {
     const art = aus(zu, [0, 1]), T = aus(zu, [1, 2, 3, 4]), k = aus(zu, [1, 2, 3].filter(n => n * T <= 12)), t = k * T, y = menge({ art, T }, t), w = art ? 'Halbwertszeit' : 'Verdopplungszeit', was = art ? 'mg' : 'Bakterien';
@@ -475,7 +475,7 @@ const prognose = film('Tage', [0, 1, 2, 3, 4, 5, 6], ['Prognose Blau: jeden Tag 
     { p: 2, f: '', leer: 1, t: 'Der zweite Tag. Wieder verdoppelt Blau, und Grün rechnet $3$ dazu.', r: ['$f(2) = 2 \\cdot 2 = 4$', '$g(2) = 4 + 3 = 7$'], d: 'Grün liegt immer noch vorn.' },
     { p: 3, f: '', leer: 1, t: 'Der dritte Tag.', r: ['$f(3) = 4 \\cdot 2 = 8$', '$g(3) = 7 + 3 = 10$'], d: 'Blau holt auf. Der orange Strich zeigt den Unterschied, es sind nur noch $2$ Tausend.' },
     { p: 4, f: '', leer: 1, t: 'Der vierte Tag. Überholt Blau?', r: ['$f(4) = 8 \\cdot 2 = 16$', '$g(4) = 10 + 3 = 13$'], d: 'Ja. Ab jetzt liegt Blau vorn.' },
-    { p: 4, neu: 'Gleichungen aufstellen', f: '', t: 'Blau: Nach $x$ Tagen wurde $x$-mal verdoppelt. Die Zahl der Tage steht also in der Hochzahl.', r: ['$f(x) = 2^x$'] },
+    { p: 4, neu: 'Gleichungen aufstellen', f: '', t: 'Blau: Nach $x$ Tagen wurde $x$-mal verdoppelt. Die Zahl der Tage steht also im Exponenten.', r: ['$f(x) = 2^x$'] },
     { p: 4, f: '', t: 'Grün: Am Anfang ist es $1$. Nach $x$ Tagen kam $x$-mal die $3$ dazu.', r: ['$g(x) = 1 + 3x$'] },
     { p: 6, neu: 'Nach 6 Tagen', t: 'Setze jetzt $6$ für $x$ ein.', r: ['$f(6) = 2^6 = 64$', '$g(6) = 1 + 3 \\cdot 6 = 19$'], d: 'Blau sagt $64$ Tausend Aufrufe voraus, Grün nur $19$ Tausend.' },
     { p: 6, leer: 1, t: 'An den ersten drei Tagen lagen beide nah beieinander.\nAus wenigen Werten am Anfang erkennst du also oft nicht, welche Vorhersage stimmt.' }],
@@ -571,7 +571,7 @@ const zinsen = {
     { v: { j: 30 }, z: '', f: '', t: 'Und nach $30$ Jahren?', d: 'Der orange Teil ist jetzt größer als der blaue. Auf dem Konto sind etwa $4321{,}94$ €.' },
     { v: { j: 30 }, f: '', t: 'Wie viel hätte Lena ohne Zinseszins? Dann kämen jedes Jahr genau $50$ € dazu.', r: ['$1000 + 30 \\cdot 50 = 2500$'], d: 'Das zeigt die grüne Linie. Durch den Zinseszins hat Lena etwa $1821{,}94$ € mehr.' },
     { v: { j: 30 }, neu: 'Gleichung aufstellen', f: '', t: 'Jedes Jahr wird mit $1{,}05$ malgenommen. Nach $2$ Jahren also zweimal.', r: ['$K(2) = 1000 \\cdot 1{,}05 \\cdot 1{,}05$', '$= 1000 \\cdot 1{,}05^2$'] },
-    { v: { j: 30 }, f: '', leer: 1, t: 'Nach $x$ Jahren wurde $x$-mal malgenommen. Das $x$ steht in der Hochzahl.', r: ['$K(x) = 1000 \\cdot 1{,}05^x$'] },
+    { v: { j: 30 }, f: '', leer: 1, t: 'Nach $x$ Jahren wurde $x$-mal malgenommen. Das $x$ steht im Exponenten.', r: ['$K(x) = 1000 \\cdot 1{,}05^x$'] },
     { v: { j: 30, p: 3 }, neu: 'Kleinerer Zinssatz', t: 'Was ändert sich, wenn die Bank nur $3\\,\\%$ zahlt?', r: ['$K(30) = 1000 \\cdot 1{,}03^{30}$', '$\\approx 2427{,}26$'], d: 'Nach $30$ Jahren sind es fast $1900$ € weniger als bei $5\\,\\%$.' }],
   raetsel(zu) {
     if (zu() < .5) { const p = aus(zu, [2, 3, 4, 5, 6]), j = aus(zu, [10, 20, 30]), K = konto({ p }, j);

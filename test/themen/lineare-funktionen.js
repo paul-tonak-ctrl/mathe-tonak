@@ -13,7 +13,7 @@ module.exports = function () {
       if (JSON.stringify(MT.decode(nr)) !== wo) fail('Blattnummer falsch ' + wo);
       const sh = MT.makeSheet(s);
       /* erlaubt: L16 fragt „Ist die Funktion linear?“ und nennt als Gegenbeispiel auch x² oder x³ (Lösung: nicht linear) */
-      const ohneGegenbeispiel = t => !(t.typ === 'L16' && /x steht im Quadrat|x hat die Hochzahl 3/.test(JSON.stringify(t.sol)) && /nicht linear/.test(JSON.stringify(t.sol)));
+      const ohneGegenbeispiel = t => !(t.typ === 'L16' && /x steht im Quadrat|x hat den Exponenten 3/.test(JSON.stringify(t.sol)) && /nicht linear/.test(JSON.stringify(t.sol)));
       const text = JSON.stringify([sh.groups.map(g => [g.txt, g.items.filter(ohneGegenbeispiel).map(t => [t.q, t.txt, t.kontext, t.sol, t.nb])]), sh.grund, sh.mehr]);
       const f = FREMD.exec(text); if (f) fail('Stoff aus Klasse 9/10: „' + f[0] + '“ in ' + wo);
       let n = 0;

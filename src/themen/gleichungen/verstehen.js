@@ -10,7 +10,7 @@ var PLAN = [
   { v: 'N', f: 'Steht da ein Produkt $= 0$?', b: '0 = (x - 2) \\cdot (x + 5)', nein: 'Hier steht kein Produkt, sondern eine Summe.' },
   { v: 'U', f: 'Kommt $x$ nur in einem Summanden vor?', b: '0 = 2x^2 - 32', nein: 'Hier kommt $x$ in mehreren Summanden vor.' },
   { v: 'A', f: 'Hat jeder Summand ein $x$?', b: '0 = x^3 - 9x', nein: 'Hier gibt es einen Summanden ohne $x$.' },
-  { v: 'P', f: 'Ist die höchste Hochzahl $2$?', b: '0 = x^2 - 2x - 15', nein: 'Hier ist die höchste Hochzahl größer als $2$.' },
+  { v: 'P', f: 'Ist der höchste Exponent $2$?', b: '0 = x^2 - 2x - 15', nein: 'Hier ist der höchste Exponent größer als $2$.' },
   { v: 'S', f: 'Gibt es nur $x^4$, $x^2$ und eine Zahl?', b: '0 = x^4 - 13x^2 + 36', nein: '' }];
 var nr = function (v) { return PLAN.findIndex(function (p) { return p.v === v; }); };
 var eineSeite = function (t) { return t.kind === 'eq' ? 'Bringe zuerst alles auf eine Seite: $0 = ' + M.ptex(M.polyOf(t)) + '$\n' : ''; };
@@ -55,18 +55,18 @@ function satz(t, rows, i) {
   if (/^Faktor \d: /.test(tx)) return 'Dieser Faktor ist nur $x$. Er ist $0$, wenn $x = 0$ ist.';
   if (/^p = /.test(tx)) { var u = /^u = /.test(v && v.parts ? v.parts[0][1] : ''); return 'Lies $p$ und $q$ mit ihren Vorzeichen ab: $p$ steht vor $' + (u ? 'u' : 'x') + '$, $q$ ist die Zahl allein.'; }
   if (/nur eine Lösung\)/.test(tx)) return 'Plus $0$ und minus $0$ ergeben dasselbe. Es gibt nur eine Lösung.';
-  if (/^Ungerade/.test(tx)) return 'Bei einer ungeraden Hochzahl gibt es genau eine Lösung.';
+  if (/^Ungerade/.test(tx)) return 'Bei einem ungeraden Exponenten gibt es genau eine Lösung.';
   if (/ und$/.test(tx)) return 'Ein Produkt ist $0$, wenn ein Faktor $0$ ist. Der Faktor vor der Klammer liefert die erste Lösung.';
-  if (/^u = /.test(tx)) return 'Schreibe $u$ statt $' + (/x\^\{3\}/.test(tx) ? 'x^3' : 'x^2') + '$. Dann ist die höchste Hochzahl $2$ und die pq-Formel passt.';
+  if (/^u = /.test(tx)) return 'Schreibe $u$ statt $' + (/x\^\{3\}/.test(tx) ? 'x^3' : 'x^2') + '$. Dann ist der höchste Exponent $2$ und die pq-Formel passt.';
   if (/^Zurück/.test(tx)) return 'Du kennst jetzt $u$, gesucht ist aber $x$. Setze für $u$ wieder $' + (/x\^\{3\}/.test(tx) ? 'x^3' : 'x^2') + '$ ein.';
   if (/^x\^\{\d\} = /.test(tx)) return /keine Lösung/.test(tx) ? '$x^2$ ist nie negativ. Dieser Wert von $u$ liefert keine Lösung.' : /sqrt\[3\]/.test(tx) ? 'Ziehe die dritte Wurzel.' : /= 0$/.test(tx) ? 'Das ist nur für $x = 0$ richtig.' : 'Ziehe die Wurzel. Denke an plus und minus.';
   if (/^Gegeben/.test(tx)) return 'Diese Lösung steht schon in der Aufgabe.';
   if (/^Raten/.test(tx)) return 'Die erste Lösung findest du durch Probieren. Es kommen nur Teiler der Zahl ohne $x$ infrage.';
   if (/\\times/.test(tx)) return 'Hier kommt nicht $0$ heraus. Probiere den nächsten Teiler.';
   if (/\\checkmark/.test(tx)) return 'Jetzt kommt $0$ heraus. Das ist die erste Lösung.';
-  if (/fehlende Hochzahl/.test(tx)) return 'Eine Hochzahl fehlt. Schreibe dafür eine $0$ hin, damit nichts verrutscht.';
+  if (/fehlender Exponent/.test(tx)) return 'Ein Exponent fehlt. Schreibe dafür eine $0$ hin, damit nichts verrutscht.';
   if (/array/.test(tx)) return 'Hole die erste Zahl herunter. Dann immer malnehmen und addieren. Die letzte Zahl muss $0$ sein.';
-  if (/^Neue Gleichung/.test(tx)) return 'Die neue Gleichung ist eine Hochzahl kleiner. Löse sie mit dem Ablaufplan.';
+  if (/^Neue Gleichung/.test(tx)) return 'In der neuen Gleichung ist der höchste Exponent um $1$ kleiner. Löse sie mit dem Ablaufplan.';
   if (/^Alle Lösungen/.test(tx)) return 'Schreibe alle Lösungen auf. Vergiss die erste nicht.';
   if (/^[xu]_\{\d\} \\approx/.test(tx)) return 'Rechne einmal mit plus und einmal mit minus. Runde erst ganz am Ende.';
   if (/quad/.test(tx) && /sqrt/.test(tx)) return 'Einmal plus, einmal minus. Die Wurzel bleibt stehen, so ist das Ergebnis genau.';

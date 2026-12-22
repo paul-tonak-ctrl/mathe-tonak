@@ -1120,7 +1120,7 @@ NEU.L16steil = function (R, d) {
 /* Alltag und Geometrie: Text, Gleichung; art p = proportional, l = linear, n = nicht linear; a wird aus w gezogen */
 var ZUORD = [
   { w: [0], art: 'n', q: function () { return 'Ein Quadrat hat die Seitenlänge $x$ (in cm). $y$ ist sein Flächeninhalt (in cm²).'; }, y: function () { return 'x^2'; }, g: 'x steht im Quadrat' },
-  { w: [0], art: 'n', q: function () { return 'Ein Würfel hat die Kantenlänge $x$ (in cm). $y$ ist sein Volumen (in cm³).'; }, y: function () { return 'x^3'; }, g: 'x hat die Hochzahl 3' },
+  { w: [0], art: 'n', q: function () { return 'Ein Würfel hat die Kantenlänge $x$ (in cm). $y$ ist sein Volumen (in cm³).'; }, y: function () { return 'x^3'; }, g: 'x hat den Exponenten 3' },
   { w: [12, 18, 24, 30], art: 'n', q: function (a) { return '$' + a + '$ Bonbons werden gerecht an $x$ Kinder verteilt. $y$ ist die Anzahl für jedes Kind.'; }, y: function (a) { return '\\frac{' + a + '}{x}'; }, g: 'x steht im Nenner' },
   { w: [20, 36, 48], art: 'n', q: function (a) { return 'Ein Rechteck hat den Flächeninhalt $' + a + '$ cm² und die Länge $x$ (in cm). $y$ ist seine Breite (in cm).'; }, y: function (a) { return '\\frac{' + a + '}{x}'; }, g: 'x steht im Nenner' },
   { w: [3, 5, 6, 8], art: 'p', q: function (a) { return 'Ein regelmäßiges ' + { 3: 'Dreieck', 5: 'Fünfeck', 6: 'Sechseck', 8: 'Achteck' }[a] + ' hat die Seitenlänge $x$ (in cm). $y$ ist sein Umfang (in cm).'; }, y: function (a) { return a + 'x'; }, m: function (a) { return F(a); }, n: function () { return F(0); } },

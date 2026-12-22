@@ -63,9 +63,9 @@ add(8,'G07','Zeit bis zum Ziel','Kann der Bestand den Zielwert erreichen?','Zieh
 const alt=types.slice();
 add(2,"B11","Zinseszins und Ertrag","Wie groß ist der jährliche Faktor?","Potenziere den Faktor und multipliziere mit dem Startkapital.","Ziehe für den Ertrag das Startkapital wieder ab.",8);
 add(2,"B12","Tabellenkalkulation","Welche Zelle enthält den letzten Bestand?","Multipliziere ihn mit dem Faktor. Fixiere dessen Zelladresse mit Dollarzeichen und kopiere die Formel nach unten.","Nur der Bezug zum Bestand soll mitwandern.");
-add(3,"C01","Exponentialterme erkennen","Wo steht die Variable?","Bei einer Exponentialfunktion steht x im Exponenten einer festen positiven Basis ungleich eins.","Eine feste Hochzahl über x gehört zur Potenzfunktion.");
+add(3,"C01","Exponentialterme erkennen","Wo steht die Variable?","Bei einer Exponentialfunktion steht x im Exponenten einer festen positiven Basis ungleich eins.","Ein fester Exponent über x gehört zur Potenzfunktion.");
 add(3,"C09","Term, Tabelle und Graph","Vergleiche die Startwerte.","Bestimme den Faktor aus zwei aufeinanderfolgenden Werten und prüfe den Verlauf.","Beachte die Skalierung der Achsen.");
-add(3,"C10","Potenz oder Exponentialfunktion?","Achte auf Basis und Hochzahl.","Berechne für beide Funktionen Werte an denselben Stellen und vergleiche.","Die Reihenfolge kann sich ändern.");
+add(3,"C10","Potenz oder Exponentialfunktion?","Achte auf Basis und Exponent.","Berechne für beide Funktionen Werte an denselben Stellen und vergleiche.","Die Reihenfolge kann sich ändern.");
 add(3,"C11","Zwei Arten der Abnahme","Vergleiche Quotienten und Produkte.","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Fallende Werte allein entscheiden nichts.");
 add(5,"D06","In y-Richtung strecken oder spiegeln","Vergleiche Werte an derselben Stelle.","Bestimme den Faktor als Quotienten der Funktionswerte.","Ein negatives Vorzeichen spiegelt an der x-Achse.",2);
 add(5,"D07","Nach oben oder unten verschieben","Was wird zu jedem Funktionswert addiert?","Verschiebe die waagerechte Asymptote um denselben Betrag.","Die Basis bleibt gleich.",2);
