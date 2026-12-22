@@ -43,6 +43,7 @@ const wertvon=s=>{
 };
 const koeff=g=>{const c=g(0),a=(g(1)+g(-1))/2-c;return [a,g(1)-a-c,c]}, istGanz=x=>Math.abs(x-Math.round(x))<1e-9;
 const nullst=g=>{const [a,b,c]=koeff(g),D=b*b-4*a*c;return D<-1e-9?[]:D<1e-9?[-b/2/a]:[(-b+Math.sqrt(D))/2/a,(-b-Math.sqrt(D))/2/a]};
+const nullst0=(m,n)=>m?1:n?0:9;   // Anzahl der Lösungen von mx + n = 0
 const menge=(x,y)=>eq([...x].sort((p,q)=>p-q),[...y].sort((p,q)=>p-q));
 // Rechenweg: Jede Gleichung in x stimmt an allen Lösungen (lineare an mindestens einer), die gedruckten Lösungen sind richtig und vollständig.
 function gleichungen(sol,xs){
@@ -87,7 +88,15 @@ function check(t,quad){
         assert(K[0]==='abs'&&x1<K[1]&&K[1]<x2&&typeof P[0]==='number'&&P[0]&&!(y1<=P[1]&&P[1]<=y2)&&(x2<y1||y2<x1));
         [x1,x2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(K[3]*Math.abs(x-K[1])+K[2])<=5));[y1,y2].forEach(x=>assert(Math.abs(x)<=3.5&&Math.abs(P[0]*(x-P[1])**2+P[2])<=5));return;
       }
-      case 'H01':return eq(graph.curves[v==='f'?0:1],[typ==='H01'?-Math.abs(A):A,U,V]);
+      return eq(graph.curves[v==='f'?0:1],[A,U,V]);
+      case 'H01':{
+        // Nur mit Text und Bild prüfen: Der gewählte Graph erfüllt alle Angaben, der andere verletzt je nach Stufe genau eine.
+        const i=v==='f'?0:1,wert=(K,x)=>K[0]*(x-K[1])**2+K[2],G=graph.curves,z=[...q.replace(/\{,\}/g,'.').matchAll(/\$([\d.]+)\$ m/g)].map(m=>+m[1]);
+        assert(!/[fg]\(x\)/.test(q));G.forEach((K,j)=>{const [von,bis]=graph.bereich[j];eq(von,0);assert(bis<=7);for(let x=0;x<=bis;x+=.1)assert(wert(K,x)>-1e-9&&wert(K,x)<=6+1e-9,'unter der x-Achse')});
+        if(!l){assert(G[0][0]*G[1][0]<0);return eq(G[i][0]>0,q.includes('Seil'))}
+        const passt=K=>[Math.abs(wert(K,0)-z[0])<1e-6,Math.abs(K[2]-z[1])<1e-6,...l===2?[Math.abs(wert(K,z[2])-z[3])<1e-6]:[]],fehlt=passt(G[1-i]).filter(x=>!x).length;
+        assert(G[i][0]<0&&passt(G[i]).every(Boolean));eq(fehlt,1);return assert(l<2||!passt(G[1-i])[2]);
+      }
       case 'A07':{
         // a aus der gedruckten Tabelle: dividierte Differenzen, gleiche Schrittweite
         const {xs:X,ys:Y}=table,h=X[1]-X[0];assert(v);
@@ -323,8 +332,23 @@ function check(t,quad){
         eq(f(weit/2),0);eq(f(-weit/2),0);eq(f(0),hoch);eq(g(0),0);eq(g(weit),0);eq(g(weit/2),hoch);
         return eq(v,[(f(1)-2*f(0)+f(-1))/2,weit/2,hoch]);
       }
-      case 'H04':return eq(v,[l?n:0,(k+2)**2*giv.J]);
-      case 'H06':return eq(v/2,k);
+      case 'H04':{
+        const text=q.replace(/\{,\}/g,'.'),[,name,A0,D0,E0='0']=text.match(/\$([hLVT])\(t\)=(-?[\d.]*)\(t-([\d.]+)\)\^2(?:\+([\d.]+))?\$/),W=A0===''?1:+A0,D=+D0,E=+E0,anfang=+(W*D*D+E).toFixed(6),S=sol.join(' ').replace(/\{,\}/g,'.');
+        assert.equal(name==='h',l<2);assert(D>0&&E>=0);
+        if(!l){const z=+text.match(/die Zahl \$([\d.]+)\$/)[1];assert(z===D||z===E);assert(D!==E);eq(v,z);return assert(S.includes(z===D?'Nach $'+D+'$ s':'höchstens $'+E+'$ m'))}
+        eq(v,[anfang,D,E]);assert(S.includes(name+'(0)=')&&S.includes('='+anfang+'$'));
+        if(l===1)return assert(anfang>0&&W===-5);
+        assert(W>0&&S.includes('\\le t\\le '+D));if(name==='L')assert(anfang<=100&&E>=5);if(name==='T')assert(anfang<=95&&E>=18);return;
+      }
+      case 'H06':{
+        // Breite durch Abzählen in kleinen Schritten, Mauer aus dem Text
+        const text=q.replace(/\{,\}/g,'.'),f=lies(q.split('\n')[1])[1],z=+text.match(/in \$([\d.]+)\$ m Höhe/)[1],W=text.match(/Bei \$x=(-?\d+)\$ steht eine senkrechte Mauer. Frei ist nur der Teil (links|rechts)/);
+        assert.equal(!!W,l===2);let b=0,voll=0,hoch=0;const N=6e3,sch=60/N;
+        for(let i=0;i<N;i++){const x=-20+(i+.5)*sch,y=f(x);hoch=Math.max(hoch,y);if(y>=z){voll+=sch;if(!W||(W[2]==='links'?x<+W[1]:x>+W[1]))b+=sch}}
+        assert(Math.abs(b-v)<3*sch,b+' statt '+v);assert(!W||voll-b>.9&&b>.9);
+        const ns=nullst(f);assert(Math.abs(ns[0]-ns[1])>=hoch*.99,'Bogen höher als breit');
+        return zeilen(sol,nullst(x=>f(x)-z).sort((p,q)=>p-q).map(x=>+x.toFixed(6)));
+      }
       case 'H07':{
         const {mitte,halb,hoehe,links,rechts,fahrzeug}=t.bruecke;
         assert(t.einstieg.includes('Fahrbahn'));assert.equal(q.includes('linke Kante'),l!==1);
@@ -388,8 +412,32 @@ function check(t,quad){
         assert(best[2]>zweite,'zwei gleich gute Lösungen');if(l===2)assert(Z%6);
         return eq(v,best);
       }
-      case 'H14':return eq(v,giv.err<=.3);
-      case 'I04':return eq(v,!!pos);
+      case 'H14':{
+        const text=q.replace(/\{,\}/g,'.'),f=lies(q.split('\n')[1])[1],P=l<2?[text.match(/Bei \$x=(-?\d+)\$ misst man eine Höhe von \$([\d.]+)\$/).slice(1).map(Number)]:[...text.matchAll(/\$([\d.]+)\$ m bei \$x=(-?\d+)\$/g)].map(m=>[+m[2],+m[1]]);
+        const F=P.map(([x,y])=>Math.abs(f(x)-y)),S=sol.join(' ').replace(/\{,\}/g,'.');P.forEach(([x,y])=>{assert(f(x)>0&&y>0);assert((S.includes('f('+x+')=')||S.includes('x='+x+'{:}'))&&S.includes('='+ +f(x).toFixed(6)+'$'))});
+        if(!l){assert(text.includes('genau?'));return eq(v,F[0]<1e-9)}
+        if(l===1)return eq(v,F[0]<=.3+1e-9);
+        assert.equal(P.length,3);assert.equal(new Set(P.map(p=>p[0])).size,3);const sort=[...F].sort((p,q)=>q-p);assert(sort[0]-sort[1]>.04);
+        F.forEach(x=>assert(S.includes('='+ +x.toFixed(6)+'$')));assert(S.includes('nur diese drei Stellen'));return eq(v,P[F.indexOf(sort[0])][0]);
+      }
+      case 'I04':{
+        if(!l){
+          const [w,u,y]=graph.curves[0],[,rel,z]=q.match(/\\(le|ge) (-?\d+)/);assert(!/f\(x\)=/.test(q));assert.equal(rel==='le',w<0);
+          return eq(v,rel==='le'?y<=+z:y>=+z);
+        }
+        if(l===1){
+          // Behauptung für jede Funktion einzeln prüfen: Gegenbeispiel heißt, der erste Teil gilt und der zweite nicht.
+          const F=q.split('\n').slice(2).map(s=>lies(s)[1]);assert.equal(F.length,3);
+          const gegen=F.map(f=>{const [w,,c]=koeff(f),N=nullst(f).length,s=f(-koeff(f)[1]/2/w);
+            return q.includes('nach oben geöffnete Parabel')?w>0&&N!==2:q.includes('nach unten geöffnete Parabel')?w<0&&N!==2:q.includes('Zahl ohne')?c>0&&N>0:q.includes('Normalparabel')?w>1&&Math.abs(w)>=1:q.includes('Scheitelpunkt unter')?s<0&&N!==2:assert.fail(q)});
+          assert.equal(gegen.filter(Boolean).length,1);return eq('fgh'[gegen.indexOf(true)],v);
+        }
+        const S=sol.join('\n');assert(q.includes('Zeige:'));
+        if(giv.art===0){assert(S.includes('b\\ne r')&&S.includes('b=r'));for(const [B,C,r,s] of [[1,2,3,4],[2,1,2,5],[-1,0,4,4]]){const [w]=v,N=nullst0(B-r,C-s);assert(N<=1);assert(w)}return}
+        if(giv.art===1){const f=lies(q.match(/\$f\(x\)=[^$]+\$/)[0])[1];for(const t of [.5,1,3])eq(f(v[1]+t),f(v[1]-t));for(const t of [0,2])eq(f(v[1]+t),v[0]*t*t+v[2]);return assert(S.includes('=' +String(v[0]).replace('.','{,}')+'t^2'))}
+        if(giv.art===2){const E=+q.match(/px-(\d+)/)[1];eq(v,[E]);for(const p of [-7,-1,0,2,9])assert.equal(nullst(x=>x*x+p*x-E).length,2);return assert(S.includes('^2+'+E+'}'))}
+        const f=lies(q.match(/\$f\(x\)=[^$]+\$/)[0])[1],g=lies(sol.find(s=>/^\$f\(x\)=\(/.test(s)))[1];for(const x of [-3,0,1.5,6]){eq(f(x),g(x));assert(f(x)>0)}return eq(f(v[0]),v[1]);
+      }
       default:assert.fail(typ);
     }
   }

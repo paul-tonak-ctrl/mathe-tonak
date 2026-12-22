@@ -4663,7 +4663,7 @@ function skizze(t){
 /* mathe-tonak · Baustein Skizzen zu Sachaufgaben (MTZ). Regeln: AGENTS.md, „Skizzen zu Sachaufgaben“.
    Grün = gegeben, Orange = gesucht. Ohne fertig steht überall „?“, wo gerechnet wird; mit fertig stehen dort die Ergebnisse.
    Werkzeuge: svg, t (Text), hoch und quer (Maßpfeile), punkt, strich, bogen (Brücke), text (Erklärung darunter).
-   Fertige Skizzen: zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel, flug (Graph über der Zeit), zeitstrahl, spannen. Jede liefert { svg, text }. Geprüft von test/shared/skizze.js. */
+   Fertige Skizzen: zaun, breite, stelle, aufstellen, achsenWahl, messung, rechteck, winkel, flug (Graph über der Zeit), zeitstrahl, spannen. Jede liefert { svg, text }. Geprüft von test/shared/skizze.js. */
 var MTZ = (function () {
 'use strict';
 const C = { gruen: '#14685b', rot: '#b03c08', grau: '#4a5768', boden: '#354658', blau: '#2d69af' };
@@ -4704,15 +4704,17 @@ function zaun(u, fertig, mauer, trenn) {
     text: trenn ? text(`Der ganze Zaun reicht für vier Stücke. An der ${mauer} steht kein Zaun.`, 'Wie lang ist der vierte Zaun, wenn die drei gleichen x Meter lang sind? Schreibe ihn mit x.', 'Wie rechnest du damit die Fläche aus? Für welche ganze Zahl x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.')
       : text(`Der ganze Zaun reicht für drei Seiten. An der ${mauer} steht kein Zaun.`, 'Wie lang ist die dritte Seite, wenn die beiden anderen x Meter lang sind? Schreibe sie mit x.', 'Wie rechnest du damit die Fläche aus? Für welches x ist sie am größten?', 'Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.') };
 }
-/* Breite der Öffnung in einer Höhe. b: { mitte, halb, hoehe, k, ziel } */
+/* Breite der Öffnung in einer Höhe. b: { mitte, halb, hoehe, k, ziel, mauer: Stelle einer senkrechten Mauer (freiwillig), links: frei ist der Teil links davon } */
 function breite(b, fertig) {
   const u = fertig ? b.k / b.halb : .74, y = Y(u), L = X(-u), R = X(u), o = { c: C.rot, f: 1 };
   let h = bogen() + achse() + strich(20, y, L, y, C.gruen, 2, 1) + hoch(20, y, G, C.gruen) + t(28, y - 7, z(b.ziel) + ' m', { c: C.gruen, f: 1 });
-  h += strich(L, y, L, G + 6, C.rot, 2, 1) + strich(R, y, R, G + 6, C.rot, 2, 1) + quer(y, L, R, C.rot) + punkt(L, y, C.rot) + punkt(R, y, C.rot);
-  h += t(170, y + 22, (fertig ? z(2 * b.k) : '?') + ' m', { a: 'middle', ...o, w: 1 });
+  h += strich(L, y, L, G + 6, C.rot, 2, 1) + strich(R, y, R, G + 6, C.rot, 2, 1) + punkt(L, y, C.rot) + punkt(R, y, C.rot);
+  const da = b.mauer !== undefined, v = da ? b.mauer - b.mitte : 0, W = da ? 170 + (R - 170) * (fertig ? v / b.k : v > 0 ? .5 : -.5) : 0, A = da && !b.links ? W : L, E = da && b.links ? W : R, frei = da ? b.k + Math.abs(v) : 2 * b.k;
+  h += quer(y, A, E, C.rot) + t((A + E) / 2, y + 22, (fertig ? z(frei) : '?') + ' m', { a: 'middle', ...o, w: 1 });
+  if (da) h += `<rect x="${r(b.links ? W : W - 9)}" y="${r(Y((W - 170) / 128))}" width="9" height="${r(G - Y((W - 170) / 128))}" fill="${C.gruen}"/>` + strich(W, G, W, G + 32, C.gruen, 1.5, 1) + t(W, G + 48, 'Mauer: x = ' + z(b.mauer), { a: 'middle', c: C.gruen, f: 1 });
   h += t(L, G + 24, 'x = ' + (fertig ? z(b.mitte - b.k) : '?'), { a: 'middle', ...o }) + t(R, G + 24, 'x = ' + (fertig ? z(b.mitte + b.k) : '?'), { a: 'middle', ...o });
-  return { svg: svg(214, `Brückenbogen mit einer waagerechten Linie in ${z(b.ziel)} Meter Höhe. ` + (fertig ? `Die Öffnung ist dort ${z(2 * b.k)} Meter breit.` : 'Gesucht sind die beiden Stellen am Bogen und ihr Abstand.'), h),
-    text: text('die Höhe, in der gemessen wird.', 'die beiden Stellen, an denen der Bogen genau diese Höhe hat, und ihr Abstand.', 'Was setzt du gleich, um die beiden x-Werte zu finden? Wie kommst du von ihnen zur Breite?') };
+  return { svg: svg(da ? 238 : 214, `Brückenbogen mit einer waagerechten Linie in ${z(b.ziel)} Meter Höhe. ` + (da ? `Bei x = ${z(b.mauer)} steht eine Mauer. ` : '') + (fertig ? `Die ${da ? 'freie ' : ''}Öffnung ist dort ${z(frei)} Meter breit.` : 'Gesucht sind die beiden Stellen am Bogen und ihr Abstand.'), h),
+    text: da ? text('die Höhe, in der gemessen wird, und die Stelle der Mauer.', 'die beiden Stellen, an denen der Bogen genau diese Höhe hat, und die freie Breite bis zur Mauer.', 'Welche der beiden Stellen zählt noch? Wo endet die freie Öffnung auf der anderen Seite?') : text('die Höhe, in der gemessen wird.', 'die beiden Stellen, an denen der Bogen genau diese Höhe hat, und ihr Abstand.', 'Was setzt du gleich, um die beiden x-Werte zu finden? Wie kommst du von ihnen zur Breite?') };
 }
 /* Höhe des Bogens an einer Stelle. b: { weite (ganze Breite, freiwillig), mitte: Abstand rechts der Mitte, rand: Abstand vom rechten Ende (eins von beiden),
    x, hoehe: Ergebnis, einheit, fahrbahn, spitze: Höhe des Scheitelpunkts (freiwillig), sockel: Bogenenden über dem Boden } */
@@ -4748,13 +4750,6 @@ function aufstellen(b, fertig) {
   return { svg: svg(234, `Brückenbogen, ${z(b.weite)} Meter breit und ${z(b.spitze)} Meter hoch. Der Ursprung liegt ` + (b.d ? 'am linken Ende des Bogens' : 'am Boden unter der Spitze') + '. ' + (fertig ? '' : 'Gesucht sind die Koordinaten von S und P.'), h),
     text: text('die Breite, die Höhe der Spitze' + (p ? ', die Höhe der Enden' : '') + ' und der Ursprung 0.', 'die Koordinaten des Scheitelpunkts S und des Endpunkts P. Zähle beide ab dem Ursprung.', 'Welcher Punkt liefert d und e? Wozu brauchst du den anderen?') };
 }
-/* Kennwerte deuten: höchster Punkt des Bogens. b: { x, hoehe } */
-function hoechster(b, fertig) {
-  const o = { c: C.rot, f: 1 };
-  const h = bogen() + achse() + strich(170, G + 6, 170, G - S, C.rot, 3) + punkt(170, G - S, C.rot) + t(180, 126, (fertig ? z(b.hoehe) : '?') + ' m', o) + t(170, G + 24, 'x = ' + (fertig ? z(b.x) : '?'), { a: 'middle', ...o });
-  return { svg: svg(214, 'Brückenbogen mit seinem höchsten Punkt. ' + (fertig ? `Er liegt bei x = ${z(b.x)} in ${z(b.hoehe)} Meter Höhe.` : 'Gesucht sind die Stelle x und die Höhe.'), h),
-    text: text('', 'die Stelle x, an der der Bogen am höchsten ist, und die Höhe dort.', 'Wie heißt dieser Punkt bei einer Parabel? Welche Zahl in der Gleichung gehört zu x, welche zur Höhe?') };
-}
 /* Achsen selbst wählen: vorher nur der Bogen, erst am Ende mit Achsen. b: { weite, hoehe, lage }
    lage 'mitte': Ursprung gegeben, Achsen von Anfang an. 'beide': Ursprung in der Mitte und am linken Fußpunkt, gesucht ist S in beiden Fällen */
 function achsenWahl(b, fertig) {
@@ -4774,15 +4769,27 @@ function achsenWahl(b, fertig) {
     text: b.lage ? text('die Breite, die Höhe und der Ursprung 0.', 'die Koordinaten der drei markierten Punkte. Zähle ab dem Ursprung.', 'Wie weit ist es vom Ursprung bis zu einem Fußpunkt?')
       : text('die Breite und die Höhe des Bogens.', 'die Koordinaten der drei markierten Punkte. Sie hängen davon ab, wo du die Achsen einzeichnest.', 'Wo muss der Ursprung liegen, damit der Bogen links und rechts der y-Achse gleich aussieht?') };
 }
-/* Modell prüfen: gemessene und berechnete Höhe an derselben Stelle. b: { x, gemessen, modell } */
+/* Modell prüfen: gemessene und berechnete Höhe an derselben Stelle. b: { x, gemessen, modell, genau: Gleichheit gefragt } oder { stellen: [drei davon mit err] } */
 function messung(b, fertig) {
+  if (b.stellen) return messungen(b.stellen, fertig);
   const x = X(.5), y = Y(.5), o = { c: C.rot, f: 1 }, g = { c: C.gruen, f: 1 };
   let h = bogen() + achse() + hoch(x - 13, y + 8, G, C.gruen) + strich(x, G, x, y, C.rot, 3) + punkt(x, y, C.rot) + strich(x, G, x, G + 7, C.boden, 2);
   h += t(x - 22, 137, 'gemessen', { a: 'end', ...g, g: 15 }) + t(x - 22, 157, z(b.gemessen) + ' m', { a: 'end', ...g });
   h += t(x + 10, y - 22, 'Modell', { ...o, g: 15 }) + t(x + 10, y - 3, (fertig ? z(b.modell) : '?') + ' m', o);
-  h += t(x, G + 24, 'x = ' + z(b.x), { a: 'middle', ...g }) + t(170, G + 46, 'Abweichung: ' + (fertig ? z(b.gemessen - b.modell) : '?') + ' m', { a: 'middle', ...o });
+  h += t(x, G + 24, 'x = ' + z(b.x), { a: 'middle', ...g }) + t(170, G + 46, 'Abweichung: ' + (fertig ? z(Math.abs(b.gemessen - b.modell)) : '?') + ' m', { a: 'middle', ...o });
   return { svg: svg(236, `Brückenbogen mit einer Messung bei x = ${z(b.x)}: gemessen ${z(b.gemessen)} Meter. ` + (fertig ? `Das Modell liefert ${z(b.modell)} Meter.` : 'Gesucht sind die Höhe nach dem Modell und die Abweichung.'), h),
-    text: text('die Messstelle und die gemessene Höhe.', 'die Höhe, die die Gleichung an dieser Stelle liefert, und der Unterschied zur Messung.', 'Wie groß darf der Unterschied laut Aufgabe höchstens sein?', 'Die Skizze ist nicht maßstabsgetreu. Wie gut das Modell passt, zeigt erst deine Rechnung.') };
+    text: text('die Messstelle und die gemessene Höhe.', 'die Höhe, die die Gleichung an dieser Stelle liefert, und der Unterschied zur Messung.', b.genau ? 'Sind beide Höhen genau gleich?' : 'Wie groß darf der Unterschied laut Aufgabe höchstens sein?', 'Die Skizze ist nicht maßstabsgetreu. Wie gut das Modell passt, zeigt erst deine Rechnung.') };
+}
+/* Drei Messungen: Pfosten im Bogen, darunter je Stelle gemessene Höhe, Höhe nach dem Modell und Abweichung */
+function messungen(v, fertig) {
+  const o = { c: C.rot, f: 1, a: 'middle', g: 15 }, g = { c: C.gruen, f: 1, a: 'middle', g: 15 };
+  let h = bogen() + achse() + [['gemessen', C.gruen], ['Modell', C.rot], ['Abweichung', C.rot]].map(([s, c], i) => t(10, G + 48 + 24 * i, s, { c, g: 15 })).join('');
+  v.forEach((p, i) => {
+    const x = [130, 208, 286][i], y = Y((x - 170) / 128);
+    h += strich(x, G + 6, x, y, C.gruen, 2.5) + punkt(x, y, C.gruen) + t(x, G + 24, 'x = ' + z(p.x), g) + t(x, G + 48, z(p.gemessen) + ' m', g) + t(x, G + 72, (fertig ? z(p.modell) : '?') + ' m', o) + t(x, G + 96, (fertig ? z(p.err) : '?') + ' m', o);
+  });
+  return { svg: svg(292, 'Brückenbogen mit drei Messungen: ' + v.map(p => `${z(p.gemessen)} Meter bei x = ${z(p.x)}`).join(', ') + '. ' + (fertig ? 'Höhen nach dem Modell und Abweichungen stehen darunter.' : 'Gesucht sind die Höhen nach dem Modell und die Abweichungen.'), h),
+    text: text('die drei Messstellen und die gemessenen Höhen.', 'die Höhen, die die Gleichung an diesen Stellen liefert, und die Unterschiede zur Messung.', 'Wo ist der Unterschied am größten? Was weißt du über die Stellen dazwischen?', 'Die Skizze ist nicht maßstabsgetreu. Wie gut das Modell passt, zeigt erst deine Rechnung.') };
 }
 /* Rechteck, eine Seite ist um k länger: Quadrat x mal x und ein Streifen. b: { flaeche, k, x } */
 function rechteck(b, fertig) {
@@ -4878,7 +4885,7 @@ function spannen(b, fertig) {
     schluss: 'Die Längen der Pfeile passen jetzt zu den Zeiten. ' + (b.schluss || ''),
     text: text(b.gegeben, b.gesucht, b.dann, b.fest ? 'Die Skizze ist nicht maßstabsgetreu.' : 'Die Skizze ist nicht maßstabsgetreu. Welche Zeit länger ist, zeigt erst deine Rechnung.') };
 }
-return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, hoechster, achsenWahl, messung, rechteck, winkel, flug, zeitstrahl, spannen };
+return { C, r, z, t, pfad, strich, hoch, quer, punkt, svg, text, bogen, achse, X, Y, G, S, zaun, breite, stelle, aufstellen, achsenWahl, messung, rechteck, winkel, flug, zeitstrahl, spannen };
 })();
 if (typeof module !== 'undefined') module.exports = MTZ;
 // Skizzen zu den Anwendungen Q10 und zum Steigungswinkel L11 (MTZ, shared/skizze.js). null: keine Skizze.

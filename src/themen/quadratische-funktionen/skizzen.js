@@ -45,23 +45,19 @@ function skizzeZu(t,fertig){
       if(!t.l)s.text=MTZ.text('Der ganze Zaun reicht für drei Seiten. An der Mauer steht kein Zaun.','die Länge x, bei der die Fläche am größten ist, dazu die dritte Seite und die Fläche.','Welcher Punkt der Parabel gehört zur größten Fläche? Was bleibt vom Zaun für die dritte Seite?','Die Skizze ist nicht maßstabsgetreu. Die besten Maße zeigt erst deine Rechnung.');
       return s;
     }
-    case 'H06':{const halb=g.k+2,hoehe=g.J*halb*halb;return MTZ.breite({mitte:t.l?g.n:0,halb,hoehe,k:g.k,ziel:hoehe-g.J*g.k*g.k},fertig)}
+    case 'H06':return MTZ.breite({mitte:g.D,halb:g.w,hoehe:g.H,k:g.halb,ziel:g.ziel,...g.wand===undefined?{}:{mauer:g.wand,links:g.rechts}},fertig);
     case 'H05':{
       const abstand=t.l?{weite:2*g.w,rand:g.w-g.x}:{mitte:g.x};
       return MTZ.stelle({...abstand,x:g.x,anteil:g.x/g.w,hoehe:t.ans.height,einheit:t.l===2?'cm':'m',fahrbahn:g.road,sockel:g.e+g.a*g.w*g.w},fertig);
     }
     case 'H03':return MTZ.aufstellen({weite:2*g.w,spitze:g.e,sockel:g.e+g.a*g.w*g.w,d:g.d},fertig);
     case 'H02':return MTZ.achsenWahl({weite:2*g.w,hoehe:g.H,lage:['mitte','','beide'][t.l]},fertig);
-    case 'H04':return MTZ.hoechster({x:t.l?g.n:0,hoehe:g.J*(g.k+2)**2},fertig);
     case 'H08':return MTZ.flug({start:g.e-5*g.d*g.d,gipfel:{t:g.d,h:g.e},gewinn:/Start/.test(t.q),stumm:!/Start/.test(t.q)},fertig);
     case 'H09':return MTZ.flug({start:g.e-5*g.d*g.d,ziel:g.target,zeiten:[t.ans.t]},fertig);
     // H10 Basis: Der Graph steht schon in der Aufgabe.
     case 'H10':return t.l?MTZ.flug({start:0,ziel:g.ziel,zeiten:g.zeiten,dauer:t.ans,kamera:g.kamera},fertig):null;
     case 'H11':return t.l===0?quadratBild(g.s,fertig):t.l===2?rahmenBild(g,fertig): MTZ.rechteck({flaeche:g.n*(g.n+g.k),k:g.k,x:g.n},fertig);
-    case 'H14':{
-      const weg=g.k+(t.l?1:0),modell=g.J*((g.k+2)**2-weg**2);
-      return MTZ.messung({x:(t.l?g.n:0)+weg,modell,gemessen:modell+g.err},fertig);
-    }
+    case 'H14':return MTZ.messung(g.stellen?{stellen:g.stellen}:{x:g.x,modell:g.modell,gemessen:g.gemessen,genau:!t.l},fertig);
   }
   return null;
 }

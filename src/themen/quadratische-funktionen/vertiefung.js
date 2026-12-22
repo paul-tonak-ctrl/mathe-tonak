@@ -61,20 +61,46 @@ function vertiefung(R,typ,l,tr,teil=0){
       return {...out('Ein Rechteck hat eine Fläche von '+M(A0)+' cm². Beide Seiten werden mit '+M('k')+' multipliziert. Danach ist die Fläche '+M(N(A1))+' cm² groß. Bestimme '+M('k')+'. Begründe, warum es nur eine Lösung gibt.',
         wert,'Die Fläche wächst mit '+M('k^2')+':',M(N(A1)+'='+A0+'k^2\\quad | :'+A0),M(N(wert*wert)+'=k^2\\quad | \\sqrt{\\phantom{x}}'),M('k_1='+N(wert)+',\\quad k_2='+N(-wert)),'Eine Länge ist nie negativ, deshalb muss '+M('k')+' positiv sein. Also '+M('k='+N(wert))+'.'),tip:'Mit welcher Zahl wächst die Fläche, wenn beide Seiten mit $k$ multipliziert werden?'};
     }
-    case 'A03':case 'H01':{
-      const story=typ==='H01', z=story?-Math.abs(A):A;
-      const one=[z,U,V],two=story?[0,U,V]:l===0?[0,U,V]:['abs',U,V,-z];
-      if(typ==='A03'&&l===2){
+    case 'A03':{
+      const one=[A,U,V],two=l===0?[0,U,V]:['abs',U,V,-A];
+      if(l===2){
         // Nur kurze Stücke: links und rechts der y-Achse je eins, das gekrümmte ohne Scheitelpunkt, das andere mit Knick.
         const s=sign(),p=pick([.5,-.5,.75,-.75]),w=pick([1,-1,1.5,-1.5]),rund=[p,s*.1,-2*Math.sign(p)],knick=['abs',-s*1.75,int(-2,1),w],feld=(u,v)=>[Math.min(u,v),Math.max(u,v)];
         const [A,B]=order(knick,rund),name=pos?'g':'f',andere=pos?'f':'g',b=order(feld(-s*.5,-s*3),feld(s*.6,s*2.6));
         return {...grid(out('Von '+M('f')+' und '+M('g')+' siehst du nur ein kurzes Stück des Graphen. Welcher Graph ist sicher keine Parabel? Ist der andere sicher eine? Begründe.',name,
           'Der Graph von '+M(name)+' besteht aus geraden Stücken mit einem Knick. Er ist sicher keine Parabel.','Der Graph von '+M(andere)+' ist gekrümmt. Das kann eine Parabel sein.','Das Stück ist aber zu kurz. Es kann auch zu einer anderen gekrümmten Kurve gehören, also ist es nicht sicher.'),[A,B],[],{bereich:b,namen:true}),tip:'Was kannst du am Bild sicher sehen? Was liegt außerhalb des Bildes?'};
       }
-      const q=story?'Eine Kugel steigt beim Wurf und fällt wieder. Welcher Graph passt um den höchsten Punkt, der von '+M('f')+' oder der von '+M('g')+'? Begründe.':'Welcher Graph ist eine Parabel, der von '+M('f')+' oder der von '+M('g')+'? Begründe.';
       const name=pos?'g':'f';
-      return grid(out(q,name,story?'Die Steigung wechselt von positiv zu negativ.':'Eine Parabel ist rund gebogen und links und rechts vom Scheitelpunkt gleich.',
+      return grid(out('Welcher Graph ist eine Parabel, der von '+M('f')+' oder der von '+M('g')+'? Begründe.',name,'Eine Parabel ist rund gebogen und links und rechts vom Scheitelpunkt gleich.',
         'Der Graph von '+M(name)+' hat den Scheitelpunkt '+M(pt(U,V,'S'))+'.'),order(one,two),[],{namen:true});
+    }
+    case 'H01':{
+      // Nur Bilder, keine Terme. Basis: hoch oder tief. Standard: Start und größte Höhe prüfen. Experte: Beides passt zweimal, eine Messung entscheidet.
+      const bild=(t,K,ende,pts)=>({...grid(t,order(K[0],K[1]),pts,{namen:true,bereich:order([0,ende[0]],[0,ende[1]]),fenster:{x:{min:0,max:7,box:2},y:{min:0,max:6,box:2}}})});
+      const name=pos?'g':'f',andere=pos?'f':'g',achsen=' Nach rechts ist die Entfernung in Metern angegeben, nach oben die Höhe in Metern.';
+      const wurf=(s,D,E)=>[(s-E)/(D*D),D,E],ende=([w,D,E])=>D+Math.sqrt(E/-w),wert=([w,D,E],x)=>w*(x-D)**2+E;
+      if(!l){
+        const D=pick([1.5,2,2.5,3,3.5]),s=int(1,2),E=s+int(2,6-s),tief=pick([.5,1]),hoch=int(4,6),seil=int(0,1),berg=wurf(s,D,E),tal=[(hoch-tief)/(D*D),D,tief];
+        const [ja,nein]=seil?[tal,berg]:[berg,tal];Object.assign(giv,{seil});
+        return {...bild(out((seil?'Ein Seil hängt zwischen zwei gleich hohen Pfosten durch.':'Ein Ball wird geworfen. Er steigt und fällt wieder.')+' Welcher Graph passt dazu, der von '+M('f')+' oder der von '+M('g')+'? Begründe.'+achsen,name,
+          seil?'Ein Seil, das durchhängt, hat einen tiefsten Punkt.':'Ein Ball, der steigt und wieder fällt, hat einen höchsten Punkt.','Nur der Graph von '+M(name)+' ist nach '+(seil?'oben':'unten')+' geöffnet. Er passt.'),[ja,nein],[2*D,2*D],[[D,seil?tief:E]]),tip:seil?'Hat das Seil in der Mitte einen höchsten oder einen tiefsten Punkt?':'Hat der Flug einen höchsten oder einen tiefsten Punkt?'};
+      }
+      const [stoff,flug]=pick([['Ein Wasserstrahl','startet'],['Ein Ball','startet'],['Eine Kugel','startet']]),er=stoff==='Eine Kugel'?'sie':'er';
+      const alle=[];for(const s of [1,2])for(let E=s+2;E<=6;E++)for(const D of [1,1.5,2,2.5,3,3.5]){const K=wurf(s,D,E);if(ende(K)<=6.8)alle.push([s,E,D,K])}
+      if(l===1){
+        // Der andere Graph verletzt genau eine der beiden Bedingungen.
+        const [s,E,D,K]=pick(alle),start=E>3?int(0,1):0,rest=alle.filter(v=>start?v[0]!==s&&v[1]===E:v[0]===s&&v[1]!==E),[s2,E2,D2,K2]=pick(rest);
+        Object.assign(giv,{start:s,hoch:E});
+        return {...bild(out(stoff+' '+flug+' in '+M(s)+' m Höhe und erreicht höchstens '+M(E)+' m Höhe. Welcher Graph passt dazu, der von '+M('f')+' oder der von '+M('g')+'? Prüfe beide Angaben.'+achsen,name,
+          'Start bei '+M('x=0')+': '+(start?'Der Graph von '+M(name)+' beginnt in '+M(s)+' m Höhe, der von '+M(andere)+' in '+M(s2)+' m Höhe.':'Beide Graphen beginnen in '+M(s)+' m Höhe.'),'Höchster Punkt: '+(start?'Beide Graphen reichen bis '+M(E)+' m.':'Der Graph von '+M(name)+' reicht bis '+M(E)+' m, der von '+M(andere)+' bis '+M(E2)+' m.'),
+          'Beim Graphen von '+M(andere)+' stimmt '+(start?'der Start':'die größte Höhe')+' nicht. Es passt der Graph von '+M(name)+'.'),[K,K2],[ende(K),ende(K2)],[[0,s],[D,E]]),tip:'Wo beginnen die beiden Graphen? Wie hoch reichen sie?'};
+      }
+      const paare=[];for(const [s,E,D,K] of alle)for(const [s2,E2,D2,K2] of alle)if(s===s2&&E===E2&&D!==D2)for(let x=1;x<7;x++){const y=wert(K,x),z=wert(K2,x);if(x!==D&&x<ende(K)&&x<ende(K2)&&y>0&&Number.isInteger(2*y)&&y!==s&&Math.abs(y-z)>=.75)paare.push([s,E,D,K,K2,x,y,y>z])}
+      const [s,E,D,K,K2,x,y,hoeher]=pick(paare);
+      Object.assign(giv,{start:s,hoch:E,x,y});
+      return {...bild(out(stoff+' '+flug+' in '+M(s)+' m Höhe und erreicht höchstens '+M(E)+' m Höhe. In '+M(x)+' m Entfernung vom Start ist '+er+' '+M(N(y))+' m hoch. Welcher Graph passt dazu, der von '+M('f')+' oder der von '+M('g')+'? Welche der drei Angaben entscheidet?'+achsen,name,
+        'Start: Beide Graphen beginnen in '+M(s)+' m Höhe.','Höchster Punkt: Beide Graphen reichen bis '+M(E)+' m.','Bei '+M('x='+x)+': Der Graph von '+M(name)+' ist dort '+M(N(y))+' m hoch, der von '+M(andere)+' liegt '+(hoeher?'tiefer':'höher')+'.',
+        'Nur die dritte Angabe entscheidet. Es passt der Graph von '+M(name)+'.'),[K,K2],[ende(K),ende(K2)],[[0,s],[D,E],[x,y]]),tip:'Welche Angaben erfüllen beide Graphen?'};
     }
     case 'A07':{
       // Basis: erste Differenzen gegeben. Standard: alles selbst. Experte: Schrittweite 2 oder 0,5.
@@ -565,40 +591,83 @@ function vertiefung(R,typ,l,tr,teil=0){
         'Ursprung in der Mitte: '+spitze+', rechter Fußpunkt '+M(pt(w,0)),M('0=a\\cdot '+w+'^2+'+N(H)+'\\quad | -'+N(H)),M(N(-H)+'='+w*w+'a\\quad | :'+w*w),M('a='+N(-J)),eq(sp(-J,0,H)),
         'Ursprung am linken Fußpunkt: '+M(pt(w,H,'S')),eq(sp(-J,w,H),'g'),'Gleich bleiben '+M('a')+' und die Höhe. Nur die Stelle des Scheitelpunkts ändert sich, von '+M('0')+' zu '+M(w)+'.'),tip:'Wo liegt der Scheitelpunkt in beiden Fällen?'};
     }
-    case 'H04':case 'H06':case 'H07':case 'H14':{
-      const D=l?n:0,J=pick([[.25,.5,1],[.25,.5],[.125,.25]][l]),H=J*(k+2)**2, arch=eq(sp(-J,D,H)), z=H-J*k*k;
-      giv.J=J;
-      const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+arch+'\n';
-      if(typ==='H04')return out(info+'Wo ist der Bogen am höchsten und wie hoch ist er?', [D,H],'Der höchste Punkt ist der Scheitelpunkt:',M(pt(D,H,'S')),'Bei '+M('x='+D)+' m beträgt die maximale Höhe '+M(N(H))+' m.');
-      if(typ==='H06')return out(info+'Wie breit ist die Öffnung in '+M(N(z))+' m Höhe?',2*k,'Setze die Höhe '+M(N(z))+' für '+M('f(x)')+' ein:',...rueckwaerts(-J,D,H,z),'Die Breite ist der Abstand der beiden Stellen:',M(N(D+k)+'-'+par(D-k)+'='+2*k)+' m');
-      if(typ==='H07'){
-        // [J, halbe Breite des Bogens, Abstand der näheren und der entscheidenden Kante von der Mitte]:
-        // Maße wie bei echten Schwertransporten, 2 bis 6 m breit und 2 bis 6 m hoch. Negativ: beide Kanten auf einer Seite.
-        const [J,halb,nah0,fern]=(v=>v[(k+(5+l)*Math.abs(h))%v.length])([
-          [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
-          [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
-          [[.125,7,1,3],[.125,7,1,5],[.125,8,0,4],[.25,5,1,3],[.25,5,-1,3],[.25,6,0,4],[.25,6,2,4],[.25,4,0,2],[.2,5,2,3],[.2,6,2,4],[.2,6,1,4]]][l]);
-        // Standard: Nur die Breite steht da, der Ursprung liegt in der Mitte oder am linken Ende. Experte: versetzt, mit vorgeschriebenem Abstand nach oben.
-        const D=l===2?n:l&&int(0,1)?halb:0,nah=nah0,abstand=l===2?pick([.4,.5,.6]):0,spiel=abstand?abstand+(pos?-1:1)*pick([.1,.2]):pos?-.5:.5;giv.abstand=abstand;
-        // Mal entscheidet die linke, mal die rechte Kante.
-        const H=J*halb*halb,arch=eq(sp(-J,D,H)),L=h>0?D-nah:D-fern,B=h>0?D+fern:D+nah,y=x=>H-J*(x-D)**2,top=+(J*(halb**2-fern**2)-spiel).toFixed(6);
-        const einstieg='Ein Schwertransport soll unter einer Brücke hindurchfahren. Von vorn betrachtet bilden Fahrzeug und Ladung ein Rechteck. Die Funktion gibt die Höhe des Brückenbogens über der Fahrbahn an. Dabei ist $x$ die waagerechte Position. Beide Größen sind in Metern angegeben.';
-        const q=arch+'\nDer Transport ist '+(l===1?M(N(B-L))+' m breit und '+M(N(top))+' m hoch. Er fährt genau durch die Mitte des Bogens.':M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.'+(abstand?' Nach oben müssen überall mindestens '+M(N(abstand))+' m frei bleiben.':''));
-        const frage=abstand?'Darf der Transport an dieser Stelle hindurchfahren? Begründe rechnerisch.':l?'Passt der Transport unter der Brücke hindurch? Begründe rechnerisch.':'Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
-        const hoehe=x=>M('f('+x+')='+N(-J)+'\\cdot '+(D?'('+x+'-'+D+')':par(x))+'^2+'+N(H))+'\n'+M('='+N(y(x)))+' m';
-        const frei=+(Math.min(y(L),y(B))-top).toFixed(6);
-        const vorab=l===1?['Halbe Breite: '+M(N(B-L)+':2='+fern)+' m','Kanten: '+(D?M('x='+D+'-'+fern+'='+L)+' und '+M('x='+D+'+'+fern+'='+B):M('x='+L)+' und '+M('x='+B))]:[];
-        const t=out(q+'\n'+frage,frei>=abstand,...vorab,'Höhe des Bogens über beiden Kanten:',hoehe(L),hoehe(B),
-          'Die kleinste Durchfahrtshöhe beträgt '+M(N(Math.min(y(L),y(B))))+' m.',
-          M(N(Math.min(y(L),y(B)))+'-'+N(top)+'='+N(frei))+' m',
-          abstand?(frei>=abstand?'Ja, er darf fahren. '+M(N(frei))+' m sind mehr':'Nein, er darf nicht fahren. '+M(N(frei))+' m sind weniger')+' als '+M(N(abstand))+' m.':frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
-        t.einstieg=einstieg;
-        t.bruecke={mitte:D,halb,hoehe:H,links:L,rechts:B,fahrzeug:top,...l===1?{breite:B-L}:{},...abstand?{abstand}:{}};
-        return t;
+    case 'H04':{
+      // Basis: eine Zahl aus dem Term deuten. Standard: Anfangswert und Scheitelpunkt. Experte: dazu die Grenze des Modells.
+      const s0=v=>M(N(v));
+      if(l<2){
+        const ball=!!int(0,1),D=pick(ball?[1,1.5,2]:[2.5,3,3.5,4,4.5,5]),s=pick(ball?[1,1.5,2]:l?[2,3,4,5,6]:[0,2,3,4,5]),E=5*D*D+s,er=ball?'er':'sie',Er=ball?'Er':'Sie';
+        const start=(ball?'Ein Ball wird bei '+M('t=0')+' nach oben geworfen. Seine':'Eine Modellrakete startet bei '+M('t=0')+'. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,D,E,'t'))+'.\n',S=M(pt(D,E,'S'));
+        Object.assign(giv,{D,E,s});
+        if(!l){
+          const zeit=!!pos;
+          return {...out(start+'Was bedeutet die Zahl '+s0(zeit?D:E)+' für '+(ball?'den Ball':'die Rakete')+'?',zeit?D:E,'Der Scheitelpunkt ist '+S+'. Er ist der höchste Punkt.','Die Zahl '+s0(zeit?D:E)+' ist seine '+(zeit?'erste':'zweite')+' Koordinate, also eine '+(zeit?'Zeit':'Höhe')+'.',
+            zeit?'Nach '+s0(D)+' s ist '+(ball?'der Ball':'die Rakete')+' am höchsten.':(ball?'Der Ball':'Die Rakete')+' ist höchstens '+s0(E)+' m hoch.'),tip:'Welche Koordinate des Scheitelpunkts ist das: Zeit oder Höhe?'};
+        }
+        return {...out(start+'Berechne '+M('h(0)')+' und gib den Scheitelpunkt an. Erkläre in ganzen Sätzen, was beides für '+(ball?'den Ball':'die Rakete')+' bedeutet.',[s,D,E],M('h(0)=-5\\cdot (0-'+N(D)+')^2+'+N(E)+'='+N(s)),Er+' startet in '+s0(s)+' m Höhe.',S,'Nach '+s0(D)+' s ist '+er+' am höchsten, und zwar '+s0(E)+' m hoch.'),tip:'Zu welcher Zeit gehört $h(0)$?'};
       }
-      const offset=l?1:0,L=D-k+offset,B=D+k+offset,y=x=>H-J*(x-D)**2;
-      const err=int(1,5)/10;giv.err=err;
-      return out(info+'Bei '+M('x='+B)+' misst man eine Höhe von '+M(N(y(B)+err))+' m. Weicht die Funktion dort um höchstens 0,3 m von der Messung ab?',err<=.3,'Höhe nach der Funktion:',M('f('+B+')='+N(-J)+'\\cdot '+(D?'('+B+'-'+D+')':B)+'^2+'+N(H)+'='+N(y(B)))+' m','Abweichung: '+M(N(y(B)+err)+'-'+N(y(B))+'='+N(err))+' m. '+(err<=.3?'Ja.':'Nein.'));
+      const [name,satz,anfang,einheit,zeit,wer,danach,A,D,E]=(v=>[...v.slice(0,7),...pick(v[7])])(pick([
+        ['L','Ein Akku wird entladen. Seine Ladung in Prozent nach '+M('t')+' Stunden ist','Am Anfang ist der Akku zu',' % geladen.','Stunden','die Ladung','Beim Entladen ist das nicht möglich.',[[2,5,10],[1,8,10],[3,5,5],[1,7,20],[2,6,20],[.5,12,10],[1,9,15],[3,4,20]]],
+        ['V','Ein Wassertank läuft aus. Die Wassermenge in Litern nach '+M('t')+' Minuten ist','Am Anfang sind',' Liter im Tank.','Minuten','die Wassermenge','Beim Auslaufen ist das nicht möglich.',[[2,10,0],[3,10,0],[.5,20,0],[1,20,50],[2,15,30],[5,8,0],[4,10,20]]],
+        ['T','Ein Tee kühlt ab. Seine Temperatur in Grad Celsius nach '+M('t')+' Minuten ist','Am Anfang ist der Tee',' °C heiß.','Minuten','die Temperatur','Beim Abkühlen ist das nicht möglich.',[[.1,25,20],[.2,18,20],[.1,24,22],[.5,11,20],[.05,36,21],[.2,17,22]]]]));
+      const W=+(A*D*D+E).toFixed(6),S=M(pt(D,E,'S')),stand={L:'ist er noch zu '+s0(E)+' % geladen',V:E?'sind noch '+s0(E)+' Liter im Tank':'ist der Tank leer',T:'ist er noch '+s0(E)+' °C warm'}[name];
+      Object.assign(giv,{D,E,s:W});
+      return {...out(satz+'\n'+M(name+'(t)='+sp(A,D,E,'t'))+'.\nWas bedeuten '+M(name+'(0)')+' und der Scheitelpunkt? Bis wann ist das Modell sinnvoll? Begründe.',[W,D,E],M(name+'(0)='+N(A)+'\\cdot (0-'+N(D)+')^2'+addN(E)+'='+N(W)).replace('=1\\cdot ','='),anfang+' '+s0(W)+einheit,
+        S,'Nach '+s0(D)+' '+zeit+' '+stand+'. Das ist der kleinste Wert.','Danach würde '+wer+' nach dem Modell wieder steigen. '+danach,'Sinnvoll ist das Modell nur für '+M('0\\le t\\le '+N(D))+'.'),tip:'Was macht der Graph rechts vom Scheitelpunkt?'};
+    }
+    case 'H06':case 'H14':{
+      // Bögen wie echte Brücken: höchstens so hoch wie breit. w ist die halbe Breite.
+      const [w,J]=pick([[3,.5],[4,.25],[4,.5],[5,.2],[5,.4],[6,.25],[6,.2],[7,.25],[8,.25],[9,.2],[10,.1],[10,.2],[12,.1]]),D=l?w+int(0,4):0,H=+(J*w*w).toFixed(6),y=u=>+(H-J*u*u).toFixed(6),m=v=>M(N(v))+' m';
+      const info='Die Höhe eines Brückenbogens über der Fahrbahn wird durch die folgende Funktion beschrieben. Die waagerechte Position $x$ und die Höhe sind in Metern angegeben.\n'+eq(sp(-J,D,H))+'\n';
+      const an=u=>M('f('+N(D+u)+')=-'+N(J)+'\\cdot '+(D?'('+N(D+u)+'-'+D+')':par(D+u))+'^2+'+N(H)+'='+N(y(u)))+' m';
+      Object.assign(giv,{w,J,D,H});
+      if(typ==='H06'){
+        const u=int(Math.max(l===2?2:1,Math.ceil(w/3)),w-1),z=y(u),weg=['Setze die Höhe '+M(N(z))+' für '+M('f(x)')+' ein:',...rueckwaerts(-J,D,H,z)];
+        Object.assign(giv,{halb:u,ziel:z});
+        if(l<2)return out(info+'Wie breit ist die Öffnung in '+m(z)+' Höhe?',2*u,...weg,'Die Breite ist der Abstand der beiden Stellen:',M(N(D+u)+'-'+par(D-u)+'='+2*u)+' m');
+        const v=int(1,u-1),wand=pos?D+v:D-v,[von,bis]=pos?[D-u,wand]:[wand,D+u];
+        Object.assign(giv,{wand,rechts:!!pos});
+        return {...out(info+'Bei '+M('x='+wand)+' steht eine senkrechte Mauer. Frei ist nur der Teil '+(pos?'links':'rechts')+' davon. Wie breit ist die freie Öffnung in '+m(z)+' Höhe?',u+v,...weg,'Ohne die Mauer reicht die Öffnung von '+M('x='+(D-u))+' bis '+M('x='+(D+u))+'. Die Mauer steht dazwischen.',
+          'Frei ist nur der Teil von '+M('x='+von)+' bis '+M('x='+bis)+':',M(bis+'-'+von+'='+(u+v))+' m'),tip:'Welche der beiden Stellen liegt hinter der Mauer?'};
+      }
+      if(l<2){
+        const u=int(1,w-1)*(l?sign():1),err=l?int(1,5)/10*sign():pos?0:pick([.1,.2,-.1,-.2]),g=+(y(u)+err).toFixed(6),ab=Math.abs(err);
+        Object.assign(giv,{x:D+u,modell:y(u),gemessen:g,err:ab});
+        const mess=info+'Bei '+M('x='+(D+u))+' misst man eine Höhe von '+m(g)+'. ';
+        if(!l)return {...out(mess+'Stimmt das Modell dort genau?',!err,'Höhe nach der Funktion:',an(u),err?'Nein. Gemessen sind '+m(g)+', das Modell liefert '+m(y(u))+'.':'Ja. Das ist genau die gemessene Höhe.'),tip:'Welche Höhe liefert die Funktion an dieser Stelle?'};
+        return out(mess+'Weicht die Funktion dort um höchstens '+M('0{,}3')+' m von der Messung ab?',ab<=.3,'Höhe nach der Funktion:',an(u),'Abweichung: '+M(N(Math.max(g,y(u)))+'-'+N(Math.min(g,y(u)))+'='+N(ab))+' m. '+(ab<=.3?'Ja.':'Nein.'));
+      }
+      // Drei Messungen, die größte Abweichung ist eindeutig.
+      const misch=v=>{v=v.slice();for(let i=v.length-1;i>0;i--){const j=int(0,i);[v[i],v[j]]=[v[j],v[i]]}return v};
+      const us=misch(Array.from({length:2*w-1},(_,i)=>i-w+1)).slice(0,3).sort((p,q)=>p-q),ab=misch([.05,.1,.15,.2,.25,.3]).slice(0,3),mess=us.map((u,i)=>+(y(u)+ab[i]*sign()).toFixed(6)),i=ab.indexOf(Math.max(...ab));
+      Object.assign(giv,{stellen:us.map((u,j)=>({x:D+u,modell:y(u),gemessen:mess[j],err:ab[j]}))});
+      return {...out(info+'Man misst '+us.map((u,j)=>(j?j<2?', ':' und ':'')+m(mess[j])+' bei '+M('x='+(D+u))).join('')+'. An welcher Stelle ist die Abweichung am größten? Weißt du damit sicher, dass das Modell überall gut passt?',D+us[i],
+        'Höhen nach der Funktion:',...us.map(an),'Abweichungen:',...us.map((u,j)=>'Bei '+M('x='+(D+u))+': '+M(N(Math.max(mess[j],y(u)))+'-'+N(Math.min(mess[j],y(u)))+'='+N(ab[j]))+' m'),
+        'Am größten ist die Abweichung bei '+M('x='+(D+us[i]))+'.','Nein. Geprüft sind nur diese drei Stellen. Dazwischen kann der Bogen anders verlaufen.'),tip:'Was liefert die Funktion an den drei Stellen?'};
+    }
+    case 'H07':{
+      // [J, halbe Breite des Bogens, Abstand der näheren und der entscheidenden Kante von der Mitte]:
+      // Maße wie bei echten Schwertransporten, 2 bis 6 m breit und 2 bis 6 m hoch. Negativ: beide Kanten auf einer Seite.
+      const [J,halb,nah0,fern]=(v=>v[(k+(5+l)*Math.abs(h))%v.length])([
+        [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
+        [[.5,3,1,1],[.5,3,2,2],[.5,4,3,3],[.25,4,1,1],[.25,4,2,2],[.25,5,2,2],[.25,5,3,3],[.2,5,1,1],[.2,5,2,2],[.2,5,3,3],[.2,6,3,3]],
+        [[.125,7,1,3],[.125,7,1,5],[.125,8,0,4],[.25,5,1,3],[.25,5,-1,3],[.25,6,0,4],[.25,6,2,4],[.25,4,0,2],[.2,5,2,3],[.2,6,2,4],[.2,6,1,4]]][l]);
+      // Standard: Nur die Breite steht da, der Ursprung liegt in der Mitte oder am linken Ende. Experte: versetzt, mit vorgeschriebenem Abstand nach oben.
+      const D=l===2?n:l&&int(0,1)?halb:0,nah=nah0,abstand=l===2?pick([.4,.5,.6]):0,spiel=abstand?abstand+(pos?-1:1)*pick([.1,.2]):pos?-.5:.5;giv.abstand=abstand;
+      // Mal entscheidet die linke, mal die rechte Kante.
+      const H=J*halb*halb,arch=eq(sp(-J,D,H)),L=h>0?D-nah:D-fern,B=h>0?D+fern:D+nah,y=x=>H-J*(x-D)**2,top=+(J*(halb**2-fern**2)-spiel).toFixed(6);
+      const einstieg='Ein Schwertransport soll unter einer Brücke hindurchfahren. Von vorn betrachtet bilden Fahrzeug und Ladung ein Rechteck. Die Funktion gibt die Höhe des Brückenbogens über der Fahrbahn an. Dabei ist $x$ die waagerechte Position. Beide Größen sind in Metern angegeben.';
+      const q=arch+'\nDer Transport ist '+(l===1?M(N(B-L))+' m breit und '+M(N(top))+' m hoch. Er fährt genau durch die Mitte des Bogens.':M(N(top))+' m hoch. Seine linke Kante liegt bei '+M('x='+L)+', die rechte bei '+M('x='+B)+'.'+(abstand?' Nach oben müssen überall mindestens '+M(N(abstand))+' m frei bleiben.':''));
+      const frage=abstand?'Darf der Transport an dieser Stelle hindurchfahren? Begründe rechnerisch.':l?'Passt der Transport unter der Brücke hindurch? Begründe rechnerisch.':'Passt der Transport an dieser Stelle unter der Brücke hindurch? Begründe rechnerisch.';
+      const hoehe=x=>M('f('+x+')='+N(-J)+'\\cdot '+(D?'('+x+'-'+D+')':par(x))+'^2+'+N(H))+'\n'+M('='+N(y(x)))+' m';
+      const frei=+(Math.min(y(L),y(B))-top).toFixed(6);
+      const vorab=l===1?['Halbe Breite: '+M(N(B-L)+':2='+fern)+' m','Kanten: '+(D?M('x='+D+'-'+fern+'='+L)+' und '+M('x='+D+'+'+fern+'='+B):M('x='+L)+' und '+M('x='+B))]:[];
+      const t=out(q+'\n'+frage,frei>=abstand,...vorab,'Höhe des Bogens über beiden Kanten:',hoehe(L),hoehe(B),
+        'Die kleinste Durchfahrtshöhe beträgt '+M(N(Math.min(y(L),y(B))))+' m.',
+        M(N(Math.min(y(L),y(B)))+'-'+N(top)+'='+N(frei))+' m',
+        abstand?(frei>=abstand?'Ja, er darf fahren. '+M(N(frei))+' m sind mehr':'Nein, er darf nicht fahren. '+M(N(frei))+' m sind weniger')+' als '+M(N(abstand))+' m.':frei>=0?'Ja, es bleiben '+M(N(frei))+' m Platz.':'Nein, es fehlen '+M(N(-frei))+' m Höhe.');
+      t.einstieg=einstieg;
+      t.bruecke={mitte:D,halb,hoehe:H,links:L,rechts:B,fahrzeug:top,...l===1?{breite:B-L}:{},...abstand?{abstand}:{}};
+      return t;
     }
     case 'H10':{
       // Basis: am Graphen ablesen, alle Werte auf Karolinien und deutlich unter dem höchsten Punkt. Standard: Dauer. Experte: Eine Kamera filmt nur einen Teil davon.
@@ -653,8 +722,41 @@ function vertiefung(R,typ,l,tr,teil=0){
       return out('Mit '+4*w+' m Zaun soll ein rechteckiges Beet an einer Mauer eingezäunt werden. An der Mauer ist kein Zaun nötig. Bei welchen Seitenlängen ist die Fläche am größten?',[w,2*w,2*w*w],'Zwei Seiten sind '+M('x')+' lang, die dritte '+M(4*w+'-2x')+'.',M('0<x<'+2*w),M('A(x)=x\\cdot('+4*w+'-2x)'),M('=-2x^2+'+4*w+'x'),M('=-2(x^2-'+2*w+'x)'),M('=-2((x-'+w+')^2-'+w*w+')'),M('='+sp(-2,w,2*w*w)),M(pt(w,2*w*w,'S')),'Dritte Seite: '+M(4*w+'-2\\cdot '+w+'='+2*w),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
     }
     case 'I04':{
-      const high=a<0,z=pos?e:e+(high?-1:1);
-      return out('Gilt für alle x die Aussage '+M('f(x)'+(high?'\\le ':'\\ge ')+N(z))+'? Begründe.\n'+(l===2?fun:normal),!!pos,normal,vertex,pos?'Ja, der quadratische Anteil ist immer '+(high?'nicht positiv.':'nicht negativ.'):'Nein. Gegenbeispiel: '+M('f('+d+')='+N(e))+'.');
+      // Basis: am Bild. Standard: Gegenbeispiel auswählen und nachrechnen. Experte: allgemein zeigen.
+      if(!l){
+        const hoch=A<0,z=V+(pos?int(0,1):-int(1,2))*(hoch?1:-1),rel=hoch?'\\le ':'\\ge ',art=hoch?'höchste':'tiefste';
+        Object.assign(giv,{z});
+        return {...grid(out('Das Bild zeigt den Graphen von '+M('f')+'. Gilt '+M('f(x)'+rel+N(z))+' für alle '+M('x')+'? Begründe mit dem Bild.',!!pos,'Der '+art+' Punkt ist '+M(pt(U,V,'S'))+'.',
+          pos?'Ja. Kein Funktionswert ist '+(hoch?'größer':'kleiner')+' als '+M(V)+(z===V?'.':', also auch keiner '+(hoch?'größer':'kleiner')+' als '+M(z)+'.'):'Nein. Bei '+M('x='+U)+' ist der Funktionswert '+M(V)+', und das ist '+(hoch?'größer':'kleiner')+' als '+M(z)+'.'),[[A,U,V]],[[U,V]]),tip:'Welcher Punkt des Graphen liegt am '+(hoch?'höchsten':'tiefsten')+'?'};
+      }
+      const Q=int(1,9),z2=pick([1,4,9,16]),w2=Math.sqrt(z2),g=int(1,9);
+      if(l===1){
+        // Drei Funktionen: eine bestätigt die Behauptung, für eine gilt die Bedingung nicht, eine widerlegt sie.
+        const x1=int(1,3),x2=x1+int(1,3),t=sign(),b1=-t*(x1+x2),c1=x1*x2,k1=int(1,3)*sign(),k2=int(1,3)*sign();
+        const [satz,frage,ok,egal,gegen,W]=pick([
+          ['Jede nach oben geöffnete Parabel hat zwei Nullstellen.','nach oben geöffnet',[1,0,-z2,'hat zwei Nullstellen, '+M('x_1='+w2)+' und '+M('x_2='+-w2)+'. Sie passt zur Behauptung.'],[-1,0,-g,'ist nach unten geöffnet. Über sie sagt die Behauptung nichts.'],[1,0,Q,'ist nach oben geöffnet und hat den Scheitelpunkt '+M(pt(0,Q,'S'))+'. Er liegt über der x-Achse, also gibt es keine Nullstelle.']],
+          ['Jede nach unten geöffnete Parabel hat zwei Nullstellen.','nach unten geöffnet',[-1,0,z2,'hat zwei Nullstellen, '+M('x_1='+w2)+' und '+M('x_2='+-w2)+'. Sie passt zur Behauptung.'],[1,0,g,'ist nach oben geöffnet. Über sie sagt die Behauptung nichts.'],[-1,0,-Q,'ist nach unten geöffnet und hat den Scheitelpunkt '+M(pt(0,-Q,'S'))+'. Er liegt unter der x-Achse, also gibt es keine Nullstelle.']],
+          ['Ist die Zahl ohne '+M('x')+' positiv, dann hat die Parabel keine Nullstelle.','positiv',[1,0,Q,'hat keine Nullstelle, denn '+M('x^2+'+Q)+' ist immer positiv. Sie passt zur Behauptung.'],[1,0,-z2,'hat die negative Zahl '+M(-z2)+'. Über sie sagt die Behauptung nichts.'],[1,b1,c1,'hat die positive Zahl '+M(c1)+'. Trotzdem ist '+M(t*x1)+' eine Nullstelle: '+M(par(t*x1)+'^2'+(b1<0?'-':'+')+Math.abs(b1)+'\\cdot '+par(t*x1)+'+'+c1+'=0')+'.']],
+          ['Ist '+M('a')+' größer als '+M('1')+', dann ist die Parabel breiter als die Normalparabel.','größer',[.5,0,0,'ist breiter als die Normalparabel, aber '+M('a=0{,}5')+' ist nicht größer als '+M('1')+'. Über sie sagt die Behauptung nichts.'],[.25,0,0,'ist breiter als die Normalparabel, aber '+M('a=0{,}25')+' ist nicht größer als '+M('1')+'. Über sie sagt die Behauptung nichts.'],[x2,0,0,'hat '+M('a='+x2)+'. Bei '+M('x=1')+' ist sie schon '+M(x2)+' hoch, die Normalparabel nur '+M('1')+'. Sie ist also schmaler.']],
+          ['Liegt der Scheitelpunkt unter der x-Achse, dann hat die Parabel zwei Nullstellen.','unter',[1,k1,-z2,'hat zwei Nullstellen, '+M('x_1='+N(k1+w2))+' und '+M('x_2='+N(k1-w2))+'. Sie passt zur Behauptung.',1],[1,k2,g,'hat den Scheitelpunkt '+M(pt(k2,g,'S'))+' über der x-Achse. Über sie sagt die Behauptung nichts.',1],[-1,k1,-Q,'hat den Scheitelpunkt '+M(pt(k1,-Q,'S'))+' unter der x-Achse. Sie ist nach unten geöffnet, also gibt es keine Nullstelle.',1]]]);
+        const drei=[ok,egal,gegen],folge=pick([[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]),namen=['f','g','h'],i=folge.indexOf(2),term=v=>v[4]?sp(v[0],v[1],v[2]):nf(v[0],v[1],v[2]);
+        Object.assign(giv,{satz,frage});
+        return {...out('Die folgende Behauptung ist falsch: „'+satz+'“\nWelche dieser Funktionen ist ein Gegenbeispiel? Begründe.\n'+folge.map((j,r)=>eq(term(drei[j]),namen[r])).join('\n'),namen[i],
+          ...folge.map((j,r)=>'Die Parabel von '+M(namen[r])+' '+drei[j][3]),'Das Gegenbeispiel ist '+M(namen[i])+'.'),tip:'Für welche Funktionen gilt der erste Teil der Behauptung?'};
+      }
+      const art=int(0,3),a2=pick([2,3,4,5,-2,-3,.5,-.5]),D=int(1,6)*sign(),E=int(1,9);
+      Object.assign(giv,{art});
+      if(!art)return {...out('Die Parabeln zu '+M('f(x)='+N(a2)+'x^2+bx+c')+' und '+M('g(x)='+N(a2)+'x^2+rx+s')+' sind verschieden. Zeige: Sie haben höchstens einen gemeinsamen Punkt.',[a2],'Setze beide Terme gleich:',M(N(a2)+'x^2+bx+c='+N(a2)+'x^2+rx+s'+strich(weg(a2)+'x^2')),M('bx+c=rx+s'+strich('-rx-c')),M('(b-r)x=s-c'),
+        'Fall 1: '+M('b\\ne r')+'. Dann kannst du durch '+M('b-r')+' teilen. Es gibt genau eine Lösung.','Fall 2: '+M('b=r')+'. Dann ist '+M('c\\ne s')+', weil die Parabeln verschieden sind. Links steht null, rechts nicht. Es gibt keine Lösung.','Also haben sie höchstens einen gemeinsamen Punkt.'),tip:'Was fällt beim Gleichsetzen weg?'};
+      if(art===1){
+        const e2=E*sign(),r=x=>N(a2)+'\\cdot '+x+'^2'+addN(e2);
+        return {...out('Für die Funktion gilt '+M('f(x)='+sp(a2,D,e2))+'. Zeige: An den Stellen '+M(D+'+t')+' und '+M(D+'-t')+' hat '+M('f')+' für jede Zahl '+M('t')+' denselben Funktionswert.',[a2,D,e2],'Setze beide Stellen ein:',M('f('+D+'+t)='+N(a2)+'('+D+'+t'+addN(-D)+')^2'+addN(e2)),M('='+N(a2)+'t^2'+addN(e2)),M('f('+D+'-t)='+N(a2)+'('+D+'-t'+addN(-D)+')^2'+addN(e2)),M('='+r('(-t)')),M('='+N(a2)+'t^2'+addN(e2)),
+          'Beide Ergebnisse sind gleich, egal welche Zahl '+M('t')+' ist.','Der Graph ist also symmetrisch zur Geraden '+M('x='+D)+'.'),tip:'Was bleibt in der Klammer übrig?'};
+      }
+      if(art===2)return {...out('Für die Funktion gilt '+M('f(x)=x^2+px-'+E)+'. Zeige: '+M('f')+' hat für jede Zahl '+M('p')+' zwei Nullstellen.',[E],'Setze in die pq-Formel ein. Hier ist '+M('q=-'+E)+':',M('x_{1,2}=-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2+'+E+'}'),
+        M('\\left(\\frac{p}{2}\\right)^2')+' ist ein Quadrat und nie negativ. Unter der Wurzel steht also mindestens '+M(E)+'.','Die Wurzel ist immer größer als null. Mit '+M('+')+' und '+M('-')+' kommen zwei verschiedene Lösungen heraus.'),tip:'Was steht in der pq-Formel unter der Wurzel?'};
+      const c2=D*D+E;
+      return {...out('Für die Funktion gilt '+M('f(x)='+nf(1,-2*D,c2))+'. Zeige: '+M('f(x)')+' ist für jede Zahl '+M('x')+' positiv.',[D,E],'Bringe den Term in die Scheitelpunktform:',M('f(x)=x^2'+addN(-2*D)+'x+'+D*D+'-'+D*D+'+'+c2),eq(sp(1,D,E)),'Ein Quadrat ist nie negativ, also ist '+M('(x'+addN(-D)+')^2\\ge 0')+'.','Deshalb ist '+M('f(x)')+' immer mindestens '+M(E)+' und damit positiv.'),tip:'Welche Form zeigt dir den kleinsten Wert?'};
     }
     default:throw Error(typ);
   }

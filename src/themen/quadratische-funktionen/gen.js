@@ -101,15 +101,15 @@ add(5,"F14","Fehlender Koeffizient","An der Nullstelle ist der Funktionswert nul
 add(6,"G05","Parabeln mit gleichem a","Setze beide Terme gleich.","Die quadratischen Anteile fallen weg. Löse die lineare Gleichung.","Setze die Stelle für die zweite Koordinate ein.",6);
 add(6,"G06","Parabeln mit verschiedenem a","Setze beide Terme gleich.","Bringe alles auf eine Seite und bestimme die Nullstellen der Differenz.","Berechne zu jeder Stelle den gemeinsamen Wert.",6);
 add(6,"G09","Oberhalb oder unterhalb","Bestimme zuerst die Schnittstellen mit der Grenze.","Teste zwischen den Schnittstellen und außerhalb jeweils einen Wert.","Bei einer strengen Ungleichung zählen die Randpunkte nicht mit.");
-add(1,"H01","Graph zur Situation","Achte auf Start und Ende.","Prüfe, ob die Höhe zuerst wächst oder fällt und wo sie maximal ist.","Nur der Verlauf während des Flugs zählt.");
+add(1,"H01","Graph zur Situation","Achte auf Start und Ende.","Prüfe jede Angabe einzeln: Start, höchster oder tiefster Punkt, weitere Werte.","Der Graph zeigt die Höhe über der Entfernung. Alle Angaben müssen passen.");
 add(2,"H02","Koordinaten im Modell","Nutze die Symmetrie.","Wähle einen Ursprung und lege beide Achsen sowie die Einheit fest.","Alle Punkte müssen zum gleichen Ursprung passen.",2);
-add(3,"H04","Kennwerte deuten","Welche Größe steht auf welcher Achse?","Lies am Scheitelpunkt den Ort und die maximale Höhe ab.","Nenne zu jeder Größe die Einheit.",2);
+add(3,"H04","Kennwerte deuten","Welche Größe steht auf welcher Achse?","Der Scheitelpunkt zeigt den größten oder kleinsten Wert und wann er erreicht ist.","Nenne zu jeder Größe die Einheit.");
 add(6,"H06","Breite in einer Höhe","Setze die Zielhöhe ein.","Bestimme beide Schnittstellen und bilde ihre Differenz.","Der Abstand zur Mitte ist nur die halbe Breite.",2);
 add(6,"H07","Passt das Fahrzeug?","Berechne die Höhe des Bogens über beiden Kanten.","Setze dafür beide x-Werte ein. Vergleiche die kleinere Höhe mit der Höhe des Transports.","Die Höhe in der Mitte allein genügt nicht.",2);
 add(4,"H10","Zweimal auf Zielhöhe","Setze die Zielhöhe ein.","Löse die quadratische Gleichung und prüfe beide Zeiten.","Beachte Start und Ende des Flugs.");
 add(5,"H11","Geometrie als Gleichung","Bezeichne die kürzere Seite mit x.","Drücke die längere Seite durch x aus und nutze die Flächenformel.","Negative Längen entfallen.");
 add(3,"H12","Fläche maximieren","Drücke eine Seite durch die andere aus.","Stelle den Flächenterm auf und bringe ihn in Scheitelpunktform.","Prüfe die zulässigen Längen.",7);
-add(3,"H14","Modell überprüfen","Welche Stelle wurde gemessen?","Vergleiche den Modellwert mit dem Messwert und berechne den absoluten Fehler.","Vergleiche mit der vorgegebenen Toleranz.");
+add(3,"H14","Modell überprüfen","Welche Stelle wurde gemessen?","Berechne die Höhe nach der Funktion und vergleiche sie mit der Messung.","Die Abweichung ist nie negativ: größere Zahl minus kleinere Zahl.");
 add(3,"I04","Aussagen prüfen","Was müsste für alle x gelten?","Argumentiere mit der Scheitelpunktform oder finde ein Gegenbeispiel.","Ein einzelnes bestätigendes Beispiel ist kein Beweis.");
 
 // Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
