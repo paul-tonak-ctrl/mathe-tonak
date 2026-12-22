@@ -1,4 +1,4 @@
-/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung sowie Ableitungsregeln.
+/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung, Ableitungsregeln sowie Graphen von f und f′.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Funktion), sol (Zeilen), giv (Zahlen der Aufgabe), graph? }
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
@@ -15,7 +15,10 @@ const types=[
   [1,'D04','Mittlere Änderungsrate berechnen','Berechne zuerst die beiden Funktionswerte an den Grenzen. Teile dann ihren Unterschied durch die Länge des Intervalls.','Teile durch die Länge des Intervalls, nicht durch die rechte Grenze.'],
   [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Welcher Zahl kommen die Steigungen dabei immer näher?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
   [1,'D16','Ableitung an einer Stelle herleiten','Schreibe die Steigung der Sekante zwischen $a$ und $a+h$ auf. Kürze zuerst $h$. Erst danach geht $h$ gegen $0$.','Klammere $h$ erst aus, bevor du kürzt. Aus Summen darfst du nicht kürzen.'],
-  [1,'D41','Steigung an einer Stelle berechnen','Zuerst ableiten, dann einsetzen. Setze negative Zahlen in Klammern.',"Setze die Stelle in $f'(x)$ ein, nicht in $f(x)$."]
+  [1,'D41','Steigung an einer Stelle berechnen','Zuerst ableiten, dann einsetzen. Setze negative Zahlen in Klammern.',"Setze die Stelle in $f'(x)$ ein, nicht in $f(x)$."],
+  [3,'D24','Graph der Ableitung zeichnen',"Bestimme an mehreren Stellen die Steigung von $f$, nicht die Höhe. Diese Steigung ist der y-Wert von $f'$.","Der Graph von $f'$ zeigt die Steigung von $f$. Er sieht meist ganz anders aus als der Graph von $f$."],
+  [3,'D25','Graph der Ableitung auswählen',"Suche zuerst die Stellen, an denen $f$ waagerecht verläuft. Dort muss $f'$ den Wert $0$ haben. Prüfe dann, wo $f$ steigt.",'Eine einzige passende Stelle reicht nicht. Prüfe immer mindestens zwei.'],
+  [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."]
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */
@@ -247,7 +250,75 @@ function d41(R,d,i){
   return {q:'Berechne die Ableitung an der angegebenen Stelle. Gib das Ergebnis als Bruch an.\n'+S('f(x)='+poly([[[p,1],3],[[q,1],2],[[c,1],0]]))+', Stelle '+S('x='+x),
     sol:[S(F+poly([[[3*p,1],2],[[2*q,1],1]])),...z.filter((s,j)=>z.indexOf(s)===j).map(s=>ab([x,s]))],giv:{n}};
 }
-const BAU={D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
+/* ---- Graphen von f und f′: k = [Zahl, vor x, vor x², vor x³], Kommazahlen ---- */
+const term=k=>summe(k.map((c,e)=>[c,e]).reverse().filter(([c])=>c).map(([c,e])=>[c,(Math.abs(c)===1&&e?'':komma(Math.abs(c)))+(e?pot(e):'')]))||'0';
+const an=(k,x)=>k.reduce((s,c,e)=>s+c*x**e,0);
+const vz=v=>v>0?'positiv':'negativ';
+/* ---- D24 · f′ aus dem Graphen von f zeichnen ---- */
+function d24(R,d,i){
+  const st=(x,...z)=>S("f'("+x+')='+z.filter((s,j)=>z.indexOf(s)===j).join('=')),ENDE=" Zeichne damit den Graphen der Ableitung $f'$ in das leere Koordinatensystem.\n";
+  if(!d){
+    const m=R.sign()*R.pick([.5,1,2]),n=R.int(-3,3),xs=[-1,0,2];
+    if(xs.some(x=>Math.abs(m*x+n)>4))return null;            // alle Stellen sind im Bild zu sehen
+    return {q:'Der Graph der Funktion $f$ ist eine Gerade. Welche Steigung hat er an den Stellen $-1$, $0$ und $2$?'+ENDE+S('f(x)='+term([n,m])),
+      sol:['Eine Gerade hat überall dieselbe Steigung.',...xs.map(x=>st(x,komma(m))),`Der Graph von $f'$ ist eine waagerechte Gerade in der Höhe ${S(komma(m))}.`],giv:{m,xs},graph:{art:'steigung',k:[n,m],p:xs}};
+  }
+  if(d===1){
+    const a=i%2?-1:1,s=nz(R,2),e=R.int(-3,3),k=[a*s*s+e,-2*a*s,a],l=[-2*a*s,2*a],xs=[s-1,s,s+1];
+    return {q:'Bestimme die Steigung des Graphen von $f$ an den angegebenen Stellen.'+ENDE+S('f(x)='+term(k))+', Stellen '+S('{'+xs.join(';\\,')+'}'),
+      sol:[S(F+term(l)),...xs.map(x=>st(x,2*a+'\\cdot '+kl(x)+plus(-2*a*s),an(l,x))),'Zeichne die Gerade durch '+xs.map(x=>S('('+x+'|'+an(l,x)+')')).join(', ').replace(/, (?=[^,]*$)/,' und ')+'.',
+        `Bei ${S('x='+s)} hat $f$ den Scheitelpunkt. Dort ist $f'$ gleich $0$.`],giv:{xs},graph:{art:'steigung',k,p:xs}};
+  }
+  const [z,n]=R.pick([[1,3],[-1,3],[1,6],[-1,6]]),c=R.int(-2,2),l=[0,0,3*z/n],xs=[-2,-1,0,1,2],auf=z>0,v=n===3?(auf?'':'-'):(auf?'':'-')+'0{,}5\\cdot ';
+  if(8*Math.abs(z/n)+Math.abs(c)>4)return null;
+  return {q:'Der Graph von $f$ hat bei $x=0$ eine waagerechte Tangente. Bestimme die Steigung an den Stellen $-2$, $-1$, $0$, $1$ und $2$. Zeichne damit den Graphen der Ableitung $f\'$.\n'+S('f(x)='+poly([[[z,n],3],[[c,1],0]]))+`\nWarum liegt $f'$ nirgends ${auf?'unter':'über'} der x-Achse?`,
+    sol:[S(F+term(l))+', also '+S("f'(0)=0"),...[-2,-1].map(x=>st(x,v+kl(x)+'^2',komma(an(l,x)))+' und '+st(-x,komma(an(l,x)))),`Der Graph von $f'$ berührt die x-Achse bei $0$. Er liegt nirgends ${auf?'darunter':'darüber'}, weil der Graph von $f$ nirgends ${auf?'fällt':'steigt'}.`],giv:{xs},graph:{art:'steigung',k:[c,0,0,z/n],p:xs}};
+}
+/* ---- D25 · Graph der Ableitung auswählen ---- */
+function d25(R,d){
+  const gl=(n,k)=>S(n+'(x)='+term(k)),w=(n,k,x)=>S(n+'('+x+')='+komma(an(k,x))),da=(n,k,x)=>w(n,k,x)+' ist '+vz(an(k,x))+'.';
+  if(!d){
+    const a=R.sign()*R.pick([.5,1]),c=R.int(-2,2),f=[c,0,0,a],gut=[0,0,3*a],falsch=[0,3*a],[g,h]=R.shuffle([gut,falsch]),ja=g===gut?'g':'h',nein=ja==='g'?'h':'g';
+    return {q:'Einer der Graphen von $g$ und $h$ gehört zur Ableitung von $f$. Entscheide, welcher es ist. Begründe mit der Steigung von $f$ für negative $x$.\n'+gl('f',f)+', '+gl('g',g)+', '+gl('h',h),
+      sol:[`Der Graph von $f$ ${a>0?'steigt':'fällt'} auch für negative $x$. Die Ableitung ist dort also ${vz(a)}.`,da('g',g,-1),da('h',h,-1),`Der Graph von ${S(ja)} gehört zur Ableitung von $f$.`],giv:{ja,nein},graph:{art:'wahl',alle:{f,g,h},x:[-2,2]}};
+  }
+  if(d===1){
+    const a=R.sign(),s=nz(R,2),e=-a*R.int(1,4),f=[a*s*s+e,-2*a*s,a],gut=[-2*a*s,2*a],null0=[2*a*s,2*a],dreh=[2*a*s,-2*a],[g,h,k]=R.shuffle([gut,null0,dreh]),alle={g,h,k},n=t=>Object.keys(alle).find(x=>alle[x]===t),rest=['g','h','k'].filter(x=>alle[x]!==null0);
+    return {q:'Welche der Geraden $g$, $h$ und $k$ ist der Graph der Ableitung von $f$? Begründe mit dem Scheitelpunkt von $f$ und mit dem Verlauf rechts davon.\n'+gl('f',f)+', '+gl('g',g)+', '+gl('h',h)+', '+gl('k',k),
+      sol:[`Der Scheitelpunkt von $f$ liegt bei ${S('x='+s)}. Dort muss die Ableitung $0$ sein.`,['g','h','k'].map(x=>w(x,alle[x],s)).join(', '),`Damit scheidet ${S(n(null0))} aus.`,
+        `Rechts vom Scheitelpunkt ${a>0?'steigt':'fällt'} $f$. Die Ableitung ist dort ${vz(a)}.`,rest.map(x=>w(x,alle[x],s+1)).join(', '),`Damit scheidet auch ${S(n(dreh))} aus.`,`Die Gerade ${S(n(gut))} gehört zur Ableitung von $f$.`],
+      giv:{ja:n(gut)},graph:{art:'wahl',alle:{f,g,h,k},x:s>0?[-3,6]:[-6,3]}};
+  }
+  const a=R.sign()*R.pick([.5,1]),s=R.sign()*R.pick(Math.abs(a)===1?[1,2]:[2,3]),b=-2*a*s,c=R.int(-2,2),f=[c,b,a],gut=[b,2*a],halb=[b,a],[g,h]=R.shuffle([gut,halb]),ja=g===gut?'g':'h',nein=ja==='g'?'h':'g';
+  if(Math.abs(an(f,s))>4.5)return null;
+  return {q:'Die Geraden $g$ und $h$ schneiden die y-Achse im selben Punkt. Tim hält beide für passend. Entscheide, welche Gerade wirklich zur Ableitung von $f$ gehört. Erkläre, was Tim übersehen hat.\n'+gl('f',f)+', '+gl('g',g)+', '+gl('h',h)+`\nTim sagt: „Beide passen zur Ableitung, denn $f$ hat bei $0$ die Steigung ${S(b)}.“`,
+    sol:['An der Stelle $0$ passen beide Geraden:',w('g',g,0)+', '+w('h',h,0),`Der Scheitelpunkt von $f$ liegt bei ${S('x='+s)}. Dort muss die Ableitung $0$ sein.`,w('g',g,s)+', '+w('h',h,s),
+      `Nur die Gerade ${S(ja)} passt. Tim hat nur eine Stelle geprüft. Am Scheitelpunkt passt ${S(nein)} nicht.`],giv:{ja,nein},graph:{art:'wahl',alle:{f,g,h},x:s>0?[-3,6]:[-6,3]}};
+}
+/* ---- D26 · Aus f′ auf Steigen und Fallen schließen ---- */
+function d26(R,d,i){
+  const U='\\infty',iv=(a,b)=>'${x\\in '+(a===null?'(-'+U:'['+a)+';'+(b===null?U+')':b+']')+'}$',tut=v=>v>0?'steigt':'fällt',KLAMMER='Bei $\\infty$ steht immer eine runde Klammer.',kopf="Von der Funktion $f$ kennst du nur die Ableitung $f'$. ";
+  if(!d){
+    const m=nz(R,3),s=nz(R,4),n=-m*s,t=term([n,m]),z=x=>`${S("f'("+x+')='+(Math.abs(m)===1?(m<0?'-':'')+(m<0?kl(x):x):m+'\\cdot '+kl(x))+plus(n)+'='+(m*x+n))}, also ${vz(m*x+n)}.`;
+    return {q:kopf+'In welchem Intervall steigt der Graph von $f$ und in welchem fällt er?\n'+S(F+t),
+      sol:[S(t+'=0\\quad |'+plus(-n)),...(m===1?[]:[S(term([0,m])+'='+-n+'\\quad |{:}\\,'+kl(m))]),S('x='+s),'Links davon: '+z(s-1),'Rechts davon: '+z(s+1),`Die Stelle ${S(s)} gehört zu beiden Intervallen, deshalb steht dort eine eckige Klammer. ${KLAMMER}`,
+        `Der Graph von $f$ ${tut(-m)} für ${iv(null,s)} und ${tut(m)} für ${iv(s,null)}.`],giv:{},graph:{art:'vorzeichen',k:[n,m],n:[s],z:[-m,m].map(Math.sign)}};
+  }
+  const fak=p=>'(x'+plus(-p)+')',a=i%2?-1:1,v=a<0?'-':'';
+  if(d===1){
+    const p=nz(R,4),q=p+R.int(2,4);if(q>4||!q)return null;
+    const g=x=>a*(x-p)*(x-q),mitte=[1,-1,2,3,0].find(x=>x>p&&x<q)??p+1,z=x=>`${S("f'("+x+')='+v+(a<0||x-p>=0?kl(x-p):'('+(x-p)+')')+'\\cdot '+kl(x-q)+'='+g(x))}, also ${vz(g(x))}.`;
+    return {q:kopf+'In welchen Intervallen steigt der Graph von $f$ und in welchen fällt er?\n'+S(F+v+fak(p)+'\\cdot '+fak(q)),
+      sol:['Ein Produkt ist $0$, wenn ein Faktor $0$ ist.',S('x_1='+p)+', '+S('x_2='+q),z(p-1),z(mitte),z(q+1),KLAMMER,
+        `Der Graph von $f$ ${tut(a)} für ${iv(null,p)}, ${tut(-a)} für ${iv(p,q)} und ${tut(a)} für ${iv(q,null)}.`],giv:{},graph:{art:'vorzeichen',k:[a*p*q,-a*(p+q),a],n:[p,q],z:[a,-a,a]}};
+  }
+  const p=nz(R,3),q=p+R.sign()*R.int(2,3);if(!q||Math.abs(q)>4)return null;          // p doppelt, q einfach
+  const g=x=>a*(x-p)**2*(x-q),lo=Math.min(p,q),hi=Math.max(p,q),z=x=>`${S("f'("+x+')='+v+kl(x-p)+'^2\\cdot '+kl(x-q)+'='+g(x))}, also ${vz(g(x))}.`,danach=p>q?a:-a;
+  return {q:kopf+'Untersuche, in welchen Intervallen der Graph von $f$ steigt und in welchen er fällt.\n'+S(F+v+fak(p)+'^2\\cdot '+fak(q))+`\nWas passiert an der Stelle ${S('x='+p)}?`,
+    sol:[`Die Nullstellen von $f'$ sind ${S(lo)} und ${S(hi)}.`,z(lo-1),z(lo+1),z(hi+1),`Bei ${S('x='+p)} wechselt das Vorzeichen nicht.`,`Der Graph von $f$ ${tut(-a)} für ${iv(null,q)} und ${tut(a)} für ${iv(q,null)}.`,
+      `Bei ${S('x='+p)} hat er nur eine waagerechte Tangente und ${tut(danach)} danach weiter.`],giv:{},graph:{art:'vorzeichen',k:[-a*p*p*q,a*(p*p+2*p*q),-a*(2*p+q),a],n:[q],z:[-a,a],flach:p}};
+}
+const BAU={D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}
@@ -278,7 +349,7 @@ function makeSheet(s){
     }
     groups.push({typ:b.id,title:b.name,items});
   }
-  const wo=s.choice<blocks.length?s.choice:types[s.choice-blocks.length].block,G=R.shuffle(wo===1?['T4','T6','T13']:['T10','T12','T4']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
+  const wo=s.choice<blocks.length?s.choice:types[s.choice-blocks.length].block,G=R.shuffle(wo===1||wo===3?['T4','T6','T13']:['T10','T12','T4']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
 return {types,byId,blocks,KERN,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,d,seed)=>task(TT.makeRng(seed),typ,d)};

@@ -138,7 +138,7 @@ function auftrag(g){
   const a=g.items.map(t=>t.q.split('\n')[0]);
   return a.every(s=>s===a[0])?a[0]:'';
 }
-const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
+const solHTML=lines=>lines.map(l=>'<div><span>'+text(l)+'</span></div>').join('');   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /*@include themen/ableitungen/bilder.js*/
 const picture=(t,fertig)=>MTB.svg(t.graph,fertig);
 const drawing=t=>t.graph&&MTB.aufBlatt(t.graph)?'<div class="ks2"><div class="ka">'+picture(t,false)+'</div><div class="kl">'+picture(t,true)+'</div></div>':'';
@@ -146,7 +146,7 @@ const drawing=t=>t.graph&&MTB.aufBlatt(t.graph)?'<div class="ks2"><div class="ka
 /*@include shared/funktionen-messen.js*/
 /*@include shared/funktionen-balance.js*/
 function growers(it,extra){
-  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?165:75);
+  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?240:75);
   return [{mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5}];
 }
 /*@include shared/funktionen-wachsen.js*/

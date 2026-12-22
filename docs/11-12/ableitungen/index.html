@@ -322,23 +322,90 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
   klassen: [
+    { k: 5, titel: 'Klasse 5', bereiche: [
+      { titel: 'Themen der Klasse 5', text: 'Hier gibt es noch keine Übungsblätter, die Themen sind in Arbeit', themen: [
+        { slug: 'daten', titel: 'Daten und Diagramme', text: 'Tabellen, Säulen- und Balkendiagramme, Minimum, Maximum, Spannweite', fertig: false },
+        { slug: 'natuerliche-zahlen', titel: 'Natürliche Zahlen', text: 'Große Zahlen, Stellenwerttafel, Zahlenstrahl, Vergleichen, Runden', fertig: false },
+        { slug: 'grundrechenarten', titel: 'Rechnen mit natürlichen Zahlen', text: 'Schriftliches Rechnen, Überschlag, Rechengesetze, Klammern', fertig: false },
+        { slug: 'teilbarkeit', titel: 'Teilbarkeit und Primzahlen', text: 'Teiler, Vielfache, Teilbarkeitsregeln, Primzahlen, Quadratzahlen', fertig: false },
+        { slug: 'geometrie', titel: 'Geometrische Grundlagen', text: 'Punkte, Geraden, Strecken, Parallelen, Senkrechten, Koordinatensystem', fertig: false },
+        { slug: 'symmetrie', titel: 'Symmetrie und Abbildungen', text: 'Achsensymmetrie, Spiegelung, Verschiebung, Drehung', fertig: false },
+        { slug: 'flaechen', titel: 'Flächeninhalt und Umfang', text: 'Längen- und Flächeneinheiten, Rechteck, Quadrat, zusammengesetzte Figuren', fertig: false },
+        { slug: 'brueche', titel: 'Brüche kennenlernen', text: 'Zähler, Nenner, Bruchteile, gemischte Zahlen, Zahlenstrahl, Vergleichen', fertig: false },
+        { slug: 'winkel', titel: 'Kreise, Winkel und Dreiecke', text: 'Radius, Durchmesser, Winkel messen, Winkelarten, Dreiecksarten', fertig: false }
+      ] }
+    ] },
+    { k: 6, titel: 'Klasse 6', bereiche: [
+      { titel: 'Themen der Klasse 6', text: 'Hier gibt es noch keine Übungsblätter, die Themen sind in Arbeit', themen: [
+        { slug: 'erweitern-kuerzen', titel: 'Brüche erweitern und kürzen', text: 'Erweitern, Kürzen, gleichnamige Brüche, Hauptnenner, Vergleichen', fertig: false },
+        { slug: 'bruchrechnung', titel: 'Rechnen mit Brüchen', text: 'Addition, Subtraktion, Multiplikation, Division, Kehrwert', fertig: false },
+        { slug: 'quader', titel: 'Würfel und Quader', text: 'Netze, Schrägbilder, Oberflächeninhalt, Volumen, Volumeneinheiten', fertig: false },
+        { slug: 'dezimalzahlen', titel: 'Dezimalzahlen', text: 'Stellenwerttafel, Zahlenstrahl, Brüche umwandeln, Vergleichen, Runden', fertig: false },
+        { slug: 'dezimalrechnung', titel: 'Rechnen mit Dezimalzahlen', text: 'Addition, Subtraktion, Multiplikation, Division, Überschlag', fertig: false },
+        { slug: 'groessen', titel: 'Größen und Einheiten', text: 'Länge, Masse, Zeit, Hohlmaße, Einheiten umrechnen', fertig: false },
+        { slug: 'proportional', titel: 'Proportionale Zuordnungen', text: 'Wertetabellen, Schaubilder, Proportionalität, Dreisatz', fertig: false },
+        { slug: 'einfache-gleichungen', titel: 'Terme und einfache Gleichungen', text: 'Platzhalter, Variablen, Zahlenterme, Zahlenfolgen, Waagemodell', fertig: false },
+        { slug: 'zufall', titel: 'Zufall und Häufigkeiten', text: 'Zufallsexperimente, absolute und relative Häufigkeit, Gewinnchancen', fertig: false }
+      ] }
+    ] },
+    { k: 7, titel: 'Klasse 7', bereiche: [
+      { titel: 'Themen der Klasse 7', text: 'Hier gibt es noch keine Übungsblätter, die Themen sind in Arbeit', themen: [
+        { slug: 'rationale-zahlen', titel: 'Rationale Zahlen', text: 'Negative Zahlen, Betrag, Gegenzahl, Zahlengerade, Grundrechenarten', fertig: false },
+        { slug: 'antiproportional', titel: 'Antiproportionale Zuordnungen', text: 'Produktgleichheit, Dreisatz, Vergleich mit proportionalen Zuordnungen', fertig: false },
+        { slug: 'prozentrechnung', titel: 'Prozent- und Zinsrechnung', text: 'Grundwert, Prozentwert, Prozentsatz, prozentuale Veränderung, Zinsen, Zinseszins', fertig: false },
+        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false },
+        { slug: 'kreis', titel: 'Kreisberechnungen', text: 'Kreiszahl π, Radius, Durchmesser, Umfang, Flächeninhalt', fertig: false },
+        { slug: 'prismen', titel: 'Prismen und Zylinder', text: 'Netze, Schrägbilder, Mantelfläche, Oberflächeninhalt, Volumen', fertig: false },
+        { slug: 'statistik', titel: 'Statistik und Boxplots', text: 'Mittelwert, Median, Modalwert, Quartile, Boxplots, Stichproben', fertig: false }
+      ] },
+      { titel: 'Zusatz', text: 'Wird nicht an jeder Schule unterrichtet', themen: [
+        { slug: 'dreiecke', titel: 'Dreiecke und Kongruenz', text: 'Konstruktionen, Kongruenzsätze, Höhen, Mittelsenkrechten, Winkelhalbierende', fertig: false },
+        { slug: 'vielecke', titel: 'Flächen von Vielecken', text: 'Dreieck, Parallelogramm, Trapez, Raute, Umfang, Flächeninhalt, Innenwinkelsumme', fertig: false },
+        { slug: 'thales', titel: 'Satz des Thales', text: 'Rechter Winkel im Halbkreis, Tangenten, Kreis und Geraden', fertig: false }
+      ] }
+    ] },
     { k: 8, titel: 'Klasse 8', bereiche: [
       { titel: 'Themen der Klasse 8', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 7, slug: 'lineare-funktionen', titel: 'Lineare Funktionen', text: 'Steigung, Graph zeichnen, Funktionsgleichung aufstellen, Nullstelle, Schnittpunkt, Sachaufgaben', fertig: true, version: 1, eingefroren: false, vorlage: 'funktionen' },
-        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false }
+        { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false },
+        { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeitsrechnung', text: 'Ergebnismenge, Ereignisse, Laplace-Experimente, Gegenereignis', fertig: false },
+        { slug: 'baumdiagramme', titel: 'Baumdiagramme und Pfadregeln', text: 'Mehrstufige Zufallsexperimente, Ziehen mit und ohne Zurücklegen', fertig: false },
+        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false },
+        { slug: 'aehnlichkeit', titel: 'Maßstab und Ähnlichkeit', text: 'Vergrößern, Verkleinern, Ähnlichkeitssätze, Strahlensätze', fertig: false },
+        { slug: 'pythagoras', titel: 'Satz des Pythagoras', text: 'Katheten, Hypotenuse, Seiten berechnen, Umkehrung, Diagonalen', fertig: false },
+        { slug: 'pyramiden', titel: 'Pyramiden und Kegel', text: 'Netze, Schrägbilder, Mantellinie, Oberflächeninhalt, Volumen', fertig: false }
+      ] },
+      { titel: 'Zusatz', text: 'Wird nicht an jeder Schule unterrichtet', themen: [
+        { slug: 'bruchgleichungen', titel: 'Ungleichungen und Bruchgleichungen', text: 'Lösungsmenge, Definitionsmenge, Formeln umstellen', fertig: false },
+        { slug: 'zusammengesetzte-groessen', titel: 'Zusammengesetzte Größen', text: 'Geschwindigkeit, Dichte, Einheiten umrechnen', fertig: false }
       ] }
     ] },
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
-        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false }
+        { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false },
+        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false },
+        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false },
+        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false },
+        { slug: 'dreiecksberechnungen', titel: 'Dreiecksberechnungen', text: 'Höhensatz, Kathetensatz, Flächeninhalt von Dreiecken', fertig: false },
+        { slug: 'kreisteile', titel: 'Kreisbogen und Kreisausschnitt', text: 'Mittelpunktswinkel, Bogenlänge, Flächeninhalt, Kreisring', fertig: false },
+        { slug: 'kugel', titel: 'Kugel und zusammengesetzte Körper', text: 'Oberflächeninhalt, Volumen, Hohlkugel, Körper zerlegen und ergänzen', fertig: false },
+        { slug: 'potenzfunktionen', titel: 'Potenzfunktionen', text: 'Gerade, ungerade und negative Exponenten, Symmetrie, Asymptoten', fertig: false }
+      ] },
+      { titel: 'Zusatz', text: 'Wird nicht an jeder Schule unterrichtet', themen: [
+        { slug: 'wurzelgleichungen', titel: 'Wurzelgleichungen', text: 'Definitionsmenge, Quadrieren, Scheinlösungen, Probe', fertig: false },
+        { slug: 'umkehrfunktionen', titel: 'Wurzel- und Umkehrfunktionen', text: 'Gebrochene Exponenten, Spiegelung, Definitionsbereich', fertig: false },
+        { slug: 'histogramme', titel: 'Histogramme und Datenklassen', text: 'Klassen einteilen, Klassenbreite, Häufigkeitsverteilung', fertig: false }
       ] }
     ] },
     { k: 10, titel: 'Klasse 10', bereiche: [
       { titel: 'Themen der Klasse 10', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution, Horner-Schema', fertig: true, version: 1, eingefroren: false },
-        { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Rechtwinklige und allgemeine Dreiecke, Sinus- und Kosinussatz', fertig: false },
+        { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Sinus, Kosinus und Tangens, Sinussatz, Kosinussatz', fertig: false },
         { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
-        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 2, eingefroren: false }
+        { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 2, eingefroren: false },
+        { slug: 'vierfeldertafel', titel: 'Bedingte Wahrscheinlichkeit', text: 'Vierfeldertafel, Schnitt- und Vereinigungsmenge, bedingte Wahrscheinlichkeit', fertig: false },
+        { slug: 'kombinatorik', titel: 'Kombinatorik', text: 'Produktregel, Permutationen, Variationen, Kombinationen, Binomialkoeffizient', fertig: false },
+        { slug: 'ganzrational', titel: 'Ganzrationale Funktionen', text: 'Grad, Symmetrie, Nullstellen, Hoch- und Tiefpunkte, Verhalten im Unendlichen', fertig: false }
       ] },
       { titel: 'Grundlagen', text: 'Wiederholung aus den Klassen 7 bis 9 – das brauchst du in jedem Thema', themen: [
         { id: 2, slug: 'terme',      titel: 'Terme und Rechenregeln',              text: 'Brüche, Klammern, Ausklammern, binomische Formeln, Bruchterme, Potenzen und Wurzeln, Termwerte', fertig: true, version: 1, eingefroren: false },
@@ -346,11 +413,16 @@ var MT_THEMEN = {
       ] },
       { titel: 'Fit für die Oberstufe', text: 'Gezielt vorbereiten auf Klasse 11', themen: [
         { slug: 'oberstufe', titel: 'Oberstufen-Check', text: 'Gemischte Blätter zu dem, was in der Oberstufe am häufigsten fehlt (nach einer Umfrage unter Oberstufen-Lehrkräften)', fertig: false }
+      ] },
+      { titel: 'Zusatz', text: 'Wird nicht an jeder Schule unterrichtet', themen: [
+        { slug: 'streumasse', titel: 'Statistik und Streumaße', text: 'Mittlere Abweichung, Varianz, Standardabweichung, irreführende Diagramme', fertig: false },
+        { slug: 'schiefe-koerper', titel: 'Schiefe Körper und Cavalieri', text: 'Schiefe Prismen, Zylinder und Pyramiden, Volumen', fertig: false },
+        { slug: 'koerperstuempfe', titel: 'Körperstümpfe und Rotationskörper', text: 'Pyramidenstumpf, Kegelstumpf, Mantelfläche, Volumen', fertig: false }
       ] }
     ] },
     { k: '11-12', titel: 'Klasse 11 und 12', bereiche: [
       { titel: 'Analysis', text: 'Ableitungen, Integrale und Exponentialfunktionen', themen: [
-        { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln', fertig: true, version: 1, eingefroren: false },
+        { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln, Graphen von f und f′', fertig: true, version: 1, eingefroren: false },
         { slug: 'kurven',       titel: 'Funktionsuntersuchung', text: 'Ganzrationale Funktionen, Extrem- und Wendepunkte, Monotonie', fertig: false },
         { slug: 'integrale',    titel: 'Integralrechnung',      text: 'Stammfunktionen, Flächen, Hauptsatz', fertig: false },
         { slug: 'e-funktion',   titel: 'e-Funktion',            text: 'Ableiten, Untersuchen, Wachstumsmodelle', fertig: false }
@@ -1986,7 +2058,7 @@ if (typeof module !== 'undefined') module.exports = MTT;
 
 </script>
 <script>
-/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung sowie Ableitungsregeln.
+/* #10 · Ableitungen. Kennungen wie im Katalog (D35 …). Gebaut sind Änderungsrate und Ableitung, Ableitungsregeln sowie Graphen von f und f′.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Funktion), sol (Zeilen), giv (Zahlen der Aufgabe), graph? }
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
@@ -2003,7 +2075,10 @@ const types=[
   [1,'D04','Mittlere Änderungsrate berechnen','Berechne zuerst die beiden Funktionswerte an den Grenzen. Teile dann ihren Unterschied durch die Länge des Intervalls.','Teile durch die Länge des Intervalls, nicht durch die rechte Grenze.'],
   [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Welcher Zahl kommen die Steigungen dabei immer näher?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
   [1,'D16','Ableitung an einer Stelle herleiten','Schreibe die Steigung der Sekante zwischen $a$ und $a+h$ auf. Kürze zuerst $h$. Erst danach geht $h$ gegen $0$.','Klammere $h$ erst aus, bevor du kürzt. Aus Summen darfst du nicht kürzen.'],
-  [1,'D41','Steigung an einer Stelle berechnen','Zuerst ableiten, dann einsetzen. Setze negative Zahlen in Klammern.',"Setze die Stelle in $f'(x)$ ein, nicht in $f(x)$."]
+  [1,'D41','Steigung an einer Stelle berechnen','Zuerst ableiten, dann einsetzen. Setze negative Zahlen in Klammern.',"Setze die Stelle in $f'(x)$ ein, nicht in $f(x)$."],
+  [3,'D24','Graph der Ableitung zeichnen',"Bestimme an mehreren Stellen die Steigung von $f$, nicht die Höhe. Diese Steigung ist der y-Wert von $f'$.","Der Graph von $f'$ zeigt die Steigung von $f$. Er sieht meist ganz anders aus als der Graph von $f$."],
+  [3,'D25','Graph der Ableitung auswählen',"Suche zuerst die Stellen, an denen $f$ waagerecht verläuft. Dort muss $f'$ den Wert $0$ haben. Prüfe dann, wo $f$ steigt.",'Eine einzige passende Stelle reicht nicht. Prüfe immer mindestens zwei.'],
+  [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."]
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */
@@ -2235,7 +2310,75 @@ function d41(R,d,i){
   return {q:'Berechne die Ableitung an der angegebenen Stelle. Gib das Ergebnis als Bruch an.\n'+S('f(x)='+poly([[[p,1],3],[[q,1],2],[[c,1],0]]))+', Stelle '+S('x='+x),
     sol:[S(F+poly([[[3*p,1],2],[[2*q,1],1]])),...z.filter((s,j)=>z.indexOf(s)===j).map(s=>ab([x,s]))],giv:{n}};
 }
-const BAU={D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
+/* ---- Graphen von f und f′: k = [Zahl, vor x, vor x², vor x³], Kommazahlen ---- */
+const term=k=>summe(k.map((c,e)=>[c,e]).reverse().filter(([c])=>c).map(([c,e])=>[c,(Math.abs(c)===1&&e?'':komma(Math.abs(c)))+(e?pot(e):'')]))||'0';
+const an=(k,x)=>k.reduce((s,c,e)=>s+c*x**e,0);
+const vz=v=>v>0?'positiv':'negativ';
+/* ---- D24 · f′ aus dem Graphen von f zeichnen ---- */
+function d24(R,d,i){
+  const st=(x,...z)=>S("f'("+x+')='+z.filter((s,j)=>z.indexOf(s)===j).join('=')),ENDE=" Zeichne damit den Graphen der Ableitung $f'$ in das leere Koordinatensystem.\n";
+  if(!d){
+    const m=R.sign()*R.pick([.5,1,2]),n=R.int(-3,3),xs=[-1,0,2];
+    if(xs.some(x=>Math.abs(m*x+n)>4))return null;            // alle Stellen sind im Bild zu sehen
+    return {q:'Der Graph der Funktion $f$ ist eine Gerade. Welche Steigung hat er an den Stellen $-1$, $0$ und $2$?'+ENDE+S('f(x)='+term([n,m])),
+      sol:['Eine Gerade hat überall dieselbe Steigung.',...xs.map(x=>st(x,komma(m))),`Der Graph von $f'$ ist eine waagerechte Gerade in der Höhe ${S(komma(m))}.`],giv:{m,xs},graph:{art:'steigung',k:[n,m],p:xs}};
+  }
+  if(d===1){
+    const a=i%2?-1:1,s=nz(R,2),e=R.int(-3,3),k=[a*s*s+e,-2*a*s,a],l=[-2*a*s,2*a],xs=[s-1,s,s+1];
+    return {q:'Bestimme die Steigung des Graphen von $f$ an den angegebenen Stellen.'+ENDE+S('f(x)='+term(k))+', Stellen '+S('{'+xs.join(';\\,')+'}'),
+      sol:[S(F+term(l)),...xs.map(x=>st(x,2*a+'\\cdot '+kl(x)+plus(-2*a*s),an(l,x))),'Zeichne die Gerade durch '+xs.map(x=>S('('+x+'|'+an(l,x)+')')).join(', ').replace(/, (?=[^,]*$)/,' und ')+'.',
+        `Bei ${S('x='+s)} hat $f$ den Scheitelpunkt. Dort ist $f'$ gleich $0$.`],giv:{xs},graph:{art:'steigung',k,p:xs}};
+  }
+  const [z,n]=R.pick([[1,3],[-1,3],[1,6],[-1,6]]),c=R.int(-2,2),l=[0,0,3*z/n],xs=[-2,-1,0,1,2],auf=z>0,v=n===3?(auf?'':'-'):(auf?'':'-')+'0{,}5\\cdot ';
+  if(8*Math.abs(z/n)+Math.abs(c)>4)return null;
+  return {q:'Der Graph von $f$ hat bei $x=0$ eine waagerechte Tangente. Bestimme die Steigung an den Stellen $-2$, $-1$, $0$, $1$ und $2$. Zeichne damit den Graphen der Ableitung $f\'$.\n'+S('f(x)='+poly([[[z,n],3],[[c,1],0]]))+`\nWarum liegt $f'$ nirgends ${auf?'unter':'über'} der x-Achse?`,
+    sol:[S(F+term(l))+', also '+S("f'(0)=0"),...[-2,-1].map(x=>st(x,v+kl(x)+'^2',komma(an(l,x)))+' und '+st(-x,komma(an(l,x)))),`Der Graph von $f'$ berührt die x-Achse bei $0$. Er liegt nirgends ${auf?'darunter':'darüber'}, weil der Graph von $f$ nirgends ${auf?'fällt':'steigt'}.`],giv:{xs},graph:{art:'steigung',k:[c,0,0,z/n],p:xs}};
+}
+/* ---- D25 · Graph der Ableitung auswählen ---- */
+function d25(R,d){
+  const gl=(n,k)=>S(n+'(x)='+term(k)),w=(n,k,x)=>S(n+'('+x+')='+komma(an(k,x))),da=(n,k,x)=>w(n,k,x)+' ist '+vz(an(k,x))+'.';
+  if(!d){
+    const a=R.sign()*R.pick([.5,1]),c=R.int(-2,2),f=[c,0,0,a],gut=[0,0,3*a],falsch=[0,3*a],[g,h]=R.shuffle([gut,falsch]),ja=g===gut?'g':'h',nein=ja==='g'?'h':'g';
+    return {q:'Einer der Graphen von $g$ und $h$ gehört zur Ableitung von $f$. Entscheide, welcher es ist. Begründe mit der Steigung von $f$ für negative $x$.\n'+gl('f',f)+', '+gl('g',g)+', '+gl('h',h),
+      sol:[`Der Graph von $f$ ${a>0?'steigt':'fällt'} auch für negative $x$. Die Ableitung ist dort also ${vz(a)}.`,da('g',g,-1),da('h',h,-1),`Der Graph von ${S(ja)} gehört zur Ableitung von $f$.`],giv:{ja,nein},graph:{art:'wahl',alle:{f,g,h},x:[-2,2]}};
+  }
+  if(d===1){
+    const a=R.sign(),s=nz(R,2),e=-a*R.int(1,4),f=[a*s*s+e,-2*a*s,a],gut=[-2*a*s,2*a],null0=[2*a*s,2*a],dreh=[2*a*s,-2*a],[g,h,k]=R.shuffle([gut,null0,dreh]),alle={g,h,k},n=t=>Object.keys(alle).find(x=>alle[x]===t),rest=['g','h','k'].filter(x=>alle[x]!==null0);
+    return {q:'Welche der Geraden $g$, $h$ und $k$ ist der Graph der Ableitung von $f$? Begründe mit dem Scheitelpunkt von $f$ und mit dem Verlauf rechts davon.\n'+gl('f',f)+', '+gl('g',g)+', '+gl('h',h)+', '+gl('k',k),
+      sol:[`Der Scheitelpunkt von $f$ liegt bei ${S('x='+s)}. Dort muss die Ableitung $0$ sein.`,['g','h','k'].map(x=>w(x,alle[x],s)).join(', '),`Damit scheidet ${S(n(null0))} aus.`,
+        `Rechts vom Scheitelpunkt ${a>0?'steigt':'fällt'} $f$. Die Ableitung ist dort ${vz(a)}.`,rest.map(x=>w(x,alle[x],s+1)).join(', '),`Damit scheidet auch ${S(n(dreh))} aus.`,`Die Gerade ${S(n(gut))} gehört zur Ableitung von $f$.`],
+      giv:{ja:n(gut)},graph:{art:'wahl',alle:{f,g,h,k},x:s>0?[-3,6]:[-6,3]}};
+  }
+  const a=R.sign()*R.pick([.5,1]),s=R.sign()*R.pick(Math.abs(a)===1?[1,2]:[2,3]),b=-2*a*s,c=R.int(-2,2),f=[c,b,a],gut=[b,2*a],halb=[b,a],[g,h]=R.shuffle([gut,halb]),ja=g===gut?'g':'h',nein=ja==='g'?'h':'g';
+  if(Math.abs(an(f,s))>4.5)return null;
+  return {q:'Die Geraden $g$ und $h$ schneiden die y-Achse im selben Punkt. Tim hält beide für passend. Entscheide, welche Gerade wirklich zur Ableitung von $f$ gehört. Erkläre, was Tim übersehen hat.\n'+gl('f',f)+', '+gl('g',g)+', '+gl('h',h)+`\nTim sagt: „Beide passen zur Ableitung, denn $f$ hat bei $0$ die Steigung ${S(b)}.“`,
+    sol:['An der Stelle $0$ passen beide Geraden:',w('g',g,0)+', '+w('h',h,0),`Der Scheitelpunkt von $f$ liegt bei ${S('x='+s)}. Dort muss die Ableitung $0$ sein.`,w('g',g,s)+', '+w('h',h,s),
+      `Nur die Gerade ${S(ja)} passt. Tim hat nur eine Stelle geprüft. Am Scheitelpunkt passt ${S(nein)} nicht.`],giv:{ja,nein},graph:{art:'wahl',alle:{f,g,h},x:s>0?[-3,6]:[-6,3]}};
+}
+/* ---- D26 · Aus f′ auf Steigen und Fallen schließen ---- */
+function d26(R,d,i){
+  const U='\\infty',iv=(a,b)=>'${x\\in '+(a===null?'(-'+U:'['+a)+';'+(b===null?U+')':b+']')+'}$',tut=v=>v>0?'steigt':'fällt',KLAMMER='Bei $\\infty$ steht immer eine runde Klammer.',kopf="Von der Funktion $f$ kennst du nur die Ableitung $f'$. ";
+  if(!d){
+    const m=nz(R,3),s=nz(R,4),n=-m*s,t=term([n,m]),z=x=>`${S("f'("+x+')='+(Math.abs(m)===1?(m<0?'-':'')+(m<0?kl(x):x):m+'\\cdot '+kl(x))+plus(n)+'='+(m*x+n))}, also ${vz(m*x+n)}.`;
+    return {q:kopf+'In welchem Intervall steigt der Graph von $f$ und in welchem fällt er?\n'+S(F+t),
+      sol:[S(t+'=0\\quad |'+plus(-n)),...(m===1?[]:[S(term([0,m])+'='+-n+'\\quad |{:}\\,'+kl(m))]),S('x='+s),'Links davon: '+z(s-1),'Rechts davon: '+z(s+1),`Die Stelle ${S(s)} gehört zu beiden Intervallen, deshalb steht dort eine eckige Klammer. ${KLAMMER}`,
+        `Der Graph von $f$ ${tut(-m)} für ${iv(null,s)} und ${tut(m)} für ${iv(s,null)}.`],giv:{},graph:{art:'vorzeichen',k:[n,m],n:[s],z:[-m,m].map(Math.sign)}};
+  }
+  const fak=p=>'(x'+plus(-p)+')',a=i%2?-1:1,v=a<0?'-':'';
+  if(d===1){
+    const p=nz(R,4),q=p+R.int(2,4);if(q>4||!q)return null;
+    const g=x=>a*(x-p)*(x-q),mitte=[1,-1,2,3,0].find(x=>x>p&&x<q)??p+1,z=x=>`${S("f'("+x+')='+v+(a<0||x-p>=0?kl(x-p):'('+(x-p)+')')+'\\cdot '+kl(x-q)+'='+g(x))}, also ${vz(g(x))}.`;
+    return {q:kopf+'In welchen Intervallen steigt der Graph von $f$ und in welchen fällt er?\n'+S(F+v+fak(p)+'\\cdot '+fak(q)),
+      sol:['Ein Produkt ist $0$, wenn ein Faktor $0$ ist.',S('x_1='+p)+', '+S('x_2='+q),z(p-1),z(mitte),z(q+1),KLAMMER,
+        `Der Graph von $f$ ${tut(a)} für ${iv(null,p)}, ${tut(-a)} für ${iv(p,q)} und ${tut(a)} für ${iv(q,null)}.`],giv:{},graph:{art:'vorzeichen',k:[a*p*q,-a*(p+q),a],n:[p,q],z:[a,-a,a]}};
+  }
+  const p=nz(R,3),q=p+R.sign()*R.int(2,3);if(!q||Math.abs(q)>4)return null;          // p doppelt, q einfach
+  const g=x=>a*(x-p)**2*(x-q),lo=Math.min(p,q),hi=Math.max(p,q),z=x=>`${S("f'("+x+')='+v+kl(x-p)+'^2\\cdot '+kl(x-q)+'='+g(x))}, also ${vz(g(x))}.`,danach=p>q?a:-a;
+  return {q:kopf+'Untersuche, in welchen Intervallen der Graph von $f$ steigt und in welchen er fällt.\n'+S(F+v+fak(p)+'^2\\cdot '+fak(q))+`\nWas passiert an der Stelle ${S('x='+p)}?`,
+    sol:[`Die Nullstellen von $f'$ sind ${S(lo)} und ${S(hi)}.`,z(lo-1),z(lo+1),z(hi+1),`Bei ${S('x='+p)} wechselt das Vorzeichen nicht.`,`Der Graph von $f$ ${tut(-a)} für ${iv(null,q)} und ${tut(a)} für ${iv(q,null)}.`,
+      `Bei ${S('x='+p)} hat er nur eine waagerechte Tangente und ${tut(danach)} danach weiter.`],giv:{},graph:{art:'vorzeichen',k:[-a*p*p*q,a*(p*p+2*p*q),-a*(2*p+q),a],n:[q],z:[-a,a],flach:p}};
+}
+const BAU={D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}
@@ -2266,7 +2409,7 @@ function makeSheet(s){
     }
     groups.push({typ:b.id,title:b.name,items});
   }
-  const wo=s.choice<blocks.length?s.choice:types[s.choice-blocks.length].block,G=R.shuffle(wo===1?['T4','T6','T13']:['T10','T12','T4']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
+  const wo=s.choice<blocks.length?s.choice:types[s.choice-blocks.length].block,G=R.shuffle(wo===1||wo===3?['T4','T6','T13']:['T10','T12','T4']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
 return {types,byId,blocks,KERN,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,d,seed)=>task(TT.makeRng(seed),typ,d)};
@@ -2329,6 +2472,9 @@ const KASTEN={
   D12:d=>[d?'Berechne die Steigung der Sekante für jedes $h$: $\\frac{f(a+h)-f(a)}{h}$.':'Schau dir die Steigungen der Reihe nach an. Welcher Zahl kommen sie immer näher?',...(d===2?['Bei negativem $h$ liegt der zweite Punkt links. Teile dann auch durch die negative Zahl.']:[]),d?'Welcher Zahl kommen die Steigungen immer näher? Das ist die Steigung der Tangente an der Stelle $a$, also $f\'(a)$.':'Diese Zahl ist die Steigung der Tangente an der Stelle $a$, also $f\'(a)$.'],
   D16:d=>['Schreibe $\\frac{f(a+h)-f(a)}{h}$ auf und setze den Funktionsterm ein.',d===2?'Bringe die Brüche im Zähler auf einen gemeinsamen Nenner und fasse zusammen.':'Löse die Klammer auf und fasse den Zähler zusammen.',d===2?'Kürze $h$.':'Klammere $h$ aus und kürze.','Lass erst jetzt $h$ gegen $0$ gehen.'],
   D41:d=>['Bestimme zuerst $f\'(x)$. Setze dann die Stelle ein.',d===2?'Quadriere den Bruch: $(\\frac{1}{3})^2=\\frac{1}{9}$. Bringe die Brüche auf einen gemeinsamen Nenner.':d?'Setze negative Zahlen in Klammern: $(-2)^2=4$.':'Das Ergebnis ist die Steigung des Graphen an dieser Stelle.'],
+  D24:d=>[d?'Bestimme $f\'(x)$ und setze die Stellen ein. Das sind die Steigungen von $f$.':'Lies am Graphen von $f$ die Steigung ab. Eine Gerade hat überall dieselbe Steigung.','Die Steigung von $f$ ist der y-Wert von $f\'$. Trage die Punkte unten ein und verbinde sie.','Prüfe: Wo $f$ steigt, liegt $f\'$ über der x-Achse. Wo $f$ fällt, liegt $f\'$ darunter.'],
+  D25:d=>[d?'Suche den Scheitelpunkt von $f$. Dort ist die Steigung $0$, also muss auch die Ableitung $0$ sein.':'Schau, ob $f$ steigt oder fällt. Steigt $f$, ist die Ableitung positiv. Fällt $f$, ist sie negativ.','Vergleiche die Graphen an dieser Stelle. Was nicht passt, scheidet aus.',...(d?['Prüfe eine zweite Stelle.']:[])],
+  D26:d=>['Bestimme die Stellen, an denen $f\'(x)=0$ ist.','Setze aus jedem Bereich eine Zahl in $f\'(x)$ ein. Nur das Vorzeichen zählt: positiv heißt, $f$ steigt. Negativ heißt, $f$ fällt.',...(d===2?['Wechselt das Vorzeichen an einer Stelle nicht, geht es dort genauso weiter wie vorher.']:[]),'Schreibe die Intervalle auf: eckige Klammer bei den Stellen, runde Klammer bei $\\infty$.'],
   D35:d=>d===2?['Leite $x^n$ mit der Potenzregel ab. Der Exponent $n$ kommt als Faktor nach vorne.','Setze die Stelle ein. Vergleiche mit der vorgegebenen Steigung und lies $n$ ab.','Setze $n$ in die Ableitung ein.']:
     ['Schreibe den Exponenten als Faktor nach vorne und mache ihn danach um 1 kleiner.','Beispiel: Aus $x^4$ wird $4x^3$.',...(d?['$x$ ist $x^1$. Die Ableitung ist $1$.']:[])],
   D37:d=>['Leite jeden Summanden einzeln ab. Vorzeichen und Vorfaktor bleiben stehen.','Multipliziere den Vorfaktor mit dem Exponenten: Aus $5x^3$ wird $15x^2$.',...(d?['Eine Zahl ohne $x$ fällt weg. Aus $5x$ wird $5$.']:['Aus $5x$ wird $5$.']),...(d===2?['Kürze die Brüche. Der Summand mit dem größten Exponenten steht vorne.']:[])],
@@ -2377,15 +2523,51 @@ function auftrag(g){
   const a=g.items.map(t=>t.q.split('\n')[0]);
   return a.every(s=>s===a[0])?a[0]:'';
 }
-const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
+const solHTML=lines=>lines.map(l=>'<div><span>'+text(l)+'</span></div>').join('');   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /* Bilder zu den Aufgaben (t.graph → SVG mit MTK). fertig: Bild zur Lösung, vorher wird nichts verraten.
    aufBlatt: Diese Bilder gehören zur Aufgabe und stehen auf dem Blatt, die anderen nur in der Hilfe. */
 const MTB=(()=>{
-const aufBlatt=g=>['sekante','stand','bereich'].includes(g.art);
+const aufBlatt=g=>['sekante','stand','bereich','steigung','wahl'].includes(g.art);
 const gerade=(P,Q)=>x=>P[1]+(Q[1]-P[1])/(Q[0]-P[0])*(x-P[0]);
 /* Namen neben die Linie: steigt sie, dann links darüber, fällt sie, rechts darüber */
 const paar=(P,Q)=>{const pos=Q[1]>P[1]?'lo':'ro';return [{x:P[0],y:P[1],label:'P',pos},{x:Q[0],y:Q[1],label:'Q',pos}]};
+const poly=k=>x=>k.reduce((s,c,e)=>s+c*x**e,0);
+const ableitung=k=>k.slice(1).map((c,e)=>c*(e+1));
+/* Namen mehrerer Graphen dorthin setzen, wo am meisten Platz ist (Abstände in Kästchen) */
+function namen(alle,[x0,x1],[y0,y1],box){
+  const gesetzt=[],kurven=Object.values(alle).map(k=>{const f=poly(k),l=[];for(let x=x0;x<=x1;x+=.1/box){const y=f(x);if(y>y0-1&&y<y1+1)l.push([x*box,y])}return l});
+  return Object.entries(alle).map(([n,k])=>{
+    const f=poly(k),nr=Object.keys(alle).indexOf(n);let beste=null;
+    for(let x=x0;x<=x1+1e-9;x+=.25)for(const u of [-.55,.55])for(const w of [-.55,0,.55]){
+      const X=x*box+u,Y=f(x)+w;
+      if(X<x0*box+.3||X>x1*box-.3||Y<y0+.5||Y>y1-.5||X>-1&&X<.3||Y>-1&&Y<.3)continue;
+      let eigen=9,fremd=9;
+      kurven.forEach((l,j)=>{for(const [a,b] of l){const e=Math.sqrt((a-X)**2+(b-Y)**2);if(j===nr)eigen=Math.min(eigen,e);else fremd=Math.min(fremd,e)}});
+      for(const [a,b] of gesetzt)fremd=Math.min(fremd,Math.hypot(a-X,b-Y)-.4);
+      const p=Math.min(eigen,.45)*3+Math.min(fremd,1.5);
+      if(!beste||p>beste.p+1e-9)beste={p,X,Y};
+    }
+    gesetzt.push([beste.X,beste.Y]);
+    return {f,w:n==='f'?7:4,label:n,anchor:'middle',at:[beste.X/box,beste.Y-.2]};
+  });
+}
+const GRUEN='#1d7a3a',ROT='#b8501a';
 function zeichne(g,fertig){
+  if(g.art==='steigung'){                                   // oben f, unten f′ (vor der Lösung leer), gleiche x-Achse
+    const a=ableitung(g.k),f=poly(a),achsen=n=>({x:{min:-4,max:4},y:{min:-4,max:4,name:n}});
+    return [{...achsen('f(x)'),graphs:[{f:poly(g.k)}]},{...achsen('f′(x)'),graphs:fertig?[{f}]:[],points:fertig?g.p.map(x=>({x,y:f(x)})):[]}];
+  }
+  if(g.art==='wahl'){const box=g.x[1]-g.x[0]<=4?3:1;return {x:{min:g.x[0],max:g.x[1],box},y:{min:-5,max:5},graphs:namen(g.alle,g.x,[-5,5],box)}}
+  if(g.art==='vorzeichen'){
+    const st=g.flach===undefined?g.n:g.n.concat(g.flach),x0=Math.min(-1,Math.min(...st)-3),x1=Math.max(1,Math.max(...st)+3),r=[x0,...g.n,x1],s={x:{min:x0,max:x1},y:{min:-5,max:5,name:'f′(x)'},graphs:[{f:poly(g.k)}]};
+    if(fertig){
+      s.lines=g.z.map((v,i)=>({x1:r[i],y1:0,x2:r[i+1],y2:0,w:9,col:v>0?GRUEN:ROT}));
+      const frei=(a,b)=>{let m=(a+b)/2,z=m;for(let x=a+1;x<=b-1;x+=.5)if(Math.abs(x)>=1.5&&(Math.abs(z)<1.5||Math.abs(x-m)<Math.abs(z-m)))z=x;return z};   // nicht auf die y-Achse schreiben
+      s.texts=g.z.map((v,i)=>({x:frei(r[i],r[i+1]),y:v>0?-1.9:1.2,t:v>0?'f steigt':'f fällt',anchor:'middle',col:v>0?GRUEN:ROT}));
+      s.points=st.map(x=>({x,y:0}));
+    }
+    return s;
+  }
   if(g.art==='wurzel')return {x:{min:0,max:4,step:.5,box:1,every:2},y:{min:0,max:12,step:2,box:1},graphs:[{f:x=>g.a*Math.sqrt(Math.max(0,x))+g.b*x}]};
   if(g.art==='sekante'||g.art==='stand'){
     const {P,Q,c}=g,s=gerade(P,Q),k=x=>s(x)+c*(x-P[0])*(x-Q[0]),achsen=g.art==='sekante'?{x:{min:-5,max:6},y:{min:-4,max:6}}:
@@ -2402,11 +2584,12 @@ function zeichne(g,fertig){
   else {for(const x of xs)if(x!==m)graphs.push({f:gerade([m,f(m)],[x,f(x)]),dash:true});if(fertig)graphs.push({f:x=>f(m)+(b+2*a*m)*(x-m),w:6})}
   return {x:{min:x0,max:x1,box:x1-x0<=7?2:1},y:{min:unten,max:oben,step:sy,box:1},graphs,points:xs.map(x=>({x,y:f(x)}))};
 }
-const TEXT={wurzel:()=>'Der Graph beginnt bei $0$ fast senkrecht.',
+const TEXT={vorzeichen:(g,fertig)=>fertig?"Wo der Graph von $f'$ über der x-Achse liegt, steigt $f$. Wo er darunter liegt, fällt $f$.":"Das ist der Graph von $f'$, nicht der von $f$. Achte darauf, wo er über und wo er unter der x-Achse liegt.",
+  wurzel:()=>'Der Graph beginnt bei $0$ fast senkrecht.',
   poly:(g,fertig)=>g.tang===undefined?(fertig?'Die Sekante (gestrichelt) verläuft durch die beiden Randpunkte. Ihre Steigung ist die mittlere Änderungsrate.':'Der Graph von $f$ mit den beiden Randpunkten des Intervalls.'):
     (g.p[0]<g.tang?'Gestrichelt: je eine Sekante von links und von rechts ($h=-2$ und $h=2$).':'Gestrichelt: die Sekanten für $h=2$ und $h=1$.')+(fertig?' Die durchgezogene Gerade ist die Tangente.':' Kommt $h$ näher an $0$, rückt der zweite Punkt näher heran.')};
 const text=(g,fertig)=>TEXT[g.art]?.(g,fertig)||'';
-return {aufBlatt,text,svg:(g,fertig)=>MTK.draw({...zeichne(g,fertig),lsg:fertig}).svg};
+return {aufBlatt,text,svg:(g,fertig)=>[zeichne(g,fertig)].flat().map((s,i)=>(i?'<div style="height:2mm"></div>':'')+MTK.draw({...s,lsg:fertig}).svg).join('')};
 })();
 if(typeof module!=='undefined')module.exports=MTB;
 const picture=(t,fertig)=>MTB.svg(t.graph,fertig);
@@ -2441,7 +2624,7 @@ function balance(its,np,headH){
 /* freier Platz unter dem letzten Element einer Seite in mm */
 function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect();return (r.bottom-Math.max(...[...ct.children].map(k=>k.getBoundingClientRect().bottom)))*262/r.height-3}
 function growers(it,extra){
-  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?165:75);
+  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?240:75);
   return [{mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5}];
 }
 const room=(it,extra)=>growers(it,extra).reduce((s,x)=>s+(x.all||Math.max(0,x.room())*x.mm),0);

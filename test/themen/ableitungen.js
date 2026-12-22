@@ -3,7 +3,10 @@ const assert=require('node:assert/strict');
 const MT=require('../../src/themen/ableitungen/gen.js');
 const TT=require('../../src/shared/terme.js');
 global.MTK=require('../../src/shared/koord.js');
-const MTB=require('../../src/themen/ableitungen/bilder.js');
+const BILD=require('../../src/themen/ableitungen/bilder.js');
+/* Jedes Bild nur einmal zeichnen */
+const fertigeBilder=new Map();
+const MTB={...BILD,svg(g,fertig){const k=fertig+JSON.stringify(g);if(!fertigeBilder.has(k))fertigeBilder.set(k,BILD.svg(g,fertig));return fertigeBilder.get(k)}};
 
 const STELLEN=[.7,1.3,2.1], nah=(a,b)=>Math.abs(a-b)<=1e-5*Math.max(1,Math.abs(a),Math.abs(b));
 /* TeX → JavaScript: Brüche, Wurzeln und Hochstellungen mit passenden Klammern. v = Werte der Buchstaben, f = Funktion */
@@ -22,7 +25,7 @@ function js(t){
   return o.replace(/\s/g,'').replace(/([0-9)]|[a-z])(?=[a-z(QF])/g,'$1*');
 }
 function wert(t,x,n,v={},f){
-  const e=js(t).replace(/(^|[(*\/+-])-(\d+|[a-z])\*\*/g,'$1-1*$2**');
+  const e=js(t).replace(/(^|[(*\/+-])-(\d+|[a-z])\*\*/g,'$1-1*$2**').replace(/(^|[(*\/+-])-\(/g,'$1-1*(');
   assert.match(e,/^[0-9xnhabQF().+*\/-]+$/,t+' → '+e);
   return Function('x','n','h','a','b','Q','F','return '+e)(x,n,v.h,v.a,v.b,Math.sqrt,f);
 }
@@ -46,7 +49,7 @@ function rate(t,d,f){
     const k=kreise(t.graph,false);assert.equal(k.length,2);assert.ok(k.flat().every(w=>Number.isInteger(w)),'Punkt nicht auf dem Gitter');
     if(d){const [u,v]=zahlen(t.sol[0]);[P,Q]=k.map(p=>[p[0]*u,p[1]*v]);const L=pkt(t.sol[1]);assert.ok(L.every((p,i)=>p.every((w,j)=>nah(w,[P,Q][i][j]))));assert.equal(L.length,2);
       // Beschriftung der Achsen passt zur Angabe „Ein Kästchen steht für …“
-      const bild=MTB.svg(t.graph,false),w=[...bild.matchAll(/<text x="(-?[\d.]+)" y="(-?[\d.]+)" text-anchor="middle">([\d,]+)</g)].map(m=>[+m[1],+m[2],+m[3].replace(',','.')]);
+      const bild=MTB.svg(t.graph,false),w=[...bild.matchAll(/<text[^>]* x="(-?[\d.]+)" y="(-?[\d.]+)" text-anchor="middle">([\d,]+)</g)].map(m=>[+m[1],+m[2],+m[3].replace(',','.')]);
       for(const [x,y,z] of w)assert.ok(y>0&&x>0?nah(z,Math.round(x/50)*u):nah(z,Math.round(-(y-11)/50)*v),z+' an der Achse');assert.ok(w.length>=8)}
     else {[P,Q]=pkt(t.q);assert.deepEqual(k,[P,Q])}
     const m=(Q[1]-P[1])/(Q[0]-P[0]),g=t.sol.map(z=>formeln(z)[0]).filter(z=>/^m=/.test(z)&&!/_/.test(z));assert.equal(g.length,3);
@@ -84,6 +87,69 @@ function rate(t,d,f){
   assert.ok(n>=5);const e=satz.match(/^\$f'\((-?\d+)\)=(.+)\$$/);assert.equal(+e[1],A);assert.ok(nah(wert(e[2]),abl));
   const gegen=zahlen(t.sol.at(-2)).at(-1);assert.ok(nah(gegen,d===2?A*A:abl));
 }
+/* Bereich Graphen: Terme aus dem Text lesen, Kurven aus dem gezeichneten SVG. Ein Kästchen sind 50 Einheiten */
+const kurven=svg=>[...svg.matchAll(/<path d="(M[^"]+)" fill="none" stroke="[^"]+" stroke-width="(\d+)"/g)].map(m=>[...m[1].matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(p=>[p[1]/50,-p[2]/50]));
+const passt=(punkte,f,box=1)=>punkte.length>2&&punkte.every(([x,y])=>Math.abs(f(x/box)-y)<.02*Math.max(1,Math.abs(y))||Math.abs(y)>9);
+const steig=(f,x)=>(f(x-2e-3)-8*f(x-1e-3)+8*f(x+1e-3)-f(x+2e-3))/12e-3;
+function graphen(t,d){
+  const T={},s=t.sol.join('\n');
+  for(const z of formeln(t.q)){const m=z.match(/^([fghk]'?)\(x\)=(.+)$/);if(m)T[m[1]]=x=>wert(m[2],x)}
+  for(const z of t.sol.concat(t.q))assert.ok(!/NaN|undefined|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d}])0x|Hochzahl/.test(z),z);
+  const vor=kurven(MTB.svg(t.graph,false)),nach=kurven(MTB.svg(t.graph,true));
+  /* Jede Zeile der Form n(x0)=… = … nachrechnen, dazu „ist positiv“ und „also negativ“ */
+  let zeilen=0;const fs=t.typ==='D26'?T["f'"]:x=>steig(T.f,x);
+  const soll=(n,x)=>n==="f'"?fs(x):T[n](x);
+  for(const z of t.sol)for(const u of formeln(z)){
+    const m=u.match(/^([fghk]'?)\((-?\d+|x)\)=(.+)$/);if(!m)continue;zeilen++;
+    for(const w of m[3].split('='))for(const x of m[2]==='x'?[-1.3,.4,2.2]:[+m[2]])assert.ok(Math.abs(soll(m[1],x)-wert(w,x))<1e-5,z);
+    const v=z.match(/(?:ist|also) (positiv|negativ)\.$/);if(v)assert.equal(v[1],soll(m[1],+m[2])>0?'positiv':'negativ',z);
+  }
+  assert.ok(zeilen>=2);
+  if(t.typ==='D24'){
+    const xs=t.q.match(/Stellen ([^.?\n]+?)(?:[.?]|\n|$)/g).map(z=>[...z.matchAll(/(?<![\d}])-?\d+/g)].map(m=>+m[0])).find(l=>l.length),da=[...s.matchAll(/f'\((-?\d+)\)=/g)].map(m=>+m[1]);
+    assert.deepEqual(da.sort((a,b)=>a-b),xs);assert.equal(xs.length,[3,3,5][d]);assert.equal(vor.length,1);assert.equal(nach.length,2);
+    assert.ok(passt(vor[0],T.f)&&passt(nach[0],T.f)&&passt(nach[1],fs),'Zeichnung');
+    const k=kreise(t.graph,true);assert.equal(k.length,xs.length);assert.equal(kreise(t.graph,false).length,0);
+    k.forEach(([x,y],i)=>{assert.equal(x,xs[i]);assert.ok(Math.abs(y-fs(x))<1e-3&&Math.abs(y)<=4)});
+    for(const x of xs)assert.ok(Math.abs(T.f(x))<=4+1e-9);
+    if(!d)assert.equal(wert(s.match(/Höhe \$(.+?)\$/)[1]),Math.round(fs(1)*2)/2);
+    if(d===1){const x=+s.match(/Bei \$x=(-?\d+)\$/)[1];assert.ok(Math.abs(fs(x))<1e-6&&Math.abs(T.f(x))<=4);const p=[...s.matchAll(/\$\((-?\d+)\|(-?\d+)\)\$/g)];assert.equal(p.length,3);for(const m of p)assert.ok(nah(+m[2],Math.round(fs(+m[1])))&&Math.abs(fs(+m[1])-m[2])<1e-6)}
+    if(d===2){const auf=fs(1)>0;assert.equal(/nirgends unter/.test(t.q),auf);assert.equal(/darunter, weil der Graph von \$f\$ nirgends fällt/.test(s),auf);assert.equal(/darüber, weil der Graph von \$f\$ nirgends steigt/.test(s),!auf)}
+    return;
+  }
+  if(t.typ==='D25'){
+    const n=Object.keys(T);assert.deepEqual(n,d===1?['f','g','h','k']:['f','g','h']);
+    const ja=n.slice(1).filter(x=>[-1.4,.3,2.1].every(u=>Math.abs(T[x](u)-fs(u))<1e-5));assert.equal(ja.length,1);
+    assert.match(t.sol.at(-1),d===2?RegExp('^Nur die Gerade \\$'+ja[0]+'\\$ passt'):RegExp('\\$'+ja[0]+'\\$ gehört zur Ableitung'));
+    const x0=d&&+s.match(/liegt bei \$x=(-?\d+)\$/)[1],orte=[...s.matchAll(/\$[ghk]\((-?\d+)\)=/g)].map(m=>+m[1]);   // geprüft wird genau dort, wo der Text es sagt
+    assert.deepEqual(orte,[[-1,-1],[x0,x0,x0,x0+1,x0+1],[0,0,x0,x0]][d]);
+    for(const m of s.matchAll(/scheidet (?:auch )?\$(.)\$ aus/g))assert.notEqual(m[1],ja[0]);
+    for(const b of [vor,nach]){assert.equal(b.length,n.length);b.forEach((k,i)=>assert.ok(passt(k,T[n[i]],d?1:3),'Zeichnung '+n[i]))}
+    // Jeder Name steht näher an seinem Graphen als an den anderen
+    const box=d?1:3,L=[...MTB.svg(t.graph,false).matchAll(/<text[^>]* x="(-?[\d.]+)" y="(-?[\d.]+)"[^>]*>([fghk])</g)].map(m=>[m[3],m[1]/50,-m[2]/50+.2]);assert.equal(L.length,n.length);
+    for(const [name,x,y] of L){const ab=vor.map(k=>Math.min(...k.map(p=>Math.hypot(p[0]-x,p[1]-y)))),i=n.indexOf(name);assert.ok(ab.every((v,j)=>j===i||v>ab[i]+.1),'Name '+name+' nicht eindeutig '+ab.map(v=>v.toFixed(2)))}
+    if(d){const x=+s.match(/liegt bei \$x=(-?\d+)\$/)[1];assert.ok(Math.abs(fs(x))<1e-6);if(d===1){assert.equal(/\$f\$\. Die|steigt \$f\$/.test(s)&&/rechts|Rechts/.test(s),true);assert.equal(/Scheitelpunkt steigt/.test(s),fs(x+1)>0);assert.equal(/dort positiv/.test(s),fs(x+1)>0)}
+      else assert.ok(Math.abs(wert(t.q.match(/Steigung \$(.+?)\$\.“/)[1])-fs(0))<1e-6)}
+    else {assert.equal(/steigt auch für negative/.test(s),fs(-1)>0);assert.equal(/dort also positiv/.test(s),fs(-1)>0)}
+    return;
+  }
+  // D26: Intervalle selbst bestimmen, Vorzeichen auf einem feinen Raster
+  const satz=t.sol.find(z=>z.startsWith('Der Graph von $f$ ')),iv=[...satz.matchAll(/(steigt|fällt) für \$\{x\\in ([[(])(-\\infty|-?\d+);(-?\d+|\\infty)([\])])\}\$/g)];
+  assert.equal(iv.length,[2,3,2][d]);let ende=null;
+  iv.forEach((m,i)=>{
+    const a=m[3]==='-\\infty'?-12:+m[3],b=m[4]==='\\infty'?12:+m[4];
+    assert.equal(m[2],m[3]==='-\\infty'?'(':'[');assert.equal(m[5],m[4]==='\\infty'?')':']');
+    assert.equal(m[3]==='-\\infty',i===0);assert.equal(m[4]==='\\infty',i===iv.length-1);if(i)assert.equal(a,ende);ende=b;
+    for(let x=a+.05;x<b;x+=.1){const y=fs(x);assert.ok(m[1]==='steigt'?y>0:y<0,satz+' bei '+x)}
+    if(i)assert.notEqual(m[1],iv[i-1][1]);
+  });
+  for(const b of [vor,nach]){assert.equal(b.length,1);assert.ok(passt(b[0],fs),'Zeichnung')}
+  assert.ok(!/steigt|fällt/.test(MTB.svg(t.graph,false)));
+  const tx=[...MTB.svg(t.graph,true).matchAll(/<text[^>]* x="(-?[\d.]+)"[^>]*>f (steigt|fällt)</g)];assert.equal(tx.length,iv.length);tx.forEach((m,i)=>{assert.equal(m[2],iv[i][1]);assert.equal(fs(m[1]/50+.1)>0,m[2]==='steigt')});
+  if(d<2){for(const u of formeln(s)){const m=u.match(/^x(?:_\d)?=(-?\d+)$/);if(m)assert.ok(Math.abs(fs(+m[1]))<1e-9,u);
+    const g=u.match(/^([^=]+)=([^=\\]+)\\quad/);if(g&&!d){const x=+s.match(/\$x=(-?\d+)\$/)[1];assert.ok(nah(wert(g[1],x),wert(g[2])),u)}}}
+  else {const p=+t.q.match(/Stelle \$x=(-?\d+)\$/)[1];assert.ok(fs(p)===0&&fs(p-.1)*fs(p+.1)>0);assert.match(t.sol.at(-1),RegExp('\\$x='+p+'\\$.*'+(fs(p+.1)>0?'steigt':'fällt')+' danach weiter'))}
+}
 function check(t,d){
   const F={},{giv}=t;let n=giv.n;
   for(const z of formeln(t.q)){const m=z.match(/^([fg])\(x\)=(.*)$/);if(m&&!F[m[1]])F[m[1]]=x=>wert(m[2],x,n)}
@@ -92,6 +158,7 @@ function check(t,d){
     for(let i=1;i<=60;i++)if(i*x**(i-1)===k)alle.push(i);
     assert.deepEqual(alle,[n]);
   }
+  if(MT.byId[t.typ].block===3)return graphen(t,d);
   if(MT.byId[t.typ].block===1&&t.typ!=='D41')return rate(t,d,F.f);
   assert.ok(F.f);
   let letzte={},zeilen=0,vor=null;
@@ -141,7 +208,7 @@ module.exports=function(){
     try{check(t,d)}catch(e){e.message=b.id+' Stufe '+d+' Nr. '+i+'\n'+t.q+'\n'+t.sol.join('\n')+'\n'+e.message;throw e}
     count++;
   }
-  const wahl=[0,1,2,...MT.types.map(t=>t.choice)];
+  const wahl=[0,1,2,3,...MT.types.map(t=>t.choice)];
   for(const choice of wahl)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,1,41,500,MT.VAR-1]){
     const s={choice,d,c,seed},code=MT.encode(s);
     assert.match(code,/^\d{6}$/);assert.deepEqual(MT.decode(code),s);
@@ -153,9 +220,9 @@ module.exports=function(){
       seen.add(t.q+JSON.stringify(t.graph));check(t,d);if(t.graph)for(const y of [false,true])assert.ok(!/NaN|Infinity/.test(MTB.svg(t.graph,y)+MTB.text(t.graph,y)));count++;
     }
     assert.equal(seen.size,MT.CNT[c],'doppelte Aufgabe in '+code);
-    if(choice<6&&c===3)assert.equal(new Set(sheet.groups.map(g=>g.typ)).size,choice?5:6);
+    if(choice<6&&c===3)assert.equal(new Set(sheet.groups.map(g=>g.typ)).size,choice?Math.min(6,MT.types.filter(b=>b.block===choice||b.choice===choice).length):6);
     for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
   }
-  for(const c of ['999999',MT.encode({choice:3,d:0,c:0,seed:0}),MT.encode({choice:60,d:0,c:0,seed:0})])assert.equal(MT.decode(c),null);
+  for(const c of ['999999',MT.encode({choice:4,d:0,c:0,seed:0}),MT.encode({choice:60,d:0,c:0,seed:0})])assert.equal(MT.decode(c),null);
   return {name:'Ableitungen',count,bad:0};
 };

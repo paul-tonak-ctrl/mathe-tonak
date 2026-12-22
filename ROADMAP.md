@@ -24,8 +24,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **(P)** Kernaufgaben Ableitungen durchsehen und Stufen freigeben (22.12.2026)
 - [x] Ableitungen: Generatoren, Seite, Test und Prüfbereich für den Bereich Ableitungsregeln (D35, D37, D38, D39, D56)
 - [x] Ableitungen: Bereich Änderungsrate und Ableitung (D03, D04, D12, D16, D41) mit Bildern (22.12.2026)
-- [ ] **(P)** Ableitungsregeln sowie Änderungsrate und Ableitung im Prüfbereich durchsehen
-- [ ] Ableitungen: die übrigen drei Bereiche bauen (9 Kerntypen: Graphen von f und f′, Tangenten, Produkt- und Kettenregel), danach Zusatz. D74 „Tangente nachweisen“ vorher neu überlegen
+- [x] Ableitungen: Bereich Graphen von f und f′ (D24, D25, D26) mit Zeichnen auf dem Blatt (22.12.2026)
+- [ ] **(P)** Ableitungsregeln, Änderungsrate und Ableitung sowie Graphen von f und f′ im Prüfbereich durchsehen
+- [ ] Ableitungen: die übrigen zwei Bereiche bauen (6 Kerntypen: Tangenten, Produkt- und Kettenregel), danach Zusatz. D74 „Tangente nachweisen“ vorher neu überlegen
 - [~] **Lineare Funktionen, Kern** (22.12.2026): 25 Kerntypen von Paul bestätigt, 75 Aufgaben mit Lösungsweg im Katalog, nachgerechnet, von Paul freigegeben. Vergleich mit den Generatoren liegt lokal in `material/recherchen/lineare-funktionen/abgleich.md`: 41 von 75 Stufen passen, 26 anpassen, 8 fehlen. Als Nächstes bauen, sobald Exponentialfunktionen fertig ist. Dort vier Hilfen für 18 Experte vorsehen
 - [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Gebaut wird erst nach den fünf Themen in der nächsten Zeile.
 - [ ] **Reihenfolge der nächsten Themen (Vorschlag, Paul prüft)**: Quadratische Funktionen abschließen → Exponentialfunktionen → Lineare Gleichungssysteme → Lineare Funktionen → Ableitungen, danach Trigonometrie. Je Thema: Kernliste, Stufen, Bauen, Durchsicht im Prüfbereich, Liste abarbeiten
