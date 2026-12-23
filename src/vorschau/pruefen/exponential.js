@@ -5,7 +5,7 @@ let st={d:0,tr:false};
 /*@auszug themen/exponential/app.html | const K=(t) | const DIFF=*/
 /*@auszug themen/exponential/app.html | // erst am Zeilenumbruch trennen | shared/funktionen-messen.js*/
 /*@include themen/exponential/kasten.js*/
-for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
+for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.method];
 /*@include shared/kasten.js*/
 /*@include shared/skizze.js*/
 /*@include themen/exponential/skizzen.js*/

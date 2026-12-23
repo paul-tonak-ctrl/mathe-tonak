@@ -297,5 +297,6 @@ module.exports=function(){
     for(const g of MT.makeSheet({choice:MT.byId[id].choice,d,tr:false,c:1,seed}).groups){
       const [u,w]=g.items.map(t=>[t.giv.a,t.giv.d,t.giv.e].join());assert.notEqual(u,w);count++;
     }
+  count+=require('../doppelt.js')(MT.types,KASTEN);
   return {name:'Quadratische Funktionen (Klasse 9)',count,bad};
 };

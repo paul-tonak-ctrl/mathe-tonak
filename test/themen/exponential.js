@@ -145,11 +145,12 @@ module.exports=function(){
   }
   assert.equal(new Set(MT.types.map(t=>t.id)).size,88);
   for(const t of MT.types)for(let d=0;d<3;d++)for(const tr of [false,true]){
-    const k=KASTEN[t.id]||[t.tip,t.method],s=typeof k==='function'?k(d,tr):k;
+    const k=KASTEN[t.id]||[t.method],s=typeof k==='function'?k(d,tr):k;
     assert(s&&s.length&&s.length<5,'Kasten fehlt: '+t.id);
     for(const l of s.concat(t.tip,t.method,t.trap)){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
     count++;
   }
+  count+=require('../doppelt.js')(MT.types,KASTEN);
   // Kasten: Nach einer Formel beginnt der nächste Satz in einer neuen Zeile, kurze Angaben wie x = 0 bleiben im Satz.
   const umbruch=Function(require('fs').readFileSync(require.resolve('../../src/shared/kasten.js'),'utf8')+';return umbruch')();
   for(const id of ['F08','G07'])assert(KASTEN[id](1,false).map(umbruch).join('|').includes('$x=\\log_b(z)$.\nFrage dich'),id);

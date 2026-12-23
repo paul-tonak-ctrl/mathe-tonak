@@ -129,7 +129,7 @@ const block=()=>st.wahl?-1:single()?.block||st.choice;      // -1: Blatt aus ein
 const title=()=>st.wahl?'Mein Übungsblatt':single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/exponential/kasten.js*/
-for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
+for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.method];
 /*@include themen/exponential/grundwissen.js*/
 /* Grundfertigkeiten im fertigen HTML anklickbar machen */
 function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ,st.d,st.tr)}

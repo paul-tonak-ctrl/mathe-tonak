@@ -46,6 +46,11 @@ var KASTEN = {
   F04: ['Frage dich: Basis hoch wie viel ergibt die Zahl in der Klammer?', 'Zahlen unter $1$ haben bei einer Basis über $1$ einen negativen Exponenten.'],
   F05: (d, tr) => tr ? ['$\\log_b(y)=\\frac{\\ln(y)}{\\ln(b)}$. Die Zahl in der Klammer steht oben, die Basis unten.', 'Runde erst ganz am Ende.'] : ['$\\log_b(y)=\\frac{\\log_g(y)}{\\log_g(b)}$ mit der neuen Basis $g$. Die Zahl in der Klammer steht oben, die alte Basis unten.', 'Beide Logarithmen gehen dann im Kopf.'],
   F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“'],
+  F07: ['Schreibe beide Seiten als Potenzen derselben Zahl, zum Beispiel $4^x=2^{2x}$.', 'Sind die Basen gleich, müssen auch die Exponenten gleich sein. Setze sie gleich und löse die lineare Gleichung.'],
+  F09: ['Setze den Term gleich null und stelle nach $b^x$ um.', 'Bestimme dann den Exponenten: Aus $b^x=z$ wird $x=\\log_b(z)$.'],
+  G04: ['Der Wert soll sich verdoppeln. Setze also $b^x=2$ mit dem Wachstumsfaktor $b$.', 'Bestimme $x$ mit dem Logarithmus: $x=\\log_b(2)$.', '$x$ zählt die Zeitabschnitte. Multipliziere $x$ mit der Länge eines Zeitabschnitts.'],
+  G05: ['Der Wert soll sich halbieren. Setze also $b^x=\\frac12$ mit dem Wachstumsfaktor $b$.', 'Bestimme $x$ mit dem Logarithmus: $x=\\log_b\\left(\\frac12\\right)$.', '$x$ zählt die Zeitabschnitte. Multipliziere $x$ mit der Länge eines Zeitabschnitts.'],
+  G11: ['Stelle beide Terme auf: Beim linearen Wachstum kommt immer derselbe Betrag dazu, beim exponentiellen multiplizierst du immer mit demselben Wachstumsfaktor.', 'Berechne beide Werte zum selben Zeitpunkt und vergleiche sie.'],
   G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
 };
 if (typeof module !== 'undefined') module.exports = KASTEN;
