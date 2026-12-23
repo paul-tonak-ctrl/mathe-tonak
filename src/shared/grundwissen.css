@@ -1,0 +1,21 @@
+/* mathe-tonak · Grundfertigkeiten zum Nachschlagen (gehört zu shared/grundwissen.js). Nur am Bildschirm, nie im PDF oder Ausdruck. */
+@media screen{
+  #pages .gw,.help .gw,.hint .gwb{color:#2d69af;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.18em}
+  #pages .gw,.help .gw{cursor:pointer;position:relative}
+  .help .tip .gw,.help .card .gw{color:inherit}
+  .help .out .gw{color:#2d69af}
+  #pages .gw::after,.help .gw::after{content:"";position:absolute;inset:-6px -4px}
+  #pages .gw:hover,.help .gw:hover{text-decoration-thickness:.16em}
+  #pages .gw:focus-visible,.help .gw:focus-visible{outline:2px solid #2d69af;outline-offset:2px;border-radius:2px}
+}
+@media screen and (max-width:900px){#pages .auf .gw::after,#pages .tq .gw::after{inset:-22px -10px}}   /* Blatt ist dort stark verkleinert */
+.film.gwf{width:min(600px,96vw);margin:auto}
+.gwf p{margin:6px 0}.gwf .fh h4{margin:4px 0}.gwf .fi>h4{margin-top:16px;padding-top:12px;border-top:1px solid #d8dde6}
+.gwf .gt{margin:8px 0;font-size:1.1em;overflow-x:auto;overflow-y:hidden}
+.gwf .sol small{display:block;color:#4a5262;font-size:15px;margin:1px 0 8px}
+.gwf .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.gwf .gl{border-left:3px solid #2d69af;padding-left:10px}
+.gwf details{margin:8px 0}.gwf summary{cursor:pointer;color:#2d69af;font-weight:600;padding:4px 0}
+.gwf dl{margin:4px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px}.gwf dt{font-size:14px;color:#4a5262}.gwf dd{margin:0}
+.gwf .gb{margin-top:16px}.gwf a{color:#2d69af;font-weight:600}
+@media(max-width:900px){.film.gwf{width:100vw;height:auto;max-height:92dvh;margin:auto 0 0;border-radius:14px 14px 0 0}}

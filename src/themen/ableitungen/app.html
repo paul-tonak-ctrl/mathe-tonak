@@ -10,6 +10,7 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/grundwissen.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -57,7 +58,7 @@
   </div>
 </div>
 <p class="note" id="dlNote"></p>
-<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> </p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span><span id="gwHint" hidden> <span class="gwb">Unterstrichene Wörter</span> kannst du anklicken: Dort steht eine kurze Wiederholung.</span> </p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -77,6 +78,7 @@
 /*@include shared/koord.js*/
 /*@include shared/hilfe.js*/
 /*@include shared/terme.js*/
+/*@include shared/grundwissen.js*/
 
 </script>
 <script>
@@ -110,6 +112,9 @@ const block=()=>single()?.block||st.choice;
 const title=()=>single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/ableitungen/kasten.js*/
+/*@include themen/ableitungen/grundwissen.js*/
+/* Grundfertigkeiten im fertigen HTML anklickbar machen */
+function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ)}
 /*@include shared/kasten.js*/
 function controls(){
   const da=MT.blocks.map((n,i)=>[i,n]).filter(([i])=>MT.types.some(t=>t.block===i));   // nur gebaute Bereiche
@@ -157,8 +162,8 @@ function headHTML(){
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
-    const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+    const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?verweis(KM(a),it.g.typ):esc(it.g.title)}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -183,7 +188,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse 11 und 12</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();$('gwHint').hidden=!$('pages').querySelector('.gw');applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function applyView(){
   MTH.unmark($('pages'));
@@ -193,12 +198,14 @@ function applyView(){
 }
 /*@include shared/blatt-pdf.js*/
 
+let hTyp=null;                                   // Aufgabentyp der offenen Hilfe
 function helpView(x){
+  hTyp=x.g?null:x.t.typ;
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
 
   const t=x.t,b=MT.byId[t.typ];
   const schon=u=>u.q+JSON.stringify(u.graph),loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
-  return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
+  return {head:verweis(text(t.q),t.typ),typ:b.name+' · '+DIFF[st.d],
     skizze:t.graph&&!MTB.aufBlatt(t.graph)&&(()=>MTH.figHTML(picture(t))+'<p>'+KM(MTB.text(t.graph))+'</p>'),
     expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:b.tip,
     n:t.sol.length,step:(k,done)=>(t.graph?MTH.figHTML(picture(t,done))+'<p>'+KM(MTB.text(t.graph,done))+'</p>':'')+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
@@ -206,7 +213,8 @@ function helpView(x){
     ex:u=>text(u.q)+(u.graph?MTH.figHTML(picture(u,true)):'')+loes(u),
     whole:()=>{st.choice=b.choice;regen()}};
 }
-MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+MTH.init({fit,KM:s=>verweis(KM(s),hTyp),view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,KM,K,BASE,aufgabe:typ=>sheet.groups.flatMap(g=>g.items).filter(t=>t.typ===typ).map(t=>t.q).join('\n')});
 /*@include shared/blatt-oeffnen.js*/
 }
 </script>

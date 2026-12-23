@@ -10,7 +10,7 @@ const types=[
   [2,'D37','Summen und Vorfaktoren ableiten','Leite jeden Summanden einzeln ab. Die Vorzeichen bleiben stehen. Eine Zahl ohne $x$ fällt weg.','Der Vorfaktor bleibt stehen und wird mit dem Exponenten multipliziert.'],
   [2,'D38','Erst umformen, dann ableiten','Löse zuerst die Klammern auf und fasse zusammen. Leite erst danach ab.','Klammern darfst du nicht einzeln ableiten und dann multiplizieren.'],
   [2,'D39','Brüche mit x im Nenner ableiten','Schreibe den Bruch zuerst als Potenz mit negativem Exponenten. Beim Ableiten wird er um 1 kleiner: Aus $-2$ wird $-3$.','Um 1 kleiner heißt bei negativen Exponenten: Der Betrag wird größer.'],
-  [2,'D56','Wurzeln ableiten','Schreibe $\\sqrt{x}$ als $x^{\\frac{1}{2}}$. Dann gilt die Potenzregel wie immer.','$\\frac{1}{2}-1=-\\frac{1}{2}$. Der negative Exponent bringt die Wurzel in den Nenner.'],
+  [2,'D56','Wurzeln ableiten','Schreibe $\\sqrt{x}$ mithilfe der Potenzgesetze als $x^{\\frac{1}{2}}$. Dann gilt die Potenzregel wie immer.','$\\frac{1}{2}-1=-\\frac{1}{2}$. Der negative Exponent bringt die Wurzel in den Nenner.'],
   [1,'D03','Sekantensteigung ablesen','Teile den Unterschied der y-Werte durch den Unterschied der x-Werte. Lies vorher beide Achsen genau ab.','Ein Kästchen steht nicht immer für 1. Ziehe oben und unten in derselben Reihenfolge ab.'],
   [1,'D04','Mittlere Änderungsrate berechnen','Berechne zuerst die beiden Funktionswerte an den Grenzen. Teile dann ihren Unterschied durch die Länge des Intervalls.','Teile durch die Länge des Intervalls, nicht durch die rechte Grenze.'],
   [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Welcher Zahl kommen die Steigungen dabei immer näher?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
@@ -111,7 +111,7 @@ function d38(R,d){
   if(!s||s===p&&d===2||q===r&&d===1)return null;
   const L=[S('f(x)='+poly([[[p,1],2],[[p*r,1],1],[[q,1],1],[[q*r,1],0]])),S('f(x)='+poly([[[p,1],2],[[s,1],1],[[q*r,1],0]])),S(F+2*p+'x'+plus(s))];
   const f=S('f(x)=('+(p===1?'':p)+'x'+plus(q)+')\\cdot (x'+plus(r)+')');
-  if(d===1)return {q:"Forme den Term zuerst um. Bestimme dann die Ableitung $f'(x)$.\n"+f,sol:L,giv:{k:[p,q,1,r]}};
+  if(d===1)return {q:"Multipliziere zuerst aus. Bestimme dann die Ableitung $f'(x)$.\n"+f,sol:L,giv:{k:[p,q,1,r]}};
   return {q:"Jonas leitet jede Klammer einzeln ab und multipliziert die Ergebnisse. Bestimme $f'(x)$, indem du zuerst ausmultiplizierst. Zeige mit der Stelle $x=0$, dass Jonas nicht recht hat.\n"+f+'\nJonas erhält '+S(F+p+'\\cdot 1='+p)+'.',
     sol:[...L,S("f'(0)="+2*p+'\\cdot 0'+plus(s)+'='+s),`An der Stelle $0$ ist die Steigung ${S(s)} und nicht ${S(p)}. Klammern darf man nicht einzeln ableiten und dann multiplizieren.`],giv:{k:[p,q,1,r],jonas:p}};
 }
@@ -120,18 +120,18 @@ function d39(R,d){
   const NN='\\quad (x\\neq 0)';
   if(!d){
     const n=R.f()<.6?R.int(1,4):R.int(1,12);
-    return {q:"Schreibe den Term als Potenz. Bestimme dann die Ableitung $f'(x)$.\n"+S('f(x)=\\dfrac{1}{'+pot(n)+'}'+NN),
+    return {q:"Schreibe den Term mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$.\n"+S('f(x)=\\dfrac{1}{'+pot(n)+'}'+NN),
       sol:[S('f(x)=x^{-'+n+'}'),S(F+'-'+n+'\\cdot x^{-'+n+'-1}'),S(F+'-'+(n>1?n:'')+'x^{-'+(n+1)+'}'),S(F+'-\\dfrac{'+n+'}{'+pot(n+1)+'}')],giv:{l:[[[1,1],-n]]}};
   }
   if(d===1){
     const m=R.int(2,4),n=R.int(1,m-1),l=[[[R.int(2,9),1],-m],[[nz(R,9),1],-n]],g=abl(l);
     if(R.f()<.5)l.reverse(),g.reverse();
     if(l[0][0][0]<0)return null;
-    return {q:"Bestimme die Ableitung $f'(x)$. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)='+nenner(l)+NN),
+    return {q:"Leite die Funktion $f$ ab. Nutze dazu die Potenzgesetze. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)='+nenner(l)+NN),
       sol:[S('f(x)='+poly(l)),S(F+summe(l.map(schritt))),S(F+poly(g)),S(F+nenner(g))],giv:{l}};
   }
   const m=R.int(2,3),k=m+R.int(1,3),j=R.int(1,m-1),b=nz(R,9),c=nz(R,9),z=[[[1,1],k],[[b,1],j],[[c,1],0]],l=z.map(([a,e])=>[a,e-m]),g=abl(l);
-  return {q:"Teile zuerst jeden Summanden im Zähler durch den Nenner. Bestimme dann die Ableitung $f'(x)$. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)=\\dfrac{'+poly(z)+'}{'+pot(m)+'}'+NN),
+  return {q:"Teile zuerst jeden Summanden im Zähler durch den Nenner. Nutze dazu die Potenzgesetze. Bestimme dann die Ableitung $f'(x)$. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)=\\dfrac{'+poly(z)+'}{'+pot(m)+'}'+NN),
     sol:[S('f(x)='+summe(z.map(t=>{const [v,s]=glied(...t);return [v,'\\dfrac{'+s+'}{'+pot(m)+'}']}))),S('f(x)='+poly(l)),S(F+poly(g)),S(F+nenner(g))],giv:{l}};
 }
 /* ---- D56 · Wurzeln ---- */
@@ -142,13 +142,13 @@ function d56(R,d,i){
   const hoch=a=>vor(a)+'x^{'+H+'}';
   if(!d){
     const a=i%2?R.int(2,14):R.f()<.5?R.int(1,4):R.int(1,14);
-    return {q:"Schreibe die Wurzel als Potenz. Bestimme dann die Ableitung $f'(x)$ für $x>0$.\n"+S('f(x)='+vor(a)+W+'\\quad (x\\geq 0)'),
+    return {q:"Schreibe die Wurzel mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$ für $x>0$.\n"+S('f(x)='+vor(a)+W+'\\quad (x\\geq 0)'),
       sol:[S('f(x)='+hoch(a)),S(F+(a===1?'':a+'\\cdot ')+H+'\\cdot x^{'+H+'-1}'),S(F+(a===2?'':a%2?'\\frac{'+a+'}{2}\\cdot ':a/2+'\\cdot ')+'x^{-'+H+'}'),S(F+halb(a))],giv:{a,b:0}};
   }
   if(d===1){
     const w=R.int(1,4),k=R.int(1,4),a=2*w*k,b=nz(R,9),s=w*w,B=[Math.sign(b),Math.abs(b)],zeig=Math.abs(b)===1?'x':Math.abs(b)+'x',v=b<0?'-':'+';
     if(a>16)return null;
-    return {q:"Bestimme die Ableitung $f'(x)$ für $x>0$. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x\\geq 0)')+'\nStelle '+S('x='+s),
+    return {q:"Leite die Funktion $f$ für $x>0$ ab. Nutze dazu die Potenzgesetze. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x\\geq 0)')+'\nStelle '+S('x='+s),
       sol:[S('f(x)='+hoch(a)+v+zeig),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+v+B[1]),S(F+halb(a)+v+B[1]),S("f'("+s+')=\\dfrac{'+a/2+'}{\\sqrt{'+s+'}}'+v+B[1]),S("f'("+s+')='+k+v+B[1]+'='+(k+b))],giv:{a,b,s}};
   }
   const a=2*R.int(1,4)+(i%2?0:R.int(0,1)),b=i%2?R.int(1,9):0,z=b?'+'+vor(b)+'x':'',f=x=>a*Math.sqrt(x)+b*x;

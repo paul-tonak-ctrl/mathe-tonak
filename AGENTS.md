@@ -32,6 +32,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
 | `src/shared/eintippen.js`, `eintippen.css` | Baustein „Antwort eintippen“ (`MTI`): Eingaben lesen, Üben mit Hilfe in vier Stufen, Test mit Auswertung. Das Thema liefert Aufgabe, Prüfung und Lösungsweg (`src/themen/gleichungen/eintippen.js` und `antworten.js`, `src/themen/quadratische-funktionen/antworten.js`). Antworten sind Zahlen, Punkte, Terme oder eine Auswahl (`felder`); geprüft von `test/shared/eintippen.js` und `quadratische-antworten.js` |
+| `src/shared/grundwissen.js`, `grundwissen.css` | Grundfertigkeiten zum Nachschlagen (`MTW`): unterstrichene Wörter öffnen ein kleines Fenster mit Erklärung, Beispiel und Übung. Welche Wörter, steht je Aufgabentyp in `src/themen/<slug>/grundwissen.js`; geprüft von `test/shared/grundwissen.js` |
 | `src/shared/merken.js`, `merken.css` | Merkliste „Kann ich“ und „Noch üben“ (`MTM`), nur auf dem Gerät; geprüft von `test/shared/merken.js` |
 | `src/shared/uebersicht.js` | „Meine Übersicht“ und „Mein Übungsblatt“ (Quadratische Funktionen Klasse 9, Exponentialfunktionen). Die Seite liefert die Bereiche (`ueBereiche`) und, falls vorhanden, den kurzen Test (`ueTest`, sonst `null`); Kernliste und Auswahl stehen in `gen.js` (`REIHENFOLGE`, `UEBERSICHT`) |
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
@@ -161,6 +162,12 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Wertetabelle ↔ Punkt: gestrichelt von der x-Achse zum Punkt und weiter zur y-Achse (Orange, nur am Bildschirm). Auf dem **Aufgabenblatt** wird nichts verraten: dort nur in der Hilfe, auf dem Blatt selbst erst in der Lösungsansicht.
 - **Auge in Stufen (Paul, 20.12.2026):** Bei kurzen Aufgaben a) bis d) (Grundlagen-Training aller Themen und Terme) zeigt der erste Klick nur die erste Zeile, der zweite die ganze Lösung, der dritte blendet aus. Einzeilige Lösungen und „Fehler finden“ erscheinen sofort ganz. Die erste Zeile eines Rechenwegs muss deshalb ein brauchbarer Anstoß sein.
 - „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
+
+## Grundfertigkeiten nachschlagen (Paul, 23.12.2026, Probe bei den Ableitungen)
+
+- Idee von Paul: Wörter wie „Potenzgesetze“ oder „Multipliziere zuerst aus“ sind in Aufgabe, Kasten und Hilfe unterstrichen. Ein Klick öffnet ein kleines Fenster (kurz erklärt, Beispiel, selbst üben, ganzes Übungsblatt aus dem Thema Terme), die Aufgabe bleibt stehen. Bisher D38, D39 und D56.
+- Nur Grundfertigkeiten aus früheren Klassen, nie das aktuelle Thema. Von Hand je Aufgabentyp festgelegt, höchstens ein Wort je Text.
+- Beispiel und Übung haben nie die Zahlen der Aufgabe. Im PDF und im Ausdruck ist nichts unterstrichen, in Tests gibt es keine Verweise.
 
 ## Verstehen, Üben, Testen (Paul, 20.12.2026)
 

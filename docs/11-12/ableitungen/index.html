@@ -202,6 +202,27 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
 @media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
+/* mathe-tonak · Grundfertigkeiten zum Nachschlagen (gehört zu shared/grundwissen.js). Nur am Bildschirm, nie im PDF oder Ausdruck. */
+@media screen{
+  #pages .gw,.help .gw,.hint .gwb{color:#2d69af;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.18em}
+  #pages .gw,.help .gw{cursor:pointer;position:relative}
+  .help .tip .gw,.help .card .gw{color:inherit}
+  .help .out .gw{color:#2d69af}
+  #pages .gw::after,.help .gw::after{content:"";position:absolute;inset:-6px -4px}
+  #pages .gw:hover,.help .gw:hover{text-decoration-thickness:.16em}
+  #pages .gw:focus-visible,.help .gw:focus-visible{outline:2px solid #2d69af;outline-offset:2px;border-radius:2px}
+}
+@media screen and (max-width:900px){#pages .auf .gw::after,#pages .tq .gw::after{inset:-22px -10px}}   /* Blatt ist dort stark verkleinert */
+.film.gwf{width:min(600px,96vw);margin:auto}
+.gwf p{margin:6px 0}.gwf .fh h4{margin:4px 0}.gwf .fi>h4{margin-top:16px;padding-top:12px;border-top:1px solid #d8dde6}
+.gwf .gt{margin:8px 0;font-size:1.1em;overflow-x:auto;overflow-y:hidden}
+.gwf .sol small{display:block;color:#4a5262;font-size:15px;margin:1px 0 8px}
+.gwf .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.gwf .gl{border-left:3px solid #2d69af;padding-left:10px}
+.gwf details{margin:8px 0}.gwf summary{cursor:pointer;color:#2d69af;font-weight:600;padding:4px 0}
+.gwf dl{margin:4px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 16px}.gwf dt{font-size:14px;color:#4a5262}.gwf dd{margin:0}
+.gwf .gb{margin-top:16px}.gwf a{color:#2d69af;font-weight:600}
+@media(max-width:900px){.film.gwf{width:100vw;height:auto;max-height:92dvh;margin:auto 0 0;border-radius:14px 14px 0 0}}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
@@ -295,7 +316,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
   </div>
 </div>
 <p class="note" id="dlNote"></p>
-<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> </p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span><span id="gwHint" hidden> <span class="gwb">Unterstrichene Wörter</span> kannst du anklicken: Dort steht eine kurze Wiederholung.</span> </p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 
 </main>
@@ -2057,6 +2078,112 @@ return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, f
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
+/* mathe-tonak · Grundfertigkeiten zum Nachschlagen: unterstrichene Wörter in Aufgabe, Kasten und Hilfe öffnen ein kleines
+   Fenster mit Erklärung, Beispiel und Übung (Paul, 22.12.2026). Aussehen in shared/grundwissen.css, braucht MTT und MTC.
+   Welche Wörter bei welchem Aufgabentyp unterstrichen sind, legt das Thema fest (grundwissen.js des Themas):
+     { D38: { wort: /…/, karte: d => 'klammern' } }
+   Nur am Bildschirm: Die Wörter stehen als <span> auf dem Blatt, unterstrichen wird nur über #pages, .help und das Fenster.
+   Terme in der Schreibweise von shared/terme.js, damit test/shared/grundwissen.js jede Zeile nachrechnen kann. */
+var MTW = (function () {
+'use strict';
+var TT = typeof MTT !== 'undefined' ? MTT : require('./terme.js');
+var pm = function (a) { return (a < 0 ? ' - ' : ' + ') + Math.abs(a); };
+var glied = function (a) { return (a < 0 ? ' - ' : ' + ') + (Math.abs(a) === 1 ? '' : Math.abs(a)) + 'x'; };
+var nz = function (R, m) { return R.sign() * R.int(1, m); };
+
+function zweiKlammern(p, q, r) {
+  var P = p === 1 ? '' : p, s = p * r + q;
+  return { auftrag: 'Multipliziere aus und fasse zusammen.', qs: '(' + P + 'x' + pm(q) + ')(x' + pm(r) + ')',
+    ss: [P + 'x^{2}' + glied(p * r) + glied(q) + pm(q * r), P + 'x^{2}' + (s ? glied(s) : '') + pm(q * r)] };
+}
+/* titel, kurz (Sätze), bsp: [{ auftrag, qs, ss, satz (je Zeile einer) }], ueben(R, k), typ = Aufgabentyp im Thema Terme, gesetze = alle Potenzgesetze zeigen */
+var KARTEN = {
+  klammer: { titel: 'Ausmultiplizieren', typ: 'T3', kurz: ['Ausmultiplizieren heißt: Du löst die Klammer auf. Multipliziere dazu den Faktor vor der Klammer mit jedem Summanden in der Klammer.'],
+    bsp: [{ auftrag: 'Multipliziere aus.', qs: '7x(x - 2)', ss: ['7x * x - 7x * 2', '7x^{2} - 14x'], satz: ['Multipliziere $7x$ mit $x$ und mit $2$. Das Minus bleibt stehen.', 'Rechne beide Produkte aus.'] }],
+    ueben: function (R) { var a = R.int(2, 9), b = nz(R, 9); return { auftrag: 'Multipliziere aus.', qs: a + 'x(x' + pm(b) + ')', ss: [a + 'x * x' + (b < 0 ? ' - ' : ' + ') + a + 'x * ' + Math.abs(b), a + 'x^{2}' + glied(a * b)] }; } },
+  klammern: { titel: 'Ausmultiplizieren', typ: 'T4', kurz: ['Ausmultiplizieren heißt: Du löst die Klammern auf. Multipliziere dazu jeden Summanden der ersten Klammer mit jedem Summanden der zweiten.', 'Das Vorzeichen gehört immer dazu.'],
+    bsp: [{ auftrag: 'Multipliziere aus und fasse zusammen.', qs: '(x + 10)(x - 2)', ss: ['x * x - x * 2 + 10 * x - 10 * 2', 'x^{2} - 2x + 10x - 20', 'x^{2} + 8x - 20'],
+      satz: ['Erst $x$ mit beiden Summanden der zweiten Klammer, dann $10$ mit beiden.', 'Rechne die vier Produkte aus.', 'Fasse $-2x$ und $10x$ zusammen.'] }],
+    ueben: function (R) { return zweiKlammern(1, nz(R, 9), nz(R, 9)); } },
+  klammern2: { titel: 'Ausmultiplizieren', typ: 'T4', kurz: ['Ausmultiplizieren heißt: Du löst die Klammern auf. Multipliziere dazu jeden Summanden der ersten Klammer mit jedem Summanden der zweiten.', 'Das Vorzeichen gehört immer dazu.'],
+    bsp: [{ auftrag: 'Multipliziere aus und fasse zusammen.', qs: '(6x + 1)(x - 2)', ss: ['6x * x - 6x * 2 + 1 * x - 1 * 2', '6x^{2} - 12x + x - 2', '6x^{2} - 11x - 2'],
+      satz: ['Erst $6x$ mit beiden Summanden der zweiten Klammer, dann $1$ mit beiden.', 'Rechne die vier Produkte aus.', 'Fasse $-12x$ und $x$ zusammen.'] }],
+    ueben: function (R) { return zweiKlammern(R.int(2, 5), nz(R, 9), nz(R, 9)); } },
+  bruch: { titel: 'Potenzgesetze: Bruch als Potenz', typ: 'T10', gesetze: true, kurz: ['Ein Bruch mit einer Potenz im Nenner lässt sich ohne Bruch schreiben: $\\frac{1}{x^n}=x^{-n}$. Der Exponent wird dabei negativ.'],
+    bsp: [{ auftrag: 'Schreibe als Potenz.', qs: 'frac(3, x^{5})', ss: ['3 * frac(1, x^{5})', '3x^{-5}'], satz: ['Ziehe die $3$ als Faktor vor den Bruch.', 'Schreibe den Bruch als Potenz. Die $3$ bleibt stehen.'] }],
+    ueben: function (R, k) {
+      var a = R.int(2, 9), n = R.int(2, 7), b = 'frac(' + a + ', x^{' + n + '})', p = a + 'x^{-' + n + '}';
+      return k % 2 ? { auftrag: 'Schreibe als Bruch.', qs: p, ss: [b] } : { auftrag: 'Schreibe als Potenz.', qs: b, ss: [p] };
+    } },
+  teilen: { titel: 'Potenzgesetze: Potenzen teilen', typ: 'T10', gesetze: true, kurz: ['Beim Teilen ziehst du die Exponenten voneinander ab: $\\frac{x^m}{x^n}=x^{m-n}$.', 'Steht im Zähler nur eine Zahl, wird der Exponent negativ: $\\frac{1}{x^n}=x^{-n}$.'],
+    bsp: [{ auftrag: 'Schreibe ohne Bruch.', qs: 'frac(x^{9} + 6, x^{4})', ss: ['frac(x^{9}, x^{4}) + frac(6, x^{4})', 'x^{9 - 4} + 6x^{-4}', 'x^{5} + 6x^{-4}'],
+      satz: ['Teile jeden Summanden im Zähler durch den Nenner.', 'Ziehe die Exponenten ab. Schreibe den zweiten Bruch als Potenz.', 'Rechne den Exponenten aus.'] }],
+    ueben: function (R) {
+      var n = R.int(2, 5), m = n + R.int(2, 4), a = R.int(2, 9), N = 'x^{' + n + '}';
+      return { auftrag: 'Schreibe ohne Bruch.', qs: 'frac(x^{' + m + '} + ' + a + ', ' + N + ')', ss: ['frac(x^{' + m + '}, ' + N + ') + frac(' + a + ', ' + N + ')', 'x^{' + (m - n) + '} + ' + a + 'x^{-' + n + '}'] };
+    } },
+  wurzel: { titel: 'Potenzgesetze: Wurzel als Potenz', typ: 'T12', gesetze: true, kurz: ['Eine Wurzel ist eine Potenz mit einem Bruch im Exponenten: $\\sqrt{x}=x^{\\frac{1}{2}}$ und $\\sqrt[3]{x}=x^{\\frac{1}{3}}$.', 'Ein negativer Exponent bringt die Wurzel in den Nenner.'],
+    bsp: [{ auftrag: 'Schreibe als Potenz.', qs: '5 * root(3, x)', ss: ['5x^{frac(1,3)}'], satz: ['Bei der dritten Wurzel steht die $3$ im Nenner des Exponenten.'] },
+      { auftrag: 'Schreibe mit Wurzel.', qs: 'x^{-frac(1,3)}', ss: ['frac(1, x^{frac(1,3)})', 'frac(1, root(3, x))'], satz: ['Das Minus im Exponenten bringt die Potenz in den Nenner.', 'Der Exponent $\\frac{1}{3}$ ist die dritte Wurzel.'] }],
+    ueben: function (R, k) {
+      var a = R.int(2, 9), n = R.int(4, 7), p = 'x^{frac(1,' + n + ')}', w = 'root(' + n + ', x)';
+      return k % 2 ? { auftrag: 'Schreibe mit Wurzel.', qs: a + 'x^{-frac(1,' + n + ')}', ss: ['frac(' + a + ', ' + p + ')', 'frac(' + a + ', ' + w + ')'] } : { auftrag: 'Schreibe als Potenz.', qs: a + ' * ' + w, ss: [a + p] };
+    } }
+};
+var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x}=x^{\\frac{1}{n}}'], ['Exponent Null', 'x^0=1']];
+
+/* Übung Nr. k; nie derselbe Term wie in der Aufgabe, von der man kommt */
+var glatt = function (s) { return s.replace(/\\cdot|\\left|\\right|[\s{}]/g, ''); };
+function uebung(name, seed, k, aufgabe) {
+  var R = TT.makeRng(seed), a = glatt(aufgabe || ''), u;
+  do u = KARTEN[name].ueben(R, k); while (a.indexOf(glatt(TT.tex(u.qs))) >= 0);
+  return u;
+}
+/* Blattnummer im Thema Terme: nur dieser Aufgabentyp, Basis, vier Aufgaben a) bis d) (Kodierung in themen/terme/gen.js, der Test vergleicht) */
+function blattNr(name, seed) { return String((433 + TT.TIDX[KARTEN[name].typ] * 24) * 1225 + seed % 1225).padStart(6, '0'); }
+
+/* Erstes passendes Wort im fertigen HTML unterstreichen */
+function link(html, v, typ) {
+  return v && v[typ] ? html.replace(v[typ].wort, function (w) { return '<span class="gw" data-gw="' + typ + '" role="button" tabindex="0" aria-haspopup="dialog">' + w + '</span>'; }) : html;
+}
+
+/* o: { v: Verweise des Themas, stufe(), KM, K, BASE, aufgabe(el): Text der Aufgabe } */
+function init(o) {
+  var dlg = document.createElement('dialog'), name, k, seed = function () { return Math.floor(Math.random() * 1e6); };
+  dlg.className = 'film out gwf'; dlg.setAttribute('aria-labelledby', 'gwT'); document.body.appendChild(dlg);
+  var zeilen = function (b) { return '<div class="sol">' + b.ss.map(function (z, i) { return '<div>' + o.K('=' + TT.tex(z)) + (b.satz ? '<small>' + o.KM(b.satz[i]) + '</small>' : '') + '</div>'; }).join('') + '</div>'; };
+  var term = function (b) { return '<p>' + b.auftrag + '</p><div class="gt">' + o.K(TT.tex(b.qs)) + '</div>'; };
+  var text = '';
+  function neu() {
+    var u = uebung(name, seed(), k++, text), e = dlg.querySelector('.gu');
+    e.innerHTML = term(u) + '<div class="row"><button type="button" class="btn" data-g="l">Lösung zeigen</button> <button type="button" class="btn o" data-g="n">Neue Aufgabe</button></div><div class="gl" hidden>' + zeilen(u) + '</div>';
+  }
+  function open(el) {
+    name = o.v[el.dataset.gw].karte(o.stufe()); k = 0; text = o.aufgabe(el.dataset.gw);
+    var c = KARTEN[name], t = MTC.thema(2);
+    dlg.innerHTML = '<div class="fi"><div class="fh"><h4 id="gwT">' + c.titel + '</h4><button type="button" class="btn o fx">Zurück zur Aufgabe</button></div>'
+      + c.kurz.map(function (s) { return '<p>' + o.KM(s) + '</p>'; }).join('')
+      + (c.gesetze ? '<details><summary>Alle Potenzgesetze</summary><dl>' + GESETZE.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + o.K(g[1]) + '</dd></div>'; }).join('') + '</dl></details>' : '')
+      + '<h4>' + (c.bsp.length > 1 ? 'Beispiele' : 'Beispiel') + '</h4>' + c.bsp.map(function (b) { return term(b) + zeilen(b); }).join('')
+      + '<h4>Selbst üben</h4><div class="gu"></div>'
+      + '<p class="gb"><a target="_blank" rel="noopener" href="' + MTC.themaUrl(o.BASE, t, MTC.fmtNr(2, blattNr(name, seed()), t.version)) + '">Ganzes Übungsblatt dazu öffnen</a> (neuer Tab)</p></div>';
+    neu(); dlg.showModal(); dlg.scrollTop = 0;
+  }
+  dlg.onclick = function (e) {
+    var b = e.target.closest('button');
+    if (e.target === dlg || b && b.classList.contains('fx')) return dlg.close();
+    if (!b) return;
+    if (b.dataset.g === 'n') { neu(); dlg.querySelector('[data-g=n]').focus(); }
+    if (b.dataset.g === 'l') { var l = dlg.querySelector('.gl'); l.hidden = !l.hidden; b.textContent = l.hidden ? 'Lösung zeigen' : 'Lösung verbergen'; if (!l.hidden) l.scrollIntoView({ block: 'nearest' }); }
+  };
+  dlg.addEventListener('keydown', function (e) { if (e.key === 'Escape') e.stopPropagation(); });      // Esc schließt nur dieses Fenster, nicht auch die Hilfe
+  // vor dem Klick auf die Aufgabe abfangen, sonst ginge zugleich die Hilfe auf
+  document.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('.gw'); if (g) { e.stopPropagation(); e.preventDefault(); open(g); } }, true);
+  document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.gw'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(g); } });
+}
+return { KARTEN: KARTEN, uebung: uebung, blattNr: blattNr, link: link, init: init };
+})();
+if (typeof module !== 'undefined') module.exports = MTW;
 
 </script>
 <script>
@@ -2072,7 +2199,7 @@ const types=[
   [2,'D37','Summen und Vorfaktoren ableiten','Leite jeden Summanden einzeln ab. Die Vorzeichen bleiben stehen. Eine Zahl ohne $x$ fällt weg.','Der Vorfaktor bleibt stehen und wird mit dem Exponenten multipliziert.'],
   [2,'D38','Erst umformen, dann ableiten','Löse zuerst die Klammern auf und fasse zusammen. Leite erst danach ab.','Klammern darfst du nicht einzeln ableiten und dann multiplizieren.'],
   [2,'D39','Brüche mit x im Nenner ableiten','Schreibe den Bruch zuerst als Potenz mit negativem Exponenten. Beim Ableiten wird er um 1 kleiner: Aus $-2$ wird $-3$.','Um 1 kleiner heißt bei negativen Exponenten: Der Betrag wird größer.'],
-  [2,'D56','Wurzeln ableiten','Schreibe $\\sqrt{x}$ als $x^{\\frac{1}{2}}$. Dann gilt die Potenzregel wie immer.','$\\frac{1}{2}-1=-\\frac{1}{2}$. Der negative Exponent bringt die Wurzel in den Nenner.'],
+  [2,'D56','Wurzeln ableiten','Schreibe $\\sqrt{x}$ mithilfe der Potenzgesetze als $x^{\\frac{1}{2}}$. Dann gilt die Potenzregel wie immer.','$\\frac{1}{2}-1=-\\frac{1}{2}$. Der negative Exponent bringt die Wurzel in den Nenner.'],
   [1,'D03','Sekantensteigung ablesen','Teile den Unterschied der y-Werte durch den Unterschied der x-Werte. Lies vorher beide Achsen genau ab.','Ein Kästchen steht nicht immer für 1. Ziehe oben und unten in derselben Reihenfolge ab.'],
   [1,'D04','Mittlere Änderungsrate berechnen','Berechne zuerst die beiden Funktionswerte an den Grenzen. Teile dann ihren Unterschied durch die Länge des Intervalls.','Teile durch die Länge des Intervalls, nicht durch die rechte Grenze.'],
   [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Welcher Zahl kommen die Steigungen dabei immer näher?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
@@ -2173,7 +2300,7 @@ function d38(R,d){
   if(!s||s===p&&d===2||q===r&&d===1)return null;
   const L=[S('f(x)='+poly([[[p,1],2],[[p*r,1],1],[[q,1],1],[[q*r,1],0]])),S('f(x)='+poly([[[p,1],2],[[s,1],1],[[q*r,1],0]])),S(F+2*p+'x'+plus(s))];
   const f=S('f(x)=('+(p===1?'':p)+'x'+plus(q)+')\\cdot (x'+plus(r)+')');
-  if(d===1)return {q:"Forme den Term zuerst um. Bestimme dann die Ableitung $f'(x)$.\n"+f,sol:L,giv:{k:[p,q,1,r]}};
+  if(d===1)return {q:"Multipliziere zuerst aus. Bestimme dann die Ableitung $f'(x)$.\n"+f,sol:L,giv:{k:[p,q,1,r]}};
   return {q:"Jonas leitet jede Klammer einzeln ab und multipliziert die Ergebnisse. Bestimme $f'(x)$, indem du zuerst ausmultiplizierst. Zeige mit der Stelle $x=0$, dass Jonas nicht recht hat.\n"+f+'\nJonas erhält '+S(F+p+'\\cdot 1='+p)+'.',
     sol:[...L,S("f'(0)="+2*p+'\\cdot 0'+plus(s)+'='+s),`An der Stelle $0$ ist die Steigung ${S(s)} und nicht ${S(p)}. Klammern darf man nicht einzeln ableiten und dann multiplizieren.`],giv:{k:[p,q,1,r],jonas:p}};
 }
@@ -2182,18 +2309,18 @@ function d39(R,d){
   const NN='\\quad (x\\neq 0)';
   if(!d){
     const n=R.f()<.6?R.int(1,4):R.int(1,12);
-    return {q:"Schreibe den Term als Potenz. Bestimme dann die Ableitung $f'(x)$.\n"+S('f(x)=\\dfrac{1}{'+pot(n)+'}'+NN),
+    return {q:"Schreibe den Term mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$.\n"+S('f(x)=\\dfrac{1}{'+pot(n)+'}'+NN),
       sol:[S('f(x)=x^{-'+n+'}'),S(F+'-'+n+'\\cdot x^{-'+n+'-1}'),S(F+'-'+(n>1?n:'')+'x^{-'+(n+1)+'}'),S(F+'-\\dfrac{'+n+'}{'+pot(n+1)+'}')],giv:{l:[[[1,1],-n]]}};
   }
   if(d===1){
     const m=R.int(2,4),n=R.int(1,m-1),l=[[[R.int(2,9),1],-m],[[nz(R,9),1],-n]],g=abl(l);
     if(R.f()<.5)l.reverse(),g.reverse();
     if(l[0][0][0]<0)return null;
-    return {q:"Bestimme die Ableitung $f'(x)$. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)='+nenner(l)+NN),
+    return {q:"Leite die Funktion $f$ ab. Nutze dazu die Potenzgesetze. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)='+nenner(l)+NN),
       sol:[S('f(x)='+poly(l)),S(F+summe(l.map(schritt))),S(F+poly(g)),S(F+nenner(g))],giv:{l}};
   }
   const m=R.int(2,3),k=m+R.int(1,3),j=R.int(1,m-1),b=nz(R,9),c=nz(R,9),z=[[[1,1],k],[[b,1],j],[[c,1],0]],l=z.map(([a,e])=>[a,e-m]),g=abl(l);
-  return {q:"Teile zuerst jeden Summanden im Zähler durch den Nenner. Bestimme dann die Ableitung $f'(x)$. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)=\\dfrac{'+poly(z)+'}{'+pot(m)+'}'+NN),
+  return {q:"Teile zuerst jeden Summanden im Zähler durch den Nenner. Nutze dazu die Potenzgesetze. Bestimme dann die Ableitung $f'(x)$. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)=\\dfrac{'+poly(z)+'}{'+pot(m)+'}'+NN),
     sol:[S('f(x)='+summe(z.map(t=>{const [v,s]=glied(...t);return [v,'\\dfrac{'+s+'}{'+pot(m)+'}']}))),S('f(x)='+poly(l)),S(F+poly(g)),S(F+nenner(g))],giv:{l}};
 }
 /* ---- D56 · Wurzeln ---- */
@@ -2204,13 +2331,13 @@ function d56(R,d,i){
   const hoch=a=>vor(a)+'x^{'+H+'}';
   if(!d){
     const a=i%2?R.int(2,14):R.f()<.5?R.int(1,4):R.int(1,14);
-    return {q:"Schreibe die Wurzel als Potenz. Bestimme dann die Ableitung $f'(x)$ für $x>0$.\n"+S('f(x)='+vor(a)+W+'\\quad (x\\geq 0)'),
+    return {q:"Schreibe die Wurzel mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$ für $x>0$.\n"+S('f(x)='+vor(a)+W+'\\quad (x\\geq 0)'),
       sol:[S('f(x)='+hoch(a)),S(F+(a===1?'':a+'\\cdot ')+H+'\\cdot x^{'+H+'-1}'),S(F+(a===2?'':a%2?'\\frac{'+a+'}{2}\\cdot ':a/2+'\\cdot ')+'x^{-'+H+'}'),S(F+halb(a))],giv:{a,b:0}};
   }
   if(d===1){
     const w=R.int(1,4),k=R.int(1,4),a=2*w*k,b=nz(R,9),s=w*w,B=[Math.sign(b),Math.abs(b)],zeig=Math.abs(b)===1?'x':Math.abs(b)+'x',v=b<0?'-':'+';
     if(a>16)return null;
-    return {q:"Bestimme die Ableitung $f'(x)$ für $x>0$. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x\\geq 0)')+'\nStelle '+S('x='+s),
+    return {q:"Leite die Funktion $f$ für $x>0$ ab. Nutze dazu die Potenzgesetze. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x\\geq 0)')+'\nStelle '+S('x='+s),
       sol:[S('f(x)='+hoch(a)+v+zeig),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+v+B[1]),S(F+halb(a)+v+B[1]),S("f'("+s+')=\\dfrac{'+a/2+'}{\\sqrt{'+s+'}}'+v+B[1]),S("f'("+s+')='+k+v+B[1]+'='+(k+b))],giv:{a,b,s}};
   }
   const a=2*R.int(1,4)+(i%2?0:R.int(0,1)),b=i%2?R.int(1,9):0,z=b?'+'+vor(b)+'x':'',f=x=>a*Math.sqrt(x)+b*x;
@@ -2607,12 +2734,22 @@ const KASTEN={
   D35:d=>d===2?['Leite $x^n$ mit der Potenzregel ab. Der Exponent $n$ kommt als Faktor nach vorne.','Setze die Stelle ein. Vergleiche mit der vorgegebenen Steigung und lies $n$ ab.','Setze $n$ in die Ableitung ein.']:
     ['Schreibe den Exponenten als Faktor nach vorne und mache ihn danach um 1 kleiner.','Beispiel: Aus $x^4$ wird $4x^3$.',...(d?['$x$ ist $x^1$. Die Ableitung ist $1$.']:[])],
   D37:d=>['Leite jeden Summanden einzeln ab. Vorzeichen und Vorfaktor bleiben stehen.','Multipliziere den Vorfaktor mit dem Exponenten: Aus $5x^3$ wird $15x^2$.',...(d?['Eine Zahl ohne $x$ fällt weg. Aus $5x$ wird $5$.']:['Aus $5x$ wird $5$.']),...(d===2?['Kürze die Brüche. Der Summand mit dem größten Exponenten steht vorne.']:[])],
-  D38:d=>['Löse zuerst die Klammern auf und fasse zusammen. Leite erst danach ab.',d?'Multipliziere jeden Summanden der ersten Klammer mit jedem der zweiten.':'Multipliziere den Faktor mit jedem Summanden in der Klammer.','Leite den zusammengefassten Term Summand für Summand ab.',...(d===2?['Setze $x=0$ in deine Ableitung ein und vergleiche.']:[])],
-  D39:d=>[d===2?'Teile jeden Summanden im Zähler durch den Nenner. Leite erst danach ab.':'Schreibe den Bruch als Potenz mit negativem Exponenten und leite dann ab.','Es gilt $\\frac{1}{x^n}=x^{-n}$.','Der Exponent kommt nach vorne und wird um 1 kleiner: Aus $x^{-2}$ wird $-2x^{-3}$.','Schreibe das Ergebnis wieder als Bruch.'],
-  D56:d=>['Schreibe $\\sqrt{x}$ als $x^{\\frac{1}{2}}$ und leite mit der Potenzregel ab.','Der neue Exponent ist $\\frac{1}{2}-1=-\\frac{1}{2}$.','Schreibe wieder mit Wurzel: $x^{-\\frac{1}{2}}=\\frac{1}{\\sqrt{x}}$.',...(d===1?['Setze die Stelle erst am Ende ein.']:d===2?['Sekantensteigung: Teile den Unterschied der y-Werte durch den Unterschied der x-Werte.']:[])]
+  D38:d=>[(d?'Multipliziere zuerst aus':'Löse zuerst die Klammer auf')+' und fasse zusammen. Leite erst danach ab.',d?'Multipliziere jeden Summanden der ersten Klammer mit jedem der zweiten.':'Multipliziere den Faktor mit jedem Summanden in der Klammer.','Leite den zusammengefassten Term Summand für Summand ab.',...(d===2?['Setze $x=0$ in deine Ableitung ein und vergleiche.']:[])],
+  D39:d=>[d===2?'Teile jeden Summanden im Zähler durch den Nenner. Nutze dazu die Potenzgesetze. Leite erst danach ab.':'Schreibe den Bruch als Potenz mit negativem Exponenten und leite dann ab.','Es gilt $\\frac{1}{x^n}=x^{-n}$.','Der Exponent kommt nach vorne und wird um 1 kleiner: Aus $x^{-2}$ wird $-2x^{-3}$.','Schreibe das Ergebnis wieder als Bruch.'],
+  D56:d=>['Schreibe $\\sqrt{x}$ mithilfe der Potenzgesetze als $x^{\\frac{1}{2}}$ und leite mit der Potenzregel ab.','Der neue Exponent ist $\\frac{1}{2}-1=-\\frac{1}{2}$.','Schreibe wieder mit Wurzel: $x^{-\\frac{1}{2}}=\\frac{1}{\\sqrt{x}}$.',...(d===1?['Setze die Stelle erst am Ende ein.']:d===2?['Sekantensteigung: Teile den Unterschied der y-Werte durch den Unterschied der x-Werte.']:[])]
 };
+/* Unterstrichene Grundfertigkeiten je Aufgabentyp (Probe, Paul 22.12.2026): wort = was in Aufgabe, Kasten und Hilfe anklickbar ist, karte = Fenster je Stufe (shared/grundwissen.js) */
+const GRUNDWISSEN={
+  D38:{wort:/Löse zuerst die Klammern? auf|Multipliziere zuerst aus|ausmultiplizierst/,karte:d=>['klammer','klammern','klammern2'][d]},
+  D39:{wort:/Potenzgesetzen?|Potenz mit negativem Exponenten/,karte:d=>d===2?'teilen':'bruch'},
+  D56:{wort:/Potenzgesetzen?/,karte:()=>'wurzel'}
+};
+if(typeof module!=='undefined')module.exports=GRUNDWISSEN;
+/* Grundfertigkeiten im fertigen HTML anklickbar machen */
+function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ)}
 /* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
    Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
+   Hat die Seite verweis(html, typ), werden darin Grundfertigkeiten anklickbar (shared/grundwissen.js).
    Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
 function schritte(t){
   const k=KASTEN[t.typ],s=typeof k==='function'?k(st.d,st.tr):k;
@@ -2621,9 +2758,10 @@ function schritte(t){
 function kastenHTML(){
   const gs=sheet.groups,typen=new Set(gs.flatMap(g=>g.items.map(t=>t.typ)));
   const kopf=g=>schritte(g.items.find(t=>t.typ===g.typ)||g.items[0]);
-  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0]]);
+  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0],g.typ]);
+  const mit=(s,typ)=>typeof verweis==='function'?verweis(KM(s),typ||[...typen][0]):KM(s);
   if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
-  return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s])=>`<div>${a?`<b>${a}</b> `:''}${KM(s)}</div>`).join('')}</div>`;
+  return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s,typ])=>`<div>${a?`<b>${a}</b> `:''}${mit(s,typ)}</div>`).join('')}</div>`;
 }
 function controls(){
   const da=MT.blocks.map((n,i)=>[i,n]).filter(([i])=>MT.types.some(t=>t.block===i));   // nur gebaute Bereiche
@@ -2782,8 +2920,8 @@ function headHTML(){
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
-    const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+    const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?verweis(KM(a),it.g.typ):esc(it.g.title)}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -2832,7 +2970,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse 11 und 12</span><span>Ableitungen</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();$('gwHint').hidden=!$('pages').querySelector('.gw');applyView();fit();MTH.reset();MTS.nachSchriften(build);
 }
 function applyView(){
   MTH.unmark($('pages'));
@@ -2865,12 +3003,14 @@ async function doPDF(mode,btn){
 }
 $('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.currentTarget);
 
+let hTyp=null;                                   // Aufgabentyp der offenen Hilfe
 function helpView(x){
+  hTyp=x.g?null:x.t.typ;
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
 
   const t=x.t,b=MT.byId[t.typ];
   const schon=u=>u.q+JSON.stringify(u.graph),loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
-  return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
+  return {head:verweis(text(t.q),t.typ),typ:b.name+' · '+DIFF[st.d],
     skizze:t.graph&&!MTB.aufBlatt(t.graph)&&(()=>MTH.figHTML(picture(t))+'<p>'+KM(MTB.text(t.graph))+'</p>'),
     expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:b.tip,
     n:t.sol.length,step:(k,done)=>(t.graph?MTH.figHTML(picture(t,done))+'<p>'+KM(MTB.text(t.graph,done))+'</p>':'')+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
@@ -2878,7 +3018,8 @@ function helpView(x){
     ex:u=>text(u.q)+(u.graph?MTH.figHTML(picture(u,true)):'')+loes(u),
     whole:()=>{st.choice=b.choice;regen()}};
 }
-MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+MTH.init({fit,KM:s=>verweis(KM(s),hTyp),view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,KM,K,BASE,aufgabe:typ=>sheet.groups.flatMap(g=>g.items).filter(t=>t.typ===typ).map(t=>t.q).join('\n')});
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);
