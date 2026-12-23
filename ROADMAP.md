@@ -170,6 +170,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] **Prüfbereich für alle Generatoren** (Paul, 21.12.2026): private Claude-Seite, am Handy und am PC nutzbar, gebaut für Quadratische Funktionen (Klasse 9). Nutzung steht in `AGENTS.md`
 - [x] Prüfbereich: Exponentialfunktionen angeschlossen (22.12.2026)
+- [x] Notizen aus dem Prüfbereich (23.12.2026, abends): Umformungsschritt neben jeder Gleichung, Schnittpunkte beginnen mit f(x) = g(x), Gleichheitszeichen untereinander (Quadratische Funktionen und Exponentialfunktionen), Potenzregel mit „verringere den Exponenten um 1“ (Ableitungen)
+- [ ] Rechenwege mit `MTC.solHTML` auch bei Lineare Funktionen (Klasse 8), Ableitungen und den älteren Themen ausrichten
 - [ ] Prüfbereich: die übrigen Themen anschließen
 - [ ] **Gruppe A/B**: zwei gleichwertige Blätter auf einen Klick (für Tests und Partnerarbeit)
 - [ ] `.tex`-Export eines erzeugten Blatts

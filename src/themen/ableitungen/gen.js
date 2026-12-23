@@ -6,10 +6,10 @@ var MT=(function(){
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Änderungsrate und Ableitung','Ableitungsregeln','Graphen von f und f′','Tangenten','Produkt- und Kettenregel'];
 const types=[
-  [2,'D35','Potenzregel','Schreibe den Exponenten als Faktor nach vorne. Mache den Exponenten danach um 1 kleiner.','Beides gehört dazu: Faktor nach vorne und Exponent um 1 kleiner. Aus $x$ wird $1$.'],
+  [2,'D35','Potenzregel','Schreibe den Exponenten als Faktor nach vorne. Verringere den Exponenten anschließend um 1.','Nach vorne kommt der alte Exponent, nicht der neue: Aus $x^4$ wird $4x^3$, nicht $3x^3$.'],
   [2,'D37','Summen und Vorfaktoren ableiten','Leite jeden Summanden einzeln ab. Die Vorzeichen bleiben stehen. Eine Zahl ohne $x$ fällt weg.','Der Vorfaktor bleibt stehen und wird mit dem Exponenten multipliziert.'],
   [2,'D38','Erst umformen, dann ableiten','Löse zuerst die Klammern auf und fasse zusammen. Leite erst danach ab.','Klammern darfst du nicht einzeln ableiten und dann multiplizieren.'],
-  [2,'D39','Brüche mit x im Nenner ableiten','Schreibe den Bruch zuerst als Potenz mit negativem Exponenten. Beim Ableiten wird er um 1 kleiner: Aus $-2$ wird $-3$.','Um 1 kleiner heißt bei negativen Exponenten: Der Betrag wird größer.'],
+  [2,'D39','Brüche mit x im Nenner ableiten','Schreibe den Bruch zuerst als Potenz mit negativem Exponenten. Verringere den Exponenten beim Ableiten um 1: Aus $-2$ wird $-3$.','Verringerst du einen negativen Exponenten um 1, wird sein Betrag größer.'],
   [2,'D56','Wurzeln ableiten','Schreibe $\\sqrt{x}$ mithilfe der Potenzgesetze als $x^{\\frac{1}{2}}$. Dann gilt die Potenzregel wie immer.','$\\frac{1}{2}-1=-\\frac{1}{2}$. Der negative Exponent bringt die Wurzel in den Nenner.'],
   [1,'D03','Sekantensteigung ablesen','Teile den Unterschied der y-Werte durch den Unterschied der x-Werte. Lies vorher beide Achsen genau ab.','Ein Kästchen steht nicht immer für 1. Ziehe oben und unten in derselben Reihenfolge ab.'],
   [1,'D04','Mittlere Änderungsrate berechnen','Berechne zuerst die beiden Funktionswerte an den Grenzen. Teile dann ihren Unterschied durch die Länge des Intervalls.','Teile durch die Länge des Intervalls, nicht durch die rechte Grenze.'],
