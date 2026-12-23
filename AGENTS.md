@@ -126,6 +126,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“.
 - **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
 - Über dem Blatt erklärt „y oder f(x): Was ist der Unterschied?“ (`shared/y-oder-f.html`), dass beides dasselbe ist. Kommt auf dem Blatt y vor, steht es auch im Kasten.
+- **Kasten „So gehst du vor“** ist bei Basis und Standard am Anfang an, bei Experte aus, in allen Themen (Paul, 23.12.2026). Das Häkchen wird für Experte getrennt gemerkt (`MTC.kasten`).
 - **Kasten „So gehst du vor“ passt immer zu den Aufgaben auf dem Blatt.** #6 und #8: Texte je Aufgabentyp in `src/themen/<slug>/kasten.js`, Aufbau in `shared/kasten.js`. Ein Typ auf dem Blatt: alle Schritte. Mehrere Typen: je Aufgabe die erste Zeile. Dieselben Schritte zeigt „Erklären lassen“.
 - **Stellen für Wertetabellen nachvollziehbar wählen:** Scheitelpunkt und je zwei Stellen links und rechts im Abstand 1, bei steilen Parabeln 0,5. Keine Vorgaben wie x = −1,75.
 

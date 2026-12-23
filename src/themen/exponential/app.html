@@ -117,11 +117,11 @@ const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-exponential10-2';
 const random=()=>Math.floor(Math.random()*MT.VAR);
-let st={choice:6,d:1,tr:true,c:1,seed:random()},log=true,view='A',anl=true,sheet=null;
+let st={choice:6,d:1,tr:true,c:1,seed:random()},log=true,view='A',anl=MTC.kasten(),sheet=null;
 try{
   const s=JSON.parse(localStorage.getItem(MERK));
   if(s&&[s.choice,s.d,s.c].every((v,i)=>Number.isInteger(v)&&v>=0&&v<[MT.blocks.length+MT.types.length,3,4][i])&&typeof s.tr==='boolean'){
-    st={choice:s.choice,d:s.d,c:s.c,tr:s.tr,seed:random()};anl=s.anl!==false;log=s.log!==false;
+    st={choice:s.choice,d:s.d,c:s.c,tr:s.tr,seed:random()};anl=MTC.kasten(s.anl);log=s.log!==false;
   }
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
@@ -145,7 +145,7 @@ function controls(){
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl;wegCtl();
+  $('anl').checked=anl[+(st.d===2)];wegCtl();
 }
 function regen(){
   view='A';delete st.previous;st.seed=random();
@@ -154,7 +154,7 @@ function regen(){
 }
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
-  anl=e.target.checked;
+  anl[+(st.d===2)]=e.target.checked;
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl,log}))}catch(err){}
   build();
 };
@@ -200,7 +200,7 @@ function growers(it,extra){
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
   return `<h1>${esc(st.choice||st.wahl?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div><div class="info">Falls nötig erst am Ende auf zwei Nachkommastellen runden.</div>`+
-    (anl?kastenHTML():'');
+    (anl[+(st.d===2)]?kastenHTML():'');
 }
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;

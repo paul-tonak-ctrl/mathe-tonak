@@ -100,11 +100,11 @@ const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>{       // Satzzeichen bleiben b
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-ableitungen-1';
 const random=()=>Math.floor(Math.random()*MT.VAR);
-let st={choice:0,d:1,c:2,seed:random()},view='A',anl=true,sheet=null;
+let st={choice:0,d:1,c:2,seed:random()},view='A',anl=MTC.kasten(),sheet=null;
 try{
   const s=JSON.parse(localStorage.getItem(MERK));
   if(s&&MT.decode(MT.encode({...s,seed:0}))){
-    st={choice:s.choice,d:s.d,c:s.c,seed:random()};anl=s.anl!==false;
+    st={choice:s.choice,d:s.d,c:s.c,seed:random()};anl=MTC.kasten(s.anl);
   }
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
@@ -122,7 +122,7 @@ function controls(){
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl;
+  $('anl').checked=anl[+(st.d===2)];
 }
 function regen(){
   view='A';st.seed=random();
@@ -131,7 +131,7 @@ function regen(){
 }
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
-  anl=e.target.checked;
+  anl[+(st.d===2)]=e.target.checked;
   try{const {choice,d,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,c,anl}))}catch(err){}
   build();
 };
@@ -157,7 +157,7 @@ function growers(it,extra){
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
   return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ohne Taschenrechner</span></div>`+
-    (anl?kastenHTML():'');
+    (anl[+(st.d===2)]?kastenHTML():'');
 }
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;

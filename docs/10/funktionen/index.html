@@ -516,7 +516,11 @@ function thema(id) {
 }
 function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (nr ? '?nr=' + encodeURIComponent(nr) : ''); }
 
-return { $, esc, seg, themeCtl, fmtNr, parseNr, thema, themaUrl };
+/* Kasten „So gehst du vor“: [Basis und Standard, Experte]. Bei Experte ist er am Anfang aus (Paul, 23.12.2026).
+   Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
+function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
+
+return { $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
@@ -4412,8 +4416,8 @@ const KURZ={L1:25,Q1:30,Q2:30};                             // Ableseaufgaben mi
 const ABC='abcdefghijklmnop';
 
 let st={art:LIN?1:0,sp:0,d:1,tr:false,c:1,ty:0,seed:0};st.seed=zufall();
-let anl=true, view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem(MERK)||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(LIN||st.sp===3)st.art=1;st.seed=zufall();anl=sv.anl!==false}}catch(e){}
+let anl=MTC.kasten(), view='A', sheet=null;
+try{const sv=JSON.parse(localStorage.getItem(MERK)||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(LIN||st.sp===3)st.art=1;st.seed=zufall();anl=MTC.kasten(sv.anl)}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
@@ -4425,7 +4429,7 @@ function controls(){
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>st.tr?1:0,i=>{st.tr=i===1;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl;
+  $('anl').checked=anl[+(st.d===2)];
 }
 function save(){try{localStorage.setItem(MERK,JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
 function regen(newSeed){if(newSeed)st.seed=zufall();st.seed%=MT.varCount(st);save();controls();build()}
@@ -4509,7 +4513,7 @@ function headHTML(){
   const has=id=>sheet.groups.some(g=>g.typ===id);
   let h=`<h1>${st.ty?'Übung: '+esc(MT.TYPES[st.ty-1].name):TITEL[st.art]}</h1>`;
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
-  if(anl){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
+  if(anl[+(st.d===2)]){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
     const nurL15=sheet.groups.every(g=>g.typ==='L15');        // eine Zeile spart den Platz für ein zweites Paar auf der ersten Seite
     if(lin&&!nurL15&&!sheet.groups.every(g=>g.typ==='L19'))L.push('Lineare Funktion: '+K('f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
     if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'. Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
@@ -5082,7 +5086,7 @@ MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.it
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
-$('anl').onchange=e=>{anl=e.target.checked;save();build()};
+$('anl').onchange=e=>{anl[+(st.d===2)]=e.target.checked;save();build()};
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);

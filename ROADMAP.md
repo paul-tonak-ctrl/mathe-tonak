@@ -35,7 +35,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
 - [x] Exponentialfunktionen: B09, A09, B02, B03, B04 mit echten Zeiten statt „Schritten“, Kästen zu E01, C06, C08 und B09 konkreter, Basiswechsel im Fenster „Logarithmus“ erklärt (23.12.2026)
 - [ ] **(P)** Exponentialfunktionen Experte: Bei B02, B03 und B04 zählt x Zeitabschnitte von mehreren Jahren. Auch dort x in Jahren, also f(x) = a · b^(x/4)?
-- [ ] **(P)** Kasten „So gehst du vor“: von Anfang an einblenden oder erst auf Klick?
+- [x] Kasten „So gehst du vor“: bei Experte am Anfang ausgeblendet, sonst an, alle Themen (23.12.2026)
 - [ ] **(P)** Grundfertigkeiten bei den Exponentialfunktionen ansehen, danach folgen Lineare und quadratische Funktionen, Trigonometrische Funktionen und Gleichungen lösen
 - [ ] Ableitungen: nach Pauls Durchsicht Zusatz auswählen, dazu Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen. D74 „Tangente nachweisen“ vorher neu überlegen
 - [x] **Lineare Funktionen, Kern gebaut** (22.12.2026) · Klasse 8, #7: 25 Kerntypen in je drei Stufen mit eigener Seite, Kasten, Hilfe, Animationen und Test, im Prüfbereich angeschlossen. 18 Experte mit vier Hilfen. Ältere Nummern #7 zeigen andere Blätter, das Thema ist nicht eingefroren.

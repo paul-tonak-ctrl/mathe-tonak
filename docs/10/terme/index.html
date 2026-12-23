@@ -500,7 +500,11 @@ function thema(id) {
 }
 function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (nr ? '?nr=' + encodeURIComponent(nr) : ''); }
 
-return { $, esc, seg, themeCtl, fmtNr, parseNr, thema, themaUrl };
+/* Kasten „So gehst du vor“: [Basis und Standard, Experte]. Bei Experte ist er am Anfang aus (Paul, 23.12.2026).
+   Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
+function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
+
+return { $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
@@ -1982,8 +1986,8 @@ const BLAB=['Gemischt','Terme','Binomische Formeln','Brüche','Potenzen und Wurz
 const TNAME=id=>id==='FF'?'Fehler finden':TT.TYPES[TT.TIDX[id]].name;
 
 let st={b:0,d:1,c:0,fmt:0,tp:0,ty:0,seed:Math.floor(Math.random()*MT.VAR)};
-let anl=true, view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-te')||'null');if(sv&&typeof sv.b==='number'){st=Object.assign(st,sv,{ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+let anl=MTC.kasten(), view='A', sheet=null;
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-te')||'null');if(sv&&typeof sv.b==='number'){st=Object.assign(st,sv,{ty:0,seed:Math.floor(Math.random()*MT.VAR)});anl=MTC.kasten(sv.anl)}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
@@ -1994,7 +1998,7 @@ function controls(){
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sT',['2 (a, b)','4 (a – d)'],()=>st.tp,i=>{st.tp=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl;$('anl').disabled=!one&&st.b===0;
+  $('anl').checked=anl[+(st.d===2)];$('anl').disabled=!one&&st.b===0;
 }
 function save(){try{localStorage.setItem('mathe-tonak-te',JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
 function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
@@ -2039,7 +2043,7 @@ function headHTML(B){
   const title=st.ty?'Übung: '+esc(TNAME(TT.TYPES[st.ty-1].id)):st.fmt===1?'Fehler finden':st.b?esc(BLAB[st.b]):'Terme und Rechenregeln';
   let h=`<h1>${title}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ohne Taschenrechner</span></div>`;
   if(hasDef())h+='<div class="info def">Alle Variablen sind so gewählt, dass die Terme definiert sind (unter Wurzeln positiv).</div>';
-  if(anl&&B&&TT.BOX[B])h+=`<div class="box"><b class="t">So gehst du vor</b><div><ul>${TT.BOX[B].map(s=>'<li>'+KM(s)+'</li>').join('')}</ul></div></div>`;
+  if(anl[+(st.d===2)]&&B&&TT.BOX[B])h+=`<div class="box"><b class="t">So gehst du vor</b><div><ul>${TT.BOX[B].map(s=>'<li>'+KM(s)+'</li>').join('')}</ul></div></div>`;
   return h;
 }
 function blockHTML(b){
@@ -2128,7 +2132,7 @@ MTH.init({fit,KM,view:helpView,items:()=>sheet.tasks.map(g=>({l:g.l,g}))});
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
-$('anl').onchange=e=>{anl=e.target.checked;save();build()};
+$('anl').onchange=e=>{anl[+(st.d===2)]=e.target.checked;save();build()};
 /* Blatt öffnen: "2-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);

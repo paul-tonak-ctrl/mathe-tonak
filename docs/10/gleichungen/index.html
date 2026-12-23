@@ -575,7 +575,11 @@ function thema(id) {
 }
 function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (nr ? '?nr=' + encodeURIComponent(nr) : ''); }
 
-return { $, esc, seg, themeCtl, fmtNr, parseNr, thema, themaUrl };
+/* Kasten „So gehst du vor“: [Basis und Standard, Experte]. Bei Experte ist er am Anfang aus (Paul, 23.12.2026).
+   Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
+function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
+
+return { $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
@@ -3341,8 +3345,8 @@ const DIFF=['Basis','Standard','Experte'];
 const ABC='abcdefghijklmnop';
 
 let st={v:0,d:1,tr:false,c:1,fmt:0,w:0,seed:Math.floor(Math.random()*MT.VAR)};
-let anl=true, view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-gl')||'null');if(sv&&typeof sv.v==='number'){st=Object.assign(st,sv,{seed:Math.floor(Math.random()*MT.VAR)});anl=sv.anl!==false}}catch(e){}
+let anl=MTC.kasten(), view='A', sheet=null;
+try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-gl')||'null');if(sv&&typeof sv.v==='number'){st=Object.assign(st,sv,{seed:Math.floor(Math.random()*MT.VAR)});anl=MTC.kasten(sv.anl)}}catch(e){}
 st.w=0;if(VERF[st.v]==='I')st.v=st.fmt=0;    // indirektes Verfahren ist beim Öffnen immer aus (Paul, 14.12.2026)
 
 /* ---------- Bedienelemente ---------- */
@@ -3358,7 +3362,7 @@ function controls(){
   seg('sG',['Verfahren finden',...VG.slice(1).map(v=>LAB[v])],()=>vG,i=>{vG=i;controls();verstehen()});
   seg('sB',VERF.slice(0,6).map(v=>LAB[v]),()=>dv,i=>{dv=i;controls();frisch()});
   seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
-  $('anl').checked=anl;
+  $('anl').checked=anl[+(st.d===2)];
 }
 function save(){try{localStorage.setItem('mathe-tonak-gl',JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
 function regen(newSeed){if(weg!=='p'){save();controls();frisch();return}if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
@@ -3463,7 +3467,7 @@ function build(){
 function headHTML(){
   let h=`<h1>${sheet.recog.length&&!sheet.tasks.length?'Welches Verfahren passt?':sheet.recog.length?'Gleichungen lösen':st.v>0?'Übung: '+esc(DIV()?DNAME():NAMES[VERF[st.v]]):'Nullstellen und Gleichungen'}</h1>`;
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
-  if(anl)h+=`<div class="box"><b class="t">So gehst du vor</b><div>${sheet.recog.length&&!sheet.tasks.length?
+  if(anl[+(st.d===2)])h+=`<div class="box"><b class="t">So gehst du vor</b><div>${sheet.recog.length&&!sheet.tasks.length?
     'Kreuze an, mit welchem Verfahren du die Gleichung löst. <b>Du musst nicht rechnen.</b><br>Steht noch nicht auf einer Seite '+K('0')+'? Dann bringe zuerst alles auf eine Seite (<b>Schritt 1</b>). Beantworte danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach.':
     DIV()?(st.w===2?'<b>1. Teilen:</b> vorderen Summanden durch '+K('x')+' teilen. <b>2. Malnehmen:</b> Ergebnis mal die Klammer, darunter schreiben.<br><b>3. Abziehen:</b> Minus-Klammer, alle Vorzeichen drehen sich um. <b>4. Runterholen:</b> nächsten Summanden dazuschreiben.<br>Wiederhole das, bis kein Summand mehr übrig ist. Fehlt ein Exponent, trage eine '+K('0')+' ein, z. B. '+K('0x^2')+'.':
       '<b>1.</b> Setze die Klammer '+K('=0')+': Bei '+K('(x - 2)')+' steht links '+K('2')+', bei '+K('(x + 2)')+' steht links '+K('-2')+'.<br><b>2.</b> Schreibe die Zahlen vor den '+K('x')+' in die 1. Zeile. Fehlt ein Exponent, trage eine '+K('0')+' ein.<br><b>3.</b> Erste Zahl runterholen, dann immer abwechselnd malnehmen (schräg hoch) und addieren (runter).<br><b>4.</b> Lies das Ergebnis ab, der höchste Exponent ist um 1 kleiner. Die letzte Zahl ist der Rest.'):
@@ -3662,7 +3666,7 @@ function wegCtl(){
 
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
-$('anl').onchange=e=>{anl=e.target.checked;save();build()};
+$('anl').onchange=e=>{anl[+(st.d===2)]=e.target.checked;save();build()};
 /* Blatt öffnen: "1-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);
