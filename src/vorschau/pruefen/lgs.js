@@ -9,6 +9,8 @@ let st={d:0,tr:false};
 /*@include shared/kasten.js*/
 /*@include shared/skizze.js*/
 /*@include themen/lgs/skizzen.js*/
+document.head.appendChild(document.createElement('style')).textContent=`
+/*@include themen/lgs/loesung.css*/`;
 const bild=(t,fertig)=>t.graph?picture(t,fertig):'';
 return {
   slug:'lgs',zuerst:['B1','B3','C3','D1','E4'],titel:'Lineare Gleichungssysteme',

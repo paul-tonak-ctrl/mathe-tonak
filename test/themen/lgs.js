@@ -12,40 +12,92 @@ function value(term,v,k){
 const gleich=(a,b)=>Math.abs(a-b)<1e-9;
 // Gleichung als [a, b, c] für ax + by = c, aus dem gedruckten Text gelesen
 function lies(eq,k=0){
-  const [l,r]=eq.split('='),f=(x,y)=>value(l,[x,y],k)-value(r,[x,y],k),c=f(0,0);
+  const [l,r]=eq.split('\\quad')[0].split('='),f=(x,y)=>value(l,[x,y],k)-value(r,[x,y],k),c=f(0,0);
   return [f(1,0)-c,f(0,1)-c,-c];
 }
 const formeln=s=>[...s.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]);
+const GL=/^(?:(I{1,3}'*|\$\([^$]*\)\$:) )?\$([^$]*=[^$]*)\$( stimmt(?: nicht)?)?$/;   // Zeile mit einer Gleichung, wie in loesung.js
+const zeilen=sol=>sol.flatMap(z=>z.split('\n'));
 const systemAus=(q,k)=>q.split('\n').filter(z=>/^I{1,2} \$/.test(z)).map(z=>lies(formeln(z)[0],k));
 const paar=s=>formeln(s).filter(f=>/^S?\([^xk]*\|[^x]*\)$/.test(f)).map(f=>f.replace(/^S?\(|\)$/g,'').split('|').map(z=>value(z,[])));
 const loese=([[a,b,c],[d,e,f]])=>{const D=a*e-b*d;return gleich(D,0)?null:[(c*e-b*f)/D,(a*f-c*d)/D]};
 const anzahl=s=>{const [[a,b,c],[d,e,f]]=s;return loese(s)?'one':gleich(a*f,c*d)&&gleich(b*f,c*e)?'same':'none'};
 const zahlen=s=>(s.match(/\d+/g)||[]).map(Number);
 
-/* Jede Zeile des Rechenwegs: stimmt für die Lösung, und die Umformung hinter dem Strich führt wirklich zur nächsten Zeile */
+/* Jede Zeile des Rechenwegs: stimmt für die Lösung, und die Umformung hinter dem Strich führt wirklich zur nächsten Zeile.
+   Steht ein System da (I, II …), wird der ganze Block bis zum Trennstrich mit dem nächsten verglichen. */
+const NAME=/\\text\{(I+)\}('*)/g;
+function koeff(eq,n){                                       // Koeffizienten und rechte Seite, für zwei oder drei Variablen
+  const [l,r]=eq.split('='),f=p=>value(l,p)-value(r,p),o=Array(n).fill(0),c=f(o);
+  return [...o.map((_,i)=>f(o.map((_,k)=>+(k===i)))-c),-c];
+}
+const vielfach=(a,b)=>a.every((w,i)=>gleich(w,b[i]));
 function rechenweg(sol,v){
-  let vor=null;
-  for(const z of sol){
-    const fs=formeln(z);
-    for(const f of fs){
-      const [eq,op]=f.split('\\quad|\\,');
-      if(!eq.includes('=')){continue}
-      const teile=eq.split('\\neq '),kette=teile[0].split('=').map(s=>value(s,v));
-      assert.ok(kette.every(w=>gleich(w,kette[0])),z);
-      if(teile[1])assert.ok(!gleich(kette[0],value(teile[1],v)),z);
-      if(vor){
-        const jetzt=lies(eq),o=vor.op;
-        if(o.startsWith('{:}'))assert.ok(vor.r.every((w,i)=>gleich(w/value(o.slice(5),v),jetzt[i])),'Teilen: '+z);
-        else {                                                  // auf beiden Seiten dasselbe addiert
-          assert.ok(vor.r.every((w,i)=>gleich(w,jetzt[i])),'Umformung: '+z);
-          const links=(e,p)=>value(e.split('=')[0],p);
-          for(const p of [[0,0],[1,0],[0,1]])assert.ok(gleich(links(vor.eq,p)+value('0'+o,p),links(eq,p)),'Strich: '+vor.eq+' '+o+' '+eq);
-        }
-      }
-      vor=op?{eq,op,r:lies(eq)}:null;
-    }
+  const n=v.length,Z=zeilen(sol);
+  for(const z of Z)for(const f of formeln(z)){
+    const eq=f.split('\\quad')[0];if(!eq.includes('='))continue;
+    const teile=eq.split('\\neq '),kette=teile[0].split('=').map(s=>value(s,v));
+    assert.ok(kette.every(w=>gleich(w,kette[0])),z);
+    if(teile[1])assert.ok(!gleich(kette[0],value(teile[1],v)),z);
   }
-  assert.equal(vor,null);
+  // Blöcke: zusammenhängende Gleichungszeilen
+  const P=Z.map(z=>{const m=GL.exec(z);if(!m)return z;const [eq,op]=m[2].split('\\quad|\\,');return {name:m[1]||'',eq,op,z}});
+  P.forEach((a,i)=>{
+    if(typeof a==='string'||!a.op)return;
+    const o=a.op;
+    if(!o.includes('\\text')){
+      // Nachfolger: bei einem System die gleichnamige Zeile mit einem Strich mehr, sonst die nächste Zeile
+      const b=a.name&&P[i+1]?.name!==a.name+"'"?P.slice(i+1).find(x=>x.name===a.name+"'"):P[i+1];
+      assert.ok(b?.eq,'nichts nach '+a.z);
+      if(a.name&&b.name)assert.equal(b.name,a.name+"'",a.z);
+      const A=koeff(a.eq,n),B=koeff(b.eq,n),links=(e,p)=>value(e.split('=')[0],p),nullen=Array(n).fill(0);
+      if(o.startsWith('{:}'))assert.ok(vielfach(A.map(w=>w/value(o.slice(5),v)),B),'Teilen: '+a.z);
+      else if(o.startsWith('\\cdot'))assert.ok(vielfach(A.map(w=>w*value(o.slice(6),v)),B),'Malnehmen: '+a.z);
+      else {
+        assert.ok(vielfach(A,B),'Umformung: '+b.z);
+        const e=x=>nullen.map((_,k)=>+(k===x));
+        for(const p of [nullen,...nullen.map((_,k)=>e(k))])assert.ok(gleich(links(a.eq,p)+value('0'+o,p),links(b.eq,p))||gleich(links(a.eq,p)+value('0'+o,p),value(b.eq.split('=')[1],p)),'Strich: '+a.z+' '+b.z);
+      }
+      return;
+    }
+    // Verrechnen, Gleichsetzen oder Einsetzen: Ergebnis steht direkt nach dem Trennstrich
+    let von=i;while(P[von-1]?.eq&&P[von-1].name)von--;
+    let bis=i;while(P[bis+1]?.eq)bis++;
+    assert.equal(P[bis+1],'---',a.z);
+    const block=Object.fromEntries(P.slice(von,bis+1).map(x=>[x.name,x])),namen=[...o.matchAll(NAME)].map(m=>m[1]+m[2]);
+    assert.equal(namen.length,2);for(const N of namen)assert.ok(block[N],N+' fehlt bei '+a.z);
+    const [A,B]=namen.map(N=>block[N]);
+    if(o.includes('=')){const c=P[bis+2];assert.equal(c.eq,A.eq.split('=')[1]+'='+B.eq.split('=')[1]);assert.equal(A.eq.split('=')[0],B.eq.split('=')[0]);return}
+    if(o.includes(' in ')){
+      const c=koeffFrei(P[bis+2].eq,n),w=/^([xyz])=|=([xyz])$/.exec(A.eq),j='xyz'.indexOf(w[1]||w[2]),term=w[1]?A.eq.split('=')[1]:A.eq.split('=')[0];
+      const mit=p=>{const q=p.slice();q[j]=value(term,p);return q};
+      for(const p of [[0,0],[1,0],[0,1],[2,5]]){const [l,r]=B.eq.split('=');assert.ok(gleich(value(l,mit(p)),c(p)[0])&&gleich(value(r,mit(p)),c(p)[1]),'Einsetzen: '+a.z)}
+      return;
+    }
+    const m=o.match(/^(?:(\d+)\\cdot )?\\text\{I+\}'*([+-])(?:(\d+)\\cdot )?\\text\{I+\}'*$/);assert.ok(m,o);
+    const f=+(m[1]||1),g=(m[2]==='+'?1:-1)*(m[3]||1),ziel=P.slice(bis+2).find(x=>x.name===a.name+"'");
+    assert.ok(ziel,a.z);
+    assert.ok(vielfach(koeff(A.eq,n).map((w,k)=>f*w+g*koeff(B.eq,n)[k]),koeff(ziel.eq,n)),'Verrechnen: '+a.z+' → '+ziel.z);
+  });
+  // Trennstrich nur zwischen Gleichungen
+  P.forEach((x,i)=>{if(x==='---')assert.ok(P[i-1]?.eq&&P[i+1]?.eq)});
+}
+const koeffFrei=eq=>{const [l,r]=eq.split('=');return p=>[value(l,p),value(r,p)]};
+/* Einsetzen und Probe (Paul, 23.12.2026): erst die Gleichung mit Variablen, direkt darunter dieselbe mit den Zahlen */
+function untereinander(sol,v){
+  let n=0;
+  for(const e of sol){
+    const m=e.match(/^(?:Probe in (I+)|(.+) in (I+'?) einsetzen):\n/);if(!m)continue;
+    const [,g,h,aus]=e.split('\n'),G=GL.exec(g),H=GL.exec(h);assert.ok(G&&H,e);assert.equal(G[1],m[1]||m[3]);
+    const da=m[1]?[0,1,2]:formeln(m[2]).map(w=>'xyz'.indexOf(w)),erwartet=G[2].replace(/(\d|\})?([xyz])/g,(a,z,w)=>da.includes('xyz'.indexOf(w))?(z?z+'\\cdot ':'')+'#':a);
+    const ist=H[2].split('\\quad')[0],muster=new RegExp('^'+erwartet.split('#').map(t=>t.replace(/[\\^$.*+?()[\]{}|]/g,'\\$&')).join('(\\([^()]*\\)|-?(?:\\d|\\\\tfrac|[{}])+)')+'$'),w=ist.match(muster);
+    assert.ok(w,'nicht darunter: '+e);
+    const vars=[...G[2].matchAll(/[xyz]/g)].map(x=>'xyz'.indexOf(x[0])).filter(i=>da.includes(i));
+    vars.forEach((i,k)=>assert.ok(gleich(value(w[k+1],[]),v[i]),e));
+    if(aus){const [a,b]=formeln(aus)[0].split('=');assert.equal(a,b);assert.ok(gleich(value(a,[]),value(ist.split('=')[0],[])))}
+    n++;
+  }
+  return n;
 }
 /* Situation aus dem Text lesen: Anzahl, Wert je Stück, Summe */
 function situation(q){
@@ -62,11 +114,12 @@ const PR={
       const ps=paar(t.q),gut=ps.filter(p=>s.every(r=>gleich(r[0]*p[0]+r[1]*p[1],r[2])));
       assert.equal(ps.length,4);assert.equal(gut.length,1);assert.deepEqual(paar(t.sol.at(-1)),gut);
       assert.equal(new Set(ps.map(String)).size,4);
-      ps.forEach((p,i)=>s.forEach((r,j)=>assert.equal(/ stimmt$/.test(t.sol[2*i+j]),gleich(r[0]*p[0]+r[1]*p[1],r[2]))));
+      s.forEach((r,j)=>{const z=t.sol[j].split('\n');assert.deepEqual(lies(formeln(z[1])[0]),r);
+        ps.forEach((p,i)=>{assert.deepEqual(paar(z[2+i])[0],p);assert.equal(/ stimmt$/.test(z[2+i]),gleich(r[0]*p[0]+r[1]*p[1],r[2]))})});
       return;
     }
     const p=paar(t.q)[0],ok=s.map(r=>gleich(r[0]*p[0]+r[1]*p[1],r[2]));
-    ok.forEach((o,j)=>{assert.equal(/ stimmt$/.test(t.sol[j]),o);const f=formeln(t.sol[j])[0].split('\\neq ');value(f[0].split('=')[0],p)});
+    ok.forEach((o,j)=>{assert.equal(/ stimmt$/.test(t.sol[j]),o);assert.deepEqual(lies(formeln(t.sol[j])[0]),s[j])});
     assert.ok(t.sol[2].includes(ok[0]&&ok[1]?'erfüllt beide':!ok[0]&&!ok[1]?'erfüllt keine':'erfüllt nur Gleichung '+(ok[0]?'I ':'II ')));
     if(d===2)assert.ok(p.some(w=>!Number.isInteger(w)));
   },
@@ -99,7 +152,8 @@ const PR={
   C3:(t,d,s)=>stufe(s,d,-1),C4:(t,d,s)=>stufe(s,d,1),
   D1(t,d,s,out){
     if(d===2){
-      const f=t.sol.flatMap(z=>/ [+−] /.test(z)&&/II: /.test(z)?[lies(formeln(z)[0])]:[]);assert.equal(f.length,2);
+      const wege=out.split(/Weg \d:/).slice(1).map(w=>w.split('\n').filter(z=>GL.test(z)).at(-1)),f=wege.map(z=>lies(formeln(z)[0]));assert.equal(f.length,2);
+      const weg=[...out.matchAll(/Weg \d: \$([xy])\$ fällt weg/g)].map(m=>'xy'.indexOf(m[1]));weg.forEach((j,i)=>assert.ok(!f[i][j]));
       const v=loese(s);for(const r of f)assert.ok((!r[0]!==!r[1])&&gleich(r[0]*v[0]+r[1]*v[1],r[2]));
       assert.deepEqual(paar(t.sol.at(-1))[0],v);return;
     }
@@ -173,16 +227,19 @@ function bild(t,s,v){
 }
 function check(t,d){
   const out=t.sol.join('\n');
-  assert.ok(!/NaN|undefined|Infinity|[+-]0[^,{]|--|\+-/.test((t.q+(t.typ[0]==='A'?'':out)).replace(/\{,\}/g,',')),t.q+'\n'+out);
-  assert.ok(!/ (x|y) (in|nach|beseit)/.test(' '+out));
-  if(/^C5/.test(t.typ))return drei(t);
+  assert.ok(!/NaN|undefined|Infinity|[+-]0[^,{]|--|\+-/.test((t.q+(/^(A|C5)/.test(t.typ)?'':out.replace(/^---$/gm,''))).replace(/\{,\}/g,',')),t.q+'\n'+out);
+  assert.ok(!/ (x|y) (in|nach|fällt)/.test(' '+out));
+  assert.ok(!/beseitig/i.test(t.q+out));                                   // unklares Wort (Paul, 23.12.2026)
+  if(t.v)untereinander(t.sol,t.v);
+  if(/^C/.test(t.typ))assert.equal(t.sol.filter(z=>z.startsWith('Probe')).length,1);
+  if(/^C5/.test(t.typ)){rechenweg(t.sol,t.v);return drei(t)}
   const s=/^D3$/.test(t.typ)&&d===2?null:systemAus(t.q);
   PR[t.typ](t,d,s,out);
   if(/^C/.test(t.typ)){
     const v=loese(s);assert.deepEqual(paar(out).at(-1),v);rechenweg(t.sol,v);
     assert.ok(t.sol.at(-1).startsWith('Probe in II'));
     // Die Probe setzt wirklich in die gedruckte Gleichung II ein
-    const [l,r]=formeln(t.sol.at(-1))[0].split('='),[a,b]=formeln(t.q.split('\n').at(-1))[0].split('=');assert.ok(gleich(value(l,v),value(a,v))&&gleich(value(r,v),value(b,v)));
+    const [l,r]=formeln(t.sol.at(-1).split('\n')[1])[0].split('='),[a,b]=formeln(t.q.split('\n').at(-1))[0].split('=');assert.ok(gleich(value(l,v),value(a,v))&&gleich(value(r,v),value(b,v)));
   }
   if(t.typ==='A2'||t.typ==='B1'||t.typ==='D1'&&d===2)t.typ==='A2'?0:rechenweg(t.typ==='B1'?t.sol.filter(z=>z.startsWith('Lösung')):t.sol,loese(s));
   if(t.typ==='E4')rechenweg(t.sol,t.v);
@@ -196,8 +253,9 @@ function drei(t){
   assert.ok(a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g));
   const q=t.q.split('\n').slice(1);assert.equal(q.length,3);
   q.forEach((s,j)=>{const [l,r]=formeln(s)[0].split('=');for(let k=0;k<=3;k++){const p=v.map((_,m)=>+(k===m));assert.equal(value(l,p)-value(r,p)+0,(k<3?rows[j][k]:0)-rows[j][3])}});
-  assert.equal(t.sol.at(-4),'$('+v.join('|')+')$');
-  for(const s of q.concat(t.sol))for(const tex of formeln(s))for(const eq of tex.split(/\\quad \|:[()0-9-]+\\quad /))if(eq.includes('=')){const w=eq.split('=').map(x=>value(x,v));assert.ok(w.every(x=>x===w[0]),s)}
+  assert.equal(t.sol.at(-2),'Lösung: $('+v.join('|')+')$');
+  const p=t.sol.at(-1).split('\n');assert.equal(p.length,7);
+  untereinander([0,1,2].map(i=>'Probe in '+['I','II','III'][i]+':\n'+p[1+2*i]+'\n'+p[2+2*i]),v);q.forEach((z,i)=>assert.equal(p[1+2*i],z));
 }
 module.exports=function(){
   let count=0;
@@ -206,6 +264,17 @@ module.exports=function(){
     const old=MT.makeSheet(MT.previous(code));
     assert.equal(crypto.createHash('sha1').update(JSON.stringify(old)).digest('hex').slice(0,12),hash);
     assert.ok(old.groups.every(g=>g.items.every(t=>MT.byId[t.typ])));
+    count++;
+  }
+  // Wortwahl, und Kasten, Tipp und Achtung sagen nicht dasselbe (Paul, 23.12.2026)
+  const KASTEN=Function(require('node:fs').readFileSync(require('node:path').join(__dirname,'../../src/themen/lgs/kasten.js'),'utf8')+';return KASTEN')();
+  for(const b of MT.types)for(let d=0;d<3;d++){
+    const k=KASTEN[b.id],saetze=[(typeof k==='function'?k(d,false):k).join(' '),b.tip,b.trap].map(t=>t.split(/(?<=[.?!]) /).map(x=>x.replace(/[^a-zäöüß0-9 ]/gi,'').toLowerCase()));
+    assert.ok(!/beseitig/i.test(JSON.stringify([b.tip,b.trap,k])+String(k)),b.id);
+    for(const [i,j] of [[0,1],[0,2],[1,2]])for(const x of saetze[i])for(const y of saetze[j]){
+      const w=new Set(x.split(' ')),u=[...new Set(y.split(' '))],n=u.filter(z=>w.has(z)).length;
+      assert.ok(n<.7*Math.min(w.size,u.length)||Math.min(w.size,u.length)<4,b.id+': „'+x+'“ / „'+y+'“');
+    }
     count++;
   }
   for(const b of MT.types)for(let d=0;d<3;d++)for(let i=0;i<150;i++){

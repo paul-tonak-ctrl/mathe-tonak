@@ -30,6 +30,7 @@
 .pg .tq.tx{align-items:start}
 .pg .g4>div{display:flex;flex-direction:column}
 .pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
+/*@include themen/lgs/loesung.css*/
 </style>
 </head>
 <body>
@@ -151,7 +152,7 @@ function auftrag(g){
   const a=g.items.map(t=>t.q.split('\n')[0]);
   return !ZEILE.test(a[0])&&a.every(s=>s===a[0])?a[0]:'';
 }
-const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
+/*@include themen/lgs/loesung.js*/
 function picture(t,solution){
   const {lines,x,y,read,fern}=t.graph;               // fern: Schnittpunkt liegt außerhalb des Bildes
   const curves=read||solution?lines:[],X=fern?5:7,Y=fern?5:6;
@@ -186,7 +187,7 @@ function sheetClick(e,x){
 /*@include shared/funktionen-messen.js*/
 /*@include shared/funktionen-balance.js*/
 function growers(it,extra){
-  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?165:75);
+  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+(it.need>60?120:15),extra?165:75);
   return [{mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5}];
 }
 /*@include shared/funktionen-wachsen.js*/
@@ -213,7 +214,7 @@ function build(){
     const n=an++;
     g.items.forEach((t,i)=>{
       t.label=n+ABC[i];
-      t.html=solHTML(t.sol);
+      t.html=solHTML(t.sol,!!t.ops);
     });
     const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
     return {k:'row',g,n,first:true,need,fh:Math.max(35,need)};
@@ -240,7 +241,7 @@ function helpView(x){
   return {head:system(t.q),typ:b.name+' · '+DIFF[st.d],
     skizze:skizzeL(t)&&(()=>{const s=skizzeL(t);return MTH.figHTML(s.svg)+s.text}),
     expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:b.tip,
-    n:t.sol.length,step:(k,done)=>{const s=skizzeL(t,done);return (s?MTH.figHTML(s.svg):helpGraph(t,done))+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>'},
+    n:t.sol.length,step:(k,done)=>{const s=skizzeL(t,done);return (s?MTH.figHTML(s.svg):helpGraph(t,done))+'<div class="sol">'+solHTML(t.sol.slice(0,k),!!t.ops)+'</div>'},
     shown:(k,done,el)=>{if(done)bindGraph(t,el)},
     fresh:()=>{
       let u;

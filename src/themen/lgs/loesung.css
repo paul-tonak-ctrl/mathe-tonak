@@ -1,0 +1,16 @@
+/* Lösungsbild der Gleichungssysteme (loesung.js): Name | x-Glied | y-Glied | (z-Glied) | rechte Seite | Umformung */
+.gz.lgz,.pg .ls>div.gz.lgz{display:grid;grid-template-columns:repeat(var(--sp),max-content) 1fr;align-items:baseline;row-gap:var(--lg,.8mm);width:100%}
+.gz.lgz>span{white-space:nowrap}
+.gz.lgz>.zt{grid-column:1/-1;white-space:normal}
+.gz.lgz>.zn{grid-column:1;padding-right:.7em}
+.gz.lgz>.zr{text-align:right}
+.gz.lgz>.zu{padding-left:1em}
+.gz.lgz>.zs{grid-column:1/-2;border-top:1px solid currentColor;height:0;margin:.15em 0}
+/* drei Variablen: viele Spalten, deshalb enger */
+.gz.lgz.drei{font-size:.92em}
+.gz.lgz.drei>.zn{padding-right:.4em}
+.gz.lgz.drei>.zu{padding-left:.5em}
+/* Hilfespalte und Handy: Die Umformung rechts muss ohne Scrollen zu sehen sein */
+.sol .gz.lgz{font-size:.84em}
+.sol .gz.lgz>.zn{padding-right:.4em}
+.sol .gz.lgz>.zu{padding-left:.5em}

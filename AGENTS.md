@@ -135,7 +135,9 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Gleichungen ausrichten** (Paul, 23.12.2026): = steht unter = und | unter |. Das macht `MTC.solHTML` (`shared/core.js`) von selbst, bisher bei Quadratische Funktionen (Klasse 9) und Exponentialfunktionen.
 - **Nie durch x teilen** (Paul, 23.12.2026, alle Themen): Als Grund steht immer dabei, dass x = 0 sein könnte und man durch 0 nicht teilen darf. Die Lösung x = 0 ginge dabei verloren.
 - **„Ausmultiplizieren“ erklären** (Paul, 23.12.2026, Quadratische Funktionen): „Löse die Klammer auf“ schreiben oder das Wort so erklären.
-- „Achtung“ sagt etwas Neues und wiederholt nicht den Kasten „So gehst du vor“ (Paul, 23.12.2026).
+- **Kasten, Tipp und Achtung sagen nie dasselbe** (Paul, 23.12.2026, alle Themen): „Achtung“ nennt einen typischen Fehler, der weder im Kasten „So gehst du vor“ noch im Tipp steht. Der Tipp gibt einen Anstoß und wiederholt nicht den ersten Schritt.
+- **Nie „beseitige x“** (Paul, 23.12.2026, alle Themen): „Forme so um, dass x wegfällt“.
+- **Probe und Einsetzen genau untereinander** (Paul, 23.12.2026, alle Themen): Zuerst steht die Gleichung mit den Variablen da, direkt darunter dieselbe Gleichung mit den Zahlen, x-Glied unter x-Glied und = unter =. So sieht man, was eingesetzt wurde.
 - **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
 - Über dem Blatt erklärt „y oder f(x): Was ist der Unterschied?“ (`shared/y-oder-f.html`), dass beides dasselbe ist. Kommt auf dem Blatt y vor, steht es auch im Kasten.
 - **Kasten „So gehst du vor“** ist bei Basis und Standard am Anfang an, bei Experte aus, in allen Themen (Paul, 23.12.2026). Das Häkchen wird für Experte getrennt gemerkt (`MTC.kasten`).
@@ -263,6 +265,13 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 - Beginnt ein Bild erst rechts von x = 0, steht links nur eine Skala ohne Pfeil (`rand` in `koord.js`). Sonst sähe der Bildrand wie die y-Achse aus, und man läse dort ein falsches n ab.
 - LF18 Experte hat vier Hilfen vor der Lösung (`hilfen`), weil die Aufgabe schwer ist (Paul).
 - `test/themen/lineare-funktionen.js` liest nur Text, Tabelle und Bild und rechnet jede Zeile nach.
+
+## Didaktische Regeln (Lineare Gleichungssysteme, Klasse 8, #9)
+
+- **Einheitliches Lösungsbild (Paul, 23.12.2026)**, bei allen Verfahren und Sachaufgaben: beide Gleichungen untereinander, rechts mit Strich die Umformung (`| · 3`, `| I′ + II′`, `| I = II`, `| I in II`), Trennstrich, dann I′ und II′. Mit jeder Umformung ein Strich mehr.
+- Bleibt nach dem Verrechnen nur eine Variable übrig, geht es allein mit dieser Gleichung weiter (II″, II‴). Beim Gleichsetzen und Einsetzen hat die Gleichung mit nur einer Variable keinen Namen.
+- Aufbau: Die Generatoren schreiben Zeilen wie `II' $…$` und `---` (Kopf von `gen.js`), `loesung.js` und `loesung.css` richten sie aus. Blätter der Version 1 behalten ihren alten Lösungsweg.
+- `test/themen/lgs.js` rechnet jede Umformung hinter dem Strich nach und prüft, dass Probe und Einsetzen untereinander stehen.
 
 ## Didaktische Regeln (Ableitungen, Klasse 11/12)
 
