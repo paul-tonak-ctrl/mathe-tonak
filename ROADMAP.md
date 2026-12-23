@@ -36,7 +36,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] pq-Formel als Grundfertigkeit verlinken, sobald die Funktionsuntersuchung mit Extrem- und Wendepunkten kommt (Paul, 23.12.2026)
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
 - [x] Exponentialfunktionen: B09, A09, B02, B03, B04 mit echten Zeiten statt „Schritten“, Kästen zu E01, C06, C08 und B09 konkreter, Basiswechsel im Fenster „Logarithmus“ erklärt (23.12.2026)
-- [ ] **(P)** Exponentialfunktionen Experte: Bei B02, B03 und B04 zählt x Zeitabschnitte von mehreren Jahren. Auch dort x in Jahren, also f(x) = a · b^(x/4)?
+- [x] Exponentialfunktionen Experte: Bei B02, B03 und B04 zählt x Zeitabschnitte von mehreren Jahren. Das bleibt so (Paul, 23.12.2026)
 - [x] Kasten „So gehst du vor“: bei Experte am Anfang ausgeblendet, sonst an, alle Themen (23.12.2026)
 - [ ] **(P)** Grundfertigkeiten bei den Exponentialfunktionen ansehen, danach folgen Lineare und quadratische Funktionen, Trigonometrische Funktionen und Gleichungen lösen
 - [ ] Ableitungen: nach Pauls Durchsicht Zusatz auswählen, dazu Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen. D74 „Tangente nachweisen“ vorher neu überlegen
