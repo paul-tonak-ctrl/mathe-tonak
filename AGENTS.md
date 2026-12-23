@@ -163,11 +163,12 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Auge in Stufen (Paul, 20.12.2026):** Bei kurzen Aufgaben a) bis d) (Grundlagen-Training aller Themen und Terme) zeigt der erste Klick nur die erste Zeile, der zweite die ganze Lösung, der dritte blendet aus. Einzeilige Lösungen und „Fehler finden“ erscheinen sofort ganz. Die erste Zeile eines Rechenwegs muss deshalb ein brauchbarer Anstoß sein.
 - „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
 
-## Grundfertigkeiten nachschlagen (Paul, 23.12.2026, Probe bei den Ableitungen)
+## Grundfertigkeiten nachschlagen (Paul, 23.12.2026, bisher Ableitungen)
 
-- Idee von Paul: Wörter wie „Potenzgesetze“ oder „Multipliziere zuerst aus“ sind in Aufgabe, Kasten und Hilfe unterstrichen. Ein Klick öffnet ein kleines Fenster (kurz erklärt, Beispiel, selbst üben, ganzes Übungsblatt aus dem Thema Terme), die Aufgabe bleibt stehen. Bisher D38, D39 und D56.
-- Nur Grundfertigkeiten aus früheren Klassen, nie das aktuelle Thema. Von Hand je Aufgabentyp festgelegt, höchstens ein Wort je Text.
+- Idee von Paul: Wörter wie „Potenzgesetze“ oder „Multipliziere zuerst aus“ sind in Aufgabe, Kasten und Hilfe unterstrichen. Ein Klick öffnet ein kleines Fenster (kurz erklärt, Beispiel, selbst üben, ganzes Übungsblatt aus dem Thema Terme), die Aufgabe bleibt stehen. Paul gefällt es. Bei den Ableitungen 18 Fenster (`KARTEN`) für 13 Aufgabentypen.
+- Nur Grundfertigkeiten aus früheren Klassen, nie das aktuelle Thema. Von Hand je Aufgabentyp und Stufe festgelegt, höchstens ein Wort je Text.
 - Beispiel und Übung haben nie die Zahlen der Aufgabe. Im PDF und im Ausdruck ist nichts unterstrichen, in Tests gibt es keine Verweise.
+- Wurzeln immer auch allgemein zeigen: ⁵√(x³) = x^(3/5) und zurück (Paul, 23.12.2026).
 
 ## Verstehen, Üben, Testen (Paul, 20.12.2026)
 

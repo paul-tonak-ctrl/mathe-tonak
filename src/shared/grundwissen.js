@@ -1,7 +1,7 @@
 /* mathe-tonak · Grundfertigkeiten zum Nachschlagen: unterstrichene Wörter in Aufgabe, Kasten und Hilfe öffnen ein kleines
    Fenster mit Erklärung, Beispiel und Übung (Paul, 22.12.2026). Aussehen in shared/grundwissen.css, braucht MTT und MTC.
    Welche Wörter bei welchem Aufgabentyp unterstrichen sind, legt das Thema fest (grundwissen.js des Themas):
-     { D38: { wort: /…/, karte: d => 'klammern' } }
+     { D38: [{ wort: /…/, karte: d => 'klammern' }] }      karte liefert null, wenn es in dieser Stufe keinen Verweis gibt
    Nur am Bildschirm: Die Wörter stehen als <span> auf dem Blatt, unterstrichen wird nur über #pages, .help und das Fenster.
    Terme in der Schreibweise von shared/terme.js, damit test/shared/grundwissen.js jede Zeile nachrechnen kann. */
 var MTW = (function () {
@@ -16,7 +16,35 @@ function zweiKlammern(p, q, r) {
   return { auftrag: 'Multipliziere aus und fasse zusammen.', qs: '(' + P + 'x' + pm(q) + ')(x' + pm(r) + ')',
     ss: [P + 'x^{2}' + glied(p * r) + glied(q) + pm(q * r), P + 'x^{2}' + (s ? glied(s) : '') + pm(q * r)] };
 }
-/* titel, kurz (Sätze), bsp: [{ auftrag, qs, ss, satz (je Zeile einer) }], ueben(R, k), typ = Aufgabentyp im Thema Terme, gesetze = alle Potenzgesetze zeigen */
+var ggt = function (a, b) { a = Math.abs(a); b = Math.abs(b); return b ? ggt(b, a % b) : a; };
+var kl = function (a) { return a < 0 ? '(' + a + ')' : String(a); }, S = function (t) { return '$' + t + '$'; };
+var strich = function (a) { return '\\quad |' + (a < 0 ? '+' : '-') + Math.abs(a); }, vz = function (a) { return (a < 0 ? '-' : '+') + Math.abs(a); };
+/* Steigung durch P(a|b) und Q(c|d) */
+function steig(a, b, c, d) {
+  var o = d - b, u = c - a, m = o / u;
+  return { auftrag: 'Berechne die Steigung der Geraden durch $P(' + a + '|' + b + ')$ und $Q(' + c + '|' + d + ')$.', punkte: [a, b, c, d], vor: 'm', ss: ['frac(' + d + ' - ' + kl(b) + ', ' + c + ' - ' + kl(a) + ')', 'frac(' + o + ', ' + u + ')', String(m)],
+    satz: ['Setze die Punkte ein. Negative Zahlen kommen in Klammern.', 'Rechne oben und unten getrennt aus.', 'Teile.'] };
+}
+/* Gleichungen: gl = Aufgabe, z = Zeilen (beides TeX), x = Lösungen, wert(x) = linke minus rechte Seite */
+function gerade(m, x, y) {
+  var p = m * x, n = y - p;
+  return { auftrag: 'Eine Gerade hat die Steigung ' + S(m) + ' und geht durch ' + S('P(' + x + '|' + y + ')') + '. Berechne ' + S('n') + '.', z: ['y=' + m + 'x+n', y + '=' + m + '\\cdot ' + kl(x) + '+n', y + '=' + p + '+n' + strich(p), 'n=' + n], x: [n], wert: function (n) { return m * x + n - y; },
+    satz: ['Schreibe die Gleichung mit der Steigung auf.', 'Setze die Koordinaten des Punkts für $x$ und $y$ ein.', 'Rechne das Produkt aus. Bringe die Zahl dann auf die andere Seite.', 'Das ist der y-Achsenabschnitt.'] };
+}
+function lin(a, b, c) {
+  return { auftrag: 'Löse die Gleichung.', gl: a + 'x' + vz(b) + '=' + c, z: [a + 'x' + vz(b) + '=' + c + strich(b), a + 'x=' + (c - b) + '\\quad |{:}\\,' + a, 'x=' + (c - b) / a], x: [(c - b) / a], wert: function (x) { return a * x + b - c; },
+    satz: ['Bringe die ' + S(b) + ' auf die andere Seite.', 'Teile durch die Zahl vor $x$.', 'Das ist die Lösung.'] };
+}
+function quad(a, w) {
+  w = Math.abs(w); var c = a * w * w;
+  return { auftrag: 'Löse die Gleichung.', gl: a + 'x^2-' + c + '=0', z: [a + 'x^2-' + c + '=0\\quad |+' + c, a + 'x^2=' + c + '\\quad |{:}\\,' + a, 'x^2=' + w * w + '\\quad |\\sqrt{\\ }', 'x_1=' + w + ',\\; x_2=-' + w], x: [w, -w], wert: function (x) { return a * x * x - c; },
+    satz: ['Bringe die Zahl ohne $x$ auf die andere Seite.', 'Teile durch die Zahl vor $x^2$.', 'Ziehe die Wurzel. Denk an beide Vorzeichen.', 'Das sind die beiden Lösungen.'] };
+}
+function produkt(a, b) {
+  return { auftrag: 'Löse die Gleichung.', gl: '(x' + vz(-a) + ')\\cdot (x' + vz(-b) + ')=0', z: ['x' + vz(-a) + '=0\\;\\text{ oder }\\;x' + vz(-b) + '=0', 'x_1=' + a + ',\\; x_2=' + b], x: [a, b], wert: function (x) { return (x - a) * (x - b); },
+    satz: ['Setze jeden Faktor gleich $0$.', 'Löse beide Gleichungen einzeln.'] };
+}
+/* titel, kurz (Sätze), bsp: [{ auftrag, qs, ss, satz (je Zeile einer) }], ueben(R, k), typ und d = Aufgabentyp und Stufe im Thema Terme, sonst blatt = [Thema, Blattnummer], gesetze = alle Potenzgesetze zeigen */
 var KARTEN = {
   klammer: { titel: 'Ausmultiplizieren', typ: 'T3', kurz: ['Ausmultiplizieren heißt: Du löst die Klammer auf. Multipliziere dazu den Faktor vor der Klammer mit jedem Summanden in der Klammer.'],
     bsp: [{ auftrag: 'Multipliziere aus.', qs: '7x(x - 2)', ss: ['7x * x - 7x * 2', '7x^{2} - 14x'], satz: ['Multipliziere $7x$ mit $x$ und mit $2$. Das Minus bleibt stehen.', 'Rechne beide Produkte aus.'] }],
@@ -42,51 +70,94 @@ var KARTEN = {
       var n = R.int(2, 5), m = n + R.int(2, 4), a = R.int(2, 9), N = 'x^{' + n + '}';
       return { auftrag: 'Schreibe ohne Bruch.', qs: 'frac(x^{' + m + '} + ' + a + ', ' + N + ')', ss: ['frac(x^{' + m + '}, ' + N + ') + frac(' + a + ', ' + N + ')', 'x^{' + (m - n) + '} + ' + a + 'x^{-' + n + '}'] };
     } },
-  wurzel: { titel: 'Potenzgesetze: Wurzel als Potenz', typ: 'T12', gesetze: true, kurz: ['Eine Wurzel ist eine Potenz mit einem Bruch im Exponenten: $\\sqrt{x}=x^{\\frac{1}{2}}$ und $\\sqrt[3]{x}=x^{\\frac{1}{3}}$.', 'Ein negativer Exponent bringt die Wurzel in den Nenner.'],
-    bsp: [{ auftrag: 'Schreibe als Potenz.', qs: '5 * root(3, x)', ss: ['5x^{frac(1,3)}'], satz: ['Bei der dritten Wurzel steht die $3$ im Nenner des Exponenten.'] },
+  wurzel: { titel: 'Potenzgesetze: Wurzel als Potenz', typ: 'T12', d: 1, gesetze: true, kurz: ['Jede Wurzel ist eine Potenz mit einem Bruch im Exponenten: $\\sqrt{x}=x^{\\frac{1}{2}}$.', 'Allgemein gilt $\\sqrt[n]{x^m}=x^{\\frac{m}{n}}$. Der Exponent $m$ steht im Zähler, die Zahl an der Wurzel im Nenner.'],
+    bsp: [{ auftrag: 'Schreibe als Potenz.', qs: 'root(5, x^{3})', ss: ['x^{frac(3,5)}'], satz: ['Der Exponent $3$ kommt in den Zähler, die $5$ von der Wurzel in den Nenner.'] },
+      { auftrag: 'Schreibe mit Wurzel.', qs: 'x^{frac(2,3)}', ss: ['root(3, x^{2})'], satz: ['Der Nenner $3$ sagt, welche Wurzel es ist. Der Zähler $2$ ist der Exponent unter der Wurzel.'] },
       { auftrag: 'Schreibe mit Wurzel.', qs: 'x^{-frac(1,3)}', ss: ['frac(1, x^{frac(1,3)})', 'frac(1, root(3, x))'], satz: ['Das Minus im Exponenten bringt die Potenz in den Nenner.', 'Der Exponent $\\frac{1}{3}$ ist die dritte Wurzel.'] }],
     ueben: function (R, k) {
-      var a = R.int(2, 9), n = R.int(4, 7), p = 'x^{frac(1,' + n + ')}', w = 'root(' + n + ', x)';
-      return k % 2 ? { auftrag: 'Schreibe mit Wurzel.', qs: a + 'x^{-frac(1,' + n + ')}', ss: ['frac(' + a + ', ' + p + ')', 'frac(' + a + ', ' + w + ')'] } : { auftrag: 'Schreibe als Potenz.', qs: a + ' * ' + w, ss: [a + p] };
-    } }
+      var a = R.int(2, 9), n = R.int(4, 7), m = R.pick([2, 3, 4, 5, 6].filter(function (z) { return z < n && ggt(z, n) === 1 && !(z === 3 && n === 5); }));
+      var e = 'x^{frac(' + m + ',' + n + ')}', w = 'root(' + n + ', x^{' + m + '})', p = 'x^{frac(1,' + n + ')}', v = 'root(' + n + ', x)';
+      return [{ auftrag: 'Schreibe als Potenz.', qs: w, ss: [e] }, { auftrag: 'Schreibe mit Wurzel.', qs: e, ss: [w] }, { auftrag: 'Schreibe als Potenz.', qs: a + ' * ' + v, ss: [a + p] },
+        { auftrag: 'Schreibe mit Wurzel.', qs: a + 'x^{-frac(1,' + n + ')}', ss: ['frac(' + a + ', ' + p + ')', 'frac(' + a + ', ' + v + ')'] }][k % 4];
+    } },
+  kuerzen: { titel: 'Brüche kürzen', typ: 'T1', kurz: ['Kürzen heißt: Du teilst Zähler und Nenner durch dieselbe Zahl. Der Wert bleibt gleich.', 'Eine ganze Zahl multiplizierst du nur mit dem Zähler.'],
+    bsp: [{ auftrag: 'Multipliziere und kürze.', qs: '9 * frac(5, 6)', ss: ['frac(9 * 5, 6)', 'frac(45, 6)', 'frac(15, 2)'], satz: ['Multipliziere die $9$ mit dem Zähler.', 'Rechne den Zähler aus.', 'Teile Zähler und Nenner durch $3$.'] }],
+    ueben: function (R) { for (;;) { var a = R.int(2, 9), z = R.int(1, 7), n = R.int(3, 10), g = ggt(a * z, n); if (ggt(z, n) === 1 && g > 1 && g < n) return { auftrag: 'Multipliziere und kürze.', qs: a + ' * frac(' + z + ', ' + n + ')', ss: ['frac(' + a * z + ', ' + n + ')', 'frac(' + a * z / g + ', ' + n / g + ')'] }; } } },
+  nenner: { titel: 'Gemeinsamer Nenner', typ: 'T1', kurz: ['Brüche kannst du erst addieren oder subtrahieren, wenn sie denselben Nenner haben.', 'Erweitere dazu beide Brüche. Rechne danach nur mit den Zählern.'],
+    bsp: [{ auftrag: 'Berechne.', qs: 'frac(3, 4) - frac(2, 5)', ss: ['frac(15, 20) - frac(8, 20)', 'frac(7, 20)'], satz: ['Der gemeinsame Nenner ist $20$. Erweitere den ersten Bruch mit $5$ und den zweiten mit $4$.', 'Subtrahiere die Zähler. Der Nenner bleibt.'] },
+      { auftrag: 'Berechne.', qs: 'frac(5, 6) - 2', ss: ['frac(5, 6) - frac(12, 6)', '-frac(7, 6)'], satz: ['Schreibe die $2$ als Bruch mit dem Nenner $6$.', 'Subtrahiere die Zähler.'] }],
+    ueben: function (R) { for (;;) { var a = R.int(1, 5), b = R.int(2, 7), c = R.int(1, 5), e = R.int(2, 7), z = a * e - c * b; if (a < b && c < e && ggt(a, b) === 1 && ggt(c, e) === 1 && ggt(b, e) === 1 && z && ggt(z, b * e) === 1) return { auftrag: 'Berechne.', qs: 'frac(' + a + ', ' + b + ') - frac(' + c + ', ' + e + ')', ss: ['frac(' + a * e + ', ' + b * e + ') - frac(' + c * b + ', ' + b * e + ')', (z < 0 ? '-' : '') + 'frac(' + Math.abs(z) + ', ' + b * e + ')'] }; } } },
+  nennerx: { titel: 'Gemeinsamer Nenner', typ: 'T1', kurz: ['Brüche kannst du erst subtrahieren, wenn sie denselben Nenner haben.', 'Multipliziere die beiden Nenner miteinander. Das ist immer ein gemeinsamer Nenner. Jeder Zähler wird dabei mit dem anderen Nenner multipliziert.'],
+    bsp: [{ auftrag: 'Schreibe als einen Bruch.', qs: 'frac(1, x) - frac(1, 3)', ss: ['frac(3, 3x) - frac(x, 3x)', 'frac(3 - x, 3x)'], satz: ['Der gemeinsame Nenner ist $3x$. Erweitere den ersten Bruch mit $3$ und den zweiten mit $x$.', 'Subtrahiere die Zähler. Der Nenner bleibt.'] }],
+    ueben: function (R) { var a = R.int(2, 9), n = R.int(2, 9); return { auftrag: 'Schreibe als einen Bruch.', qs: 'frac(' + a + ', x) - frac(1, ' + n + ')', ss: ['frac(' + a * n + ', ' + n + 'x) - frac(x, ' + n + 'x)', 'frac(' + a * n + ' - x, ' + n + 'x)'] }; } },
+  binom: { titel: 'Klammer mit Quadrat auflösen', typ: 'T6', kurz: ['Hier hilft die erste binomische Formel: $(a+b)^2=a^2+2ab+b^2$.', 'Steht ein Minus in der Klammer, gilt $(a-b)^2=a^2-2ab+b^2$.'],
+    bsp: [{ auftrag: 'Löse die Klammer auf.', qs: '(10 + x)^{2}', ss: ['10^{2} + 2 * 10 * x + x^{2}', '100 + 20x + x^{2}'], satz: ['Setze $a=10$ und $b=x$ in die Formel ein.', 'Rechne aus. Der mittlere Summand gehört immer dazu.'] }],
+    ueben: function (R) { var a = R.int(2, 9), m = R.f() < .4, z = m ? ' - ' : ' + '; return { auftrag: 'Löse die Klammer auf.', qs: '(' + a + z + 'x)^{2}', ss: [a + '^{2}' + z + '2 * ' + a + ' * x + x^{2}', a * a + z + 2 * a + 'x + x^{2}'] }; } },
+  binom3: { titel: 'Dritte binomische Formel', typ: 'T7', kurz: ['Zwei Quadrate mit Minus dazwischen lassen sich als Produkt schreiben: $a^2-b^2=(a+b)\\cdot (a-b)$.'],
+    bsp: [{ auftrag: 'Schreibe als Produkt.', qs: 'x^{2} - 49', ss: ['x^{2} - 7^{2}', '(x + 7)(x - 7)'], satz: ['Schreibe $49$ als Quadrat.', 'Setze $a=x$ und $b=7$ in die Formel ein.'] }],
+    ueben: function (R) { var a = R.pick([2, 3, 4, 5, 6, 8, 9, 10]); return { auftrag: 'Schreibe als Produkt.', qs: 'x^{2} - ' + a * a, ss: ['x^{2} - ' + a + '^{2}', '(x + ' + a + ')(x - ' + a + ')'] }; } },
+  ausklammern: { titel: 'Ausklammern', typ: 'T5', d: 1, kurz: ['Ausklammern ist das Gegenteil von Ausmultiplizieren. Was in jedem Summanden als Faktor steckt, kommt vor die Klammer.', 'In der Klammer steht, was übrig bleibt.'],
+    bsp: [{ auftrag: 'Klammere aus.', qs: '7x + x^{2}', ss: ['x * 7 + x * x', 'x * (7 + x)'], satz: ['In beiden Summanden steckt der Faktor $x$.', 'Schreibe $x$ vor die Klammer.'] },
+      { auftrag: 'Klammere aus.', qs: '6x^{3} - 54x', ss: ['6x * x^{2} - 6x * 9', '6x * (x^{2} - 9)'], satz: ['In beiden Summanden steckt der Faktor $6x$.', 'Schreibe $6x$ vor die Klammer.'] }],
+    ueben: function (R, k) {
+      var a = R.int(2, 9), b = R.int(2, 9), z = R.sign() < 0 ? ' - ' : ' + ';
+      return k % 2 ? { auftrag: 'Klammere aus.', qs: a + 'x^{3}' + z + a * b + 'x', ss: [a + 'x * x^{2}' + z + a + 'x * ' + b, a + 'x * (x^{2}' + z + b + ')'] } : { auftrag: 'Klammere aus.', qs: a + 'x' + z + 'x^{2}', ss: ['x * ' + a + z + 'x * x', 'x * (' + a + z + 'x)'] };
+    } },
+  einsetzen: { titel: 'Negative Zahlen einsetzen', typ: 'T13', kurz: ['Setzt du eine negative Zahl ein, kommt sie in Klammern. Sonst gehen Vorzeichen verloren.', 'Es gilt $(-3)^2=9$, denn Minus mal Minus ist Plus. Ohne Klammer gehört das Minus nicht zum Quadrat: $-3^2=-9$.'],
+    bsp: [{ auftrag: 'Setze $x=-5$ ein und berechne.', qs: 'x^{2} - 10x', env: { x: '-5' }, ss: ['(-5)^{2} - 10 * (-5)', '25 + 50', '75'], satz: ['Ersetze jedes $x$ durch $(-5)$.', 'Rechne erst das Quadrat und das Produkt aus.', 'Addiere.'] }],
+    ueben: function (R) { var x = -R.int(2, 6), a = R.pick([1, 2, 3]), b = nz(R, 6), A = a === 1 ? '' : a, q = a * x * x, r = b * x; return { auftrag: 'Setze $x=' + x + '$ ein und berechne.', qs: A + 'x^{2}' + glied(b), env: { x: String(x) }, ss: [(a === 1 ? '' : a + ' * ') + '(' + x + ')^{2}' + pm(b) + ' * (' + x + ')', q + pm(r), String(q + r)] }; } },
+  steigung: { titel: 'Steigung aus zwei Punkten', blatt: [7, '219690'], kurz: ['Für die Steigung einer Geraden teilst du den Unterschied der y-Werte durch den Unterschied der x-Werte: $m=\\frac{y_2-y_1}{x_2-x_1}$.', 'Ziehe oben und unten in derselben Reihenfolge ab.'],
+    bsp: [steig(-1, 6, 2, -3)], ueben: function (R) { for (;;) { var a = R.int(-5, 4), n = R.int(1, 5), m = nz(R, 4), b = R.int(-6, 6); if (Math.abs(b + m * n) < 12) { var s = steig(a, b, a + n, b + m * n); delete s.satz; return s; } } } },
+  nberechnen: { titel: 'Den y-Achsenabschnitt n berechnen', blatt: [7, '229638'], kurz: ['Kennst du die Steigung $m$ und einen Punkt der Geraden, fehlt in $y=mx+n$ nur noch $n$.', 'Setze $m$ und die Koordinaten des Punkts ein. Löse dann nach $n$ auf.'],
+    bsp: [gerade(3, 5, 7)], ueben: function (R) { for (;;) { var m = nz(R, 5), x = nz(R, 5), y = R.int(-9, 9), g = gerade(m, x, y); if (Math.abs(m) > 1 && y !== m * x) { delete g.satz; return g; } } } },
+  linear: { titel: 'Lineare Gleichung lösen', blatt: [7, '120210'], kurz: ['Bringe zuerst die Zahl ohne $x$ auf die andere Seite. Teile danach durch die Zahl vor $x$.', 'Rechne auf beiden Seiten immer dasselbe.'],
+    bsp: [lin(3, -5, 7)], ueben: function (R) { for (;;) { var a = R.int(2, 6), b = nz(R, 9), x = nz(R, 6), g = lin(a, b, a * x + b); if (Math.abs(a * x + b) < 30) { delete g.satz; return g; } } } },
+  quadrat: { titel: 'Gleichung mit x² lösen', blatt: [1, '285557'], kurz: ['Löse zuerst nach $x^2$ auf. Ziehe dann die Wurzel.', 'Es gibt zwei Lösungen, denn $3^2=9$ und $(-3)^2=9$. Steht rechts eine negative Zahl, gibt es keine Lösung.'],
+    bsp: [quad(5, -7)], ueben: function (R) { for (;;) { var g = quad(R.int(2, 6), R.int(2, 9)); delete g.satz; return g; } } },
+  nullprodukt: { titel: 'Satz vom Nullprodukt', blatt: [1, '142781'], kurz: ['Ein Produkt ist genau dann $0$, wenn mindestens ein Faktor $0$ ist.', 'Setze deshalb jeden Faktor einzeln gleich $0$. Ausmultiplizieren brauchst du nicht.'],
+    bsp: [produkt(-7, 9)], ueben: function (R) { for (;;) { var a = nz(R, 9), b = nz(R, 9); if (a !== b) { var g = produkt(a, b); delete g.satz; return g; } } } }
 };
-var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x}=x^{\\frac{1}{n}}'], ['Exponent Null', 'x^0=1']];
+var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x^m}=x^{\\frac{m}{n}}'], ['Exponent Null', 'x^0=1']];
 
 /* Übung Nr. k; nie derselbe Term wie in der Aufgabe, von der man kommt */
 var glatt = function (s) { return s.replace(/\\cdot|\\left|\\right|[\s{}]/g, ''); };
 function uebung(name, seed, k, aufgabe) {
-  var R = TT.makeRng(seed), a = glatt(aufgabe || ''), u;
-  do u = KARTEN[name].ueben(R, k); while (a.indexOf(glatt(TT.tex(u.qs))) >= 0);
+  var R = TT.makeRng(seed), a = glatt(aufgabe || ''), u, t;
+  do { u = KARTEN[name].ueben(R, k); t = glatt(u.gl ? u.gl.replace('=0', '') : u.qs ? TT.tex(u.qs) : u.auftrag); } while (a.indexOf(t) >= 0);
   return u;
 }
-/* Blattnummer im Thema Terme: nur dieser Aufgabentyp, Basis, vier Aufgaben a) bis d) (Kodierung in themen/terme/gen.js, der Test vergleicht) */
-function blattNr(name, seed) { return String((433 + TT.TIDX[KARTEN[name].typ] * 24) * 1225 + seed % 1225).padStart(6, '0'); }
+/* Blattnummer im Thema Terme: nur dieser Aufgabentyp, vier Aufgaben a) bis d) (Kodierung in themen/terme/gen.js, der Test vergleicht) */
+function blattNr(name, seed) { return String((433 + TT.TIDX[KARTEN[name].typ] * 24 + (KARTEN[name].d || 0) * 8) * 1225 + seed % 1225).padStart(6, '0'); }
 
-/* Erstes passendes Wort im fertigen HTML unterstreichen */
-function link(html, v, typ) {
-  return v && v[typ] ? html.replace(v[typ].wort, function (w) { return '<span class="gw" data-gw="' + typ + '" role="button" tabindex="0" aria-haspopup="dialog">' + w + '</span>'; }) : html;
+/* Erstes passendes Wort im fertigen HTML unterstreichen; je Aufgabentyp eine Liste, höchstens ein Wort je Text */
+function link(html, v, typ, d) {
+  (v && v[typ] || []).some(function (e, i) {
+    var neu = e.karte(d) ? html.replace(e.wort, function (w) { return '<span class="gw" data-gw="' + typ + '.' + i + '" role="button" tabindex="0" aria-haspopup="dialog">' + w + '</span>'; }) : html, ja = neu !== html;
+    html = neu; return ja;
+  });
+  return html;
 }
 
 /* o: { v: Verweise des Themas, stufe(), KM, K, BASE, aufgabe(el): Text der Aufgabe } */
 function init(o) {
   var dlg = document.createElement('dialog'), name, k, seed = function () { return Math.floor(Math.random() * 1e6); };
   dlg.className = 'film out gwf'; dlg.setAttribute('aria-labelledby', 'gwT'); document.body.appendChild(dlg);
-  var zeilen = function (b) { return '<div class="sol">' + b.ss.map(function (z, i) { return '<div>' + o.K('=' + TT.tex(z)) + (b.satz ? '<small>' + o.KM(b.satz[i]) + '</small>' : '') + '</div>'; }).join('') + '</div>'; };
-  var term = function (b) { return '<p>' + b.auftrag + '</p><div class="gt">' + o.K(TT.tex(b.qs)) + '</div>'; };
+  var zeilen = function (b) { return '<div class="sol">' + (b.z || b.ss).map(function (z, i) { return '<div>' + o.K(b.z ? z : (!i && b.vor || '') + '=' + TT.tex(z)) + (b.satz ? '<small>' + o.KM(b.satz[i]) + '</small>' : '') + '</div>'; }).join('') + '</div>'; };
+  var term = function (b) { return '<p>' + o.KM(b.auftrag) + '</p>' + (b.gl || b.qs ? '<div class="gt">' + o.K(b.gl || TT.tex(b.qs)) + '</div>' : ''); };
   var text = '';
   function neu() {
     var u = uebung(name, seed(), k++, text), e = dlg.querySelector('.gu');
     e.innerHTML = term(u) + '<div class="row"><button type="button" class="btn" data-g="l">Lösung zeigen</button> <button type="button" class="btn o" data-g="n">Neue Aufgabe</button></div><div class="gl" hidden>' + zeilen(u) + '</div>';
   }
   function open(el) {
-    name = o.v[el.dataset.gw].karte(o.stufe()); k = 0; text = o.aufgabe(el.dataset.gw);
-    var c = KARTEN[name], t = MTC.thema(2);
+    var w = el.dataset.gw.split('.'); name = o.v[w[0]][+w[1]].karte(o.stufe()); k = 0; text = o.aufgabe(w[0]);
+    var c = KARTEN[name], b = c.blatt || [2, blattNr(name, seed())], t = MTC.thema(b[0]);
     dlg.innerHTML = '<div class="fi"><div class="fh"><h4 id="gwT">' + c.titel + '</h4><button type="button" class="btn o fx">Zurück zur Aufgabe</button></div>'
       + c.kurz.map(function (s) { return '<p>' + o.KM(s) + '</p>'; }).join('')
       + (c.gesetze ? '<details><summary>Alle Potenzgesetze</summary><dl>' + GESETZE.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + o.K(g[1]) + '</dd></div>'; }).join('') + '</dl></details>' : '')
       + '<h4>' + (c.bsp.length > 1 ? 'Beispiele' : 'Beispiel') + '</h4>' + c.bsp.map(function (b) { return term(b) + zeilen(b); }).join('')
       + '<h4>Selbst üben</h4><div class="gu"></div>'
-      + '<p class="gb"><a target="_blank" rel="noopener" href="' + MTC.themaUrl(o.BASE, t, MTC.fmtNr(2, blattNr(name, seed()), t.version)) + '">Ganzes Übungsblatt dazu öffnen</a> (neuer Tab)</p></div>';
+      + '<p class="gb"><a target="_blank" rel="noopener" href="' + MTC.themaUrl(o.BASE, t, MTC.fmtNr(b[0], b[1], t.version)) + '">Ganzes Übungsblatt dazu öffnen</a> (neuer Tab)</p></div>';
     neu(); dlg.showModal(); dlg.scrollTop = 0;
   }
   dlg.onclick = function (e) {

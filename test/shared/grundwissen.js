@@ -1,24 +1,54 @@
 // Grundfertigkeiten zum Nachschlagen: jede Zeile nachrechnen, Verweise treffen, Blattnummern stimmen
-const assert=require('node:assert/strict');
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const W=require('../../src/shared/grundwissen.js'),TT=require('../../src/shared/terme.js');
 const V=require('../../src/themen/ableitungen/grundwissen.js'),A=require('../../src/themen/ableitungen/gen.js'),T=require('../../src/themen/terme/gen.js');
+const KASTEN=Function(fs.readFileSync(path.join(__dirname,'../../src/themen/ableitungen/kasten.js'),'utf8')+';return KASTEN')();
 module.exports=()=>{
-  let count=0;const glatt=s=>s.replace(/\\cdot|[\s{}]/g,'');
-  const pruef=b=>{count++;assert.equal(TT.check(b),'',b.qs);assert.ok(!/undefined|NaN|\+ -/.test(b.qs+b.ss.join()),b.qs)};
-  for(const [n,c] of Object.entries(W.KARTEN)){
-    for(const b of c.bsp){pruef(b);assert.equal(b.satz.length,b.ss.length,n)}
-    for(let i=0;i<400;i++)pruef(W.uebung(n,i,i));
-    const s=T.decode(W.blattNr(n,1230));count++;assert.deepEqual([s.ty,s.d,s.tp,s.c,s.seed],[+c.typ.slice(1),0,1,0,5]);
-  }
-  for(const [typ,v] of Object.entries(V))for(let d=0;d<3;d++){
-    const n=v.karte(d),c=W.KARTEN[n];assert.ok(c,typ+d);
-    assert.ok(A.byId[typ].tip.match(v.wort),'Tipp '+typ);
-    for(let i=0;i<300;i++){
-      const t=A.oneTask(typ,d,i);count++;
-      if(typ!=='D56'||d<2)assert.equal((W.link(t.q,V,typ).match(/class="gw"/g)||[]).length,1,t.q);
-      for(const b of c.bsp.concat(W.uebung(n,i,i,t.q)))assert.ok(!glatt(t.q).includes(glatt(TT.tex(b.qs))),'verrät die Aufgabe: '+t.q);
+  let count=0;const glatt=s=>s.replace(/\\cdot|[\s{}]/g,''),nah=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' ≠ '+b);
+  // Gleichungszeile „links=rechts | Schritt“ als Differenz an einer Stelle
+  const seite=(t,x,y,n)=>Function('x','y','n','return '+t.replace(/\\cdot/g,'*').replace(/\^2/g,'**2').replace(/(\d|\))(?=[a-z(])/g,'$1*').replace(/(\d+)\*\(/g,'$1*('))(x,y,n);
+  const pruef=b=>{
+    count++;const alles=JSON.stringify(b);assert.ok(!/undefined|NaN|\+ -|\+-|--/.test(alles),alles);
+    if(b.satz)assert.equal(b.satz.length,(b.z||b.ss).length,alles);
+    if(b.z){
+      for(const x of b.x){
+        nah(b.wert(x),0);const rein=b.z.map(z=>z.replace(/\\quad.*/,''));
+        for(const z of rein){
+          if(/x_1|text/.test(z)||z.startsWith('y='))continue;
+          const [l,r]=z.split('=');nah(seite(l,x,0,x),seite(r,x,0,x));
+        }
+        assert.ok(rein.at(-1).split(',\\; ').some(s=>+s.split('=')[1]===x),alles);
+      }
+      if(b.gl&&!b.gl.includes('cdot'))for(const x of b.x)nah(seite(b.gl.split('=')[0],x),+b.gl.split('=')[1]);
+      return;
     }
+    if(b.punkte){const [x,y,u,v]=b.punkte;assert.ok(b.auftrag.includes(`P(${x}|${y})`)&&b.auftrag.includes(`Q(${u}|${v})`));for(const s of b.ss)nah(TT.val(s,{}),(v-y)/(u-x));return}
+    assert.equal(TT.check(b),'',b.qs);
+    if(b.env)assert.ok(b.auftrag.includes('x='+b.env.x+'$'));
+  };
+  for(const [n,c] of Object.entries(W.KARTEN)){
+    c.bsp.forEach(pruef);for(let i=0;i<400;i++)pruef(W.uebung(n,i,i));
+    count++;
+    if(c.typ){const s=T.decode(W.blattNr(n,1230));assert.deepEqual([s.ty,s.d,s.tp,s.c,s.seed],[+c.typ.slice(1),c.d||0,1,0,5])}
+    else if(c.blatt[0]===7){const M=require('../../src/themen/lineare-funktionen/gen.js'),s=M.decode(c.blatt[1]);assert.equal(M.types.find(t=>t.choice===s.choice).id,{steigung:'LF32',nberechnen:'LF45',linear:'LF21'}[n])}
+    else assert.equal(require('../../src/themen/gleichungen/gen.js').decode(c.blatt[1]).v,{nullprodukt:1,quadrat:2}[n]);
   }
-  assert.equal(W.link('Multipliziere zuerst aus.',V,'D35'),'Multipliziere zuerst aus.');
+  const benutzt=new Set();
+  for(const [typ,l] of Object.entries(V))for(const [i,e] of l.entries()){
+    let trifft=0;
+    for(let d=0;d<3;d++){
+      const n=e.karte(d);if(!n)continue;const c=W.KARTEN[n];assert.ok(c,typ+d);benutzt.add(n);
+      const texte=[...KASTEN[typ](d),A.byId[typ].tip,A.byId[typ].trap];
+      for(let s=0;s<200;s++){
+        const t=A.oneTask(typ,d,s);count++;if(!s)texte.push(t.q);
+        for(const b of c.bsp.concat(W.uebung(n,s,s,t.q)))assert.ok(!glatt(t.q).includes(glatt(b.gl?b.gl.replace('=0',''):b.qs?TT.tex(b.qs):b.auftrag)),'verrät die Aufgabe: '+t.q);
+      }
+      for(const x of texte){const g=(W.link(x,V,typ,d).match(/data-gw="[^"]+"/g)||[]);assert.ok(g.length<2,x);if(g[0]===`data-gw="${typ}.${i}"`)trifft++}
+    }
+    assert.ok(trifft,`${typ}: Verweis ${e.wort} kommt nirgends vor`);
+  }
+  for(const n in W.KARTEN)assert.ok(benutzt.has(n),'Karte ohne Verweis: '+n);
+  for(const [typ,d] of [['D38',0],['D38',1],['D38',2],['D39',0],['D39',1],['D39',2],['D56',0],['D56',1]])assert.match(W.link(A.oneTask(typ,d,1).q,V,typ,d),/class="gw"/);
+  assert.equal(W.link('Multipliziere zuerst aus.',V,'D35',1),'Multipliziere zuerst aus.');
   return {name:'Grundfertigkeiten',count,bad:0};
 };

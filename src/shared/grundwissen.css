@@ -11,7 +11,8 @@
 @media screen and (max-width:900px){#pages .auf .gw::after,#pages .tq .gw::after{inset:-22px -10px}}   /* Blatt ist dort stark verkleinert */
 .film.gwf{width:min(600px,96vw);margin:auto}
 .gwf p{margin:6px 0}.gwf .fh h4{margin:4px 0}.gwf .fi>h4{margin-top:16px;padding-top:12px;border-top:1px solid #d8dde6}
-.gwf .gt{margin:8px 0;font-size:1.1em;overflow-x:auto;overflow-y:hidden}
+.gwf .gt{margin:0;padding:10px 2px 12px;font-size:1.2em;overflow-x:auto;overflow-y:hidden}
+.gwf .sol{font-size:1.1em;padding:4px 0 6px}.gwf .sol>div{padding:3px 0}
 .gwf .sol small{display:block;color:#4a5262;font-size:15px;margin:1px 0 8px}
 .gwf .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .gwf .gl{border-left:3px solid #2d69af;padding-left:10px}

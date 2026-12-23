@@ -114,7 +114,7 @@ const title=()=>single()?.name||MT.blocks[st.choice];
 /*@include themen/ableitungen/kasten.js*/
 /*@include themen/ableitungen/grundwissen.js*/
 /* Grundfertigkeiten im fertigen HTML anklickbar machen */
-function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ)}
+function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ,st.d)}
 /*@include shared/kasten.js*/
 function controls(){
   const da=MT.blocks.map((n,i)=>[i,n]).filter(([i])=>MT.types.some(t=>t.block===i));   // nur gebaute Bereiche

@@ -29,7 +29,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Ableitungen: Bereich Produkt- und Kettenregel (D48, D49, D51), damit ist der Kern vollständig (22.12.2026)
 - [ ] **(P)** Alle Bereiche der Ableitungen im Prüfbereich durchsehen
 - [x] Probe Grundfertigkeiten nachschlagen: „Ausmultiplizieren“ und „Potenzgesetze“ bei D38, D39 und D56 anklickbar (23.12.2026)
-- [ ] **(P)** Probe ansehen und entscheiden, ob weitere Begriffe (Ausklammern, binomische Formeln, pq-Formel, Steigung aus zwei Punkten) und andere Themen folgen
+- [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)
+- [ ] **(P)** Ableitungen: Aufgaben mit allgemeinen Wurzeln ableiten, z. B. f(x) = ∛(x²)? Steht noch nicht im Katalog, Stufen müsste Paul freigeben
+- [ ] **(P)** Grundfertigkeiten nachschlagen: Soll es das auch in den anderen Themen geben?
 - [ ] Ableitungen: nach Pauls Durchsicht Zusatz auswählen, dazu Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen. D74 „Tangente nachweisen“ vorher neu überlegen
 - [x] **Lineare Funktionen, Kern gebaut** (22.12.2026) · Klasse 8, #7: 25 Kerntypen in je drei Stufen mit eigener Seite, Kasten, Hilfe, Animationen und Test, im Prüfbereich angeschlossen. 18 Experte mit vier Hilfen. Ältere Nummern #7 zeigen andere Blätter, das Thema ist nicht eingefroren.
 - [ ] **(P)** Lineare Funktionen Klasse 8 im Prüfbereich durchsehen (75 Stufen)
