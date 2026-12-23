@@ -1890,7 +1890,13 @@ function wechsel(groups, y, nurF) {
   });
 }
 
-return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* Beginnt eine Aufgabe mit der Funktion, steht davor „Gegeben ist“ und der Auftrag in einer neuen Zeile (Paul, 23.12.2026) */
+function gegeben(q) {
+  var F = '(\\$[fg]\\(x\\) ?=[^$]*\\$)', m = new RegExp('^' + F + '(?:(?:, | und |\\n)' + F + ')?(?:\\. |\\.?\\n)').exec(q);
+  return m ? (m[2] ? 'Gegeben sind ' + m[1] + ' und ' + m[2] : 'Gegeben ist ' + m[1]) + '.\n' + q.slice(m[0].length) : q;
+}
+
+return { gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

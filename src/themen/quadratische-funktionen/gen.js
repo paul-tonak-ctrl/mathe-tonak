@@ -647,6 +647,7 @@ const NAME1={A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mi
 // Aus der Auswahl genommen (Paul, 22.12.2026). Generator und Blattnummern bleiben gültig, deshalb hier nicht löschen.
 for(const id of ['A07'])byId[id].aus=true;
 const allTypes=types;
+const heute=t=>({...t,q:TT.gegeben(t.q)});       // nur aktuelle Version, Blätter der Version 1 bleiben gleich
 function makeSheet(s){
   const v1=!!s.previous,types=v1?alt:allTypes;
   // Eigene Auswahl: jeder Typ mindestens einmal
@@ -693,7 +694,7 @@ function makeSheet(s){
         if(t.graph?.mode==='draw')fn='f'+[Math.abs(t.giv.a),t.giv.d,t.giv.e];else fn=null;
         if(!seen.has(key)&&(!fn||j>60||!seen.has(fn)))break;
       }
-      seen.add(key);if(fn)seen.add(fn);items.push(t);
+      seen.add(key);if(fn)seen.add(fn);items.push(v1?t:heute(t));
     }
     groups.push({typ,items,title:intro?'Vom Term zur Anwendung':v1&&NAME1[typ]||type.name});
   }
@@ -702,6 +703,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,ANWENDUNG,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
+return {previous,types,byId,blocks,ANWENDUNG,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>heute(task(TT.makeRng(seed),typ,l,tr,seed%2)),N,pqText};
 })();
 if(typeof module!=='undefined')module.exports=MT;

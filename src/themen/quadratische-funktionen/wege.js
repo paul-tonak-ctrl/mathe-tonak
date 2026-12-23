@@ -42,7 +42,7 @@ function typZeig(){
   const b=MT.byId[vT],d=MTV.stufe(vT,st.d),k=KASTEN[vT],s=typeof k==='function'?k(d,st.tr):k,f=filmOf(vt),tippt=!!MTQ.TYP[vT];
   const knoepfe=kern=>MTV.typen(vB).filter(id=>MT.byId[id].kern===kern).map(id=>`<button type="button" data-t="${id}" aria-pressed="${id===vT}">${KM(MT.byId[id].name)}</button>`).join('');
   $('ve').innerHTML=`<h2>${esc(MT.blocks[vB])}</h2><div class="seg" role="group" aria-label="Aufgabentyp">${knoepfe(true)}</div>${knoepfe(false)&&`<details class="fein"${b.kern?'':' open'}><summary>Weitere Aufgaben</summary><div class="seg" role="group" aria-label="Weitere Aufgaben">${knoepfe(false)}</div></details>`}`+
-    `<h3>So gehst du vor</h3><ol>${s.map(x=>'<li>'+KM(x)+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(b.trap)}</div>`+
+    `<h3>So gehst du vor</h3><ol>${s.map(x=>'<li>'+zeilenKM(umbruch(x))+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(b.trap)}</div>`+
     (f<0?'':`<div class="ei-b"><button type="button" class="btn o" data-f="${f}">Animation ansehen: ${esc(films[f].textContent)}</button></div>`)+
     `<h3>Beispiel in Schritten</h3><div class="ei-t">${frage(aufgabentext(vt))}</div><div id="vS"></div>`+
     `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button>${tippt?'<button type="button" class="btn o" data-b="ueben">Am Bildschirm üben</button><button type="button" class="btn o" data-b="test">Test machen</button>':''}</div>`;

@@ -5,7 +5,7 @@ var KASTEN = {
   A02: ['$20\\,\\%$ mehr heißt $b=1+0{,}2=1{,}2$. $20\\,\\%$ weniger heißt $b=1-0{,}2=0{,}8$.', 'Schreibe die Prozentzahl dazu als Dezimalzahl.'],
   A03: ['Ziehe $1$ vom Wachstumsfaktor ab und multipliziere mit $100$. Das ist die Änderung in Prozent.', 'Wachstumsfaktor über $1$: Zunahme. Wachstumsfaktor unter $1$: Abnahme.'],
   A04: ['„Um $20\\,\\%$ steigen“ heißt mal $1{,}2$. „Auf $20\\,\\%$ sinken“ heißt mal $0{,}2$.', 'Bei „um“ rechnest du von $100\\,\\%$ aus, bei „auf“ steht der Anteil schon da.'],
-  A05: ['Kommt immer derselbe Betrag dazu, ist es linear. Ist es immer derselbe Anteil vom aktuellen Wert, ist es exponentiell.'],
+  A05: d => ['Kommt immer derselbe Betrag dazu, ist es linear. Ist es immer derselbe Anteil vom aktuellen Wert, ist es exponentiell.', ...(d === 2 ? ['Achte darauf, wovon die Prozente berechnet werden: Vom ursprünglichen Umfang ist es jeden Tag gleich viel, vom aktuellen Umfang jeden Tag mehr.'] : [])],
   A06: ['Immer dieselbe Differenz: linear. Immer derselbe Quotient: exponentiell.', 'Prüfe alle Schritte in der Tabelle, nicht nur den ersten.'],
   A07: ['Rechne vom ersten Wert aus: $f(x)=a\\cdot b^x$. Vergleiche jeden Wert mit der Tabelle.'],
   A08: ['Nächster Wert: alter Wert mal $b$. Direkter Term: Startwert mal $b$ hoch Anzahl der Runden.', 'Zähle die Runden ab dem Start.'],
@@ -45,7 +45,7 @@ var KASTEN = {
   F03: ['$b^x=y$ und $\\log_b(y)=x$ sagen dasselbe. Die Basis $b$ bleibt unten stehen.', 'Der Logarithmus ist der Exponent.'],
   F04: ['Frage dich: Basis hoch wie viel ergibt die Zahl in der Klammer?', 'Zahlen unter $1$ haben bei einer Basis über $1$ einen negativen Exponenten.'],
   F05: (d, tr) => tr ? ['$\\log_b(y)=\\frac{\\ln(y)}{\\ln(b)}$. Die Zahl in der Klammer steht oben, die Basis unten.', 'Runde erst ganz am Ende.'] : ['$\\log_b(y)=\\frac{\\log_g(y)}{\\log_g(b)}$ mit der neuen Basis $g$. Die Zahl in der Klammer steht oben, die alte Basis unten.', 'Beide Logarithmen gehen dann im Kopf.'],
-  F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$: $b$ hoch wie viel ergibt $z$?'],
-  G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$: $b$ hoch wie viel ergibt $z$?', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
+  F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“'],
+  G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
 };
 if (typeof module !== 'undefined') module.exports = KASTEN;

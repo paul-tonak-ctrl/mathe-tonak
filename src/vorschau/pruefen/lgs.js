@@ -19,7 +19,7 @@ return {
     return {aufgabe:system(t.q)+bild(t,false),
       loesung:bild(t,true)+solHTML(t.sol)+(fertig?`<div class="skz">${fertig.svg}</div>`:''),
       skizze:sk?`<div class="skz">${sk.svg}</div>${sk.text}`:'',
-      kasten:schritte(t).map(KM),tipp:KM(b.tip),achtung:KM(b.trap)};
+      kasten:schritte(t).map(zeilenKM),tipp:KM(b.tip),achtung:KM(b.trap)};
   },
   spur(id,d){
     const b=MT.byId[id],k=KASTEN[id],a=[b.tip,b.trap];

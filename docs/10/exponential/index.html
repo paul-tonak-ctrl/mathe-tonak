@@ -2190,7 +2190,13 @@ function wechsel(groups, y, nurF) {
   });
 }
 
-return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* Beginnt eine Aufgabe mit der Funktion, steht davor „Gegeben ist“ und der Auftrag in einer neuen Zeile (Paul, 23.12.2026) */
+function gegeben(q) {
+  var F = '(\\$[fg]\\(x\\) ?=[^$]*\\$)', m = new RegExp('^' + F + '(?:(?:, | und |\\n)' + F + ')?(?:\\. |\\.?\\n)').exec(q);
+  return m ? (m[2] ? 'Gegeben sind ' + m[1] + ' und ' + m[2] : 'Gegeben ist ' + m[1]) + '.\n' + q.slice(m[0].length) : q;
+}
+
+return { gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
@@ -2550,6 +2556,20 @@ add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den End
 const wort=x=>x.replace('die Gesamtfaktoren','die gesamten Wachstumsfaktoren').replace(/(^|[ („])Faktor(en)?(?![a-zäöü])/g,'$1Wachstumsfaktor$2');
 /* x ist die Zeit in Stunden, Tagen oder Jahren, nie „Schritte“ (Paul, 23.12.2026). Nur für die aktuelle Version, Blätter der Version 1 bleiben gleich. */
 const ZEIT={
+  /* Experte: beide Arten mit demselben Prozentsatz nebeneinander, sonst wäre die Hälfte der Aufgaben wie in Standard */
+  A05({l,ans,giv:{a,b}}){
+    if(l<2)return {};
+    const p=pct(100*(b-1)),d=round(a*(b-1)),[u,v]=ans[0]?['A','B']:['B','A'],art={[u]:'ursprünglichen',[v]:'aktuellen'},E=[a+2*d,round(a*b*b)];
+    return {q:`Die Archive A und B sind zu Beginn beide ${a}\u00a0MB groß. Archiv A wächst täglich um ${p} seines ${art.A} Umfangs, Archiv B täglich um ${p} seines ${art.B} Umfangs. Welches Archiv wächst linear, welches exponentiell? Begründe. Berechne für beide den Umfang nach zwei Tagen.`,
+      ans:[u,...E],sol:[`Archiv ${u} wächst linear, denn jeden Tag kommen ${num(d)} MB dazu.`,`Archiv ${v} wächst exponentiell, denn jeden Tag gilt der Faktor ${num(b)}.`,
+        `Archiv ${u}: `+calc(a+'+2'+mul+N(d),E[0])+' MB',`Archiv ${v}: `+calc(a+mul+exp(b,2),E[1])+' MB']};
+  },
+  /* Wozu die Tabelle gehört, steht immer dabei (Paul, 23.12.2026) */
+  E01:()=>({q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Bestimme die Funktionsgleichung und prüfe sie mit einem weiteren Wert aus der Tabelle.'}),
+  B01:()=>({q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Ergänze die fehlenden Werte.'}),
+  C03:({q})=>({q:q.replace('Ergänze die Tabelle. ','Ergänze die Wertetabelle zu dieser Funktion. ')}),
+  C04:({q})=>({q:q.replace(/Prüfe die Werte für (.*?) und berichtige sie, falls nötig\./,'Gehören die folgenden Werte für $1 zu dieser Funktion? Berichtige sie, falls nötig.')}),
+  I02:({q})=>({q:'Die Tabelle zeigt einen Bestand, der exponentiell wächst. '+q}),
   A09({q,sol,giv:{b,n}}){
     const v=100*(b**n-1),r=cents(v);
     return {q:q.replace('in jedem Schritt','jedes Jahr').replace(' Schritten ',' Jahren '),
@@ -2576,6 +2596,7 @@ const ZEIT={
 ZEIT.B03=ZEIT.B02;
 const heute=t=>{
   if(!t.context&&ZEIT[t.typ])t={...t,...ZEIT[t.typ](t)};
+  t={...t,q:TT.gegeben(t.q)};
   return byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
 };
 // Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
@@ -3201,11 +3222,11 @@ function makeSheet(s){
     for(let i=0;i<2;i++){
       let t,key;
       for(let j=0;j<160;j++){
-        t=task(R,typ,s.d,s.tr,i);
+        t=task(R,typ,s.d,s.tr,i);if(!s.previous)t=heute(t);
         key=JSON.stringify([t.q,t.table,t.graph]);
         if(!seen.has(key))break;
       }
-      seen.add(key);items.push(s.previous?t:heute(t));
+      seen.add(key);items.push(t);
     }
     groups.push({typ,items});
   }
@@ -3376,7 +3397,7 @@ var KASTEN = {
   A02: ['$20\\,\\%$ mehr heißt $b=1+0{,}2=1{,}2$. $20\\,\\%$ weniger heißt $b=1-0{,}2=0{,}8$.', 'Schreibe die Prozentzahl dazu als Dezimalzahl.'],
   A03: ['Ziehe $1$ vom Wachstumsfaktor ab und multipliziere mit $100$. Das ist die Änderung in Prozent.', 'Wachstumsfaktor über $1$: Zunahme. Wachstumsfaktor unter $1$: Abnahme.'],
   A04: ['„Um $20\\,\\%$ steigen“ heißt mal $1{,}2$. „Auf $20\\,\\%$ sinken“ heißt mal $0{,}2$.', 'Bei „um“ rechnest du von $100\\,\\%$ aus, bei „auf“ steht der Anteil schon da.'],
-  A05: ['Kommt immer derselbe Betrag dazu, ist es linear. Ist es immer derselbe Anteil vom aktuellen Wert, ist es exponentiell.'],
+  A05: d => ['Kommt immer derselbe Betrag dazu, ist es linear. Ist es immer derselbe Anteil vom aktuellen Wert, ist es exponentiell.', ...(d === 2 ? ['Achte darauf, wovon die Prozente berechnet werden: Vom ursprünglichen Umfang ist es jeden Tag gleich viel, vom aktuellen Umfang jeden Tag mehr.'] : [])],
   A06: ['Immer dieselbe Differenz: linear. Immer derselbe Quotient: exponentiell.', 'Prüfe alle Schritte in der Tabelle, nicht nur den ersten.'],
   A07: ['Rechne vom ersten Wert aus: $f(x)=a\\cdot b^x$. Vergleiche jeden Wert mit der Tabelle.'],
   A08: ['Nächster Wert: alter Wert mal $b$. Direkter Term: Startwert mal $b$ hoch Anzahl der Runden.', 'Zähle die Runden ab dem Start.'],
@@ -3416,8 +3437,8 @@ var KASTEN = {
   F03: ['$b^x=y$ und $\\log_b(y)=x$ sagen dasselbe. Die Basis $b$ bleibt unten stehen.', 'Der Logarithmus ist der Exponent.'],
   F04: ['Frage dich: Basis hoch wie viel ergibt die Zahl in der Klammer?', 'Zahlen unter $1$ haben bei einer Basis über $1$ einen negativen Exponenten.'],
   F05: (d, tr) => tr ? ['$\\log_b(y)=\\frac{\\ln(y)}{\\ln(b)}$. Die Zahl in der Klammer steht oben, die Basis unten.', 'Runde erst ganz am Ende.'] : ['$\\log_b(y)=\\frac{\\log_g(y)}{\\log_g(b)}$ mit der neuen Basis $g$. Die Zahl in der Klammer steht oben, die alte Basis unten.', 'Beide Logarithmen gehen dann im Kopf.'],
-  F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$: $b$ hoch wie viel ergibt $z$?'],
-  G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$: $b$ hoch wie viel ergibt $z$?', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
+  F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“'],
+  G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
 };
 if (typeof module !== 'undefined') module.exports = KASTEN;
 for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
@@ -3445,15 +3466,19 @@ function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ,st.d,st.tr)}
    Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
    Hat die Seite verweis(html, typ), werden darin Grundfertigkeiten anklickbar (shared/grundwissen.js).
    Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
+/* Nach einer Formel beginnt der nächste Satz in einer neuen Zeile, sonst verschwimmen beide (Paul, 23.12.2026).
+   Ausnahme: kurze Angaben wie x = 0. */
+const umbruch=s=>s.replace(/\$([^$]+)\$([.:]) (?=\S)/g,(m,f,z)=>/=|\\log/.test(f)&&!/^\w=\w$/.test(f)?'$'+f+'$'+z+'\n':m);
+const zeilenKM=s=>s.split('\n').map(KM).join('<br>');
 function schritte(t){
   const k=KASTEN[t.typ],s=typeof k==='function'?k(st.d,st.tr):k;
-  return t.y?s.map(MTT.yText):s;
+  return (t.y?s.map(MTT.yText):s).map(umbruch);
 }
 function kastenHTML(){
   const gs=sheet.groups,typen=new Set(gs.flatMap(g=>g.items.map(t=>t.typ)));
   const kopf=g=>schritte(g.items.find(t=>t.typ===g.typ)||g.items[0]);
   const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0],g.typ]);
-  const mit=(s,typ)=>typeof verweis==='function'?verweis(KM(s),typ||[...typen][0]):KM(s);
+  const mit=(s,typ)=>typeof verweis==='function'?verweis(zeilenKM(s),typ||[...typen][0]):zeilenKM(s);
   if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
   return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s,typ])=>`<div>${a?`<b>${a}</b> `:''}${mit(s,typ)}</div>`).join('')}</div>`;
 }

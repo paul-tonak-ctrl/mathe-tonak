@@ -111,7 +111,7 @@ const P = {
 };
 /* Fehler finden: Zeilen lesen, erste Zeile suchen, die mit der wahren Lösung nicht stimmt; danach muss folgerichtig weitergerechnet sein */
 function fehler(t) {
-  const L = t.q.split('\n'), Z = L.slice(1).map((s, i) => { const m = /^\((\d)\) \$(.*)\$$/.exec(s); if (!m || +m[1] !== i + 1) throw new Error('Zeile nicht nummeriert: ' + s); return m[2].split(' = '); }), kopf = L[0];
+  const L = t.q.replace(/^(Gegeben ist .*)\n/, '$1 ').split('\n'), Z = L.slice(1).map((s, i) => { const m = /^\((\d)\) \$(.*)\$$/.exec(s); if (!m || +m[1] !== i + 1) throw new Error('Zeile nicht nummeriert: ' + s); return m[2].split(' = '); }), kopf = L[0];
   const pk = Object.fromEntries([...kopf.matchAll(new RegExp('([A-Z])\\((' + ZAHL + ')\\|\\{?(' + ZAHL + ')\\}?\\)', 'g'))].map(m => [m[1], [num(m[2]), num(m[3])]]));
   const R = t.sol.filter(r => r.t === 'row'), ende = num(R[R.length - 1].r.split(' = ').pop()); let falsch, wurzel;
   if (t.v === 'steigung') {

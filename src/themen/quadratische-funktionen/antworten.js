@@ -54,7 +54,7 @@ var TYP = {
   B06: { block: 2, felder: T, soll: T_, fehler: FT },
   A08: { block: 3, felder: function (t) { return [Z('f(' + de(t.giv.x) + ') = ', '', 'der Funktionswert')]; }, soll: function (t) { return [t.ans.y]; }, fehler: function (t) { return { werte: rechenfehler(t.giv, [t.giv.x]) }; } },
   A09: { block: 3, felder: function (t) { var m = t.ans.matches; return m.length < 2 && m[0].length < 2 ? [W('P ', LIEGT, 'die Antwort')] : m.reduce(function (l, z, i) { return l.concat(z.map(function (_, j) { return W('Graph von ' + 'fg'[j] + ': ' + 'PQ'[i] + ' ', LIEGT, 'PQ'[i] + ' bei ' + 'fg'[j]); })); }, []); },
-    q: function (t) { var l = t.q.split('\n'), p = l.pop().replace(/^.*?von /, '').replace(/\.$/, ''); return l.join('\n') + '\n' + (l.length > 1 ? 'Prüfe, ob ' + p + ' auf den Graphen liegen.' : 'Liegt ' + p + ' auf dem Graphen?'); },
+    q: function (t) { var l = t.q.split('\n'), p = l.pop().replace(/^.*?von /, '').replace(/\.$/, ''); return l.join('\n') + '\n' + (/^Gegeben sind/.test(l[0]) ? 'Prüfe, ob ' + p + ' auf den Graphen liegen.' : 'Liegt ' + p + ' auf dem Graphen?'); },
     soll: function (t) { return t.ans.matches.reduce(function (l, m) { return l.concat(m); }, []).map(function (b) { return LIEGT[b ? 0 : 1]; }); } },
   B07: { block: 3, felder: function () { return P('S', 'S').concat([Z('Symmetrieachse: x = ', '', 'die Symmetrieachse')]); }, soll: function (t) { return [t.ans.d, t.ans.e, t.ans.d]; },
     fehler: function (t) { var d = t.ans.d, e = t.ans.e; return { werte: [['dvorz', 0, -d], ['dvorz', 2, -d], ['innen', 0, 2 * d], ['innen', 0, -2 * d], ['evorz', 1, -e], ['tausch', 0, e], ['achse', 2, e]] }; } },

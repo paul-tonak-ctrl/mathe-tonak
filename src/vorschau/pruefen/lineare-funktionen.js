@@ -14,7 +14,7 @@ return {
     st={d};
     const t=MT.oneTask(id,d,zufall),b=MT.byId[id];
     return {aufgabe:text(t.q)+picture(t,false),loesung:picture(t,true)+solHTML(t.sol),
-      kasten:schritte(t).map(KM),tipp:t.hilfen?t.hilfen.map((h,i)=>'<b>Hilfe '+(i+1)+':</b> '+KM(h)).join('<br>'):KM(b.tip),achtung:KM(b.trap)};
+      kasten:schritte(t).map(zeilenKM),tipp:t.hilfen?t.hilfen.map((h,i)=>'<b>Hilfe '+(i+1)+':</b> '+KM(h)).join('<br>'):KM(b.tip),achtung:KM(b.trap)};
   },
   spur(id,d){
     const b=MT.byId[id],k=KASTEN[id],a=[b.tip,b.trap,typeof k==='function'?k(d):k];

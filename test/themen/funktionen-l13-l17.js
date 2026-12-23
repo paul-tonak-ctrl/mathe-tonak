@@ -97,7 +97,7 @@ const V = {
     }
     const [m, n] = lin(t.q), f = x => m * x + n, Z = numsIn(t.q.split('$').slice(2).join('$').replace(/^/, '$').replace(/^\$/, ''));
     if (t.k === 0) { const x = num(/Berechne \$f\((.*?)\)/.exec(t.q)[1]); weg(t, { f }); if (!near(letzterWert(t), f(x))) err(t, 'Funktionswert falsch'); return; }
-    const x = letzterWert(t), ziel = t.d === 2 ? 2 * f(num(/Stelle \$x = (.*?)\$/.exec(t.q)[1])) : num(/ist \$f\(x\) = (.*?)\$/.exec(t.q)[1]);
+    const x = letzterWert(t), ziel = t.d === 2 ? 2 * f(num(/Stelle \$x = (.*?)\$/.exec(t.q)[1])) : num(/\$ ist \$f\(x\) = (.*?)\$/.exec(t.q)[1]);
     weg(t, { x, f }); if (!near(f(x), ziel)) err(t, 'Stelle falsch');
   },
   L13tabelle(t) {

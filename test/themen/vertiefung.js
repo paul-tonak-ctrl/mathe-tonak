@@ -62,6 +62,9 @@ function gleichungen(sol,xs){
   return n;
 }
 function check(t,quad){
+  // Beginnt die Aufgabe mit der Funktion, steht „Gegeben ist“ davor und der Auftrag in einer neuen Zeile. Zum Nachrechnen wieder nur die Gleichungen.
+  assert(!/^\$(?:[fg]\(x\)|y)=[^$]*\$(?:\.|\n|, \$g)/.test(t.q),'„Gegeben ist“ fehlt: '+t.q);
+  t={...t,q:t.q.replace(/^Gegeben ist (\$[^$]+\$)\.\n/,'$1\n').replace(/^Gegeben sind (\$[^$]+\$) und (\$[^$]+\$)\.\n/,'$1\n$2\n')};
   const {typ,q,sol,giv,ans:v,l,table,graph}=t;
   for(const s of [...t.einstieg?[t.einstieg]:[],q,...sol]){
     assert(s&&!/undefined|NaN|Infinity|Scheitel(?!punkt)|\+-|--/.test(s),s);

@@ -1808,7 +1808,7 @@ function makeNeu(R, id, d, tr, v, k) {
   var o = v === undefined ? R.pick(blattVars(id)) : varOf(id, v); if (k === undefined) k = R.int(0, id === 'L17' || o.v === 'angebot' ? 3 : 1);
   return fertig(o.v === 'angebot' ? angebot(R, d, tr)[k] : id === 'L17' ? sachaufgabe(R, d, tr, undefined, o.nurScan)[k] : NEU[id + o.v](R, d, tr, k), id, o, d, k);
 }
-function fertig(t, id, o, d, k) { t.typ = id; t.d = d; t.v = o.v; t.k = k; t.kind = t.kind || o.kind || 'calc'; t.txt = typeof o.txt === 'string' ? o.txt : o.txt[d]; return t; }
+function fertig(t, id, o, d, k) { t.q = TT.gegeben(t.q); t.typ = id; t.d = d; t.v = o.v; t.k = k; t.kind = t.kind || o.kind || 'calc'; t.txt = typeof o.txt === 'string' ? o.txt : o.txt[d]; return t; }
 
 /* Gemischt: abwechselnd aus L13–L16 (rechnen, zeichnen) und L18–L21 (Graphen verstehen) */
 function mischen(R) { var A = R.shuffle(['L13', 'L14', 'L15', 'L16']), B = R.shuffle(['L18', 'L19', 'L20', 'L21']), v = R.f() < 0.5, L = []; A.forEach(function (a, i) { L.push(v ? a : B[i], v ? B[i] : a); }); return L; }

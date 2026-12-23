@@ -109,6 +109,20 @@ add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den End
 const wort=x=>x.replace('die Gesamtfaktoren','die gesamten Wachstumsfaktoren').replace(/(^|[ („])Faktor(en)?(?![a-zäöü])/g,'$1Wachstumsfaktor$2');
 /* x ist die Zeit in Stunden, Tagen oder Jahren, nie „Schritte“ (Paul, 23.12.2026). Nur für die aktuelle Version, Blätter der Version 1 bleiben gleich. */
 const ZEIT={
+  /* Experte: beide Arten mit demselben Prozentsatz nebeneinander, sonst wäre die Hälfte der Aufgaben wie in Standard */
+  A05({l,ans,giv:{a,b}}){
+    if(l<2)return {};
+    const p=pct(100*(b-1)),d=round(a*(b-1)),[u,v]=ans[0]?['A','B']:['B','A'],art={[u]:'ursprünglichen',[v]:'aktuellen'},E=[a+2*d,round(a*b*b)];
+    return {q:`Die Archive A und B sind zu Beginn beide ${a}\u00a0MB groß. Archiv A wächst täglich um ${p} seines ${art.A} Umfangs, Archiv B täglich um ${p} seines ${art.B} Umfangs. Welches Archiv wächst linear, welches exponentiell? Begründe. Berechne für beide den Umfang nach zwei Tagen.`,
+      ans:[u,...E],sol:[`Archiv ${u} wächst linear, denn jeden Tag kommen ${num(d)} MB dazu.`,`Archiv ${v} wächst exponentiell, denn jeden Tag gilt der Faktor ${num(b)}.`,
+        `Archiv ${u}: `+calc(a+'+2'+mul+N(d),E[0])+' MB',`Archiv ${v}: `+calc(a+mul+exp(b,2),E[1])+' MB']};
+  },
+  /* Wozu die Tabelle gehört, steht immer dabei (Paul, 23.12.2026) */
+  E01:()=>({q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Bestimme die Funktionsgleichung und prüfe sie mit einem weiteren Wert aus der Tabelle.'}),
+  B01:()=>({q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Ergänze die fehlenden Werte.'}),
+  C03:({q})=>({q:q.replace('Ergänze die Tabelle. ','Ergänze die Wertetabelle zu dieser Funktion. ')}),
+  C04:({q})=>({q:q.replace(/Prüfe die Werte für (.*?) und berichtige sie, falls nötig\./,'Gehören die folgenden Werte für $1 zu dieser Funktion? Berichtige sie, falls nötig.')}),
+  I02:({q})=>({q:'Die Tabelle zeigt einen Bestand, der exponentiell wächst. '+q}),
   A09({q,sol,giv:{b,n}}){
     const v=100*(b**n-1),r=cents(v);
     return {q:q.replace('in jedem Schritt','jedes Jahr').replace(' Schritten ',' Jahren '),
@@ -135,6 +149,7 @@ const ZEIT={
 ZEIT.B03=ZEIT.B02;
 const heute=t=>{
   if(!t.context&&ZEIT[t.typ])t={...t,...ZEIT[t.typ](t)};
+  t={...t,q:TT.gegeben(t.q)};
   return byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
 };
 // Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
@@ -599,11 +614,11 @@ function makeSheet(s){
     for(let i=0;i<2;i++){
       let t,key;
       for(let j=0;j<160;j++){
-        t=task(R,typ,s.d,s.tr,i);
+        t=task(R,typ,s.d,s.tr,i);if(!s.previous)t=heute(t);
         key=JSON.stringify([t.q,t.table,t.graph]);
         if(!seen.has(key))break;
       }
-      seen.add(key);items.push(s.previous?t:heute(t));
+      seen.add(key);items.push(t);
     }
     groups.push({typ,items});
   }

@@ -19,6 +19,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **(P)** Quadratische Funktionen: geänderte Aufgaben noch einmal ansehen, dann die übrigen Kerntypen im Prüfbereich
 - [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
 - [x] **Kernthemen für Exponentialfunktionen** (Paul, 22.12.2026): 31 Kerntypen, 57 Zusatz
+- [x] Exponentialfunktionen: Notizen aus „Zuerst prüfen“ umgesetzt (A05, E01, F08, G07), „Gegeben ist“ und Zeilenumbruch nach Formeln auf alle Themen übertragen (23.12.2026)
 - [ ] **(P)** Exponentialfunktionen auf der privaten Prüfseite durchsehen, danach „Arbeite die Liste ab“
 - [x] **(P)** Kernthemen für Ableitungen festlegen
 - [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge bei Exponentialfunktionen

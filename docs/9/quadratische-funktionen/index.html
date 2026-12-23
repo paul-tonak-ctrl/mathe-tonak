@@ -2174,7 +2174,13 @@ function wechsel(groups, y, nurF) {
   });
 }
 
-return { yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* Beginnt eine Aufgabe mit der Funktion, steht davor „Gegeben ist“ und der Auftrag in einer neuen Zeile (Paul, 23.12.2026) */
+function gegeben(q) {
+  var F = '(\\$[fg]\\(x\\) ?=[^$]*\\$)', m = new RegExp('^' + F + '(?:(?:, | und |\\n)' + F + ')?(?:\\. |\\.?\\n)').exec(q);
+  return m ? (m[2] ? 'Gegeben sind ' + m[1] + ' und ' + m[2] : 'Gegeben ist ' + m[1]) + '.\n' + q.slice(m[0].length) : q;
+}
+
+return { gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
@@ -3600,6 +3606,7 @@ const NAME1={A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mi
 // Aus der Auswahl genommen (Paul, 22.12.2026). Generator und Blattnummern bleiben gültig, deshalb hier nicht löschen.
 for(const id of ['A07'])byId[id].aus=true;
 const allTypes=types;
+const heute=t=>({...t,q:TT.gegeben(t.q)});       // nur aktuelle Version, Blätter der Version 1 bleiben gleich
 function makeSheet(s){
   const v1=!!s.previous,types=v1?alt:allTypes;
   // Eigene Auswahl: jeder Typ mindestens einmal
@@ -3646,7 +3653,7 @@ function makeSheet(s){
         if(t.graph?.mode==='draw')fn='f'+[Math.abs(t.giv.a),t.giv.d,t.giv.e];else fn=null;
         if(!seen.has(key)&&(!fn||j>60||!seen.has(fn)))break;
       }
-      seen.add(key);if(fn)seen.add(fn);items.push(t);
+      seen.add(key);if(fn)seen.add(fn);items.push(v1?t:heute(t));
     }
     groups.push({typ,items,title:intro?'Vom Term zur Anwendung':v1&&NAME1[typ]||type.name});
   }
@@ -3655,7 +3662,7 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,ANWENDUNG,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>task(TT.makeRng(seed),typ,l,tr,seed%2),N,pqText};
+return {previous,types,byId,blocks,ANWENDUNG,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>heute(task(TT.makeRng(seed),typ,l,tr,seed%2)),N,pqText};
 })();
 if(typeof module!=='undefined')module.exports=MT;
 
@@ -4202,15 +4209,19 @@ for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
    Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
    Hat die Seite verweis(html, typ), werden darin Grundfertigkeiten anklickbar (shared/grundwissen.js).
    Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
+/* Nach einer Formel beginnt der nächste Satz in einer neuen Zeile, sonst verschwimmen beide (Paul, 23.12.2026).
+   Ausnahme: kurze Angaben wie x = 0. */
+const umbruch=s=>s.replace(/\$([^$]+)\$([.:]) (?=\S)/g,(m,f,z)=>/=|\\log/.test(f)&&!/^\w=\w$/.test(f)?'$'+f+'$'+z+'\n':m);
+const zeilenKM=s=>s.split('\n').map(KM).join('<br>');
 function schritte(t){
   const k=KASTEN[t.typ],s=typeof k==='function'?k(st.d,st.tr):k;
-  return t.y?s.map(MTT.yText):s;
+  return (t.y?s.map(MTT.yText):s).map(umbruch);
 }
 function kastenHTML(){
   const gs=sheet.groups,typen=new Set(gs.flatMap(g=>g.items.map(t=>t.typ)));
   const kopf=g=>schritte(g.items.find(t=>t.typ===g.typ)||g.items[0]);
   const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0],g.typ]);
-  const mit=(s,typ)=>typeof verweis==='function'?verweis(KM(s),typ||[...typen][0]):KM(s);
+  const mit=(s,typ)=>typeof verweis==='function'?verweis(zeilenKM(s),typ||[...typen][0]):zeilenKM(s);
   if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
   return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s,typ])=>`<div>${a?`<b>${a}</b> `:''}${mit(s,typ)}</div>`).join('')}</div>`;
 }
@@ -4270,7 +4281,7 @@ var TYP = {
   B06: { block: 2, felder: T, soll: T_, fehler: FT },
   A08: { block: 3, felder: function (t) { return [Z('f(' + de(t.giv.x) + ') = ', '', 'der Funktionswert')]; }, soll: function (t) { return [t.ans.y]; }, fehler: function (t) { return { werte: rechenfehler(t.giv, [t.giv.x]) }; } },
   A09: { block: 3, felder: function (t) { var m = t.ans.matches; return m.length < 2 && m[0].length < 2 ? [W('P ', LIEGT, 'die Antwort')] : m.reduce(function (l, z, i) { return l.concat(z.map(function (_, j) { return W('Graph von ' + 'fg'[j] + ': ' + 'PQ'[i] + ' ', LIEGT, 'PQ'[i] + ' bei ' + 'fg'[j]); })); }, []); },
-    q: function (t) { var l = t.q.split('\n'), p = l.pop().replace(/^.*?von /, '').replace(/\.$/, ''); return l.join('\n') + '\n' + (l.length > 1 ? 'Prüfe, ob ' + p + ' auf den Graphen liegen.' : 'Liegt ' + p + ' auf dem Graphen?'); },
+    q: function (t) { var l = t.q.split('\n'), p = l.pop().replace(/^.*?von /, '').replace(/\.$/, ''); return l.join('\n') + '\n' + (/^Gegeben sind/.test(l[0]) ? 'Prüfe, ob ' + p + ' auf den Graphen liegen.' : 'Liegt ' + p + ' auf dem Graphen?'); },
     soll: function (t) { return t.ans.matches.reduce(function (l, m) { return l.concat(m); }, []).map(function (b) { return LIEGT[b ? 0 : 1]; }); } },
   B07: { block: 3, felder: function () { return P('S', 'S').concat([Z('Symmetrieachse: x = ', '', 'die Symmetrieachse')]); }, soll: function (t) { return [t.ans.d, t.ans.e, t.ans.d]; },
     fehler: function (t) { var d = t.ans.d, e = t.ans.e; return { werte: [['dvorz', 0, -d], ['dvorz', 2, -d], ['innen', 0, 2 * d], ['innen', 0, -2 * d], ['evorz', 1, -e], ['tausch', 0, e], ['achse', 2, e]] }; } },
@@ -5318,7 +5329,7 @@ function typZeig(){
   const b=MT.byId[vT],d=MTV.stufe(vT,st.d),k=KASTEN[vT],s=typeof k==='function'?k(d,st.tr):k,f=filmOf(vt),tippt=!!MTQ.TYP[vT];
   const knoepfe=kern=>MTV.typen(vB).filter(id=>MT.byId[id].kern===kern).map(id=>`<button type="button" data-t="${id}" aria-pressed="${id===vT}">${KM(MT.byId[id].name)}</button>`).join('');
   $('ve').innerHTML=`<h2>${esc(MT.blocks[vB])}</h2><div class="seg" role="group" aria-label="Aufgabentyp">${knoepfe(true)}</div>${knoepfe(false)&&`<details class="fein"${b.kern?'':' open'}><summary>Weitere Aufgaben</summary><div class="seg" role="group" aria-label="Weitere Aufgaben">${knoepfe(false)}</div></details>`}`+
-    `<h3>So gehst du vor</h3><ol>${s.map(x=>'<li>'+KM(x)+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(b.trap)}</div>`+
+    `<h3>So gehst du vor</h3><ol>${s.map(x=>'<li>'+zeilenKM(umbruch(x))+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(b.trap)}</div>`+
     (f<0?'':`<div class="ei-b"><button type="button" class="btn o" data-f="${f}">Animation ansehen: ${esc(films[f].textContent)}</button></div>`)+
     `<h3>Beispiel in Schritten</h3><div class="ei-t">${frage(aufgabentext(vt))}</div><div id="vS"></div>`+
     `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button>${tippt?'<button type="button" class="btn o" data-b="ueben">Am Bildschirm üben</button><button type="button" class="btn o" data-b="test">Test machen</button>':''}</div>`;

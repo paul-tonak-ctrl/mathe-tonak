@@ -153,7 +153,7 @@ const yRow=(r,kind)=>{const m=kind==='draw'||kind==='plot'?3:2;return [Math.min(
 const SATZ=q=>/[A-Za-zÄÖÜäöüß]{3,}/.test(q.replace(/\$[^$]*\$/g,' ').replace(/\bund\b/g,' '));   // Text mit Wörtern (nicht nur „… und …“)
 const SA=h=>`<span class="sa">${h}</span>`;
 const qHTML=t=>{if(!t.q)return '';
-  if(t.typ==='L24'){const[k,...z]=t.q.split('\n');return SA(KM(k))+z.map(l=>`<div class="nz">${l.slice(0,3)} ${K('\\displaystyle '+l.slice(5,-1))}</div>`).join('')}
+  if(t.typ==='L24'){const L=t.q.split('\n'),i=L.findIndex(l=>l.startsWith('(1)')),z=L.slice(i);return SA(L.slice(0,i).map(KM).join('<br>'))+z.map(l=>`<div class="nz">${l.slice(0,3)} ${K('\\displaystyle '+l.slice(5,-1))}</div>`).join('')}
   const h=KM(t.q).replace(/\n/g,'<br>');return SATZ(t.q)?SA(h):h};
 const QK=t=>t.v!==undefined&&/frac/.test(t.typ==='L24'?t.q.split('\n')[0]:t.q)?' br':'';       // Aufgabentext mit Brüchen: mehr Zeilenabstand (nur L13–L17)
 const TXT=t=>t.txt===undefined?TY(t.typ).txt:t.txt;           // L13–L17: Aufgabenstellung je Variante und Stufe
@@ -186,7 +186,7 @@ function headHTML(){
   if(anl[+(st.d===2)]){const L=[],lin=sheet.groups.some(g=>g.typ[0]==='L'),qua=sheet.groups.some(g=>g.typ[0]==='Q'),nur=!(lin&&qua);   // gemischt: nur das Wichtigste
     const nurL15=sheet.groups.every(g=>g.typ==='L15');        // eine Zeile spart den Platz für ein zweites Paar auf der ersten Seite
     if(lin&&!nurL15&&!sheet.groups.every(g=>g.typ==='L19'))L.push('Lineare Funktion: '+K('f(x) = mx + n')+' mit Steigung '+K('m')+' und y-Achsenabschnitt '+K('n')+'.');
-    if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'. Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
+    if(has('L4')||has('L5')||has('L9p')||has('L9n')||has('L3')&&st.d===2)L.push('Steigung aus zwei Punkten: '+K('m = \\frac{y_2 - y_1}{x_2 - x_1}')+'.<br>Danach einen Punkt einsetzen und nach '+K('n')+' auflösen.');
     if(nur&&has('L2'))L.push('Zeichnen: Wertetabelle anlegen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, mit dem Lineal verbinden.');
     if(nur&&has('L3'))L.push('Ablesen: '+K('n')+' an der y-Achse, '+K('m')+' mit dem Steigungsdreieck (nur Gitterpunkte benutzen).');
     if(has('L13'))L.push('Einsetzen: '+K('x')+' gegeben → ausrechnen, '+K('f(x)')+' gegeben → nach '+K('x')+' auflösen. Änderungen: '+K('{\\Delta y = m \\cdot \\Delta x}')+'.');
@@ -202,7 +202,7 @@ function headHTML(){
     if(has('L24'))L.push('Fehler finden: Nur eine Zeile folgt nicht aus der Zeile davor. Danach wurde mit dem falschen Ergebnis richtig weitergerechnet.');
     if(has('L17'))L.push('Sachaufgabe: Anfangswert '+K('= n')+', Änderung pro Einheit '+K('= m')+' (negativ, wenn etwas abnimmt). Zum Schluss prüfen, ob du auf- oder abrunden musst.');
     if(nur&&(has('L6')||has('L8')))L.push('Nullstelle: '+K('f(x) = 0')+' setzen. Schnittpunkt: '+K('f(x) = g(x)')+' setzen.');
-    if(qua)L.push('Scheitelpunktform: '+K('f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'. Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
+    if(qua)L.push('Scheitelpunktform: '+K('f(x) = a(x - d)^2 + e')+' mit dem Scheitelpunkt '+K('S(d|e)')+'.<br>Für '+K('a > 0')+' ist die Parabel nach oben geöffnet, für '+K('a < 0')+' nach unten.');
     if(nur&&has('Q3'))L.push('Zeichnen: Wertetabelle ausfüllen (Tipp: Taschenrechner-Modus „Table“), Punkte eintragen, ohne Lineal verbinden. Der Scheitelpunkt steht in der Mitte der Tabelle.');
     if(nur&&(has('Q4')||has('Q8')))L.push('Gleichung aufstellen: Scheitelpunkt'+(has('Q8')?' (oder Nullstellen)':'')+' einsetzen, dann einen Punkt einsetzen und nach '+K('a')+' auflösen.');
     if(nur&&has('Q6'))L.push('Quadratische Ergänzung: die Hälfte der Zahl vor '+K('x')+' quadrieren, addieren und wieder abziehen.');

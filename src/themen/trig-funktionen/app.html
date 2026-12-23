@@ -202,7 +202,7 @@ function headHTML(){
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: Taschenrechner (auf RAD stellen)</span></div>`;
   if(anl[+(st.d===2)]){const L=[];
     if(has('S1','S2','S5'))L.push(K('f(x) = a \\cdot \\sin(b \\cdot (x + c)) + d')+' hat die Mittellinie '+K('y = d')+', die Periode '+K('p = \\frac{2\\pi}{b}')+' und den Startpunkt '+K('x_0 = -c')+'.');
-    if(has('S1','S5'))L.push((has('S1')?'Ablesen: ':'Gleichung aufstellen: ')+K('d = \\frac{\\text{Max} + \\text{Min}}{2}')+', '+K('a = \\frac{\\text{Max} - \\text{Min}}{2}')+', '+K('b = \\frac{2\\pi}{p}')+'. Am Startpunkt geht der Graph steigend durch die Mittellinie.');
+    if(has('S1','S5'))L.push((has('S1')?'Ablesen: ':'Gleichung aufstellen: ')+'Am Startpunkt geht der Graph steigend durch die Mittellinie. '+K('d = \\frac{\\text{Max} + \\text{Min}}{2}')+', '+K('a = \\frac{\\text{Max} - \\text{Min}}{2}')+', '+K('b = \\frac{2\\pi}{p}')+'.');
     if(has('S2'))L.push('Zeichnen: Mittellinie, Max und Min eintragen. Vom Startpunkt aus kommt alle '+K('\\frac{p}{4}')+' ein markanter Punkt: Mittellinie, Max, Mittellinie, Min.');
     if(has('S5')&&!has('S1'))L.push('Sachaufgaben: Der Startpunkt '+K('x_0')+' liegt eine Viertelperiode nach dem tiefsten und vor dem höchsten Wert.');
     if(has('S3','S4'))L.push('Gleichung: nach '+K('\\sin(x)')+' umstellen, '+K('x_1 = \\sin^{-1}(\\ldots)')+', '+K('x_2 = \\pi - x_1')+(st.d?', dann '+K('+\\, k \\cdot 2\\pi')+' für alle Lösungen':'')+'.');

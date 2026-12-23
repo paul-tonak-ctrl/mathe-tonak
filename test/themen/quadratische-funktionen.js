@@ -26,6 +26,9 @@ function checkTex(line){
 }
 function check(t,tr){
   if(t.extraTask)return require("./vertiefung.js")(t,true);
+  // Beginnt die Aufgabe mit der Funktion, steht „Gegeben ist“ davor und der Auftrag in einer neuen Zeile. Zum Nachrechnen wieder nur die Gleichungen.
+  assert(!/^\$(?:[fg]\(x\)|y)=[^$]*\$(?:\.|\n|, \$g)/.test(t.q),'„Gegeben ist“ fehlt: '+t.q);
+  t={...t,q:t.q.replace(/^Gegeben ist (\$[^$]+\$)\.\n/,'$1\n').replace(/^Gegeben sind (\$[^$]+\$) und (\$[^$]+\$)\.\n/,'$1\n$2\n')};
   // Eine Schreibweise je Aufgabe: y = … oder f(x) = …, nie beides. Zum Nachrechnen zurück zu f(x).
   for(const s of [t.q,...t.sol])assert(!/y=f\(/.test(s),'doppelte Schreibweise');
   if(t.y){

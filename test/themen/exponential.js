@@ -13,6 +13,9 @@ const plain=s=>s.replaceAll('{,}','.');
 const money=v=>Math.sign(v)*Math.floor(Math.abs(v)*100+.5000000001)/100;
 function check(t,render){
   if(t.extraTask)return require("./vertiefung.js")(t,false);
+  // Beginnt die Aufgabe mit der Funktion, steht „Gegeben ist“ davor und der Auftrag in einer neuen Zeile. Zum Nachrechnen wieder nur die Gleichungen.
+  assert(!/^\$(?:[fg]\(x\)|y)=[^$]*\$(?:\.|\n|, \$g)/.test(t.q),'„Gegeben ist“ fehlt: '+t.q);
+  t={...t,q:t.q.replace(/^Gegeben ist (\$[^$]+\$)\.\n/,'$1\n').replace(/^Gegeben sind (\$[^$]+\$) und (\$[^$]+\$)\.\n/,'$1\n$2\n')};
   // Eine Schreibweise je Aufgabe: y = … oder f(x) = …, nie beides. Zum Nachrechnen zurück zu f(x).
   for(const s of [t.q,...t.sol])assert(!/y=f\(/.test(s),'doppelte Schreibweise');
   if(t.y){
@@ -56,6 +59,12 @@ function check(t,render){
     }
     case 'A03':eq(ans,100*(+plain(q).match(/b=([\d.]+)/)[1]-1));break;
     case 'A05':{
+      if(l===2){
+        const [,s,p,A,B]=plain(q).match(/beide (\d+)\sMB.*?\$([\d.]+)\\.*?seines (\S+) .*?seines (\S+) /);
+        assert.deepEqual([A,B].sort(),['aktuellen','ursprünglichen']);
+        eq(ans,[A==='ursprünglichen'?'A':'B',+s+2*s*p/100,s*(1+p/100)**2]);
+        for(const v of ans.slice(1))assert(plain(sol.join()).includes('='+v+'$ MB'),'Ergebnis fehlt');break;
+      }
       const linear=!q.includes('aktuellen');eq(ans,[linear,linear?a+2*(f(1)-a):f(2)]);break;
     }
     case 'A06':{
@@ -124,6 +133,10 @@ module.exports=function(){
     for(const l of s.concat(t.tip,t.method,t.trap)){assert(!/Scheitel(?!punkt)|y=f/.test(l),l);for(const u of [l,TT.yText(l)])for(const m of u.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});}
     count++;
   }
+  // Kasten: Nach einer Formel beginnt der nächste Satz in einer neuen Zeile, kurze Angaben wie x = 0 bleiben im Satz.
+  const umbruch=Function(require('fs').readFileSync(require.resolve('../../src/shared/kasten.js'),'utf8')+';return umbruch')();
+  for(const id of ['F08','G07'])assert(KASTEN[id](1,false).map(umbruch).join('|').includes('$x=\\log_b(z)$.\nFrage dich'),id);
+  assert(!umbruch('Auf der y-Achse ist $x=0$. Weil').includes('\n'));assert.equal(umbruch('Es gilt $f(x)=2x$. Setze $x=1$ ein.'),'Es gilt $f(x)=2x$.\nSetze $x=1$ ein.');count+=4;
   for(const g of [0,1].flatMap(seed=>MT.makeSheet({choice:MT.byId.E04.choice,d:1,tr:false,c:3,seed}).groups)){assert.equal(new Set(g.items.map(t=>!!t.y)).size,1);count++}
 
   const sub=MT.byId.F13;
