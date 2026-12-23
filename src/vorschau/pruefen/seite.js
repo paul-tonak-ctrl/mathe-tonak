@@ -34,7 +34,7 @@ const GELTUNG=[['aufgabe','Nur diese Aufgabe'],['thema','Ähnliche im Thema'],['
 const geltung=()=>gewaehlt[hier()]||daten[hier()]?.geltung||'aufgabe';
 const gesehen=(t,y,d)=>stand(t,y,d)!=='offen'||[d,'alle'].some(i=>!!daten[key(t,y,i)]?.notiz?.trim());
 const nochmal=(t,y,d)=>gesehen(t,y,d)&&(stand(t,y,d)==='offen'||geaendert(t,y,d));
-const zuPruefen=(t,y,d)=>fach==='alt'?nochmal(t,y,d):!gesehen(t,y,d);
+const unfertig=(t,y,d)=>!gesehen(t,y,d)||nochmal(t,y,d);
 const geradeBewertet=new Set();   // bleiben über „Zurück“ erreichbar, solange die Seite offen ist
 const frisch=new Set();   // Notizen, die seit dem Öffnen der Aufgabe geschrieben wurden
 
@@ -71,7 +71,11 @@ function treffer(t,y){
   if(b&&y.bereich!==b||k&&!!+k!==!!y.kern||s==='notiz'&&!notizZu(t,y)||fach==='zuerst'&&!zuerst(t,y))return [];
   return stufen(y).filter(d=>(fach==='zuerst'||gesehen(t,y,d)===(fach==='alt'))&&(!s||s==='notiz'||(s==='neu'?nochmal(t,y,d):stand(t,y,d)===s)));
 }
-const offene=t=>t.typen.flatMap(y=>treffer(t,y).filter(d=>zuPruefen(t,y,d)).map(d=>({typ:y,d})));
+/* Unter „Zuerst prüfen“ kommen die geänderten Stufen, sobald dort alles einmal angesehen ist */
+const offene=t=>{
+  const l=t.typen.flatMap(y=>treffer(t,y).map(d=>({typ:y,d}))),neu=l.filter(x=>!gesehen(t,x.typ,x.d));
+  return fach==='neu'||fach==='zuerst'&&neu.length?neu:l.filter(x=>nochmal(t,x.typ,x.d));
+};
 function liste(){
   const t=lage.thema,alle=t.typen.flatMap(y=>stufen(y).map(d=>[y,d])),n=alle.filter(([y,d])=>gesehen(t,y,d)).length,wieder=alle.filter(([y,d])=>nochmal(t,y,d)).length;
   if(bereit)$('stand').textContent=`${n} von ${alle.length} Stufen einmal bewertet`;
@@ -79,7 +83,7 @@ function liste(){
   const vorn=alle.filter(([y,d])=>zuerst(t,y)&&!gesehen(t,y,d)).length;
   $('fach').innerHTML=[['zuerst','Zuerst prüfen',vorn],['neu','Noch offen',alle.length-n],['alt','Schon bewertet',n]].map(([f,s,z])=>`<button type="button" data-f="${f}" aria-pressed="${f===fach}">${s}${bereit?` (${z})`:''}</button>`).join('');
   $('lStand').hidden=fach!=='alt';
-  $('los').disabled=!bereit;$('los').textContent=fach!=='alt'?'Nächste neue Aufgabe':`Geänderte noch einmal ansehen${bereit?` (${wieder})`:''}`;
+  $('los').disabled=!bereit;$('los').textContent=fach==='neu'||fach==='zuerst'&&vorn?'Nächste neue Aufgabe':`Geänderte noch einmal ansehen${bereit?` (${fach==='alt'?wieder:offene(t).length})`:''}`;
   let h='',b='';
   for(const y of t.typen){
     const ds=treffer(t,y);if(!ds.length)continue;
@@ -149,13 +153,17 @@ function naechstesThema(){
   return false;
 }
 function schritt(r,offen){
+  if(offen){   // erst die übrigen Stufen desselben Typs, auch wenn sie schon einmal bewertet und seitdem geändert sind
+    const s=stufen(lage.typ),d=[...s.filter(i=>i>lage.d),...s.filter(i=>i<lage.d)].find(i=>unfertig(lage.thema,lage.typ,i));
+    if(d!==undefined){oeffne({typ:lage.typ,d});return true}
+  }
   const l=reihe(),i=l.findIndex(x=>x.typ===lage.typ&&x.d===lage.d);
   const o=offen&&offene(lage.thema),p=offen?l.slice(i+1).concat(l.slice(0,i+1)).find(x=>o.some(q=>q.typ===x.typ&&q.d===x.d)):l[i+r];
   if(!p&&offen&&naechstesThema())return true;
   if(!p){$('meld').textContent=offen?schluss():'Hier ist die Liste zu Ende.';return false}
   oeffne({...p});return true;
 }
-/* Beide Urteile speichern und springen zur nächsten Aufgabe des Bereichs: neue oder, unter „Schon bewertet“, geänderte */
+/* Beide Urteile speichern und springen zur nächsten Stufe desselben Typs, danach zur nächsten Aufgabe des Bereichs: neue oder, unter „Schon bewertet“, geänderte */
 function bewerte(u){
   if(!bereit){$('meld').textContent='Einen Moment, deine Bewertungen laden noch.';return}
   const {thema:t,typ:y,d,alle}=lage,ds=alle?stufen(y):[d],wer=y.id+(alle?', alle Stufen':' '+STUFEN[d]),anders=stufen(y).some(i=>geaendert(t,y,i));
@@ -199,7 +207,7 @@ $('fach').onclick=e=>{const b=e.target.closest('button');if(!b)return;notizFerti
 $('frisch').onclick=()=>{lage.zufall=zufall();beispiel()};
 $('tr').onclick=()=>zeige({tr:!lage.tr,zufall:lage.zufall});
 $('stufen').onclick=e=>{const b=e.target.closest('button');if(b)zeige({d:+b.dataset.d})};
-$('liste').onclick=e=>{const b=e.target.closest('.z');if(b){$('meld').textContent='';const y=lage.thema.typen.find(y=>y.id===b.dataset.id);const m=treffer(lage.thema,y);oeffne({typ:y,d:(fach==='zuerst'?m.find(d=>!gesehen(lage.thema,y,d)):undefined)??m[0]??0})}};
+$('liste').onclick=e=>{const b=e.target.closest('.z');if(b){$('meld').textContent='';const y=lage.thema.typen.find(y=>y.id===b.dataset.id);const m=treffer(lage.thema,y);oeffne({typ:y,d:(fach==='zuerst'?m.find(d=>unfertig(lage.thema,y,d)):undefined)??m[0]??0})}};
 $('zurListe').onclick=zurListe;
 function bereiche(){$('fBereich').innerHTML='<option value="">Alle</option>'+[...new Set(lage.thema.typen.map(y=>y.bereich))].map(b=>`<option>${esc(b)}</option>`).join('');$('lKern').hidden=lage.thema.typen.every(y=>y.kern===undefined)}
 $('fThema').innerHTML=THEMEN_PRUEFEN.map((t,i)=>`<option value="${i}">${esc(t.titel)}</option>`).join('');

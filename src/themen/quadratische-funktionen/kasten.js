@@ -27,7 +27,7 @@ var KASTEN = {
   C02: ['Miss den Abstand zur Symmetrieachse und gehe genauso weit auf die andere Seite.', 'Die Höhe bleibt gleich.'],
   C03: d => [d === 2 ? 'Suche in der Wertetabelle zwei gleiche $y$-Werte. Die Symmetrieachse liegt genau in der Mitte.' : 'Beide Punkte liegen gleich hoch. Die Symmetrieachse liegt genau in der Mitte.', 'Addiere die beiden $x$-Werte und teile durch $2$.'],
   F01: ['Lies den Scheitelpunkt $S(d|e)$ ab und setze ihn in $a(x-d)^2+e$ ein.', 'Normale Breite: $a=1$ nach oben geöffnet, $a=-1$ nach unten geöffnet.'],
-  F06: ['Lies den Scheitelpunkt $S(d|e)$ ab und stelle damit die Scheitelpunktform auf: $f(x)=a(x-d)^2+e$.', 'Lies einen zweiten Punkt $P$ ab. Setze ihn für $x$ und $f(x)$ in diese Gleichung ein.', 'Löse nach $a$ auf.'],
+  F06: ['Lies den Scheitelpunkt $S$ ab und stelle die Scheitelpunktform auf.', 'Lies einen Punkt $P$ ab und setze ihn in diese Gleichung ein.', 'Löse nach $a$ auf.'],
   C04: ['Am Scheitelpunkt wechselt die Richtung. Lies den Graphen von links nach rechts.', 'Nach oben geöffnet: erst fallend, dann steigend. Nach unten geöffnet: umgekehrt.'],
   C05: d => ['Definitionsbereich: Welche $x$ sind erlaubt? Wertebereich: Welche Höhen kommen vor?', 'Nach oben geöffnet liegen alle Höhen ab dem Scheitelpunkt aufwärts, sonst abwärts.', ...(d === 2 ? ['Berechne auch die Höhe am Rand. Ein ausgeschlossener Rand bekommt eine runde Klammer.'] : [])],
   C06: d => d === 2 ? ['Das Extremum ist der Scheitelpunkt. Setze ihn in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ ein und löse nach $a$ auf.'] : ['Das Extremum liegt im Scheitelpunkt $S(d|e)$: Der Wert ist $e$, die Stelle ist $d$.', 'Nach oben geöffnet: Minimum. Nach unten geöffnet: Maximum.'],
