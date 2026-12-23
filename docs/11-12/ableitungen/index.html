@@ -2371,16 +2371,16 @@ var MT=(function(){
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Änderungsrate und Ableitung','Ableitungsregeln','Graphen von f und f′','Tangenten','Produkt- und Kettenregel'];
 const types=[
-  [2,'D35','Potenzregel','Schreibe den Exponenten als Faktor nach vorne. Verringere den Exponenten anschließend um 1.','Nach vorne kommt der alte Exponent, nicht der neue: Aus $x^4$ wird $4x^3$, nicht $3x^3$.'],
-  [2,'D37','Summen und Vorfaktoren ableiten','Leite jeden Summanden einzeln ab. Die Vorzeichen bleiben stehen. Eine Zahl ohne $x$ fällt weg.','Der Vorfaktor bleibt stehen und wird mit dem Exponenten multipliziert.'],
-  [2,'D38','Erst umformen, dann ableiten','Löse zuerst die Klammern auf und fasse zusammen. Leite erst danach ab.','Klammern darfst du nicht einzeln ableiten und dann multiplizieren.'],
-  [2,'D39','Brüche mit x im Nenner ableiten','Schreibe den Bruch zuerst als Potenz mit negativem Exponenten. Verringere den Exponenten beim Ableiten um 1: Aus $-2$ wird $-3$.','Verringerst du einen negativen Exponenten um 1, wird sein Betrag größer.'],
-  [2,'D56','Wurzeln ableiten','Schreibe $\\sqrt{x}$ mithilfe der Potenzgesetze als $x^{\\frac{1}{2}}$. Dann gilt die Potenzregel wie immer.','$\\frac{1}{2}-1=-\\frac{1}{2}$. Der negative Exponent bringt die Wurzel in den Nenner.'],
-  [1,'D03','Sekantensteigung ablesen','Teile den Unterschied der y-Werte durch den Unterschied der x-Werte. Lies vorher beide Achsen genau ab.','Ein Kästchen steht nicht immer für 1. Ziehe oben und unten in derselben Reihenfolge ab.'],
-  [1,'D04','Mittlere Änderungsrate berechnen','Berechne zuerst die beiden Funktionswerte an den Grenzen. Teile dann ihren Unterschied durch die Länge des Intervalls.','Teile durch die Länge des Intervalls, nicht durch die rechte Grenze.'],
-  [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Welcher Zahl kommen die Steigungen dabei immer näher?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
+  [2,'D35','Potenzregel','Welcher Exponent steht am $x$?','Nach vorne kommt der alte Exponent, nicht der neue: Aus $x^4$ wird $4x^3$, nicht $3x^3$.'],
+  [2,'D37','Summen und Vorfaktoren ableiten','Aus wie vielen Summanden besteht die Funktion?','Addiere Vorfaktor und Exponent nicht: Aus $5x^3$ wird $15x^2$ und nicht $8x^2$.'],
+  [2,'D38','Erst umformen, dann ableiten','Stehen hier schon einzelne Summanden oder noch ein Produkt?','Klammern darfst du nicht einzeln ableiten und dann multiplizieren.'],
+  [2,'D39','Brüche mit x im Nenner ableiten','Wo steht das $x$, im Zähler oder im Nenner?','Verringerst du einen negativen Exponenten um 1, wird sein Betrag größer.'],
+  [2,'D56','Wurzeln ableiten','Welcher Exponent gehört zu einer Wurzel?','Leite nicht einfach den Term unter der Wurzel ab.'],
+  [1,'D03','Sekantensteigung ablesen','Um wie viel ändern sich $x$ und $y$ von $P$ nach $Q$?','Ziehe oben und unten in derselben Reihenfolge ab. Sonst stimmt das Vorzeichen nicht.'],
+  [1,'D04','Mittlere Änderungsrate berechnen','Wie lang ist das Intervall?','Das Intervall $[2;5]$ hat die Länge $5-2=3$ und nicht $5$.'],
+  [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Was passiert dabei mit der Steigung?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
   [1,'D16','Ableitung an einer Stelle herleiten','Schreibe die Steigung der Sekante zwischen $a$ und $a+h$ auf. Kürze zuerst $h$. Erst danach geht $h$ gegen $0$.','Klammere $h$ erst aus, bevor du kürzt. Aus Summen darfst du nicht kürzen.'],
-  [1,'D41','Steigung an einer Stelle berechnen','Zuerst ableiten, dann einsetzen. Setze negative Zahlen in Klammern.',"Setze die Stelle in $f'(x)$ ein, nicht in $f(x)$."],
+  [1,'D41','Steigung an einer Stelle berechnen','Welche Funktion gibt die Steigung an?','$f(2)$ ist die Höhe des Graphen bei $x=2$ und nicht seine Steigung.'],
   [3,'D24','Graph der Ableitung zeichnen',['Gehe am Graphen von $f$ eine Einheit nach rechts. Um wie viel geht es dabei nach oben oder unten?','Beginne beim Scheitelpunkt von $f$. Welche Steigung hat der Graph dort?','Vergleiche die Stellen $-1$ und $1$. Was fällt dir an den beiden Steigungen auf?'],'Übertrage nicht die y-Werte von $f$ nach unten. Auch wenn der Graph von $f$ weit oben liegt, kann seine Steigung $0$ oder negativ sein.'],
   [3,'D25','Graph der Ableitung auswählen',"Suche zuerst die Stellen, an denen $f$ waagerecht verläuft. Dort muss $f'$ den Wert $0$ haben. Prüfe dann, wo $f$ steigt.",'Eine einzige passende Stelle reicht nicht. Prüfe immer mindestens zwei.'],
   [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."],
@@ -2389,8 +2389,8 @@ const types=[
   [4,'D66','Stellen mit gegebener Steigung finden',"Stellen sind $x$-Werte. Leite $f$ ab und setze $f'(x)$ gleich der Steigung. Denk bei $x^2$ an zwei Lösungen.","Setze die Steigung mit $f'(x)$ gleich, nicht mit $f(x)$."],
   [5,'D48','Ableitungsregel erkennen','Probiere es in Gedanken mit $x=2$: Schreibe auf, was du der Reihe nach rechnest. Womit hörst du auf?','Ein Malzeichen allein reicht nicht. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
   [5,'D49','Produktregel anwenden',"Schreibe zuerst $u$, $v$, $u'$ und $v'$ einzeln auf. Dann gilt $f'(x)=u'(x)\\cdot v(x)+u(x)\\cdot v'(x)$.","Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
-  [5,'D51','Kettenregel anwenden','Leite zuerst außen ab und lass die Klammer stehen. Multipliziere dann mit der Ableitung der Klammer.','Vergiss die Ableitung der Klammer nicht. Die Klammer selbst bleibt unverändert.'],
-  [2,'D95','Allgemeine Wurzeln ableiten','Schreibe jede Wurzel mithilfe der Potenzgesetze als Potenz: $\\sqrt[n]{x^m}=x^{\\frac{m}{n}}$. Dann gilt die Potenzregel wie immer.','Ziehe vom Exponenten $1$ ab, nicht vom Zähler: $\\frac{2}{3}-1=-\\frac{1}{3}$.']
+  [5,'D51','Kettenregel anwenden','Was ist innen, was ist außen?','Bei $(2x+1)^3$ ist $3\\cdot (2x+1)^2$ noch nicht die ganze Ableitung. Der Faktor $2$ fehlt.'],
+  [2,'D95','Allgemeine Wurzeln ableiten','Welcher Exponent gehört zu dieser Wurzel?','Beim Abziehen von $1$ ändert sich nur der Zähler des Exponenten, der Nenner bleibt gleich.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const tipp=(id,d)=>[byId[id].tip].flat()[d]??byId[id].tip;                     // ein Tipp für alle Stufen oder je Stufe einer
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);

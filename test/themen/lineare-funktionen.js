@@ -130,6 +130,7 @@ module.exports=function(){
   for(const nr of ['999999','12345','abcdef',String(N*12*MT.VAR)])versuch('Nummer '+nr,()=>assert.equal(MT.decode(nr),null));
   if(fs.existsSync(seite))versuch('Seite',()=>{const h=fs.readFileSync(seite,'utf8');for(const x of ['<title>Lineare Funktionen · Klasse 8 · mathe-tonak</title>','<span>Mathematik Klasse 8</span>','const THEMA=7,'])assert(h.includes(x),x);assert.doesNotMatch(h,/Klasse 11 und 12<|Ableitung \$/)});
   versuch('Rechenzeilen',()=>assert(zeilen>20000,'nur '+zeilen));
+  count+=require('../doppelt.js')(MT.types,Function(require('fs').readFileSync(require('path').join(__dirname,'../../src/themen/lineare-funktionen/kasten.js'),'utf8')+';return KASTEN')());
   return {name:'Lineare Funktionen (Klasse 8), '+zeilen+' Rechenzeilen',count,bad};
 };
 if(require.main===module)console.log(module.exports());

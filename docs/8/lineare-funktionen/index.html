@@ -2114,31 +2114,31 @@ var MT=(function(){
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Was ist linear?','Mit der Gleichung rechnen','Zeichnen und ablesen','Gleichung aufstellen','Zwei Geraden','Sachaufgaben'];
 const types=[
-  [1,'LF06','Proportionalität prüfen','Teile bei jedem Paar $y$ durch $x$. Kommt immer dieselbe Zahl heraus?','Es reicht nicht, dass beide Werte wachsen. Der Quotient muss überall gleich sein.'],
-  [1,'LF12','Tabelle auf Linearität prüfen','Berechne für jeden Schritt, um wie viel sich $y$ ändert, wenn $x$ um $1$ wächst.','Achte auf die Abstände der $x$-Werte. Sind sie verschieden, reichen die Unterschiede der $y$-Werte nicht.'],
-  [1,'LF15','m und n ablesen','Schreibe die Gleichung als $f(x)=mx+n$. $m$ steht vor dem $x$, $n$ steht ohne $x$.','Die Reihenfolge im Term entscheidet nicht. In $6-x$ ist $m=-1$, denn $-x=-1\\cdot x$.'],
+  [1,'LF06','Proportionalität prüfen','Was müsste bei jedem Paar gleich sein?','Es reicht nicht, dass beide Werte wachsen. Der Quotient muss überall gleich sein.'],
+  [1,'LF12','Tabelle auf Linearität prüfen','Woran erkennst du an einer Wertetabelle, dass die Punkte auf einer Geraden liegen?','Achte auf die Abstände der $x$-Werte. Sind sie verschieden, reichen die Unterschiede der $y$-Werte nicht.'],
+  [1,'LF15','m und n ablesen','Welche Zahl gehört zum $x$, welche steht allein?','Die Reihenfolge im Term entscheidet nicht. In $6-x$ ist $m=-1$, denn $-x=-1\\cdot x$.'],
   [1,'LF18','Steigt oder fällt der Graph?','Nur $m$ entscheidet. Ist $m$ positiv, negativ oder null?','$n$ sagt nur, wo der Graph die y-Achse schneidet. Auch mit negativem $n$ kann er steigen.'],
   [2,'LF20','Funktionswert berechnen','Setze die Zahl für $x$ ein. Eine negative Zahl kommt in Klammern.','Erst multiplizieren, dann addieren. Minus mal Minus ergibt Plus.'],
   [2,'LF21','Stelle berechnen','Der gegebene Wert steht für $f(x)$. Setze ihn dort ein, nicht für $x$.','$f(x)=14$ heißt: Der y-Wert ist $14$. Gesucht ist $x$.'],
-  [2,'LF25','Punktprobe','Setze den x-Wert des Punktes ein. Vergleiche das Ergebnis mit dem y-Wert.','Der erste Wert eines Punktes ist $x$, der zweite ist $y$. Verwechsle sie nicht.'],
-  [2,'LF27','Schnittpunkt mit der y-Achse','Auf der y-Achse ist $x=0$. Setze also $0$ für $x$ ein.','Der Schnittpunkt ist ein Punkt. Schreibe $S_y(0|n)$, nicht nur die Zahl.'],
+  [2,'LF25','Punktprobe','Welche Zahl des Punktes gehört zu $x$?','Der erste Wert eines Punktes ist $x$, der zweite ist $y$. Verwechsle sie nicht.'],
+  [2,'LF27','Schnittpunkt mit der y-Achse','Welchen x-Wert hat jeder Punkt auf der y-Achse?','Achte auf die Reihenfolge: Bei $S_y$ steht die $0$ vorne.'],
   [2,'LF29','Nullstelle berechnen','An der Nullstelle ist der Funktionswert $0$. Setze $f(x)=0$ und löse nach $x$ auf.','Setze nicht $x=0$ ein. Damit bekommst du den Schnittpunkt mit der y-Achse.'],
-  [3,'LF37','Wertetabelle und Graph','Berechne zu jedem $x$ den y-Wert. Trage jedes Paar als Punkt ein und verbinde die Punkte mit dem Lineal.','Liegt ein Punkt nicht auf der Geraden, hast du dich verrechnet.'],
+  [3,'LF37','Wertetabelle und Graph','Welcher y-Wert gehört zum ersten $x$ der Wertetabelle?','Liegt ein Punkt nicht auf der Geraden, hast du dich verrechnet.'],
   [3,'LF24','Werte am Graphen ablesen','Ist $x$ gegeben, starte auf der x-Achse. Ist der Funktionswert gegeben, starte auf der y-Achse.','$f(3)$ und $f(x)=3$ sind zwei verschiedene Fragen.'],
-  [3,'LF31','Steigung am Graphen ablesen','Gehe zuerst nach rechts, dann nach oben oder unten. Teile die Höhe durch die Breite.','Die Höhe steht im Bruch oben, die Breite unten. Vertausche sie nicht.'],
-  [3,'LF39','Gerade mit m und n zeichnen','Beginne auf der y-Achse bei $n$. Der Nenner von $m$ sagt, wie weit du nach rechts gehst.','Ist $m$ negativ, gehst du nach rechts und dann nach unten, nicht nach oben.'],
-  [4,'LF41','Gleichung am Graphen bestimmen','Lies zuerst $n$ auf der y-Achse ab. Bestimme dann $m$ mit einem Steigungsdreieck.','Ist die y-Achse nicht im Bild, kannst du $n$ nicht ablesen. Dann musst du rechnen.'],
-  [4,'LF42','Gleichung aus einer Tabelle','Suche zuerst das Paar mit $x=0$. Dort steht $n$. Berechne dann $m$ aus zwei Paaren.','Der erste Wert in der Tabelle ist nur dann $n$, wenn er zu $x=0$ gehört.'],
-  [4,'LF32','Steigung aus zwei Punkten','Oben stehen die y-Werte, unten die x-Werte. Behalte oben und unten dieselbe Reihenfolge.','Minus und minus ergibt plus: $2-(-4)=2+4=6$.'],
+  [3,'LF31','Steigung am Graphen ablesen','Steigt oder fällt die Gerade?','Die Höhe steht im Bruch oben, die Breite unten. Vertausche sie nicht.'],
+  [3,'LF39','Gerade mit m und n zeichnen','Was sagen dir $m$ und $n$ über die Gerade?','Vertausche Zähler und Nenner nicht: Eine Gerade mit $m=\\frac{1}{3}$ ist flach und nicht steil.'],
+  [4,'LF41','Gleichung am Graphen bestimmen','Welche Punkte der Geraden liegen genau auf dem Gitter?','Ist die y-Achse nicht im Bild, kannst du $n$ nicht ablesen. Dann musst du rechnen.'],
+  [4,'LF42','Gleichung aus einer Tabelle','Welche Zahl in $f(x)=mx+n$ kannst du ohne Rechnung finden?','Nicht immer steht $x=0$ vorne in der Tabelle.'],
+  [4,'LF32','Steigung aus zwei Punkten','Welche Zahlen der Punkte sind x-Werte, welche sind y-Werte?','Minus und minus ergibt plus: $2-(-4)=2+4=6$.'],
   [4,'LF45','Gleichung aus Steigung und Punkt','Schreibe $f(x)=mx+n$ mit der gegebenen Steigung. Setze dann den Punkt ein, um $n$ zu berechnen.','Der y-Wert des Punktes ist nicht $n$, außer der Punkt liegt auf der y-Achse.'],
   [4,'LF47','Gleichung aus zwei Punkten','Berechne zuerst $m$ aus beiden Punkten. Setze dann einen Punkt ein, um $n$ zu berechnen.','Der y-Wert eines Punktes ist nicht $n$, außer der Punkt liegt auf der y-Achse.'],
-  [5,'LF55','Lage zweier Geraden','Vergleiche zuerst die Steigungen. Nur wenn sie gleich sind, vergleichst du auch $n$.','Gleiches $n$ heißt nicht parallel. Dann schneiden sich die Geraden auf der y-Achse.'],
-  [5,'LF57','Schnittpunkt zeichnerisch bestimmen','Der Schnittpunkt liegt auf beiden Geraden. Lies zuerst $x$ ab, dann $y$.','Zeichne mit dem Lineal und lang genug. Schon eine leicht schiefe Gerade verschiebt den Schnittpunkt.'],
+  [5,'LF55','Lage zweier Geraden','Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Gleiches $n$ heißt nicht parallel. Dann schneiden sich die Geraden auf der y-Achse.'],
+  [5,'LF57','Schnittpunkt zeichnerisch bestimmen','Was haben beide Geraden im Schnittpunkt gemeinsam?','Zeichne mit dem Lineal und lang genug. Schon eine leicht schiefe Gerade verschiebt den Schnittpunkt.'],
   [5,'LF59','Schnittpunkt berechnen','Im Schnittpunkt haben $f$ und $g$ denselben y-Wert. Setze also $f(x)=g(x)$.','Mit $x$ bist du noch nicht fertig. Zum Schnittpunkt gehört auch der y-Wert.'],
-  [6,'LF63','m und n im Alltag deuten','$n$ ist der Wert am Anfang. $m$ sagt, um wie viel sich der Wert in jedem Schritt ändert.','$n$ und $m$ haben verschiedene Einheiten, zum Beispiel „cm“ und „cm pro Stunde“.'],
-  [6,'LF64','Gleichung aus einem Text','Was ist am Anfang schon da? Das ist $n$. Was kommt je Schritt dazu oder geht weg? Das ist $m$.','Nicht jede Zahl im Text gehört in die Gleichung. Wird es weniger, ist $m$ negativ.'],
+  [6,'LF63','m und n im Alltag deuten','Welche der beiden Zahlen wird mit der Zeit multipliziert?','$n$ und $m$ haben verschiedene Einheiten, zum Beispiel „cm“ und „cm pro Stunde“.'],
+  [6,'LF64','Gleichung aus einem Text','Welcher Wert ändert sich in jedem Schritt, welcher steht von Anfang an fest?','Nicht jede Zahl im Text gehört in die Gleichung. Wird es weniger, ist $m$ negativ.'],
   [6,'LF66','Zielwert erreichen','Die Zielgröße steht für $f(x)$. Setze sie dort ein und löse nach $x$ auf.','Teile die Zielgröße nicht einfach durch $m$. Der Anfangswert zählt auch mit.'],
-  [6,'LF74','Zwei Angebote vergleichen','Stelle für beide Angebote eine Gleichung auf. Wo sind beide Preise gleich?','Der Gleichstand allein reicht nicht. Prüfe auch, welches Angebot davor günstiger ist.']
+  [6,'LF74','Zwei Angebote vergleichen','Welches Angebot hat den höheren festen Betrag, welches den höheren Preis pro Schritt?','Ein kleinerer Preis pro Schritt macht ein Angebot nicht von Anfang an günstiger.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */

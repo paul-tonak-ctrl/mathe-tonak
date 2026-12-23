@@ -331,5 +331,6 @@ module.exports=function(){
     for(const g of sheet.grund.concat(sheet.mehr))for(const it of g.items){assert.equal(TT.check(it),'');count++}
   }
   for(const c of ['999999',MT.encode({choice:26,d:0,c:0,seed:0}),MT.encode({choice:60,d:0,c:0,seed:0})])assert.equal(MT.decode(c),null);
+  count+=require('../doppelt.js')(MT.types,Function(require('fs').readFileSync(require('path').join(__dirname,'../../src/themen/ableitungen/kasten.js'),'utf8')+';return KASTEN')());
   return {name:'Ableitungen',count,bad:0};
 };
