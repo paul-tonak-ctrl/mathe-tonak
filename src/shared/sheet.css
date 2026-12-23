@@ -23,6 +23,10 @@
 .pg .ls>div{display:table;padding:0 .8mm;margin:0 0 var(--lg,.8mm) -.8mm}
 .pg .ls>div.zw{display:flex;align-items:center;width:100%}.pg .ls>div.zw>span{flex:0 0 auto;white-space:nowrap}
 .pg .ls>div.zl{display:grid;grid-template-columns:38mm 1fr;align-items:center;width:100%}
+.gz,.pg .ls>div.gz{display:grid;grid-template-columns:auto auto 1fr;row-gap:var(--lg,.8mm);align-items:baseline}
+.gz>.gl{text-align:right}.gz>.gs{padding-left:1em}.gz>.ge{grid-column:2/-1}.gz>span:not(.ge){white-space:nowrap}
+.gz{overflow-x:auto;overflow-y:hidden}.pg .gz{overflow:visible}
+@media(max-width:480px){:not(.ls)>.gz{font-size:.86em}}
 .pg .ls .katex{font-size:1.05em}
 .pg .gf .ls{font-size:calc(9.5pt*var(--ls,1))}
 .pg .gr{margin-top:3mm}

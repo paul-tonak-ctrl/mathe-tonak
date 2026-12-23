@@ -120,8 +120,25 @@ function check(t,render){
     default:assert.fail(typ);
   }
 }
+// Umformungsschritte: Jede Gleichung stimmt für die Lösung, und der Strich führt genau zur nächsten Zeile
+function striche({typ,sol,ans}){
+  const js=(w,x)=>Number(Function('x','return '+w.replace(/\{,\}/g,'.').replace(/\\log_\{([^}]*)\}\(([^)]*)\)/g,'(Math.log($2)/Math.log($1))').replace(/\(\\frac\{([^}]*)\}\{([^}]*)\}\)\^x/g,'(($1)/($2))**x').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'(($1)/($2))').replace(/\\cdot /g,'*').replace(/([\d.]+)\^\{([^}]*)\}/g,'(($1)**($2))').replace(/([\d.]+)\^x/g,'($1**x)').replace(/(\d|\))\(/g,'$1*(').replace(/-\(/g,'-1*('))(x));
+  let n=0;
+  sol.forEach((z,i)=>{
+    const m=/^\$(.*?)\\quad \| (.*)\$$/.exec(z);if(!m)return;n++;
+    if(ans===null||typ==='D05')return;
+    const [u,w]=m[1].split('=').map(s=>js(s,ans));assert(Math.abs(u-w)<1e-6*Math.max(1,Math.abs(u)),z);
+    const next=/^\$([^$]*?)(?:\\quad.*)?\$/.exec(sol[i+1])[1].split('=').map(s=>js(s,ans)),op=m[2],lg=/^\\log_\{(.*)\}$/.exec(op);
+    const g=v=>lg?Math.log(v)/Math.log(js(lg[1])):op[0]===':'?v/js(op.slice(1),ans):v+js(op,ans);
+    for(const v of next)assert(Math.abs(g(u)-v)<6e-3*Math.max(1,Math.abs(v)),z+' → '+sol[i+1]);
+  });
+  assert(typ==='D05'||n>=(ans===null?1:2),typ+': Umformungsschritt fehlt');
+}
 module.exports=function(){
   let count=0,bad=0;
+  for(const typ of ['F07','F08','F09','F10','G07','D05'])for(let l=0;l<3;l++)for(let i=0;i<150;i++){
+    const t=MT.oneTask(typ,l,!!(i%2),i*7919+1);count++;try{striche(t)}catch(e){if(++bad<=4)console.error(t.sol,t.ans,e.message)}
+  }
   require("./vertiefung.js").alt(MT,"exponential");
   function verify(t,render=false){
     try{check(t,render)}catch(e){if(++bad<=4)console.error(t,e)}count++;

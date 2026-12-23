@@ -231,6 +231,10 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 .pg .ls>div{display:table;padding:0 .8mm;margin:0 0 var(--lg,.8mm) -.8mm}
 .pg .ls>div.zw{display:flex;align-items:center;width:100%}.pg .ls>div.zw>span{flex:0 0 auto;white-space:nowrap}
 .pg .ls>div.zl{display:grid;grid-template-columns:38mm 1fr;align-items:center;width:100%}
+.gz,.pg .ls>div.gz{display:grid;grid-template-columns:auto auto 1fr;row-gap:var(--lg,.8mm);align-items:baseline}
+.gz>.gl{text-align:right}.gz>.gs{padding-left:1em}.gz>.ge{grid-column:2/-1}.gz>span:not(.ge){white-space:nowrap}
+.gz{overflow-x:auto;overflow-y:hidden}.pg .gz{overflow:visible}
+@media(max-width:480px){:not(.ls)>.gz{font-size:.86em}}
 .pg .ls .katex{font-size:1.05em}
 .pg .gf .ls{font-size:calc(9.5pt*var(--ls,1))}
 .pg .gr{margin-top:3mm}
@@ -458,6 +462,31 @@ const $ = id => document.getElementById(id);
 if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* Rechenweg als HTML, eine Zeile je Eintrag. Umformungen mit Strich stehen ausgerichtet untereinander: = unter =, | unter | (Paul, 23.12.2026).
+   Eine Gruppe reicht von der Zeile vor dem ersten Strich bis zur Zeile nach dem letzten. text und K kommen von der Themenseite. */
+function solHTML(lines, text, K) {
+  const teile = l => {
+    const m = /^\$([^$]+)\$([^:]*)$/.exec(l.replace(/^\$\{(.*)\}\$ \$(\\quad \|[^$]*)\$$/, '$$$1$2$$')); if (!m || /\{:\}\\quad/.test(m[1])) return null;
+    const [, g, s] = /^(.*?)(?:\\quad *(\|.*))?$/.exec(m[1]);
+    for (let i = 0, k = 0; i < g.length; i++) { if (g[i] === '{') k++; else if (g[i] === '}') k--; else if (g[i] === '=' && !k) return { l: g.slice(0, i), r: g.slice(i), s, rest: m[2] }; }
+    return null;
+  };
+  const T = lines.map(teile), out = [], einfach = i => '<div>' + text(lines[i]) + '</div>';
+  for (let i = 0; i < lines.length;) {
+    let e = i; while (e < lines.length && T[e]) e++;
+    const st = []; for (let j = i; j < e; j++) if (T[j].s) st.push(j);
+    if (!st.length) { do out.push(einfach(i++)); while (i < e); continue; }
+    const a = Math.max(i, st[0] - 1); let b = Math.min(e, st[st.length - 1] + 2);
+    while (b < e && /^[xt]_\d/.test(T[b].l)) b++;   // x₁ und x₂ zusammen
+    for (; i < a; i++) out.push(einfach(i));
+    if (b - a < 2) { out.push(einfach(i++)); continue; }
+    let h = '';
+    for (; i < b; i++) { const t = T[i]; h += '<span class="gl">' + K(t.l) + '</span>' + (t.s ? '<span>' + K('{}' + t.r) + '</span><span class="gs">' + K(t.s) + '</span>' : '<span class="ge">' + K('{}' + t.r) + text(t.rest) + '</span>'); }
+    out.push('<div class="gz" data-z="' + (b - a) + '">' + h + '</div>');
+  }
+  return out.join('');
+}
+
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
 function seg(id, opts, get, set, dis) {
   const el = $(id);
@@ -504,7 +533,7 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
    Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
 function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
 
-return { $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+return { solHTML, $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
@@ -553,7 +582,7 @@ function fillSol(pagesId) {
   open.forEach(r => r.forEach(l => set(l, 1)));
   /* Zu breite Lösung (z. B. lange Umformung „| −23x + 17“ rechts): etwas kleiner setzen, damit nichts über den Feldrand ragt */
   all.forEach(l => { if (l.scrollWidth > l.clientWidth + 1) { const v = parseFloat(l.style.getPropertyValue('--ls')) || 1; set(l, Math.max(.8, v * l.clientWidth / l.scrollWidth * .98).toFixed(3)); } });
-  const zeilen = l => l.children.length + [...l.querySelectorAll(':scope>.sp2')].reduce((s, e) => s - 1 + Math.max(...[...e.children].map(c => c.children.length)), 0);   // zwei Spalten: die längere zählt
+  const zeilen = l => l.children.length + [...l.querySelectorAll(':scope>.gz')].reduce((s, e) => s + +e.dataset.z - 1, 0) + [...l.querySelectorAll(':scope>.sp2')].reduce((s, e) => s - 1 + Math.max(...[...e.children].map(c => c.children.length)), 0);   // zwei Spalten: die längere zählt
   const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / zeilen(l))));
   rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
 }

@@ -54,6 +54,10 @@ label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-h
 .fuss{display:flex;gap:8px;margin-top:10px}.fuss button{flex:1}
 @media(max-width:899px){.zeigt-typ .links,body:not(.zeigt-typ) .rechts{display:none}}
 @media(min-width:900px){.rahmen{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px}.links{position:sticky;top:0;height:100vh;overflow-y:auto;padding:0 6px 20px 0}.rechts{padding-top:16px}#zurListe{display:none}.blatt{grid-template-columns:1fr 1fr;align-items:start}}
+/* Rechenwege ausgerichtet wie auf dem Blatt (shared/sheet.css, MTC.solHTML) */
+div.gz{display:grid;grid-template-columns:auto auto 1fr;row-gap:.45em;align-items:baseline;overflow-x:auto;overflow-y:hidden}
+.gz>.gl{text-align:right}.gz>.gs{padding-left:1em}.gz>.ge{grid-column:2/-1}.gz>span:not(.ge){white-space:nowrap}
+@media(max-width:480px){.gz{font-size:.86em}}
 </style>
 </head>
 <body>

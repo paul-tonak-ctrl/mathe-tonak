@@ -544,10 +544,10 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(fall===1)return {...out(frage+eq(sp(A,d,C-A*d*d))+'\n'+eq(fx,'g'),'alle','Löse die Klammer bei '+M('f')+' auf:',eq(coef(A)+'(x^2'+(d>0?'-':'+')+coef(Math.abs(2*d))+'x+'+N(d*d)+')'+addN(C-A*d*d)),eq(nf(A,B,A*d*d)+addN(C-A*d*d)),eq(fx),
         'Das ist derselbe Term wie bei '+M('g')+'. Beide Graphen sind gleich, es gibt unendlich viele gemeinsame Punkte.'),tip:'Bringe beide Terme in dieselbe Form.'};
       if(fall===0){const v=sign()*int(1,6);
-        return {...out(frage+eq(fx)+'\n'+eq(nf(A,B,C+v),'g'),[],'Setze beide Terme gleich:',M(fx+'='+nf(A,B,C+v))+' '+ohne,M(lin(B,C)+'='+lin(B,C+v))+' '+minus(B),M(N(C)+'='+N(C+v)),'Das ist nie wahr. Es gibt keinen gemeinsamen Punkt.',
+        return {...out(frage+eq(fx)+'\n'+eq(nf(A,B,C+v),'g'),[],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(fx+'='+nf(A,B,C+v))+' '+ohne,M(lin(B,C)+'='+lin(B,C+v))+' '+minus(B),M(N(C)+'='+N(C+v)),'Das ist nie wahr. Es gibt keinen gemeinsamen Punkt.',
           'Der Graph von '+M('g')+' liegt überall '+M(N(Math.abs(v)))+(Math.abs(v)===1?' Einheit ':' Einheiten ')+(v>0?'über':'unter')+' dem Graphen von '+M('f')+'.'),tip};}
       const L=B+k,E=C-k*d,Q=B-L;   // Q·x = E − C
-      return {...out(frage+eq(fx)+'\n'+eq(nf(A,L,E),'g'),[[d,h(d)]],'Setze beide Terme gleich:',M(fx+'='+nf(A,L,E))+' '+ohne,M(lin(B,C)+'='+(L?lin(L,E):N(E)))+(L?' '+minus(L):C?' '+M(strich(weg(C))):''),
+      return {...out(frage+eq(fx)+'\n'+eq(nf(A,L,E),'g'),[[d,h(d)]],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(fx+'='+nf(A,L,E))+' '+ohne,M(lin(B,C)+'='+(L?lin(L,E):N(E)))+(L?' '+minus(L):C?' '+M(strich(weg(C))):''),
         ...L?[M(lin(Q,C)+'='+N(E))+(C?' '+M(strich(weg(C))):'')]:[],...C?[M(coef(Q)+'x='+N(E-C))+(Q===1?'':' '+M(strich(':'+par(Q))))]:Q===1?[]:[],...Q===1&&C?[]:[M('x='+N(d))],
         'Setze '+M('x='+N(d))+' in '+M('f(x)')+' ein:',M('f('+N(d)+')='+wertBei(A,B,C,d)+'='+N(h(d))),M(pt(d,h(d),'S'))),tip};
     }
@@ -555,7 +555,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       // Basis ohne Glied mit x, Standard verschiedene Achsen, Experte auch Berührung, kein Punkt oder Kommazahlen
       if(l===0){const t=int(1,4),A=sign(),C=sign()*int(1,8),E=C+2*A*t*t,y=A*t*t+C,Q=2*A;
         Object.assign(giv,{A});
-        return {...out('Berechne die Schnittpunkte.\n'+eq(nf(A,0,C))+'\n'+eq(nf(-A,0,E),'g'),[[-t,y],[t,y]],'Setze beide Terme gleich:',M(nf(A,0,C)+'='+nf(-A,0,E))+' '+M(strich((A>0?'+':'-')+'x^2')),M(nf(Q,0,C)+'='+N(E))+' '+M(strich(weg(C))),
+        return {...out('Berechne die Schnittpunkte.\n'+eq(nf(A,0,C))+'\n'+eq(nf(-A,0,E),'g'),[[-t,y],[t,y]],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,0,C)+'='+nf(-A,0,E))+' '+M(strich((A>0?'+':'-')+'x^2')),M(nf(Q,0,C)+'='+N(E))+' '+M(strich(weg(C))),
           M(nf(Q,0,0)+'='+N(E-C))+' '+M(strich(':'+par(Q))),M('x^2='+N(t*t))+' '+M(strich(WZ)),M('x_1='+N(-t)+',\\quad x_2='+t),'Setze in '+M('f(x)')+' ein. Beide Stellen haben dasselbe Quadrat:',M('f('+N(-t)+')=f('+t+')='+(A<0?'-':'')+N(t*t)+addN(C)+'='+N(y)),M(pt(-t,y,'S_1')),M(pt(t,y,'S_2'))),tip:'Setze beide Terme gleich und stelle nach $x^2$ um.'};}
       const fall=l===1?2:teil%2?pick([2,2,1]):int(0,1);let A,G,B,C,L,E,Q,u,p,xs;
       do{
@@ -565,7 +565,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         L=B+2*Q*u;E=C-Q*p;   // f − g = Q·(x² − 2u·x + p)
       }while(!u||B*G===L*A||!C||!E||Math.abs(L)>12||Math.abs(E)>24||xs.some(x=>Math.abs((A*x+B)*x+C)>20));
       const h=x=>(A*x+B)*x+C,lines=[];pq(Q,B-L,C-E,lines);Object.assign(giv,{A,fall});
-      return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M(nf(A,B,C)+'='+nf(G,L,E)),'Bringe alles auf eine Seite:',...lines,
+      return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+nf(G,L,E)),'Bringe alles auf eine Seite:',...lines,
         ...xs.length?['Setze in '+M('f(x)')+' ein:',...xs.map(x=>M('f('+N(x)+')='+wertBei(A,B,C,x)+'='+N(h(x)))),...xs.map((x,i)=>M(pt(x,h(x),xs.length>1?'S_'+(i+1):'S')))]:['Es gibt keinen gemeinsamen Punkt.'],
         ...fall===1?['Es gibt nur einen gemeinsamen Punkt. Die Parabeln berühren sich dort.']:[]),tip:'Setze beide Terme gleich und bringe alles auf eine Seite.'};
     }
@@ -581,7 +581,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'\\ge ':'\\le ')+N(t))+'?\n'+normal,[r,s,aussen],'Bestimme zuerst die Stellen mit '+M('f(x)='+N(t))+':',...rueckwaerts(a,d,e,t),'Die Parabel ist nach '+(a>0?'oben':'unten')+' geöffnet. Zwischen den beiden Stellen liegt sie '+(a>0?'unter':'über')+' '+M('y='+N(t))+'.',
           'Die Grenzen gehören dazu, weil auch „gleich“ erlaubt ist:',menge(r,s,aussen,1)),tip:'Bestimme zuerst die Stellen, an denen $f(x)='+N(t)+'$ ist.'};}
       const A=pick([1,-1,2,-2]),m=sign()*int(1,3),n0=sign()*int(1,5),u=d-Math.min(k,4),v=d+Math.min(k,4),B=m-2*A*d,C=n0+A*u*v,aussen=(A>0)===ueber,lines=[];pq(A,B-m,C-n0,lines);Object.assign(giv,{A,m,n:n0,ueber});
-      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M(nf(A,B,C)+'='+lin(m,n0)),...lines,
+      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+lin(m,n0)),...lines,
         'Die Parabel ist nach '+(A>0?'oben':'unten')+' geöffnet. Zwischen den Schnittstellen liegt sie '+(A>0?'unter':'über')+' der Geraden, links und rechts davon '+(A>0?'über':'unter')+' der Geraden.','Gesucht: '+menge(u,v,aussen)),tip:'Wo schneiden sich die beiden Graphen?'};
     }
     case 'H02':{
@@ -750,7 +750,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       }
       const art=int(0,3),a2=pick([2,3,4,5,-2,-3,.5,-.5]),D=int(1,6)*sign(),E=int(1,9);
       Object.assign(giv,{art});
-      if(!art)return {...out('Die Parabeln zu '+M('f(x)='+N(a2)+'x^2+bx+c')+' und '+M('g(x)='+N(a2)+'x^2+rx+s')+' sind verschieden. Zeige: Sie haben höchstens einen gemeinsamen Punkt.',[a2],'Setze beide Terme gleich:',M(N(a2)+'x^2+bx+c='+N(a2)+'x^2+rx+s'+strich(weg(a2)+'x^2')),M('bx+c=rx+s'+strich('-rx-c')),M('(b-r)x=s-c'),
+      if(!art)return {...out('Die Parabeln zu '+M('f(x)='+N(a2)+'x^2+bx+c')+' und '+M('g(x)='+N(a2)+'x^2+rx+s')+' sind verschieden. Zeige: Sie haben höchstens einen gemeinsamen Punkt.',[a2],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(N(a2)+'x^2+bx+c='+N(a2)+'x^2+rx+s'+strich(weg(a2)+'x^2')),M('bx+c=rx+s'+strich('-rx-c')),M('(b-r)x=s-c'),
         'Fall 1: '+M('b\\ne r')+'. Dann kannst du durch '+M('b-r')+' teilen. Es gibt genau eine Lösung.','Fall 2: '+M('b=r')+'. Dann ist '+M('c\\ne s')+', weil die Parabeln verschieden sind. Links steht null, rechts nicht. Es gibt keine Lösung.','Also haben sie höchstens einen gemeinsamen Punkt.'),tip:'Was fällt beim Gleichsetzen weg?'};
       if(art===1){
         const e2=E*sign(),r=x=>N(a2)+'\\cdot '+x+'^2'+addN(e2);

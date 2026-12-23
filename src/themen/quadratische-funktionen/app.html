@@ -161,7 +161,7 @@ $('anl').onchange=e=>{
 
 // erst am Zeilenumbruch trennen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche
 const text=s=>s.split('\n').map(KM).join('<br>');
-const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
+const solHTML=lines=>MTC.solHTML(lines,text,K);
 function tableHTML(t,show=false){
   if(!t.table)return '';
   const {xs,ys,free,holes}=t.table;

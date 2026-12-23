@@ -6,6 +6,31 @@ const $ = id => document.getElementById(id);
 if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* Rechenweg als HTML, eine Zeile je Eintrag. Umformungen mit Strich stehen ausgerichtet untereinander: = unter =, | unter | (Paul, 23.12.2026).
+   Eine Gruppe reicht von der Zeile vor dem ersten Strich bis zur Zeile nach dem letzten. text und K kommen von der Themenseite. */
+function solHTML(lines, text, K) {
+  const teile = l => {
+    const m = /^\$([^$]+)\$([^:]*)$/.exec(l.replace(/^\$\{(.*)\}\$ \$(\\quad \|[^$]*)\$$/, '$$$1$2$$')); if (!m || /\{:\}\\quad/.test(m[1])) return null;
+    const [, g, s] = /^(.*?)(?:\\quad *(\|.*))?$/.exec(m[1]);
+    for (let i = 0, k = 0; i < g.length; i++) { if (g[i] === '{') k++; else if (g[i] === '}') k--; else if (g[i] === '=' && !k) return { l: g.slice(0, i), r: g.slice(i), s, rest: m[2] }; }
+    return null;
+  };
+  const T = lines.map(teile), out = [], einfach = i => '<div>' + text(lines[i]) + '</div>';
+  for (let i = 0; i < lines.length;) {
+    let e = i; while (e < lines.length && T[e]) e++;
+    const st = []; for (let j = i; j < e; j++) if (T[j].s) st.push(j);
+    if (!st.length) { do out.push(einfach(i++)); while (i < e); continue; }
+    const a = Math.max(i, st[0] - 1); let b = Math.min(e, st[st.length - 1] + 2);
+    while (b < e && /^[xt]_\d/.test(T[b].l)) b++;   // x₁ und x₂ zusammen
+    for (; i < a; i++) out.push(einfach(i));
+    if (b - a < 2) { out.push(einfach(i++)); continue; }
+    let h = '';
+    for (; i < b; i++) { const t = T[i]; h += '<span class="gl">' + K(t.l) + '</span>' + (t.s ? '<span>' + K('{}' + t.r) + '</span><span class="gs">' + K(t.s) + '</span>' : '<span class="ge">' + K('{}' + t.r) + text(t.rest) + '</span>'); }
+    out.push('<div class="gz" data-z="' + (b - a) + '">' + h + '</div>');
+  }
+  return out.join('');
+}
+
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
 function seg(id, opts, get, set, dis) {
   const el = $(id);
@@ -52,6 +77,6 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
    Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
 function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
 
-return { $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+return { solHTML, $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;

@@ -323,6 +323,10 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 .pg .ls>div{display:table;padding:0 .8mm;margin:0 0 var(--lg,.8mm) -.8mm}
 .pg .ls>div.zw{display:flex;align-items:center;width:100%}.pg .ls>div.zw>span{flex:0 0 auto;white-space:nowrap}
 .pg .ls>div.zl{display:grid;grid-template-columns:38mm 1fr;align-items:center;width:100%}
+.gz,.pg .ls>div.gz{display:grid;grid-template-columns:auto auto 1fr;row-gap:var(--lg,.8mm);align-items:baseline}
+.gz>.gl{text-align:right}.gz>.gs{padding-left:1em}.gz>.ge{grid-column:2/-1}.gz>span:not(.ge){white-space:nowrap}
+.gz{overflow-x:auto;overflow-y:hidden}.pg .gz{overflow:visible}
+@media(max-width:480px){:not(.ls)>.gz{font-size:.86em}}
 .pg .ls .katex{font-size:1.05em}
 .pg .gf .ls{font-size:calc(9.5pt*var(--ls,1))}
 .pg .gr{margin-top:3mm}
@@ -574,6 +578,31 @@ const $ = id => document.getElementById(id);
 if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* Rechenweg als HTML, eine Zeile je Eintrag. Umformungen mit Strich stehen ausgerichtet untereinander: = unter =, | unter | (Paul, 23.12.2026).
+   Eine Gruppe reicht von der Zeile vor dem ersten Strich bis zur Zeile nach dem letzten. text und K kommen von der Themenseite. */
+function solHTML(lines, text, K) {
+  const teile = l => {
+    const m = /^\$([^$]+)\$([^:]*)$/.exec(l.replace(/^\$\{(.*)\}\$ \$(\\quad \|[^$]*)\$$/, '$$$1$2$$')); if (!m || /\{:\}\\quad/.test(m[1])) return null;
+    const [, g, s] = /^(.*?)(?:\\quad *(\|.*))?$/.exec(m[1]);
+    for (let i = 0, k = 0; i < g.length; i++) { if (g[i] === '{') k++; else if (g[i] === '}') k--; else if (g[i] === '=' && !k) return { l: g.slice(0, i), r: g.slice(i), s, rest: m[2] }; }
+    return null;
+  };
+  const T = lines.map(teile), out = [], einfach = i => '<div>' + text(lines[i]) + '</div>';
+  for (let i = 0; i < lines.length;) {
+    let e = i; while (e < lines.length && T[e]) e++;
+    const st = []; for (let j = i; j < e; j++) if (T[j].s) st.push(j);
+    if (!st.length) { do out.push(einfach(i++)); while (i < e); continue; }
+    const a = Math.max(i, st[0] - 1); let b = Math.min(e, st[st.length - 1] + 2);
+    while (b < e && /^[xt]_\d/.test(T[b].l)) b++;   // x₁ und x₂ zusammen
+    for (; i < a; i++) out.push(einfach(i));
+    if (b - a < 2) { out.push(einfach(i++)); continue; }
+    let h = '';
+    for (; i < b; i++) { const t = T[i]; h += '<span class="gl">' + K(t.l) + '</span>' + (t.s ? '<span>' + K('{}' + t.r) + '</span><span class="gs">' + K(t.s) + '</span>' : '<span class="ge">' + K('{}' + t.r) + text(t.rest) + '</span>'); }
+    out.push('<div class="gz" data-z="' + (b - a) + '">' + h + '</div>');
+  }
+  return out.join('');
+}
+
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
 function seg(id, opts, get, set, dis) {
   const el = $(id);
@@ -620,7 +649,7 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
    Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
 function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
 
-return { $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+return { solHTML, $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
@@ -669,7 +698,7 @@ function fillSol(pagesId) {
   open.forEach(r => r.forEach(l => set(l, 1)));
   /* Zu breite Lösung (z. B. lange Umformung „| −23x + 17“ rechts): etwas kleiner setzen, damit nichts über den Feldrand ragt */
   all.forEach(l => { if (l.scrollWidth > l.clientWidth + 1) { const v = parseFloat(l.style.getPropertyValue('--ls')) || 1; set(l, Math.max(.8, v * l.clientWidth / l.scrollWidth * .98).toFixed(3)); } });
-  const zeilen = l => l.children.length + [...l.querySelectorAll(':scope>.sp2')].reduce((s, e) => s - 1 + Math.max(...[...e.children].map(c => c.children.length)), 0);   // zwei Spalten: die längere zählt
+  const zeilen = l => l.children.length + [...l.querySelectorAll(':scope>.gz')].reduce((s, e) => s + +e.dataset.z - 1, 0) + [...l.querySelectorAll(':scope>.sp2')].reduce((s, e) => s - 1 + Math.max(...[...e.children].map(c => c.children.length)), 0);   // zwei Spalten: die längere zählt
   const gaps = rows.map(r => Math.min(...r.map(l => (l.parentNode.clientHeight * .85 - l.offsetHeight) / zeilen(l))));
   rows.forEach((r, i) => { const g = Math.min(r[0].querySelector('.zl') ? 22 : 11, gaps[i]); if (g > 1) r.forEach(l => l.style.setProperty('--lg', (g + 3).toFixed(1) + 'px')); });
 }
@@ -2339,12 +2368,15 @@ const fact=a=>Math.abs(a)===1?'Normalbreite':(Math.abs(a)>1?'gestreckt':'gestauc
 const pqText='x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
 /* Erst normieren, dann den Radikanden auswerten. Nur die letzte Zeile runden. */
 // Bei ± zwei einzelne Gleichungen, erst mit plus, dann mit minus (Paul, 23.12.2026). v1: Blätter der Version 1 bleiben gleich.
+// Umformungsschritt rechts neben der Gleichung (Paul, 23.12.2026): strich(':2'), weg(5) → | −5, wegGerade(m,n) → | −mx−n
+const strich=s=>'\\quad | '+s,WURZEL=strich('\\sqrt{\\phantom{x}}'),weg=v=>v?strich((v>0?'-':'+')+N(Math.abs(v))):'';
+const wegGerade=(m,n)=>m?strich((m>0?'-':'+')+coef(Math.abs(m))+'x'+addN(-n)):weg(n);
 function pq(a,b,c,sol,x='x',genau=0,v1=false){   // genau: 1 = Wurzel stehen lassen, 2 = danach runden
   const p=b/a,q=c/a,h=-p/2,r=h*h-q,rund=z=>(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2));
   if(b||a!==1)sol.push(M('0='+nf(a,b,c,x)+(a===1?'':'\\quad | :'+par(a))));
-  if(a!==1)sol.push(M('0='+nf(1,p,q,x)));
+  if(a!==1)sol.push(M('0='+nf(1,p,q,x)+(b||v1?'':weg(q))));
   if(b===0){   // nur x² und eine Zahl: umstellen statt pq-Formel
-    sol.push(M(x+'^2='+N(-q)));
+    sol.push(M(x+'^2='+N(-q)+(q<0&&!v1?WURZEL:'')));
     if(q>0){sol.push('Ein Quadrat ist nie negativ. Keine reelle Lösung.');return []}
     const w=Math.sqrt(-q),xs=q?[w,-w]:[0];
     if(q&&!v1){xs.forEach((z,i)=>sol.push(M(x+'_'+(i+1)+'='+(i?'-':'')+'\\sqrt{'+N(-q)+'}'+rund(z))));return xs}
@@ -2915,10 +2947,10 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(fall===1)return {...out(frage+eq(sp(A,d,C-A*d*d))+'\n'+eq(fx,'g'),'alle','Löse die Klammer bei '+M('f')+' auf:',eq(coef(A)+'(x^2'+(d>0?'-':'+')+coef(Math.abs(2*d))+'x+'+N(d*d)+')'+addN(C-A*d*d)),eq(nf(A,B,A*d*d)+addN(C-A*d*d)),eq(fx),
         'Das ist derselbe Term wie bei '+M('g')+'. Beide Graphen sind gleich, es gibt unendlich viele gemeinsame Punkte.'),tip:'Bringe beide Terme in dieselbe Form.'};
       if(fall===0){const v=sign()*int(1,6);
-        return {...out(frage+eq(fx)+'\n'+eq(nf(A,B,C+v),'g'),[],'Setze beide Terme gleich:',M(fx+'='+nf(A,B,C+v))+' '+ohne,M(lin(B,C)+'='+lin(B,C+v))+' '+minus(B),M(N(C)+'='+N(C+v)),'Das ist nie wahr. Es gibt keinen gemeinsamen Punkt.',
+        return {...out(frage+eq(fx)+'\n'+eq(nf(A,B,C+v),'g'),[],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(fx+'='+nf(A,B,C+v))+' '+ohne,M(lin(B,C)+'='+lin(B,C+v))+' '+minus(B),M(N(C)+'='+N(C+v)),'Das ist nie wahr. Es gibt keinen gemeinsamen Punkt.',
           'Der Graph von '+M('g')+' liegt überall '+M(N(Math.abs(v)))+(Math.abs(v)===1?' Einheit ':' Einheiten ')+(v>0?'über':'unter')+' dem Graphen von '+M('f')+'.'),tip};}
       const L=B+k,E=C-k*d,Q=B-L;   // Q·x = E − C
-      return {...out(frage+eq(fx)+'\n'+eq(nf(A,L,E),'g'),[[d,h(d)]],'Setze beide Terme gleich:',M(fx+'='+nf(A,L,E))+' '+ohne,M(lin(B,C)+'='+(L?lin(L,E):N(E)))+(L?' '+minus(L):C?' '+M(strich(weg(C))):''),
+      return {...out(frage+eq(fx)+'\n'+eq(nf(A,L,E),'g'),[[d,h(d)]],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(fx+'='+nf(A,L,E))+' '+ohne,M(lin(B,C)+'='+(L?lin(L,E):N(E)))+(L?' '+minus(L):C?' '+M(strich(weg(C))):''),
         ...L?[M(lin(Q,C)+'='+N(E))+(C?' '+M(strich(weg(C))):'')]:[],...C?[M(coef(Q)+'x='+N(E-C))+(Q===1?'':' '+M(strich(':'+par(Q))))]:Q===1?[]:[],...Q===1&&C?[]:[M('x='+N(d))],
         'Setze '+M('x='+N(d))+' in '+M('f(x)')+' ein:',M('f('+N(d)+')='+wertBei(A,B,C,d)+'='+N(h(d))),M(pt(d,h(d),'S'))),tip};
     }
@@ -2926,7 +2958,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       // Basis ohne Glied mit x, Standard verschiedene Achsen, Experte auch Berührung, kein Punkt oder Kommazahlen
       if(l===0){const t=int(1,4),A=sign(),C=sign()*int(1,8),E=C+2*A*t*t,y=A*t*t+C,Q=2*A;
         Object.assign(giv,{A});
-        return {...out('Berechne die Schnittpunkte.\n'+eq(nf(A,0,C))+'\n'+eq(nf(-A,0,E),'g'),[[-t,y],[t,y]],'Setze beide Terme gleich:',M(nf(A,0,C)+'='+nf(-A,0,E))+' '+M(strich((A>0?'+':'-')+'x^2')),M(nf(Q,0,C)+'='+N(E))+' '+M(strich(weg(C))),
+        return {...out('Berechne die Schnittpunkte.\n'+eq(nf(A,0,C))+'\n'+eq(nf(-A,0,E),'g'),[[-t,y],[t,y]],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,0,C)+'='+nf(-A,0,E))+' '+M(strich((A>0?'+':'-')+'x^2')),M(nf(Q,0,C)+'='+N(E))+' '+M(strich(weg(C))),
           M(nf(Q,0,0)+'='+N(E-C))+' '+M(strich(':'+par(Q))),M('x^2='+N(t*t))+' '+M(strich(WZ)),M('x_1='+N(-t)+',\\quad x_2='+t),'Setze in '+M('f(x)')+' ein. Beide Stellen haben dasselbe Quadrat:',M('f('+N(-t)+')=f('+t+')='+(A<0?'-':'')+N(t*t)+addN(C)+'='+N(y)),M(pt(-t,y,'S_1')),M(pt(t,y,'S_2'))),tip:'Setze beide Terme gleich und stelle nach $x^2$ um.'};}
       const fall=l===1?2:teil%2?pick([2,2,1]):int(0,1);let A,G,B,C,L,E,Q,u,p,xs;
       do{
@@ -2936,7 +2968,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         L=B+2*Q*u;E=C-Q*p;   // f − g = Q·(x² − 2u·x + p)
       }while(!u||B*G===L*A||!C||!E||Math.abs(L)>12||Math.abs(E)>24||xs.some(x=>Math.abs((A*x+B)*x+C)>20));
       const h=x=>(A*x+B)*x+C,lines=[];pq(Q,B-L,C-E,lines);Object.assign(giv,{A,fall});
-      return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M(nf(A,B,C)+'='+nf(G,L,E)),'Bringe alles auf eine Seite:',...lines,
+      return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+nf(G,L,E)),'Bringe alles auf eine Seite:',...lines,
         ...xs.length?['Setze in '+M('f(x)')+' ein:',...xs.map(x=>M('f('+N(x)+')='+wertBei(A,B,C,x)+'='+N(h(x)))),...xs.map((x,i)=>M(pt(x,h(x),xs.length>1?'S_'+(i+1):'S')))]:['Es gibt keinen gemeinsamen Punkt.'],
         ...fall===1?['Es gibt nur einen gemeinsamen Punkt. Die Parabeln berühren sich dort.']:[]),tip:'Setze beide Terme gleich und bringe alles auf eine Seite.'};
     }
@@ -2952,7 +2984,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'\\ge ':'\\le ')+N(t))+'?\n'+normal,[r,s,aussen],'Bestimme zuerst die Stellen mit '+M('f(x)='+N(t))+':',...rueckwaerts(a,d,e,t),'Die Parabel ist nach '+(a>0?'oben':'unten')+' geöffnet. Zwischen den beiden Stellen liegt sie '+(a>0?'unter':'über')+' '+M('y='+N(t))+'.',
           'Die Grenzen gehören dazu, weil auch „gleich“ erlaubt ist:',menge(r,s,aussen,1)),tip:'Bestimme zuerst die Stellen, an denen $f(x)='+N(t)+'$ ist.'};}
       const A=pick([1,-1,2,-2]),m=sign()*int(1,3),n0=sign()*int(1,5),u=d-Math.min(k,4),v=d+Math.min(k,4),B=m-2*A*d,C=n0+A*u*v,aussen=(A>0)===ueber,lines=[];pq(A,B-m,C-n0,lines);Object.assign(giv,{A,m,n:n0,ueber});
-      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M(nf(A,B,C)+'='+lin(m,n0)),...lines,
+      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+lin(m,n0)),...lines,
         'Die Parabel ist nach '+(A>0?'oben':'unten')+' geöffnet. Zwischen den Schnittstellen liegt sie '+(A>0?'unter':'über')+' der Geraden, links und rechts davon '+(A>0?'über':'unter')+' der Geraden.','Gesucht: '+menge(u,v,aussen)),tip:'Wo schneiden sich die beiden Graphen?'};
     }
     case 'H02':{
@@ -3121,7 +3153,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       }
       const art=int(0,3),a2=pick([2,3,4,5,-2,-3,.5,-.5]),D=int(1,6)*sign(),E=int(1,9);
       Object.assign(giv,{art});
-      if(!art)return {...out('Die Parabeln zu '+M('f(x)='+N(a2)+'x^2+bx+c')+' und '+M('g(x)='+N(a2)+'x^2+rx+s')+' sind verschieden. Zeige: Sie haben höchstens einen gemeinsamen Punkt.',[a2],'Setze beide Terme gleich:',M(N(a2)+'x^2+bx+c='+N(a2)+'x^2+rx+s'+strich(weg(a2)+'x^2')),M('bx+c=rx+s'+strich('-rx-c')),M('(b-r)x=s-c'),
+      if(!art)return {...out('Die Parabeln zu '+M('f(x)='+N(a2)+'x^2+bx+c')+' und '+M('g(x)='+N(a2)+'x^2+rx+s')+' sind verschieden. Zeige: Sie haben höchstens einen gemeinsamen Punkt.',[a2],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(N(a2)+'x^2+bx+c='+N(a2)+'x^2+rx+s'+strich(weg(a2)+'x^2')),M('bx+c=rx+s'+strich('-rx-c')),M('(b-r)x=s-c'),
         'Fall 1: '+M('b\\ne r')+'. Dann kannst du durch '+M('b-r')+' teilen. Es gibt genau eine Lösung.','Fall 2: '+M('b=r')+'. Dann ist '+M('c\\ne s')+', weil die Parabeln verschieden sind. Links steht null, rechts nicht. Es gibt keine Lösung.','Also haben sie höchstens einen gemeinsamen Punkt.'),tip:'Was fällt beim Gleichsetzen weg?'};
       if(art===1){
         const e2=E*sign(),r=x=>N(a2)+'\\cdot '+x+'^2'+addN(e2);
@@ -3171,8 +3203,8 @@ function task(R,typ,l,tr,k=0,v1=false){
   const um=s=>v1?s:'Verschiebung um '+s;
   const describe=()=>!v1?[M('a='+N(a))+', '+form(a),'Spiegelung an der x-Achse',(Math.abs(a)>1?'Streckung':'Stauchung')+' mit Faktor '+M(N(Math.abs(a))),um(horiz(d)),um(vert(e))]:[M('a='+N(a))+', '+form(a),'An der x-Achse spiegeln,',fact(a)+',',horiz(d)+',',vert(e)];
   const solveA=(x,y)=>{
-    sol.push(M('f(x)='+sp(2,d,e).replace(/^2/,'a')), M(N(y)+'=a\\cdot '+square(x)+addN(e)),
-      ...((x-d)**2===1?[]:[M(N(y-e)+'='+N((x-d)**2)+'a')]),M('a='+N(a)),eq(term()));
+    sol.push(M('f(x)='+sp(2,d,e).replace(/^2/,'a')), M(N(y)+'=a\\cdot '+square(x)+addN(e)+(v1?'':weg(e))),
+      ...((x-d)**2===1?[]:[M(N(y-e)+'='+N((x-d)**2)+'a'+(v1?'':strich(':'+N((x-d)**2))))]),M('a='+N(a)),eq(term()));
   };
   switch(typ){
     case 'A02': {
@@ -3271,7 +3303,7 @@ function task(R,typ,l,tr,k=0,v1=false){
       if(advanced){a=4;d=sign()*(int(0,6)+.5)}
       const expr=advanced?'(2x'+addN(-2*d)+')^2'+addN(e):term();
       q=eq(expr)+'\n'+(typ==='B02'?'Beschreibe die horizontale Verschiebung.':'Gib Scheitelpunkt und Symmetrieachse an.');
-      sol=[M((advanced?'2x'+addN(-2*d):'x'+addN(-d))+'=0'),M('x='+N(d)),...typ==='B02'?[um(horiz(d))]:v1?[M(S()+',\\quad x='+N(d))]:['Scheitelpunkt: '+M(S()),'Symmetrieachse: '+M('x='+N(d))]];ans={d,e};break;
+      sol=[M((advanced?'2x'+addN(-2*d):'x'+addN(-d))+'=0'+(v1?'':weg(advanced?-2*d:-d))),...advanced&&!v1?[M('2x='+N(2*d)+strich(':2'))]:[],M('x='+N(d)),...typ==='B02'?[um(horiz(d))]:v1?[M(S()+',\\quad x='+N(d))]:['Scheitelpunkt: '+M(S()),'Symmetrieachse: '+M('x='+N(d))]];ans={d,e};break;
     }
     case 'B03': {
       d=e=0;a=base?pick([1,-1,2,-2]):advanced?sign()*pick([.25,.5,.75,1.25,1.5,1.75,2.5]):pick([-.5,-2,.5,2]);
@@ -3477,8 +3509,9 @@ function task(R,typ,l,tr,k=0,v1=false){
         extra={candidates};ans={ok};
       }else{
         q=eq(level?term():expanded())+'\n'+(level?'Bestimme alle Stellen zu '+M('f(x)='+N(target))+(advanced?' für '+M('x\\ge '+N(d)):'')+'.':'Berechne die Nullstellen'+(advanced&&!v1?tr?' genau und auf zwei Nachkommastellen gerundet':' genau':'')+'.');
-        if(level)sol.push(M(N(target)+'='+expanded()));
+        if(level)sol.push(M(N(target)+'='+expanded()+(v1?'':b||a!==1?weg(target):WURZEL)));
         const roots=loese(a,b,c-target,sol,'x',typ==='E07'&&!v1?tr?2:1:0);
+        if(level&&!v1&&!b&&a===1)sol.splice(1,1);   // steht schon in der ersten Zeile
         if(typ==='E07'&&!v1&&roots.length===1)sol.splice(-1,0,M('0')+' unter der Wurzel. Es gibt nur eine Lösung.');
         ans.xs=advanced&&level?roots.filter(x=>x>=d):roots;
         if(advanced&&level)sol.push('Zulässig ist nur '+M('x_1')+'.');
@@ -3542,7 +3575,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         sol=[M('f('+N(x)+')='+N(f(x))),M('g('+N(x)+')='+N(g(x))),ans.ok?'Ja, beide Male kommt '+M(N(y))+' heraus.':'Nein, es kommt nicht beide Male '+M(N(y))+' heraus.'];
       }else if(typ==='G03'){
         q=pair+'\nBerechne die Schnittpunkte.'+(v1?'':' Setze dafür die Funktionsgleichungen gleich.');
-        sol=[...v1?[]:[M('f(x)=g(x)')],M(expanded()+'='+lin(m,n))];
+        sol=[...v1?[]:[M('f(x)=g(x)')],M(expanded()+'='+lin(m,n)+(v1?'':-2*a*d||a!==1?wegGerade(m,n):weg(f(0))))];
         const roots=loese(a,-2*a*u,a*(u*u-r),sol);
         const pts=roots.map(x=>[x,g(x)]);
         pts.forEach(([x,y],i)=>sol.push(M('S_'+(i+1)+(Number.isInteger(2*x)?'':'\\approx')+pt(+x.toFixed(2),+y.toFixed(2)))));
@@ -3550,7 +3583,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         ans={points:pts};
       }else{
         q=(base?'':pair+'\n')+'Ist die Gerade Sekante, Tangente oder Passante? Begründe.'+(advanced?' Gib ggf. den Berührpunkt an.':'');
-        if(!base){sol.push(M(expanded()+'='+lin(m,n)));loese(a,-2*a*u,a*(u*u-r),sol)}
+        if(!base){sol.push(...v1?[]:[M('f(x)=g(x)')],M(expanded()+'='+lin(m,n)+(v1?'':wegGerade(m,n))));loese(a,-2*a*u,a*(u*u-r),sol)}
         sol.push(['Kein gemeinsamer Punkt: Die Gerade ist eine Passante.','Ein gemeinsamer Punkt: Die Gerade ist eine Tangente.','Zwei gemeinsame Punkte: Die Gerade ist eine Sekante.'][xs.length]);
         if(advanced&&r===0)sol.push('Berührpunkt: '+M(pt(u,g(u),'B')));
         ans={count:xs.length};
@@ -4519,11 +4552,11 @@ var R = {
   A09: [[/nicht/, 'Setze den $x$-Wert des Punkts ein. Es kommt eine andere Höhe heraus als der $y$-Wert des Punkts.'], [/./, 'Setze den $x$-Wert des Punkts ein. Es kommt genau der $y$-Wert des Punkts heraus.']],
   A10: [[/^Fünf/, 'Zwischen fünf Werten liegen vier Abstände. Teile die ganze Strecke durch $4$. So groß ist jeder Schritt.'], [/^Immer/, 'Beginne beim ersten Wert und gehe immer gleich weit weiter. Setze jede Stelle ein.'], [/^Eine/, 'Wähle den Scheitelpunkt und gleich viele Stellen links und rechts davon. Setze sie ein.'], [/^\$f/, STELLE]],
   B01: [[/^Abstand/, '$\\Delta y$ sprichst du „Delta y“. Es ist der Abstand zwischen zwei $y$-Werten.'], [/y_2/, '$y_2$ ist der neue Wert, $y_1$ der alte.'], [/Delta/, 'Vergleiche die Zahlen am Ende der beiden Terme: neue Zahl minus alte Zahl.'], [/oben/, 'Das Ergebnis ist positiv. Es geht also nach oben.'], [/unten/, 'Das Ergebnis ist negativ. Es geht also nach unten.']],
-  B02: [[/=0\$/, 'Setze die Klammer gleich $0$. So findest du die Stelle des Scheitelpunkts.'], [/^\$x=/, 'Löse nach $x$ auf.'], [/rechts/, 'Die Stelle ist positiv. Die Parabel ist nach rechts verschoben.'], [/links/, 'Die Stelle ist negativ. Die Parabel ist nach links verschoben.']],
+  B02: [[/=0(\$|\\quad)/, 'Setze die Klammer gleich $0$. So findest du die Stelle des Scheitelpunkts.'], [/^\$x=/, 'Löse nach $x$ auf.'], [/rechts/, 'Die Stelle ist positiv. Die Parabel ist nach rechts verschoben.'], [/links/, 'Die Stelle ist negativ. Die Parabel ist nach links verschoben.']],
   B05: [[/^Die Spiegelung/, 'Was vor der Spiegelung oben ist, liegt danach unten.'], [/geöffnet/, 'Schau zuerst auf die Zahl vor der Klammer. Ihr Vorzeichen zeigt die Öffnung.'], [/spiegeln|^Spiegelung/, 'Nach unten geöffnet heißt: Die Normalparabel wird zuerst gespiegelt.'], [/gestreckt|Streckung/, 'Die Zahl ist ohne Vorzeichen größer als $1$. Die Parabel wird schmaler.'], [/gestaucht|Stauchung/, 'Die Zahl liegt ohne Vorzeichen zwischen $0$ und $1$. Die Parabel wird breiter.'],
     [/links|rechts/, 'Die Zahl in der Klammer verschiebt nach links oder rechts. Das Vorzeichen dreht sich dabei um.'], [/oben|unten/, 'Die Zahl hinter der Klammer verschiebt nach oben oder unten.']],
   B06: [[/^\$a=/, 'Schreibe auf, was du weißt: den Faktor $a$ und den Scheitelpunkt.'], [/^Vor der/, 'Stelle zuerst den Term ohne die Spiegelung auf.'], [/^\$f/, function (l, v) { return /^\$/.test(v) && !/S\(/.test(v) ? 'Spiegeln an der x-Achse dreht alle Höhen um. $a$ und die Zahl am Ende wechseln das Vorzeichen.' : 'Setze in $a(x-d)^2+e$ ein. In der Klammer dreht sich das Vorzeichen um.'; }]],
-  B07: [[/=0\$/, 'Setze die Klammer gleich $0$. So findest du die Stelle des Scheitelpunkts.'], [/^\$x=/, 'Löse nach $x$ auf.'], [/S\(/, 'Die Zahl hinter der Klammer ist die Höhe des Scheitelpunkts.'], [/^Symmetrieachse/, 'Die Symmetrieachse ist die senkrechte Gerade durch den Scheitelpunkt. Auf ihr hat jeder Punkt denselben $x$-Wert.']],
+  B07: [[/=0(\$|\\quad)/, 'Setze die Klammer gleich $0$. So findest du die Stelle des Scheitelpunkts.'], [/^\$x=/, 'Löse nach $x$ auf.'], [/S\(/, 'Die Zahl hinter der Klammer ist die Höhe des Scheitelpunkts.'], [/^Symmetrieachse/, 'Die Symmetrieachse ist die senkrechte Gerade durch den Scheitelpunkt. Auf ihr hat jeder Punkt denselben $x$-Wert.']],
   B09: [[/^Punkte/, EBEN], [/^Eine/, 'Wähle den Scheitelpunkt und je zwei Stellen links und rechts davon. Setze sie ein.'], [/^\$d=/, 'Berechne zuerst die Stelle des Scheitelpunkts mit $d=-\\frac{b}{2a}$.'], [/^Also/, 'Damit kennst du die Scheitelpunktform. Wähle jetzt Stellen links und rechts vom Scheitelpunkt.'],
     [/^\$f/, function (l, v, t) { return /^\$d=/.test(v) ? 'Setze diese Stelle ein. So bekommst du die Höhe des Scheitelpunkts.' : STELLE(l, v, t); }]],
   C01: [[/S\(/, 'Suche den tiefsten oder höchsten Punkt der Parabel. Das ist der Scheitelpunkt.'], [/S_y\(/, 'Wo schneidet die Parabel die y-Achse? Dort ist $x=0$.'], [/x_1/, 'Wo trifft die Parabel die x-Achse? Dort ist $y=0$.']],
@@ -4543,7 +4576,7 @@ var R = {
   G01: [[/\(/, 'Suche die Punkte, an denen sich Gerade und Parabel treffen. Lies dort zuerst $x$ und dann $y$ ab.']],
   G02: [[/^\$f/, 'Setze den $x$-Wert von $P$ in die erste Funktion ein.'], [/^\$g/, 'Setze denselben $x$-Wert in die zweite Funktion ein.'], [/^Die Stelle/, 'Vergleiche zuerst beide Ergebnisse miteinander. Sind sie gleich, treffen sich die Graphen an dieser Stelle.'], [/^Die Höhe/, 'Vergleiche das Ergebnis dann mit dem $y$-Wert von $P$.'], [/./, 'Vergleiche beide Ergebnisse mit dem $y$-Wert von $P$.']],
   G03: [[/f\(x\)=g/, 'An einem Schnittpunkt haben beide Graphen denselben $y$-Wert. Setze deshalb die Funktionsgleichungen gleich.'], [/x\^2.*=.+/, function (l, v) { return /g\(x\)\$$/.test(v) ? 'Schreibe für $f(x)$ und $g(x)$ die Terme hin.' : ''; }], [/y_i/, 'Setze jede Stelle in die Gerade ein. Das geht schneller als mit der Parabel.'], [/S_1/, 'Schreibe $x$ und $y$ als Schnittpunkt auf.'], [/S_2/, 'Genauso entsteht der zweite Schnittpunkt.']],
-  G04: [[/x\^2.*=.+/, function (l, v) { return v ? '' : 'Gesucht sind die gemeinsamen Punkte. Dort haben beide Graphen denselben $y$-Wert. Setze deshalb die Terme gleich.'; }], [/<0\$ unter/, 'Aus einer negativen Zahl kannst du keine Wurzel ziehen. Die Gleichung hat keine Lösung.'],
+  G04: [[/f\(x\)=g/, 'Gesucht sind die gemeinsamen Punkte. Dort haben beide Graphen denselben $y$-Wert. Setze deshalb die Funktionsgleichungen gleich.'], [/x\^2.*=.+/, function (l, v) { return /g\(x\)\$$/.test(v) ? 'Schreibe für $f(x)$ und $g(x)$ die Terme hin.' : ''; }], [/<0\$ unter/, 'Aus einer negativen Zahl kannst du keine Wurzel ziehen. Die Gleichung hat keine Lösung.'],
     [/Passante/, function (l, v) { return (v ? 'Keine Lösung bedeutet: kein gemeinsamer Punkt.' : 'Am Bild siehst du keinen gemeinsamen Punkt.') + ' Die Gerade geht an der Parabel vorbei. So eine Gerade heißt Passante.'; }],
     [/Tangente/, function (l, v) { return (v ? 'Eine Lösung bedeutet: ein gemeinsamer Punkt.' : 'Am Bild siehst du einen gemeinsamen Punkt.') + ' Die Gerade berührt die Parabel dort nur. So eine Gerade heißt Tangente.'; }],
     [/Sekante/, function (l, v) { return (v ? 'Zwei Lösungen bedeuten: zwei gemeinsame Punkte.' : 'Am Bild siehst du zwei gemeinsame Punkte.') + ' Die Gerade schneidet die Parabel. So eine Gerade heißt Sekante.'; }],
@@ -4569,6 +4602,8 @@ var ALLE = [
 ];
 function satz(t, l, v) {
   var op = v && /\| (.+)\$$/.exec(v);
+  if (op && /sqrt/.test(op[1])) return 'Ziehe auf beiden Seiten die Wurzel. Die erste Lösung bekommst du mit plus.';
+  if (op && !/^\$0=/.test(l)) return /^:/.test(op[1]) ? 'Teile beide Seiten durch $' + op[1].slice(1) + '$.' : 'Rechne auf beiden Seiten $' + op[1] + '$.';
   if (op) return /^:/.test(op[1]) ? 'Teile jeden Summanden durch $' + op[1].slice(1).replace(/[()]/g, '') + '$. Dann steht $' + (t.typ === 'H09' ? 't' : 'x') + '^2$ allein.' : 'Rechne auf beiden Seiten $' + op[1] + '$. Dann steht links $0$.';
   var L = (R[t.typ] || []).concat(ALLE), s = '';
   for (var i = 0; i < L.length && !s; i++) if (L[i][0].test(l)) s = typeof L[i][1] === 'function' ? L[i][1](l, v, t) : L[i][1];
@@ -4617,7 +4652,7 @@ $('anl').onchange=e=>{
 
 // erst am Zeilenumbruch trennen: Die Wurzelzeichen von KaTeX enthalten selbst Zeilenumbrüche
 const text=s=>s.split('\n').map(KM).join('<br>');
-const solHTML=lines=>lines.map(l=>'<div>'+text(l)+'</div>').join('');
+const solHTML=lines=>MTC.solHTML(lines,text,K);
 function tableHTML(t,show=false){
   if(!t.table)return '';
   const {xs,ys,free,holes}=t.table;

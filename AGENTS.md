@@ -130,6 +130,9 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **„Gegeben ist f(x) = …“** (Paul, 23.12.2026, alle Themen): Eine Aufgabe beginnt nie mit der nackten Gleichung. Der Auftrag steht darunter in einer neuen Zeile. `MTT.gegeben` macht das in den Generatoren. Bei einer Wertetabelle steht immer dabei, zu welcher Art von Funktion sie gehört, außer genau das ist gefragt.
 - **Stellen sind x-Werte** (Paul, 23.12.2026, alle Themen): Fragt eine Aufgabe nach „Stellen“, sagt der Tipp dazu, dass damit x-Werte gemeint sind.
 - **Bei plus und minus zwei einzelne Gleichungen** (Paul, 23.12.2026, alle Themen): Nach dem Wurzelziehen steht eine Zeile mit plus und eine mit minus da, jede wird für sich zu Ende gerechnet. ± steht nur in der pq-Formel selbst.
+- **Umformungsschritt immer mitschreiben** (Paul, 23.12.2026, alle Themen): Rechts neben jeder Gleichung steht mit Strich, was als Nächstes gerechnet wird, auch beim Wurzelziehen und Logarithmieren (`| log₂`). Je Zeile eine Umformung.
+- **Schnittpunkte beginnen mit f(x) = g(x)** (Paul, 23.12.2026): In der nächsten Zeile stehen die Terme, dann wird nullgesetzt.
+- **Gleichungen ausrichten** (Paul, 23.12.2026): = steht unter = und | unter |. Das macht `MTC.solHTML` (`shared/core.js`) von selbst, bisher bei Quadratische Funktionen (Klasse 9) und Exponentialfunktionen.
 - **Nie durch x teilen** (Paul, 23.12.2026, alle Themen): Als Grund steht immer dabei, dass x = 0 sein könnte und man durch 0 nicht teilen darf. Die Lösung x = 0 ginge dabei verloren.
 - **„Ausmultiplizieren“ erklären** (Paul, 23.12.2026, Quadratische Funktionen): „Löse die Klammer auf“ schreiben oder das Wort so erklären.
 - „Achtung“ sagt etwas Neues und wiederholt nicht den Kasten „So gehst du vor“ (Paul, 23.12.2026).
@@ -354,5 +357,6 @@ Paul arbeitet abwechselnd mit Claude Code und Codex im selben Ordner, nie gleich
 - Zu Beginn `git fetch` ausführen. Liegt der Ordner hinter GitHub, zuerst mit `git merge --ff-only origin/main` nachholen; geht das nicht, Paul fragen.
 - Vor dem Commit den neuen Stand und offene Punkte in die passende Projektdatei eintragen.
 - Pushen nur auf Pauls ausdrücklichen Wunsch (das Repository ist öffentlich, ein Push geht online).
+- Alles, was Paul prüfen oder ausprobieren soll, bekommt einen anklickbaren Link, auch Funktionen wie Meine Übersicht und Merkliste (Paul, 23.12.2026).
 - Nach jeder Änderung Paul einen anklickbaren, geprüften Direktlink zur Vorschau mitgeben. Bei konkreten Aufgaben das betreffende Blatt über `?nr=…` verlinken und die Aufgabe nennen. Lokale Vorschau und veröffentlichte Version klar unterscheiden.
 - Diese `AGENTS.md` ist die einzige Anleitung für beide Programme. Die `CLAUDE.md` bindet sie ein und enthält nur, was allein Claude Code betrifft.

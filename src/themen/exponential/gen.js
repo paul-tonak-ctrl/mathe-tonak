@@ -147,8 +147,33 @@ const ZEIT={
   }
 };
 ZEIT.B03=ZEIT.B02;
+/* Umformungsschritt rechts neben jeder Gleichung (Paul, 23.12.2026), je Zeile eine Umformung */
+const strich=s=>'\\quad | '+s,weg=v=>strich((v>0?'-':'+')+N(Math.abs(v))),wurzel=n=>strich('\\sqrt'+(n===2?'':'['+n+']')+'{\\phantom{x}}'),lg=b=>strich('\\log_{'+N(b)+'}'),durch=v=>strich(':'+(v<0?'('+N(v)+')':N(v)));
+const mit=(z,s)=>z.replace(/\$([^$]*)$/,(_,r)=>s+'$'+r);   // Strich ans Ende der letzten Formel
+const mitWurzel=({sol,giv:{b}})=>({sol:sol.map(z=>/^\$b\^2=/.test(z)?mit(z,wurzel(2)):z)});
+/* 0 = A·Bˣ + C bis zur allein stehenden Potenz */
+const nullZeilen=(A,B,C,lös)=>A===1?[...C?[M('0='+exp(B,'x')+sign(C)+weg(C))]:[],M(N(-C||0)+'='+exp(B,'x')+(lös?lg(B):''))]:[M('0='+lead(A)+exp(B,'x')+sign(C)+(C?weg(C):durch(A))),...C?[M(N(-C)+'='+lead(A)+exp(B,'x')+durch(A))]:[],M(N(-C/A||0)+'='+exp(B,'x')+(lös?lg(B):''))];
+const WEG={
+  F08:({sol,ans,giv:{a,b,c,target}})=>({sol:[...c?[M(a+mul+exp(b,'x')+sign(c)+'='+N(target)+weg(c))]:[],mit(sol[0],durch(a)),ans===null?sol[1]:mit(sol[1],lg(b)),...sol.slice(2)]}),
+  F07:({sol,giv:{c,z}})=>({sol:[sol[0],mit(sol[1],durch(2)),M('x'+sign(c)+'='+z+weg(c)),sol[2]]}),
+  F09:({sol,ans,giv:{n,m,k,c,z},typ})=>({sol:[...nullZeilen(n,m,-n*(typ==='F10'&&c<0?(k%2?0:-(m**z)):m**z),ans!==null),sol[2]]}),
+  D05:({sol,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c),sol.at(-1)]}),
+  B08:({sol,giv:{b,n}})=>({sol:[sol[0],mit(sol[1],strich(':'+exp(b,n))),...sol.slice(2)]}),
+  B09:({sol,giv:{a,n}})=>({sol:[mit(sol[0],durch(a)),mit(sol[1],wurzel(n)),...sol.slice(2)]}),
+  B01:mitWurzel,E02:mitWurzel,E04:mitWurzel,
+  F12:({sol,l,giv:{m}})=>({sol:[mit(sol[0],durch(m**(l+1)+1)),mit(sol[1],lg(m)),sol[2]]}),
+  H04:({sol,giv:{c}})=>({sol:[sol[0],mit(sol[0],weg(c)),...sol.slice(1)].slice(1)})
+};
+WEG.G07=WEG.F08;WEG.F10=WEG.F09;
+WEG.F14=({sol})=>({sol:[sol[0],mit(sol[1],lg(2)),...sol.slice(2)]});WEG.G10=WEG.F14;
+WEG.G04=({sol,l,tr,typ,giv:{k,n}})=>{
+  const i=sol.findIndex(z=>z.startsWith('Bestimme den Exponenten')),B=/^\$(.+?)\^/.exec(sol[i-1])[1],d=/je (\d+) h/.exec(sol.join())[1];
+  return {sol:sol.map((z,j)=>j===i-1?mit(z,strich('\\log_{'+B+'}')):j===i+1&&d!=='1'?mit(z,strich('\\cdot '+d)):z)};
+};
+WEG.G05=WEG.G04;
 const heute=t=>{
   if(!t.context&&ZEIT[t.typ])t={...t,...ZEIT[t.typ](t)};
+  if(WEG[t.typ])t={...t,...WEG[t.typ](t)};
   t={...t,q:TT.gegeben(t.q)};
   return byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
 };
@@ -622,7 +647,7 @@ function makeSheet(s){
     }
     groups.push({typ,items});
   }
-  if(story)groups.push(...context(R,s.d,s.tr,s.choice===6));
+  if(story)groups.push(...context(R,s.d,s.tr,s.choice===6).map(g=>s.previous?g:{...g,items:g.items.map(t=>t.typ==='G07'?{...t,...WEG.G07(t)}:t)}));
   TT.wechsel(groups,s.seed%2,['F02','F08']);
   const ids=R.shuffle(['T9','T10','T11','T12']);
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));

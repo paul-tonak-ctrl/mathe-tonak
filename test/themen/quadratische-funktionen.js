@@ -48,7 +48,7 @@ function check(t,tr){
   assert(q&&sol.length);assert(!/\(\(-?[\d.]+\)|\\cdot\([\d.]+\)\^/.test(lines),'doppelte Klammern');[q,...sol].forEach(checkTex);
   if(!['A02','B01','F02','H03'].includes(typ)){
     for(const [,name,s] of (printed+'\n'+lines).matchAll(/\$([fgh])\([xt]\)=([^$]+)\$/g)){
-      if(typ==='G03'&&s==='g(x)')continue;
+      if((typ==='G03'||typ==='G04')&&s==='g(x)')continue;
       if((typ==='C09'||typ==='E13'||typ==='H09')&&Number(s)===target)continue;
       // Ansatz mit unbekanntem a: den gesuchten Faktor einsetzen
       const expr=s.replace(/^a(?=[(x])/,number(a)+'*');
@@ -89,7 +89,7 @@ function check(t,tr){
       compare(norm.at(-1)[1],u=>(f(u)-dm*u-dn)/a);
     }
     // Ohne linearen Summanden wird umgestellt, sonst mit der pq-Formel gerechnet.
-    if(!p){has('^2='+number(-q));assert(!lines.includes('p='))}
+    if(!p){if(!lines.includes('$'+number(-q)+'=x^2\\quad'))has('^2='+number(-q));assert(!lines.includes('p='))}
     else has('p='+number(p)+',\\quad q='+number(q));
     const r=p*p/4-q;
     if(r<0){has('Keine reelle Lösung');return}
@@ -204,7 +204,7 @@ function check(t,tr){
       if(l===1)assert(x<0&&(f(x)===y||g(x)===y));
       if(l===2){assert(f(x)===g(x)&&f(x)!==y&&q.includes('behauptet'));has('S'+point(x,f(x)));break}
       has(z.ok?'Ja':'Nein');break;
-    case 'G04':assert.equal(z.count,1+Math.sign((b-m)**2-4*a*(c-n)));has(['Passante','Tangente','Sekante'][z.count]);break;
+    case 'G04':if(l)assert(sol[0]==='$f(x)=g(x)$'&&/\\quad \| /.test(sol[1]),'f(x) = g(x) fehlt');assert.equal(z.count,1+Math.sign((b-m)**2-4*a*(c-n)));has(['Passante','Tangente','Sekante'][z.count]);break;
     case 'H03':{
       const width=+printed.match(/ist \$([\d.]+)\$ m breit/)[1];
       const ground=printed.includes('am Boden,')?0:+printed.match(/liegen \$([\d.]+)\$/)[1];

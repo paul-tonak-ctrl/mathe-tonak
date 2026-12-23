@@ -150,12 +150,15 @@ const fact=a=>Math.abs(a)===1?'Normalbreite':(Math.abs(a)>1?'gestreckt':'gestauc
 const pqText='x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
 /* Erst normieren, dann den Radikanden auswerten. Nur die letzte Zeile runden. */
 // Bei ± zwei einzelne Gleichungen, erst mit plus, dann mit minus (Paul, 23.12.2026). v1: Blätter der Version 1 bleiben gleich.
+// Umformungsschritt rechts neben der Gleichung (Paul, 23.12.2026): strich(':2'), weg(5) → | −5, wegGerade(m,n) → | −mx−n
+const strich=s=>'\\quad | '+s,WURZEL=strich('\\sqrt{\\phantom{x}}'),weg=v=>v?strich((v>0?'-':'+')+N(Math.abs(v))):'';
+const wegGerade=(m,n)=>m?strich((m>0?'-':'+')+coef(Math.abs(m))+'x'+addN(-n)):weg(n);
 function pq(a,b,c,sol,x='x',genau=0,v1=false){   // genau: 1 = Wurzel stehen lassen, 2 = danach runden
   const p=b/a,q=c/a,h=-p/2,r=h*h-q,rund=z=>(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2));
   if(b||a!==1)sol.push(M('0='+nf(a,b,c,x)+(a===1?'':'\\quad | :'+par(a))));
-  if(a!==1)sol.push(M('0='+nf(1,p,q,x)));
+  if(a!==1)sol.push(M('0='+nf(1,p,q,x)+(b||v1?'':weg(q))));
   if(b===0){   // nur x² und eine Zahl: umstellen statt pq-Formel
-    sol.push(M(x+'^2='+N(-q)));
+    sol.push(M(x+'^2='+N(-q)+(q<0&&!v1?WURZEL:'')));
     if(q>0){sol.push('Ein Quadrat ist nie negativ. Keine reelle Lösung.');return []}
     const w=Math.sqrt(-q),xs=q?[w,-w]:[0];
     if(q&&!v1){xs.forEach((z,i)=>sol.push(M(x+'_'+(i+1)+'='+(i?'-':'')+'\\sqrt{'+N(-q)+'}'+rund(z))));return xs}
@@ -212,8 +215,8 @@ function task(R,typ,l,tr,k=0,v1=false){
   const um=s=>v1?s:'Verschiebung um '+s;
   const describe=()=>!v1?[M('a='+N(a))+', '+form(a),'Spiegelung an der x-Achse',(Math.abs(a)>1?'Streckung':'Stauchung')+' mit Faktor '+M(N(Math.abs(a))),um(horiz(d)),um(vert(e))]:[M('a='+N(a))+', '+form(a),'An der x-Achse spiegeln,',fact(a)+',',horiz(d)+',',vert(e)];
   const solveA=(x,y)=>{
-    sol.push(M('f(x)='+sp(2,d,e).replace(/^2/,'a')), M(N(y)+'=a\\cdot '+square(x)+addN(e)),
-      ...((x-d)**2===1?[]:[M(N(y-e)+'='+N((x-d)**2)+'a')]),M('a='+N(a)),eq(term()));
+    sol.push(M('f(x)='+sp(2,d,e).replace(/^2/,'a')), M(N(y)+'=a\\cdot '+square(x)+addN(e)+(v1?'':weg(e))),
+      ...((x-d)**2===1?[]:[M(N(y-e)+'='+N((x-d)**2)+'a'+(v1?'':strich(':'+N((x-d)**2))))]),M('a='+N(a)),eq(term()));
   };
   switch(typ){
     case 'A02': {
@@ -312,7 +315,7 @@ function task(R,typ,l,tr,k=0,v1=false){
       if(advanced){a=4;d=sign()*(int(0,6)+.5)}
       const expr=advanced?'(2x'+addN(-2*d)+')^2'+addN(e):term();
       q=eq(expr)+'\n'+(typ==='B02'?'Beschreibe die horizontale Verschiebung.':'Gib Scheitelpunkt und Symmetrieachse an.');
-      sol=[M((advanced?'2x'+addN(-2*d):'x'+addN(-d))+'=0'),M('x='+N(d)),...typ==='B02'?[um(horiz(d))]:v1?[M(S()+',\\quad x='+N(d))]:['Scheitelpunkt: '+M(S()),'Symmetrieachse: '+M('x='+N(d))]];ans={d,e};break;
+      sol=[M((advanced?'2x'+addN(-2*d):'x'+addN(-d))+'=0'+(v1?'':weg(advanced?-2*d:-d))),...advanced&&!v1?[M('2x='+N(2*d)+strich(':2'))]:[],M('x='+N(d)),...typ==='B02'?[um(horiz(d))]:v1?[M(S()+',\\quad x='+N(d))]:['Scheitelpunkt: '+M(S()),'Symmetrieachse: '+M('x='+N(d))]];ans={d,e};break;
     }
     case 'B03': {
       d=e=0;a=base?pick([1,-1,2,-2]):advanced?sign()*pick([.25,.5,.75,1.25,1.5,1.75,2.5]):pick([-.5,-2,.5,2]);
@@ -518,8 +521,9 @@ function task(R,typ,l,tr,k=0,v1=false){
         extra={candidates};ans={ok};
       }else{
         q=eq(level?term():expanded())+'\n'+(level?'Bestimme alle Stellen zu '+M('f(x)='+N(target))+(advanced?' für '+M('x\\ge '+N(d)):'')+'.':'Berechne die Nullstellen'+(advanced&&!v1?tr?' genau und auf zwei Nachkommastellen gerundet':' genau':'')+'.');
-        if(level)sol.push(M(N(target)+'='+expanded()));
+        if(level)sol.push(M(N(target)+'='+expanded()+(v1?'':b||a!==1?weg(target):WURZEL)));
         const roots=loese(a,b,c-target,sol,'x',typ==='E07'&&!v1?tr?2:1:0);
+        if(level&&!v1&&!b&&a===1)sol.splice(1,1);   // steht schon in der ersten Zeile
         if(typ==='E07'&&!v1&&roots.length===1)sol.splice(-1,0,M('0')+' unter der Wurzel. Es gibt nur eine Lösung.');
         ans.xs=advanced&&level?roots.filter(x=>x>=d):roots;
         if(advanced&&level)sol.push('Zulässig ist nur '+M('x_1')+'.');
@@ -583,7 +587,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         sol=[M('f('+N(x)+')='+N(f(x))),M('g('+N(x)+')='+N(g(x))),ans.ok?'Ja, beide Male kommt '+M(N(y))+' heraus.':'Nein, es kommt nicht beide Male '+M(N(y))+' heraus.'];
       }else if(typ==='G03'){
         q=pair+'\nBerechne die Schnittpunkte.'+(v1?'':' Setze dafür die Funktionsgleichungen gleich.');
-        sol=[...v1?[]:[M('f(x)=g(x)')],M(expanded()+'='+lin(m,n))];
+        sol=[...v1?[]:[M('f(x)=g(x)')],M(expanded()+'='+lin(m,n)+(v1?'':-2*a*d||a!==1?wegGerade(m,n):weg(f(0))))];
         const roots=loese(a,-2*a*u,a*(u*u-r),sol);
         const pts=roots.map(x=>[x,g(x)]);
         pts.forEach(([x,y],i)=>sol.push(M('S_'+(i+1)+(Number.isInteger(2*x)?'':'\\approx')+pt(+x.toFixed(2),+y.toFixed(2)))));
@@ -591,7 +595,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         ans={points:pts};
       }else{
         q=(base?'':pair+'\n')+'Ist die Gerade Sekante, Tangente oder Passante? Begründe.'+(advanced?' Gib ggf. den Berührpunkt an.':'');
-        if(!base){sol.push(M(expanded()+'='+lin(m,n)));loese(a,-2*a*u,a*(u*u-r),sol)}
+        if(!base){sol.push(...v1?[]:[M('f(x)=g(x)')],M(expanded()+'='+lin(m,n)+(v1?'':wegGerade(m,n))));loese(a,-2*a*u,a*(u*u-r),sol)}
         sol.push(['Kein gemeinsamer Punkt: Die Gerade ist eine Passante.','Ein gemeinsamer Punkt: Die Gerade ist eine Tangente.','Zwei gemeinsame Punkte: Die Gerade ist eine Sekante.'][xs.length]);
         if(advanced&&r===0)sol.push('Berührpunkt: '+M(pt(u,g(u),'B')));
         ans={count:xs.length};
