@@ -18,8 +18,10 @@ function zeilen(sol,xs){
   const L=sol.filter(s=>/^\$.*\\quad \| /.test(s)).map(s=>s.slice(1,-1).split('\\quad | ')),i=sol.findIndex(s=>s.includes('\\quad | '));
   assert(L.length>1&&sol[i-1].endsWith(':'),'Einsetzen fehlt');
   const seiten=(g,x)=>g.split('=').map(w=>js(w.replace(/[xt]/g,'('+x+')').replace('\\pm ',x===xs[1]?'':'-')));
+  assert(!sol.some(s=>/\\pm|\\mp/.test(s)),'± statt zwei Gleichungen');
+  for(const [g] of L)if(!g.includes('^2')&&!/\\cdot/.test(g))eq(xs.filter(x=>{const [u,w]=seiten(g,x);return Math.abs(u-w)<1e-6}).length,1);
   for(const x of xs)for(const [g,op] of L){
-    const [u,w]=seiten(g,x);eq(u,w);
+    const [u,w]=seiten(g,x);if(!g.includes('^2')&&!/\\cdot/.test(g)&&Math.abs(u-w)>1e-6)continue;eq(u,w);
     const next=sol[sol.findIndex(s=>s.includes(g+'\\quad'))+1].slice(1,-1).split('\\quad')[0];
     if(next.startsWith('x_')||next.startsWith('t_'))continue;
     const r=seiten(next,x)[0];
@@ -51,7 +53,7 @@ function gleichungen(sol,xs){
   for(const s of sol){
     for(const [,g] of s.matchAll(/\$([^$]+)\$/g)){
       const w=g.split('\\quad |')[0],P=w.split('=');if(P.length!==2||!w.includes('x')||/x_|\\pm|p=|\\frac|[fgh]\(|y/.test(w)||P[0]==='x')continue;
-      const [u,v]=P.map(wertvon),ok=xs.filter(x=>Math.abs(u(x)-v(x))<1e-6).length;assert(koeff(x=>u(x)-v(x))[0]?ok===xs.length:ok,'Zeile stimmt nicht: '+s);n++;
+      const [u,v]=P.map(wertvon),ok=xs.filter(x=>Math.abs(u(x)-v(x))<1e-6).length;assert(Math.abs(koeff(x=>u(x)-v(x))[0])>1e-9?ok===xs.length:ok,'Zeile stimmt nicht: '+s);n++;
     }
   }
   const W=[...sol.map(zahl).join('\n').matchAll(/x_[12](=|\\approx )([^,$]*)/g)].map(([,o,w])=>[o!=='=',wertvon(w.split('=').pop())(0)]);

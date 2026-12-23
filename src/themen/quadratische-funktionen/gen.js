@@ -41,9 +41,9 @@ add(5,'F01','Normalbreite ablesen','Lies den Scheitelpunkt ab.','Prüfe die Öff
 add(5,'F06','Gleichung aus dem Graphen','Suche den Scheitelpunkt und einen zweiten Punkt, der genau auf dem Gitter liegt.','Stelle mit dem Scheitelpunkt die Scheitelpunktform auf. Setze dann den zweiten Punkt ein und löse nach $a$ auf.','In der Klammer dreht sich das Vorzeichen um: Zu $S(-7|2)$ gehört $f(x)=a(x+7)^2+2$.');
 add(3,'C04','Monotonie','Wo wechselt die Richtung?','Lies die Parabel von links nach rechts und beschränke die Intervalle auf $D$.','Bei Öffnung nach unten steigt die Parabel links vom Scheitelpunkt.');
 add(3,'C05','Definitions- und Wertebereich','Welche x-Werte sind erlaubt?','Bestimme die erreichbaren Höhen am Scheitelpunkt und an den Rändern.','Ein offener Randpunkt gehört nicht zum Intervall.');
-add(3,'C06','Extremwert','Suche den Scheitelpunkt.','Das Vorzeichen vor dem Quadrat entscheidet über Maximum oder Minimum.','Stelle und Wert sind zwei verschiedene Angaben.');
+add(3,'C06','Extremwert','Suche den Scheitelpunkt.','Das Vorzeichen vor dem Quadrat entscheidet über Maximum oder Minimum.','Die Stelle ist der $x$-Wert, der Extremwert ist der $y$-Wert.');
 add(3,'C08','Schnitt mit der y-Achse','Welche x-Koordinate hat jeder Punkt auf der y-Achse?','Prüfe, ob null erlaubt ist. Berechne dann $f(0)$.','Der Schnitt mit der y-Achse ist im Allgemeinen keine Nullstelle.');
-add(4,'C09','Stellen zu einem Funktionswert','Setze den Wert für $f(x)$ ein.','Forme zur normierten Gleichung um und verwende die pq-Formel.','Prüfe beide Stellen auf Zulässigkeit.');
+add(4,'C09','Stellen zu einem Funktionswert','Stellen sind $x$-Werte. Setze den gegebenen Wert für $f(x)$ ein und löse nach $x$ auf.','Forme zur normierten Gleichung um und verwende die pq-Formel.','Prüfe beide Stellen auf Zulässigkeit.');
 add(3,'C10','Eigenschaften verbinden','Suche den Scheitelpunkt und die Öffnung.','Gib den Scheitelpunkt, die Symmetrieachse und die Öffnung an. Berechne dann die Schnittpunkte mit den Achsen, soweit verlangt.','Die Symmetrieachse ist eine Gerade. Schreibe deshalb $x=3$ und nicht nur $3$.');
 add(5,'D02','Ausmultiplizieren','Löse zuerst das Quadrat mit der binomischen Formel auf.','Verteile den Vorfaktor auf alle Glieder und fasse zusammen.','Vergiss das gemischte Glied nicht.');
 add(4,'E01','Anzahl der Nullstellen','Liegt der Scheitelpunkt über, unter oder auf der gesuchten Höhe?','Prüfe dann, ob die Parabel nach oben oder nach unten geöffnet ist.','Berührt die Parabel die x-Achse nur, ist das eine Nullstelle.');
@@ -52,9 +52,9 @@ add(4,'E07','pq-Formel','Bringe alles auf eine Seite.','Teile durch den Faktor v
 add(4,'E13','Grafisch lösen','Zeichne die gesuchte Höhe als waagerechte Gerade ein.','Lies die Stellen unter den Schnittpunkten ab.','Gesucht sind die x-Koordinaten.');
 add(5,'F02','Faktor aus einem Punkt','Setze beide Koordinaten ein.','Teile die Höhe durch das Quadrat der Stelle, sofern diese nicht null ist.','Bei $x=0$ musst du die Bedingung gesondert prüfen.');
 add(5,'F05','Scheitelpunkt und Punkt','Setze die Koordinaten des Scheitelpunkts in die Scheitelpunktform ein.','Setze dann den weiteren Punkt ein und löse nach $a$ auf.','Ziehe zuerst die Höhe des Scheitelpunkts ab.');
-add(6,'G01','Schnitte ablesen','Suche Stellen mit gleicher Höhe.','Lies an jeder Begegnung beide Koordinaten ab.','Berücksichtige die Skalierung.');
+add(6,'G01','Schnitte ablesen','Wo treffen sich die Gerade und die Parabel?','Lies an jedem Schnittpunkt $x$ und $y$ ab.','Berücksichtige die Skalierung.');
 add(6,'G02','Gemeinsamer Punkt','Setze die Stelle in beide Funktionen ein.','Vergleiche beide Ergebnisse mit der angegebenen Höhe.','Es reicht nicht, dass beide Ergebnisse gleich sind. Sie müssen auch der $y$-Wert von $P$ sein.');
-add(6,'G03','Gerade und Parabel','Setze $f(x)=g(x)$.','Löse die Differenzgleichung mit der pq-Formel und setze die Stellen in die Gerade ein.','Berechne die Höhe vor dem Runden.');
+add(6,'G03','Gerade und Parabel','Setze $f(x)=g(x)$.','Löse die Gleichung und setze die Lösungen in die Gerade ein.','Berechne die Höhe vor dem Runden.');
 add(6,'G04','Lage der Geraden','Wie viele gemeinsame Punkte haben Gerade und Parabel?','Setze beide Terme gleich und löse die Gleichung. Am Bild kannst du die Punkte zählen.','Ein Bild zeigt nur einen Ausschnitt. Manchmal gibt es zwei gemeinsame Punkte, obwohl du nur einen siehst: Der zweite liegt außerhalb des Bildes oder ganz dicht am ersten. Sicher bist du erst, wenn du rechnest.');
 add(5,'H03','Brückenbogen aufstellen','Markiere Mitte und beide Enden.','Setze den Scheitelpunkt und einen Endpunkt in die Scheitelpunktform ein.','Die Spannweite ist doppelt so groß wie der Abstand zur Mitte.');
 add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine x-Koordinate um und setze sie ein.','Die Entfernung vom Rand ist nicht der Abstand zur Mitte.');
@@ -71,21 +71,21 @@ add(1,"B10","Achsen ergänzen","Wo liegt der Scheitelpunkt im Bild?","Gehe von d
 add(1,"B11","Graphen und Gleichungen zuordnen","Vergleiche die Öffnung.","Bestimme den Scheitelpunkt und prüfe den Abstand einen Schritt daneben.","Jede Gleichung gehört zu genau einem Graphen.");
 add(2,"B12","Parabel verschieben","Verschiebe zuerst den Scheitelpunkt.","Setze seine neuen Koordinaten in die Scheitelpunktform ein.","Der Streckfaktor bleibt gleich.",0);
 add(2,"B13","Achsenspiegelung","Welche Koordinate wechselt das Vorzeichen?","An der x-Achse wechselt der Funktionswert das Vorzeichen, an der y-Achse die Stelle.","An der x-Achse kehrt sich auch die Öffnung um.",0);
-add(3,"C07","Extrema im Intervall","Liegt der Scheitelpunkt im Intervall?","Vergleiche die Randwerte und gegebenenfalls den Wert am Scheitelpunkt.","Nenne auch die zugehörigen Stellen.");
+add(3,"C07","Extrema im Intervall","Liegt der Scheitelpunkt im Intervall?","Vergleiche die Randwerte und gegebenenfalls den Wert am Scheitelpunkt.","Nenne auch die zugehörigen Stellen. Das sind die $x$-Werte.");
 add(5,"D01","Koeffizienten bestimmen","Ordne nach fallenden Potenzen.","Lies in $ax^2+bx+c$ die Faktoren mit Vorzeichen ab.","Fehlende Summanden haben den Faktor null.");
 add(5,"D03","Quadratische Ergänzung","Klammere den Faktor vor dem Quadrat zuerst aus.","Halbiere den Faktor vor $x$ in der Klammer. Addiere und subtrahiere sein Quadrat.","Multipliziere die Korrektur mit dem ausgeklammerten Faktor.",3);
 add(3,"D04","Scheitelpunkt aus Koeffizienten","Lies a und b mit Vorzeichen ab.","Berechne $d=-b/(2a)$ und setze d in den Term ein.","Der konstante Summand ist der y-Achsenabschnitt.",3);
 add(2,"D05","Einfluss von b und c","Welche Zahlen sind bei $f$ und $g$ gleich, welche sind verschieden?","Vergleiche die Schnittpunkte mit der y-Achse und die Symmetrieachsen $x=\\frac{-b}{2a}$.","Haben beide Funktionen das gleiche $a$, hängt die Lage der Symmetrieachse nur von $b$ ab. Die Zahl $c$ ändert daran nichts.");
-add(5,"D06","Gleichwertige Terme","Bringe alle Terme in dieselbe Form.","Multipliziere aus und vergleiche alle drei Koeffizienten.","Ein übereinstimmender Punkt reicht nicht.");
+add(5,"D06","Gleichwertige Terme","Bringe alle Terme in dieselbe Form.","Löse die Klammern auf und vergleiche alle drei Koeffizienten.","Ein übereinstimmender Punkt reicht nicht.");
 add(5,"D07","Umformungsfehler finden","Prüfe das Quadrat der Klammer.","Vergleiche die konstante Zahl vor und nach dem Umformen.","Berücksichtige den Faktor vor der Klammer.",3);
 add(5,"D08","Geeignete Form wählen","Was sollst du ablesen?","Nutze die allgemeine Form für den y-Achsenabschnitt, die Produktform für Nullstellen und die Scheitelpunktform für das Extremum.","Begründe die Wahl mit dem gesuchten Wert.");
 add(4,"E03","Wurzelziehen","Isoliere das Quadrat.","Teile durch den Faktor vor dem Quadrat und ziehe die Wurzel.","Beachte beide Vorzeichen.");
-add(4,"E04","Nullstellen aus der Scheitelpunktform","Stelle das Quadrat frei.","Ziehe die Wurzel mit beiden Vorzeichen und löse nach x auf.","Verschiebe beide Lösungen um denselben Wert.");
-add(4,"E05","Ausklammern","Jeder Summand enthält x.","Klammere x aus und setze jeden Faktor einzeln gleich null.","Teilst du durch x, verlierst du eine Lösung.",5);
+add(4,"E04","Nullstellen aus der Scheitelpunktform","Stelle das Quadrat frei.","Ziehe die Wurzel und schreibe zwei Gleichungen auf: eine mit plus, eine mit minus.","Verschiebe beide Lösungen um denselben Wert.");
+add(4,"E05","Ausklammern","Jeder Summand enthält x.","Klammere x aus und setze jeden Faktor einzeln gleich null.","Teile nie durch $x$. Es könnte $x=0$ sein, und durch $0$ darf man nicht teilen. Die Lösung $x=0$ ginge dabei verloren.",5);
 add(4,"E06","Satz vom Nullprodukt","Ist das Produkt gleich null?","Setze jeden Faktor einzeln gleich null und löse beide Gleichungen.","Eine Summe darfst du so nicht zerlegen.",5);
 add(4,"E09","Nullstellen durch Ergänzen","Normiere die Gleichung.","Ergänze auf beiden Seiten das Quadrat des halben linearen Koeffizienten.","Ziehe die Wurzel mit beiden Vorzeichen.",3);
 add(4,"E10","Anzahl per pq-Formel","Teile zuerst durch a.","Prüfe das Vorzeichen von $(p/2)^2-q$ in der pq-Formel.","Bei null fallen beide Lösungen zusammen.");
-add(4,"E12","Lösungsweg auswählen","Prüfe die Struktur vor dem Ausmultiplizieren.","Suche ein Produkt, ein einzelnes Quadrat oder einen gemeinsamen Faktor. Sonst hilft die pq-Formel.","Begründe den kürzesten Weg.");
+add(4,"E12","Lösungsweg auswählen","Sieh dir den Term an, bevor du Klammern auflöst.","Suche ein Produkt, ein einzelnes Quadrat oder einen gemeinsamen Faktor. Sonst hilft die pq-Formel.","Begründe den kürzesten Weg.");
 add(4,"E14","Nullstelle eingrenzen","Beginne mit zwei benachbarten ganzen Zahlen.","Teste feinere Schritte und suche einen Vorzeichenwechsel.","Beide Grenzen müssen auf derselben Seite der Symmetrieachse liegen.");
 add(4,"E15","Linearfaktorform","Jede Nullstelle liefert einen Faktor.","Bilde zu jeder Nullstelle r die Klammer $(x-r)$.","Behalte den Leitkoeffizienten bei.",5);
 add(5,"F03","Vertikale Verschiebung","Setze die Koordinaten des Punktes ein.","Ziehe den Wert des quadratischen Teils vom gegebenen Funktionswert ab.","Setze die Stelle mit Vorzeichen ein.");
@@ -149,14 +149,16 @@ const form=a=>(a<0?'nach unten':'nach oben')+' geöffnet';
 const fact=a=>Math.abs(a)===1?'Normalbreite':(Math.abs(a)>1?'gestreckt':'gestaucht')+' mit Faktor '+M(N(Math.abs(a)));
 const pqText='x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
 /* Erst normieren, dann den Radikanden auswerten. Nur die letzte Zeile runden. */
-function pq(a,b,c,sol,x='x',genau=0){   // genau: 1 = Wurzel stehen lassen, 2 = danach runden
-  const p=b/a,q=c/a,h=-p/2,r=h*h-q;
+// Bei ± zwei einzelne Gleichungen, erst mit plus, dann mit minus (Paul, 23.12.2026). v1: Blätter der Version 1 bleiben gleich.
+function pq(a,b,c,sol,x='x',genau=0,v1=false){   // genau: 1 = Wurzel stehen lassen, 2 = danach runden
+  const p=b/a,q=c/a,h=-p/2,r=h*h-q,rund=z=>(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2));
   if(b||a!==1)sol.push(M('0='+nf(a,b,c,x)+(a===1?'':'\\quad | :'+par(a))));
   if(a!==1)sol.push(M('0='+nf(1,p,q,x)));
   if(b===0){   // nur x² und eine Zahl: umstellen statt pq-Formel
     sol.push(M(x+'^2='+N(-q)));
     if(q>0){sol.push('Ein Quadrat ist nie negativ. Keine reelle Lösung.');return []}
     const w=Math.sqrt(-q),xs=q?[w,-w]:[0];
+    if(q&&!v1){xs.forEach((z,i)=>sol.push(M(x+'_'+(i+1)+'='+(i?'-':'')+'\\sqrt{'+N(-q)+'}'+rund(z))));return xs}
     if(q)sol.push(M(x+'_{1,2}=\\pm\\sqrt{'+N(-q)+'}'));
     sol.push(M(xs.map((z,i)=>x+'_'+(i+1)+(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2))).join(',\\quad ')));
     return xs;
@@ -169,6 +171,10 @@ function pq(a,b,c,sol,x='x',genau=0){   // genau: 1 = Wurzel stehen lassen, 2 = 
   if(genau&&!Number.isInteger(16*Math.sqrt(r))){
     sol.push(M(['+','-'].map((v,i)=>x+'_'+(i+1)+'='+N(h)+v+'\\sqrt{'+N(r)+'}').join(',\\quad ')));
     if(genau===1)return xs;
+  }else if(r&&!v1){
+    const w=Math.sqrt(r),W=Number.isInteger(16*w)?N(w):'\\sqrt{'+N(r)+'}';
+    xs.forEach((z,i)=>sol.push(M(x+'_'+(i+1)+'='+N(h)+(i?'-':'+')+W+rund(z))));
+    return xs;
   }
   sol.push(M(xs.map((z,i)=>x+'_'+(i+1)+(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2))).join(',\\quad ')));
   return xs;
@@ -202,6 +208,7 @@ function task(R,typ,l,tr,k=0,v1=false){
   const ab=()=>M('a='+N(a)+',\\quad '+S());
   const Y=v1?'Y':'S_y';
   const points=xs=>xs.map(x=>[x,f(x)]);
+  const loese=(A,B,C,zeilen,x,genau)=>pq(A,B,C,zeilen,x,genau,v1);
   const um=s=>v1?s:'Verschiebung um '+s;
   const describe=()=>!v1?[M('a='+N(a))+', '+form(a),'Spiegelung an der x-Achse',(Math.abs(a)>1?'Streckung':'Stauchung')+' mit Faktor '+M(N(Math.abs(a))),um(horiz(d)),um(vert(e))]:[M('a='+N(a))+', '+form(a),'An der x-Achse spiegeln,',fact(a)+',',horiz(d)+',',vert(e)];
   const solveA=(x,y)=>{
@@ -305,7 +312,7 @@ function task(R,typ,l,tr,k=0,v1=false){
       if(advanced){a=4;d=sign()*(int(0,6)+.5)}
       const expr=advanced?'(2x'+addN(-2*d)+')^2'+addN(e):term();
       q=eq(expr)+'\n'+(typ==='B02'?'Beschreibe die horizontale Verschiebung.':'Gib Scheitelpunkt und Symmetrieachse an.');
-      sol=[M((advanced?'2x'+addN(-2*d):'x'+addN(-d))+'=0'),M('x='+N(d)),typ==='B02'?um(horiz(d)):M(S()+',\\quad x='+N(d))];ans={d,e};break;
+      sol=[M((advanced?'2x'+addN(-2*d):'x'+addN(-d))+'=0'),M('x='+N(d)),...typ==='B02'?[um(horiz(d))]:v1?[M(S()+',\\quad x='+N(d))]:['Scheitelpunkt: '+M(S()),'Symmetrieachse: '+M('x='+N(d))]];ans={d,e};break;
     }
     case 'B03': {
       d=e=0;a=base?pick([1,-1,2,-2]):advanced?sign()*pick([.25,.5,.75,1.25,1.5,1.75,2.5]):pick([-.5,-2,.5,2]);
@@ -439,14 +446,14 @@ function task(R,typ,l,tr,k=0,v1=false){
       if(!base){
         const W=M('W='+(a>0?'['+N(e)+';\\infty)':'(-\\infty;'+N(e)+']'));
         sol.push(M(pt(0,f(0),Y)),...v1?[W]:[]);
-        ans.xs=pq(a,-2*a*d,f(0),sol);
+        ans.xs=loese(a,-2*a*d,f(0),sol);
         sol.push(v1?M(xs.map(x=>pt(x,0)).join(',\\quad ')):'Wertebereich: '+W);
       }
       break;
     }
     case 'D02': {
       d=advanced?half():nz();if(l===1)a=pick([-1,-2,-3]);
-      q=eq(term())+'\nMultipliziere aus und fasse zusammen.';
+      q=eq(term())+(v1?'\nMultipliziere aus und fasse zusammen.':'\nMultipliziere aus: Löse die Klammer auf und fasse zusammen.');
       sol=[M('f(x)='+coef(a)+'('+nf(1,-2*d,d*d)+')'+addN(e)),M('='+nf(a,-2*a*d,a*d*d)+addN(e)),eq(expanded())];
       ans={coeff:[a,-2*a*d,f(0)]};break;
     }
@@ -512,7 +519,7 @@ function task(R,typ,l,tr,k=0,v1=false){
       }else{
         q=eq(level?term():expanded())+'\n'+(level?'Bestimme alle Stellen zu '+M('f(x)='+N(target))+(advanced?' für '+M('x\\ge '+N(d)):'')+'.':'Berechne die Nullstellen'+(advanced&&!v1?tr?' genau und auf zwei Nachkommastellen gerundet':' genau':'')+'.');
         if(level)sol.push(M(N(target)+'='+expanded()));
-        const roots=pq(a,b,c-target,sol,'x',typ==='E07'&&!v1?tr?2:1:0);
+        const roots=loese(a,b,c-target,sol,'x',typ==='E07'&&!v1?tr?2:1:0);
         if(typ==='E07'&&!v1&&roots.length===1)sol.splice(-1,0,M('0')+' unter der Wurzel. Es gibt nur eine Lösung.');
         ans.xs=advanced&&level?roots.filter(x=>x>=d):roots;
         if(advanced&&level)sol.push('Zulässig ist nur '+M('x_1')+'.');
@@ -533,10 +540,10 @@ function task(R,typ,l,tr,k=0,v1=false){
         if(boundary){ans={possible:y?'none':'all'};sol.push(y?'Widerspruch. Kein a passt.':'Jedes '+M('a\\ne 0')+' passt.')}
         else {sol.push(M('a=\\frac{'+N(y)+'}{'+N(x*x)+'}='+N(a)));ans={a}}
       }else{
-        q='Bestimme die Gleichung mit '+M(S())+' durch '+M(pt(x,y,'P'))+'.'+(advanced?' Prüfe in allgemeiner Form.':'');
+        q='Bestimme die Gleichung mit '+M(S())+' durch '+M(pt(x,y,'P'))+'.'+(advanced&&v1?' Prüfe in allgemeiner Form.':'');
         solveA(x,y);
-        if(l===1)sol.push('Probe am Spiegelpunkt:',M(value(2*d-x)));
-        if(advanced)sol.push(eq(expanded()),M('f('+N(x)+')='+N(a*x*x)+addN(-2*a*d*x)+addN(f(0))),M('='+N(y)));
+        if(l===1||advanced&&!v1)sol.push('Probe am Spiegelpunkt:',M(value(2*d-x)));
+        if(advanced&&v1)sol.push(eq(expanded()),M('f('+N(x)+')='+N(a*x*x)+addN(-2*a*d*x)+addN(f(0))),M('='+N(y)));
         ans={a,d,e};
       }
       break;
@@ -552,7 +559,7 @@ function task(R,typ,l,tr,k=0,v1=false){
       if(visual)pic(points(xs),'compare',{m,n,hideLine:typ==='G01'&&!base});
       if(typ==='G01'){
         q=(base?'':('Zeichne auch '+eq(lin(m,n),'g')+'. '))+'Lies die gemeinsamen Punkte ab.'+(advanced?' Gib die Ablesegenauigkeit an.':'');
-        sol=['Suche gleiche Höhen.',M(points(xs).map(p=>pt(...p)).join(',\\quad '))];
+        sol=v1?['Suche gleiche Höhen.',M(points(xs).map(p=>pt(...p)).join(',\\quad '))]:[M(points(xs).map(([x,y],i)=>pt(x,y,'S_'+(i+1))).join(',\\quad '))];
         if(advanced)sol.push('Beide liegen auf Gitterpunkten. Ein Kästchen entspricht 0,5.');
         ans={points:points(xs)};
       }else if(typ==='G02'&&!v1){
@@ -575,16 +582,16 @@ function task(R,typ,l,tr,k=0,v1=false){
         q=pair+'\nPrüfe, ob '+M(pt(x,y,'P'))+' auf beiden liegt.';
         sol=[M('f('+N(x)+')='+N(f(x))),M('g('+N(x)+')='+N(g(x))),ans.ok?'Ja, beide Male kommt '+M(N(y))+' heraus.':'Nein, es kommt nicht beide Male '+M(N(y))+' heraus.'];
       }else if(typ==='G03'){
-        q=pair+'\nBerechne die Schnittpunkte.';
-        sol=[M(expanded()+'='+lin(m,n))];
-        const roots=pq(a,-2*a*u,a*(u*u-r),sol);
+        q=pair+'\nBerechne die Schnittpunkte.'+(v1?'':' Setze dafür die Funktionsgleichungen gleich.');
+        sol=[...v1?[]:[M('f(x)=g(x)')],M(expanded()+'='+lin(m,n))];
+        const roots=loese(a,-2*a*u,a*(u*u-r),sol);
         const pts=roots.map(x=>[x,g(x)]);
         pts.forEach(([x,y],i)=>sol.push(M('S_'+(i+1)+(Number.isInteger(2*x)?'':'\\approx')+pt(+x.toFixed(2),+y.toFixed(2)))));
         sol.splice(-2,0,M('y_i=g(x_i)='+lin(m,n).replace('x','x_i')));
         ans={points:pts};
       }else{
         q=(base?'':pair+'\n')+'Ist die Gerade Sekante, Tangente oder Passante? Begründe.'+(advanced?' Gib ggf. den Berührpunkt an.':'');
-        if(!base){sol.push(M(expanded()+'='+lin(m,n)));pq(a,-2*a*u,a*(u*u-r),sol)}
+        if(!base){sol.push(M(expanded()+'='+lin(m,n)));loese(a,-2*a*u,a*(u*u-r),sol)}
         sol.push(['Kein gemeinsamer Punkt: Die Gerade ist eine Passante.','Ein gemeinsamer Punkt: Die Gerade ist eine Tangente.','Zwei gemeinsame Punkte: Die Gerade ist eine Sekante.'][xs.length]);
         if(advanced&&r===0)sol.push('Berührpunkt: '+M(pt(u,g(u),'B')));
         ans={count:xs.length};
@@ -631,7 +638,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         q+=target?'Nach wie vielen Sekunden ist '+er+' beim Sinken noch '+M(N(target))+' m hoch?':'Nach wie vielen Sekunden landet '+er+(base?' wieder':'')+' am Boden?';
         sol.push(target?'Setze die Zielhöhe '+M(N(target))+' für '+M('h(t)')+' ein:':'Am Boden ist die Höhe null. Setze 0 für '+M('h(t)')+' ein:');
         if(target)sol.push(M(N(target)+'='+ht+'\\quad | -'+N(target)));
-        const ts=pq(a,-2*a*d,f(0)-target,sol,'t');
+        const ts=loese(a,-2*a*d,f(0)-target,sol,'t');
         sol.push(base?'Bei null Sekunden ist der Start.':'Eine negative Zeit gibt es hier nicht.','Nach '+M(N(ts[0]))+' s.');
         extra={target};ans={t:ts[0]};
       }

@@ -48,6 +48,7 @@ function check(t,tr){
   assert(q&&sol.length);assert(!/\(\(-?[\d.]+\)|\\cdot\([\d.]+\)\^/.test(lines),'doppelte Klammern');[q,...sol].forEach(checkTex);
   if(!['A02','B01','F02','H03'].includes(typ)){
     for(const [,name,s] of (printed+'\n'+lines).matchAll(/\$([fgh])\([xt]\)=([^$]+)\$/g)){
+      if(typ==='G03'&&s==='g(x)')continue;
       if((typ==='C09'||typ==='E13'||typ==='H09')&&Number(s)===target)continue;
       // Ansatz mit unbekanntem a: den gesuchten Faktor einsetzen
       const expr=s.replace(/^a(?=[(x])/,number(a)+'*');
@@ -99,7 +100,10 @@ function check(t,tr){
       has('x_1='+number(-p/2)+'+\\sqrt{'+number(r)+'},\\quad x_2='+number(-p/2)+'-\\sqrt{'+number(r)+'}');
       assert.equal(lines.includes('\\approx'),tr);if(!tr)return;
     }
-    const vals=[...lines.split('\n').at(-1).matchAll(/[xt]_([12])(=|\\approx)(-?[\d.]+)/g),...exakt?[]:[...lines.split('\n').slice(0,-1).join('\n').matchAll(/[xt]_([12])(=|\\approx)(-?[\d.]+)/g)]];
+    // Zwei einzelne Gleichungen statt ±: Der Rechenweg steht da, verglichen wird sein Ergebnis.
+    const teile=lines.split('\n').filter(s=>/^\$[xt]_[12](?!,)/.test(s)).flatMap(s=>s.slice(1,-1).split(',\\quad ')).filter(s=>!exakt||s.includes('\\approx'));
+    const vals=teile.map(s=>{const m=s.match(/^[xt]_([12]).*(=|\\approx)(-?[\d.]+)$/);assert(m,s);return m});
+    if(!exakt&&r)vals.forEach(([s,i])=>{const w=s.replace(/^[xt]_\d=/,'').split(/=|\\approx/);assert.equal(w.length,2,'Rechenweg fehlt');near(Function('return '+w[0].replace(/\\sqrt\{([\d.]+)\}/g,'Math.sqrt($1)'))(),-p/2+(i==='1'?1:-1)*Math.sqrt(r))});
     assert.equal(vals.length,r?2:1);
     vals.forEach(([,idx,op,val])=>{
       const expected=-p/2+(idx==='1'?1:-1)*Math.sqrt(r);
@@ -132,7 +136,7 @@ function check(t,tr){
       if(l===2)assert.equal(z.matches[j][1],w===f(u)+u-v.pts[0][0]);
     });break;
     case 'B01':near(z.dy,f(0)-v.from);has(z.dy>0?'nach oben':'nach unten');break;
-    case 'B02':case 'B07':near(z.d,-b/(2*a));has('x='+number(d));if(typ==='B07')has('S'+point(d,e));break;
+    case 'B02':case 'B07':near(z.d,-b/(2*a));has('x='+number(d));if(typ==='B07'){has('Scheitelpunkt: $S'+point(d,e));has('Symmetrieachse: $x='+number(d)+'$')}break;
     case 'B03':assert.equal(z.cmp,Math.sign(Math.abs(f(1))-Math.abs(v.b)));has(z.cmp===0?'Gleich breit':z.cmp>0?'f ist schmaler':'g ist schmaler');break;
     case 'B05':near(z.dy,l===2?-e:e);has(d<0?'nach links':'nach rechts');has(e<0?'nach unten':'nach oben');break;
     case 'B06':near(z.a,a);has('S'+point(d,e));assert(printed.includes(d<0?'nach links':'nach rechts'));break;
@@ -148,6 +152,7 @@ function check(t,tr){
       has('W='+tex(z.w));has('D='+z.domain);break;
     case 'C06':case 'F05':
       near(f(z.d),z.e);near(f(z.d-1),f(z.d+1));
+      if(typ==='F05'){assert(!printed.includes('allgemein'));if(l)has('Probe am Spiegelpunkt')}
       if(x!==undefined){near(f(x),y);near(z.a,(y-e)/(x-d)**2);has('a='+number(a))}
       else has(f(d)<f(d+1)?'Minimum':'Maximum');break;
     case 'C08':if(v.exclude){assert.equal(z.y,null);has('Kein Schnittpunkt')}else{near(z.y,c);has('S_y'+point(0,c))}break;
@@ -191,7 +196,7 @@ function check(t,tr){
     case 'G01':case 'G03':
       roots(z.points.map(p=>p[0]),m,n);
       z.points.forEach(([u,w])=>{near(g(u),w);has(point(+u.toFixed(2),+w.toFixed(2)))});
-      if(typ==='G03')pq(m,n);break;
+      if(typ==='G03'){assert(q.includes('Setze dafür die Funktionsgleichungen gleich.')&&sol[0]==='$f(x)=g(x)$');pq(m,n);assert.equal(lines.includes('p='),l>0)}else assert(!lines.includes('Höhen'));break;
     case 'G02':
       assert.equal(z.ok,f(x)===y&&g(x)===y);has('='+number(f(x))+'$');has('='+number(g(x))+'$');
       // Stufen: kleine positive Zahlen, negative Stelle, gleiche Höhe an der Stelle, aber eine andere als behauptet.

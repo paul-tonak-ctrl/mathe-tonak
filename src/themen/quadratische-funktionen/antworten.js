@@ -220,7 +220,7 @@ function pruefe(t, d, tr, anzahl, ein) {
 /* alles, was die Seite zum Anzeigen braucht (Text mit $Formeln$) */
 function aufgabe(t) {
   var D = TYP[t.typ], F = D.felder(t), term = F[0].art === 'term';
-  var q = (D.q ? D.q(t) : t.q).replace(/ (Prüfe in allgemeiner Form\.|Prüfe an einem dritten Punkt\.|Kennst du auch .*\?|Gib ggf\. .*\.)$/, '').replace(/ Begründe\.$/, '');
+  var q = (D.q ? D.q(t) : t.q).replace(/ (Prüfe an einem dritten Punkt\.|Kennst du auch .*\?|Gib ggf\. .*\.)$/, '').replace(/ Begründe\.$/, '');
   return { q: q, felder: F, anz: D.anz, zeichen: term ? ['²'] : [], hinweis: term ? 'Schreibe zum Beispiel ' + (D.form ? '2x^2-8x+3' : '-2(x-3)^2+1') + '. Der Knopf x² fügt das Quadrat ein.' : D.menge ? 'Die Reihenfolge ist egal.' : '' };
 }
 /* kern: nur die Kerntypen, so üben und testen „Gemischt“ und ganze Bereiche */

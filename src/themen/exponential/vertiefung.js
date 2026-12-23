@@ -82,7 +82,7 @@ return function vertiefung(R,typ,l,tr){
     case 'F12':return out('Löse durch Ausklammern.\n'+M(power(m,'x+'+j)+'+'+power(m,'x')+'='+(w+1)*u),z,M(power(m,'x')+'('+w+'+1)='+(w+1)*u),M(power(m,'x')+'='+u),M('x='+z));
     case 'F13':{
       const v=l===2&&c<0?-1:1,mid=(u+v)/2;
-      return out('Löse durch Substitution.\n'+M('0='+power(m,'2x')+sign(-u-v)+mul+power(m,'x')+sign(u*v)),v>0?[z,0]:[z],M('u='+power(m,'x')+'>0'),M('0=u^2'+sign(-u-v).replace(/^-1$/,'-')+'u'+sign(u*v)),M('u_{1,2}='+N(mid)+'\\pm\\sqrt{'+N(mid*mid-u*v)+'}'),M('u_1='+u+',\\ u_2='+v),M(power(m,'x')+'='+u+'\\Rightarrow x_1='+z),v>0?M(power(m,'x')+'=1\\Rightarrow x_2=0'):'Der negative Wert entfällt.');
+      return out('Löse durch Substitution.\n'+M('0='+power(m,'2x')+sign(-u-v)+mul+power(m,'x')+sign(u*v)),v>0?[z,0]:[z],M('u='+power(m,'x')+'>0'),M('0=u^2'+sign(-u-v).replace(/^-1$/,'-')+'u'+sign(u*v)),...[['+',u],['-',v]].map(([o,w],i)=>M('u_'+(i+1)+'='+N(mid)+o+'\\sqrt{'+N(mid*mid-u*v)+'}='+w)),M(power(m,'x')+'='+u+'\\Rightarrow x_1='+z),v>0?M(power(m,'x')+'=1\\Rightarrow x_2=0'):'Der negative Wert entfällt.');
     }
     case 'F14':case 'G10':{
       const t=typ==='G10',B=l===2?1.5:2,D=B*2,T=n*2**z;

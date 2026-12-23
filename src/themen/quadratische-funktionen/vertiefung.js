@@ -17,8 +17,8 @@ function vertiefung(R,typ,l,tr,teil=0){
     const zeilen=[zeile(N(z)+'='+sp(A,D,E,x),strich((E<0?'+':'-')+N(Math.abs(E))))];
     zeilen.push(zeile(N(z-E)+'='+coef(A)+q,A===1?wurzel:strich(':'+par(A))));
     if(A!==1)zeilen.push(zeile(N(w)+'='+q,wurzel));
-    zeilen.push(D?zeile('\\pm '+N(u)+'='+x+addN(-D),strich((D<0?'-':'+')+N(Math.abs(D)))):M('\\pm '+N(u)+'='+x));
-    for(const i of [1,2])zeilen.push(M(x+'_'+i+'='+(D?N(D)+(i===1?'-':'+')+N(u)+'=':'')+N(D+(i===1?-u:u))));
+    // Zwei einzelne Gleichungen statt ±
+    for(const i of [1,2])zeilen.push(...D?[zeile(N(i===1?-u:u)+'='+x+addN(-D),strich((D<0?'-':'+')+N(Math.abs(D))))]:[],M(x+'_'+i+'='+(D?N(D)+(i===1?'-':'+')+N(u)+'=':'')+N(D+(i===1?-u:u))));
     return zeilen;
   };
   // f(x) mit eingesetzter Zahl, ohne Glieder mit null
@@ -37,8 +37,8 @@ function vertiefung(R,typ,l,tr,teil=0){
     if(z<0)return [M(N(z)+'='+q),'Ein Quadrat ist nie negativ. Es gibt keine Nullstelle.'];
     if(!z)return [M('0='+q),'Es gibt nur eine Nullstelle: '+M('x='+N(D))+'.'];
     const s=Math.sqrt(z),glatt=Number.isInteger(4*s),g=glatt?1:[3,2].find(t=>z%(t*t)===0)||1,W=glatt?N(s):(g>1?g:'')+'\\sqrt{'+N(z/(g*g))+'}';
-    return [M(N(z)+'='+q+strich(WZ)),...(g>1?['Vereinfache die Wurzel:',M('\\sqrt{'+z+'}=\\sqrt{'+g*g+'\\cdot '+z/(g*g)+'}='+W)]:[]),...(D?[M('\\pm '+W+'='+rest+strich(weg(-D)))]:[]),
-      M(glatt?'x_1='+N(D+s)+',\\quad x_2='+N(D-s):'x_1='+(D?N(D)+'+':'')+W+',\\quad x_2='+(D?N(D):'')+'-'+W),...(tr&&!glatt?[M('x_1\\approx '+N(+(D+s).toFixed(2))+',\\quad x_2\\approx '+N(+(D-s).toFixed(2)))]:[])];
+    return [M(N(z)+'='+q+strich(WZ)),...(g>1?['Vereinfache die Wurzel:',M('\\sqrt{'+z+'}=\\sqrt{'+g*g+'\\cdot '+z/(g*g)+'}='+W)]:[]),
+      ...['','-'].flatMap((v,i)=>[...(D?[M(v+W+'='+rest+strich(weg(-D)))]:[]),M('x_'+(i+1)+'='+(glatt?N(i?D-s:D+s):(D?N(D)+(i?'-':'+'):v)+W))]),...(tr&&!glatt?[M('x_1\\approx '+N(+(D+s).toFixed(2))+',\\quad x_2\\approx '+N(+(D-s).toFixed(2)))]:[])];
   };
   // 0 = A(x − D)² + C umstellen
   const freistellen=(A,D,C)=>[...(C||A!==1?[M('0='+sp(A,D,C)+strich(C?weg(C):':'+par(A)))]:[]),...(C&&A!==1?[M(N(-C)+'='+sp(A,D,0)+strich(':'+par(A)))]:[]),...wurzeln(-C/A,D)];
@@ -236,7 +236,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         return out('Berechne den Scheitelpunkt mit '+M('d=\\frac{-b}{2a}')+'.\n'+eq(nf(A,B,C)),[x,C-A*x*x],stelle(A,B),einsetzen(A,B,C,x),M(pt(x,C-A*x*x,'S')));
       }
       const A=pick([3,-3,6]),p=sign()*pick([1,2,4]),C=ganz(6),B=-2*A*p/3,z=9*C-A*p*p,X=bruch(p,3),Y=bruch(z,9),klammer=p<0?'\\left('+X+'\\right)':X,plus=s=>s[0]==='-'?s:'+'+s;setze(A,p/3,C);
-      return {...out('Berechne den Scheitelpunkt mit '+M('d=\\frac{-b}{2a}')+'. Rechne mit Brüchen. Prüfe dein Ergebnis, indem du die Scheitelpunktform ausmultiplizierst.\n'+eq(nf(A,B,C)),[p/3,z/9],
+      return {...out('Berechne den Scheitelpunkt mit '+M('d=\\frac{-b}{2a}')+'. Rechne mit Brüchen. Prüfe dein Ergebnis, indem du in der Scheitelpunktform die Klammer auflöst.\n'+eq(nf(A,B,C)),[p/3,z/9],
         M('d=\\frac{'+N(-B)+'}{2\\cdot '+par(A)+'}='+X),M('f\\left('+X+'\\right)='+N(A)+'\\cdot\\left('+X+'\\right)^2'+(B<0?'-':'+')+N(Math.abs(B))+'\\cdot '+klammer+addN(C)),M('='+bruch(A*p*p,9)+plus(bruch(B*p,3))+addN(C)+'='+Y),M('S\\left('+X+'\\middle|'+Y+'\\right)'),
         'Probe:',M(N(A)+'\\left(x'+plus(bruch(-p,3))+'\\right)^2'+plus(Y)),M('='+nf(A,B,0)+plus(bruch(A*p*p,9))+plus(Y)),M('='+nf(A,B,C))),tip:'Kürze zuerst den Bruch für $d$.'};
     }
@@ -325,7 +325,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       }
       let m,i,j;do{m=ganz(4);i=int(1,5);j=int(1,4)}while(i===j||j===Math.abs(m)||i===Math.abs(m));
       const u=m-j,w=m+j,K=i*i-j*j,sol=[];setze(1,m,m*m-i*i);const xs=pq(1,-2*m,m*m-i*i,sol);
-      return {...out('Löse die Gleichung.\n'+M('(x'+addN(-u)+')(x'+addN(-w)+')='+K),xs,'Rechts steht nicht null. Deshalb darfst du die Klammern nicht einzeln gleich null setzen. Multipliziere aus:',M(nf(1,-2*m,u*w)+'='+K+strich(weg(K))),...sol),tip:'Der Satz vom Nullprodukt gilt nur, wenn auf der anderen Seite null steht.'};
+      return {...out('Löse die Gleichung.\n'+M('(x'+addN(-u)+')(x'+addN(-w)+')='+K),xs,'Rechts steht nicht null. Deshalb darfst du die Klammern nicht einzeln gleich null setzen. Löse sie auf:',M(nf(1,-2*m,u*w)+'='+K+strich(weg(K))),...sol),tip:'Der Satz vom Nullprodukt gilt nur, wenn auf der anderen Seite null steht.'};
     }
     case 'E09':{
       // Basis: a = 1, glatte Wurzel. Standard: Wurzel vereinfachen. Experte: durch einen Bruch teilen, ungerade Zahl vor x.
@@ -363,7 +363,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       const sol=[];
       if(!teil){
         const x=ganz(5);let w=int(1,5);while(w===Math.abs(x))w=int(1,5);setze(1,x,x*x-w*w);const xs=pq(1,-2*x,x*x-w*w,sol);
-        return out('Bestimme die Nullstellen auf zwei Wegen: durch Wurzelziehen und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(sp(1,x,-w*w)),xs,'Weg 1, Wurzelziehen:',...freistellen(1,x,-w*w),'Weg 2, pq-Formel. Zuerst ausmultiplizieren:',M('0='+nf(1,-2*x,x*x)+addN(-w*w)),...sol,'Beide Wege ergeben dieselben Nullstellen. Wurzelziehen ist kürzer, denn das Ausmultiplizieren fällt weg.');
+        return out('Bestimme die Nullstellen auf zwei Wegen: durch Wurzelziehen und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(sp(1,x,-w*w)),xs,'Weg 1, Wurzelziehen:',...freistellen(1,x,-w*w),'Weg 2, pq-Formel. Löse zuerst die Klammer auf:',M('0='+nf(1,-2*x,x*x)+addN(-w*w)),...sol,'Beide Wege ergeben dieselben Nullstellen. Wurzelziehen ist kürzer, denn du musst keine Klammer auflösen.');
       }
       const w=2*ganz(5);setze(1,w/2,0);const xs=pq(1,-w,0,sol);
       return out('Bestimme die Nullstellen auf zwei Wegen: durch Ausklammern und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(nf(1,-w,0)),xs,'Weg 1, Ausklammern:',M('0=x(x'+addN(-w)+')'),M('x_1='+N(xs[0])+',\\quad x_2='+N(xs[1])),'Weg 2, pq-Formel:',...sol,'Beide Wege ergeben dieselben Nullstellen. Ausklammern ist kürzer, und du kannst dich weniger leicht verrechnen.');
@@ -399,7 +399,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       else if(teil%2===0){A=pick([2,-2,3,.5,-1]);u=v=sign()*int(1,5)}else{A=pick([2,-1,3,-2]);m=pick([2,3,5,6,7]);u=-Math.sqrt(m);v=Math.sqrt(m)}
       giv.m=m;const rt=x=>m?(x<0?'-':'')+'\\sqrt{'+m+'}':N(x),kl=x=>x===0?'x':'(x'+(x<0?'+':'-')+(m?'\\sqrt{'+m+'}':N(Math.abs(x)))+')',S=Math.round(u+v),Pr=Math.round(u*v);
       const q='Eine Parabel hat '+(u===v?'die doppelte Nullstelle '+M('x='+N(u)):'die Nullstellen '+M('x_1='+rt(u))+' und '+M('x_2='+rt(v)))+'. Die Zahl vor '+M('x^2')+' ist '+M('a='+N(A))+'. Gib die allgemeine Form an.';
-      return {...out(q,[A,u,v],M('f(x)=a(x-x_1)(x-x_2)'),eq(coef(A)+(u===v?kl(u)+'^2':v===0?kl(v)+kl(u):kl(u)+kl(v))),'Klammern ausmultiplizieren:',...A===1?[]:[eq(coef(A)+'('+nf(1,-S,Pr)+')')],eq(nf(A,-A*S,A*Pr))),
+      return {...out(q,[A,u,v],M('f(x)=a(x-x_1)(x-x_2)'),eq(coef(A)+(u===v?kl(u)+'^2':v===0?kl(v)+kl(u):kl(u)+kl(v))),'Löse die Klammern auf:',...A===1?[]:[eq(coef(A)+'('+nf(1,-S,Pr)+')')],eq(nf(A,-A*S,A*Pr))),
         tip:u===v?'Bei einer doppelten Nullstelle sind beide Klammern gleich.':'Jede Nullstelle liefert eine Klammer. Das Vorzeichen dreht sich um.'};
     }
     case 'F11':{
@@ -438,7 +438,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       }
       const A=l?a:1,E=l?e:0,x0=l?d+k:sign()*int(1,3),y=A*k*k+E,rechts=R.int(0,1),dd=l?d:rechts?x0+k:x0-k,kl='('+N(x0)+'-d)^2';
       const sol=['Setze '+M('P')+' ein:',...E?[M(N(y)+'='+coef(A)+kl+addN(E))+' '+M(strich(weg(E)))]:[],...A!==1?[M(N(y-E)+'='+coef(A)+kl)+' '+M(strich(':'+par(A)))]:[],
-        M(N(k*k)+'='+kl)+' '+M(strich(WZ)),M('\\pm '+k+'='+N(x0)+'-d'),M('d='+N(x0)+'\\mp '+k),M('d_1='+N(x0-k)+',\\quad d_2='+N(x0+k))];
+        M(N(k*k)+'='+kl)+' '+M(strich(WZ)),M(k+'='+N(x0)+'-d'),M('d_1='+N(x0)+'-'+k+'='+N(x0-k)),M('-'+k+'='+N(x0)+'-d'),M('d_2='+N(x0)+'+'+k+'='+N(x0+k))];
       if(l)return {...out('Für welche Werte von '+M('d')+' geht der Graph durch den Punkt '+M(pt(x0,y,'P'))+'?\n'+eq(coef(A)+'(x-d)^2'+addN(E)),[x0-k,x0+k],...sol),tip:'Es gibt zwei Werte.'};
       return {...out('Der Graph geht durch den Punkt '+M(pt(x0,y,'P'))+'. Sein Scheitelpunkt liegt '+(rechts?'rechts':'links')+' von '+M('P')+'. Bestimme '+M('d')+'.\n'+eq('(x-d)^2'),dd,...sol,
         'Der Scheitelpunkt liegt '+(rechts?'rechts':'links')+' von '+M('P')+', also ist '+M('d')+' '+(rechts?'größer':'kleiner')+' als '+M(N(x0))+': '+M('d='+N(dd))+'.'),tip:'Setze $P$ ein und ziehe die Wurzel.'};
