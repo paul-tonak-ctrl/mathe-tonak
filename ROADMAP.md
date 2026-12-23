@@ -30,6 +30,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Ableitungen: Bereich Graphen von f und f′ (D24, D25, D26) mit Zeichnen auf dem Blatt (22.12.2026)
 - [x] Ableitungen: Bereich Tangenten (D63, D65, D66) (22.12.2026)
 - [x] Ableitungen: Bereich Produkt- und Kettenregel (D48, D49, D51), damit ist der Kern vollständig (22.12.2026)
+- [x] Ableitungen: Notizen zu D03, D24, D48 und D63 umgesetzt (23.12.2026): Rechenketten ohne wiederholtes m, Tipps je Stufe, Produkte mit sin und cos, y = und m = bei der Tangente
 - [ ] **(P)** Alle Bereiche der Ableitungen im Prüfbereich durchsehen
 - [x] Probe Grundfertigkeiten nachschlagen: „Ausmultiplizieren“ und „Potenzgesetze“ bei D38, D39 und D56 anklickbar (23.12.2026)
 - [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)

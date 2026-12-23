@@ -15,10 +15,10 @@ return {
     const t=MT.oneTask(id,d,zufall),b=MT.byId[id],aufBlatt=t.graph&&MTB.aufBlatt(t.graph);
     return {aufgabe:text(t.q)+(aufBlatt?picture(t,false):''),loesung:(t.graph?picture(t,true):'')+solHTML(t.sol),
       skizze:t.graph&&!aufBlatt?`<div class="skz">${picture(t,false)}</div>${KM(MTB.text(t.graph))}`:'',
-      kasten:schritte(t).map(zeilenKM),tipp:KM(b.tip),achtung:KM(b.trap)};
+      kasten:schritte(t).map(zeilenKM),tipp:KM(MT.tipp(id,d)),achtung:KM(b.trap)};
   },
   spur(id,d){
-    const b=MT.byId[id],k=KASTEN[id],a=[b.tip,b.trap,typeof k==='function'?k(d):k];
+    const b=MT.byId[id],k=KASTEN[id],a=[MT.tipp(id,d),b.trap,typeof k==='function'?k(d):k];
     for(let i=0;i<16;i++)a.push(MT.oneTask(id,d,i*7919+1));
     return JSON.stringify(a);
   }

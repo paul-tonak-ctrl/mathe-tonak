@@ -143,7 +143,10 @@ function auftrag(g){
   const a=g.items.map(t=>t.q.split('\n')[0]);
   return a.every(s=>s===a[0])?a[0]:'';
 }
-const solHTML=lines=>lines.map(l=>'<div><span>'+text(l)+'</span></div>').join('');   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
+/* Zeilen, die mit = beginnen, setzen die Rechnung darüber fort: = steht unter =, die linke Seite bleibt als Lücke stehen (nicht bei der h-Methode, dort steht links nichts) */
+const solHTML=lines=>{let links='';return lines.map(l=>{
+  const m=l.match(/^\$([^={]+(?:\{[^={]*\}[^={]*)*)=/);if(m)links=m[1];
+  return '<div><span>'+text(links&&l.startsWith('$=')?'$\\phantom{'+links+'}'+l.slice(1):l)+'</span></div>'}).join('')};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /*@include themen/ableitungen/bilder.js*/
 const picture=(t,fertig)=>MTB.svg(t.graph,fertig);
 const drawing=t=>t.graph&&MTB.aufBlatt(t.graph)?'<div class="ks2"><div class="ka">'+picture(t,false)+'</div><div class="kl">'+picture(t,true)+'</div></div>':'';
@@ -207,7 +210,7 @@ function helpView(x){
   const schon=u=>u.q+JSON.stringify(u.graph),loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
   return {head:verweis(text(t.q),t.typ),typ:b.name+' · '+DIFF[st.d],
     skizze:t.graph&&!MTB.aufBlatt(t.graph)&&(()=>MTH.figHTML(picture(t))+'<p>'+KM(MTB.text(t.graph))+'</p>'),
-    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:b.tip,
+    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:MT.tipp(t.typ,st.d),
     n:t.sol.length,step:(k,done)=>(t.graph?MTH.figHTML(picture(t,done))+'<p>'+KM(MTB.text(t.graph,done))+'</p>':'')+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
     fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(schon(u)===schon(t));return u},
     ex:u=>text(u.q)+(u.graph?MTH.figHTML(picture(u,true)):'')+loes(u),

@@ -16,17 +16,18 @@ const types=[
   [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Welcher Zahl kommen die Steigungen dabei immer näher?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
   [1,'D16','Ableitung an einer Stelle herleiten','Schreibe die Steigung der Sekante zwischen $a$ und $a+h$ auf. Kürze zuerst $h$. Erst danach geht $h$ gegen $0$.','Klammere $h$ erst aus, bevor du kürzt. Aus Summen darfst du nicht kürzen.'],
   [1,'D41','Steigung an einer Stelle berechnen','Zuerst ableiten, dann einsetzen. Setze negative Zahlen in Klammern.',"Setze die Stelle in $f'(x)$ ein, nicht in $f(x)$."],
-  [3,'D24','Graph der Ableitung zeichnen',"Bestimme an mehreren Stellen die Steigung von $f$, nicht die Höhe. Diese Steigung ist der y-Wert von $f'$.","Der Graph von $f'$ zeigt die Steigung von $f$. Er sieht meist ganz anders aus als der Graph von $f$."],
+  [3,'D24','Graph der Ableitung zeichnen',['Gehe am Graphen von $f$ eine Einheit nach rechts. Um wie viel geht es dabei nach oben oder unten?','Beginne beim Scheitelpunkt von $f$. Welche Steigung hat der Graph dort?','Vergleiche die Stellen $-1$ und $1$. Was fällt dir an den beiden Steigungen auf?'],'Übertrage nicht die y-Werte von $f$ nach unten. Auch wenn der Graph von $f$ weit oben liegt, kann seine Steigung $0$ oder negativ sein.'],
   [3,'D25','Graph der Ableitung auswählen',"Suche zuerst die Stellen, an denen $f$ waagerecht verläuft. Dort muss $f'$ den Wert $0$ haben. Prüfe dann, wo $f$ steigt.",'Eine einzige passende Stelle reicht nicht. Prüfe immer mindestens zwei.'],
   [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."],
-  [4,'D63','Tangente aufstellen',"Du brauchst einen Punkt und eine Steigung. $f(a)$ liefert den Punkt, $f'(a)$ die Steigung.","Den y-Wert berechnest du mit $f$, die Steigung mit $f'$. Verwechsle die beiden nicht."],
+  [4,'D63','Tangente aufstellen',"Du brauchst einen Punkt und eine Steigung. $y=f(a)$ ist der y-Wert des Punktes, $m=f'(a)$ ist die Steigung.","Den y-Wert berechnest du mit $f$, die Steigung mit $f'$. Verwechsle die beiden nicht."],
   [4,'D65','Waagerechte Tangenten finden',"Waagerecht heißt Steigung $0$. Löse $f'(x)=0$, so findest du die Stellen, also die $x$-Werte. Setze die Lösungen dann in $f$ ein, nicht in $f'$.","Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus. Die Höhe der Tangente liefert nur $f$."],
   [4,'D66','Stellen mit gegebener Steigung finden',"Stellen sind $x$-Werte. Leite $f$ ab und setze $f'(x)$ gleich der Steigung. Denk bei $x^2$ an zwei Lösungen.","Setze die Steigung mit $f'(x)$ gleich, nicht mit $f(x)$."],
-  [5,'D48','Ableitungsregel erkennen','Welche Rechnung machst du beim Einsetzen einer Zahl zuletzt? Plus, Mal oder Hoch?','Achte auf die letzte Rechnung. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
+  [5,'D48','Ableitungsregel erkennen','Probiere es in Gedanken mit $x=2$: Schreibe auf, was du der Reihe nach rechnest. Womit hörst du auf?','Ein Malzeichen allein reicht nicht. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
   [5,'D49','Produktregel anwenden',"Schreibe zuerst $u$, $v$, $u'$ und $v'$ einzeln auf. Dann gilt $f'(x)=u'(x)\\cdot v(x)+u(x)\\cdot v'(x)$.","Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
   [5,'D51','Kettenregel anwenden','Leite zuerst außen ab und lass die Klammer stehen. Multipliziere dann mit der Ableitung der Klammer.','Vergiss die Ableitung der Klammer nicht. Die Klammer selbst bleibt unverändert.'],
   [2,'D95','Allgemeine Wurzeln ableiten','Schreibe jede Wurzel mithilfe der Potenzgesetze als Potenz: $\\sqrt[n]{x^m}=x^{\\frac{m}{n}}$. Dann gilt die Potenzregel wie immer.','Ziehe vom Exponenten $1$ ab, nicht vom Zähler: $\\frac{2}{3}-1=-\\frac{1}{3}$.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
+const tipp=(id,d)=>[byId[id].tip].flat()[d]??byId[id].tip;                     // ein Tipp für alle Stufen oder je Stufe einer
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */
 const VAR=829,CNT=[4,6,8,12];
@@ -53,6 +54,8 @@ const abl=l=>l.filter(([,e])=>e).map(([[n,d],e])=>[kurz([n*e,d]),e-1]);
 /* Summand c/x^k */
 const bruch=(c,k)=>[Math.sign(c),'\\dfrac{'+Math.abs(c)+'}{'+pot(k)+'}'];
 const nenner=l=>summe(l.map(([[c],e])=>e<0?bruch(c,-e):glied([c,1],e)));
+/* Rechenkette (Paul, 23.12.2026): Sobald Zahlen eingesetzt sind, steht m oder f'(2) nur noch in der ersten Zeile. Danach beginnt jede Zeile mit = */
+const kette=(links,...z)=>z.map((s,i)=>S((i?'':links)+'='+s));
 /* Zwischenschritt der Potenzregel für einen Summanden: 2·4x³, 0, 1 */
 function schritt([[n,d],e]){
   const v=Math.sign(n),a=[Math.abs(n),d],eins=a[0]===1&&d===1;
@@ -70,8 +73,8 @@ function d35(R,d,i){
   if(d===2){
     const n=R.int(3,20),minus=i%2,k=minus&&n%2===0?-n:n,s=minus?'(-1)':'1';
     return {q:'Gegeben ist die Funktion $f(x)=x^n$. Dabei ist $n$ eine natürliche Zahl und mindestens $1$. Gib die Ableitung allgemein an. Bestimme dann $n$ so, dass die Bedingung gilt, und gib für dieses $n$ die Ableitung an.\nBedingung: '+S("f'("+(minus?-1:1)+')='+k),
-      sol:[S(F+'n\\cdot x^{n-1}'),S("f'("+(minus?-1:1)+')=n\\cdot '+s+'^{n-1}'),
-        ...(minus?[S('(-1)^{n-1}')+' ist '+S('1')+' oder '+S('-1')+'.','Also ist '+S('n='+n)+'.','Probe: '+S(n+'\\cdot (-1)^{'+(n-1)+'}='+k)]:[S("f'(1)=n"),'Also ist '+S('n='+n)+'.']),
+      sol:[S(F+'n\\cdot x^{n-1}'),...kette("f'("+(minus?-1:1)+')','n\\cdot '+s+'^{n-1}',...(minus?[]:['n'])),
+        ...(minus?[S('(-1)^{n-1}')+' ist '+S('1')+' oder '+S('-1')+'.','Also ist '+S('n='+n)+'.','Probe: '+S(n+'\\cdot (-1)^{'+(n-1)+'}='+k)]:['Also ist '+S('n='+n)+'.']),
         S(F+n+pot(n-1))],giv:{n,k,x:minus?-1:1}};
   }
   const a=d?R.int(5,12):R.int(2,6);let b=d?R.int(5,12):R.int(2,6);
@@ -150,7 +153,7 @@ function d56(R,d,i){
     const w=R.int(1,4),k=R.int(1,4),a=2*w*k,b=nz(R,9),s=w*w,B=[Math.sign(b),Math.abs(b)],zeig=Math.abs(b)===1?'x':Math.abs(b)+'x',v=b<0?'-':'+';
     if(a>16)return null;
     return {q:"Leite die Funktion $f$ ab. Nutze dazu die Potenzgesetze. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x>0)')+'\nStelle '+S('x='+s),
-      sol:[S('f(x)='+hoch(a)+v+zeig),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+v+B[1]),S(F+halb(a)+v+B[1]),S("f'("+s+')=\\dfrac{'+a/2+'}{\\sqrt{'+s+'}}'+v+B[1]),S("f'("+s+')='+k+v+B[1]+'='+(k+b))],giv:{a,b,s}};
+      sol:[S('f(x)='+hoch(a)+v+zeig),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+v+B[1]),S(F+halb(a)+v+B[1]),...kette("f'("+s+')','\\dfrac{'+a/2+'}{\\sqrt{'+s+'}}'+v+B[1],k+v+B[1],k+b)],giv:{a,b,s}};
   }
   const a=2*R.int(1,4)+(i%2?0:R.int(0,1)),b=i%2?R.int(1,9):0,z=b?'+'+vor(b)+'x':'',f=x=>a*Math.sqrt(x)+b*x;
   const sek=x=>S('\\dfrac{f('+komma(x)+')-f(0)}{'+komma(x)+'}=\\dfrac{'+komma(f(x))+'}{'+komma(x)+'}='+komma(f(x)/x));
@@ -180,7 +183,7 @@ function d95(R,d,i){
 /* ---- D03 · Sekantensteigung ablesen (Bild auf dem Blatt) ---- */
 const kl=v=>v<0?'('+komma(v)+')':komma(v);                 // negative Zahlen in Klammern
 const punkt=(n,p)=>S(n+'('+p.map(komma).join('|')+')');
-const mSchritte=(P,Q)=>[S('m=\\dfrac{y_2-y_1}{x_2-x_1}'),S('m=\\dfrac{'+komma(Q[1])+'-'+kl(P[1])+'}{'+komma(Q[0])+'-'+kl(P[0])+'}'),S('m=\\dfrac{'+komma(Q[1]-P[1])+'}{'+komma(Q[0]-P[0])+'}'),S('m='+komma((Q[1]-P[1])/(Q[0]-P[0])))];
+const mSchritte=(P,Q)=>kette('m','\\dfrac{y_2-y_1}{x_2-x_1}','\\dfrac{'+komma(Q[1])+'-'+kl(P[1])+'}{'+komma(Q[0])+'-'+kl(P[0])+'}','\\dfrac{'+komma(Q[1]-P[1])+'}{'+komma(Q[0]-P[0])+'}',komma((Q[1]-P[1])/(Q[0]-P[0])));
 const LAGEN=[
   {t:'Der Graph zeigt die Höhe eines Heißluftballons.',f:'Um wie viele Meter pro Minute steigt der Ballon zwischen $P$ und $Q$ im Mittel?',nx:'Minuten',ny:'Meter',sx:2,sy:50,m:[15,60],a:z=>`Der Ballon steigt im Mittel um ${z} Meter pro Minute.`},
   {t:'Der Graph zeigt die Wassermenge in einem Becken, das gefüllt wird.',f:'Um wie viele Liter pro Minute nimmt die Wassermenge zwischen $P$ und $Q$ im Mittel zu?',nx:'Minuten',ny:'Liter',sx:5,sy:20,m:[2,12],a:z=>`Die Wassermenge nimmt im Mittel um ${z} Liter pro Minute zu.`},
@@ -200,7 +203,7 @@ function d03(R,d,i){
     if((m<0)!==!!L.ab||b<L.m[0]||b>L.m[1]||!glatt(m))return null;
     const X=9*L.sx,s=P[0]+Q[0],c=R.sign()*.5*b/Math.max(s,2*X-s),f=x=>P[1]+m*(x-P[0])+c*(x-P[0])*(x-Q[0]);
     if(f(0)<0||f(0)>10*L.sy||L.ab&&f(8.5*L.sx)<0)return null;
-    return {q:L.t+' '+L.f+' Lies die Punkte zuerst ab.',sol:[`Ein Kästchen steht nach rechts für ${S(komma(L.sx))} ${L.nx} und nach oben für ${S(L.sy)} ${L.ny}.`,punkt('P',P)+' und '+punkt('Q',Q),...mSchritte(P,Q).slice(1),L.a(S(komma(b)))],
+    return {q:L.t+' '+L.f+' Lies die Punkte zuerst ab.',sol:[`Ein Kästchen steht nach rechts für ${S(komma(L.sx))} ${L.nx} und nach oben für ${S(L.sy)} ${L.ny}.`,punkt('P',P)+' und '+punkt('Q',Q),...mSchritte(P,Q),L.a(S(komma(b)))],
       giv:{P,Q},graph:{art:'stand',P,Q,c,sx:L.sx,sy:L.sy,nx:L.nx,ny:L.ny}};
   }
   const P=[R.int(1,3),R.int(1,8)],x=P[0]+R.pick([2,4,5]),mitte=R.int(1,8),r=R.pick([.1,.2]),lo=mitte-r,hi=mitte+r,D=x-P[0];
@@ -218,13 +221,13 @@ function d04(R,d,i){
   if(d===2){
     const v=i%2?R.int(2,5):1,c=i%2?0:R.int(0,6),a=R.int(1,6),b=a+R.int(2,5),k=v===1?'':v,V=v===1?'':v+'\\cdot ',C=c?'+'+c:'';
     return {q:'Bestimme einen möglichst einfachen Term für die mittlere Änderungsrate im Intervall $[a;b]$. Dabei ist $a$ kleiner als $b$. Setze dann das angegebene Intervall ein.\n'+S('f(x)='+k+'x^{2}'+C)+', Intervall '+S('['+a+';'+b+']'),
-      sol:[S('m=\\dfrac{f(b)-f(a)}{b-a}'),...(c?[S('m=\\dfrac{b^2+'+c+'-(a^2+'+c+')}{b-a}')]:[]),S('m=\\dfrac{'+k+'b^2-'+k+'a^2}{b-a}'),...(v>1?[S('m=\\dfrac{'+v+'\\cdot (b^2-a^2)}{b-a}')]:[]),'Im Zähler steht die dritte binomische Formel.',
-        S('m=\\dfrac{'+V+'(b+a)\\cdot (b-a)}{b-a}'),S('m='+(v>1?V+'(b+a)':'b+a')),'Für das Intervall '+S('['+a+';'+b+']')+':',S('m='+(v>1?V+'('+b+'+'+a+')':b+'+'+a)+'='+v*(a+b))],giv:{k:[c,0,v],a,b}};
+      sol:[...kette('m','\\dfrac{f(b)-f(a)}{b-a}',...(c?['\\dfrac{b^2+'+c+'-(a^2+'+c+')}{b-a}']:[]),'\\dfrac{'+k+'b^2-'+k+'a^2}{b-a}',...(v>1?['\\dfrac{'+v+'\\cdot (b^2-a^2)}{b-a}']:[])),'Im Zähler steht die dritte binomische Formel.',
+        ...kette('','\\dfrac{'+V+'(b+a)\\cdot (b-a)}{b-a}',v>1?V+'(b+a)':'b+a'),'Für das Intervall '+S('['+a+';'+b+']')+':',S('m='+(v>1?V+'('+b+'+'+a+')':b+'+'+a)+'='+v*(a+b))],giv:{k:[c,0,v],a,b}};
   }
   const k=d?[0,nz(R,5),1]:[R.int(0,6),0,R.pick([1,1,2])],a=d?-R.int(1,3):R.int(1,3),b=d?R.int(1,4):a+R.int(1,4),f=wertVon(k),A=f(a),B=f(b),m=(B-A)/(b-a);
   if(!m||b>5||Math.max(A,B)>40)return null;
   return {q:'Berechne die mittlere Änderungsrate von $f$ im angegebenen Intervall.\n'+S('f(x)='+ganz(k))+', Intervall '+S('['+a+';'+b+']'),
-    sol:[S('f('+a+')='+ein(k,a)+'='+A),S('f('+b+')='+ein(k,b)+'='+B),S('m=\\dfrac{f('+b+')-f('+a+')}{'+b+'-'+kl(a)+'}'),S('m=\\dfrac{'+B+'-'+kl(A)+'}{'+(b-a)+'}'),S('m='+m)],giv:{k,a,b},graph:{art:'poly',k,p:[a,b]}};
+    sol:[S('f('+a+')='+ein(k,a)+'='+A),S('f('+b+')='+ein(k,b)+'='+B),...kette('m','\\dfrac{f('+b+')-f('+a+')}{'+b+'-'+kl(a)+'}','\\dfrac{'+B+'-'+kl(A)+'}{'+(b-a)+'}',m)],giv:{k,a,b},graph:{art:'poly',k,p:[a,b]}};
 }
 /* ---- D12 · Sekantenfolge ---- */
 function d12(R,d){
@@ -259,22 +262,22 @@ function d16(R,d,i){
 }
 /* ---- D41 · Steigung an einer Stelle ---- */
 function d41(R,d,i){
-  const ab=s=>S("f'("+s[0]+')='+s[1]);
+  const ab=(s,...z)=>kette("f'("+s+')',...z);
   if(!d){
     const a=i%2?R.int(2,4):1,b=nz(R,9),s=R.int(1,6);
     return {q:"Berechne mithilfe der Ableitung $f'(x)$ die Steigung des Graphen an der angegebenen Stelle.\n"+S('f(x)='+ganz([0,b,a]))+', Stelle '+S('x='+s),
-      sol:[S(F+2*a+'x'+plus(b)),ab([s,2*a+'\\cdot '+s+plus(b)]),ab([s,2*a*s+b]),`Die Steigung an der Stelle ${S(s)} ist ${S(2*a*s+b)}.`],giv:{s,m:2*a*s+b}};
+      sol:[S(F+2*a+'x'+plus(b)),...ab(s,2*a+'\\cdot '+s+plus(b),2*a*s+b),`Die Steigung an der Stelle ${S(s)} ist ${S(2*a*s+b)}.`],giv:{s,m:2*a*s+b}};
   }
   if(d===1){
     const s=-R.int(1,4),b=nz(R,9),m=3*s*s+b;
     return {q:'Berechne die Steigung des Graphen an der angegebenen Stelle.\n'+S('f(x)='+poly([[[1,1],3],[[b,1],1]]))+', Stelle '+S('x='+s),
-      sol:[S(F+'3x^{2}'+plus(b)),ab([s,'3\\cdot ('+s+')^2'+plus(b)]),ab([s,'3\\cdot '+s*s+plus(b)]),ab([s,m]),`Die Steigung an der Stelle ${S(s)} ist ${S(m)}.`],giv:{s,m}};
+      sol:[S(F+'3x^{2}'+plus(b)),...ab(s,'3\\cdot ('+s+')^2'+plus(b),'3\\cdot '+s*s+plus(b),m),`Die Steigung an der Stelle ${S(s)} ist ${S(m)}.`],giv:{s,m}};
   }
   const n=R.int(2,3),p=R.int(1,4),q=nz(R,5),c=nz(R,6),T=kurz([3*p,n*n]),U=kurz([Math.abs(2*q),n]),v=q<0?'-':'+',N=Math.max(T[1],U[1])%Math.min(T[1],U[1])?T[1]*U[1]:Math.max(T[1],U[1]),t=T[0]*N/T[1],u=U[0]*N/U[1],E=kurz([t+Math.sign(q)*u,N]),x='\\frac{1}{'+n+'}';
   if(E[1]===1)return null;
   const z=[3*p+'\\cdot ('+x+')^2'+v+Math.abs(2*q)+'\\cdot '+x,3*p+'\\cdot \\frac{1}{'+n*n+'}'+v+br(U),br(T)+v+br(U),'\\tfrac{'+t+'}{'+N+'}'+v+'\\tfrac{'+u+'}{'+N+'}',(E[0]<0?'-':'')+br([Math.abs(E[0]),E[1]])];
   return {q:'Berechne die Ableitung an der angegebenen Stelle. Gib das Ergebnis als Bruch an.\n'+S('f(x)='+poly([[[p,1],3],[[q,1],2],[[c,1],0]]))+', Stelle '+S('x='+x),
-    sol:[S(F+poly([[[3*p,1],2],[[2*q,1],1]])),...z.filter((s,j)=>z.indexOf(s)===j).map(s=>ab([x,s]))],giv:{n}};
+    sol:[S(F+poly([[[3*p,1],2],[[2*q,1],1]])),...ab(x,...z.filter((s,j)=>z.indexOf(s)===j))],giv:{n}};
 }
 /* ---- Graphen von f und f′: k = [Zahl, vor x, vor x², vor x³], Kommazahlen ---- */
 const term=k=>summe(k.map((c,e)=>[c,e]).reverse().filter(([c])=>c).map(([c,e])=>[c,(Math.abs(c)===1&&e?'':komma(Math.abs(c)))+(e?pot(e):'')]))||'0';
@@ -360,14 +363,14 @@ function d63(R,d){
   if(d<2){
     const s=d?-R.int(1,2):R.int(1,4),k=d?[0,nz(R,6),0,1]:[R.pick([0,0,-3,-2,-1,1,2,3]),0,1],l=k.slice(1).map((c,e)=>c*(e+1)),y=an(k,s),m=an(l,s),n=y-m*s;
     if(!m||!y)return null;
-    return {q:kopf+'\n'+S('f(x)='+term(k))+', Stelle '+S('x='+s),sol:[S('f('+s+')='+setz(k,s)+'='+y),S(F+term(l)),S("f'("+s+')='+setz(l,s)+'='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m]))],
+    return {q:kopf+'\n'+S('f(x)='+term(k))+', Stelle '+S('x='+s),sol:[S('y=f('+s+')='+setz(k,s)+'='+y),S(F+term(l)),S("m=f'("+s+')='+setz(l,s)+'='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m]))],
       giv:{s},graph:{art:'tangente',k,s:[s],t:[[n,m]],punkt:1}};
   }
   const a=R.int(1,2),s=R.int(1,3),c=s*s*R.int(2,s===1?9:5),y=a*s+c/s,m=a-c/s/s,n=y-m*s;
   if(m>=0||c>24)return null;
   const e=kurz([n,-m]);
   return {q:kopf+' Berechne außerdem, wo die Tangente die x-Achse schneidet.\n'+S('f(x)='+vor(a)+'x+\\dfrac{'+c+'}{x}\\quad (x>0)')+', Stelle '+S('x='+s),
-    sol:[S('f('+s+')='+(a>1?a+'\\cdot ':'')+s+'+\\dfrac{'+c+'}{'+s+'}='+y),S(F+a+'-\\dfrac{'+c+'}{x^{2}}'),S("f'("+s+')='+a+'-\\dfrac{'+c+'}{'+s+'^2}='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m])),
+    sol:[S('y=f('+s+')='+(a>1?a+'\\cdot ':'')+s+'+\\dfrac{'+c+'}{'+s+'}='+y),S(F+a+'-\\dfrac{'+c+'}{x^{2}}'),S("m=f'("+s+')='+a+'-\\dfrac{'+c+'}{'+s+'^2}='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m])),
       'Schnittpunkt mit der x-Achse:',S('0='+term([n,m])+STR+'+'+term([0,-m])),...(m===-1?[]:[S(term([0,-m])+'='+n+DURCH(-m))]),`Die Tangente schneidet die x-Achse bei ${S('x='+br(e,1))}.`],
     giv:{s},graph:{art:'tangente',a,c,s:[s],t:[[n,m]],punkt:1}};
 }
@@ -411,18 +414,20 @@ function d66(R,d){
 /* ---- Produkt- und Kettenregel ---- */
 const lin=(a,b)=>poly([[[a,1],1],[[b,1],0]]), quad=(c,b=0)=>poly([[[1,1],2],[[b,1],1],[[c,1],0]]);
 const hoch=(t,n)=>'('+t+')^{'+n+'}', innen=(t,n)=>`Innen steht ${S(t)}, außen steht „hoch ${S(n)}“.`;
-/* ---- D48 · Regel erkennen ---- */
+/* ---- D48 · Regel erkennen. Produkte enthalten sin oder cos oder eine Klammer mit hohem Exponenten: Ausmultiplizieren erspart die Produktregel dann nicht (Paul, 23.12.2026) ---- */
+const TRIG=['\\sin(x)','\\cos(x)'];
 function d48(R,d){
   if(d===2){
-    const m=R.int(1,5),n=R.int(3,7),t=lin(R.int(2,5),nz(R,9)),u=pot(m),v=hoch(t,n);
+    const n=R.int(4,7),t=lin(R.int(2,5),nz(R,9)),u=R.f()<.5?R.pick(TRIG):pot(R.int(1,5)),v=hoch(t,n);
     return {q:'Hier brauchst du zwei Regeln. Welche Regel kommt zuerst, welche danach? Gib alle Teile an, die du dafür brauchst. Du musst nicht ableiten.\n'+S('f(x)='+u+'\\cdot '+v),
       sol:[`Zuletzt wird ${S(u)} mit ${S(v)} multipliziert. Deshalb kommt zuerst die Produktregel.`,S('u(x)='+u)+' und '+S('v(x)='+v),`In ${S(v)} steckt ${S(t)} in „hoch ${S(n)}“. Für die Ableitung von $v$ kommt danach die Kettenregel.`,innen(t,n)],giv:{}};
   }
-  const A=d?(()=>{const n=R.int(3,7),t=R.f()<.6?lin(R.int(2,5),nz(R,9)):quad(nz(R,9));
+  const A=d?(()=>{const n=R.int(4,7),t=R.f()<.6?lin(R.int(2,5),nz(R,9)):quad(nz(R,9));
       return {t:hoch(t,n),w:x=>`Bei ${x} wird zuerst ${S(t)} berechnet und dann hoch ${S(n)} genommen.`,e:x=>`Bei ${x} brauchst du die Kettenregel. ${innen(t,n)}`}})()
-    :{t:poly([[[1,1],R.int(2,5)],[[R.int(2,9),1],1]]),w:x=>`Bei ${x} wird zuletzt addiert.`,e:x=>`Bei ${x} brauchst du die Summenregel.`};
-  const u=d?R.pick([W,W,pot(R.int(2,5))]):quad(nz(R,9)),v=lin(d?R.int(2,5):R.int(1,3),nz(R,9)),k=t=>/[+-]/.test(t)?'('+t+')':t;
-  const B={t:k(u)+'\\cdot '+k(v)+(u===W?'\\quad (x\\geq 0)':''),w:x=>`Bei ${x} werden zuletzt zwei ${d?'Funktionen':'Klammern'} multipliziert.`,e:x=>`Bei ${x} brauchst du die Produktregel mit ${S('u(x)='+u)} und ${S('v(x)='+v)}.`};
+    :(()=>{const v=R.f()<.6?'+':'-';
+      return {t:pot(R.int(2,5))+v+R.int(2,9)+(R.f()<.5?'x':'\\cdot '+R.pick(TRIG)),w:x=>`Bei ${x} wird zuletzt ${v==='+'?'addiert':'subtrahiert'}.`,e:x=>`Bei ${x} brauchst du die Summenregel.`}})();
+  const u=d?R.pick([W,W,pot(R.int(2,5))]):R.f()<.5?pot(R.int(3,5)):lin(R.int(2,5),nz(R,9)),v=R.pick(TRIG),k=t=>/[+-]/.test(t)?'('+t+')':t;
+  const B={t:k(u)+'\\cdot '+k(v)+(u===W?'\\quad (x\\geq 0)':''),w:x=>`Bei ${x} werden zuletzt zwei Faktoren multipliziert.`,e:x=>`Bei ${x} brauchst du die Produktregel mit ${S('u(x)='+u)} und ${S('v(x)='+v)}.`};
   const [f,g]=R.f()<.5?[A,B]:[B,A];
   return {q:(d?'Entscheide für jede Funktion, ob du die Produktregel oder die Kettenregel brauchst. Gib bei der Produktregel $u$ und $v$ an, bei der Kettenregel die innere und die äußere Funktion.'
       :'Entscheide für jede Funktion, ob du zuerst die Summenregel oder die Produktregel brauchst. Begründe. Gib bei der Produktregel auch $u$ und $v$ an.')+'\n'+S('f(x)='+f.t)+'\n'+S('g(x)='+g.t),
@@ -457,7 +462,7 @@ function d51(R,d){
   if(!c||Math.abs(c)>9||k%1)return null;
   const mit=x=>c<0?b+x+c:c+(v<0?'-':'+')+b+x,t=mit('x'),K=k===1?'':k===-1?'-':k+'\\cdot ';
   return {q:"Bestimme $f'(x)$ mit der Kettenregel. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+hoch(t,n))+', Stelle '+S('x='+s),
-    sol:[...weg(t,n,(v<0?'-':'')+b),S(F+K+hoch(t,n-1)),S("f'("+s+')='+K+hoch(mit('\\cdot '+s),n-1)),S("f'("+s+')='+K+kl(w)+'^{'+(n-1)+'}='+k*w**(n-1)),`An der Stelle ${S(s)} ist die Steigung ${S(k*w**(n-1))}.`],giv:{}};
+    sol:[...weg(t,n,(v<0?'-':'')+b),S(F+K+hoch(t,n-1)),...kette("f'("+s+')',K+hoch(mit('\\cdot '+s),n-1),K+kl(w)+'^{'+(n-1)+'}',k*w**(n-1)),`An der Stelle ${S(s)} ist die Steigung ${S(k*w**(n-1))}.`],giv:{}};
 }
 const BAU={D48:d48,D49:d49,D51:d51,D63:d63,D65:d65,D66:d66,D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56,D95:d95};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
@@ -493,6 +498,6 @@ function makeSheet(s){
   const wo=s.choice<blocks.length?s.choice:types[s.choice-blocks.length].block,G=R.shuffle(wo!==2&&wo?['T4','T6','T13']:['T10','T12','T4']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,KERN,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,d,seed)=>task(TT.makeRng(seed),typ,d)};
+return {types,byId,tipp,blocks,KERN,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,d,seed)=>task(TT.makeRng(seed),typ,d)};
 })();
 if(typeof module!=='undefined')module.exports=MT;

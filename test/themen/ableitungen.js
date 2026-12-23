@@ -57,7 +57,7 @@ function rate(t,d,f){
       const bild=MTB.svg(t.graph,false),w=[...bild.matchAll(/<text[^>]* x="(-?[\d.]+)" y="(-?[\d.]+)" text-anchor="middle">([\d,]+)</g)].map(m=>[+m[1],+m[2],+m[3].replace(',','.')]);
       for(const [x,y,z] of w)assert.ok(y>0&&x>0?nah(z,Math.round(x/50)*u):nah(z,Math.round(-(y-11)/50)*v),z+' an der Achse');assert.ok(w.length>=8)}
     else {[P,Q]=pkt(t.q);assert.deepEqual(k,[P,Q])}
-    const m=(Q[1]-P[1])/(Q[0]-P[0]),g=t.sol.map(z=>formeln(z)[0]).filter(z=>/^m=/.test(z)&&!/_/.test(z));assert.equal(g.length,3);
+    const m=(Q[1]-P[1])/(Q[0]-P[0]),g=t.sol.map(z=>formeln(z)[0]).filter(z=>/^m=/.test(z)&&!/_/.test(z));assert.ok(t.sol.some(z=>/y_2-y_1/.test(z)));assert.equal(g.length,3);
     for(const z of g)assert.ok(nah(wert(z.slice(2)),m),z);
     assert.ok(nah(zahlen(satz)[0],d?Math.abs(m):m));if(d)assert.equal(/ ab\.$/.test(satz),m<0);return;
   }
@@ -160,7 +160,7 @@ function tangenten(t,d){
   const s=t.sol.join('\n'),satz=t.sol.at(-1),T={},ft=t.q.match(/\$f\(x\)=(.+?)\$/)[1],f=x=>wert(ft,x),fs=x=>steig(f,x),nah3=(a,b)=>Math.abs(a-b)<1e-5*Math.max(1,Math.abs(a));
   for(const z of t.sol.concat(t.q))assert.ok(!/NaN|undefined|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d}])0x|Hochzahl/.test(z),z);
   for(const z of t.sol)for(const u of formeln(z)){                       // f(3)=…, f'(x)=…, f'(3)=…
-    const m=u.match(/^(f'?)\((-?\d+|x)\)=(.+)$/);if(!m)continue;
+    const m=u.match(/^(?:[ym]=)?(f'?)\((-?\d+|x)\)=(.+)$/);if(!m)continue;
     for(const w of m[3].split('='))for(const x of m[2]==='x'?[.6,1.7,2.4]:[+m[2]])assert.ok(nah3((m[1]==='f'?f:fs)(x),wert(w,x)),z);
   }
   /* Gleichung in x ist gleichwertig zu D(x)=0: Der Quotient ist überall gleich */
@@ -203,10 +203,10 @@ function tangenten(t,d){
 }
 /* Bereich Produkt- und Kettenregel: Art der letzten Rechnung aus dem Term lesen, u, v und jede Zeile nachrechnen */
 function bau(s){
-  s=s.replace(/\\quad.*$/,'');let n=0,art='pot',mal=-1;
-  for(let i=0;i<s.length;i++){if('({'.includes(s[i]))n++;else if(')}'.includes(s[i]))n--;else if(!n&&i&&'+-'.includes(s[i]))art='summe';else if(!n&&s.startsWith('\\cdot',i))mal=i}
+  s=s.replace(/\\quad.*$/,'');let n=0,art='pot',mal=-1,plus;
+  for(let i=0;i<s.length;i++){if('({'.includes(s[i]))n++;else if(')}'.includes(s[i]))n--;else if(!n&&i&&'+-'.includes(s[i])&&art!=='summe'){art='summe';plus=s[i]==='+'}else if(!n&&s.startsWith('\\cdot',i))mal=i}
   const ohne=x=>x.replace(/^\((.*)\)$/,'$1').trim();
-  if(art==='summe')return {art};
+  if(art==='summe')return {art,plus};
   if(mal>0)return {art:'produkt',u:ohne(s.slice(0,mal).trim()),v:ohne(s.slice(mal+5).trim())};
   const m=s.match(/^\((.+)\)\^\{(\d)\}$/);assert.ok(m,s);return {art:'kette',i:m[1],n:m[2]};
 }
@@ -214,7 +214,9 @@ function regeln(t,d,F){
   const s=t.sol.join('\n'),ft=n=>formeln(t.q).find(z=>z.startsWith(n+'(x)=')).slice(5);
   for(const z of t.sol.concat(t.q))assert.ok(!/NaN|undefined|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d}])0x|Hochzahl/.test(z),z);
   if(t.typ==='D48'){
-    const w=b=>b.art==='summe'?['zuletzt addiert','die Summenregel.']:b.art==='kette'?['zuerst $'+b.i+'$ berechnet und dann hoch $'+b.n+'$','die Kettenregel. Innen steht $'+b.i+'$, außen steht „hoch $'+b.n+'$“.']:['zuletzt zwei','die Produktregel mit $u(x)='+b.u+'$ und $v(x)='+b.v+'$.'];
+    const w=b=>b.art==='summe'?[b.plus?'zuletzt addiert.':'zuletzt subtrahiert.','die Summenregel.']:b.art==='kette'?['zuerst $'+b.i+'$ berechnet und dann hoch $'+b.n+'$','die Kettenregel. Innen steht $'+b.i+'$, außen steht „hoch $'+b.n+'$“.']:['zuletzt zwei','die Produktregel mit $u(x)='+b.u+'$ und $v(x)='+b.v+'$.'];
+    // Ausmultiplizieren darf die Produktregel nicht ersparen
+    for(const n of ['f','g'].slice(0,d===2?1:2)){const b=bau(ft(n));if(b.art==='produkt')assert.ok(/\\(sin|cos)/.test(b.u+b.v)||bau(b.v).n>=4,'Produktregel unnötig')}
     if(d===2){const b=bau(ft('f'));assert.equal(b.art,'produkt');const k=bau(b.v);assert.equal(k.art,'kette');
       assert.equal(t.sol[1],'$u(x)='+b.u+'$ und $v(x)='+b.v+'$');assert.ok(t.sol[0].includes('$'+b.u+'$ mit $'+b.v+'$')&&/zuerst die Produktregel/.test(t.sol[0])&&/danach die Kettenregel/.test(t.sol[2])&&t.sol[2].includes('$'+k.i+'$ in „hoch $'+k.n+'$“'));assert.equal(t.sol[3],'Innen steht $'+k.i+'$, außen steht „hoch $'+k.n+'$“.');return}
     const B=['f','g'].map(n=>bau(ft(n)));assert.deepEqual(B.map(b=>b.art).sort(),d?['kette','produkt']:['produkt','summe']);assert.equal(t.sol.length,4);
@@ -240,9 +242,17 @@ function regeln(t,d,F){
   const a=s.match(/Außen: Aus „hoch \$(\d)\$“ wird \$(.+)\$\./),i=s.match(/Innen: Aus \$(.+)\$ wird \$(.+)\$\./);assert.equal(a[1],b.n);assert.equal(i[1],b.i);
   for(const x of STELLEN){assert.ok(nah(wert(a[2],x),b.n*wert(b.i,x)**(b.n-1)));assert.ok(nah(dif(y=>wert(b.i,y),x),wert(i[2],x)))}
   assert.ok(letzte.split('\\cdot').length<=2);assert.equal(i[2]==='1',d===0);assert.equal(/frac/.test(t.q),d===2);
-  if(d===2){const x=+t.q.match(/Stelle \$x=(\d+)\$/)[1],m=t.sol.at(-1).match(/Stelle \$(\d+)\$ ist die Steigung \$(-?\d+)\$/);assert.equal(+m[1],x);assert.ok(nah(+m[2],dif(f,x)));assert.equal(k,4)}else assert.equal(k,2);
+  if(d===2){const x=+t.q.match(/Stelle \$x=(\d+)\$/)[1],m=t.sol.at(-1).match(/Stelle \$(\d+)\$ ist die Steigung \$(-?\d+)\$/);assert.equal(+m[1],x);assert.ok(nah(+m[2],dif(f,x)));assert.equal(k,5)}else assert.equal(k,2);
 }
+/* Zeilen einer Rechenkette (= …) bekommen für die Prüfung wieder ihre linke Seite. m oder f'(2) darf darin nicht wiederholt werden (Paul, 23.12.2026) */
 function check(t,d){
+  if(t.typ!=='D16'){
+    let links='',vor='';
+    t={...t,sol:t.sol.map(z=>{
+      if(z.startsWith('$=')){assert.ok(links,'Rechenkette ohne Anfang: '+z);return '$'+links+z.slice(1)}
+      const l=z.match(/^\$(m|f'\([^x)]+\))=/)?.[1];if(l){assert.notEqual(l,vor,'linke Seite wiederholt: '+z);links=l}vor=l||'';return z})};
+  }
+  if(t.typ==='D63')assert.ok(/^\$y=f\(/.test(t.sol[0])&&/^\$m=f'\(/.test(t.sol[2]),'y= und m= vorne');
   const F={},{giv}=t;let n=giv.n;
   for(const z of formeln(t.q)){const m=z.match(/^([fg])\(x\)=(.*)$/);if(m&&!F[m[1]])F[m[1]]=x=>wert(m[2],x,n)}
   if(t.typ==='D35'&&d===2){                                 // n aus der Bedingung selbst suchen
