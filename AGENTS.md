@@ -136,6 +136,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ## Aufgabentexte und Rechenwege (alle Themen, Paul 19.12.2026)
 
 - **Aufgaben in ganzen Sätzen**, nie im Telegrammstil („Anfangs 128 mg. Wie viel nach 2 h?“). Der Text sagt, worum es geht, was gegeben ist, was x oder t bedeutet, und endet mit einer klaren Frage oder Anweisung. Wörter wie „Periode“ oder „Modell“ nur, wenn sie erklärt sind.
+- **Sachtexte eigenständig (Paul, 23.12.2026):** Aus dem Lernziel heraus schreiben, nie eine gefundene Aufgabe umformulieren. Beispielaufgaben aus Recherchen sind nur Ideen und kommen nicht wörtlich auf die Website. Bei Standardaufgaben (Alter, Umfang, Zaun, Tarife) eine eigene, realistische Situation wählen. Reine Rechenaufgaben sind unkritisch. Neue Sachtexte je Thema im Web vergleichen, bevor Schüler es nutzen, und alle, bevor etwas verkauft wird. Werkzeug, Textliste und Ergebnisse liegen in `material/urheberrecht/`, neue Themen dort anschließen.
 - **Rechenwege vollständig:** Das Einsetzen steht als eigene Zeile da, danach je Zeile eine Umformung mit Strich, am Ende der Satz mit dem Ergebnis. Was der Tipp ankündigt („Setze die Zielhöhe ein“), muss im Rechenweg zu sehen sein. Für z = a(x − d)² + e gibt es `rueckwaerts` in `quadratische-funktionen/vertiefung.js`.
 
 ## Auswahl der Aufgaben (Paul, 18.12.2026)
