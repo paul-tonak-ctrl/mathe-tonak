@@ -387,7 +387,7 @@ function d2(R,d,tr,i){
 
 /* ---- E · Sachaufgaben ---- */
 const CTX=[
-  {n:n=>`Auf einem Hof stehen ${n} Fahrzeuge, nur Fahrräder und Dreiräder.`,s:s=>`Zusammen haben sie ${s} Räder.`,A:'Fahrräder',B:'Dreiräder',alle:'Fahrzeuge',mass:'Räder',a:2,b:3,mehr:(P,k,Q)=>`Die ${P} haben zusammen ${k===1?'1 Rad':k+' Räder'} mehr als die ${Q}.`},
+  {n:n=>`In einer Werkstatt warten ${n} Fahrzeuge auf die Reparatur, nur Fahrräder und Dreiräder.`,s:s=>`Zusammen haben sie ${s} Räder.`,A:'Fahrräder',B:'Dreiräder',alle:'Fahrzeuge',mass:'Räder',a:2,b:3,mehr:(P,k,Q)=>`Die ${P} haben zusammen ${k===1?'1 Rad':k+' Räder'} mehr als die ${Q}.`},
   {n:n=>`In einem Stall leben ${n} Tiere, nur Hühner und Kaninchen.`,s:s=>`Zusammen haben sie ${s} Beine.`,A:'Hühner',B:'Kaninchen',alle:'Tiere',mass:'Beine',a:2,b:4,mehr:(P,k,Q)=>`Die ${P} haben zusammen ${k} Beine mehr als die ${Q}.`},
   {n:n=>`In einem Café stehen ${n} Tische, nur Zweiertische und Vierertische.`,s:s=>`Zusammen haben sie ${s} Plätze.`,A:'Zweiertische',B:'Vierertische',alle:'Tische',mass:'Plätze',a:2,b:4,mehr:(P,k,Q)=>`Die ${P} haben zusammen ${k} Plätze mehr als die ${Q}.`},
   {n:n=>`In einer Kasse liegen ${n} Geldscheine, nur Scheine zu 5 € und Scheine zu 10 €.`,s:s=>`Zusammen sind sie ${s} € wert.`,A:'Scheine zu 5 €',B:'Scheine zu 10 €',alle:'Geldscheine',mass:'Euro',a:5,b:10,mehr:(P,k,Q)=>`Die ${P} sind zusammen ${k} € mehr wert als die ${Q}.`},
@@ -443,7 +443,7 @@ function tarif(R,d,tr,i){
   const satz=(N,[m,n],zwei)=>`${N}${zwei?'':' nimmt'} ${n} € ${T.g} und ${m} € ${T.je}`;
   return {T,p,q,x,y:a*x+g,gut:tausch?T.A:T.B,text:T.was+' '+satz(T.A,p)+', '+satz(T.B,q,1)+'.',je:[a,g,b,h]};
 }
-const RECHT=[['Ein rechteckiger Garten','Er','m'],['Ein rechteckiges Bild','Es','cm'],['Ein rechteckiger Spielplatz','Er','m'],['Ein rechteckiges Heft','Es','cm']];
+const RECHT=[[U=>`Rund um ein rechteckiges Beet liegen ${U} m Rasenkante.`,'m'],[U=>`Um den Rand einer rechteckigen Grußkarte klebst du genau ${U} cm Zierband.`,'cm'],[U=>`Die vier Außenlinien eines rechteckigen Spielfelds sind zusammen ${U} m lang.`,'m'],[U=>`Für den Rahmen eines rechteckigen Mosaiks werden ${U} cm Leiste verklebt, einmal ganz um das Mosaik herum.`,'cm']];
 function e4(R,d,tr,i){
   if(!d){
     const {c,x,y,n,s}=lage(R,0,tr,i),L=[];
@@ -458,17 +458,16 @@ function e4(R,d,tr,i){
   }
   const L=[],art=i%3;
   if(art===0){
-    const [was,er,e]=RECHT[Math.floor(i/3)%4],k=R.int(2,6),b=R.int(4,12+(tr?10:0)),l=b+k,U=2*(l+b);
-    L.push('$x$: Länge in '+e+', $y$: Breite in '+e,'I '+S('2x+2y='+U)+' (Umfang)','II '+S('x=y+'+k),'II in I einsetzen:',S('2\\cdot (y+'+k+')+2y='+U),S('2y+'+2*k+'+2y='+U));
-    loese(L,'y',4,2*k,0,U);L.push(S('x='+b+'+'+k+'='+l),'Probe in I: '+S('2\\cdot '+l+'+2\\cdot '+b+'='+U),er+` ist ${l} ${e} lang und ${b} ${e} breit.`);
-    return {q:`${was} hat einen Umfang von ${U} ${e}. ${er} ist ${k} ${e} länger als breit. Wie lang und wie breit ist ${er.toLowerCase()}? Lege zuerst fest, wofür $x$ und $y$ stehen.`,sol:L,rows:[[2,2,U],[1,-1,k]],v:[l,b],giv:{recht:1,U,k,e,l,b}};
+    const [rand,e]=RECHT[Math.floor(i/3)%4],k=R.int(2,6),b=R.int(4,12+(tr?10:0)),l=b+k,U=2*(l+b);
+    L.push('$x$: lange Seite in '+e+', $y$: kurze Seite in '+e,'I '+S('2x+2y='+U)+' (Umfang)','II '+S('x=y+'+k),'II in I einsetzen:',S('2\\cdot (y+'+k+')+2y='+U),S('2y+'+2*k+'+2y='+U));
+    loese(L,'y',4,2*k,0,U);L.push(S('x='+b+'+'+k+'='+l),'Probe in I: '+S('2\\cdot '+l+'+2\\cdot '+b+'='+U),`Die lange Seite misst ${l} ${e}, die kurze ${b} ${e}.`);
+    return {q:`${rand(U)} Die lange Seite misst ${k} ${e} mehr als die kurze. Wie lang sind die beiden Seiten? Lege zuerst fest, wofür $x$ und $y$ stehen.`,sol:L,rows:[[2,2,U],[1,-1,k]],v:[l,b],giv:{recht:1,U,k,e,l,b}};
   }
   if(art===1){
     const k=R.int(3,4),kind=k===3?R.int(11,15):R.int(8,11),el=k*kind,n=kind+el,[K,E,die]=R.pick([['Mia','Vater','ihr'],['Tom','Mutter','seine'],['Lea','Mutter','ihre'],['Emre','Vater','sein']]);
-    const Art=E==='Vater'?'Der Vater':'Die Mutter';
     L.push('$x$: Alter von '+K+', $y$: Alter '+(E==='Vater'?'des Vaters':'der Mutter'),'I '+S('x+y='+n),'II '+S('y='+k+'x'),'II in I einsetzen:',S('x+'+k+'x='+n));
-    loese(L,'x',k+1,0,0,n);L.push(S('y='+k+'\\cdot '+kind+'='+el),'Probe in I: '+S(kind+'+'+el+'='+n),`${K} ist ${kind} Jahre alt, ${E==='Vater'?'der Vater':'die Mutter'} ${el}.`);
-    return {q:`${K} und ${die} ${E} sind zusammen ${n} Jahre alt. ${Art} ist ${k===3?'dreimal':'viermal'} so alt wie ${K}. Wie alt sind beide? Lege zuerst fest, wofür $x$ und $y$ stehen.`,sol:L,rows:[[1,1,n],[-k,1,0]],v:[kind,el],giv:{n,k}};
+    loese(L,'x',k+1,0,0,n);L.push(S('y='+k+'\\cdot '+kind+'='+el),'Probe in I: '+S(kind+'+'+el+'='+n),`${K} wird ${kind} Jahre alt, ${E==='Vater'?'der Vater':'die Mutter'} ${el}.`);
+    return {q:`${K} und ${die} ${E} feiern zusammen Geburtstag. Auf der Torte steht für jedes Lebensjahr der beiden eine Kerze, insgesamt sind es ${n}. Für ${E==='Vater'?'den Vater':'die Mutter'} sind es ${k===3?'dreimal':'viermal'} so viele Kerzen wie für ${K}. Wie alt werden beide? Lege zuerst fest, wofür $x$ und $y$ stehen.`,sol:L,rows:[[1,1,n],[-k,1,0]],v:[kind,el],giv:{n,k}};
   }
   return bis(()=>{
     const x=R.int(3,14+(tr?10:0)),y=R.int(3,14+(tr?10:0)),k=2*x-y,n=x+y;if(k<1||k>15)return null;

@@ -3168,7 +3168,7 @@ GEN.Q10 = function (R, d, tr, k) {
     giv = { v: 2, s: z[0], h: z[1], x: z[2] }; ans = { a: A.v(), y: y.v() };
   } else {
     var U = R.pick([20, 24, 28, 32, 36, 40, 48, 60]);
-    q = 'Mit $' + U + '\\text{ m}$ Zaun wird ein rechteckiges Beet an einer Hauswand eingezäunt, an der Wand ist kein Zaun nötig. $x$ ist die Länge der beiden Seiten, die von der Wand weggehen. Für welches $x$ ist die Fläche am größten? Wie groß ist sie dann?';
+    q = 'Die Garten-AG hat $' + U + '\\text{ m}$ Zaun für ein rechteckiges Beet. Es grenzt mit einer Seite an die Hauswand, dort kommt kein Zaun hin. Das Beet reicht $x$ Meter von der Wand weg. Wie muss $x$ gewählt werden, damit möglichst viel Platz zum Pflanzen ist? Wie viele Quadratmeter sind es dann?';
     c.row('A(x)', 'x \\cdot (' + U + ' - 2x)');
     r = complete(c, F(-2), F(U), F(0), '');
     c.line(['m', 'x = ' + T(r[0]) + '\\text{ m}'], ['t', ', größte Fläche: '], ['m', T(r[1]) + '\\text{ m}^2']);

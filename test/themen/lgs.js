@@ -156,7 +156,7 @@ const PR={
       assert.deepEqual(loese(systemAus(out)),v);
     }else{
       const n=zahlen(t.q);
-      v=/Umfang/.test(t.q)?[(n[0]/2+n[1])/2,(n[0]/2-n[1])/2]:/Jahre/.test(t.q)?(k=>[n[0]/(k+1),k*n[0]/(k+1)])(/dreimal/.test(t.q)?3:4):[(n[0]+n[1])/3,(2*n[0]-n[1])/3];
+      v=/lange Seite/.test(t.q)?[(n[0]/2+n[1])/2,(n[0]/2-n[1])/2]:/Kerzen/.test(t.q)?(k=>[n[0]/(k+1),k*n[0]/(k+1)])(/dreimal/.test(t.q)?3:4):[(n[0]+n[1])/3,(2*n[0]-n[1])/3];
       assert.ok(zahlen(e).includes(v[0])&&zahlen(e).includes(v[1]));assert.deepEqual(loese(systemAus(out)),v);
     }
     assert.ok(v.every(w=>Number.isInteger(w)&&w>0));assert.deepEqual(t.v,v);
