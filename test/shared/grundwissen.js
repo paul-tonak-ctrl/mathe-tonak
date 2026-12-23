@@ -1,15 +1,27 @@
 // Grundfertigkeiten zum Nachschlagen: jede Zeile nachrechnen, Verweise treffen, Blattnummern stimmen
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const W=require('../../src/shared/grundwissen.js'),TT=require('../../src/shared/terme.js');
-const V=require('../../src/themen/ableitungen/grundwissen.js'),A=require('../../src/themen/ableitungen/gen.js'),T=require('../../src/themen/terme/gen.js');
+const V=require('../../src/themen/ableitungen/grundwissen.js'),A=require('../../src/themen/ableitungen/gen.js'),X=require('../../src/themen/exponential/gen.js'),T=require('../../src/themen/terme/gen.js');
 const KASTEN=Function(fs.readFileSync(path.join(__dirname,'../../src/themen/ableitungen/kasten.js'),'utf8')+';return KASTEN')();
+const KX={...Object.fromEntries(X.types.map(t=>[t.id,[t.tip,t.method]])),...require('../../src/themen/exponential/kasten.js')};
+const zeilen=(k,d,tr)=>typeof k==='function'?k(d,tr):k;
+const THEMEN=[{V,G:A,K:KASTEN,trs:[false],eins:(typ,d,tr,s)=>A.oneTask(typ,d,s)},{V:require('../../src/themen/exponential/grundwissen.js'),G:X,K:KX,trs:[false,true],eins:X.oneTask}];
+// TeX mit Dezimalzahlen ausrechnen, e = Werte für x und b
+const tw=(t,e={})=>{
+  let s=t.replace(/\{,\}/g,'.').replace(/\\,\\text\{min\}/g,'/60').replace(/\\,\\text\{h\}/g,'').replace(/\\,\\%/g,'/100').replace(/\\cdot/g,'*').replace(/\\ln\(/g,'Math.log(');
+  s=s.replace(/\\log_\{([\d.]+)\}\(([\d.]+)\)/g,'(Math.log($2)/Math.log($1))').replace(/\\sqrt(?:\[(\d)\])?\{([\d.]+)\}/g,(m,n,a)=>`(${a}**(1/${n||2}))`);
+  for(let v;v!==s;){v=s;s=s.replace(/\^\{([^{}]*)\}/g,'**($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))')}
+  return Function('x','b','return '+s.replace(/\^x/g,'**x'))(e.x,e.b);
+};
 module.exports=()=>{
   let count=0;const glatt=s=>s.replace(/\\cdot|[\s{}]/g,''),nah=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' ≠ '+b);
   // Gleichungszeile „links=rechts | Schritt“ als Differenz an einer Stelle
   const seite=(t,x,y,n)=>Function('x','y','n','return '+t.replace(/\\cdot/g,'*').replace(/\^2/g,'**2').replace(/(\d|\))(?=[a-z(])/g,'$1*').replace(/(\d+)\*\(/g,'$1*('))(x,y,n);
   const pruef=b=>{
     count++;const alles=JSON.stringify(b);assert.ok(!/undefined|NaN|\+ -|\+-|--/.test(alles),alles);
-    if(b.satz)assert.equal(b.satz.length,(b.z||b.ss).length,alles);
+    if(b.satz)assert.equal(b.satz.length,(b.z||b.kette||b.ss).length,alles);
+    if(b.kette){for(const k of b.kette)nah(tw(k),tw(b.gl));return}
+    if(b.wahr){for(const z of [b.gl,...b.z]){const [l,r]=z.split(/=|\\approx/);assert.ok(Math.abs(tw(l,b.wahr)-tw(r,b.wahr))<(z.includes('approx')?.005:1e-9),z)}assert.equal(b.z.at(-1).split(/=|\\approx/).length,2);return}
     if(b.z){
       for(const x of b.x){
         nah(b.wert(x),0);const rein=b.z.map(z=>z.replace(/\\quad.*/,''));
@@ -30,20 +42,22 @@ module.exports=()=>{
     c.bsp.forEach(pruef);for(let i=0;i<400;i++)pruef(W.uebung(n,i,i));
     count++;
     if(c.typ){const s=T.decode(W.blattNr(n,1230));assert.deepEqual([s.ty,s.d,s.tp,s.c,s.seed],[+c.typ.slice(1),c.d||0,1,0,5])}
-    else if(c.blatt[0]===7){const M=require('../../src/themen/lineare-funktionen/gen.js'),s=M.decode(c.blatt[1]);assert.equal(M.types.find(t=>t.choice===s.choice).id,{steigung:'LF32',nberechnen:'LF45',linear:'LF21'}[n])}
+    else if(!c.blatt)continue;
+    else if(c.blatt[0]===6){const s=X.decode(c.blatt[1]);assert.deepEqual([X.types.find(t=>t.choice===s.choice).id,s.d,n],['F04',0,'logarithmus'])}
+    else if(c.blatt[0]===7){const M=require('../../src/themen/lineare-funktionen/gen.js'),s=M.decode(c.blatt[1]);assert.equal(M.types.find(t=>t.choice===s.choice).id,{steigung:'LF32',nberechnen:'LF45',linear:'LF21',umstellen:'LF21'}[n])}
     else assert.equal(require('../../src/themen/gleichungen/gen.js').decode(c.blatt[1]).v,{nullprodukt:1,quadrat:2}[n]);
   }
   const benutzt=new Set();
-  for(const [typ,l] of Object.entries(V))for(const [i,e] of l.entries()){
+  for(const {V,G,K,trs,eins} of THEMEN)for(const [typ,l] of Object.entries(V))for(const [i,e] of l.entries()){
     let trifft=0;
-    for(let d=0;d<3;d++){
-      const n=e.karte(d);if(!n)continue;const c=W.KARTEN[n];assert.ok(c,typ+d);benutzt.add(n);
-      const texte=[...KASTEN[typ](d),A.byId[typ].tip,A.byId[typ].trap];
+    for(const tr of trs)for(let d=0;d<3;d++){
+      const n=e.karte(d,tr);if(!n)continue;const c=W.KARTEN[n];assert.ok(c,typ+d);benutzt.add(n);
+      const texte=[...zeilen(K[typ],d,tr),G.byId[typ].tip,G.byId[typ].trap];
       for(let s=0;s<200;s++){
-        const t=A.oneTask(typ,d,s);count++;if(!s)texte.push(t.q);
-        for(const b of c.bsp.concat(W.uebung(n,s,s,t.q)))assert.ok(!glatt(t.q).includes(glatt(b.gl?b.gl.replace('=0',''):b.qs?TT.tex(b.qs):b.auftrag)),'verrät die Aufgabe: '+t.q);
+        const t=eins(typ,d,tr,s);count++;if(!s)texte.push(t.q);
+        for(const b of c.bsp.concat(W.uebung(n,s,s,t.q)))assert.ok(!glatt(t.q).includes(glatt(b.gl?b.gl.replace(/=0$/,''):b.qs?TT.tex(b.qs):b.auftrag)),'verrät die Aufgabe: '+t.q);
       }
-      for(const x of texte){const g=(W.link(x,V,typ,d).match(/data-gw="[^"]+"/g)||[]);assert.ok(g.length<2,x);if(g[0]===`data-gw="${typ}.${i}"`)trifft++}
+      for(const x of texte){const g=(W.link(x,V,typ,d,tr).match(/data-gw="[^"]+"/g)||[]);assert.ok(g.length<2,x);if(g[0]===`data-gw="${typ}.${i}"`)trifft++}
     }
     assert.ok(trifft,`${typ}: Verweis ${e.wort} kommt nirgends vor`);
   }

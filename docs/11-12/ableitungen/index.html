@@ -2129,7 +2129,39 @@ function vorherAusklammern(b) {
   return { auftrag: 'Löse die Gleichung.', gl: 'x^2' + vz(-b) + 'x=0', z: ['x\\cdot (x' + vz(-b) + ')=0', 'x=0\\;\\text{ oder }\\;x' + vz(-b) + '=0', 'x_1=0,\\; x_2=' + b], x: [0, b], wert: function (x) { return x * x - b * x; },
     satz: ['Klammere $x$ aus. Jetzt steht links ein Produkt.', 'Setze jeden Faktor gleich $0$.', 'Löse beide Gleichungen einzeln. Die Lösung $x=0$ gehört dazu.'] };
 }
-/* titel, kurz (Sätze), bsp: [{ auftrag, qs, ss, satz (je Zeile einer) }], ueben(R, k), typ und d = Aufgabentyp und Stufe im Thema Terme, sonst blatt = [Thema, Blattnummer], gesetze = alle Potenzgesetze zeigen */
+/* Rechnungen mit Dezimalzahlen: gl = Aufgabe, kette = Zeilen mit „=“ davor, z mit wahr = jede Zeile ist eine wahre Gleichung (alles TeX) */
+var de = function (v) { return String(+v.toFixed(6)).replace('.', '{,}'); };
+function proz(p, zurueck) {
+  return zurueck ? { auftrag: 'Schreibe in Prozent.', gl: de(p / 100), kette: [de(p / 100) + '\\cdot 100\\,\\%', de(p) + '\\,\\%'], satz: ['Multipliziere mit $100$.', 'Das Komma rückt zwei Stellen nach rechts.'] } :
+    { auftrag: 'Schreibe als Dezimalzahl.', gl: de(p) + '\\,\\%', kette: ['\\frac{' + de(p) + '}{100}', de(p / 100)], satz: ['Teile die Prozentzahl durch $100$.', 'Das Komma rückt zwei Stellen nach links.'] };
+}
+function minusP(b, n) {
+  return { auftrag: 'Berechne ohne Minus im Exponenten.', gl: b + '^{-' + n + '}', kette: (n > 1 ? ['\\frac{1}{' + b + '^{' + n + '}}'] : []).concat('\\frac{1}{' + Math.pow(b, n) + '}'), satz: ['Bilde den Kehrwert. Der Exponent wird dadurch positiv.', 'Rechne die Potenz im Nenner aus.'].slice(0, n > 1 ? 2 : 1) };
+}
+function erstP(a, b, n) {
+  return { auftrag: 'Berechne.', gl: a + '\\cdot ' + b + '^{' + n + '}', kette: [a + '\\cdot ' + Math.pow(b, n), String(a * Math.pow(b, n))], satz: ['Rechne zuerst die Potenz aus: ' + S(b + '^{' + n + '}=' + Math.pow(b, n)) + '.', 'Multipliziere danach mit der Zahl davor.'] };
+}
+function wurz(b, n) {
+  var p = de(Math.pow(b, n)), w = '\\sqrt' + (n > 2 ? '[' + n + ']' : '') + '{' + p + '}';
+  return { auftrag: 'Berechne die positive Zahl $b$.', gl: 'b^{' + n + '}=' + p, z: ['b=' + w, 'b=' + de(b)], wahr: { b: b }, satz: [n === 2 ? 'Der Exponent ist $2$. Ziehe die Quadratwurzel.' : 'Der Exponent ist ' + S(n) + '. Ziehe die ' + (n === 3 ? 'dritte' : 'vierte') + ' Wurzel.', 'Probe: ' + S(de(b) + '^{' + n + '}=' + p) + '.'] };
+}
+function dezT(q, t) {
+  var s = Number.isInteger(+(t * 10).toFixed(6)) ? 10 : 100;
+  return { auftrag: 'Berechne ohne Taschenrechner.', gl: '\\frac{' + de(q * t) + '}{' + de(t) + '}', kette: ['\\frac{' + de(q * t * s) + '}{' + de(t * s) + '}', de(q)], satz: ['Multipliziere oben und unten mit ' + S(s) + '. Dann steht unten eine ganze Zahl.', 'Teile.'] };
+}
+function minH(m) {
+  return { auftrag: 'Rechne in Stunden um.', gl: m + '\\,\\text{min}', kette: ['\\frac{' + m + '}{60}\\,\\text{h}', de(m / 60) + '\\,\\text{h}'], satz: ['Teile durch $60$, denn eine Stunde hat $60$ Minuten.', 'Rechne aus.'] };
+}
+function potP(b, m, n) {
+  var B = Math.pow(b, m);
+  return { auftrag: 'Schreibe als Potenz mit der Basis ' + S(b) + '.', gl: B + '^{' + n + '}', kette: ['(' + b + '^{' + m + '})^{' + n + '}', b + '^{' + m + '\\cdot ' + n + '}', b + '^{' + m * n + '}'], satz: ['Schreibe ' + S(B) + ' als Potenz von ' + S(b) + '.', 'Multipliziere die Exponenten.', 'Rechne den Exponenten aus.'] };
+}
+function logG(b, x) {
+  var y = Math.pow(b, x);
+  return { auftrag: 'Löse die Gleichung.', gl: b + '^x=' + y, z: ['x=\\log_{' + b + '}(' + y + ')', 'x=' + x], wahr: { x: x }, satz: ['Schreibe den Exponenten als Logarithmus. Die Basis bleibt unten stehen.', S(b) + ' hoch wie viel ergibt ' + S(y) + '? Es ist ' + S(b + '^{' + x + '}=' + y) + '.'] };
+}
+var ohne = function (g) { delete g.satz; return g; };
+/* titel, kurz (Sätze), bsp: [{ auftrag, qs, ss, satz (je Zeile einer) }], ueben(R, k), typ und d = Aufgabentyp und Stufe im Thema Terme, sonst blatt = [Thema, Blattnummer], ohne beides kein Link, gesetze = alle Potenzgesetze zeigen */
 var KARTEN = {
   klammer: { titel: 'Ausmultiplizieren', typ: 'T3', kurz: ['Ausmultiplizieren heißt: Du löst die Klammer auf. Multipliziere dazu den Faktor vor der Klammer mit jedem Summanden in der Klammer.'],
     bsp: [{ auftrag: 'Multipliziere aus.', qs: '7x(x - 2)', ss: ['7x * x - 7x * 2', '7x^{2} - 14x'], satz: ['Multipliziere $7x$ mit $x$ und mit $2$. Das Minus bleibt stehen.', 'Rechne beide Produkte aus.'] }],
@@ -2202,6 +2234,28 @@ var KARTEN = {
   nullprodukt: { titel: 'Satz vom Nullprodukt', blatt: [1, '142781'], kurz: ['Ein Produkt ist genau dann $0$, wenn mindestens ein Faktor $0$ ist.', 'Setze deshalb jeden Faktor einzeln gleich $0$. Ausmultiplizieren brauchst du nicht.', 'Steht noch kein Produkt da, hat aber jeder Summand ein $x$? Dann klammere zuerst $x$ aus. Danach hilft der Satz vom Nullprodukt.'],
     bsp: [produkt(-7, 9), vorherAusklammern(12)], ueben: function (R, k) { if (k % 2) { var v = vorherAusklammern(nz(R, 9)); if (Math.abs(v.x[1]) === 1) v = vorherAusklammern(5); delete v.satz; return v; } for (;;) { var a = nz(R, 9), b = nz(R, 9); if (a !== b) { var g = produkt(a, b); delete g.satz; return g; } } } }
 };
+Object.assign(KARTEN, {
+  prozent: { titel: 'Prozent als Dezimalzahl', kurz: ['Prozent heißt „von hundert“. Teile die Zahl vor dem Prozentzeichen durch $100$, dann hast du die Dezimalzahl.'],
+    bsp: [proz(97), proz(8.25)], ueben: function (R, k) { return ohne(proz(R.pick([3, 4, 6, 9, 13, 17, 24, 45, 60, 1.5, 3.5, 0.8, 130, 250]), k % 2)); } },
+  minuspotenz: { titel: 'Potenzgesetze: Minus im Exponenten', typ: 'T10', gesetze: true, kurz: ['Ein Minus im Exponenten bedeutet Kehrwert: $b^{-n}=\\frac{1}{b^n}$. Das Ergebnis wird dadurch nicht negativ.'],
+    bsp: [minusP(6, 2), { auftrag: 'Berechne ohne Minus im Exponenten.', gl: '0{,}5^{-4}', kette: ['(\\frac{1}{2})^{-4}', '2^{4}', '16'], satz: ['Schreibe $0{,}5$ als Bruch.', 'Der Kehrwert von $\\frac{1}{2}$ ist $2$. Das Minus fällt weg.', 'Rechne die Potenz aus.'] }],
+    ueben: function (R) { return ohne(minusP(R.int(2, 10), R.int(1, 3))); } },
+  potenzzuerst: { titel: 'Erst die Potenz, dann mal', kurz: ['Der Exponent gehört nur zu der Zahl, an der er steht. Rechne deshalb zuerst die Potenz aus und multipliziere danach.', 'Bei $5\\cdot 3^2$ darfst du also nicht mit $15^2$ rechnen.'],
+    bsp: [erstP(5, 3, 2)], ueben: function (R) { var b = R.pick([2, 3, 4, 5, 10]); return ohne(erstP(R.int(2, 9), b, R.int(2, b > 3 ? 2 : 4))); } },
+  wurzelziehen: { titel: 'Wurzel ziehen', kurz: ['Kennst du $b^2$, bekommst du $b$ mit der Quadratwurzel. Bei $b^3$ nimmst du die dritte Wurzel, bei $b^4$ die vierte.', 'Die Wurzel macht das Potenzieren rückgängig. Beim Wachstum ist $b$ immer positiv, deshalb gibt es nur eine Lösung.'],
+    bsp: [wurz(0.7, 2), wurz(0.6, 3)], ueben: function (R) { var n = R.int(2, 4); return ohne(wurz(R.pick(n === 2 ? [3, 4, 5, 6, 0.2, 0.3, 0.4, 0.6, 1.1, 1.2] : [2, 3, 0.2, 0.3, 0.4, 10]), n)); } },
+  dezimalteilen: { titel: 'Durch eine Dezimalzahl teilen', kurz: ['Multipliziere beide Zahlen mit $10$ oder $100$, bis du durch eine ganze Zahl teilst. Das Ergebnis bleibt dabei gleich.', 'Teilst du durch eine Zahl zwischen $0$ und $1$, wird das Ergebnis größer.'],
+    bsp: [dezT(30, 0.6), dezT(300, 0.04)], ueben: function (R) { return ohne(dezT(R.int(2, 12) * R.pick([1, 5, 10]), R.pick([0.2, 0.3, 0.4, 0.6, 0.7, 0.9, 1.5, 0.05, 0.25]))); } },
+  stunden: { titel: 'Minuten in Stunden umrechnen', kurz: ['Eine Stunde hat $60$ Minuten. Teile die Minuten durch $60$, dann hast du die Stunden.'],
+    bsp: [minH(150)], ueben: function (R) { return ohne(minH(30 * R.int(1, 15))); } },
+  umstellen: { titel: 'Gleichung umstellen', blatt: [7, '120210'], kurz: ['Bringe zuerst die Zahl, die einzeln steht, auf die andere Seite. Teile danach durch den Faktor vor der Unbekannten.', 'Steht statt $x$ eine Potenz wie $b^x$ da, gehst du genauso vor. Behandle die ganze Potenz wie eine einzige Unbekannte.'],
+    bsp: [lin(4, -3, 17)], ueben: function (R) { return KARTEN.linear.ueben(R); } },
+  potenzpotenz: { titel: 'Potenzgesetze: Potenz einer Potenz', typ: 'T9', gesetze: true, kurz: ['Wird eine Potenz noch einmal potenziert, multiplizierst du die Exponenten: $(b^m)^n=b^{m\\cdot n}$.', 'So kannst du eine Zahl wie $8$ durch eine kleinere Basis ersetzen, denn $8=2^3$.'],
+    bsp: [potP(2, 3, 5)], ueben: function (R) { var b = R.pick([2, 3, 5]); return ohne(potP(b, R.int(2, b === 2 ? 5 : 3), R.int(2, 7))); } },
+  logarithmus: { titel: 'Logarithmus', blatt: [6, '514805'], kurz: ['Der Logarithmus sucht den Exponenten: $\\log_b(z)$ ist die Antwort auf die Frage „$b$ hoch wie viel ergibt $z$?“', 'Deshalb wird aus $b^x=z$ die Gleichung $x=\\log_b(z)$.'],
+    bsp: [logG(3, 4), { auftrag: 'Löse die Gleichung mit dem Taschenrechner.', gl: '1{,}5^x=4', z: ['x=\\log_{1{,}5}(4)', 'x=\\frac{\\ln(4)}{\\ln(1{,}5)}', 'x\\approx 3{,}42'], wahr: { x: Math.log(4) / Math.log(1.5) }, satz: ['Schreibe den Exponenten als Logarithmus.', 'So gibst du ihn mit der Taste ln ein. Die Basis steht unten.', 'Runde erst am Ende.'] }],
+    ueben: function (R) { var b = R.pick([2, 3, 4, 5, 6, 10]); return ohne(logG(b, R.int(2, b === 2 ? 7 : 4))); } }
+});
 var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x^m}=x^{\\frac{m}{n}}'], ['Exponent Null', 'x^0=1']];
 
 /* Übung Nr. k; nie derselbe Term wie in der Aufgabe, von der man kommt */
@@ -2209,16 +2263,16 @@ var glatt = function (s) { return s.replace(/\\cdot|\\left|\\right|[\s{}]/g, '')
 function uebung(name, seed, k, aufgabe) {
   var n = 0;
   var R = TT.makeRng(seed), a = glatt(aufgabe || ''), u, t;
-  do { u = KARTEN[name].ueben(R, n++ < 60 ? k : k + n); t = glatt(u.gl ? u.gl.replace('=0', '') : u.qs ? TT.tex(u.qs) : u.auftrag); } while (a.indexOf(t) >= 0);
+  do { u = KARTEN[name].ueben(R, n++ < 60 ? k : k + n); t = glatt(u.gl ? u.gl.replace(/=0$/, '') : u.qs ? TT.tex(u.qs) : u.auftrag); } while (a.indexOf(t) >= 0);
   return u;
 }
 /* Blattnummer im Thema Terme: nur dieser Aufgabentyp, vier Aufgaben a) bis d) (Kodierung in themen/terme/gen.js, der Test vergleicht) */
 function blattNr(name, seed) { return String((433 + TT.TIDX[KARTEN[name].typ] * 24 + (KARTEN[name].d || 0) * 8) * 1225 + seed % 1225).padStart(6, '0'); }
 
 /* Erstes passendes Wort im fertigen HTML unterstreichen; je Aufgabentyp eine Liste, höchstens ein Wort je Text */
-function link(html, v, typ, d) {
+function link(html, v, typ, d, tr) {
   (v && v[typ] || []).some(function (e, i) {
-    var neu = e.karte(d) ? html.replace(e.wort, function (w) { return '<span class="gw" data-gw="' + typ + '.' + i + '" role="button" tabindex="0" aria-haspopup="dialog">' + w + '</span>'; }) : html, ja = neu !== html;
+    var neu = e.karte(d, tr) ? html.replace(e.wort, function (w) { return '<span class="gw" data-gw="' + typ + '.' + i + '" role="button" tabindex="0" aria-haspopup="dialog">' + w + '</span>'; }) : html, ja = neu !== html;
     html = neu; return ja;
   });
   return html;
@@ -2228,7 +2282,7 @@ function link(html, v, typ, d) {
 function init(o) {
   var dlg = document.createElement('dialog'), name, k, seed = function () { return Math.floor(Math.random() * 1e6); };
   dlg.className = 'film out gwf'; dlg.setAttribute('aria-labelledby', 'gwT'); document.body.appendChild(dlg);
-  var zeilen = function (b) { return '<div class="sol">' + (b.z || b.ss).map(function (z, i) { return '<div>' + o.K(b.z ? z : (!i && b.vor || '') + '=' + TT.tex(z)) + (b.satz ? '<small>' + o.KM(b.satz[i]) + '</small>' : '') + '</div>'; }).join('') + '</div>'; };
+  var zeilen = function (b) { return '<div class="sol">' + (b.z || b.kette || b.ss).map(function (z, i) { return '<div>' + o.K(b.z ? z : b.kette ? '=' + z : (!i && b.vor || '') + '=' + TT.tex(z)) + (b.satz ? '<small>' + o.KM(b.satz[i]) + '</small>' : '') + '</div>'; }).join('') + '</div>'; };
   var term = function (b) { return '<p>' + o.KM(b.auftrag) + '</p>' + (b.gl || b.qs ? '<div class="gt">' + o.K(b.gl || TT.tex(b.qs)) + '</div>' : ''); };
   var text = '';
   function neu() {
@@ -2236,14 +2290,14 @@ function init(o) {
     e.innerHTML = term(u) + '<div class="row"><button type="button" class="btn" data-g="l">Lösung zeigen</button> <button type="button" class="btn o" data-g="n">Neue Aufgabe</button></div><div class="gl" hidden>' + zeilen(u) + '</div>';
   }
   function open(el) {
-    var w = el.dataset.gw.split('.'); name = o.v[w[0]][+w[1]].karte(o.stufe()); k = 0; text = o.aufgabe(w[0]);
-    var c = KARTEN[name], b = c.blatt || [2, blattNr(name, seed())], t = MTC.thema(b[0]);
+    var w = el.dataset.gw.split('.'); name = o.v[w[0]][+w[1]].karte(o.stufe(), o.tr && o.tr()); k = 0; text = o.aufgabe(w[0]);
+    var c = KARTEN[name], b = c.blatt || c.typ && [2, blattNr(name, seed())], t = b && MTC.thema(b[0]);
     dlg.innerHTML = '<div class="fi"><div class="fh"><h4 id="gwT">' + c.titel + '</h4><button type="button" class="btn o fx">Zurück zur Aufgabe</button></div>'
       + c.kurz.map(function (s) { return '<p>' + o.KM(s) + '</p>'; }).join('')
       + (c.gesetze ? '<details><summary>Alle Potenzgesetze</summary><dl>' + GESETZE.map(function (g) { return '<div><dt>' + g[0] + '</dt><dd>' + o.K(g[1]) + '</dd></div>'; }).join('') + '</dl></details>' : '')
       + '<h4>' + (c.bsp.length > 1 ? 'Beispiele' : 'Beispiel') + '</h4>' + c.bsp.map(function (b) { return term(b) + zeilen(b); }).join('')
       + '<h4>Selbst üben</h4><div class="gu"></div>'
-      + '<p class="gb"><a target="_blank" rel="noopener" href="' + MTC.themaUrl(o.BASE, t, MTC.fmtNr(b[0], b[1], t.version)) + '">Ganzes Übungsblatt dazu öffnen</a> (neuer Tab)</p></div>';
+      + (b ? '<p class="gb"><a target="_blank" rel="noopener" href="' + MTC.themaUrl(o.BASE, t, MTC.fmtNr(b[0], b[1], t.version)) + '">Ganzes Übungsblatt dazu öffnen</a> (neuer Tab)</p>' : '') + '</div>';
     neu(); dlg.showModal(); dlg.scrollTop = 0;
   }
   dlg.onclick = function (e) {

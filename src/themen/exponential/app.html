@@ -12,6 +12,7 @@
 /*@include shared/hilfe.css*/
 /*@include shared/eintippen.css*/
 /*@include shared/merken.css*/
+/*@include shared/grundwissen.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -72,7 +73,7 @@
   </div>
 </div>
 <p class="note" id="dlNote"></p>
-<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span><span id="gwHint" hidden> <span class="gwb">Unterstrichene Wörter</span> kannst du anklicken: Dort steht eine kurze Wiederholung.</span> <span id="hintL" hidden>Auf dem Lösungsblatt kannst du in die Wertetabelle und auf die markierten Punkte klicken.</span></p>
 <div class="ani" id="ani"><b class="t">Animationen</b><button>Plus oder mal?</button><button>Grenze erreichen</button><button>Kurve verändern</button><button>Was ist der Logarithmus?</button><button>Verdopplung und Halbwertszeit</button><button>Zwei Prognosen</button><button>Zwei Wachstumsmodelle</button><button>Umkehrgraph</button><button>Zinseszins</button></div>
 /*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
@@ -95,6 +96,7 @@
 /*@include shared/koord.js*/
 /*@include shared/hilfe.js*/
 /*@include shared/terme.js*/
+/*@include shared/grundwissen.js*/
 
 </script>
 <script>
@@ -128,6 +130,9 @@ const title=()=>st.wahl?'Mein Übungsblatt':single()?.name||MT.blocks[st.choice]
 /*@include shared/auswahl.js*/
 /*@include themen/exponential/kasten.js*/
 for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
+/*@include themen/exponential/grundwissen.js*/
+/* Grundfertigkeiten im fertigen HTML anklickbar machen */
+function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ,st.d,st.tr)}
 /*@include shared/kasten.js*/
 function controls(){
   if(single()?.nurExperte&&st.d!==2)st.choice=single().block;
@@ -200,7 +205,7 @@ function headHTML(){
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title||MT.byId[it.g.typ].name)}</div>`;
-  if(it.k==='row')return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa">${ABC[i]})&nbsp;${text(t.q)}</div>${tableHTML(t)}${graphHTML(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+  if(it.k==='row')return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa">${ABC[i]})&nbsp;${verweis(text(t.q),t.typ)}</div>${tableHTML(t)}${graphHTML(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
     `<div class="g4" data-l="${it.n}" style="flex-wrap:wrap;row-gap:3mm;margin-bottom:${3+(it.gap||0)}mm">${it.g.items.map((x,i)=>`<div style="width:${it.w}mm"><div class="tq">${ABC[i]})&nbsp;${K(x.q)}</div>${field(it.w,x.html,true)}</div>`).join('')}</div>`;
 }
@@ -223,7 +228,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
+  render();$('gwHint').hidden=!$('pages').querySelector('.gw');applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
@@ -251,11 +256,13 @@ function bind(t,el){
 /* Animation zur Aufgabe und zum gewählten Bereich: Nummern der Knöpfe über dem Blatt */
 function filmOf(t){const b=MT.byId[t.typ];return b.film>=0?b.film:/^(F02|G07|G09|C03|B06)/.test(t.typ)?1:/^(D|C0[2678]|E)/.test(t.typ)?2:/^F0[3458]/.test(t.typ)?3:/^(A|B|C04)/.test(t.typ)?0:-1}
 const FILME={1:[0,8],2:[0,4,8],3:[0,2,5],4:[1,4],5:[2],7:[3,7,4],8:[3,1,6]};
+let hTyp=null;                                   // Aufgabentyp der offenen Hilfe
 function helpView(x){
+  hTyp=x.g?null:x.t.typ;
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
   const t=x.t,b=MT.byId[t.typ],yt=s=>t.y?MTT.yText(s):s;
   const i=filmOf(t);
-  return {head:text(aufgabentext(t)),typ:b.name+' · '+DIFF[st.d],
+  return {head:verweis(text(aufgabentext(t)),t.typ),typ:b.name+' · '+DIFF[st.d],
     skizze:skizzeE(t)&&(()=>{const s=skizzeE(t);return MTH.figHTML(s.svg)+s.text}),
     expl:{e:b.name+'.',s:schritte(t),a:yt(b.trap)},tip:yt(b.tip),n:t.sol.length,
     step:(k,done)=>helpFig(t,done)+'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>',
@@ -277,7 +284,8 @@ function sheetClick(e,x){
   const w=MTH.hit(e,t.fig,50);if(!w)return false;
   MTH.unmark($('pages'));MTH.show(e.target.closest('.tk'),t.fig,w);return true;
 }
-MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+MTH.init({fit,KM:s=>verweis(KM(s),hTyp),view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,tr:()=>st.tr,KM,K,BASE,aufgabe:typ=>sheet.groups.flatMap(g=>g.items).filter(t=>t.typ===typ).map(t=>t.q).join('\n')});
 /* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät. In einer Situation mit vier Teilen zählt je Aufgabe der Kerntyp, der zur Antwort auf die Logarithmus-Frage passt. */
 const merkTyp=g=>g.title&&g.items.map(t=>MT.byId[t.typ]).find(b=>b.kern&&!(log&&b.block===4))?.id||g.typ;
 MTM.init({key:MERK+'-merkliste',gueltig:(typ,d)=>!!MT.byId[typ]&&(d===2||!MT.byId[typ].nurExperte),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,

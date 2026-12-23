@@ -2,7 +2,7 @@
    Auf gemischten Blättern steht nur sie hinter „Aufgabe n“. Funktion statt Liste: Text hängt von Stufe (0 Basis, 1 Standard, 2 Experte) und Taschenrechner ab. */
 var KASTEN = {
   A01: d => ['Absolut: neuer Wert minus alter Wert. In Prozent: diese Änderung geteilt durch den alten Wert.', ...(d === 2 ? ['Beim Rückweg ist der neue Wert der Ausgangswert. Deshalb kommt ein anderer Prozentsatz heraus.'] : [])],
-  A02: ['$20\\,\\%$ mehr heißt $b=1+0{,}2=1{,}2$. $20\\,\\%$ weniger heißt $b=1-0{,}2=0{,}8$.'],
+  A02: ['$20\\,\\%$ mehr heißt $b=1+0{,}2=1{,}2$. $20\\,\\%$ weniger heißt $b=1-0{,}2=0{,}8$.', 'Schreibe die Prozentzahl dazu als Dezimalzahl.'],
   A03: ['Ziehe $1$ vom Wachstumsfaktor ab und multipliziere mit $100$. Das ist die Änderung in Prozent.', 'Wachstumsfaktor über $1$: Zunahme. Wachstumsfaktor unter $1$: Abnahme.'],
   A04: ['„Um $20\\,\\%$ steigen“ heißt mal $1{,}2$. „Auf $20\\,\\%$ sinken“ heißt mal $0{,}2$.', 'Bei „um“ rechnest du von $100\\,\\%$ aus, bei „auf“ steht der Anteil schon da.'],
   A05: ['Kommt immer derselbe Betrag dazu, ist es linear. Ist es immer derselbe Anteil vom aktuellen Wert, ist es exponentiell.'],
@@ -12,10 +12,10 @@ var KASTEN = {
   A09: ['Berechne den Wachstumsfaktor für einen Schritt und nimm ihn hoch die Anzahl der Schritte.', 'Ziehe davon $1$ ab und multipliziere mit $100$. Prozentsätze darfst du nicht einfach addieren.'],
   A10: ['Rechne jede Zeile nach. Der zweite Zuwachs bezieht sich auf den neuen Wert, nicht auf den Anfang.', 'Verbessere ab der ersten falschen Zeile.'],
   B01: d => ['Teile einen Wert durch den vorigen, das ist $b$. Weiter rechts: mal $b$. Weiter links: durch $b$.', ...(d === 2 ? ['Fehlt ein Wert dazwischen, bekommst du $b^2$. Ziehe dann die Wurzel.'] : [])],
-  B02: ['$a$ ist der Wert am Anfang. $b=1+\\frac{p}{100}$ bei $p\\,\\%$ Zunahme.', 'Setze beides in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
-  B03: ['$a$ ist der Wert am Anfang. $b=1-\\frac{p}{100}$ bei $p\\,\\%$ Abnahme.', 'Setze beides in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
+  B02: ['$a$ ist der Wert am Anfang. $b=1+\\frac{p}{100}$ bei $p\\,\\%$ Zunahme.', 'Schreibe die Prozentzahl als Dezimalzahl. Setze dann $a$ und $b$ in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
+  B03: ['$a$ ist der Wert am Anfang. $b=1-\\frac{p}{100}$ bei $p\\,\\%$ Abnahme.', 'Schreibe die Prozentzahl als Dezimalzahl. Setze dann $a$ und $b$ in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
   B04: ['$a$ ist der Wert am Anfang, also bei $x=0$.', '$b$ zeigt die Änderung je Schritt: $1{,}2$ heißt $20\\,\\%$ mehr, $0{,}8$ heißt $20\\,\\%$ weniger.'],
-  B05: ['Bestimme den Faktor $b$ und setze die Zahl der Tage in den Exponenten: $f(x)=a\\cdot b^x$.'],
+  B05: ['Schreibe die Prozentzahl als Dezimalzahl und bestimme damit den Wachstumsfaktor $b$. Setze die Zahl der Tage in den Exponenten: $f(x)=a\\cdot b^x$.'],
   B06: ['Ziehe die Jahreszahlen voneinander ab, das ist $x$. Berechne dann $f(x)=a\\cdot b^x$.', '„Mindestens“ schließt die Zahl mit ein, „mehr als“ nicht.'],
   B07: ['Berechne beide Funktionswerte und ziehe den früheren vom späteren ab.', 'Ein Minus heißt: Es ist weniger geworden.'],
   B08: ['Gesucht ist $a$. Setze ein und teile den späteren Wert durch $b$ hoch Anzahl der Tage.'],
