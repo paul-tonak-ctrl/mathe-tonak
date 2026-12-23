@@ -672,7 +672,8 @@ return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
    Achse: min, max, step (Abstand der Marken), box (Kästchen je Schritt), every (jede n-te Marke beschriften),
           pi (Schritt = π/pi, Beschriftung in Vielfachen von π), deg (Beschriftung mit °), labels (false = keine Zahlen),
           name ('x', 'y', 't' …), rand (nur y: Skala am linken Bildrand ohne Achse, wenn das Bild erst rechts von x = 0 beginnt).
-   Weitere: pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
+   Weitere: skala (false = Achsen ohne Marken und Zahlen, der Schüler beschriftet sie), breite (Kästchen, Karo rechts auffüllen),
+            pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
             zero (true/false: „0“ am Ursprung; Standard: nur wenn beschriftete Marken auf beiden Achsen mind. 1 cm auseinander),
             texts: [{ x, y, t, anchor, it }] */
 var MTK = (function () {
@@ -761,6 +762,7 @@ function draw(spec) {
   if (tk) axes += `<path d="${tk}"/>`;
   const roomy = ax.box * ax.every >= 2 && ay.box * ay.every >= 2;                    // bei 5 mm je Einheit wird es am Ursprung zu eng
   if (dflt(spec.zero, roomy) && ax.labels && ay.labels && ox === 0 && oy === 0) labs += T(cx - 8, cy + 36, '0', 'end');
+  if (spec.skala === false) { labs = ''; axes = axes.replace(tk ? `<path d="${tk}"/>` : '', ''); }   // Platz der Zahlen bleibt reserviert
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
@@ -797,7 +799,7 @@ function draw(spec) {
   /* Größe in ganzen Kästchen: Datenbereich + Rand, mindestens so groß, dass alle Beschriftungen hineinpassen */
   const pad = dflt(spec.pad, 1), m = 4;
   const L = Math.min(Math.floor(x0 / B + 1e-9) - pad, Math.floor((bb[0] - m) / B));
-  const R = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B));
+  const R = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B), L + dflt(spec.breite, 0));
   const U = Math.min(Math.floor(y0 / B + 1e-9) - pad, Math.floor((bb[2] - m) / B));
   const D = Math.max(Math.ceil(y1 / B - 1e-9) + pad, Math.ceil((bb[3] + m) / B));
   const w = (R - L) * B, h = (D - U) * B;

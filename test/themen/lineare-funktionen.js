@@ -110,7 +110,7 @@ module.exports=function(){
       });
       if(t.graph&&i<60)versuch(wo+' Bild',()=>{
         const v=MTK.draw(MTB.spec(t.graph,false)),f=MTK.draw(MTB.spec(t.graph,true));
-        assert(v.w<=80&&f.w<=80,'zu breit '+v.w+'/'+f.w);assert(v.w===f.w&&v.h===f.h,'Bild springt '+[v.w,f.w,v.h,f.h]);assert(f.h<=100);
+        assert(v.w===80&&f.w===80,'nicht 80 mm breit '+v.w+'/'+f.w);assert(v.w===f.w&&v.h===f.h,'Bild springt '+[v.w,f.w,v.h,f.h]);assert(f.h<=100);
         const s=MTB.spec(t.graph,false);if(t.graph.vor!=='bild')assert(!s.graphs&&!s.points,'verrät den Graphen');
         for(const p of t.graph.p.concat(t.graph.loesP||[]))assert(t.graph.g.some(([m,n])=>nah(m*p[0]+n,p[1])),'Punkt nicht auf der Geraden');
         for(const [x,y] of t.graph.p)assert(x>=t.graph.x.min&&x<=t.graph.x.max&&y>=t.graph.y.min&&y<=t.graph.y.max,'Punkt außerhalb');

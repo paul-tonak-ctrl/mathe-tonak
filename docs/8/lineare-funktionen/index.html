@@ -267,6 +267,8 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 .pg .tq.tx{align-items:start}
 .pg .g4>div{display:flex;flex-direction:column}
 .pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
+/* Überschrift zwischen Zeichnung und Rechenfeld */
+.pg .rl{font-size:9.5pt;line-height:4.5mm;margin:0 0 .5mm}
 /* Formeln im Auftrag nicht mitten drin umbrechen */
 .auf .katex,.tq .katex{white-space:nowrap}
 </style>
@@ -665,7 +667,8 @@ return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
    Achse: min, max, step (Abstand der Marken), box (Kästchen je Schritt), every (jede n-te Marke beschriften),
           pi (Schritt = π/pi, Beschriftung in Vielfachen von π), deg (Beschriftung mit °), labels (false = keine Zahlen),
           name ('x', 'y', 't' …), rand (nur y: Skala am linken Bildrand ohne Achse, wenn das Bild erst rechts von x = 0 beginnt).
-   Weitere: pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
+   Weitere: skala (false = Achsen ohne Marken und Zahlen, der Schüler beschriftet sie), breite (Kästchen, Karo rechts auffüllen),
+            pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
             zero (true/false: „0“ am Ursprung; Standard: nur wenn beschriftete Marken auf beiden Achsen mind. 1 cm auseinander),
             texts: [{ x, y, t, anchor, it }] */
 var MTK = (function () {
@@ -754,6 +757,7 @@ function draw(spec) {
   if (tk) axes += `<path d="${tk}"/>`;
   const roomy = ax.box * ax.every >= 2 && ay.box * ay.every >= 2;                    // bei 5 mm je Einheit wird es am Ursprung zu eng
   if (dflt(spec.zero, roomy) && ax.labels && ay.labels && ox === 0 && oy === 0) labs += T(cx - 8, cy + 36, '0', 'end');
+  if (spec.skala === false) { labs = ''; axes = axes.replace(tk ? `<path d="${tk}"/>` : '', ''); }   // Platz der Zahlen bleibt reserviert
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
@@ -790,7 +794,7 @@ function draw(spec) {
   /* Größe in ganzen Kästchen: Datenbereich + Rand, mindestens so groß, dass alle Beschriftungen hineinpassen */
   const pad = dflt(spec.pad, 1), m = 4;
   const L = Math.min(Math.floor(x0 / B + 1e-9) - pad, Math.floor((bb[0] - m) / B));
-  const R = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B));
+  const R = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B), L + dflt(spec.breite, 0));
   const U = Math.min(Math.floor(y0 / B + 1e-9) - pad, Math.floor((bb[2] - m) / B));
   const D = Math.max(Math.ceil(y1 / B - 1e-9) + pad, Math.ceil((bb[3] + m) / B));
   const w = (R - L) * B, h = (D - U) * B;
@@ -2063,7 +2067,7 @@ if (typeof module !== 'undefined') module.exports = MTT;
 <script>
 /* #7 · Lineare Funktionen (Klasse 8). 25 Kerntypen, Kennungen wie im Katalog (LF06 = Lernziel 06). Stufen von Paul freigegeben am 22.12.2026.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Angaben), sol (Zeilen), graph?, tab?, hilfen? }
-   graph: { x, y (Achsen wie in MTK), g: [[m, n, Name, von, bis]], p: [[x, y, Name]], vor } – vor: 'bild' (Graph gehört zur Aufgabe), 'leer' (nur Achsen), 'karo' (Achsen selbst wählen)
+   graph: { x, y (Achsen wie in MTK), g: [[m, n, Name, von, bis]], p: [[x, y, Name]], vor } – vor: 'bild' (Graph gehört zur Aufgabe), 'leer' (nur Achsen), 'karo' (Achsen ohne Zahlen)
    tab: { n: [Kopf oben, Kopf unten], x, y, leer (y-Zeile zum Ausfüllen) }
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
@@ -2276,8 +2280,8 @@ function d37(R,d){
     const L=R.pick([['Wasser läuft gleichmäßig aus einem Tank.','Minuten','Liter',10,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Ein Löschteich wird leer gepumpt. Die Pumpe arbeitet gleichmäßig.','Stunden','m³',2,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Eine Wandergruppe steigt gleichmäßig auf einen Berg.','Minuten','Meter',20,100,()=>R.int(5,10)*10,()=>R.int(10,20)*10]]);
     const h=L[3],D=L[5](),s=L[6](),x=[0,1,2,3,4].map(k=>k*h),r=x.map((_,k)=>s+k*D),j=R.int(1,3),e=R.pick([-20,-10,10,20]),y=r.map((v,k)=>v+(k===j?e:0));if(r.some(v=>v<0||v>620)||Math.abs(D)<=20)return null;
     const Dn=y.slice(1).map((v,k)=>v-y[k]);
-    return {q:`${L[0]} In der Tabelle wurde ein Wert falsch notiert. Finde und berichtige ihn. Wähle dann passende Achsen und zeichne den Graphen.`,tab:{n:[L[1],L[2]],x,y},
-      sol:[...Dn.map((v,k)=>S(y[k+1]+'-'+y[k]+'='+v)),`Meistens ist die Änderung ${S(D)}. Der Wert nach ${S(x[j])} ${L[1]} passt nicht.`,S(r[j-1]+pm(D)+'='+r[j]),S(r[j]+pm(D)+'='+r[j+1]),`Nach ${S(x[j])} ${L[1]} sind es ${S(r[j])} ${L[2]}.`,`Passende Achsen: ${S(1)} cm für ${S(h)} ${L[1]} und ${S(1)} cm für ${S(100)} ${L[2]}.`],
+    return {q:`${L[0]} In der Tabelle wurde ein Wert falsch notiert. Finde und berichtige ihn. Beschrifte dann die Achsen passend und zeichne den Graphen.`,tab:{n:[L[1],L[2]],x,y},
+      sol:[...Dn.map((v,k)=>S(y[k+1]+'-'+y[k]+'='+v)),`Meistens ist die Änderung ${S(D)}. Der Wert nach ${S(x[j])} ${L[1]} passt nicht.`,S(r[j-1]+pm(D)+'='+r[j]),S(r[j]+pm(D)+'='+r[j+1]),`Nach ${S(x[j])} ${L[1]} sind es ${S(r[j])} ${L[2]}.`,`Passende Einteilung: ${S(1)} cm für ${S(h)} ${L[1]} und ${S(1)} cm für ${S(100)} ${L[2]}.`],
       graph:{x:achse(0,5*h,{step:h,box:2,name:L[1]}),y:achse(0,Math.ceil(Math.max(...r)/100)*100,{step:100,box:2,name:L[2]}),g:[[D/h,s,'',0,4*h]],p:x.map((v,k)=>[v,r[k]]),vor:'karo'}};
   }
   const m=d?R.pick([-1.5,-.5,.5,1.5,-1,1]):R.pick([-3,-2,-1,1,2,3]),n=d?R.int(-4,4):R.int(m<0?1:-4,m<0?8:4),x=d?[-2,0,2,4]:[0,1,2,3],y=x.map(v=>m*v+n);
@@ -2406,7 +2410,7 @@ function d57(R,d){
     const x=R.int(7,12),D=R.pick([.1,.2,.25]),n2=rund(1+x*D),m2=R.pick([.1,.2,.3,.4,.5,.6]),n=R.int(1,4),N=rund(n+x*D),m=rund(m2+D),y=rund(m*x+n);
     if(!ganz(N)||!ganz(y)||y>10)return null;
     const diff=N-n;
-    return {q:`Die Geraden sind fast parallel. Wähle ein Koordinatensystem, in dem ihr Schnittpunkt $S$ zu sehen ist. Zeichne beide Geraden, lies $S$ ab und prüfe dein Ergebnis durch Einsetzen.\n${f1(m,n)}\n${f1(m2,N,Z,'g')}`,
+    return {q:`Die Geraden sind fast parallel. Beschrifte die Achsen so, dass ihr Schnittpunkt $S$ ins Bild passt. Zeichne beide Geraden, lies $S$ ab und prüfe dein Ergebnis durch Einsetzen.\n${f1(m,n)}\n${f1(m2,N,Z,'g')}`,
       sol:[`Bei ${S('x=0')} liegt $g$ um ${S(N+'-'+n+'='+diff)} höher. Bei jedem Schritt nach rechts holt $f$ nur ${S(Z(m)+'-'+Z(m2)+'='+Z(D))} auf.`,`Der Schnittpunkt liegt also weit rechts. Zeichne $x$ mindestens bis ${S(x+1)}.`,`Die Geraden treffen sich bei ${S('x='+x)} und ${S('y='+y)}.`,pruef(m,n,x,'f'),pruef(m2,N,x,'g'),e(x,y)],
       graph:{x:achse(0,13),y:achse(0,Math.min(12,y+2)),g:[[m,n,'f'],[m2,N,'g']],p:[[x,y,'S']],vor:'karo'}};
   }
@@ -2647,7 +2651,7 @@ const KASTEN={
   LF25:d=>['Setze den x-Wert des Punktes in $f(x)$ ein.','Kommt der y-Wert des Punktes heraus? Dann liegt er auf dem Graphen.',...(d===2?['Prüfe auch, ob $x$ im erlaubten Bereich liegt.']:[])],
   LF27:d=>['Auf der y-Achse ist $x=0$. Setze also $0$ für $x$ ein.',d===2?'Löse die Gleichung nach $y$ auf.':'Rechne den Funktionswert aus.','Schreibe das Ergebnis als Punkt: $S_y(0|n)$.'],
   LF29:d=>['Setze $f(x)=0$.',...(d===2?['Löse die Klammer auf und fasse zusammen.']:[]),'Bringe die Zahl ohne $x$ auf die andere Seite.',d===1?'Steht ein Bruch vor dem $x$, multipliziere mit dem Kehrwert.':'Teile durch die Zahl vor dem $x$.'],
-  LF37:d=>d===2?['Berechne, um wie viel sich der Wert von Spalte zu Spalte ändert. Wo passt es nicht?','Berichtige den Wert mit der Änderung, die sonst gilt.','Zeichne die Achsen so, dass der größte Wert gerade noch passt. Trage die Punkte ein und verbinde sie.']:
+  LF37:d=>d===2?['Berechne, um wie viel sich der Wert von Spalte zu Spalte ändert. Wo passt es nicht?','Berichtige den Wert mit der Änderung, die sonst gilt.','Beschrifte die Achsen so, dass der größte Wert gerade noch passt. Trage die Punkte ein und verbinde sie.']:
     ['Setze jedes $x$ aus der Wertetabelle in $f(x)$ ein.','Trage jedes Paar als Punkt ein.',d?'Verbinde die Punkte mit dem Lineal. Der Graph endet an den beiden äußeren Punkten.':'Zeichne mit dem Lineal die Gerade durch alle Punkte.'],
   LF24:d=>['Ist $x$ gegeben: Starte auf der x-Achse, gehe zum Graphen und dann zur y-Achse.','Ist der Funktionswert gegeben: Starte auf der y-Achse, gehe zum Graphen und dann zur x-Achse.',...(d===2?['Genau ablesen kannst du nur dort, wo der Graph durch eine Kreuzung im Karo geht.']:[])],
   LF31:d=>d===2?['Teile bei jedem Dreieck die Höhe durch die Breite.','Vergleiche die beiden Dreiecke: Wie viel mal so breit und so hoch ist das zweite?']:['Gehe von $A$ nach rechts und dann nach oben oder unten bis $B$.',...(d?['Rechne die Kästchen in Einheiten um. Die y-Achse ist anders eingeteilt.']:[]),'Teile die Höhe durch die Breite. Geht es nach unten, ist $m$ negativ.'],
@@ -2658,7 +2662,7 @@ const KASTEN={
   LF45:d=>[d===2?'Bestimme $m$: Teile die Höhe durch die Breite. Fällt die Gerade, ist $m$ negativ.':'Setze $m$ und den Punkt in $f(x)=mx+n$ ein. Der y-Wert steht für $f(x)$.',...(d===2?['Setze $m$ und den Punkt in $f(x)=mx+n$ ein.']:[]),'Löse nach $n$ auf.','Schreibe die Funktionsgleichung auf.'],
   LF47:d=>['Berechne $m=\\frac{y_2-y_1}{x_2-x_1}$.',d?'Setze einen Punkt in $f(x)=mx+n$ ein und löse nach $n$ auf.':'Liegt ein Punkt auf der y-Achse, kannst du $n$ direkt ablesen.','Schreibe die Funktionsgleichung auf. Prüfe sie mit dem anderen Punkt.'],
   LF55:d=>d===2?['Parallel heißt gleiche Steigung. Setze beide Steigungen gleich und löse nach $a$ auf.','Gleich sind Geraden nur, wenn auch $n$ gleich ist.']:[d?'Fasse zusammen, wenn nötig. Vergleiche dann die Steigungen.':'Vergleiche zuerst die Steigungen $m$.','Verschiedene $m$: ein Schnittpunkt.','Gleiches $m$, verschiedenes $n$: parallel. Beides gleich: dieselbe Gerade.'],
-  LF57:d=>[...(d===2?['Überlege zuerst, wie weit rechts der Schnittpunkt liegt. Wähle danach die Achsen.']:[]),...(d?['Zeichne beide Geraden mit $n$ und einem Steigungsdreieck.']:[]),'Lies den Schnittpunkt ab, zuerst $x$, dann $y$.','Setze $x$ in beide Gleichungen ein. Es muss zweimal derselbe y-Wert herauskommen.'],
+  LF57:d=>[...(d===2?['Überlege zuerst, wie weit rechts der Schnittpunkt liegt. Beschrifte danach die Achsen.']:[]),...(d?['Zeichne beide Geraden mit $n$ und einem Steigungsdreieck.']:[]),'Lies den Schnittpunkt ab, zuerst $x$, dann $y$.','Setze $x$ in beide Gleichungen ein. Es muss zweimal derselbe y-Wert herauskommen.'],
   LF59:d=>['Setze gleich: $f(x)=g(x)$.',...(d===2?['Multipliziere beide Seiten so, dass keine Brüche mehr da sind.']:[]),'Löse nach $x$ auf.','Setze $x$ in $f$ oder $g$ ein. Das ergibt den y-Wert von $S$.'],
   LF63:d=>d===2?['Berechne, welchen Wert die Funktion zur neuen Startzeit hat. Das ist der neue Anfangswert.','Überlege: Ändert sich, wie viel pro Stunde dazukommt oder weggeht?']:['$n$ ist der Wert am Anfang, also für $t=0$.',`$m$ sagt, um wie viel sich der Wert in jedem Schritt ändert.${d?' Ein Minus heißt: Er wird kleiner.':''}`,'Antworte mit Einheiten.'],
   LF64:d=>['Was ist am Anfang da? Das ist $n$.',d===2?'Rechne um, wie viel in einer Minute oder Stunde weggeht. Das ist $m$, hier mit Minus.':d?'Was geht in jedem Schritt weg? Das ist $m$, mit Minus.':'Was kommt in jedem Schritt dazu? Das ist $m$.',...(d===2?['Berechne, wann nichts mehr da ist. Bis dahin passt die Gleichung.']:['Schreibe $f(x)=mx+n$ auf.']),...(d===1?['Prüfe, welche Zahlen du nicht gebraucht hast.']:[])],
@@ -2707,9 +2711,19 @@ function auftrag(g){
 }
 const solHTML=lines=>lines.map(l=>'<div><span>'+text(l)+'</span></div>').join('');   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /* Bilder und Wertetabellen (t.graph, t.tab → HTML). fertig: Bild zur Lösung, vorher wird nichts verraten.
-   vor: 'bild' = der Graph gehört zur Aufgabe, 'leer' = nur Achsen, 'karo' = leeres Karo, die Achsen wählt der Schüler selbst */
+   vor: 'bild' = der Graph gehört zur Aufgabe, 'leer' = nur Achsen, 'karo' = Achsen ohne Zahlen, die Einteilung wählt der Schüler selbst */
 const MTB=(()=>{
 const ROT='#b8501a';
+/* x-Achse verlängern, bis das Bild 80 mm breit ist wie das Rechenfeld. Ein Ausschnitt (min > 0) behält seinen Bereich, dort wird nur das Karo aufgefüllt */
+function breit(g){
+  if(g.x.min>0)return g;
+  let x={...g.x},s=x.step||1;
+  for(let i=0;i<32;i++){
+    const n={...x};if(i%2&&x.min<0)n.min-=s;else n.max+=s;
+    if(MTK.draw({x:n,y:g.y}).w<=80)x=n;else if(i%2||x.min>=0)break;
+  }
+  return {...g,x};
+}
 /* Namen der Geraden dorthin setzen, wo am meisten Platz ist (Abstände in Kästchen) */
 function namen(g){
   const {x:ax,y:ay}=g,bx=(ax.box||1)/(ax.step||1),by=(ay.box||1)/(ay.step||1),gesetzt=(g.p||[]).concat(g.loesP||[]).map(([x,y])=>[x*bx,y*by]);
@@ -2731,7 +2745,8 @@ function namen(g){
   });
 }
 function spec(g,fertig){
-  const zeig=fertig||g.vor==='bild',schnitt=g.x.min>0,s={x:g.x,y:schnitt?{...g.y,rand:true}:g.y,lsg:fertig,axes:zeig||g.vor!=='karo'};
+  g=breit(g);
+  const zeig=fertig||g.vor==='bild',schnitt=g.x.min>0,s={x:g.x,y:schnitt?{...g.y,rand:true}:g.y,lsg:fertig,breite:16,skala:zeig||g.vor!=='karo'};
   s.texts=schnitt?[{x:g.x.min,y:-.72*(g.y.step||1),t:String(g.x.min),anchor:'middle',col:'#111'}]:[];   // die y-Achse ist nicht im Bild: Zahl am linken Rand ergänzen
   if(!zeig)return s;
   const steigt=g.g[0][0]>0,pos=steigt?'lo':'ro',P=(g.p||[]).concat(fertig?g.loesP||[]:[]);
@@ -2806,7 +2821,7 @@ function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${t.graph?'<div class="rl">Rechnung</div>':''}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+

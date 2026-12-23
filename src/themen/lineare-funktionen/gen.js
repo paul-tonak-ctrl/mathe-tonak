@@ -1,6 +1,6 @@
 /* #7 · Lineare Funktionen (Klasse 8). 25 Kerntypen, Kennungen wie im Katalog (LF06 = Lernziel 06). Stufen von Paul freigegeben am 22.12.2026.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Angaben), sol (Zeilen), graph?, tab?, hilfen? }
-   graph: { x, y (Achsen wie in MTK), g: [[m, n, Name, von, bis]], p: [[x, y, Name]], vor } – vor: 'bild' (Graph gehört zur Aufgabe), 'leer' (nur Achsen), 'karo' (Achsen selbst wählen)
+   graph: { x, y (Achsen wie in MTK), g: [[m, n, Name, von, bis]], p: [[x, y, Name]], vor } – vor: 'bild' (Graph gehört zur Aufgabe), 'leer' (nur Achsen), 'karo' (Achsen ohne Zahlen)
    tab: { n: [Kopf oben, Kopf unten], x, y, leer (y-Zeile zum Ausfüllen) }
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
@@ -213,8 +213,8 @@ function d37(R,d){
     const L=R.pick([['Wasser läuft gleichmäßig aus einem Tank.','Minuten','Liter',10,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Ein Löschteich wird leer gepumpt. Die Pumpe arbeitet gleichmäßig.','Stunden','m³',2,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Eine Wandergruppe steigt gleichmäßig auf einen Berg.','Minuten','Meter',20,100,()=>R.int(5,10)*10,()=>R.int(10,20)*10]]);
     const h=L[3],D=L[5](),s=L[6](),x=[0,1,2,3,4].map(k=>k*h),r=x.map((_,k)=>s+k*D),j=R.int(1,3),e=R.pick([-20,-10,10,20]),y=r.map((v,k)=>v+(k===j?e:0));if(r.some(v=>v<0||v>620)||Math.abs(D)<=20)return null;
     const Dn=y.slice(1).map((v,k)=>v-y[k]);
-    return {q:`${L[0]} In der Tabelle wurde ein Wert falsch notiert. Finde und berichtige ihn. Wähle dann passende Achsen und zeichne den Graphen.`,tab:{n:[L[1],L[2]],x,y},
-      sol:[...Dn.map((v,k)=>S(y[k+1]+'-'+y[k]+'='+v)),`Meistens ist die Änderung ${S(D)}. Der Wert nach ${S(x[j])} ${L[1]} passt nicht.`,S(r[j-1]+pm(D)+'='+r[j]),S(r[j]+pm(D)+'='+r[j+1]),`Nach ${S(x[j])} ${L[1]} sind es ${S(r[j])} ${L[2]}.`,`Passende Achsen: ${S(1)} cm für ${S(h)} ${L[1]} und ${S(1)} cm für ${S(100)} ${L[2]}.`],
+    return {q:`${L[0]} In der Tabelle wurde ein Wert falsch notiert. Finde und berichtige ihn. Beschrifte dann die Achsen passend und zeichne den Graphen.`,tab:{n:[L[1],L[2]],x,y},
+      sol:[...Dn.map((v,k)=>S(y[k+1]+'-'+y[k]+'='+v)),`Meistens ist die Änderung ${S(D)}. Der Wert nach ${S(x[j])} ${L[1]} passt nicht.`,S(r[j-1]+pm(D)+'='+r[j]),S(r[j]+pm(D)+'='+r[j+1]),`Nach ${S(x[j])} ${L[1]} sind es ${S(r[j])} ${L[2]}.`,`Passende Einteilung: ${S(1)} cm für ${S(h)} ${L[1]} und ${S(1)} cm für ${S(100)} ${L[2]}.`],
       graph:{x:achse(0,5*h,{step:h,box:2,name:L[1]}),y:achse(0,Math.ceil(Math.max(...r)/100)*100,{step:100,box:2,name:L[2]}),g:[[D/h,s,'',0,4*h]],p:x.map((v,k)=>[v,r[k]]),vor:'karo'}};
   }
   const m=d?R.pick([-1.5,-.5,.5,1.5,-1,1]):R.pick([-3,-2,-1,1,2,3]),n=d?R.int(-4,4):R.int(m<0?1:-4,m<0?8:4),x=d?[-2,0,2,4]:[0,1,2,3],y=x.map(v=>m*v+n);
@@ -343,7 +343,7 @@ function d57(R,d){
     const x=R.int(7,12),D=R.pick([.1,.2,.25]),n2=rund(1+x*D),m2=R.pick([.1,.2,.3,.4,.5,.6]),n=R.int(1,4),N=rund(n+x*D),m=rund(m2+D),y=rund(m*x+n);
     if(!ganz(N)||!ganz(y)||y>10)return null;
     const diff=N-n;
-    return {q:`Die Geraden sind fast parallel. Wähle ein Koordinatensystem, in dem ihr Schnittpunkt $S$ zu sehen ist. Zeichne beide Geraden, lies $S$ ab und prüfe dein Ergebnis durch Einsetzen.\n${f1(m,n)}\n${f1(m2,N,Z,'g')}`,
+    return {q:`Die Geraden sind fast parallel. Beschrifte die Achsen so, dass ihr Schnittpunkt $S$ ins Bild passt. Zeichne beide Geraden, lies $S$ ab und prüfe dein Ergebnis durch Einsetzen.\n${f1(m,n)}\n${f1(m2,N,Z,'g')}`,
       sol:[`Bei ${S('x=0')} liegt $g$ um ${S(N+'-'+n+'='+diff)} höher. Bei jedem Schritt nach rechts holt $f$ nur ${S(Z(m)+'-'+Z(m2)+'='+Z(D))} auf.`,`Der Schnittpunkt liegt also weit rechts. Zeichne $x$ mindestens bis ${S(x+1)}.`,`Die Geraden treffen sich bei ${S('x='+x)} und ${S('y='+y)}.`,pruef(m,n,x,'f'),pruef(m2,N,x,'g'),e(x,y)],
       graph:{x:achse(0,13),y:achse(0,Math.min(12,y+2)),g:[[m,n,'f'],[m2,N,'g']],p:[[x,y,'S']],vor:'karo'}};
   }

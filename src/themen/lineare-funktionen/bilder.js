@@ -1,7 +1,17 @@
 /* Bilder und Wertetabellen (t.graph, t.tab → HTML). fertig: Bild zur Lösung, vorher wird nichts verraten.
-   vor: 'bild' = der Graph gehört zur Aufgabe, 'leer' = nur Achsen, 'karo' = leeres Karo, die Achsen wählt der Schüler selbst */
+   vor: 'bild' = der Graph gehört zur Aufgabe, 'leer' = nur Achsen, 'karo' = Achsen ohne Zahlen, die Einteilung wählt der Schüler selbst */
 const MTB=(()=>{
 const ROT='#b8501a';
+/* x-Achse verlängern, bis das Bild 80 mm breit ist wie das Rechenfeld. Ein Ausschnitt (min > 0) behält seinen Bereich, dort wird nur das Karo aufgefüllt */
+function breit(g){
+  if(g.x.min>0)return g;
+  let x={...g.x},s=x.step||1;
+  for(let i=0;i<32;i++){
+    const n={...x};if(i%2&&x.min<0)n.min-=s;else n.max+=s;
+    if(MTK.draw({x:n,y:g.y}).w<=80)x=n;else if(i%2||x.min>=0)break;
+  }
+  return {...g,x};
+}
 /* Namen der Geraden dorthin setzen, wo am meisten Platz ist (Abstände in Kästchen) */
 function namen(g){
   const {x:ax,y:ay}=g,bx=(ax.box||1)/(ax.step||1),by=(ay.box||1)/(ay.step||1),gesetzt=(g.p||[]).concat(g.loesP||[]).map(([x,y])=>[x*bx,y*by]);
@@ -23,7 +33,8 @@ function namen(g){
   });
 }
 function spec(g,fertig){
-  const zeig=fertig||g.vor==='bild',schnitt=g.x.min>0,s={x:g.x,y:schnitt?{...g.y,rand:true}:g.y,lsg:fertig,axes:zeig||g.vor!=='karo'};
+  g=breit(g);
+  const zeig=fertig||g.vor==='bild',schnitt=g.x.min>0,s={x:g.x,y:schnitt?{...g.y,rand:true}:g.y,lsg:fertig,breite:16,skala:zeig||g.vor!=='karo'};
   s.texts=schnitt?[{x:g.x.min,y:-.72*(g.y.step||1),t:String(g.x.min),anchor:'middle',col:'#111'}]:[];   // die y-Achse ist nicht im Bild: Zahl am linken Rand ergänzen
   if(!zeig)return s;
   const steigt=g.g[0][0]>0,pos=steigt?'lo':'ro',P=(g.p||[]).concat(fertig?g.loesP||[]:[]);
