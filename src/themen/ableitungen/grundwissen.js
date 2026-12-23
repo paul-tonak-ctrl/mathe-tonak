@@ -12,6 +12,7 @@ const GRUNDWISSEN={
   D41:[{wort:/gemeinsamen Nenner/,karte:()=>'nenner'},NEGATIV],
   D49:[{wort:/Löse die Klammern auf|ausmultiplizierst|Multipliziere die ersten beiden Faktoren aus/,karte:d=>d===2?'klammern':'klammer'}],
   D56:[{wort:/Potenzgesetzen?/,karte:()=>'wurzel'}],
+  D95:[{wort:/Potenzgesetzen?/,karte:()=>'wurzel'}],
   D63:[{wort:/Setze Punkt und Steigung/,karte:()=>'nberechnen'}],
   D65:[{wort:/Klammere/,karte:()=>'ausklammern'},{wort:/zwei Lösungen/,karte:d=>d===1?'quadrat':null}],
   D66:[{wort:/Löse die Gleichung/,karte:()=>'linear'},{wort:/zwei Lösungen/,karte:d=>d?'quadrat':null}]

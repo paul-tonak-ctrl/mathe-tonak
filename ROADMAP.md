@@ -30,7 +30,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **(P)** Alle Bereiche der Ableitungen im Prüfbereich durchsehen
 - [x] Probe Grundfertigkeiten nachschlagen: „Ausmultiplizieren“ und „Potenzgesetze“ bei D38, D39 und D56 anklickbar (23.12.2026)
 - [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)
-- [ ] **(P)** Ableitungen: Aufgaben mit allgemeinen Wurzeln ableiten, z. B. f(x) = ∛(x²)? Steht noch nicht im Katalog, Stufen müsste Paul freigeben
+- [x] Ableitungen: neuer Kerntyp D95 „Allgemeine Wurzeln ableiten“ in drei Stufen, Stufen von Paul freigegeben (23.12.2026)
+- [ ] pq-Formel als Grundfertigkeit verlinken, sobald die Funktionsuntersuchung mit Extrem- und Wendepunkten kommt (Paul, 23.12.2026)
 - [ ] **(P)** Grundfertigkeiten nachschlagen: Soll es das auch in den anderen Themen geben?
 - [ ] Ableitungen: nach Pauls Durchsicht Zusatz auswählen, dazu Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen. D74 „Tangente nachweisen“ vorher neu überlegen
 - [x] **Lineare Funktionen, Kern gebaut** (22.12.2026) · Klasse 8, #7: 25 Kerntypen in je drei Stufen mit eigener Seite, Kasten, Hilfe, Animationen und Test, im Prüfbereich angeschlossen. 18 Experte mit vier Hilfen. Ältere Nummern #7 zeigen andere Blätter, das Thema ist nicht eingefroren.

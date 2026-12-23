@@ -165,7 +165,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 ## Grundfertigkeiten nachschlagen (Paul, 23.12.2026, bisher Ableitungen)
 
-- Idee von Paul: Wörter wie „Potenzgesetze“ oder „Multipliziere zuerst aus“ sind in Aufgabe, Kasten und Hilfe unterstrichen. Ein Klick öffnet ein kleines Fenster (kurz erklärt, Beispiel, selbst üben, ganzes Übungsblatt aus dem Thema Terme), die Aufgabe bleibt stehen. Paul gefällt es. Bei den Ableitungen 18 Fenster (`KARTEN`) für 13 Aufgabentypen.
+- Idee von Paul: Wörter wie „Potenzgesetze“ oder „Multipliziere zuerst aus“ sind in Aufgabe, Kasten und Hilfe unterstrichen. Ein Klick öffnet ein kleines Fenster (kurz erklärt, Beispiel, selbst üben, ganzes Übungsblatt aus dem Thema Terme), die Aufgabe bleibt stehen. Paul gefällt es. Bei den Ableitungen 18 Fenster (`KARTEN`) für 14 Aufgabentypen.
 - Nur Grundfertigkeiten aus früheren Klassen, nie das aktuelle Thema. Von Hand je Aufgabentyp und Stufe festgelegt, höchstens ein Wort je Text.
 - Beispiel und Übung haben nie die Zahlen der Aufgabe. Im PDF und im Ausdruck ist nichts unterstrichen, in Tests gibt es keine Verweise.
 - Wurzeln immer auch allgemein zeigen: ⁵√(x³) = x^(3/5) und zurück (Paul, 23.12.2026).
@@ -248,10 +248,11 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 
 ## Didaktische Regeln (Ableitungen, Klasse 11/12)
 
-- Kennungen und Stufen wie im Katalog (`material/recherchen/ableitungen/`), Stufen der 19 Kernthemen von Paul freigegeben am 22.12.2026. Fünf Bereiche: Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel. Gebaut sind **Änderungsrate und Ableitung** (D03, D04, D12, D16, D41), die **Ableitungsregeln** (D35, D37, D38, D39, D56), **Graphen von f und f′** (D24, D25, D26), **Tangenten** (D63, D65, D66) und **Produkt- und Kettenregel** (D48, D49, D51), also der ganze Kern. Paul prüft noch. Bereiche ohne Aufgabentypen zeigt die Seite nicht an.
+- Kennungen und Stufen wie im Katalog (`material/recherchen/ableitungen/`), Stufen der 19 Kernthemen von Paul freigegeben am 22.12.2026. Fünf Bereiche: Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel. Gebaut sind **Änderungsrate und Ableitung** (D03, D04, D12, D16, D41), die **Ableitungsregeln** (D35, D37, D38, D39, D56, D95), **Graphen von f und f′** (D24, D25, D26), **Tangenten** (D63, D65, D66) und **Produkt- und Kettenregel** (D48, D49, D51), also der ganze Kern. Paul prüft noch. Bereiche ohne Aufgabentypen zeigt die Seite nicht an.
 - **Neue Typen immer hinten an `types` in `gen.js` anhängen**, ihre Stelle steckt in der Blattnummer. „Gemischt“ erscheint, sobald es zwei Bereiche gibt.
 - Kein Taschenrechner, deshalb gibt es dafür keine Einstellung. Im Prüfbereich blendet `ohneTr` den Knopf aus.
-- Bei √x gilt f(x) für x ≥ 0 und f′(x) für x > 0, bei Brüchen steht x ≠ 0 neben der Funktion.
+- D95 „Allgemeine Wurzeln ableiten“ (Paul, 23.12.2026): Basis ⁿ√x, Standard ⁿ√(xᵐ), Experte zwei Summanden mit Wurzel im Nenner.
+- Bei Wurzeln steht neben der Funktion und in der Aufgabe immer derselbe Bereich x > 0 (Paul, 23.12.2026). Ausnahme ist D56 Experte: Dort gilt f für x ≥ 0, weil es um die Stelle 0 geht. Bei Brüchen steht x ≠ 0 neben der Funktion.
 - D74 „Tangente nachweisen“ ist Zusatz und wird vor dem Bauen mit Paul neu überlegt.
 - **Bilder** (`bilder.js`, `MTB`): Bei D03 gehört das Bild zur Aufgabe und steht auf dem Blatt, bei D04, D12 und D56 Experte nur in der Hilfe. Sekante (D04) und Tangente (D12) erscheinen erst mit der Lösung. D24 und D25 haben das Bild ebenfalls auf dem Blatt: bei D24 oben f, darunter ein leeres Koordinatensystem für f′ mit gleicher x-Achse, alle gefragten Stellen liegen im Bild. Bei D26 steht der Graph von f′ in der Hilfe, die Bereiche werden erst mit der Lösung markiert. Bei D63 und D65 erscheinen die Tangenten erst mit der Lösung, D66 und die Produkt- und Kettenregel haben kein Bild.
 - `test/themen/ableitungen.js` liest nur den gedruckten Text und die Zeichnung und leitet zahlenmäßig ab.

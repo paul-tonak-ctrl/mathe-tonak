@@ -16,6 +16,7 @@ function js(t){
   for(let i=0;i<s.length;){
     let m;
     if(m=s.slice(i).match(/^\\[td]?frac/)){const [a,j]=gruppe(i+m[0].length),[b,k]=gruppe(j);o+='(('+js(a)+')/('+js(b)+'))';i=k}
+    else if(m=s.slice(i).match(/^\\sqrt\[(\d)\]/)){const [a,j]=gruppe(i+m[0].length);o+='(('+js(a)+')**(1/'+m[1]+'))';i=j}
     else if(s.startsWith('\\sqrt',i)){const [a,j]=gruppe(i+5);o+='Q('+js(a)+')';i=j}
     else if(s.startsWith('f(',i)){o+='F(';i+=2}
     else if(s.startsWith('\\cdot',i)){o+='*';i+=5}
@@ -288,8 +289,11 @@ function check(t,d){
         for(const m of e.matchAll(/frac\{(\d+)\}\{(\d+)\}/g)){for(let i=2;i<10;i++)assert.ok(m[1]%i||m[2]%i,'nicht gekürzt')}}},
     D38(){assert.equal((t.q.match(/\(x|\(\dx/g)||[]).length>=1,true);assert.ok(!e.includes('('));if(d===2){const p=+t.q.match(/=(\d+)\$\.$/)[1];assert.ok(!nah(dif(u=>F.f(u-1),1),p));assert.ok(t.sol.at(-1).includes('nicht $'+p+'$'))}},
     D39(){assert.ok(!/\{-/.test(e)&&/dfrac/.test(e)&&/neq 0/.test(t.q))},
-    D56(){assert.ok(/sqrt/.test(e)&&!/\^/.test(e)&&/geq 0/.test(t.q)&&/x>0/.test(t.q));if(d===1){const x=+t.q.match(/Stelle \$x=(\d+)\$/)[1];assert.ok(Number.isInteger(Math.sqrt(x)));assert.ok(nah(dif(F.f,x),+t.sol.at(-1).match(/=(-?\d+)\$$/)[1]))}
-      if(d===2){assert.equal(t.sek,2);assert.ok(t.graph)}}
+    D56(){assert.ok(/sqrt/.test(e)&&!/\^/.test(e)&&/x>0/.test(t.q));assert.equal(/geq 0/.test(t.q),d===2);if(d===1){const x=+t.q.match(/Stelle \$x=(\d+)\$/)[1];assert.ok(Number.isInteger(Math.sqrt(x)));assert.ok(nah(dif(F.f,x),+t.sol.at(-1).match(/=(-?\d+)\$$/)[1]))}
+      if(d===2){assert.equal(t.sek,2);assert.ok(t.graph)}},
+    D95(){assert.ok(/\(x>0\)/.test(t.q)&&!/geq/.test(t.q));assert.ok(/sqrt/.test(e)&&!/\^\{-|\^\{\\frac/.test(e),e);assert.equal(t.sol.length,4);
+      const w=[...t.q.matchAll(/sqrt(?:\[(\d)\])?\{x(?:\^\{(\d+)\})?\}/g)].map(m=>[+(m[1]||2),+(m[2]||1)]);assert.equal(w.length,d===2?2:1);
+      const [n,m]=w[0];assert.ok(n>2&&(d?m>1:m===1));for(let i=2;i<10;i++)assert.ok(n%i||m%i);if(d===2)assert.deepEqual(w[1],[2,1])}
   };
   PR[t.typ]();
   assert.ok(!/Hochzahl/.test(t.q+s));

@@ -44,6 +44,10 @@ function produkt(a, b) {
   return { auftrag: 'Löse die Gleichung.', gl: '(x' + vz(-a) + ')\\cdot (x' + vz(-b) + ')=0', z: ['x' + vz(-a) + '=0\\;\\text{ oder }\\;x' + vz(-b) + '=0', 'x_1=' + a + ',\\; x_2=' + b], x: [a, b], wert: function (x) { return (x - a) * (x - b); },
     satz: ['Setze jeden Faktor gleich $0$.', 'Löse beide Gleichungen einzeln.'] };
 }
+function vorherAusklammern(b) {
+  return { auftrag: 'Löse die Gleichung.', gl: 'x^2' + vz(-b) + 'x=0', z: ['x\\cdot (x' + vz(-b) + ')=0', 'x=0\\;\\text{ oder }\\;x' + vz(-b) + '=0', 'x_1=0,\\; x_2=' + b], x: [0, b], wert: function (x) { return x * x - b * x; },
+    satz: ['Klammere $x$ aus. Jetzt steht links ein Produkt.', 'Setze jeden Faktor gleich $0$.', 'Löse beide Gleichungen einzeln. Die Lösung $x=0$ gehört dazu.'] };
+}
 /* titel, kurz (Sätze), bsp: [{ auftrag, qs, ss, satz (je Zeile einer) }], ueben(R, k), typ und d = Aufgabentyp und Stufe im Thema Terme, sonst blatt = [Thema, Blattnummer], gesetze = alle Potenzgesetze zeigen */
 var KARTEN = {
   klammer: { titel: 'Ausmultiplizieren', typ: 'T3', kurz: ['Ausmultiplizieren heißt: Du löst die Klammer auf. Multipliziere dazu den Faktor vor der Klammer mit jedem Summanden in der Klammer.'],
@@ -114,16 +118,17 @@ var KARTEN = {
     bsp: [lin(3, -5, 7)], ueben: function (R) { for (;;) { var a = R.int(2, 6), b = nz(R, 9), x = nz(R, 6), g = lin(a, b, a * x + b); if (Math.abs(a * x + b) < 30) { delete g.satz; return g; } } } },
   quadrat: { titel: 'Gleichung mit x² lösen', blatt: [1, '285557'], kurz: ['Löse zuerst nach $x^2$ auf. Ziehe dann die Wurzel.', 'Es gibt zwei Lösungen, denn $3^2=9$ und $(-3)^2=9$. Steht rechts eine negative Zahl, gibt es keine Lösung.'],
     bsp: [quad(5, -7)], ueben: function (R) { for (;;) { var g = quad(R.int(2, 6), R.int(2, 9)); delete g.satz; return g; } } },
-  nullprodukt: { titel: 'Satz vom Nullprodukt', blatt: [1, '142781'], kurz: ['Ein Produkt ist genau dann $0$, wenn mindestens ein Faktor $0$ ist.', 'Setze deshalb jeden Faktor einzeln gleich $0$. Ausmultiplizieren brauchst du nicht.'],
-    bsp: [produkt(-7, 9)], ueben: function (R) { for (;;) { var a = nz(R, 9), b = nz(R, 9); if (a !== b) { var g = produkt(a, b); delete g.satz; return g; } } } }
+  nullprodukt: { titel: 'Satz vom Nullprodukt', blatt: [1, '142781'], kurz: ['Ein Produkt ist genau dann $0$, wenn mindestens ein Faktor $0$ ist.', 'Setze deshalb jeden Faktor einzeln gleich $0$. Ausmultiplizieren brauchst du nicht.', 'Steht noch kein Produkt da, hat aber jeder Summand ein $x$? Dann klammere zuerst $x$ aus. Danach hilft der Satz vom Nullprodukt.'],
+    bsp: [produkt(-7, 9), vorherAusklammern(12)], ueben: function (R, k) { if (k % 2) { var v = vorherAusklammern(nz(R, 9)); if (Math.abs(v.x[1]) === 1) v = vorherAusklammern(5); delete v.satz; return v; } for (;;) { var a = nz(R, 9), b = nz(R, 9); if (a !== b) { var g = produkt(a, b); delete g.satz; return g; } } } }
 };
 var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x^m}=x^{\\frac{m}{n}}'], ['Exponent Null', 'x^0=1']];
 
 /* Übung Nr. k; nie derselbe Term wie in der Aufgabe, von der man kommt */
 var glatt = function (s) { return s.replace(/\\cdot|\\left|\\right|[\s{}]/g, ''); };
 function uebung(name, seed, k, aufgabe) {
+  var n = 0;
   var R = TT.makeRng(seed), a = glatt(aufgabe || ''), u, t;
-  do { u = KARTEN[name].ueben(R, k); t = glatt(u.gl ? u.gl.replace('=0', '') : u.qs ? TT.tex(u.qs) : u.auftrag); } while (a.indexOf(t) >= 0);
+  do { u = KARTEN[name].ueben(R, n++ < 60 ? k : k + n); t = glatt(u.gl ? u.gl.replace('=0', '') : u.qs ? TT.tex(u.qs) : u.auftrag); } while (a.indexOf(t) >= 0);
   return u;
 }
 /* Blattnummer im Thema Terme: nur dieser Aufgabentyp, vier Aufgaben a) bis d) (Kodierung in themen/terme/gen.js, der Test vergleicht) */

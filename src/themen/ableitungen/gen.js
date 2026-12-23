@@ -24,7 +24,8 @@ const types=[
   [4,'D66','Stellen mit gegebener Steigung finden',"Leite $f$ ab und setze $f'(x)$ gleich der Steigung. Denk bei $x^2$ an zwei Lösungen.","Setze die Steigung mit $f'(x)$ gleich, nicht mit $f(x)$."],
   [5,'D48','Ableitungsregel erkennen','Welche Rechnung machst du beim Einsetzen einer Zahl zuletzt? Plus, Mal oder Hoch?','Achte auf die letzte Rechnung. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
   [5,'D49','Produktregel anwenden',"Schreibe zuerst $u$, $v$, $u'$ und $v'$ einzeln auf. Dann gilt $f'(x)=u'(x)\\cdot v(x)+u(x)\\cdot v'(x)$.","Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
-  [5,'D51','Kettenregel anwenden','Leite zuerst außen ab und lass die Klammer stehen. Multipliziere dann mit der Ableitung der Klammer.','Vergiss die Ableitung der Klammer nicht. Die Klammer selbst bleibt unverändert.']
+  [5,'D51','Kettenregel anwenden','Leite zuerst außen ab und lass die Klammer stehen. Multipliziere dann mit der Ableitung der Klammer.','Vergiss die Ableitung der Klammer nicht. Die Klammer selbst bleibt unverändert.'],
+  [2,'D95','Allgemeine Wurzeln ableiten','Schreibe jede Wurzel mithilfe der Potenzgesetze als Potenz: $\\sqrt[n]{x^m}=x^{\\frac{m}{n}}$. Dann gilt die Potenzregel wie immer.','Ziehe vom Exponenten $1$ ab, nicht vom Zähler: $\\frac{2}{3}-1=-\\frac{1}{3}$.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */
@@ -142,20 +143,39 @@ function d56(R,d,i){
   const hoch=a=>vor(a)+'x^{'+H+'}';
   if(!d){
     const a=i%2?R.int(2,14):R.f()<.5?R.int(1,4):R.int(1,14);
-    return {q:"Schreibe die Wurzel mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$ für $x>0$.\n"+S('f(x)='+vor(a)+W+'\\quad (x\\geq 0)'),
+    return {q:"Schreibe die Wurzel mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$.\n"+S('f(x)='+vor(a)+W+'\\quad (x>0)'),
       sol:[S('f(x)='+hoch(a)),S(F+(a===1?'':a+'\\cdot ')+H+'\\cdot x^{'+H+'-1}'),S(F+(a===2?'':a%2?'\\frac{'+a+'}{2}\\cdot ':a/2+'\\cdot ')+'x^{-'+H+'}'),S(F+halb(a))],giv:{a,b:0}};
   }
   if(d===1){
     const w=R.int(1,4),k=R.int(1,4),a=2*w*k,b=nz(R,9),s=w*w,B=[Math.sign(b),Math.abs(b)],zeig=Math.abs(b)===1?'x':Math.abs(b)+'x',v=b<0?'-':'+';
     if(a>16)return null;
-    return {q:"Leite die Funktion $f$ für $x>0$ ab. Nutze dazu die Potenzgesetze. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x\\geq 0)')+'\nStelle '+S('x='+s),
+    return {q:"Leite die Funktion $f$ ab. Nutze dazu die Potenzgesetze. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x>0)')+'\nStelle '+S('x='+s),
       sol:[S('f(x)='+hoch(a)+v+zeig),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+v+B[1]),S(F+halb(a)+v+B[1]),S("f'("+s+')=\\dfrac{'+a/2+'}{\\sqrt{'+s+'}}'+v+B[1]),S("f'("+s+')='+k+v+B[1]+'='+(k+b))],giv:{a,b,s}};
   }
   const a=2*R.int(1,4)+(i%2?0:R.int(0,1)),b=i%2?R.int(1,9):0,z=b?'+'+vor(b)+'x':'',f=x=>a*Math.sqrt(x)+b*x;
   const sek=x=>S('\\dfrac{f('+komma(x)+')-f(0)}{'+komma(x)+'}=\\dfrac{'+komma(f(x))+'}{'+komma(x)+'}='+komma(f(x)/x));
-  return {q:"Bestimme $f'(x)$ für $x>0$. Berechne die Sekantensteigungen zwischen $0$ und $0{,}01$ sowie zwischen $0$ und $0{,}0001$. Erkläre damit, warum es an der Stelle $0$ keine Ableitung gibt.\n"+S('f(x)='+a+W+z+'\\quad (x\\geq 0)'),
+  return {q:"Die Funktion $f$ hat auch an der Stelle $0$ einen Funktionswert. Bestimme $f'(x)$ für $x>0$. Berechne die Sekantensteigungen zwischen $0$ und $0{,}01$ sowie zwischen $0$ und $0{,}0001$. Erkläre damit, warum es an der Stelle $0$ trotzdem keine Ableitung gibt.\n"+S('f(x)='+a+W+z+'\\quad (x\\geq 0)'),
     sol:[S('f(x)='+hoch(a)+z),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+(b?'+'+b:'')),S(F+halb(a)+(b?'+'+b:'')),sek(.01),sek(.0001),
       'Die Sekantensteigungen wachsen immer weiter und nähern sich keiner Zahl. Deshalb gibt es an der Stelle $0$ keine Ableitung.'],giv:{a,b},graph:{art:'wurzel',a,b}};
+}
+/* ---- D95 · Allgemeine Wurzeln, immer x > 0 ---- */
+const wz=(n,m)=>'\\sqrt'+(n===2?'':'['+n+']')+'{'+pot(m)+'}';                          // n-te Wurzel aus x^m
+const ho=(n,m)=>'x^{'+(m<0?'-':'')+'\\frac{'+Math.abs(m)+'}{'+n+'}}';                    // x^(m/n)
+const REST='\\quad (x>0)';
+function d95(R,d,i){
+  if(d===2){
+    const n=R.int(3,5),m=R.int(2,n-1),k=R.int(1,3),a=n*k,b=nz(R,6),B=Math.abs(b),v=b<0?'-':'+',w=b<0?'+':'-';
+    if(ggt(m,n)>1||n===5&&m===3)return null;
+    return {q:'Leite die Funktion $f$ ab. Nutze dazu die Potenzgesetze. Schreibe das Ergebnis wieder mit Wurzeln.\n'+S('f(x)='+a+wz(n,m)+v+'\\dfrac{'+B+'}{'+W+'}'+REST),
+      sol:[S('f(x)='+a+ho(n,m)+v+vor(B)+ho(2,-1)),S(F+a+'\\cdot \\frac{'+m+'}{'+n+'}\\cdot x^{\\frac{'+m+'}{'+n+'}-1}'+w+(B===1?'':B+'\\cdot ')+H+'\\cdot x^{-'+H+'-1}'),
+        S(F+k*m+ho(n,m-n)+w+(B===2?'':B%2?'\\frac{'+B+'}{2}':B/2)+ho(2,-3)),S(F+'\\dfrac{'+k*m+'}{'+wz(n,n-m)+'}'+w+'\\dfrac{'+(B%2?B:B/2)+'}{'+(B%2?'2\\cdot ':'')+wz(2,3)+'}')],giv:{a,n,m,b}};
+  }
+  // Basis: Wurzel aus x, jede zweite mit passendem Vorfaktor. Standard: Wurzel aus einer Potenz, jede dritte mit Exponent über 1.
+  const n=d?R.int(3,7):i%2?R.int(3,5):R.int(3,9),a=d||i%2===0?1:n*R.int(1,3),m=!d?1:i%3===2?n+R.int(1,3):R.int(2,n-1),A=a===1?'':a+'\\cdot ',c=a*m;
+  if(ggt(m,n)>1||n===5&&m===3)return null;                                           // fünfte Wurzel aus x³ ist das Beispiel im Fenster „Potenzgesetze“
+  const z=a>1?c/n:'\\frac{'+m+'}{'+n+'}',r=n-m,ende=r>0?'\\dfrac{'+(a>1?c/n:m)+'}{'+(a>1?'':n+'\\cdot ')+wz(n,r)+'}':'\\dfrac{'+m+'}{'+n+'}\\cdot '+wz(n,-r);
+  return {q:(d?'Leite die Funktion $f$ ab. Nutze dazu die Potenzgesetze. Schreibe das Ergebnis wieder mit einer Wurzel.':"Schreibe die Wurzel mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$.")+'\n'+S('f(x)='+vor(a)+wz(n,m)+REST),
+    sol:[S('f(x)='+vor(a)+ho(n,m)),S(F+A+'\\frac{'+m+'}{'+n+'}\\cdot x^{\\frac{'+m+'}{'+n+'}-1}'),S(F+(z===1?'':z+'\\cdot ')+ho(n,-r)),S(F+ende)],giv:{a,n,m}};
 }
 /* ---- D03 · Sekantensteigung ablesen (Bild auf dem Blatt) ---- */
 const kl=v=>v<0?'('+komma(v)+')':komma(v);                 // negative Zahlen in Klammern
@@ -439,7 +459,7 @@ function d51(R,d){
   return {q:"Bestimme $f'(x)$ mit der Kettenregel. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+hoch(t,n))+', Stelle '+S('x='+s),
     sol:[...weg(t,n,(v<0?'-':'')+b),S(F+K+hoch(t,n-1)),S("f'("+s+')='+K+hoch(mit('\\cdot '+s),n-1)),S("f'("+s+')='+K+kl(w)+'^{'+(n-1)+'}='+k*w**(n-1)),`An der Stelle ${S(s)} ist die Steigung ${S(k*w**(n-1))}.`],giv:{}};
 }
-const BAU={D48:d48,D49:d49,D51:d51,D63:d63,D65:d65,D66:d66,D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56};
+const BAU={D48:d48,D49:d49,D51:d51,D63:d63,D65:d65,D66:d66,D24:d24,D25:d25,D26:d26,D03:d03,D04:d04,D12:d12,D16:d16,D41:d41,D35:d35,D37:d37,D38:d38,D39:d39,D56:d56,D95:d95};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}
