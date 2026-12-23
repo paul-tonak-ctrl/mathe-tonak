@@ -11,7 +11,7 @@ let st={d:0,tr:false};
 /*@include themen/lgs/skizzen.js*/
 const bild=(t,fertig)=>t.graph?picture(t,fertig):'';
 return {
-  slug:'lgs',titel:'Lineare Gleichungssysteme',
+  slug:'lgs',zuerst:['B1','B3','C3','D1','E4'],titel:'Lineare Gleichungssysteme',
   typen:MT.types.map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern,stufen:[0,1,2]})),
   beispiel(id,d,tr,zufall){
     st={d,tr};

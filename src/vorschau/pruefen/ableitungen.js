@@ -8,7 +8,7 @@ let st={d:0};
 /*@include themen/ableitungen/kasten.js*/
 /*@include shared/kasten.js*/
 return {
-  slug:'ableitungen',titel:'Ableitungen',ohneTr:true,
+  slug:'ableitungen',zuerst:['D03','D38','D24','D63','D48'],titel:'Ableitungen',ohneTr:true,
   typen:MT.types.map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern,stufen:[0,1,2]})),
   beispiel(id,d,tr,zufall){
     st={d};

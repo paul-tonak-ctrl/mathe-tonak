@@ -8,7 +8,7 @@ let st={d:0};
 /*@include themen/lineare-funktionen/kasten.js*/
 /*@include shared/kasten.js*/
 return {
-  slug:'lineare-funktionen',titel:'Lineare Funktionen',ohneTr:true,
+  slug:'lineare-funktionen',zuerst:['LF12','LF39','LF47','LF55','LF74'],titel:'Lineare Funktionen',ohneTr:true,
   typen:MT.types.map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern,stufen:[0,1,2]})),
   beispiel(id,d,tr,zufall){
     st={d};

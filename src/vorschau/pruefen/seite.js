@@ -1,7 +1,9 @@
 /* Prüfbereich: Liste, Bewertung und Speichern.
    Ein Eintrag je Aufgabentyp und Stufe, Sammlung „bewertungen“, Schlüssel <slug>_<typ>_<stufe 0–2>:
    Was für alle Stufen gilt, steht unter <slug>_<typ>_alle (nur die Notiz, das Urteil bekommt jede Stufe einzeln).
-   { thema, typ, name, stufe, urteil: 'gut' | 'ueber' | '', notiz, erledigt, spur, beispiel: { zufall, tr }, am }
+   { thema, typ, name, stufe, urteil: 'gut' | 'ueber' | '', notiz, geltung, erledigt, spur, beispiel: { zufall, tr }, am }
+   geltung sagt, wofür die Notiz gilt: 'aufgabe' (oder leer), 'thema' = ähnliche Aufgaben im Thema, 'alle' = alle Themen.
+   Unter <slug>_<typ>_alle steht auch zuerst: true | false, wenn Paul die Auswahl „Zuerst prüfen“ geändert hat.
    „Passt“ an einer geänderten Aufgabe schiebt die alte Notiz nach „erledigt“. In „notiz“ steht also nur, was noch zu tun ist.
    Als Claude-Seite liegt das in der Datenbank der Seite. Lokal (node serve.js) nur im Browser, zum Ausprobieren. */
 const STUFEN=['Basis','Standard','Experte'],WORT={gut:'passt',ueber:'ändern'};
@@ -25,10 +27,14 @@ const geaendert=(t,y,d)=>{const e=daten[key(t,y,d)];return !!(e?.urteil&&e.spur!
 const stand=(t,y,d)=>daten[key(t,y,d)]?.urteil||'offen';
 /* Zwei Bereiche (Paul, 22.12.2026): „neu“ = noch nie angesehen, „alt“ = schon bewertet, auch wenn bisher nur eine Notiz da ist.
    Zuerst kommen nur die neuen. Geänderte Aufgaben sieht Paul erst danach unter „Schon bewertet“ wieder. */
-let fach='neu';
+let fach='zuerst';
+/* „Zuerst prüfen“ (Paul, 23.12.2026): je Thema fünf verschiedene Typen. Ihr Feedback wird danach auf die übrigen übertragen. */
+const zuerst=(t,y)=>daten[key(t,y,'alle')]?.zuerst??t.zuerst.includes(y.id);
+const GELTUNG=[['aufgabe','Nur diese Aufgabe'],['thema','Ähnliche im Thema'],['alle','Alle Themen']],gewaehlt={};
+const geltung=()=>gewaehlt[hier()]||daten[hier()]?.geltung||'aufgabe';
 const gesehen=(t,y,d)=>stand(t,y,d)!=='offen'||[d,'alle'].some(i=>!!daten[key(t,y,i)]?.notiz?.trim());
 const nochmal=(t,y,d)=>gesehen(t,y,d)&&(stand(t,y,d)==='offen'||geaendert(t,y,d));
-const zuPruefen=(t,y,d)=>fach==='neu'?!gesehen(t,y,d):nochmal(t,y,d);
+const zuPruefen=(t,y,d)=>fach==='alt'?nochmal(t,y,d):!gesehen(t,y,d);
 const geradeBewertet=new Set();   // bleiben über „Zurück“ erreichbar, solange die Seite offen ist
 const frisch=new Set();   // Notizen, die seit dem Öffnen der Aufgabe geschrieben wurden
 
@@ -62,17 +68,18 @@ const F=['fThema','fBereich','fStand','fKern'];
 /* Stufen dieses Typs, die zum Bereich („neu“ oder „alt“) und zu den Filtern gehören */
 function treffer(t,y){
   const s=fach==='alt'?$('fStand').value:'',k=$('fKern').value,b=$('fBereich').value;
-  if(b&&y.bereich!==b||k&&!!+k!==!!y.kern||s==='notiz'&&!notizZu(t,y))return [];
-  return stufen(y).filter(d=>gesehen(t,y,d)===(fach==='alt')&&(!s||s==='notiz'||(s==='neu'?nochmal(t,y,d):stand(t,y,d)===s)));
+  if(b&&y.bereich!==b||k&&!!+k!==!!y.kern||s==='notiz'&&!notizZu(t,y)||fach==='zuerst'&&!zuerst(t,y))return [];
+  return stufen(y).filter(d=>(fach==='zuerst'||gesehen(t,y,d)===(fach==='alt'))&&(!s||s==='notiz'||(s==='neu'?nochmal(t,y,d):stand(t,y,d)===s)));
 }
 const offene=t=>t.typen.flatMap(y=>treffer(t,y).filter(d=>zuPruefen(t,y,d)).map(d=>({typ:y,d})));
 function liste(){
   const t=lage.thema,alle=t.typen.flatMap(y=>stufen(y).map(d=>[y,d])),n=alle.filter(([y,d])=>gesehen(t,y,d)).length,wieder=alle.filter(([y,d])=>nochmal(t,y,d)).length;
   if(bereit)$('stand').textContent=`${n} von ${alle.length} Stufen einmal bewertet`;
   $('balken').style.width=100*n/alle.length+'%';
-  $('fach').innerHTML=[['neu','Noch offen',alle.length-n],['alt','Schon bewertet',n]].map(([f,s,z])=>`<button type="button" data-f="${f}" aria-pressed="${f===fach}">${s}${bereit?` (${z})`:''}</button>`).join('');
-  $('lStand').hidden=fach==='neu';
-  $('los').disabled=!bereit;$('los').textContent=fach==='neu'?'Nächste neue Aufgabe':`Geänderte noch einmal ansehen${bereit?` (${wieder})`:''}`;
+  const vorn=alle.filter(([y,d])=>zuerst(t,y)&&!gesehen(t,y,d)).length;
+  $('fach').innerHTML=[['zuerst','Zuerst prüfen',vorn],['neu','Noch offen',alle.length-n],['alt','Schon bewertet',n]].map(([f,s,z])=>`<button type="button" data-f="${f}" aria-pressed="${f===fach}">${s}${bereit?` (${z})`:''}</button>`).join('');
+  $('lStand').hidden=fach!=='alt';
+  $('los').disabled=!bereit;$('los').textContent=fach!=='alt'?'Nächste neue Aufgabe':`Geänderte noch einmal ansehen${bereit?` (${wieder})`:''}`;
   let h='',b='';
   for(const y of t.typen){
     const ds=treffer(t,y);if(!ds.length)continue;
@@ -102,6 +109,8 @@ function urteilZeigen(){
   $('alt').hidden=!geaendert(t,y,d);
   $('stufen').innerHTML=STUFEN.map((s,i)=>`<button type="button" data-d="${i}"${stufen(y).includes(i)?'':' disabled'} aria-pressed="${i===d}">${s}${{gut:' ✓',ueber:' !'}[stand(t,y,i)]||''}</button>`).join('');
   if(gezeigt!==hier()||document.activeElement!==$('notiz'))$('notiz').value=e?.notiz||'';
+  $('geltung').innerHTML=GELTUNG.map(([g,s])=>`<button type="button" data-g="${g}" aria-pressed="${g===geltung()}">${s}</button>`).join('');
+  $('vorn').setAttribute('aria-pressed',zuerst(t,y));$('vorn').textContent=zuerst(t,y)?'★ Wird zuerst geprüft':'☆ Zuerst prüfen';
   gezeigt=hier();knopf();
 }
 /* Rechter Knopf: erst „Ändern“ (öffnet die Notiz), dann „Speichern und weiter“ */
@@ -129,12 +138,12 @@ function oeffne(neu){
 }
 function zurListe(){notizFertig();document.body.classList.remove('zeigt-typ');if(location.hash)history.replaceState(null,'',location.pathname+location.search);liste();$('liste').querySelector('[aria-current=true]')?.scrollIntoView({block:'center'})}
 /* Reihenfolge: alle Stufen eines Typs, dann der nächste Typ der gefilterten Liste */
-function reihe(){const t=lage.thema;return t.typen.flatMap(y=>{const m=treffer(t,y);return stufen(y).filter(d=>m.includes(d)||y===lage.typ&&d===lage.d||geradeBewertet.has(key(t,y,d))).map(d=>({typ:y,d}))})}
+function reihe(){const t=lage.thema;return t.typen.flatMap(y=>{const m=treffer(t,y);return stufen(y).filter(d=>m.includes(d)||y===lage.typ&&d===lage.d||fach!=='zuerst'&&geradeBewertet.has(key(t,y,d))).map(d=>({typ:y,d}))})}
 const gefiltert=()=>$('fBereich').value||$('fKern').value||fach==='alt'&&$('fStand').value;
-const schluss=()=>gefiltert()?'In dieser Auswahl ist nichts mehr offen.':fach==='neu'?'Geschafft, du hast alle Aufgaben einmal bewertet. Geänderte findest du unter „Schon bewertet“.':'Es gibt keine geänderten Aufgaben mehr.';
+const schluss=()=>fach==='zuerst'&&!gefiltert()?'Geschafft. Sag Claude jetzt „Arbeite die Liste ab“, damit dein Feedback in die übrigen Aufgaben kommt.':gefiltert()?'In dieser Auswahl ist nichts mehr offen.':fach==='neu'?'Geschafft, du hast alle Aufgaben einmal bewertet. Geänderte findest du unter „Schon bewertet“.':'Es gibt keine geänderten Aufgaben mehr.';
 /* Ist ein Thema durch und kein Filter gesetzt, geht es im nächsten Thema weiter */
 function naechstesThema(){
-  if(gefiltert())return false;
+  if(gefiltert()||fach==='zuerst')return false;
   const i=THEMEN_PRUEFEN.indexOf(lage.thema);
   for(const t of THEMEN_PRUEFEN.slice(i+1).concat(THEMEN_PRUEFEN.slice(0,i))){const p=offene(t)[0];if(p){zumThema(t);oeffne(p);return true}}
   return false;
@@ -154,7 +163,7 @@ function bewerte(u){
   for(const i of ds)setze(t,y,i,{urteil:u,spur:spur(t,y,i),beispiel:{zufall:lage.zufall,tr:lage.tr}}),geradeBewertet.add(key(t,y,i));
   if(u==='gut'&&anders){
     const passt=stufen(y).every(i=>stand(t,y,i)==='gut'&&!geaendert(t,y,i));
-    for(const i of [...ds,...passt?['alle']:[]]){const e=daten[key(t,y,i)];if(e?.notiz?.trim()&&!frisch.has(key(t,y,i)))setze(t,y,i,{notiz:'',erledigt:e.notiz})}
+    for(const i of [...ds,...passt?['alle']:[]]){const e=daten[key(t,y,i)];if(e?.notiz?.trim()&&!frisch.has(key(t,y,i)))setze(t,y,i,{notiz:'',geltung:'',erledigt:e.notiz}),delete gewaehlt[key(t,y,i)]}
   }
   const satz=wer+(u==='gut'?' passt.':' wird geändert.'),weiter=schritt(1,true);
   if(!weiter){frisch.clear();gezeigt='';urteilZeigen();liste()}
@@ -163,7 +172,7 @@ function bewerte(u){
 let uhr=0;
 function notizFertig(){
   clearTimeout(uhr);if(!uhr)return;uhr=0;
-  const {thema:t,typ:y,alle}=lage,d=alle?'alle':lage.d;setze(t,y,d,{notiz:$('notiz').value,beispiel:daten[hier()]?.beispiel||{zufall:lage.zufall,tr:lage.tr}});liste();
+  const {thema:t,typ:y,alle}=lage,d=alle?'alle':lage.d;setze(t,y,d,{notiz:$('notiz').value,geltung:geltung(),beispiel:daten[hier()]?.beispiel||{zufall:lage.zufall,tr:lage.tr}});liste();
 }
 $('notiz').oninput=()=>{frisch.add(hier());knopf();clearTimeout(uhr);uhr=setTimeout(()=>{notizFertig();$('meld').textContent='Notiz gespeichert.'},900)};
 /* Tastatur am Handy: „Fertig“ oder ein Wisch außerhalb des Notizfelds schließt sie */
@@ -172,6 +181,12 @@ $('notiz').onfocus=()=>tippt(true);$('notiz').onblur=()=>{notizFertig();tippt(fa
 $('fertig').onpointerdown=e=>e.preventDefault();$('fertig').onclick=()=>{const n=notiert();$('notiz').blur();if(n)bewerte('ueber')};
 document.addEventListener('touchmove',e=>{if(e.target!==$('notiz')&&document.activeElement===$('notiz'))$('notiz').blur()},{passive:true});
 $('gilt').onclick=e=>{const b=e.target.closest('button');if(!b)return;notizFertig();lage.alle=b.dataset.i==='1';$('meld').textContent='';urteilZeigen()};
+/* Wofür die Notiz gilt. Ohne Notiz wird die Wahl nur gemerkt und mit ihr gespeichert */
+$('geltung').onpointerdown=e=>e.preventDefault();   // Tastatur bleibt offen
+$('geltung').onclick=e=>{const b=e.target.closest('button');if(!b)return;gewaehlt[hier()]=b.dataset.g;
+  if(uhr)notizFertig();else if(bereit&&daten[hier()]?.notiz?.trim())setze(lage.thema,lage.typ,lage.alle?'alle':lage.d,{geltung:b.dataset.g});
+  urteilZeigen()};
+$('vorn').onclick=()=>{if(!bereit)return;notizFertig();setze(lage.thema,lage.typ,'alle',{zuerst:!zuerst(lage.thema,lage.typ)});urteilZeigen();liste()};
 addEventListener('pagehide',notizFertig);document.addEventListener('visibilitychange',()=>{if(document.hidden)notizFertig()});
 $('gut').onclick=()=>bewerte('gut');$('ueber').onclick=()=>{
   if(notiert())return bewerte('ueber');
@@ -184,7 +199,7 @@ $('fach').onclick=e=>{const b=e.target.closest('button');if(!b)return;notizFerti
 $('frisch').onclick=()=>{lage.zufall=zufall();beispiel()};
 $('tr').onclick=()=>zeige({tr:!lage.tr,zufall:lage.zufall});
 $('stufen').onclick=e=>{const b=e.target.closest('button');if(b)zeige({d:+b.dataset.d})};
-$('liste').onclick=e=>{const b=e.target.closest('.z');if(b){$('meld').textContent='';const y=lage.thema.typen.find(y=>y.id===b.dataset.id);oeffne({typ:y,d:treffer(lage.thema,y)[0]??0})}};
+$('liste').onclick=e=>{const b=e.target.closest('.z');if(b){$('meld').textContent='';const y=lage.thema.typen.find(y=>y.id===b.dataset.id);const m=treffer(lage.thema,y);oeffne({typ:y,d:(fach==='zuerst'?m.find(d=>!gesehen(lage.thema,y,d)):undefined)??m[0]??0})}};
 $('zurListe').onclick=zurListe;
 function bereiche(){$('fBereich').innerHTML='<option value="">Alle</option>'+[...new Set(lage.thema.typen.map(y=>y.bereich))].map(b=>`<option>${esc(b)}</option>`).join('');$('lKern').hidden=lage.thema.typen.every(y=>y.kern===undefined)}
 $('fThema').innerHTML=THEMEN_PRUEFEN.map((t,i)=>`<option value="${i}">${esc(t.titel)}</option>`).join('');
@@ -196,6 +211,7 @@ function geladen(neu){
   const erst=!bereit,alt=daten;daten=neu;bereit=true;$('notiz').disabled=false;
   for(const [k,e] of Object.entries(entwuerfe()))if(!daten[k]||e.am>daten[k].am){daten[k]=e;if(erst||!laeuft[k])sichere(k)}else entwurf(k);
   for(const k in alt)if(laeuft[k])daten[k]=alt[k];
+  if(erst&&!offene(lage.thema).length)fach='neu';
   const p=erst&&!document.body.classList.contains('zeigt-typ')&&offene(lage.thema)[0];
   if(p)zeige(p);else{liste();urteilZeigen()}
 }

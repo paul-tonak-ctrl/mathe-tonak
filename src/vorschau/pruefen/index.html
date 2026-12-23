@@ -45,7 +45,7 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 #gut{color:var(--gut);border-color:currentColor}#ueber{color:var(--rot);border-color:currentColor}
 #gut[aria-pressed=true]{background:var(--gutv);color:#fff}#ueber[aria-pressed=true]{background:var(--rotv);color:#fff}
 .system{display:grid;grid-template-columns:2em 1fr;align-items:baseline}
-.kopf+.gilt{margin-top:6px}.gilt{display:flex;margin-bottom:8px}.gilt button{flex:1;min-height:44px;font-weight:400;padding:0 6px;border-radius:0}.gilt button:first-child{border-radius:8px 0 0 8px}.gilt button+button{border-left:0;border-radius:0 8px 8px 0}.gilt button[aria-pressed=true]{background:var(--flaeche);font-weight:700;box-shadow:inset 0 -3px var(--blau)}
+.kopf+.gilt{margin-top:6px}.gilt{display:flex;margin-bottom:8px}.gilt button{flex:1;min-height:44px;font-weight:400;padding:0 6px;border-radius:0}.gilt button:first-child{border-radius:8px 0 0 8px}.gilt button+button{border-left:0}.gilt button:last-child{border-radius:0 8px 8px 0}#fach button,#geltung button{line-height:1.25;font-size:.92rem}#geltung{margin:4px 0 0}#vorn{margin-top:10px}.gilt button[aria-pressed=true]{background:var(--flaeche);font-weight:700;box-shadow:inset 0 -3px var(--blau)}
 #fertig{display:none;width:100%;background:var(--voll);border-color:var(--voll);color:#fff}
 @media(max-width:899px){.tippt #fertig{display:block}.tippt #knoepfe,.tippt #meld{display:none}}
 #meld:empty{display:none}#meld{font-size:.9rem;color:var(--leise);margin:0 0 6px}
@@ -74,12 +74,14 @@ label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-h
 <main class="rechts">
   <button type="button" id="zurListe" style="margin-top:12px">Zur Liste</button>
   <div style="margin-top:14px"><h2 id="name" tabindex="-1"></h2><p class="unter" id="wo"></p><p class="geaendert" id="alt" hidden>Die Aufgabe wurde seit deiner Bewertung geändert. Ist es jetzt richtig, tippe auf „Passt“.</p></div>
+  <button type="button" id="vorn" aria-pressed="false"></button>
   <div class="wahl drei" id="stufen" role="group" aria-label="Stufe"></div>
   <div class="blatt"><section class="papier"><h3>Aufgabe</h3><div id="aufgabe"></div></section><section class="papier"><h3>Lösung</h3><div class="loes" id="loesung"></div></section></div>
   <div class="wahl"><button type="button" id="frisch">Neues Beispiel</button><button type="button" id="tr" aria-pressed="false">Mit Taschenrechner</button></div>
   <details id="dSkizze"><summary>Skizze aus der Hilfe</summary><div class="papier" id="skizze"></div></details>
   <div class="info"><h3>So gehst du vor</h3><ol id="kasten"></ol><p><b>Tipp:</b> <span id="tipp"></span></p><p><b>Achtung:</b> <span id="achtung"></span></p></div>
   <label class="no" for="notiz">Notiz zu <span id="notizZu"></span></label>
+  <p class="unter" id="gZu">Die Notiz gilt für:</p><div class="gilt" id="geltung" role="group" aria-labelledby="gZu"></div>
   <textarea id="notiz" disabled placeholder="Zum Einsprechen das Mikrofon auf der Tastatur antippen"></textarea>
   <p class="unter" id="auch"></p>
   <div class="fuss"><button type="button" id="vor">Zurück</button><button type="button" id="weiter">Weiter</button></div>

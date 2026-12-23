@@ -11,7 +11,7 @@ for(const t of MT.types)if(!KASTEN[t.id])KASTEN[t.id]=[t.tip,t.method];
 /*@include themen/exponential/skizzen.js*/
 const bild=(t,fertig)=>tableHTML(t,fertig)+(t.graph?figure(t,fertig).svg:'');
 return {
-  slug:'exponential',titel:'Exponentialfunktionen',
+  slug:'exponential',zuerst:['A05','E01','C08','F08','G07'],titel:'Exponentialfunktionen',
   typen:MT.types.slice().sort((a,b)=>a.block-b.block).map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern,stufen:t.nurExperte?[2]:[0,1,2]})),
   beispiel(id,d,tr,zufall){
     st={d,tr};
