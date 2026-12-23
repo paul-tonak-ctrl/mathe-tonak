@@ -123,7 +123,10 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **x ist die Zeit** in Stunden, Tagen oder Jahren, nie „Schritte“ oder „Einheiten“ (Paul, 23.12.2026, Exponentialfunktionen). Die Lösung endet mit einem ganzen Satz: „Die Masse nimmt pro Stunde um 20 % ab.“
 - **Kästen konkret und mathematisch sauber:** Formel statt Umschreibung (b = y₂/y₁ statt „rechter durch linken“), nie „halber Exponent“, sondern Dezimalzahl als Bruch und dann als Wurzel schreiben (Paul, 23.12.2026).
 - Exponentialfunktionen, Bereich „Prozent und Wachstum“: immer **„Wachstumsfaktor“**, nie nur „Faktor“, auch bei Abnahme (Paul, 22.12.2026).
-- Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“.
+- Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“. Beim ersten Auftreten „Scheitelpunkt S“, nie nur „S“ (Paul, 23.12.2026, alle Themen).
+- Immer **„Symmetrieachse“**, nie nur „Achse“, und „Schnittpunkt mit der y-Achse“ und „Nullstellen“ statt „Achsenschnitte“ (Paul, 23.12.2026, alle Themen).
+- **Abstand** immer als x₂ − x₁ berechnen („Berechne den Abstand der beiden Stellen: x₂ − x₁“), nie „größere Zahl minus kleinere Zahl“. Bei Zeiten t₂ − t₁ (Paul, 23.12.2026, alle Themen).
+- „Achtung“ sagt etwas Neues und wiederholt nicht den Kasten „So gehst du vor“ (Paul, 23.12.2026).
 - **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
 - Über dem Blatt erklärt „y oder f(x): Was ist der Unterschied?“ (`shared/y-oder-f.html`), dass beides dasselbe ist. Kommt auf dem Blatt y vor, steht es auch im Kasten.
 - **Kasten „So gehst du vor“** ist bei Basis und Standard am Anfang an, bei Experte aus, in allen Themen (Paul, 23.12.2026). Das Häkchen wird für Experte getrennt gemerkt (`MTC.kasten`).

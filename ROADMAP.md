@@ -15,6 +15,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 ## 1. Themen und Material
 
 - [x] **Recherche-Ablage für alle Themen** (22.12.2026) · lokal in `material/recherchen/`, Anleitung dort in `README.md`: Masterprompt 1.3, Prüfung und Übernahme neuer Kataloge, Gesamtmatrix mit 405 Lernzielen aus fünf Themen, Grundlage für Sequenzen
+- [x] Quadratische Funktionen: Notizen zu den fünf Typen aus „Zuerst prüfen“ (C10, E07, F06, G04, H06) und zu D05 umgesetzt, auf ähnliche Aufgaben übertragen (23.12.2026)
+- [ ] **(P)** Quadratische Funktionen: geänderte Aufgaben noch einmal ansehen, dann die übrigen Kerntypen im Prüfbereich
 - [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
 - [x] **Kernthemen für Exponentialfunktionen** (Paul, 22.12.2026): 31 Kerntypen, 57 Zusatz
 - [ ] **(P)** Exponentialfunktionen auf der privaten Prüfseite durchsehen, danach „Arbeite die Liste ab“

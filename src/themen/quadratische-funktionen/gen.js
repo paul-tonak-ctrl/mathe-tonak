@@ -26,36 +26,36 @@ add(1,'A05','Parabeln der Form ax² zeichnen','Der Scheitelpunkt ist $S(0|0)$. N
 add(3,'A06','Änderungen vergleichen','Gehe in gleich großen Schritten nach rechts.','Ziehe jeweils den vorigen Wert ab. Vergleiche die Zuwächse.','Nur bei der Geraden ist der Zuwachs konstant.');
 add(3,'A08','Funktionswerte','Ersetze jedes $x$ durch die gegebene Zahl.','Rechne erst die Klammer, dann das Quadrat, dann den Rest.','Negative Zahlen vor dem Quadrieren einklammern.');
 add(3,'A09','Punktprobe','Setze die erste Koordinate für $x$ ein.','Vergleiche das Ergebnis mit der zweiten Koordinate.','Prüfe jeden Punkt einzeln.');
-add(1,'A10','Wertetabelle einer Parabel','Wo liegt der Scheitelpunkt?','Berechne die Werte auf einer Seite und nutze die Spiegelung.','Gleiche Höhe bedeutet gleichen Abstand von der Achse.');
+add(1,'A10','Wertetabelle einer Parabel','Wo liegt der Scheitelpunkt?','Berechne die Werte auf einer Seite und nutze die Spiegelung.','Gleiche Höhe bedeutet gleichen Abstand von der Symmetrieachse.');
 add(2,'B01','Nach oben oder unten','Vergleiche die Zahlen außerhalb des Quadrats.','Ziehe die alte Höhe von der neuen ab.','Auch zwei negative Höhen können einen positiven Unterschied haben.');
 add(2,'B02','Nach links oder rechts','Wann wird die Klammer null?','Setze die Klammer gleich null. Die Lösung ist der $x$-Wert des Scheitelpunkts.','Ein Plus in der Klammer verschiebt nach links.');
 add(2,'B03','Öffnung und Breite','Vergleiche zuerst die Beträge der Faktoren.','Der größere Betrag macht die Parabel schmaler. Dann prüfe die Vorzeichen.','Ein negatives Vorzeichen dreht die Öffnung um.');
 add(2,'B05','Veränderungen beschreiben','Beginne bei der Normalparabel.','Betrachte zuerst den Faktor und dann die beiden Verschiebungen.','Eine spätere Spiegelung ändert auch die Höhe.');
 add(2,'B06','Vom Text zur Funktionsgleichung','Wo liegt der neue Scheitelpunkt?','Setze den Faktor und die Verschiebung in $a(x-d)^2+e$ ein.','Bei abschließender Spiegelung wechselt auch das Vorzeichen von $e$.');
-add(3,'B07','Scheitelpunkt und Achse','Setze den Inhalt der Klammer null.','Lies die Höhe ab und schreibe $S(d|e)$ und $x=d$ auf.','Die Achse ist eine senkrechte Gerade.');
+add(3,'B07','Scheitelpunkt und Symmetrieachse','Setze den Inhalt der Klammer null.','Lies die Höhe ab und schreibe $S(d|e)$ und $x=d$ auf.','Die Symmetrieachse ist eine senkrechte Gerade.');
 add(1,'B09','Mit Wertetabelle zeichnen','Suche zuerst den Scheitelpunkt.','Wähle Stellen links und rechts davon, setze ein und zeichne die Punkte.','Verbinde die Punkte ohne Lineal.');
 add(1,'C01','Kennpunkte ablesen','Prüfe die Skala beider Achsen.','Lies den Scheitelpunkt und die Schnitte mit den Achsen ab.','Ein Punkt kann mehrere Rollen haben.');
-add(3,'C02','Spiegelpunkt','Wie weit liegt der Punkt von der Achse entfernt?','Gehe genauso weit auf die andere Seite. Die Höhe bleibt gleich.','Ein Punkt auf der Achse bleibt fest.');
-add(3,'C03','Achse aus zwei Punkten','Beide Punkte liegen auf derselben Höhe.','Bilde den Mittelwert der beiden verschiedenen x-Koordinaten.','Die Höhe des Scheitelpunkts ist dadurch noch nicht festgelegt.');
+add(3,'C02','Spiegelpunkt','Wie weit liegt der Punkt von der Symmetrieachse entfernt?','Gehe genauso weit auf die andere Seite. Die Höhe bleibt gleich.','Ein Punkt auf der Symmetrieachse bleibt fest.');
+add(3,'C03','Symmetrieachse aus zwei Punkten','Beide Punkte liegen auf derselben Höhe.','Bilde den Mittelwert der beiden verschiedenen x-Koordinaten.','Die Höhe des Scheitelpunkts ist dadurch noch nicht festgelegt.');
 add(5,'F01','Normalbreite ablesen','Lies den Scheitelpunkt ab.','Prüfe die Öffnung und setze $a=1$ oder $a=-1$ ein.','Achte auf halbe Einheiten.');
-add(5,'F06','Gleichung aus dem Graphen','Suche S und einen weiteren Gitterpunkt.','Teile den Höhenunterschied durch das Quadrat des waagerechten Abstands.','Der Abstand wird vom Scheitelpunkt aus gemessen.');
+add(5,'F06','Gleichung aus dem Graphen','Suche den Scheitelpunkt und einen zweiten Punkt, der genau auf dem Gitter liegt.','Stelle mit dem Scheitelpunkt die Scheitelpunktform auf. Setze dann den zweiten Punkt ein und löse nach $a$ auf.','In der Klammer dreht sich das Vorzeichen um: Zu $S(-7|2)$ gehört $(x+7)^2$.');
 add(3,'C04','Monotonie','Wo wechselt die Richtung?','Lies die Parabel von links nach rechts und beschränke die Intervalle auf $D$.','Bei Öffnung nach unten steigt die Parabel links vom Scheitelpunkt.');
 add(3,'C05','Definitions- und Wertebereich','Welche x-Werte sind erlaubt?','Bestimme die erreichbaren Höhen am Scheitelpunkt und an den Rändern.','Ein offener Randpunkt gehört nicht zum Intervall.');
 add(3,'C06','Extremwert','Suche den Scheitelpunkt.','Das Vorzeichen vor dem Quadrat entscheidet über Maximum oder Minimum.','Stelle und Wert sind zwei verschiedene Angaben.');
 add(3,'C08','Schnitt mit der y-Achse','Welche x-Koordinate hat jeder Punkt auf der y-Achse?','Prüfe, ob null erlaubt ist. Berechne dann $f(0)$.','Der Schnitt mit der y-Achse ist im Allgemeinen keine Nullstelle.');
 add(4,'C09','Stellen zu einem Funktionswert','Setze den Wert für $f(x)$ ein.','Forme zur normierten Gleichung um und verwende die pq-Formel.','Prüfe beide Stellen auf Zulässigkeit.');
-add(3,'C10','Eigenschaften verbinden','Suche den Scheitelpunkt und die Öffnung.','Ergänze Achse, Achsenschnitte und erreichbare Höhen, soweit verlangt.','Rechne jeden Achsenschnitt einzeln nach.');
+add(3,'C10','Eigenschaften verbinden','Suche den Scheitelpunkt und die Öffnung.','Gib den Scheitelpunkt, die Symmetrieachse und die Öffnung an. Berechne dann die Schnittpunkte mit den Achsen, soweit verlangt.','Die Symmetrieachse ist eine Gerade. Schreibe deshalb $x=3$ und nicht nur $3$.');
 add(5,'D02','Ausmultiplizieren','Löse zuerst das Quadrat mit der binomischen Formel auf.','Verteile den Vorfaktor auf alle Glieder und fasse zusammen.','Vergiss das gemischte Glied nicht.');
 add(4,'E01','Anzahl der Nullstellen','Liegt der Scheitelpunkt über, unter oder auf der gesuchten Höhe?','Prüfe dann, ob die Parabel nach oben oder nach unten geöffnet ist.','Berührt die Parabel die x-Achse nur, ist das eine Nullstelle.');
 add(4,'E02','Nullstellen prüfen','Setze die vermutete Nullstelle ein.','Vergleiche das Ergebnis mit null und kontrolliere gegebenenfalls die zweite Stelle.','Gerundete Zahlen können einen kleinen Rest lassen.');
-add(4,'E07','pq-Formel','Bringe alles auf eine Seite.','Teile durch den Faktor vor $x^2$ und setze $p$ und $q$ mit Vorzeichen ein.','Eine negative Zahl unter der Wurzel bedeutet keine reelle Lösung.');
+add(4,'E07','pq-Formel','Bringe alles auf eine Seite.','Teile durch den Faktor vor $x^2$ und setze $p$ und $q$ mit Vorzeichen ein.','Steht unter der Wurzel $0$, gibt es nur eine Lösung. Steht dort eine negative Zahl, gibt es keine reelle Lösung.');
 add(4,'E13','Grafisch lösen','Zeichne die gesuchte Höhe als waagerechte Gerade ein.','Lies die Stellen unter den Schnittpunkten ab.','Gesucht sind die x-Koordinaten.');
 add(5,'F02','Faktor aus einem Punkt','Setze beide Koordinaten ein.','Teile die Höhe durch das Quadrat der Stelle, sofern diese nicht null ist.','Bei $x=0$ musst du die Bedingung gesondert prüfen.');
 add(5,'F05','Scheitelpunkt und Punkt','Setze die Koordinaten des Scheitelpunkts in die Scheitelpunktform ein.','Setze dann den weiteren Punkt ein und löse nach $a$ auf.','Ziehe zuerst die Höhe des Scheitelpunkts ab.');
 add(6,'G01','Schnitte ablesen','Suche Stellen mit gleicher Höhe.','Lies an jeder Begegnung beide Koordinaten ab.','Berücksichtige die Skalierung.');
 add(6,'G02','Gemeinsamer Punkt','Setze die Stelle in beide Funktionen ein.','Vergleiche beide Ergebnisse mit der angegebenen Höhe.','Es reicht nicht, dass beide Ergebnisse gleich sind. Sie müssen auch der $y$-Wert von $P$ sein.');
 add(6,'G03','Gerade und Parabel','Setze $f(x)=g(x)$.','Löse die Differenzgleichung mit der pq-Formel und setze die Stellen in die Gerade ein.','Berechne die Höhe vor dem Runden.');
-add(6,'G04','Lage der Geraden','Wie viele gemeinsame Punkte haben Gerade und Parabel?','Setze beide Terme gleich und löse die Gleichung. Am Bild kannst du die Punkte zählen.','Bei genau einem gemeinsamen Punkt ist die Gerade Tangente.');
+add(6,'G04','Lage der Geraden','Wie viele gemeinsame Punkte haben Gerade und Parabel?','Setze beide Terme gleich und löse die Gleichung. Am Bild kannst du die Punkte zählen.','Ein Bild zeigt nur einen Ausschnitt. Manchmal gibt es zwei gemeinsame Punkte, obwohl du nur einen siehst: Der zweite liegt außerhalb des Bildes oder ganz dicht am ersten. Sicher bist du erst, wenn du rechnest.');
 add(5,'H03','Brückenbogen aufstellen','Markiere Mitte und beide Enden.','Setze den Scheitelpunkt und einen Endpunkt in die Scheitelpunktform ein.','Die Spannweite ist doppelt so groß wie der Abstand zur Mitte.');
 add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine x-Koordinate um und setze sie ein.','Die Entfernung vom Rand ist nicht der Abstand zur Mitte.');
 add(3,'H08','Höchster Punkt','Suche den Scheitelpunkt des Graphen.','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
@@ -75,7 +75,7 @@ add(3,"C07","Extrema im Intervall","Liegt der Scheitelpunkt im Intervall?","Verg
 add(5,"D01","Koeffizienten bestimmen","Ordne nach fallenden Potenzen.","Lies in $ax^2+bx+c$ die Faktoren mit Vorzeichen ab.","Fehlende Summanden haben den Faktor null.");
 add(5,"D03","Quadratische Ergänzung","Klammere den Faktor vor dem Quadrat zuerst aus.","Halbiere den Faktor vor $x$ in der Klammer. Addiere und subtrahiere sein Quadrat.","Multipliziere die Korrektur mit dem ausgeklammerten Faktor.",3);
 add(3,"D04","Scheitelpunkt aus Koeffizienten","Lies a und b mit Vorzeichen ab.","Berechne $d=-b/(2a)$ und setze d in den Term ein.","Der konstante Summand ist der y-Achsenabschnitt.",3);
-add(2,"D05","Einfluss von b und c","Setze zuerst null ein.","Vergleiche die y-Achsenabschnitte und die Symmetrieachsen $x=-b/(2a)$.","Bei festem a hängt die Achse nur von b ab.");
+add(2,"D05","Einfluss von b und c","Welche Zahlen sind bei $f$ und $g$ gleich, welche sind verschieden?","Vergleiche die Schnittpunkte mit der y-Achse und die Symmetrieachsen $x=\\frac{-b}{2a}$.","Haben beide Funktionen das gleiche $a$, hängt die Lage der Symmetrieachse nur von $b$ ab. Die Zahl $c$ ändert daran nichts.");
 add(5,"D06","Gleichwertige Terme","Bringe alle Terme in dieselbe Form.","Multipliziere aus und vergleiche alle drei Koeffizienten.","Ein übereinstimmender Punkt reicht nicht.");
 add(5,"D07","Umformungsfehler finden","Prüfe das Quadrat der Klammer.","Vergleiche die konstante Zahl vor und nach dem Umformen.","Berücksichtige den Faktor vor der Klammer.",3);
 add(5,"D08","Geeignete Form wählen","Was sollst du ablesen?","Nutze die allgemeine Form für den y-Achsenabschnitt, die Produktform für Nullstellen und die Scheitelpunktform für das Extremum.","Begründe die Wahl mit dem gesuchten Wert.");
@@ -89,8 +89,8 @@ add(4,"E12","Lösungsweg auswählen","Prüfe die Struktur vor dem Ausmultiplizie
 add(4,"E14","Nullstelle eingrenzen","Beginne mit zwei benachbarten ganzen Zahlen.","Teste feinere Schritte und suche einen Vorzeichenwechsel.","Beide Grenzen müssen auf derselben Seite der Symmetrieachse liegen.");
 add(4,"E15","Linearfaktorform","Jede Nullstelle liefert einen Faktor.","Bilde zu jeder Nullstelle r die Klammer $(x-r)$.","Behalte den Leitkoeffizienten bei.",5);
 add(5,"F03","Vertikale Verschiebung","Setze die Koordinaten des Punktes ein.","Ziehe den Wert des quadratischen Teils vom gegebenen Funktionswert ab.","Setze die Stelle mit Vorzeichen ein.");
-add(5,"F04","Horizontale Verschiebung","Setze den gegebenen Punkt ein.","Isoliere das Quadrat und löse nach d auf.","Es kann zwei mögliche Achsen geben.");
-add(5,"F07","Gleichung aus Wertetabelle","Suche gleiche Funktionswerte.","Ihre Mitte liefert die Achse. Lies den Scheitelpunkt ab und nutze einen weiteren Punkt für a.","Prüfe den Term mit einem dritten Wert.");
+add(5,"F04","Horizontale Verschiebung","Setze den gegebenen Punkt ein.","Isoliere das Quadrat und löse nach d auf.","Es kann zwei mögliche Symmetrieachsen geben.");
+add(5,"F07","Gleichung aus Wertetabelle","Suche gleiche Funktionswerte.","In ihrer Mitte liegt die Symmetrieachse. Lies den Scheitelpunkt ab und nutze einen weiteren Punkt für a.","Prüfe den Term mit einem dritten Wert.");
 add(5,"F08","Zwei Punkte und bekanntes a","Ziehe an beiden Punkten den quadratischen Anteil ab.","Bestimme aus den Restwerten wie bei einer Geraden b und c.","Benutze zwei verschiedene Stellen.");
 add(5,"F09","Parabel durch drei Punkte","Setze die drei Punkte in $ax^2+bx+c$ ein.","Eliminiere c durch Subtraktion. Löse dann das System für a und b.","Setze zum Schluss rückwärts ein.");
 add(5,"F10","Aus Nullstellen und a","Bilde zu jeder Nullstelle einen Faktor.","Multipliziere die Faktoren mit a und löse die Klammern auf.","Prüfe beide Nullstellen.",5);
@@ -104,12 +104,12 @@ add(6,"G09","Oberhalb oder unterhalb","Bestimme zuerst die Schnittstellen mit de
 add(1,"H01","Graph zur Situation","Achte auf Start und Ende.","Prüfe jede Angabe einzeln: Start, höchster oder tiefster Punkt, weitere Werte.","Der Graph zeigt die Höhe über der Entfernung. Alle Angaben müssen passen.");
 add(2,"H02","Koordinaten im Modell","Nutze die Symmetrie.","Wähle einen Ursprung und lege beide Achsen sowie die Einheit fest.","Alle Punkte müssen zum gleichen Ursprung passen.",2);
 add(3,"H04","Kennwerte deuten","Welche Größe steht auf welcher Achse?","Der Scheitelpunkt zeigt den größten oder kleinsten Wert und wann er erreicht ist.","Nenne zu jeder Größe die Einheit.");
-add(6,"H06","Breite in einer Höhe","Setze die Zielhöhe ein.","Bestimme beide Schnittstellen und bilde ihre Differenz.","Der Abstand zur Mitte ist nur die halbe Breite.",2);
+add(6,"H06","Breite in einer Höhe","Setze die Zielhöhe ein.","Berechne beide Stellen $x_1$ und $x_2$. Die Breite ist ihr Abstand $x_2-x_1$.","Der Abstand zur Mitte ist nur die halbe Breite.",2);
 add(6,"H07","Passt das Fahrzeug?","Berechne die Höhe des Bogens über beiden Kanten.","Setze dafür beide x-Werte ein. Vergleiche die kleinere Höhe mit der Höhe des Transports.","Die Höhe in der Mitte allein genügt nicht.",2);
 add(4,"H10","Zweimal auf Zielhöhe","Setze die Zielhöhe ein.","Löse die quadratische Gleichung und prüfe beide Zeiten.","Beachte Start und Ende des Flugs.");
 add(5,"H11","Geometrie als Gleichung","Bezeichne die kürzere Seite mit x.","Drücke die längere Seite durch x aus und nutze die Flächenformel.","Negative Längen entfallen.");
 add(3,"H12","Fläche maximieren","Drücke eine Seite durch die andere aus.","Stelle den Flächenterm auf und bringe ihn in Scheitelpunktform.","Prüfe die zulässigen Längen.",7);
-add(3,"H14","Modell überprüfen","Welche Stelle wurde gemessen?","Berechne die Höhe nach der Funktion und vergleiche sie mit der Messung.","Die Abweichung ist nie negativ: größere Zahl minus kleinere Zahl.");
+add(3,"H14","Modell überprüfen","Welche Stelle wurde gemessen?","Berechne die Höhe nach der Funktion und vergleiche sie mit der Messung.","Die Abweichung ist ein Abstand, also nie negativ. Berechne $y_2-y_1$ und lass ein Minus im Ergebnis weg.");
 add(3,"I04","Aussagen prüfen","Was müsste für alle x gelten?","Argumentiere mit der Scheitelpunktform oder finde ein Gegenbeispiel.","Ein einzelnes bestätigendes Beispiel ist kein Beweis.");
 
 // Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
@@ -377,18 +377,18 @@ function task(R,typ,l,tr,k=0,v1=false){
         const xs=[u,v,...rest].sort((p,q)=>p-q),ys=xs.map(f),y=f(u);
         table={xs,ys,holes:[],filled:true};show=20;
         q='Die Werte gehören zu einer Parabel. Suche zwei Punkte mit gleicher Höhe und bestimme die Symmetrieachse. Kennst du auch die Höhe des Scheitelpunkts, wenn du nur diese beiden Punkte benutzt?';
-        sol=['Gleich hoch liegen '+M(pt(u,y,'P'))+' und '+M(pt(v,y,'Q'))+'.',M('d=\\frac{'+N(u)+(v?addN(v):'+0')+'}{2}='+N(d)),M('x='+N(d)),'Nein. Durch zwei Punkte gehen viele Parabeln mit dieser Achse, schmale und breite.'];
+        sol=['Gleich hoch liegen '+M(pt(u,y,'P'))+' und '+M(pt(v,y,'Q'))+'.',M('d=\\frac{'+N(u)+(v?addN(v):'+0')+'}{2}='+N(d)),M('x='+N(d)),'Nein. Durch zwei Punkte gehen viele Parabeln mit dieser Symmetrieachse, schmale und breite.'];
         ans={d,ys};extra={u,v,y};break;
       }
       d=base?(typ==='C02'?0:int(2,5)):half();const h=int(1,4),y=typ==='C03'&&base||typ==='C02'&&advanced?0:nz();
       const u=d-h,v=d+h;
       if(typ==='C02'){
-        q=advanced?'Eine Parabel hat '+M(pt(d,-h*h,'S'))+' und die Nullstelle '+M('x_1='+N(u))+'. Bestimme die zweite. Was gilt beim Spiegeln von S?':'Spiegle '+M(pt(u,y,'P'))+' an '+M('x='+N(d))+'.';
+        q=advanced?'Eine Parabel hat '+M(pt(d,-h*h,'S'))+' und die Nullstelle '+M('x_1='+N(u))+'. Bestimme die zweite. '+(v1?'Was gilt beim Spiegeln von S?':'Was passiert mit dem Scheitelpunkt '+M('S')+' beim Spiegeln?'):'Spiegle '+M(pt(u,y,'P'))+' an '+M('x='+N(d))+'.';
         sol=[M('x_{2}=2\\cdot '+par(d)+'-'+par(u)+'='+N(v)),M(pt(v,y,advanced?'N_2':"P'"))];
-        if(advanced)sol.push('S bleibt auf der Achse fest.');
+        if(advanced)sol.push(v1?'S bleibt auf der Achse fest.':'Der Scheitelpunkt '+M('S')+' liegt auf der Symmetrieachse. Er bleibt an seinem Platz.');
         ans={v,y};
       }else{
-        q=M(pt(u,y,'P'))+', '+M(pt(v,y,'Q'))+' liegen auf einer Parabel. Bestimme ihre Achse.'+(advanced?' Kennst du auch die Höhe des Scheitelpunkts?':'');
+        q=M(pt(u,y,'P'))+', '+M(pt(v,y,'Q'))+' liegen auf einer Parabel. Bestimme ihre '+(v1?'Achse.':'Symmetrieachse.')+(advanced?' Kennst du auch die Höhe des Scheitelpunkts?':'');
         sol=[M('d=\\frac{'+N(u)+addN(v)+'}{2}='+N(d)),M('x='+N(d))];
         if(advanced)sol.push('Nein. Verschiedene Breiten sind möglich.');
         ans={d};
@@ -410,7 +410,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         const w=advanced?(up?'('+N(e)+';'+N(f(hi))+']':'['+N(f(hi))+';'+N(e)+')'):up?'['+N(e)+';\\infty)':'(-\\infty;'+N(e)+']';
         q=eq(term())+'\nGib Definitions- und Wertebereich an.'+(advanced?' Beschränke dich auf '+M(N(d)+'<x\\le '+N(hi))+'.':'');
         sol=[M('D='+domain),M(S())+', '+form(a)];
-        if(advanced)sol.push('S ausgeschlossen, '+M('f('+N(hi)+')='+N(f(hi))));
+        if(advanced)sol.push(...v1?['S ausgeschlossen, '+M('f('+N(hi)+')='+N(f(hi)))]:['Der Scheitelpunkt '+M('S')+' gehört nicht dazu.',M('f('+N(hi)+')='+N(f(hi)))]);
         sol.push(M('W='+w));extra={hi};ans={w,domain};
       }else if(advanced){
         const x=d+2,y=f(x);
@@ -432,14 +432,15 @@ function task(R,typ,l,tr,k=0,v1=false){
     case 'C10': {
       a=sign();d=pick([-1,0,1]);e=-a*pick([1,4]);
       const h=Math.sqrt(-e/a),xs=[d-h,d+h];
-      q=(base?'Lies ab. ':eq(advanced?expanded():term())+'\n')+'Gib S, Achse und Öffnung an.'+(base?'':' Ergänze Achsenschnitte und Wertebereich.');
+      q=(base?v1?'Lies ab. ':'Lies am Graphen ab. ':eq(advanced?expanded():term())+'\n')+(v1?'Gib S, Achse und Öffnung an.'+(base?'':' Ergänze Achsenschnitte und Wertebereich.'):'Gib den Scheitelpunkt '+M('S')+', die Symmetrieachse und die Öffnung an.'+(base?'':' Berechne den Schnittpunkt mit der y-Achse und die Nullstellen. Gib den Wertebereich an.'));
       if(base)pic([[d,e]]);
       if(advanced)sol.push(M('d=-\\frac{'+N(-2*a*d)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+N(d)+')='+N(e)));
-      sol.push(M(S()+',\\quad x='+N(d)),form(a));ans={d,e,a};
+      sol.push(...v1?[M(S()+',\\quad x='+N(d)),form(a)]:['Scheitelpunkt: '+M(S()),'Symmetrieachse: '+M('x='+N(d)),'Öffnung: '+form(a)]);ans={d,e,a};
       if(!base){
-        sol.push(M(pt(0,f(0),Y)),M('W='+(a>0?'['+N(e)+';\\infty)':'(-\\infty;'+N(e)+']')));
+        const W=M('W='+(a>0?'['+N(e)+';\\infty)':'(-\\infty;'+N(e)+']'));
+        sol.push(M(pt(0,f(0),Y)),...v1?[W]:[]);
         ans.xs=pq(a,-2*a*d,f(0),sol);
-        sol.push(M(xs.map(x=>pt(x,0)).join(',\\quad ')));
+        sol.push(v1?M(xs.map(x=>pt(x,0)).join(',\\quad ')):'Wertebereich: '+W);
       }
       break;
     }
@@ -452,14 +453,14 @@ function task(R,typ,l,tr,k=0,v1=false){
     case 'E01': {
       a=sign();d=nz(2);e=pick([-2,-1,0,1,2]);
       q=(base?'Betrachte das Bild. ':eq(term())+'\n')+(advanced?'Für welche Höhen '+M('k')+' gibt es 0, 1 oder 2 Schnittpunkte mit '+M('y=k')+'?':'Begründe die Anzahl der Nullstellen.');
-      const count=a*e<0?2:e===0?1:0;
+      const count=a*e<0?2:e===0?1:0,wer=v1?'S':'Der Scheitelpunkt '+M('S');
       sol=[M(S())+', '+form(a)];
       if(base)pic([[d,e]]);
       if(advanced){
         sol.push(M('k'+(a>0?'<':'>')+N(e))+': kein Schnitt',M('k='+N(e))+': Berührung',M('k'+(a>0?'>':'<')+N(e))+': zwei Schnitte');
         ans={a,e};
       }else{
-        sol.push(e===0?'S liegt auf der x-Achse.':'S liegt '+(e>0?'oberhalb':'unterhalb')+' der x-Achse.',count===1?'Eine Nullstelle.':count===2?'Zwei Nullstellen.':'Keine Nullstelle.');ans={count};
+        sol.push(e===0?wer+' liegt auf der x-Achse.':wer+' liegt '+(e>0?'oberhalb':'unterhalb')+' der x-Achse.',count===1?'Eine Nullstelle.':count===2?'Zwei Nullstellen.':'Keine Nullstelle.');ans={count};
       }
       break;
     }
@@ -512,6 +513,7 @@ function task(R,typ,l,tr,k=0,v1=false){
         q=eq(level?term():expanded())+'\n'+(level?'Bestimme alle Stellen zu '+M('f(x)='+N(target))+(advanced?' für '+M('x\\ge '+N(d)):'')+'.':'Berechne die Nullstellen'+(advanced&&!v1?tr?' genau und auf zwei Nachkommastellen gerundet':' genau':'')+'.');
         if(level)sol.push(M(N(target)+'='+expanded()));
         const roots=pq(a,b,c-target,sol,'x',typ==='E07'&&!v1?tr?2:1:0);
+        if(typ==='E07'&&!v1&&roots.length===1)sol.splice(-1,0,M('0')+' unter der Wurzel. Es gibt nur eine Lösung.');
         ans.xs=advanced&&level?roots.filter(x=>x>=d):roots;
         if(advanced&&level)sol.push('Zulässig ist nur '+M('x_1')+'.');
       }
@@ -641,7 +643,7 @@ function task(R,typ,l,tr,k=0,v1=false){
 }
 
 // Überschriften auf Blättern der Version 1
-const NAME1={A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mit Tabelle zeichnen',B06:'Vom Text zum Term'};
+const NAME1={A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mit Tabelle zeichnen',B06:'Vom Text zum Term',B07:'Scheitelpunkt und Achse',C03:'Achse aus zwei Punkten'};
 // Aus der Auswahl genommen (Paul, 22.12.2026). Generator und Blattnummern bleiben gültig, deshalb hier nicht löschen.
 for(const id of ['A07'])byId[id].aus=true;
 const allTypes=types;

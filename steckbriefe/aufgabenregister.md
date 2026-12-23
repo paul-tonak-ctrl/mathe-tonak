@@ -36,7 +36,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | B04 | Wirkung eines Parameters digital untersuchen | Animation | „Parabel verändern“ untersucht die Parameter am Graphen. Kein eigener Druckauftrag. |
 | B05 | Transformationen in Worten beschreiben | Umgesetzt | Verschieben und Strecken → Veränderungen beschreiben |
 | B06 | Beschreibung in einen Term übersetzen | Umgesetzt | Verschieben und Strecken → Vom Text zur Funktionsgleichung |
-| B07 | Scheitelpunkt und Symmetrieachse ablesen | Umgesetzt | Eigenschaften → Scheitelpunkt und Achse |
+| B07 | Scheitelpunkt und Symmetrieachse ablesen | Umgesetzt | Eigenschaften → Scheitelpunkt und Symmetrieachse |
 | B08 | Parabel mit der Schrittregel skizzieren | Umgesetzt · B | Zeichnen und Ablesen → Skizzieren mit der Schrittregel |
 | B09 | Graph durch eine Wertetabelle zeichnen | Umgesetzt | Zeichnen und Ablesen → Mit Wertetabelle zeichnen |
 | B10 | Achsen in eine Parabelskizze eintragen | Umgesetzt · B | Zeichnen und Ablesen → Achsen ergänzen |
@@ -45,7 +45,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | B13 | Parabel an einer Achse spiegeln | Umgesetzt · B | Verschieben und Strecken → Achsenspiegelung |
 | C01 | Kennpunkte am Graphen ablesen | Umgesetzt | Zeichnen und Ablesen → Kennpunkte ablesen |
 | C02 | Spiegelpunkt oder zweite Nullstelle ergänzen | Umgesetzt | Eigenschaften → Spiegelpunkt |
-| C03 | Symmetrieachse aus gleich hohen Punkten finden | Umgesetzt | Eigenschaften → Achse aus zwei Punkten |
+| C03 | Symmetrieachse aus gleich hohen Punkten finden | Umgesetzt | Eigenschaften → Symmetrieachse aus zwei Punkten |
 | C04 | Monotonie in Intervallen angeben | Umgesetzt | Eigenschaften → Monotonie |
 | C05 | Definitions- und Wertebereich bestimmen | Umgesetzt | Eigenschaften → Definitions- und Wertebereich |
 | C06 | Größten oder kleinsten Funktionswert bestimmen | Umgesetzt | Eigenschaften → Extremwert |

@@ -148,7 +148,7 @@ function check(t,tr){
       if(x!==undefined){near(f(x),y);near(z.a,(y-e)/(x-d)**2);has('a='+number(a))}
       else has(f(d)<f(d+1)?'Minimum':'Maximum');break;
     case 'C08':if(v.exclude){assert.equal(z.y,null);has('Kein Schnittpunkt')}else{near(z.y,c);has('S_y'+point(0,c))}break;
-    case 'C10':has('S'+point(d,e));has('x='+d);if(l){roots(z.xs,0,0);pq(0,0);has('S_y'+point(0,c))}break;
+    case 'C10':has('S'+point(d,e));has('x='+d);assert(printed.includes('Scheitelpunkt $S$')&&printed.includes('Symmetrieachse')&&!/Gib S|Achsenschnitt/.test(printed));if(l){roots(z.xs,0,0);pq(0,0);has('S_y'+point(0,c));has('W=')}break;
     case 'D02':
       assert.deepEqual(z.coeff,[a,b,c]);
       for(const s of sol.slice(0,2))compare(s.slice(1,-1).split('=').at(-1),f);break;

@@ -348,6 +348,8 @@ function check(t,quad){
         for(let i=0;i<N;i++){const x=-20+(i+.5)*sch,y=f(x);hoch=Math.max(hoch,y);if(y>=z){voll+=sch;if(!W||(W[2]==='links'?x<+W[1]:x>+W[1]))b+=sch}}
         assert(Math.abs(b-v)<3*sch,b+' statt '+v);assert(!W||voll-b>.9&&b>.9);
         const ns=nullst(f);assert(Math.abs(ns[0]-ns[1])>=hoch*.99,'Bogen höher als breit');
+        // Abstand immer als x_2 − x_1, an der Mauer mit ihrer Stelle
+        const ab=sol[sol.length-1].replace(/\{,\}/g,'.');assert(l===2?ab.includes(W[2]==='links'?W[1]+'-x_1=':'x_2-'+W[1]+'='):ab.includes('x_2-x_1='),ab);
         return zeilen(sol,nullst(x=>f(x)-z).sort((p,q)=>p-q).map(x=>+x.toFixed(6)));
       }
       case 'H07':{
@@ -387,7 +389,7 @@ function check(t,quad){
           return v.forEach((x,i)=>{eq(x%kx,0);eq(A*(x-T)**2+E,ziel);eq(graph.points[i],[x,ziel])});
         }
         const [T,E]=text.match(/\(t-([\d.]+)\)\^2\+([\d.]+)\$/).slice(1).map(Number),zeiten=[-1,1].map(s=>T+s*Math.sqrt((E-ziel)/5));
-        eq(E,5*T*T);assert(zeiten[0]>0&&E<=185&&q.includes('Ball')===E<=25);eq(giv.zeiten,zeiten);zeilen(sol,zeiten);
+        eq(E,5*T*T);assert(zeiten[0]>0&&E<=185&&q.includes('Ball')===E<=25);eq(giv.zeiten,zeiten);zeilen(sol,zeiten);if(l===1)assert(sol[sol.length-1].includes('t_2-t_1='));
         const ab=text.match(/erst ab \$t=([\d.]+)/),bis=text.match(/vom Start bis \$t=([\d.]+)/);
         assert.equal(!!(ab||bis),l===2);
         // Dauer unabhängig durch Abzählen in kleinen Schritten

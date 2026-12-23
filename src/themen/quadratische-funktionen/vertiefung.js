@@ -250,7 +250,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       }
       if(!l){
         let C2=C+ganz(5);const w=C2-C;
-        return out('Vergleiche die Symmetrieachsen und die Schnittpunkte mit der y-Achse.\n'+eq(nf(A,B,C))+'\n'+eq(nf(A,B,C2),'g'),[x,C,x,C2],'Beide Funktionen haben dasselbe '+M('a')+' und '+M('b')+':',stelle(A,B),'Beide Achsen liegen bei '+M('x='+N(x))+'.',M('f(0)='+N(C))+' und '+M('g(0)='+N(C2)),'Der Graph von '+M('g')+' liegt um '+M(N(Math.abs(w)))+' '+(w>0?'höher':'tiefer')+'.');
+        return out('Vergleiche die Symmetrieachsen und die Schnittpunkte mit der y-Achse.\n'+eq(nf(A,B,C))+'\n'+eq(nf(A,B,C2),'g'),[x,C,x,C2],'Beide Funktionen haben dasselbe '+M('a')+' und '+M('b')+':',stelle(A,B),'Beide Symmetrieachsen liegen bei '+M('x='+N(x))+'.',M('f(0)='+N(C))+' und '+M('g(0)='+N(C2)),'Der Graph von '+M('g')+' liegt um '+M(N(Math.abs(w)))+' '+(w>0?'höher':'tiefer')+'.');
       }
       let y=ganz(4);while(y===x)y=ganz(4);
       return out('Vergleiche die Scheitelpunkte und die Schnittpunkte mit der y-Achse.\n'+eq(nf(A,B,C))+'\n'+eq(nf(A,-2*A*y,C),'g'),[x,C-A*x*x,y,C-A*y*y,C],
@@ -627,11 +627,11 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(typ==='H06'){
         const u=int(Math.max(l===2?2:1,Math.ceil(w/3)),w-1),z=y(u),weg=['Setze die Höhe '+M(N(z))+' für '+M('f(x)')+' ein:',...rueckwaerts(-J,D,H,z)];
         Object.assign(giv,{halb:u,ziel:z});
-        if(l<2)return out(info+'Wie breit ist die Öffnung in '+m(z)+' Höhe?',2*u,...weg,'Die Breite ist der Abstand der beiden Stellen:',M(N(D+u)+'-'+par(D-u)+'='+2*u)+' m');
+        if(l<2)return out(info+'Wie breit ist die Öffnung in '+m(z)+' Höhe?',2*u,...weg,'Berechne den Abstand der beiden Stellen:',M('x_2-x_1='+N(D+u)+'-'+par(D-u)+'='+2*u)+' m');
         const v=int(1,u-1),wand=pos?D+v:D-v,[von,bis]=pos?[D-u,wand]:[wand,D+u];
         Object.assign(giv,{wand,rechts:!!pos});
         return {...out(info+'Bei '+M('x='+wand)+' steht eine senkrechte Mauer. Frei ist nur der Teil '+(pos?'links':'rechts')+' davon. Wie breit ist die freie Öffnung in '+m(z)+' Höhe?',u+v,...weg,'Ohne die Mauer reicht die Öffnung von '+M('x='+(D-u))+' bis '+M('x='+(D+u))+'. Die Mauer steht dazwischen.',
-          'Frei ist nur der Teil von '+M('x='+von)+' bis '+M('x='+bis)+':',M(bis+'-'+von+'='+(u+v))+' m'),tip:'Welche der beiden Stellen liegt hinter der Mauer?'};
+          'Frei ist nur der Teil von '+M('x='+von)+' bis '+M('x='+bis)+'. Berechne diesen Abstand:',M((pos?wand+'-x_1':'x_2-'+wand)+'='+bis+'-'+von+'='+(u+v))+' m'),tip:'Welche der beiden Stellen liegt hinter der Mauer?'};
       }
       if(l<2){
         const u=int(1,w-1)*(l?sign():1),err=l?int(1,5)/10*sign():pos?0:pick([.1,.2,-.1,-.2]),g=+(y(u)+err).toFixed(6),ab=Math.abs(err);
@@ -688,11 +688,11 @@ function vertiefung(R,typ,l,tr,teil=0){
       }
       const start=(ball?'Ein Ball fliegt bei '+M('t=0')+' vom Boden aus nach oben. Seine':'Eine Modellrakete startet bei '+M('t=0')+' am Boden. Ihre')+' Höhe in Metern nach '+M('t')+' Sekunden ist\n'+M('h(t)='+sp(-5,T,gipfel,'t'))+'.\n';
       const weg=['Setze die Höhe '+M(N(ziel))+' für '+M('h(t)')+' ein:',...rueckwaerts(-5,T,gipfel,ziel,'t'),'Dazwischen ist '+er+' höher als '+M(N(ziel))+' m.'];
-      if(l===1)return out(start+'Wie viele Sekunden lang ist '+er+' mindestens '+M(N(ziel))+' m hoch?',2*dt,...weg,M(N(bis)+'-'+par(von)+'='+N(2*dt))+' s');
+      if(l===1)return out(start+'Wie viele Sekunden lang ist '+er+' mindestens '+M(N(ziel))+' m hoch?',2*dt,...weg,'Berechne den Abstand der beiden Zeiten:',M('t_2-t_1='+N(bis)+'-'+par(von)+'='+N(2*dt))+' s');
       const grenze=von+int(1,4*dt-1)/2,a0=pos?grenze:von,b0=pos?bis:grenze;
       giv.kamera=pos?{ab:grenze}:{bis:grenze};
       return {...out(start+'Eine Kamera filmt '+(pos?'erst ab '+M('t='+N(grenze)):'vom Start bis '+M('t='+N(grenze)))+'. Wie viele Sekunden lang zeigt sie '+ihn+' in mindestens '+M(N(ziel))+' m Höhe?',b0-a0,
-        ...weg,'Gefilmt wird davon nur die Zeit von '+M('t='+N(a0))+' bis '+M('t='+N(b0))+':',M(N(b0)+'-'+N(a0)+'='+N(b0-a0))+' s'),tip:'Wann ist die Höhe erreicht, wann läuft die Kamera?'};
+        ...weg,'Gefilmt wird davon nur die Zeit von '+M('t='+N(a0))+' bis '+M('t='+N(b0))+'. Berechne diesen Abstand:',M((pos?'t_2-'+N(grenze):N(grenze)+'-t_1')+'='+N(b0)+'-'+N(a0)+'='+N(b0-a0))+' s'),tip:'Wann ist die Höhe erreicht, wann läuft die Kamera?'};
     }
     case 'H11':{
       // Basis: Quadrat. Standard: feste Differenz der Seiten. Experte: gleich breiter Rahmen um ein Bild.
