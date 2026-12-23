@@ -26,12 +26,12 @@ add(1,'A10','Fehler finden','Prüfe die Zeilen der Reihe nach.','Berechne den zw
 add(2,'B01','Tabellenlücken','Suche zwei bekannte Werte.','Vorwärts mit b multiplizieren, rückwärts durch b teilen.','Beachte die Anzahl der Schritte.');
 add(2,'B02','Wachstumsmodell aufstellen','Wann ist x gleich null?','Ermittle Startwert und Faktor. Bilde den Term und gib die Zeiteinheit an.','Verwechsle Jahr und Zeitspanne nicht.');
 add(2,'B03','Abnahme modellieren','Welcher Anteil bleibt übrig?','Ziehe den Verlust von 100 Prozent ab und bilde die Potenz des Restfaktors.','Die Basis bleibt positiv.');
-add(2,'B04','Parameter deuten','Setze x gleich null.','Lies den Anfangswert ab. Bestimme aus dem Faktor die Änderung pro Zeitraum.','Nenne die Einheit des Schritts.');
+add(2,'B04','Parameter deuten','Setze x gleich null.','Lies den Anfangswert ab. Bestimme aus dem Faktor die Änderung pro Zeitraum.','Nenne auch die Zeiteinheit.');
 add(2,'B05','Endbestand berechnen','Zähle die Zeitabschnitte.','Setze die Zahl der Schritte in den Exponenten ein.','Runde erst am Ende.');
 add(2,'B06','Prognose überprüfen','Ziehe die Jahreszahlen voneinander ab.','Berechne den Bestand und prüfe das verlangte Vergleichszeichen.','„Mehr als“ schließt Gleichheit aus.');
 add(2,'B07','Änderung im Intervall','Markiere beide Zeitpunkte.','Berechne beide Werte getrennt und ziehe den früheren ab.','Ein Verlust ergibt eine negative Änderung.');
 add(2,'B08','Startwert zurückrechnen','Was ist der gesamte Faktor?','Dividiere den späteren Bestand durch die Potenz des Faktors.','Bei Abnahme war der Anfangswert größer.');
-add(2,'B09','Rate aus zwei Werten','Bilde Endwert durch Startwert.','Ziehe die positive Wurzel passend zur Schrittzahl. Berechne dann die Rate.','Die Gesamtrate durch die Zeit zu teilen ist falsch.');
+add(2,'B09','Rate aus zwei Werten','Teile den Endwert durch den Startwert.','Ziehe die positive Wurzel passend zur Zeit. Berechne dann die Rate.','Die Gesamtrate durch die Zeit zu teilen ist falsch.');
 add(2,'B10','Zeiteinheit wechseln','Wie oft passt die alte Zeit in die neue?','Potenziere den alten Faktor mit dem Verhältnis der Zeiträume.','Bei kürzeren Zeiträumen brauchst du eine Wurzel.');
 add(3,'C03','Einzelne Punkte zeichnen','Welche Zeitpunkte sind möglich?','Trage die Wertepaare der Tabelle einzeln ein.','Bei ganzen Runden gibt es keine Zwischenwerte.');
 add(3,'C04','Wertefolge prüfen','Vergleiche Startwert und ersten Schritt.','Prüfe danach am zweiten Schritt, ob der Faktor gleich bleibt.','Zwei übereinstimmende Punkte reichen hier nicht.');
@@ -107,7 +107,36 @@ add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den End
 
 // Bereich „Prozent und Wachstum“: ab Version 2 heißt es immer „Wachstumsfaktor“ (Paul, 22.12.2026). Blätter der Version 1 behalten ihren Text.
 const wort=x=>x.replace('die Gesamtfaktoren','die gesamten Wachstumsfaktoren').replace(/(^|[ („])Faktor(en)?(?![a-zäöü])/g,'$1Wachstumsfaktor$2');
-const heute=t=>byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
+/* x ist die Zeit in Stunden, Tagen oder Jahren, nie „Schritte“ (Paul, 23.12.2026). Nur für die aktuelle Version, Blätter der Version 1 bleiben gleich. */
+const ZEIT={
+  A09({q,sol,giv:{b,n}}){
+    const v=100*(b**n-1),r=cents(v);
+    return {q:q.replace('in jedem Schritt','jedes Jahr').replace(' Schritten ',' Jahren '),
+      sol:[...sol,`Der Bestand hat in ${n} Jahren um ${Math.abs(v-r)>1e-9?'rund ':''}${pct(Math.abs(r))} ${v>0?'zugenommen':'abgenommen'}.`]};
+  },
+  B04({q,sol,giv:{period}}){
+    if(period>1)return {};
+    return {q:q.replace('Die Größe einer Fläche in m² wird durch ','Die Funktion ').replace(' beschrieben. Ein Schritt dauert 1 Jahr.',' gibt die Größe einer Fläche in m² nach $x$ Jahren an.'),sol:[sol[0],sol[1].replace('pro Schritt','pro Jahr')]};
+  },
+  B02:({q,sol,giv:{period}})=>period>1?{}:{q:q.replace('Ein Schritt ist ein Jahr.','Dabei ist $x$ die Zeit in Jahren.'),sol:sol.map(z=>z.replace('Ein Schritt entspricht 1 Jahr.','$x$ ist die Zeit in Jahren.'))},
+  B09({giv:{a,b,n}}){
+    const [eins,mehr,was]=b>1?[['Stunde','Stunden','Eine Bakterienkultur wiegt'],['Tag','Tage','Eine Algenmenge wiegt'],['Woche','Wochen','Eine Pilzkultur wiegt']][a/100%3]:[['Stunde','Stunden','Von einem Wirkstoff sind im Körper'],['Tag','Tage','Von einem radioaktiven Stoff sind in einer Probe'],['Minute','Minuten','Von einem Stoff sind in einer Lösung']][a/100%3];
+    const ende=N(a*b**n),jede=eins==='Tag'?'jeden Tag':'jede '+eins,nach=n+' '+(eins==='Tag'?'Tagen':mehr);
+    return {q:`${was} zu Beginn ${a} mg. Nach ${nach} sind es ${M(ende)} mg. Die Masse ändert sich ${jede} um denselben Prozentsatz. Um wie viel Prozent nimmt sie pro ${eins} zu oder ab?`,
+      sol:[M(a+mul+'b^'+n+'='+ende),M('b^'+n+'=\\frac{'+ende+'}{'+a+'}='+N(b**n)),M('b=\\sqrt'+(n===2?'':'['+n+']')+'{'+N(b**n)+'}='+N(b)),M(N(b)+'-1='+N(b-1)),`Die Masse nimmt pro ${eins} um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}.`]};
+  },
+  /* Dezimalzahl im Exponenten erst als Bruch, dann als Wurzel */
+  C06({sol,giv:{b,n}}){
+    if(Number.isInteger(n))return {};
+    const B=N(b),w=Math.abs(n)*2,h=B+'^{\\frac{'+w+'}{2}}',u='\\sqrt{'+(w===1?B:B+'^{'+w+'}')+'}';
+    return {sol:[M(exp(b,N(n))+'='+(n<0?'\\frac{1}{'+h+'}=\\frac{1}{'+u+'}='+(b===9?'\\frac{1}{3}':N(b**n)):h+'='+u+'='+N(b**n))),sol[1]]};
+  }
+};
+ZEIT.B03=ZEIT.B02;
+const heute=t=>{
+  if(!t.context&&ZEIT[t.typ])t={...t,...ZEIT[t.typ](t)};
+  return byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
+};
 // Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
 function previous(code){
   const V=770;

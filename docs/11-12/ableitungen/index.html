@@ -2145,6 +2145,10 @@ function wurz(b, n) {
   var p = de(Math.pow(b, n)), w = '\\sqrt' + (n > 2 ? '[' + n + ']' : '') + '{' + p + '}';
   return { auftrag: 'Berechne die positive Zahl $b$.', gl: 'b^{' + n + '}=' + p, z: ['b=' + w, 'b=' + de(b)], wahr: { b: b }, satz: [n === 2 ? 'Der Exponent ist $2$. Ziehe die Quadratwurzel.' : 'Der Exponent ist ' + S(n) + '. Ziehe die ' + (n === 3 ? 'dritte' : 'vierte') + ' Wurzel.', 'Probe: ' + S(de(b) + '^{' + n + '}=' + p) + '.'] };
 }
+function dezE(b, m, n) {
+  var w = '\\sqrt' + (n > 2 ? '[' + n + ']' : '') + '{' + (m > 1 ? b + '^{' + m + '}' : b) + '}', q = '\\frac{' + m + '}{' + n + '}';
+  return { auftrag: 'Schreibe als Wurzel und berechne.', gl: b + '^{' + de(m / n) + '}', kette: [b + '^{' + q + '}', w, de(Math.pow(b, m / n))], satz: ['Schreibe den Exponenten als Bruch: ' + S(de(m / n) + '=' + q) + '.', n === 2 ? 'Der Nenner $2$ bedeutet Quadratwurzel.' : 'Der Nenner ' + S(n) + ' bedeutet ' + (n === 4 ? 'vierte' : 'fünfte') + ' Wurzel.', 'Rechne aus.'] };
+}
 function dezT(q, t) {
   var s = Number.isInteger(+(t * 10).toFixed(6)) ? 10 : 100;
   return { auftrag: 'Berechne ohne Taschenrechner.', gl: '\\frac{' + de(q * t) + '}{' + de(t) + '}', kette: ['\\frac{' + de(q * t * s) + '}{' + de(t * s) + '}', de(q)], satz: ['Multipliziere oben und unten mit ' + S(s) + '. Dann steht unten eine ganze Zahl.', 'Teile.'] };
@@ -2240,6 +2244,8 @@ Object.assign(KARTEN, {
   minuspotenz: { titel: 'Potenzgesetze: Minus im Exponenten', typ: 'T10', gesetze: true, kurz: ['Ein Minus im Exponenten bedeutet Kehrwert: $b^{-n}=\\frac{1}{b^n}$. Das Ergebnis wird dadurch nicht negativ.'],
     bsp: [minusP(6, 2), { auftrag: 'Berechne ohne Minus im Exponenten.', gl: '0{,}5^{-4}', kette: ['(\\frac{1}{2})^{-4}', '2^{4}', '16'], satz: ['Schreibe $0{,}5$ als Bruch.', 'Der Kehrwert von $\\frac{1}{2}$ ist $2$. Das Minus fällt weg.', 'Rechne die Potenz aus.'] }],
     ueben: function (R) { return ohne(minusP(R.int(2, 10), R.int(1, 3))); } },
+  dezimalexponent: { titel: 'Dezimalzahl im Exponenten', typ: 'T12', d: 1, gesetze: true, kurz: ['Schreibe die Dezimalzahl im Exponenten zuerst als Bruch und kürze ihn. Der Bruch wird dann zur Wurzel: $b^{\\frac{m}{n}}=\\sqrt[n]{b^m}$.', 'Der Nenner sagt, welche Wurzel es ist. Der Zähler ist der Exponent unter der Wurzel.'],
+    bsp: [dezE(32, 1, 5), dezE(4, 5, 2)], ueben: function (R) { return ohne(dezE.apply(null, R.pick([[36, 1, 2], [49, 1, 2], [64, 1, 2], [81, 1, 2], [100, 1, 2], [16, 1, 4], [81, 1, 4], [243, 1, 5], [100, 3, 2], [16, 3, 4], [32, 2, 5], [32, 3, 5]]))); } },
   potenzzuerst: { titel: 'Erst die Potenz, dann mal', kurz: ['Der Exponent gehört nur zu der Zahl, an der er steht. Rechne deshalb zuerst die Potenz aus und multipliziere danach.', 'Bei $5\\cdot 3^2$ darfst du also nicht mit $15^2$ rechnen.'],
     bsp: [erstP(5, 3, 2)], ueben: function (R) { var b = R.pick([2, 3, 4, 5, 10]); return ohne(erstP(R.int(2, 9), b, R.int(2, b > 3 ? 2 : 4))); } },
   wurzelziehen: { titel: 'Wurzel ziehen', kurz: ['Kennst du $b^2$, bekommst du $b$ mit der Quadratwurzel. Bei $b^3$ nimmst du die dritte Wurzel, bei $b^4$ die vierte.', 'Die Wurzel macht das Potenzieren rückgängig. Beim Wachstum ist $b$ immer positiv, deshalb gibt es nur eine Lösung.'],
@@ -2252,8 +2258,8 @@ Object.assign(KARTEN, {
     bsp: [lin(4, -3, 17)], ueben: function (R) { return KARTEN.linear.ueben(R); } },
   potenzpotenz: { titel: 'Potenzgesetze: Potenz einer Potenz', typ: 'T9', gesetze: true, kurz: ['Wird eine Potenz noch einmal potenziert, multiplizierst du die Exponenten: $(b^m)^n=b^{m\\cdot n}$.', 'So kannst du eine Zahl wie $8$ durch eine kleinere Basis ersetzen, denn $8=2^3$.'],
     bsp: [potP(2, 3, 5)], ueben: function (R) { var b = R.pick([2, 3, 5]); return ohne(potP(b, R.int(2, b === 2 ? 5 : 3), R.int(2, 7))); } },
-  logarithmus: { titel: 'Logarithmus', blatt: [6, '514805'], kurz: ['Der Logarithmus sucht den Exponenten: $\\log_b(z)$ ist die Antwort auf die Frage „$b$ hoch wie viel ergibt $z$?“', 'Deshalb wird aus $b^x=z$ die Gleichung $x=\\log_b(z)$.'],
-    bsp: [logG(3, 4), { auftrag: 'Löse die Gleichung mit dem Taschenrechner.', gl: '1{,}5^x=4', z: ['x=\\log_{1{,}5}(4)', 'x=\\frac{\\ln(4)}{\\ln(1{,}5)}', 'x\\approx 3{,}42'], wahr: { x: Math.log(4) / Math.log(1.5) }, satz: ['Schreibe den Exponenten als Logarithmus.', 'So gibst du ihn mit der Taste ln ein. Die Basis steht unten.', 'Runde erst am Ende.'] }],
+  logarithmus: { titel: 'Logarithmus', blatt: [6, '514805'], kurz: ['Der Logarithmus sucht den Exponenten: $\\log_b(z)$ ist die Antwort auf die Frage „$b$ hoch wie viel ergibt $z$?“', 'Deshalb wird aus $b^x=z$ die Gleichung $x=\\log_b(z)$.', 'Für den Taschenrechner darfst du die Basis wechseln: $\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$. Auch ln ist ein Logarithmus. Seine Basis ist die feste Zahl $e\\approx 2{,}718$.'],
+    bsp: [logG(3, 4), { auftrag: 'Löse die Gleichung mit dem Taschenrechner.', gl: '1{,}5^x=4', z: ['x=\\log_{1{,}5}(4)', 'x=\\frac{\\ln(4)}{\\ln(1{,}5)}', 'x\\approx 3{,}42'], wahr: { x: Math.log(4) / Math.log(1.5) }, satz: ['Schreibe den Exponenten als Logarithmus.', 'Wechsle die Basis. Beide Zeilen haben genau denselben Wert, nur die zweite kannst du mit der Taste ln eintippen.', 'Runde erst am Ende.'] }],
     ueben: function (R) { var b = R.pick([2, 3, 4, 5, 6, 10]); return ohne(logG(b, R.int(2, b === 2 ? 7 : 4))); } }
 });
 var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x^m}=x^{\\frac{m}{n}}'], ['Exponent Null', 'x^0=1']];

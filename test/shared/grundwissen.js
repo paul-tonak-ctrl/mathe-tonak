@@ -9,8 +9,8 @@ const THEMEN=[{V,G:A,K:KASTEN,trs:[false],eins:(typ,d,tr,s)=>A.oneTask(typ,d,s)}
 // TeX mit Dezimalzahlen ausrechnen, e = Werte für x und b
 const tw=(t,e={})=>{
   let s=t.replace(/\{,\}/g,'.').replace(/\\,\\text\{min\}/g,'/60').replace(/\\,\\text\{h\}/g,'').replace(/\\,\\%/g,'/100').replace(/\\cdot/g,'*').replace(/\\ln\(/g,'Math.log(');
-  s=s.replace(/\\log_\{([\d.]+)\}\(([\d.]+)\)/g,'(Math.log($2)/Math.log($1))').replace(/\\sqrt(?:\[(\d)\])?\{([\d.]+)\}/g,(m,n,a)=>`(${a}**(1/${n||2}))`);
-  for(let v;v!==s;){v=s;s=s.replace(/\^\{([^{}]*)\}/g,'**($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))')}
+  s=s.replace(/\\log_\{([\d.]+)\}\(([\d.]+)\)/g,'(Math.log($2)/Math.log($1))');
+  for(let v;v!==s;){v=s;s=s.replace(/\^\{([^{}]*)\}/g,'**($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))').replace(/\\sqrt(?:\[(\d)\])?\{([^{}]*)\}/g,(m,n,a)=>`((${a})**(1/${n||2}))`)}
   return Function('x','b','return '+s.replace(/\^x/g,'**x'))(e.x,e.b);
 };
 module.exports=()=>{

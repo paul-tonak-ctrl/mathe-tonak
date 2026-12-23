@@ -2256,6 +2256,10 @@ function wurz(b, n) {
   var p = de(Math.pow(b, n)), w = '\\sqrt' + (n > 2 ? '[' + n + ']' : '') + '{' + p + '}';
   return { auftrag: 'Berechne die positive Zahl $b$.', gl: 'b^{' + n + '}=' + p, z: ['b=' + w, 'b=' + de(b)], wahr: { b: b }, satz: [n === 2 ? 'Der Exponent ist $2$. Ziehe die Quadratwurzel.' : 'Der Exponent ist ' + S(n) + '. Ziehe die ' + (n === 3 ? 'dritte' : 'vierte') + ' Wurzel.', 'Probe: ' + S(de(b) + '^{' + n + '}=' + p) + '.'] };
 }
+function dezE(b, m, n) {
+  var w = '\\sqrt' + (n > 2 ? '[' + n + ']' : '') + '{' + (m > 1 ? b + '^{' + m + '}' : b) + '}', q = '\\frac{' + m + '}{' + n + '}';
+  return { auftrag: 'Schreibe als Wurzel und berechne.', gl: b + '^{' + de(m / n) + '}', kette: [b + '^{' + q + '}', w, de(Math.pow(b, m / n))], satz: ['Schreibe den Exponenten als Bruch: ' + S(de(m / n) + '=' + q) + '.', n === 2 ? 'Der Nenner $2$ bedeutet Quadratwurzel.' : 'Der Nenner ' + S(n) + ' bedeutet ' + (n === 4 ? 'vierte' : 'fünfte') + ' Wurzel.', 'Rechne aus.'] };
+}
 function dezT(q, t) {
   var s = Number.isInteger(+(t * 10).toFixed(6)) ? 10 : 100;
   return { auftrag: 'Berechne ohne Taschenrechner.', gl: '\\frac{' + de(q * t) + '}{' + de(t) + '}', kette: ['\\frac{' + de(q * t * s) + '}{' + de(t * s) + '}', de(q)], satz: ['Multipliziere oben und unten mit ' + S(s) + '. Dann steht unten eine ganze Zahl.', 'Teile.'] };
@@ -2351,6 +2355,8 @@ Object.assign(KARTEN, {
   minuspotenz: { titel: 'Potenzgesetze: Minus im Exponenten', typ: 'T10', gesetze: true, kurz: ['Ein Minus im Exponenten bedeutet Kehrwert: $b^{-n}=\\frac{1}{b^n}$. Das Ergebnis wird dadurch nicht negativ.'],
     bsp: [minusP(6, 2), { auftrag: 'Berechne ohne Minus im Exponenten.', gl: '0{,}5^{-4}', kette: ['(\\frac{1}{2})^{-4}', '2^{4}', '16'], satz: ['Schreibe $0{,}5$ als Bruch.', 'Der Kehrwert von $\\frac{1}{2}$ ist $2$. Das Minus fällt weg.', 'Rechne die Potenz aus.'] }],
     ueben: function (R) { return ohne(minusP(R.int(2, 10), R.int(1, 3))); } },
+  dezimalexponent: { titel: 'Dezimalzahl im Exponenten', typ: 'T12', d: 1, gesetze: true, kurz: ['Schreibe die Dezimalzahl im Exponenten zuerst als Bruch und kürze ihn. Der Bruch wird dann zur Wurzel: $b^{\\frac{m}{n}}=\\sqrt[n]{b^m}$.', 'Der Nenner sagt, welche Wurzel es ist. Der Zähler ist der Exponent unter der Wurzel.'],
+    bsp: [dezE(32, 1, 5), dezE(4, 5, 2)], ueben: function (R) { return ohne(dezE.apply(null, R.pick([[36, 1, 2], [49, 1, 2], [64, 1, 2], [81, 1, 2], [100, 1, 2], [16, 1, 4], [81, 1, 4], [243, 1, 5], [100, 3, 2], [16, 3, 4], [32, 2, 5], [32, 3, 5]]))); } },
   potenzzuerst: { titel: 'Erst die Potenz, dann mal', kurz: ['Der Exponent gehört nur zu der Zahl, an der er steht. Rechne deshalb zuerst die Potenz aus und multipliziere danach.', 'Bei $5\\cdot 3^2$ darfst du also nicht mit $15^2$ rechnen.'],
     bsp: [erstP(5, 3, 2)], ueben: function (R) { var b = R.pick([2, 3, 4, 5, 10]); return ohne(erstP(R.int(2, 9), b, R.int(2, b > 3 ? 2 : 4))); } },
   wurzelziehen: { titel: 'Wurzel ziehen', kurz: ['Kennst du $b^2$, bekommst du $b$ mit der Quadratwurzel. Bei $b^3$ nimmst du die dritte Wurzel, bei $b^4$ die vierte.', 'Die Wurzel macht das Potenzieren rückgängig. Beim Wachstum ist $b$ immer positiv, deshalb gibt es nur eine Lösung.'],
@@ -2363,8 +2369,8 @@ Object.assign(KARTEN, {
     bsp: [lin(4, -3, 17)], ueben: function (R) { return KARTEN.linear.ueben(R); } },
   potenzpotenz: { titel: 'Potenzgesetze: Potenz einer Potenz', typ: 'T9', gesetze: true, kurz: ['Wird eine Potenz noch einmal potenziert, multiplizierst du die Exponenten: $(b^m)^n=b^{m\\cdot n}$.', 'So kannst du eine Zahl wie $8$ durch eine kleinere Basis ersetzen, denn $8=2^3$.'],
     bsp: [potP(2, 3, 5)], ueben: function (R) { var b = R.pick([2, 3, 5]); return ohne(potP(b, R.int(2, b === 2 ? 5 : 3), R.int(2, 7))); } },
-  logarithmus: { titel: 'Logarithmus', blatt: [6, '514805'], kurz: ['Der Logarithmus sucht den Exponenten: $\\log_b(z)$ ist die Antwort auf die Frage „$b$ hoch wie viel ergibt $z$?“', 'Deshalb wird aus $b^x=z$ die Gleichung $x=\\log_b(z)$.'],
-    bsp: [logG(3, 4), { auftrag: 'Löse die Gleichung mit dem Taschenrechner.', gl: '1{,}5^x=4', z: ['x=\\log_{1{,}5}(4)', 'x=\\frac{\\ln(4)}{\\ln(1{,}5)}', 'x\\approx 3{,}42'], wahr: { x: Math.log(4) / Math.log(1.5) }, satz: ['Schreibe den Exponenten als Logarithmus.', 'So gibst du ihn mit der Taste ln ein. Die Basis steht unten.', 'Runde erst am Ende.'] }],
+  logarithmus: { titel: 'Logarithmus', blatt: [6, '514805'], kurz: ['Der Logarithmus sucht den Exponenten: $\\log_b(z)$ ist die Antwort auf die Frage „$b$ hoch wie viel ergibt $z$?“', 'Deshalb wird aus $b^x=z$ die Gleichung $x=\\log_b(z)$.', 'Für den Taschenrechner darfst du die Basis wechseln: $\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$. Auch ln ist ein Logarithmus. Seine Basis ist die feste Zahl $e\\approx 2{,}718$.'],
+    bsp: [logG(3, 4), { auftrag: 'Löse die Gleichung mit dem Taschenrechner.', gl: '1{,}5^x=4', z: ['x=\\log_{1{,}5}(4)', 'x=\\frac{\\ln(4)}{\\ln(1{,}5)}', 'x\\approx 3{,}42'], wahr: { x: Math.log(4) / Math.log(1.5) }, satz: ['Schreibe den Exponenten als Logarithmus.', 'Wechsle die Basis. Beide Zeilen haben genau denselben Wert, nur die zweite kannst du mit der Taste ln eintippen.', 'Runde erst am Ende.'] }],
     ueben: function (R) { var b = R.pick([2, 3, 4, 5, 6, 10]); return ohne(logG(b, R.int(2, b === 2 ? 7 : 4))); } }
 });
 var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x^m}=x^{\\frac{m}{n}}'], ['Exponent Null', 'x^0=1']];
@@ -2457,12 +2463,12 @@ add(1,'A10','Fehler finden','Prüfe die Zeilen der Reihe nach.','Berechne den zw
 add(2,'B01','Tabellenlücken','Suche zwei bekannte Werte.','Vorwärts mit b multiplizieren, rückwärts durch b teilen.','Beachte die Anzahl der Schritte.');
 add(2,'B02','Wachstumsmodell aufstellen','Wann ist x gleich null?','Ermittle Startwert und Faktor. Bilde den Term und gib die Zeiteinheit an.','Verwechsle Jahr und Zeitspanne nicht.');
 add(2,'B03','Abnahme modellieren','Welcher Anteil bleibt übrig?','Ziehe den Verlust von 100 Prozent ab und bilde die Potenz des Restfaktors.','Die Basis bleibt positiv.');
-add(2,'B04','Parameter deuten','Setze x gleich null.','Lies den Anfangswert ab. Bestimme aus dem Faktor die Änderung pro Zeitraum.','Nenne die Einheit des Schritts.');
+add(2,'B04','Parameter deuten','Setze x gleich null.','Lies den Anfangswert ab. Bestimme aus dem Faktor die Änderung pro Zeitraum.','Nenne auch die Zeiteinheit.');
 add(2,'B05','Endbestand berechnen','Zähle die Zeitabschnitte.','Setze die Zahl der Schritte in den Exponenten ein.','Runde erst am Ende.');
 add(2,'B06','Prognose überprüfen','Ziehe die Jahreszahlen voneinander ab.','Berechne den Bestand und prüfe das verlangte Vergleichszeichen.','„Mehr als“ schließt Gleichheit aus.');
 add(2,'B07','Änderung im Intervall','Markiere beide Zeitpunkte.','Berechne beide Werte getrennt und ziehe den früheren ab.','Ein Verlust ergibt eine negative Änderung.');
 add(2,'B08','Startwert zurückrechnen','Was ist der gesamte Faktor?','Dividiere den späteren Bestand durch die Potenz des Faktors.','Bei Abnahme war der Anfangswert größer.');
-add(2,'B09','Rate aus zwei Werten','Bilde Endwert durch Startwert.','Ziehe die positive Wurzel passend zur Schrittzahl. Berechne dann die Rate.','Die Gesamtrate durch die Zeit zu teilen ist falsch.');
+add(2,'B09','Rate aus zwei Werten','Teile den Endwert durch den Startwert.','Ziehe die positive Wurzel passend zur Zeit. Berechne dann die Rate.','Die Gesamtrate durch die Zeit zu teilen ist falsch.');
 add(2,'B10','Zeiteinheit wechseln','Wie oft passt die alte Zeit in die neue?','Potenziere den alten Faktor mit dem Verhältnis der Zeiträume.','Bei kürzeren Zeiträumen brauchst du eine Wurzel.');
 add(3,'C03','Einzelne Punkte zeichnen','Welche Zeitpunkte sind möglich?','Trage die Wertepaare der Tabelle einzeln ein.','Bei ganzen Runden gibt es keine Zwischenwerte.');
 add(3,'C04','Wertefolge prüfen','Vergleiche Startwert und ersten Schritt.','Prüfe danach am zweiten Schritt, ob der Faktor gleich bleibt.','Zwei übereinstimmende Punkte reichen hier nicht.');
@@ -2538,7 +2544,36 @@ add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den End
 
 // Bereich „Prozent und Wachstum“: ab Version 2 heißt es immer „Wachstumsfaktor“ (Paul, 22.12.2026). Blätter der Version 1 behalten ihren Text.
 const wort=x=>x.replace('die Gesamtfaktoren','die gesamten Wachstumsfaktoren').replace(/(^|[ („])Faktor(en)?(?![a-zäöü])/g,'$1Wachstumsfaktor$2');
-const heute=t=>byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
+/* x ist die Zeit in Stunden, Tagen oder Jahren, nie „Schritte“ (Paul, 23.12.2026). Nur für die aktuelle Version, Blätter der Version 1 bleiben gleich. */
+const ZEIT={
+  A09({q,sol,giv:{b,n}}){
+    const v=100*(b**n-1),r=cents(v);
+    return {q:q.replace('in jedem Schritt','jedes Jahr').replace(' Schritten ',' Jahren '),
+      sol:[...sol,`Der Bestand hat in ${n} Jahren um ${Math.abs(v-r)>1e-9?'rund ':''}${pct(Math.abs(r))} ${v>0?'zugenommen':'abgenommen'}.`]};
+  },
+  B04({q,sol,giv:{period}}){
+    if(period>1)return {};
+    return {q:q.replace('Die Größe einer Fläche in m² wird durch ','Die Funktion ').replace(' beschrieben. Ein Schritt dauert 1 Jahr.',' gibt die Größe einer Fläche in m² nach $x$ Jahren an.'),sol:[sol[0],sol[1].replace('pro Schritt','pro Jahr')]};
+  },
+  B02:({q,sol,giv:{period}})=>period>1?{}:{q:q.replace('Ein Schritt ist ein Jahr.','Dabei ist $x$ die Zeit in Jahren.'),sol:sol.map(z=>z.replace('Ein Schritt entspricht 1 Jahr.','$x$ ist die Zeit in Jahren.'))},
+  B09({giv:{a,b,n}}){
+    const [eins,mehr,was]=b>1?[['Stunde','Stunden','Eine Bakterienkultur wiegt'],['Tag','Tage','Eine Algenmenge wiegt'],['Woche','Wochen','Eine Pilzkultur wiegt']][a/100%3]:[['Stunde','Stunden','Von einem Wirkstoff sind im Körper'],['Tag','Tage','Von einem radioaktiven Stoff sind in einer Probe'],['Minute','Minuten','Von einem Stoff sind in einer Lösung']][a/100%3];
+    const ende=N(a*b**n),jede=eins==='Tag'?'jeden Tag':'jede '+eins,nach=n+' '+(eins==='Tag'?'Tagen':mehr);
+    return {q:`${was} zu Beginn ${a} mg. Nach ${nach} sind es ${M(ende)} mg. Die Masse ändert sich ${jede} um denselben Prozentsatz. Um wie viel Prozent nimmt sie pro ${eins} zu oder ab?`,
+      sol:[M(a+mul+'b^'+n+'='+ende),M('b^'+n+'=\\frac{'+ende+'}{'+a+'}='+N(b**n)),M('b=\\sqrt'+(n===2?'':'['+n+']')+'{'+N(b**n)+'}='+N(b)),M(N(b)+'-1='+N(b-1)),`Die Masse nimmt pro ${eins} um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}.`]};
+  },
+  /* Dezimalzahl im Exponenten erst als Bruch, dann als Wurzel */
+  C06({sol,giv:{b,n}}){
+    if(Number.isInteger(n))return {};
+    const B=N(b),w=Math.abs(n)*2,h=B+'^{\\frac{'+w+'}{2}}',u='\\sqrt{'+(w===1?B:B+'^{'+w+'}')+'}';
+    return {sol:[M(exp(b,N(n))+'='+(n<0?'\\frac{1}{'+h+'}=\\frac{1}{'+u+'}='+(b===9?'\\frac{1}{3}':N(b**n)):h+'='+u+'='+N(b**n))),sol[1]]};
+  }
+};
+ZEIT.B03=ZEIT.B02;
+const heute=t=>{
+  if(!t.context&&ZEIT[t.typ])t={...t,...ZEIT[t.typ](t)};
+  return byId[t.typ].block===1?{...t,q:wort(t.q),sol:t.sol.map(wort)}:t;
+};
 // Version 1 rekonstruiert dieselbe Auswahl mit der ursprünglichen Zahl von Varianten.
 function previous(code){
   const V=770;
@@ -3341,22 +3376,22 @@ var KASTEN = {
   A06: ['Immer dieselbe Differenz: linear. Immer derselbe Quotient: exponentiell.', 'Prüfe alle Schritte in der Tabelle, nicht nur den ersten.'],
   A07: ['Rechne vom ersten Wert aus: $f(x)=a\\cdot b^x$. Vergleiche jeden Wert mit der Tabelle.'],
   A08: ['Nächster Wert: alter Wert mal $b$. Direkter Term: Startwert mal $b$ hoch Anzahl der Runden.', 'Zähle die Runden ab dem Start.'],
-  A09: ['Berechne den Wachstumsfaktor für einen Schritt und nimm ihn hoch die Anzahl der Schritte.', 'Ziehe davon $1$ ab und multipliziere mit $100$. Prozentsätze darfst du nicht einfach addieren.'],
+  A09: ['Berechne den Wachstumsfaktor $b$ für ein Jahr. Nach $3$ Jahren ist der gesamte Wachstumsfaktor $b^3$.', 'Ziehe davon $1$ ab und multipliziere mit $100$. Prozentsätze darfst du nicht einfach addieren.'],
   A10: ['Rechne jede Zeile nach. Der zweite Zuwachs bezieht sich auf den neuen Wert, nicht auf den Anfang.', 'Verbessere ab der ersten falschen Zeile.'],
   B01: d => ['Teile einen Wert durch den vorigen, das ist $b$. Weiter rechts: mal $b$. Weiter links: durch $b$.', ...(d === 2 ? ['Fehlt ein Wert dazwischen, bekommst du $b^2$. Ziehe dann die Wurzel.'] : [])],
   B02: ['$a$ ist der Wert am Anfang. $b=1+\\frac{p}{100}$ bei $p\\,\\%$ Zunahme.', 'Schreibe die Prozentzahl als Dezimalzahl. Setze dann $a$ und $b$ in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
   B03: ['$a$ ist der Wert am Anfang. $b=1-\\frac{p}{100}$ bei $p\\,\\%$ Abnahme.', 'Schreibe die Prozentzahl als Dezimalzahl. Setze dann $a$ und $b$ in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
-  B04: ['$a$ ist der Wert am Anfang, also bei $x=0$.', '$b$ zeigt die Änderung je Schritt: $1{,}2$ heißt $20\\,\\%$ mehr, $0{,}8$ heißt $20\\,\\%$ weniger.'],
+  B04: d => ['$a$ ist der Wert am Anfang, also bei $x=0$.', '$b$ zeigt die Änderung ' + (d === 2 ? 'je Schritt' : 'pro Jahr') + ': $1{,}2$ heißt $20\\,\\%$ mehr, $0{,}8$ heißt $20\\,\\%$ weniger.'],
   B05: ['Schreibe die Prozentzahl als Dezimalzahl und bestimme damit den Wachstumsfaktor $b$. Setze die Zahl der Tage in den Exponenten: $f(x)=a\\cdot b^x$.'],
   B06: ['Ziehe die Jahreszahlen voneinander ab, das ist $x$. Berechne dann $f(x)=a\\cdot b^x$.', '„Mindestens“ schließt die Zahl mit ein, „mehr als“ nicht.'],
   B07: ['Berechne beide Funktionswerte und ziehe den früheren vom späteren ab.', 'Ein Minus heißt: Es ist weniger geworden.'],
   B08: ['Gesucht ist $a$. Setze ein und teile den späteren Wert durch $b$ hoch Anzahl der Tage.'],
-  B09: ['Teile den Endwert durch den Anfangswert. Das ist $b$ hoch Anzahl der Schritte.', 'Ziehe die passende Wurzel. Dann: $b$ minus $1$, mal $100$.'],
+  B09: ['Setze Anfangswert $a$, Zeit $x$ und Endwert $y$ in $a\\cdot b^x=y$ ein und teile durch $a$: $b^x=\\dfrac{y}{a}$.', 'Ziehe die passende Wurzel, bei $b^3$ also die dritte. Dann hast du den Wachstumsfaktor $b$.', 'Rechne $b-1$ und schreibe das Ergebnis in Prozent. Ein Minus bedeutet Abnahme.'],
   B10: d => d ? ['Wie oft passt die kurze Zeit in die lange? Ziehe diese Wurzel aus dem Faktor.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'] : ['Wie oft passt die kurze Zeit in die lange? Nimm den Faktor hoch diese Zahl.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'],
   C03: ['Trage die Werte als einzelne Punkte ein. Verbinde sie nicht, denn es gibt nur ganze Runden.'],
   C04: ['Multipliziere vom Startwert aus bei jedem Schritt mit $b$ und vergleiche.'],
   C05: ['Runde gegeben: vom $x$-Wert zum Punkt, dann zur y-Achse. Bestand gegeben: andersherum.'],
-  E01: d => ['Teile zwei benachbarte Werte: rechter durch linken. Das ist $b$.', d === 2 ? 'Der Wert bei $x=0$ fehlt: Teile den Wert bei $x=1$ durch $b$, dann hast du $a$.' : 'Der Wert bei $x=0$ ist $a$.', 'Setze beides in $f(x)=a\\cdot b^x$ ein und prüfe mit einem weiteren Wert.'],
+  E01: d => ['Nimm zwei $y$-Werte, die in der Tabelle nebeneinanderstehen: links $y_1$, rechts $y_2$. Dann ist $b=\\dfrac{y_2}{y_1}$.', d === 2 ? 'Die Stelle $x=0$ fehlt. Bei $x=1$ steht der Wert $a\\cdot b$. Teile ihn durch $b$, dann hast du den Startwert $a$.' : 'Bei $x=0$ steht der Startwert $a$, denn $a\\cdot b^0=a$.', 'Setze $a$ und $b$ in $f(x)=a\\cdot b^x$ ein. Prüfe die Gleichung mit einem weiteren Wert aus der Tabelle.'],
   E02: d => ['Der Wert auf der y-Achse ist $a$.', d === 2 ? 'Teile den zweiten Wert durch $a$. Es sind zwei Schritte, also ist das $b^2$. Ziehe die Wurzel.' : 'Teile den Wert bei $x=1$ durch $a$. Das ist $b$.', 'Setze beides in $f(x)=a\\cdot b^x$ ein.'],
   F01: ['Stelle $f(x)=a\\cdot b^x$ auf und setze statt „$=$“ das passende Zeichen zum Zielwert.', 'Mindestens $\\ge$, mehr als $>$, höchstens $\\le$, weniger als $<$. Ausrechnen musst du nichts.'],
   F02: ['Setze $x=0, 1, 2, \\ldots$ ein, bis der Zielwert zwischen zwei Ergebnissen liegt.', 'Schreibe die beiden Stellen als Ungleichung auf, zum Beispiel $2<x<3$.'],
@@ -3364,9 +3399,9 @@ var KASTEN = {
   G02: d => ['Teile die Zeit durch die Verdopplungs- oder Halbwertszeit. So oft verdoppelst oder halbierst du.', ...(d === 2 ? ['Rechne vorher Minuten in Stunden um.'] : [])],
   G09: ['Setze $x=0, 1, 2, \\ldots$ ein, bis die Bedingung zum ersten Mal erfüllt ist.', '„Mindestens“ und „höchstens“ schließen die Zahl mit ein, „mehr als“ und „weniger als“ nicht.'],
   C02: ['Bei einer Exponentialfunktion gilt $b>0$ und $b\\ne1$, außerdem $a\\ne0$. Prüfe alle drei.'],
-  C06: ['Setze $x$ in den Exponenten ein. Rechne zuerst die Potenz, dann mal $a$.', 'Minus im Exponenten heißt Kehrwert: $2^{-1}=\\frac12$. Ein halber Exponent heißt Wurzel: $9^{0{,}5}=3$.'],
+  C06: d => ['Setze die Zahl für $x$ in den Exponenten ein. Rechne zuerst die Potenz aus und multipliziere danach mit $a$.', 'Steht ein Minus im Exponenten, bilde den Kehrwert: $2^{-3}=\\frac{1}{2^3}=\\frac18$.', ...(d === 2 ? ['Steht eine Dezimalzahl im Exponenten, schreibe sie zuerst als Bruch und dann als Wurzel: $16^{0{,}5}=16^{\\frac12}=\\sqrt{16}=4$.'] : [])],
   C07: ['Setze die $x$-Koordinate von $P$ ein und vergleiche das Ergebnis mit der $y$-Koordinate.'],
-  C08: d => ['Berechne die Werte für $x=-2$ bis $2$. Minus im Exponenten heißt Kehrwert.', 'Trage die Punkte ein und verbinde sie zu einer glatten Kurve.', 'Die Kurve kommt der Geraden $y=' + (d === 2 ? 'c' : '0') + '$ immer näher, berührt sie aber nie.'],
+  C08: d => ['Berechne die Werte für $x=-2$ bis $2$. Steht ein Minus im Exponenten, bilde den Kehrwert: $2^{-1}=\\frac12$.', 'Trage die Punkte ein und verbinde sie zu einer glatten Kurve.', 'Die Kurve kommt der Geraden $y=' + (d === 2 ? 'c' : '0') + '$ immer näher, berührt sie aber nie.'],
   D01: d => ['Bei positivem $a$ gilt: $b>1$ steigt, $0<b<1$ fällt.', ...(d === 2 ? ['Bei negativem $a$ ist es umgekehrt. $c$ ändert daran nichts.'] : [])],
   D02: ['Definitionsmenge: Du darfst jede reelle Zahl einsetzen.', 'Wertemenge: Bei $a>0$ liegen alle Werte über der Asymptote $y=c$, bei $a<0$ darunter. Steht kein $c$ da, ist $c=0$.'],
   D03: ['Die Asymptote ist $y=c$. Steht kein $c$ da, ist es die x-Achse.', 'Bei $b>1$ nähert sich der Graph ihr nach links, bei $0<b<1$ nach rechts. Auf der anderen Seite entfernt er sich.'],
@@ -3390,8 +3425,8 @@ const GRUNDWISSEN={
   A02:[DEZIMAL],B02:[DEZIMAL],B03:[DEZIMAL],B05:[DEZIMAL],
   B01:[WURZEL],B09:[WURZEL],B10:[WURZEL],E02:[WURZEL],E04:[WURZEL],
   B08:[{wort:/teile den späteren Wert/,karte:(d,tr)=>tr?null:'dezimalteilen'}],
-  E01:[{wort:/Teile den Wert bei/,karte:(d,tr)=>tr||d<2?null:'dezimalteilen'}],
-  C06:[{wort:/Rechne zuerst die Potenz/,karte:()=>'potenzzuerst'},{wort:/halber Exponent/,karte:d=>d===2?'wurzel':null},{wort:/Minus im Exponenten/,karte:()=>'minuspotenz'}],
+  E01:[{wort:/Teile ihn durch/,karte:(d,tr)=>tr||d<2?null:'dezimalteilen'}],
+  C06:[{wort:/Rechne zuerst die Potenz/,karte:()=>'potenzzuerst'},{wort:/als Bruch und dann als Wurzel/,karte:d=>d===2?'dezimalexponent':null},{wort:/Minus im Exponenten/,karte:()=>'minuspotenz'}],
   C08:[{wort:/Minus im Exponenten/,karte:()=>'minuspotenz'}],
   F04:[{wort:/negativen Exponenten/,karte:()=>'minuspotenz'}],
   G02:[{wort:/Minuten in Stunden|Minuten/,karte:d=>d===2?'stunden':null}],

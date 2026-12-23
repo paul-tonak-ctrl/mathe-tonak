@@ -82,7 +82,7 @@ function check(t,render){
     case 'B06':eq(ans,t.context?giv.m===f(2):strict?f(n)>limit+1e-8:f(n)>=limit-1e-8);break;
     case 'B07':eq(ans,f(n)-f(giv.j));break;
     case 'B08':eq(ans,+plain(q).match(/es \$([\d.]+)/)[1]/Math.pow(b,n));break;
-    case 'B09':eq(ans,100*((+plain(q).match(/auf \$([\d.]+)/)[1]/a)**(1/n)-1));break;
+    case 'B09':eq(ans,100*((+plain(q).match(/sind es \$([\d.]+)/)[1]/plain(q).match(/Beginn (\d+) mg/)[1])**(1/n)-1));break;
     case 'B10':{
       const m=plain(q).match(/In (\d+) h.*?\$([\d.]+)\$.*?für (\d+) h/);eq(ans,(+m[2])**(+m[3]/+m[1]));break;
     }
