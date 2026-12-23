@@ -299,8 +299,8 @@ Vorgehen je neuem Thema, immer nur eines (Paul, 22.12.2026): Recherche mit ChatG
 
 ## Recherchen, Kataloge und Sequenzen (22.12.2026)
 
-- Alles liegt in `material/recherchen/`, nur auf Pauls Rechner und **nicht im Git**. Zuerst dort `README.md` lesen: Ablauf, Befehle, Dateien. Inhalte nicht in dieses Repository kopieren.
-- „Übernimm die neue Recherche“: Datei in `eingang/` mit `werkzeuge/uebernehmen.mjs` prüfen, Aufgaben und Lösungen fachlich nachrechnen, dann mit `--schreiben` übernehmen.
+- Alles liegt in `material/recherchen/`, auf Pauls Rechner und in einem privaten Repository, **nicht in diesem**. Zuerst dort `README.md` lesen: Ablauf, Befehle, Dateien. Inhalte nicht in dieses Repository kopieren.
+- „Übernimm die neue Recherche“: Datei in `eingang/` mit `werkzeuge/uebernehmen.mjs` prüfen, Aufgaben und Lösungen fachlich nachrechnen, dann mit `--schreiben` übernehmen. Danach immer mit `werkzeuge/sichern.mjs` sichern, ohne Nachfrage (Paul, 23.12.2026). Das Ziel ist ein eigenes privates Repository, die Regel zum Pushen gilt nur für die Website.
 - **Vor dem Bauen eines Generators** den Eintrag in `<thema>/katalog.json` lesen: Stufenmerkmale, Fehler, Tipp, Skizze, Antwortformat. Ohne Pauls Freigabe der Stufen nicht bauen. Danach den Generatorstand mit `entscheiden.mjs` eintragen.
 - Kennungen wie `quadratisch-F09` nie ändern. Freigaben setzt nur Paul.
 - **Sequenzen:** Der Katalog enthält je Lernziel Voraussetzungen, Reihenfolge, Phase und Zeitbedarf. Daraus entstehen Unterrichtssequenzen (`<thema>/sequenzen/`), die das Werkzeug gegen den Katalog prüft. Muster ist Quadratische Funktionen, Klasse 9 (Entwurf, Paul prüft noch).
