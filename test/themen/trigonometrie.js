@@ -1,0 +1,153 @@
+/* Liest nur den gedruckten Text, berechnet das Dreieck daraus selbst und rechnet jede Zeile der Lösung nach. Dazu die Skizzen: vor der Lösung nur Zahlen aus der Aufgabe. */
+const assert=require('node:assert/strict');
+global.MTDR=require('../../src/shared/dreieck.js');
+const MT=require('../../src/themen/trigonometrie/gen.js'),BILD=require('../../src/themen/trigonometrie/skizzen.js'),{fehler}=require('../shared/dreieck.js');
+const D=Math.PI/180,GR={alpha:'A',beta:'B',gamma:'C',delta:'D',varepsilon:'E',varphi:'F',kappa:'K',lambda:'L',mu:'M',rho:'R',sigma:'S',tau:'T'};
+const formeln=s=>[...s.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]),zahl=s=>+s.replace('{,}','.').replace(',','.');
+/* TeX → JavaScript. Längen in cm, Winkel im Bogenmaß; Seiten- und Winkelnamen werden in V nachgeschlagen */
+function js(t){
+  let s=t.replace(/\\quad.*$/,'').replace(/\{,\}/g,'.').replace(/\\,\\text\{(mm|cm|dm|m)\}/g,(m,e)=>'*'+{mm:.1,cm:1,dm:10,m:100}[e]).replace(/\\left|\\right/g,'').replace(/\{:\}/g,'/').replace(/\^\{\\circ\}/g,'*D');
+  for(let v;v!==s;){v=s;s=s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))')}
+  s=s.replace(/\\(sin|cos|tan)\^\{-1\}/g,'Math.a$1').replace(/\\(sin|cos|tan) ?(\\[a-z]+|[\d.]+\*D)/g,'Math.$1($2)');
+  s=s.replace(/\\cdot/g,'*').replace(/\\([a-z]+)/g,(m,g)=>{assert.ok(GR[g],t);return 'V["w'+GR[g]+'"]'});
+  s=s.replace(/(^|[^A-Za-z".\[])([A-Z]{2}|[abc])(?![A-Za-z"])/g,'$1V["$2"]').replace(/(^|[^A-Za-z".\[])([A-Z]{2}|[abc])(?![A-Za-z"])/g,'$1V["$2"]');
+  assert.match(s,/^[\d.+*\/()\s\-DVMathsincoa"\[\]A-Zbw]+$/,t+' → '+s);return s;
+}
+const wert=(t,V)=>{const x=Function('V','D','return '+js(t))(V,D);assert.ok(Number.isFinite(x),t+' nicht berechenbar');return x};
+/* Prüft a=b≈c …; bei ≈ ist der nächste Wert auf zwei Nachkommastellen gerundet (Winkel: in Grad) */
+function stimmt(f,V){
+  const teile=f.replace(/\\quad.*$/,'').split(/(=|\\approx)/);if(teile.length<3)return true;
+  for(let i=2;i<teile.length;i+=2){
+    const a=wert(teile[i-2],V),b=wert(teile[i],V),grad=/\\circ|^\\[a-z]+$/.test(teile[i]+(teile[i-2].includes('^{-1}')?'\\circ':''))&&!/\\(sin|cos|tan) /.test(teile[i]),e=grad?D:1;
+    if(teile[i-1]==='='){if(Math.abs(a-b)>1e-9*Math.max(1,Math.abs(a)))return false}
+    else{if(Math.abs(a-b)>.00501*e)return false;for(const z of teile[i].match(/\d+(\{,\}\d+)?(?=\\|$)/g)||[])if(!/\{:\}/.test(z))assert.match(z,/^\d+(\{,\}\d\d)?$/,f)}
+  }
+  return true;
+}
+const paar=(a,b)=>[a,b].sort().join('');
+/* Alle Größen eines rechtwinkligen Dreiecks aus den Winkeln bei x und einer Länge */
+function dreieck(n,recht,x,w,name,laenge){
+  const V={},y=[...n].find(q=>q!==recht&&q!==x),roh={[paar(x,y)]:1,[paar(recht,y)]:Math.sin(w),[paar(recht,x)]:Math.cos(w)};
+  const voll=name&&name.length===1?paar(...[...'ABC'].filter(q=>q!==name.toUpperCase())):name,k=name?laenge/roh[voll]:1;
+  for(const p in roh)V[p]=k*roh[p];V['w'+x]=w;V['w'+y]=Math.PI/2-w;V['w'+recht]=Math.PI/2;
+  if(n==='ABC')for(const q of 'ABC')V[q.toLowerCase()]=V[paar(...[...'ABC'].filter(z=>z!==q))];
+  return V;
+}
+function lies(q){                                             // Dreieck, rechter Winkel, gegebene Größen
+  const n=/Dreieck \$([A-Z]{3})\$/.exec(q)[1],recht=(/rechte Winkel bei \$([A-Z])\$/.exec(q)||[])[1],laengen={},winkel={};
+  for(const m of q.matchAll(/\$([abc])=([\d{},]+)\\,\\text\{(mm|cm|dm|m)\}\$/g))laengen[m[1]]=zahl(m[2])*{mm:.1,cm:1,dm:10,m:100}[m[3]];
+  for(const m of q.matchAll(/Seite \$([A-Z]{2})\$ ist \$([\d{},]+)\$ cm/g))laengen[m[1]]=zahl(m[2]);
+  for(const m of q.matchAll(/\$\\([a-z]+)=(\d+)\^\{\\circ\}\$/g))winkel[GR[m[1]]]=+m[2]*D;
+  for(const m of q.matchAll(/Winkel \$\\([a-z]+)\$(?: bei \$([A-Z])\$)? ist \$(\d+)\^\{\\circ\}\$/g)){if(m[2])assert.equal(GR[m[1]],m[2],q);winkel[GR[m[1]]]=+m[3]*D}
+  for(const m of q.matchAll(/Außenwinkel bei \$([A-Z])\$ ist \$(\d+)/g))winkel[m[1]]=(180-m[2])*D;
+  return {n,recht,laengen,winkel};
+}
+const rolle=(n,recht,x,s)=>!s.includes(recht)?'Hypotenuse':s.includes(x)?'Ankathete':'Gegenkathete';
+const vollName=s=>s.length===1?paar(...[...'ABC'].filter(z=>z!==s.toUpperCase())):s;
+const alle=(z,V,t)=>{for(const f of z.flatMap(formeln))assert.ok(stimmt(f,V),t.typ+' falsch: '+f+' in '+t.q)};
+/* Rollen in Sätzen wie „a ist die Gegenkathete von α“ */
+function rollenSaetze(z,g){
+  let k=0;
+  for(const s of z)for(const m of s.matchAll(/\$([A-Z]{2}|[abc])\$ (?:ist|liegt dem rechten Winkel gegenüber und ist|beginnt bei \$[A-Z]\$ und ist|berührt \$[A-Z]\$ nicht und ist) die (Hypotenuse|Gegenkathete|Ankathete)(?: von \$\\([a-z]+)\$)?/g)){
+    const x=m[3]?GR[m[3]]:[...g.n].find(q=>q!==g.recht);assert.equal(rolle(g.n,g.recht,x,vollName(m[1])),m[2],s);k++}
+  return k;
+}
+const PRUEFE={
+  A01(t,d){
+    const {n,recht}=lies(t.q);
+    if(d<2){
+      const x=/vom Winkel (?:bei \$([A-Z])\$|\$\\([a-z]+)\$)/.exec(t.q),e=x[1]||GR[x[2]];assert.notEqual(e,recht);
+      for(const r of ['Hypotenuse','Gegenkathete','Ankathete']){const s=new RegExp(r+': \\$([A-Z]{2})\\$').exec(t.sol.join('\n'))[1];assert.equal(rolle(n,recht,e,s),r,t.q)}
+    }else{
+      const s=/„\$([A-Z]{2})\$ ist immer die (\w+)\./.exec(t.q),z=t.sol.join('\n');let k=0;
+      for(const m of z.matchAll(/Winkel bei \$([A-Z])\$: .*\nFür ihn ist \$([A-Z]{2})\$ die (\w+)\./g)){k++;assert.equal(m[2],s[1]);assert.equal(rolle(n,recht,m[1],s[1]),m[3])}assert.equal(k,2);
+      assert.equal(rolle(n,recht,/nur für den Winkel bei \$([A-Z])\$/.exec(z)[1],s[1]),s[2]);assert.ok(!/nur die Hypotenuse \$([A-Z]{2})\$/.exec(z)[1].includes(recht));
+    }
+  },
+  A02(t,d){
+    const {n,recht}=lies(t.q),x=[...n].find(q=>q!==recht),V=dreieck(n,recht,x,34.7*D),W=dreieck(n,recht,x,17.3*D),immer=f=>stimmt(f,V)&&stimmt(f,W);
+    for(const f of t.sol.flatMap(formeln))assert.ok(immer(f),f);rollenSaetze(t.sol,{n,recht});
+    const erg=formeln(t.sol.at(-1));
+    if(d===2){const m=/^\$([A-Z]{2})\$ ist die (\w+) von \$\\([a-z]+)\$ und die (\w+) von \$\\([a-z]+)\$/.exec(t.sol[1]);assert.equal(rolle(n,recht,GR[m[3]],m[1]),m[2]);assert.equal(rolle(n,recht,GR[m[5]],m[1]),m[4])}
+    if(d===0)assert.ok(erg[0].startsWith(/Schreibe \$([^$]+)\$/.exec(t.q)[1]+'='));
+    else if(d===1){const s=/sollen nur \$(\\[a-z]+)\$, \$([A-Z]{2})\$ und \$([A-Z]{2})\$/.exec(t.q);assert.deepEqual([...new Set(erg[0].match(/[A-Z]{2}/g))].sort(),[s[2],s[3]].sort());assert.ok(erg[0].includes(s[1]))}
+    else{const ziel=/immer gleich \$([^$]+)\$/.exec(t.q)[1],l=formeln(t.q.split('\n')[1]);assert.equal(l.length,3);assert.deepEqual(l.filter(f=>immer(f+'='+ziel)).sort(),erg.sort());assert.equal(erg.length,2)}
+  },
+  A03(t,d){
+    const g0=/\\alpha=(\d+)/.exec(t.q);alle(t.sol,g0?{wA:g0[1]*D}:{},t);const L=formeln(t.q).filter(f=>/^[\d{},]+$/.test(f)).map(zahl),[a,b]=formeln(t.sol.join('\n')).filter(f=>f.includes('dfrac')).map(f=>f.split(/=|\\approx/).at(-1));
+    if(d<2){
+      const [,z,n]=/ist die (\w+) \$[\d{},]+\$ cm und die (\w+)/.exec(t.q),w=z==='Ankathete'?Math.acos(L[0]/L[1]):n==='Ankathete'?Math.atan(L[0]/L[1]):Math.asin(L[0]/L[1]);assert.equal(a,b,t.q);assert.ok(w>0);
+      if(d){const g=+/\\alpha=(\d+)/.exec(t.q)[1]*D,q=z==='Ankathete'?Math.cos(g):n==='Ankathete'?Math.tan(g):Math.sin(g);assert.ok(Math.abs(L[0]-q*L[1])<.00501&&Math.abs(L[2]-q*L[3])<.00501);assert.equal(zahl(a),+(q+1e-12).toFixed(2))}
+      else{assert.ok(Math.abs(L[0]/L[1]-L[2]/L[3])<1e-12);const f=/ (\$\\(sin|cos|tan) \\alpha\$)\.$/.exec(t.sol.at(-1))[2];assert.equal(f,n==='Ankathete'?'tan':z==='Ankathete'?'cos':'sin')}
+    }else{
+      const [,z,n]=/(?:die|Verhältnis) (Gegenkathete|Ankathete) (?:und die|zu) (Hypotenuse)/.exec(t.q);assert.ok(t.sol[0].includes(z)&&t.sol[0].includes(n));
+      assert.notEqual(a,b);const [k,h,u,v]=[...t.sol[0].matchAll(/\$(\d+)\$/g)].map(m=>+m[1]);
+      if(/um je/.test(t.q)){const e=+/um je \$(\d+)/.exec(t.q)[1];assert.deepEqual([u,v],[k+e,h+e]);assert.ok(k<h&&u<v)}else{assert.ok(/verdopple/.test(t.q)&&u===2*h&&k<h)}
+    }
+  },
+  A06(t,d){
+    const g=lies(t.q),zeilen=t.q.split('\n').filter(z=>/^\(\d\)/.test(z)).map(z=>formeln(z)[0]);rollenSaetze(t.sol,g);
+    if(!d){
+      const [l]=Object.keys(g.laengen).filter(x=>x!=='c'),x=GR[/\\(alpha|beta)=/.exec(zeilen[0])[1]],p=g.laengen[l]/g.laengen.c;assert.ok(p<1);
+      const w=rolle(g.n,g.recht,x,vollName(l))==='Gegenkathete'?Math.asin(p):Math.acos(p),V=dreieck(g.n,g.recht,x,w,l,g.laengen[l]);
+      assert.ok(!stimmt(zeilen[0],V)&&wert(zeilen[0].split('=')[1],V)>1);alle(t.sol,V,t);assert.match(t.sol[0],/Zeile \(1\) ist falsch/);return;
+    }
+    const x=Object.keys(g.winkel)[0],[l]=Object.keys(g.laengen),V=dreieck(g.n,g.recht,x,g.winkel[x],l,g.laengen[l]);alle(t.sol,V,t);
+    if(d===1){assert.ok(stimmt(zeilen[0],V)&&!stimmt(zeilen[1],V)&&!stimmt(zeilen[2],V));assert.ok(stimmt(zeilen[2].replace(/^[abc]/,zeilen[1].split('=')[1]),V));ergebnis(t,V);return}
+    const f=/schreibt \$([^$]+)\$/.exec(t.q)[1],an=zahl(/ungefähr \$([^$]+)\$/.exec(t.q)[1]);assert.ok(stimmt(f,V));assert.ok(Math.abs(Function('V','D','return '+js(f.split('=')[1]))(V,1)-an)<.00501&&an<0);ergebnis(t,V);
+  },
+  B06(t,d){
+    const {winkel}=lies(t.q);let a=winkel.A,b=winkel.B??a,h;
+    if(!d){assert.match(t.q,/\$AC\$ und \$BC\$ gleich lang/);h=+/nämlich \$(\d+)\$/.exec(t.q)[1]*Math.sin(a)}else h=+/ist \$(\d+)\$ cm lang/.exec(t.q)[1];
+    const s=Math.abs(h/Math.tan(a)),r=h/Math.tan(b),V={CD:h,AD:s,BD:r,AB:a>Math.PI/2?r-s:r+s,AC:h/Math.sin(a),BC:h/Math.sin(b),wA:a,wB:b};
+    assert.equal(d===2,a>Math.PI/2);alle(t.sol,V,t);const z=t.q.match(/Berechne (?:die Länge von|ihre Länge) \$([A-Z]{2})\$/)[1];assert.match(t.sol.at(-1),new RegExp('\\$'+z+'\\$'));ergebnis(t,V);
+  }
+};
+for(const id of ['B01','B02','B03'])PRUEFE[id]=(t,d)=>{
+  const g=lies(t.q),x=Object.keys(g.winkel)[0],[l]=Object.keys(g.laengen),V=dreieck(g.n,g.recht,x,g.winkel[x],l,g.laengen[l]);
+  assert.equal(Object.keys(g.laengen).length,1);assert.equal(Object.keys(g.winkel).length,1);alle(t.sol,V,t);assert.equal(rollenSaetze(t.sol,g),2);
+  const z=/Gesucht ist die Länge von \$([^$]+)\$/.exec(t.q)[1],r=[l,z].map(s=>rolle(g.n,g.recht,x,vollName(s)));assert.ok(t.sol.at(-1).includes('$'+z+'$'));
+  assert.ok(id==='B01'?r[0]==='Hypotenuse':id==='B02'?r[1]==='Hypotenuse':!r.includes('Hypotenuse'));
+  if(id!=='B03'&&d===2)assert.notEqual(g.n,'ABC');ergebnis(t,V);
+};
+PRUEFE.B04=(t,d)=>{
+  const g=lies(t.q),x=GR[/Gesucht ist \$\\([a-z]+)\$/.exec(t.q)[1]],s=Object.entries(g.laengen),r=Object.fromEntries(s.map(([n,l])=>[rolle(g.n,g.recht,x,vollName(n)),l]));assert.equal(s.length,2);
+  const w=r.Hypotenuse?r.Gegenkathete?Math.asin(r.Gegenkathete/r.Hypotenuse):Math.acos(r.Ankathete/r.Hypotenuse):Math.atan(r.Gegenkathete/r.Ankathete),V=dreieck(g.n,g.recht,x,w,s[0][0],s[0][1]);
+  for(const [n,l] of s)assert.ok(Math.abs(V[n]-l)<1e-9);alle(t.sol,V,t);rollenSaetze(t.sol,g);assert.equal(d===2,new Set(t.q.match(/\\text\{\w+\}/g)).size===2);
+  const e=/ist \$([\d{},]+)\^\{\\circ\}\$ groß\.$/.exec(t.sol.at(-1))[1];assert.ok(Math.abs(zahl(e)-w/D)<.00501);assert.ok(d?/^\d+(\{,\}\d\d?)?$/.test(e):/^(30|45|60)$/.test(e));
+};
+/* Letzter Satz: „… $a$ ist $12{,}34$ cm lang.“ */
+function ergebnis(t,V){
+  const m=/\$([A-Z]{2}|[abc])\$ ist \$([\d{},]+)\$ cm lang\.$/.exec(t.sol.at(-1));assert.ok(m,t.sol.at(-1));
+  assert.ok(Math.abs(zahl(m[2])-V[m[1]])<.00501,t.q+' → '+m[2]+' statt '+V[m[1]]);if(!/approx/.test(t.sol.join('')))assert.ok(Math.abs(zahl(m[2])-V[m[1]])<1e-9);
+}
+const zahlen=s=>s.replace(/\{,\}/g,',').match(/\d+(,\d+)?/g)||[],texte=s=>[...s.matchAll(/<text[^>]*>([^<]*)</g)].map(m=>m[1]);
+module.exports=function(){
+  let count=0;const gesehen={};
+  for(const b of MT.types)for(let d=0;d<3;d++)for(let i=0;i<400;i++){
+    const t=MT.oneTask(b.id,d,i*31+d);count++;assert.ok(!/NaN|undefined|Infinity|--/.test(t.q+t.sol.join('')),t.q);
+    PRUEFE[b.id](t,d);(gesehen[b.id+d]??=new Set()).add(t.q+JSON.stringify(t.bild));
+    if(i<60){
+      const vor=BILD.skizzeT(t,false),da=BILD.skizzeT(t,true),q=new Set(zahlen(t.q));assert.ok(!/NaN|undefined/.test(vor.svg+da.svg+vor.text+da.text));
+      for(const n of texte(vor.svg).flatMap(zahlen))assert.ok(q.has(n),t.typ+' Skizze verrät '+n+': '+t.q);
+      assert.ok(!texte(da.svg).some(s=>s.includes('?')),t.typ+' am Ende noch offen');
+      if(t.giv.erg){assert.ok(texte(vor.svg).some(s=>s.includes('?')));const e=formeln(t.sol.at(-1)).flatMap(zahlen).at(-1);assert.ok(texte(da.svg).flatMap(zahlen).includes(e),t.typ+' Ergebnis fehlt im Bild: '+e)}
+      const auf=BILD.blattT(t,false);assert.equal(!auf,d===2&&['A03','B01','B02'].includes(b.id));
+      if(i<30)for(const [f,h] of [[false,176],[true,176],...(auf?[[false,168],[true,168]]:[])]){const e=fehler(BILD.bilderT(t,f),320,b.id==='B06'?(h===168?176:190):h);assert.deepEqual(e,[],b.id+' '+d+' '+f+' '+JSON.stringify(t.bild))}
+    }
+  }
+  for(const k in gesehen)assert.ok(gesehen[k].size>=12,k+' hat zu wenig Varianten: '+gesehen[k].size);
+  // Blattnummer hin und zurück; Bereiche ohne Aufgaben haben keine Nummer, für die nächsten 18 Kerntypen ist Platz
+  for(let n=0;n<1e6;n+=101){const s=String(n).padStart(6,'0'),k=MT.decode(s);if(k)assert.equal(MT.encode(k),s);count++}
+  assert.equal(MT.decode(MT.encode({choice:3,d:0,c:0,seed:0})),null);assert.ok(MT.encode({choice:MT.blocks.length+38,d:2,c:3,seed:828}).length===6);
+  const wahl=[0,...new Set(MT.types.map(t=>t.block)),...MT.types.map(t=>t.choice)];
+  for(const choice of wahl)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,411,828]){
+    const s=MT.makeSheet({choice,d,c,seed}),q=s.groups.flatMap(g=>g.items);count++;assert.equal(q.length,MT.CNT[c]);
+    assert.equal(new Set(q.map(t=>t.q+(t.typ==='A01'?JSON.stringify(t.bild):''))).size,q.length,'doppelte Aufgabe in '+s.code);
+    if(choice&&choice<MT.blocks.length)assert.ok(s.groups.every(g=>MT.byId[g.typ].block===choice));
+    if(!choice&&c)assert.ok(new Set(s.groups.map(g=>MT.byId[g.typ].block)).size>1);
+    assert.deepEqual(MT.makeSheet(MT.decode(s.code)),s);
+  }
+  count+=require('../doppelt.js')(MT.types,require('../../src/themen/trigonometrie/kasten.js'));
+  return {name:'Trigonometrie',count,bad:0};
+};

@@ -431,7 +431,7 @@ var MT_THEMEN = {
     { k: 10, titel: 'Klasse 10', bereiche: [
       { titel: 'Themen der Klasse 10', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 1, slug: 'gleichungen',     titel: 'Gleichungen lösen',           text: 'Nullprodukt, Umstellen, Ausklammern, pq-Formel, Substitution, Horner-Schema', fertig: true, version: 1, eingefroren: false },
-        { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Sinus, Kosinus und Tangens, Sinussatz, Kosinussatz', fertig: false },
+        { id: 4, slug: 'trigonometrie',   titel: 'Trigonometrie',               text: 'Sinus, Kosinus und Tangens, Seiten und Winkel in rechtwinkligen Dreiecken', fertig: true, version: 1, eingefroren: false },
         { id: 5, slug: 'trig-funktionen', titel: 'Trigonometrische Funktionen', text: 'Zeichnen, ablesen, Rekonstruktion, Anwendungen', fertig: true, version: 1, eingefroren: false },
         { id: 6, slug: 'exponential',     titel: 'Exponentialfunktionen',       text: 'Wachstum und Abnahme, Graphen, Logarithmen und Anwendungen', fertig: true, version: 2, eingefroren: false },
         { slug: 'vierfeldertafel', titel: 'Bedingte Wahrscheinlichkeit', text: 'Vierfeldertafel, Schnitt- und Vereinigungsmenge, bedingte Wahrscheinlichkeit', fertig: false },
@@ -2305,6 +2305,30 @@ Object.assign(KARTEN, {
   logarithmus: { titel: 'Logarithmus', blatt: [6, '514805'], kurz: ['Der Logarithmus sucht den Exponenten: $\\log_b(z)$ ist die Antwort auf die Frage „$b$ hoch wie viel ergibt $z$?“', 'Deshalb wird aus $b^x=z$ die Gleichung $x=\\log_b(z)$.', 'Für den Taschenrechner darfst du die Basis wechseln: $\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$. Auch ln ist ein Logarithmus. Seine Basis ist die feste Zahl $e\\approx 2{,}718$.'],
     bsp: [logG(3, 4), { auftrag: 'Löse die Gleichung mit dem Taschenrechner.', gl: '1{,}5^x=4', z: ['x=\\log_{1{,}5}(4)', 'x=\\frac{\\ln(4)}{\\ln(1{,}5)}', 'x\\approx 3{,}42'], wahr: { x: Math.log(4) / Math.log(1.5) }, satz: ['Schreibe den Exponenten als Logarithmus.', 'Wechsle die Basis. Beide Zeilen haben genau denselben Wert, nur die zweite kannst du mit der Taste ln eintippen.', 'Runde erst am Ende.'] }],
     ueben: function (R) { var b = R.pick([2, 3, 4, 5, 6, 10]); return ohne(logG(b, R.int(2, b === 2 ? 7 : 4))); } }
+});
+/* Dreiecke berechnen (Trigonometrie): z / x = b, Einheiten, Nebenwinkel */
+function bruchX(x, b) {
+  var z = de(+(x * b).toFixed(4)), B = de(b);
+  return { auftrag: 'Löse die Gleichung.', gl: '\\frac{' + z + '}{x}=' + B, z: ['\\frac{' + z + '}{x}=' + B + '\\quad |\\cdot x', z + '=' + B + '\\cdot x\\quad |{:}\\,' + B, 'x=' + de(x)], wahr: { x: x },
+    satz: ['Multipliziere mit $x$. Dann steht $x$ nicht mehr im Nenner.', 'Teile durch die Zahl vor $x$.', 'Das ist die Lösung.'] };
+}
+function einheit(v, von) {
+  var k = { mm: .1, dm: 10, m: 100 }[von], t = '\\,\\text{', mm = von === 'mm';
+  return { auftrag: 'Rechne in cm um.', gl: de(v) + t + von + '}', kette: [(mm ? '\\frac{' + de(v) + '}{10}' : de(v) + '\\cdot ' + k) + t + 'cm}', de(+(v * k).toFixed(4)) + t + 'cm}'],
+    satz: [mm ? '$10$ mm sind $1$ cm. Teile deshalb durch $10$.' : '$1$ ' + von + ' sind $' + k + '$ cm. Multipliziere deshalb mit $' + k + '$.', 'Rechne aus.'] };
+}
+function neben(w) {
+  var g = '^{\\circ}';
+  return { auftrag: 'Zwei Winkel ergeben zusammen eine gerade Linie. Einer ist $' + w + g + '$ groß. Berechne den anderen.', gl: '\\alpha+' + w + g + '=180' + g, z: ['\\alpha=180' + g + '-' + w + g, '\\alpha=' + (180 - w) + g], wahr: { x: 180 - w },
+    satz: ['Eine gerade Linie entspricht $180' + g + '$. Ziehe den bekannten Winkel ab.', 'Rechne aus.'] };
+}
+Object.assign(KARTEN, {
+  xnenner: { titel: 'Unbekannte im Nenner', kurz: ['Steht die gesuchte Größe unten im Bruch, multipliziere beide Seiten mit ihr. Danach steht sie nicht mehr im Nenner.', 'Teile dann durch die Zahl, mit der sie multipliziert wird.'],
+    bsp: [bruchX(4, 3), bruchX(20, 0.6)], ueben: function (R, k) { return ohne(bruchX(R.int(2, 12), k % 2 ? R.pick([0.2, 0.4, 0.5, 0.8, 1.5]) : R.int(2, 9))); } },
+  einheiten: { titel: 'Längen umrechnen', kurz: ['Du darfst zwei Längen nur dann durcheinander teilen, wenn sie dieselbe Einheit haben.', 'Es gilt: $1$ cm $=10$ mm, $1$ dm $=10$ cm und $1$ m $=100$ cm.'],
+    bsp: [einheit(85, 'mm'), einheit(2.4, 'm')], ueben: function (R) { var e = R.pick(['mm', 'dm', 'm']); return ohne(einheit(e === 'mm' ? 5 * R.int(3, 60) : R.int(3, 90) / 10, e)); } },
+  nebenwinkel: { titel: 'Nebenwinkel und Außenwinkel', kurz: ['Verlängerst du eine Seite über eine Ecke hinaus, entsteht neben dem Winkel im Dreieck ein zweiter Winkel. Er heißt Nebenwinkel oder Außenwinkel.', 'Beide ergeben zusammen eine gerade Linie, also $180^{\\circ}$.'],
+    bsp: [neben(131)], ueben: function (R) { return ohne(neben(R.int(21, 159))); } }
 });
 var GESETZE = [['Mal', 'x^m\\cdot x^n=x^{m+n}'], ['Geteilt', '\\frac{x^m}{x^n}=x^{m-n}'], ['Potenz einer Potenz', '(x^m)^n=x^{m\\cdot n}'], ['Negativer Exponent', 'x^{-n}=\\frac{1}{x^n}'], ['Wurzel', '\\sqrt[n]{x^m}=x^{\\frac{m}{n}}'], ['Exponent Null', 'x^0=1']];
 

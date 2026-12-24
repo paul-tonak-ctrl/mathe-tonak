@@ -2,13 +2,14 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const W=require('../../src/shared/grundwissen.js'),TT=require('../../src/shared/terme.js');
 const V=require('../../src/themen/ableitungen/grundwissen.js'),A=require('../../src/themen/ableitungen/gen.js'),X=require('../../src/themen/exponential/gen.js'),T=require('../../src/themen/terme/gen.js');
+const D=require('../../src/themen/trigonometrie/gen.js');
 const KASTEN=Function(fs.readFileSync(path.join(__dirname,'../../src/themen/ableitungen/kasten.js'),'utf8')+';return KASTEN')();
 const KX={...Object.fromEntries(X.types.map(t=>[t.id,[t.method]])),...require('../../src/themen/exponential/kasten.js')};
 const zeilen=(k,d,tr)=>typeof k==='function'?k(d,tr):k;
-const THEMEN=[{V,G:A,K:KASTEN,trs:[false],eins:(typ,d,tr,s)=>A.oneTask(typ,d,s)},{V:require('../../src/themen/exponential/grundwissen.js'),G:X,K:KX,trs:[false,true],eins:X.oneTask}];
+const THEMEN=[{V,G:A,K:KASTEN,trs:[false],eins:(typ,d,tr,s)=>A.oneTask(typ,d,s)},{V:require('../../src/themen/exponential/grundwissen.js'),G:X,K:KX,trs:[false,true],eins:X.oneTask},{V:require('../../src/themen/trigonometrie/grundwissen.js'),G:D,K:require('../../src/themen/trigonometrie/kasten.js'),trs:[false],eins:(typ,d,tr,s)=>D.oneTask(typ,d,s)}];
 // TeX mit Dezimalzahlen ausrechnen, e = Werte für x und b
 const tw=(t,e={})=>{
-  let s=t.replace(/\{,\}/g,'.').replace(/\\,\\text\{min\}/g,'/60').replace(/\\,\\text\{h\}/g,'').replace(/\\,\\%/g,'/100').replace(/\\cdot/g,'*').replace(/\\ln\(/g,'Math.log(');
+  let s=t.replace(/\\quad.*$/,'').replace(/\{,\}/g,'.').replace(/\\alpha/g,'x').replace(/\^\{\\circ\}/g,'').replace(/\\,\\text\{(mm|cm|dm|m)\}/g,(m,e)=>'*'+{mm:.1,cm:1,dm:10,m:100}[e]).replace(/\\,\\text\{min\}/g,'/60').replace(/\\,\\text\{h\}/g,'').replace(/\\,\\%/g,'/100').replace(/\\cdot/g,'*').replace(/\\ln\(/g,'Math.log(');
   s=s.replace(/\\log_\{([\d.]+)\}\(([\d.]+)\)/g,'(Math.log($2)/Math.log($1))');
   for(let v;v!==s;){v=s;s=s.replace(/\^\{([^{}]*)\}/g,'**($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))').replace(/\\sqrt(?:\[(\d)\])?\{([^{}]*)\}/g,(m,n,a)=>`((${a})**(1/${n||2}))`)}
   return Function('x','b','return '+s.replace(/\^x/g,'**x'))(e.x,e.b);
@@ -52,7 +53,7 @@ module.exports=()=>{
     let trifft=0;
     for(const tr of trs)for(let d=0;d<3;d++){
       const n=e.karte(d,tr);if(!n)continue;const c=W.KARTEN[n];assert.ok(c,typ+d);benutzt.add(n);
-      const texte=[...zeilen(K[typ],d,tr),G.byId[typ].tip,G.byId[typ].trap];
+      const texte=[...zeilen(K[typ],d,tr),...[].concat(G.byId[typ].tip),G.byId[typ].trap];
       for(let s=0;s<200;s++){
         const t=eins(typ,d,tr,s);count++;if(!s)texte.push(t.q);
         for(const b of c.bsp.concat(W.uebung(n,s,s,t.q)))assert.ok(!glatt(t.q).includes(glatt(b.gl?b.gl.replace(/=0$/,''):b.qs?TT.tex(b.qs):b.auftrag)),'verrät die Aufgabe: '+t.q);

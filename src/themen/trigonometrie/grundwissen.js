@@ -1,0 +1,11 @@
+/* Unterstrichene Grundfertigkeiten je Aufgabentyp, Aufbau wie in ableitungen/grundwissen.js. Nur Stoff aus früheren Klassen. */
+const NENNER=/Multipliziere (?:zuerst )?mit der gesuchten Seite|multipliziere zuerst mit ihr|steht im Nenner/;
+const GRUNDWISSEN={
+  A03:[{wort:/durch Kürzen|kürze/,karte:d=>d?null:'kuerzen'}],
+  A06:[{wort:/richtig umgeformt/,karte:d=>d===1?'xnenner':null}],
+  B02:[{wort:NENNER,karte:()=>'xnenner'}],
+  B03:[{wort:NENNER,karte:d=>d?'xnenner':null},{wort:/Außenwinkel/,karte:d=>d===2?'nebenwinkel':null}],
+  B04:[{wort:/in dieselbe Einheit/,karte:d=>d===2?'einheiten':null}],
+  B06:[{wort:/Nebenwinkel/,karte:d=>d===2?'nebenwinkel':null}]
+};
+if(typeof module!=='undefined')module.exports=GRUNDWISSEN;
