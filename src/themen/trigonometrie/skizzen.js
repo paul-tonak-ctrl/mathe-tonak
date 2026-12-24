@@ -32,7 +32,7 @@ const [x,y,z]=q.w.map(v=>v*Math.PI/180);return {ecken:q.offen?[q.allg[0],'',q.al
 }
 const SAGT={A01:'Dreieck mit rechtem Winkel und einem markierten spitzen Winkel',A02:'Rechtwinkliges Dreieck mit markiertem Winkel',A03:'Zwei rechtwinklige Dreiecke mit gleichem Winkel',A06:'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe',C04:'Winkel und zwei Seiten, die Lage der dritten Ecke ist offen',B06:'Dreieck ABC mit den Angaben aus der Aufgabe'};
 /* mm: Höhe des Bilds auf dem Blatt, wächst mit dem freien Platz (BILD_MM bis 60), Mindesthöhe je Typ: darunter stoßen Texte aneinander */
-const BILD_MM=(typ,d)=>({A01:[30,40,30],A03:[40,30,30],B03:[30,30,45],B06:[35,45,45],C02:[30,40,30],C03:[30,30,45]})[typ]?.[d]||30;
+const BILD_MM=(typ,d)=>({A01:[30,40,30],A03:[40,30,30],B03:[30,30,45],B06:[35,45,45],C02:[30,40,30],C03:[30,30,45],D05:[40,40,40]})[typ]?.[d]||30;
 function blattT(t,fertig,mm){
   return t.bild.hilfe?null:MTDR.svg(bilderT(t,fertig),{blatt:true,fertig,hoehe:4*(mm||45),sagen:SAGT[t.typ]||(t.bild.allg?'Dreieck':'Rechtwinkliges Dreieck')+' mit den Angaben aus der Aufgabe'});
 }
@@ -50,7 +50,12 @@ const SKT={
   C01:['die Namen der Seiten und Winkel.','das, was in der Gleichung noch fehlt.','Welche Seite liegt welchem Winkel gegenüber?'],
   C02:['eine Seite und zwei Winkel.','die Länge der anderen Seite.','Bei welcher Seite kennst du auch den Winkel gegenüber?'],
   C03:['zwei Seiten und ein Winkel, der einer davon gegenüberliegt.','der Winkel gegenüber der anderen Seite.','Kann dieser Winkel stumpf sein?'],
-  C04:['ein Winkel und zwei Seiten.','die Lage der dritten Ecke.','Drehe die gestrichelte Seite in Gedanken. Trifft ihr Ende die untere Gerade?']
+  C04:['ein Winkel und zwei Seiten.','die Lage der dritten Ecke.','Drehe die gestrichelte Seite in Gedanken. Trifft ihr Ende die untere Gerade?'],
+  D01:['zwei Seiten und der Winkel dazwischen.','die dritte Seite.','Welche Seite steht in der Gleichung allein?'],
+  D02:['alle drei Seiten.','ein Winkel.','Welche Seite liegt ihm gegenüber?'],
+  D03:['alle drei Seiten.','die Art des größten Winkels.','Bei welcher Seite musst du suchen?'],
+  D04:['die Größen aus dem Aufgabentext.','der Weg zur Größe mit dem Fragezeichen.','Kennst du zu einer Seite auch den Winkel gegenüber?'],
+  D05:['die Größen aus dem Aufgabentext.','alle Größen mit Fragezeichen.','Was kannst du als Erstes berechnen?']
 };
 function skizzeT(t,fertig){
   let [g,s,d]=SKT[t.typ];const b=t.bild;
@@ -58,6 +63,9 @@ function skizzeT(t,fertig){
   if(t.typ==='B03'&&b.aussen)[g,d]=['eine Kathete und der Außenwinkel.','Wie groß ist der Winkel im Dreieck direkt daneben?'];
   if(t.typ==='B06'&&!b.hoehe)d='Zeichne die Höhe von C aus selbst ein. Wo entsteht ein rechter Winkel?';
   if(t.typ==='C02'&&b.aussen)d='Wie groß ist der Winkel im Dreieck direkt neben dem Nebenwinkel?';
+  if((t.typ==='D01'||t.typ==='D05')&&b.aussen)[g,d]=['zwei Seiten und ein Nebenwinkel.','Wie groß ist der Winkel im Dreieck direkt daneben?'];
+  if(t.typ==='D02'&&!t.giv.erg)[s,d]=['der größte Winkel.','Welche Seite ist die längste? Achte auf die Einheiten.'];
+  if(t.typ==='D03'&&b.s[b.allg[2]][1]==='ges')[g,s,d]=['zwei Seiten und die Art des Winkels dazwischen.','die möglichen Längen der dritten Seite.','Wie ändert sich diese Seite, wenn du den Winkel öffnest?'];
   if(t.typ==='C01'&&b.aussen)[g,s,d]=['zwei Seiten, ein Winkel und ein Nebenwinkel.','die Gleichung mit diesen vier Größen.','Welchen Winkel im Dreieck ersetzt der Nebenwinkel?'];
   if(t.typ==='A01'&&b.e&&!t.bild.s[b.e[1]])[g,s]=['der rechte Winkel und die beiden spitzen Winkel.','die Rolle der Seite mit dem Fragezeichen.'];
   const hinweis=fertig?(t.typ==='C04'?(t.giv.anz.length>1?'Links steht der erste Fall, rechts der zweite. ':'')+(t.giv.anz.includes(0)?'Wo kein Dreieck entsteht, reicht die gestrichelte Seite nicht bis zur Geraden. ':'')+(t.giv.anz[0]===2?`Dieselbe Seite trifft die untere Gerade an zwei Stellen. Es gibt also das Dreieck mit der Ecke ${b.allg[1]}₁ und das mit der Ecke ${b.allg[1]}₂.`:''):t.typ==='A03'&&b.hilfe?'Die Winkel α und β sind verschieden groß. Deshalb ändert sich das Verhältnis.':'Hier sind die Ergebnisse eingetragen.'):t.typ==='C04'?'Die Skizze ist nicht maßstabsgetreu. Die gestrichelte Seite ist mit Absicht nicht zu Ende gezeichnet.':'';

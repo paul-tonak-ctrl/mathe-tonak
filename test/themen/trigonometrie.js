@@ -80,7 +80,64 @@ function liesAllg(q){
 const inGrad=v=>v/D;
 /* Winkelsatz am Ende */
 function winkelErgebnis(t,V){const m=/Winkel \$\\([a-z]+)\$ ist \$([\d{},]+)\^\{\\circ\}\$ groß\.$/.exec(t.sol.at(-1));assert.ok(m,t.sol.at(-1));assert.ok(Math.abs(zahl(m[2])-inGrad(V['w'+GR[m[1]]]))<.00501,t.q+' → '+m[2]);return GR[m[1]]}
+/* Zwei Seiten und der eingeschlossene Winkel bei x */
+function ausSWS(l,x,w){const [p,q]=andere(x).map(y=>l[y.toLowerCase()]),v=Math.hypot(p-q*Math.cos(w),q*Math.sin(w));return ausSeiten({...l,[x.toLowerCase()]:v})}
+const grossWinkel=V=>[...'ABC'].reduce((p,q)=>V['w'+p]>V['w'+q]?p:q);
 const PRUEFE={
+  D01(t,d){
+    const g=liesAllg(t.q),[x]=Object.keys(g.winkel);assert.equal(Object.keys(g.laengen).length,2);assert.ok(!(x.toLowerCase() in g.laengen));assert.equal(Object.keys(g.neben).length,+(d===2));
+    if(d===1)assert.ok(g.winkel[x]>Math.PI/2);const V=ausSWS(g.laengen,x,g.winkel[x]);alle(t.sol,V,t);assert.ok(t.sol.at(-1).includes('Seite $'+x.toLowerCase()+'$'));ergebnis(t,V);
+    if(!d)assert.ok(Number.isInteger(+V[x.toLowerCase()].toFixed(9)));
+  },
+  D02(t,d){
+    const g=liesAllg(t.q),V=ausSeiten(g.laengen);alle(t.sol,V,t);const y=winkelErgebnis(t,V);
+    if(d===2){assert.equal(y,grossWinkel(V));assert.match(t.q,/text\{mm\}/)}else assert.equal(y,GR[/Gesucht ist \$\\([a-z]+)\$/.exec(t.q)[1]]);
+    if(d===1)assert.match(t.sol.at(-2),V['w'+y]>Math.PI/2?/größer.*stumpf/:/kleiner.*spitz/);if(!d)assert.ok([60,120].includes(Math.round(inGrad(V['w'+y])*1e6)/1e6));
+  },
+  D03(t,d){
+    const g=liesAllg(t.q),vergleich=(f,V)=>{const [l,z,q]=f.split(/([<>=])/),x=wert(l,V)-wert(q,V);assert.ok(z==='='?Math.abs(x)<1e-9:z==='<'?x<-1e-6:x>1e-6,f)};
+    if(d<2){
+      const V=ausSeiten(g.laengen),y=grossWinkel(V),w=inGrad(V['w'+y]),ist=Math.abs(w-90)<1e-6?0:w>90?1:-1;alle(t.sol,V,t);vergleich(formeln(t.sol[4])[0],V);
+      assert.equal(GR[/also ist \$\\([a-z]+)\$ der größte/i.exec(t.sol[0])[1]],y);
+      if(d){assert.ok(ist);assert.match(t.sol[5],ist>0?/addiert.*negativ/:/abgezogen.*positiv/);assert.match(t.sol[6],ist>0?/hat einen stumpfen/:/ist spitz.*keinen stumpfen/)}
+      else assert.match(t.sol.at(-1),ist?ist>0?/stumpfer/:/spitzer/:/rechter/);
+      assert.ok(t.sol.at(-1).includes('\\'+Object.keys(GR).find(k=>GR[k]===y)));return;
+    }
+    // Bereich durch Ausprobieren: Welche Längen geben ein Dreieck mit passendem Winkel?
+    const x=/Längen von \$([abc])\$/.exec(t.q)[1],stumpf=/soll stumpf/.test(t.q),geht=v=>{try{const W=inGrad(ausSeiten({...g.laengen,[x]:v})['w'+x.toUpperCase()]);return stumpf?W>90:W<90}catch{return false}};
+    assert.equal(GR[/Der Winkel \$\\([a-z]+)\$ soll/.exec(t.q)[1]],x.toUpperCase());
+    const m=/mit \$([\d{},]+)\\,\\text\{cm\}<([abc])<([\d{},]+)/.exec(t.sol.at(-1));assert.equal(m[2],x);const [u,o]=[zahl(m[1]),zahl(m[3])];
+    assert.ok(geht(u+.001)&&!geht(u-.001)&&geht(o-.001)&&!geht(o+.001)&&geht((u+o)/2),t.q);
+    alle(t.sol.slice(0,3),{...g.laengen,[x]:Math.hypot(...Object.values(g.laengen)),['w'+x.toUpperCase()]:Math.PI/2},t);
+    assert.match(t.sol[3],stumpf?/größer\}?\$?, ist auch.*länger/:/kleiner.*kürzer/);for(const f of t.sol.slice(3).flatMap(formeln).filter(f=>/[<>].*[<>]|[<>]/.test(f)&&!/<.*</.test(f)))vergleich(f.replace(/\\quad.*/,''),{...g.laengen,[x]:(u+o)/2});
+  },
+  D04(t,d){
+    const g=liesAllg(t.q),L=Object.keys(g.laengen),W=Object.keys(g.winkel),text=t.sol.join(' ');
+    assert.ok(!/passt|Lösungsweg/.test(t.q));
+    if(d===2){
+      assert.equal(L.length,0);if(W.length===3)assert.ok(Math.abs(Object.values(g.winkel).reduce((x,y)=>x+y)-Math.PI)<1e-9);
+      const y=/um \$([abc])\$ zu/.exec(t.q)[1],m=t.sol.slice(1,4).join(' ').match(new RegExp('\\$'+y+'=(\\d+)','g')).map(z=>+z.match(/\d+/)[0]);assert.equal(m[1],2*m[0]);
+      const V=ausWinkeln(y,m[0],W.length===3?{A:g.winkel.A,B:g.winkel.B}:g.winkel);alle(t.sol.slice(4).filter(z=>!/Jetzt/.test(z)),V,t);return;
+    }
+    const ges=/Gesucht ist \$(\\?[a-z]+)\$/.exec(t.q)[1],name=ges[0]==='\\'?'w'+GR[ges.slice(1)]:ges,bekannt=new Set([...L,...W.map(x=>'w'+x)]),paarda=[...'ABC'].some(x=>bekannt.has(x.toLowerCase())&&bekannt.has('w'+x));
+    let V;if(L.length===3)V=ausSeiten(g.laengen);else if(L.length===1)V=ausWinkeln(L[0],g.laengen[L[0]],g.winkel);
+    else{const x=W[0];if(x.toLowerCase() in g.laengen){const T=alleDreiecke(g.laengen,x,g.winkel[x]);assert.equal(T.length,1);V=T[0]}else V=ausSWS(g.laengen,x,g.winkel[x])}
+    assert.ok(!bekannt.has(name));alle(t.sol,V,t);
+    /* Unbekannte in einer Gleichung */
+    const offen=f=>[...new Set([...f.replace(/\\(dfrac|sin|cos|cdot|circ)/g,' ').matchAll(/\\([a-z]+)|(?<![a-z\\])([abc])(?![a-z])/g)].map(m=>m[1]?'w'+GR[m[1]]:m[2]))].filter(x=>!bekannt.has(x));
+    const eq=t.sol.map(z=>/^\$[^$]+\$$/.test(z)?z.slice(1,-1):0).filter(Boolean);
+    if(!d){assert.equal(eq.length,1);assert.deepEqual(offen(eq[0]),[name]);assert.equal(/Der Sinussatz passt/.test(text),paarda);assert.equal(/Der Kosinussatz passt/.test(text),!paarda);assert.equal(/cos/.test(eq[0]),!paarda);return}
+    assert.ok(!paarda);const erst=/sofort den (Sinus|Kosinus)satz/.exec(t.q)[1];assert.equal(/cos/.test(eq[0]),erst==='Kosinus');const o=offen(eq[0]);assert.equal(o.length,2);assert.ok(o.includes(name));
+    const auch=/auch \$(\\?[a-z]+)\$ unbekannt/.exec(t.sol[1])[1];assert.ok(o.includes(auch));for(const f of eq.slice(1)){const n=offen(f);assert.equal(n.length,1,f);bekannt.add(n[0])}assert.ok(bekannt.has(name));
+  },
+  D05(t,d){
+    const g=liesAllg(t.q),gl=/\$([abc])=([abc])=(\d+)/.exec(t.q);if(gl)g.laengen[gl[1]]=g.laengen[gl[2]]=+gl[3];assert.equal(!!gl,!d);const [x]=Object.keys(g.winkel);
+    const V=d===1?ausSeiten(g.laengen):ausSWS(g.laengen,x,g.winkel[x]);
+    const z=t.sol.filter(q=>!/Alle Längen stehen in cm\.$/.test(q)||/Beginne/.test(q));alle(z,V,t);if(d===1)assert.equal(GR[/Beginne mit \$\\([a-z]+)/.exec(t.sol[0])[1]],grossWinkel(V));
+    // Am Ende stehen genau alle Größen, die in der Aufgabe fehlen
+    const da=formeln(t.sol.at(-1)).map(q=>q.split(/=|\\approx/)[0].trim()).map(q=>q[0]==='\\'?'w'+GR[q.slice(1)]:q).sort(),soll=['a','b','c','wA','wB','wC'].filter(q=>!(q in g.laengen)&&!(q[0]==='w'&&q[1] in g.winkel&&d<2)).sort();assert.deepEqual(da,soll,t.q);
+    const w=formeln(t.sol.at(-1)).filter(q=>/circ/.test(q)).map(q=>zahl(/([\d{},]+)\^/.exec(q)[1])).concat(d<2&&x?inGrad(g.winkel[x]):[]);assert.ok(Math.abs(w.reduce((p,q)=>p+q)-180)<1e-9,'Winkelsumme '+t.q);
+  },
   C01(t,d){
     const W1={a:7,b:8,c:9},W2={a:6,b:11,c:8},ende=formeln(t.sol.at(-1))[0],n=lies(t.q).n;
     if(d===1){                                                // eigene Namen für zwei Seiten und zwei Winkel

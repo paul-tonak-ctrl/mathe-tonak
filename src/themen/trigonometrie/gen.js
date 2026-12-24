@@ -1,5 +1,5 @@
 /* #4 · Trigonometrie (Klasse 10). Kennungen wie im Katalog (A01 …), Stufen von Paul freigegeben am 24.12.2026.
-   Gebaut sind die Bereiche A (Sinus, Kosinus, Tangens), B (Rechtwinklige Dreiecke) und C (Sinussatz). D bis F stehen schon in blocks, die Seite zeigt sie erst, wenn es Typen gibt.
+   Gebaut sind die Bereiche A (Sinus, Kosinus, Tangens), B (Rechtwinklige Dreiecke), C (Sinussatz) und D (Kosinussatz und Lösungsweg). E und F stehen schon in blocks, die Seite zeigt sie erst, wenn es Typen gibt.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Angaben), sol (Zeilen), bild (Zahlen und Texte für skizzen.js), giv }
    bild: { e: Ecken (e[1] hat den rechten Winkel, e[0] und e[2] sind spitz), w: Winkel bei e[0], dreh, spiegel, s: Seiten { gegenüberliegende Ecke: [Text, Art, Text in der Lösung] }, g: Winkel ebenso }
    Beliebige Dreiecke (ab C): { allg: Ecken (e[0]–e[1] unten, e[2] oben), w: wahre Winkel dazu, vor: gezeichnete Winkel vor der Lösung, s, g, aussen: [Ecke, Text], offen: Lage von e[1] unbekannt, faelle: Bilder nach der Lösung }
@@ -7,7 +7,7 @@
 var MT=(function(){
 'use strict';
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
-const blocks=['Gemischt','Sinus, Kosinus, Tangens','Rechtwinklige Dreiecke','Sinussatz','Kosinussatz','Flächeninhalt','Messen und Anwenden'];
+const blocks=['Gemischt','Sinus, Kosinus, Tangens','Rechtwinklige Dreiecke','Sinussatz','Kosinussatz und Lösungsweg','Flächeninhalt','Messen und Anwenden'];
 const types=[
   [1,'A01','Seiten benennen','Welche Seite ist die längste im Dreieck?','Die Lage auf dem Papier sagt nichts aus. Auch eine senkrechte Seite kann die Ankathete sein.'],
   [1,'A02','Seitenverhältnis aufstellen',['Lege den Finger auf den Winkel. Welche Seiten berührst du?','Kommt die Hypotenuse vor? Dann ist es nicht der Tangens.','Welche Seite steht im Nenner? Welche Rolle hat sie?'],'Vertausche Zähler und Nenner nicht. Bei Sinus und Kosinus steht die längste Seite immer unten.'],
@@ -21,12 +21,17 @@ const types=[
   [3,'C01','Seite und Gegenwinkel zuordnen',['Welche Ecke berührt die Seite nicht?','Einer der beiden Winkel hat noch keinen Namen. Wie kannst du ihn trotzdem angeben?','Vergleiche mit dem Taschenrechner zum Beispiel $\\sin 50^{\\circ}$ und $\\sin 130^{\\circ}$. Was fällt dir auf?'],'Nimm nie einen Winkel, der an der Seite anliegt. Der Buchstabe allein hilft nur im Dreieck $ABC$.'],
   [3,'C02','Seite mit dem Sinussatz berechnen',['Von welcher Seite kennst du auch den Gegenwinkel?','Zwei Winkel sind gegeben. Hilft dir einer davon schon direkt weiter?','Der Nebenwinkel liegt außerhalb des Dreiecks. Welchen Winkel brauchst du wirklich?'],'Der größere Winkel hat immer die längere Gegenseite. Passt dein Ergebnis nicht dazu, sind die Sinuswerte vertauscht.'],
   [3,'C03','Winkel mit dem Sinussatz berechnen',['Welche der beiden Seiten ist länger? Was bedeutet das für die Winkel?','Kann ein Dreieck zwei stumpfe Winkel haben?','Der Taschenrechner zeigt einen spitzen Winkel. Passt das zur Angabe im Text?'],'Übernimm die Anzeige des Taschenrechners nicht ungeprüft. Er kennt dein Dreieck nicht.'],
-  [3,'C04','Kein, ein oder zwei Dreiecke?',['Wie groß kann ein Sinuswert höchstens sein?','Stell dir die gestrichelte Seite drehbar vor. Wie oft kann ihr Ende die andere Gerade treffen?','Was bleibt für den dritten Winkel übrig?'],'Zwei Winkel mit demselben Sinuswert bedeuten nicht automatisch zwei Dreiecke.']
+  [3,'C04','Kein, ein oder zwei Dreiecke?',['Wie groß kann ein Sinuswert höchstens sein?','Stell dir die gestrichelte Seite drehbar vor. Wie oft kann ihr Ende die andere Gerade treffen?','Was bleibt für den dritten Winkel übrig?'],'Zwei Winkel mit demselben Sinuswert bedeuten nicht automatisch zwei Dreiecke.'],
+  [4,'D01','Seite mit dem Kosinussatz berechnen',['Welche Seite liegt dem gegebenen Winkel gegenüber?','Welches Vorzeichen hat der Kosinus eines stumpfen Winkels?','Welcher Winkel liegt wirklich zwischen den beiden Seiten?'],'Bilde erst das ganze Produkt mit dem Kosinus und ziehe es dann ab. Es gilt Punkt vor Strich.'],
+  [4,'D02','Winkel aus drei Seiten berechnen',['Welche Seite steht im Kosinussatz allein auf einer Seite der Gleichung?','Was sagt ein negativer Kosinuswert über den Winkel?','Wo liegt in einem Dreieck der größte Winkel?'],'$20-12\\cdot \\cos \\gamma$ ist nicht $8\\cdot \\cos \\gamma$. Die $12$ gehört fest zum Kosinus.'],
+  [4,'D03','Winkelart aus den Seiten erkennen',['Bei welchen Seitenlängen hätte das Dreieck einen rechten Winkel?','Stell dir einen rechten Winkel vor, den du weiter öffnest. Was passiert mit der Seite gegenüber?','Stell dir die beiden Seiten mit einem Gelenk verbunden vor. Wie weit lassen sie sich öffnen und schließen?'],'Mit den Längen allein klappt der Vergleich nicht. $a+b>c$ gilt in jedem Dreieck.'],
+  [4,'D04','Lösungsweg auswählen',['Zeichne eine Skizze und markiere farbig, was du kennst.','Schreibe den vorgeschlagenen Satz auf. Was ist darin alles unbekannt?','Kannst du zwei verschieden große Dreiecke mit diesen Winkeln zeichnen?'],'Achte nicht nur darauf, wie viele Seiten gegeben sind. Entscheidend ist, wo der bekannte Winkel liegt.'],
+  [4,'D05','Dreieck vollständig berechnen',['Was weißt du über die Winkel in einem gleichschenkligen Dreieck?','Zwei Winkel musst du mit einem Satz berechnen. Wie bekommst du den dritten schneller?','Welche Größe kannst du als erste direkt berechnen?'],'Rechne mit gespeicherten Werten weiter. Gerundete Zwischenergebnisse verfälschen die letzten Stellen.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const tipp=(id,d)=>[].concat(byId[id].tip)[Array.isArray(byId[id].tip)?d:0];
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.map(t=>t.id);
 /* Wofür der Taschenrechner nötig ist */
-const mitTr=(id,d)=>!(id==='A01'||id==='A02'||id==='A03'&&d!==1||id==='A06'&&!d||id==='C01'||id==='C04'&&d===2);
+const mitTr=(id,d)=>!(id==='A01'||id==='A02'||id==='A03'&&d!==1||id==='A06'&&!d||id==='C01'||id==='C04'&&d===2||(id==='D01'||id==='D02')&&!d||id==='D03'||id==='D04');
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten: Platz für alle 39 Lernziele des Katalogs */
 const VAR=829,CNT=[4,6,8,12];
 const encode=({choice,d,c,seed})=>String(((choice*3+d)*4+c)*VAR+seed).padStart(6,'0');
@@ -334,7 +339,145 @@ function c04(R,d,i){
     bild:{allg:[x,y,z],w:[w,50,130-w],vor:[MT_form(w),52,128-MT_form(w)],offen:{lang:.42},s:{[x]:[ks(x,a),'geg'],[y]:[ks(y,b),'geg']},g:{[x]:[kg(x,w),'geg']},faelle:zeig(a,b,w,n,b1,1)},giv:{anz:[n]}};
 }
 const MT_form=w=>w<40?36:w<=50?44:54;
-const BAU={A01:a01,A02:a02,A03:a03,A06:a06,B01:b01,B02:b02,B03:b03,B04:b04,B06:b06,C01:c01,C02:c02,C03:c03,C04:c04};
+/* ==== Kosinussatz. In den Rechnungen stehen die Längen ohne Einheit, das sagt CMSATZ ==== */
+const CMSATZ='Alle Längen stehen in cm.',WURZ=STR+'\\sqrt{\\ }';
+const rest2=x=>['A','B','C'].filter(u=>u!==x);
+const kosSatz=x=>{const [p,q]=rest2(x).map(s);return s(x)+'^2='+p+'^2+'+q+'^2-2\\cdot '+p+'\\cdot '+q+'\\cdot \\cos '+g(x)};
+const kosEin=(x,l,o,w)=>{const [p,q]=rest2(x).map(u=>Z(l[u]));return o+'='+p+'^2+'+q+'^2-2\\cdot '+p+'\\cdot '+q+'\\cdot \\cos '+w};
+const kos=(p,q,w)=>Math.sqrt(p*p+q*q-2*p*q*TRIG.cos(w)),kosW=(o,p,q)=>Math.acos((p*p+q*q-o*o)/(2*p*q))/RAD;
+/* Rechenweg zur Seite x mit dem Winkel w. Weiterrechnen mit dem gerundeten Quadrat muss dasselbe ergeben */
+const seiteWeg=(x,l,w)=>{const [p,q]=rest2(x).map(u=>l[u]),v=kos(p,q,w),k=v*v;return {v,ok:!nahe(v)&&!nahe(k)&&rund(Math.sqrt(rund(k)))===rund(v),z:[S(kosSatz(x)),S(kosEin(x,l,s(x)+'^2',W(w))),S(s(x)+'^2'+gl(k)+N(k)+WURZ),S(s(x)+gl(v)+E(v))]}};
+/* Rechenweg zum Winkel x aus drei Seiten */
+const winkelWeg=(x,l)=>{const [p,q]=rest2(x).map(u=>l[u]),o=l[x],P=p*p+q*q,Q=2*p*q,c=(o*o-P)/-Q,w=kosW(o,p,q),C='\\cos '+g(x);
+  return {w:genau(w)?rund(w):w,ok:!nahe(w)&&o*o!==P,z:[S(kosSatz(x)),S(kosEin(x,l,Z(o)+'^2',g(x))),S(Z(o*o)+'='+Z(P)+'-'+Z(Q)+'\\cdot '+C+STR+'-'+Z(P)),S(Z(o*o-P)+'=-'+Z(Q)+'\\cdot '+C+TEIL+'(-'+Z(Q)+')'),S((genau(c)?Z(c):fr(Z(o*o-P),'-'+Z(Q)))+'='+C+STR+'\\cos^{-1}'),S(g(x)+gl(w)+WE(w))]}};
+const gleichung=(x,v)=>S(s(x)+'='+L(v)),liste=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' und '+a.at(-1);
+const drSeiten=l=>liste(['A','B','C'].map(x=>gleichung(x,l[x])));
+const moeglich=l=>l.A+l.B>l.C&&l.A+l.C>l.B&&l.B+l.C>l.A;
+const alleW=l=>Object.fromEntries(['A','B','C'].map(x=>{const [p,q]=rest2(x);return [x,kosW(l[x],l[p],l[q])]}));
+const zufall=(R,a,b)=>({A:R.int(a,b),B:R.int(a,b),C:R.int(a,b)});
+/* [zwei Seiten, dritte Seite] ganzzahlig, wenn 60° dazwischenliegen bzw. 120° */
+const T60=[[3,8,7],[5,8,7],[7,15,13],[8,15,13],[5,21,19],[16,21,19],[9,24,21],[15,24,21],[6,16,14],[10,16,14]],T120=[[3,5,7],[7,8,13],[5,16,19],[6,10,14],[9,15,21]];
+const tausch=(R,[p,q,o],x)=>{const [u,v]=R.shuffle(rest2(x));return {[x]:o,[u]:p,[v]:q}};
+/* ---- D01 · Seite mit dem Kosinussatz ---- */
+function d01(R,d,i){
+  const x=R.pick(['A','B','C']),[p,q]=rest2(x);
+  const l=d?{[p]:R.int(4,20),[q]:R.int(4,20)}:tausch(R,R.pick(T60),x),w=d===1?R.int(95,150):d?R.int(35,140):60;if(d&&(Math.abs(w-90)<4||w===60||w===120||l[p]===l[q]))return null;
+  const {v,ok,z}=seiteWeg(x,l,w);if(!ok)return null;
+  const ganz={...l,[x]:v},W3=alleW(ganz);if(Math.min(...Object.values(W3))<12)return null;
+  const winkel=d===2?` und ${gleichung(q,l[q])}. Der Nebenwinkel von ${S(g(x))} ist ${S(W(180-w))} groß`:`, ${gleichung(q,l[q])} und ${S(g(x)+'='+W(w))}`;
+  return {q:`Berechne die gesuchte Länge. ${d?'Runde auf zwei Nachkommastellen.':`Benutze ${S('\\cos '+W(60)+'=0{,}5')}.`}\nIm Dreieck ${S('ABC')} gilt ${gleichung(p,l[p])}${winkel}. Gesucht ist die Länge von ${S(s(x))}.`,
+    sol:[...(d===2?nebenSatz(x,w):[]),z[0],CMSATZ,z[1],...(d?[]:[S(s(x)+'^2='+l[p]**2+'+'+l[q]**2+'-'+l[p]*l[q])]),...z.slice(2),`Die Seite ${S(s(x))} ist ${S(N(v))} cm lang.`],
+    bild:bildC(d===2?[p,x,q]:[p,q,x],W3,{stumpf:d===1?x:0,s:{[p]:[ks(p,l[p]),'geg'],[q]:[ks(q,l[q]),'geg'],[x]:[s(x)+' = ?','ges',s(x)+' = '+klar(N(v))+' cm']},...(d===2?{g:{},aussen:[x,180-w+'°']}:{g:{[x]:[kg(x,w),'geg']}})}),giv:{ges:s(x),erg:v}};
+}
+/* ---- D02 · Winkel aus drei Seiten ---- */
+function d02(R,d,i){
+  let x=R.pick(['A','B','C']),l;
+  if(!d)l=tausch(R,umschalten(i)?R.pick(T60):R.pick(T120),x);
+  else{l=zufall(R,4,20);if(!moeglich(l)||new Set(Object.values(l)).size<3)return null}
+  const W3=alleW(l),gross=['A','B','C'].reduce((u,v)=>l[u]>l[v]?u:v);
+  if(d===2)x=gross;else if(d===1&&(umschalten(i)?x!==gross||W3[x]<93:W3[x]>87))return null;
+  if(Math.min(...Object.values(W3))<15||d&&Math.abs(W3[gross]-90)<3)return null;
+  const {w,ok,z}=winkelWeg(x,l);if(!ok)return null;
+  const mm=d===2?R.pick(['A','B','C']):0,ang=d===2?liste(['A','B','C'].map(u=>u===mm?S(s(u)+'='+l[u]*10+'\\,\\text{mm}'):gleichung(u,l[u]))):drSeiten(l);
+  const seiten=Object.fromEntries(['A','B','C'].map(u=>[u,[u===mm?s(u)+' = '+l[u]*10+' mm':ks(u,l[u]),'geg']]));
+  return {q:(d===2?`Berechne den größten Winkel. Runde auf zwei Nachkommastellen.\nIm Dreieck ${S('ABC')} gilt ${ang}.`
+      :`Berechne den gesuchten Winkel. ${d?'Gib auch an, ob er spitz oder stumpf ist. Runde auf zwei Nachkommastellen.':`Es gilt ${S('\\cos '+W(60)+'=0{,}5')} und ${S('\\cos '+W(120)+'=-0{,}5')}.`}\nIm Dreieck ${S('ABC')} gilt ${ang}. Gesucht ist ${S(g(x))}.`),
+    sol:[...(d===2?[S(s(mm)+'='+l[mm]*10+'\\,\\text{mm}='+L(l[mm])),`${S(s(x))} ist die längste Seite. Also ist ${S(g(x))} der größte Winkel.`]:[]),z[0],CMSATZ,...z.slice(1),...(d===1?[`Er ist ${w>90?'größer':'kleiner'} als ${S(W(90))}, also ${w>90?'stumpf':'spitz'}.`]:[]),`Der Winkel ${S(g(x))} ist ${S(WE(w))} groß.`],
+    bild:bildC([...rest2(x),x],W3,{vor:[58,61,61],s:seiten,g:{[x]:d===2?['','ges',UNI[g(x)]+' = '+klar(N(w))+'°']:[UNI[g(x)]+' = ?','ges',UNI[g(x)]+' = '+klar(N(w))+'°']}}),giv:d===2?{}:{ges:g(x),erg:w}};
+}
+/* ---- D03 · Winkelart mit dem Quadratvergleich ---- */
+function d03(R,d,i){
+  const k=umschalten(i);
+  if(d===2){                                                  // zwei Seiten gegeben, Bereich für die dritte gesucht
+    const x=R.pick(['A','B','C']),[p,q]=rest2(x),[m,n,h]=R.pick([[6,8,10],[9,12,15],[12,16,20],[3,4,5],[5,12,13],[8,15,17],[15,20,25]]),[u,v]=R.f()<.5?[m,n]:[n,m],X=s(x);
+    return {q:`Bestimme alle möglichen Längen von ${S(X)}. Begründe beide Grenzen.\nIm Dreieck ${S('ABC')} gilt ${gleichung(p,u)} und ${gleichung(q,v)}. Der Winkel ${S(g(x))} soll ${k?'spitz':'stumpf'} sein.`,
+      sol:[`Bei ${S(g(x)+'='+W(90))} gilt mit Längen in cm:`,S(X+'^2='+Z(u)+'^2+'+Z(v)+'^2='+Z(h*h)+WURZ),S(X+'='+L(h)),`Ist ${S(g(x))} ${k?'kleiner':'größer'}, ist auch ${S(X)} ${k?'kürzer':'länger'}. Also gilt ${S(X+(k?'<':'>')+L(h))}.`,'Zwei Seiten sind zusammen immer länger als die dritte:',
+        ...(k?[S(X+'+'+L(m)+'>'+L(n)+STR+'-'+L(m)),S(X+'>'+L(n-m))]:[S(X+'<'+L(u)+'+'+L(v)),S(X+'<'+L(m+n))]),`Möglich sind alle Längen mit ${S(L(k?n-m:h)+'<'+X+'<'+L(k?h:m+n))}.`],
+      bild:{allg:[p,q,x],w:[58,61,61],vor:[58,61,61],s:{[p]:[ks(p,u),'geg'],[q]:[ks(q,v),'geg'],[x]:[X+' = ?','ges',X]},g:{[x]:[UNI[g(x)],'geg']}},giv:{}};
+  }
+  let l;
+  if(!d&&k){const [a,b,c]=R.shuffle(R.pick([[3,4,5],[6,8,10],[9,12,15],[12,16,20],[8,15,17],[20,21,29]]));l={A:a,B:b,C:c}}
+  else{l=d?zufall(R,5,18):zufall(R,3,12);if(!moeglich(l)||new Set(Object.values(l)).size<3)return null}
+  const W3=alleW(l),x=['A','B','C'].reduce((u,v)=>l[u]>l[v]?u:v),[p,q]=rest2(x),o=l[x]**2,P=l[p]**2+l[q]**2;
+  if(!(!d&&k)&&(Math.abs(o-P)<4||Math.min(...Object.values(W3))<25))return null;
+  if(d&&(k?o<P:o>P))return null;
+  const art=o===P?'rechter':o>P?'stumpfer':'spitzer',zei=o===P?'=':o>P?'>':'<',X=s(x),summ=s(p)+'^2+'+s(q)+'^2';
+  return {q:(d?'Begründe ohne den Winkel zu berechnen, ob das Dreieck einen stumpfen Winkel hat.':'Ist der größte Winkel spitz, stumpf oder ein rechter Winkel? Entscheide mit den Quadraten der Seiten.')+`\nIm Dreieck ${S('ABC')} gilt ${drSeiten(l)}.`,
+    sol:[`${S(X)} ist die längste Seite. Also ist ${S(g(x))} der größte Winkel.`,CMSATZ,S(X+'^2='+l[x]+'^2='+o),S(summ+'='+l[p]**2+'+'+l[q]**2+'='+P),S(X+'^2'+zei+summ),
+      ...(d?[`Im Kosinussatz ${S(kosSatz(x))} wird also etwas ${o>P?'addiert':'abgezogen'}. Dann ist ${S('\\cos '+g(x))} ${o>P?'negativ':'positiv'}.`,o>P?`Das Dreieck hat einen stumpfen Winkel, nämlich ${S(g(x))}.`:`Sogar der größte Winkel ${S(g(x))} ist spitz. Das Dreieck hat keinen stumpfen Winkel.`]
+        :[`${S(g(x))} ist ein ${art} Winkel.`])],
+    bild:bildC([p,q,x],W3,{vor:[58,61,61],s:Object.fromEntries(['A','B','C'].map(u=>[u,[ks(u,l[u]),'geg']])),g:{[x]:['','ges',art.slice(0,-2)]}}),giv:{}};
+}
+/* ---- D04 · Lösungsweg auswählen. Der passende Satz steht erst in der Lösung ---- */
+const SINS=(y,x)=>S(fr(s(y),'\\sin '+g(y))+'='+fr(s(x),'\\sin '+g(x))),SINW=(y,x)=>S(fr('\\sin '+g(y),s(y))+'='+fr('\\sin '+g(x),s(x)));
+const satz=(l,w)=>[...Object.keys(l).sort().map(x=>gleichung(x,l[x])),...Object.keys(w).sort().map(x=>S(g(x)+'='+W(w[x])))];
+function d04(R,d,i){
+  const e=['A','B','C'],k=umschalten(i),[x,y,z]=R.shuffle(e),bild=(l,w,ges,wahr)=>bildC([y,z,x],wahr,{stumpf:Object.keys(w).find(u=>w[u]>90)||0,
+    s:Object.fromEntries(e.map(u=>[u,u in l?[ks(u,l[u]),'geg']:ges===s(u)?[s(u)+' = ?','ges',s(u)]:null]).filter(q=>q[1])),g:Object.fromEntries(e.map(u=>[u,u in w?[kg(u,w[u]),'geg']:ges===g(u)?[UNI[g(u)]+' = ?','ges',UNI[g(u)]]:null]).filter(q=>q[1]))});
+  const frage=(l,w,ges)=>`Im Dreieck ${S('ABC')} sind ${liste(satz(l,w))} bekannt. Gesucht ist ${S(ges)}.`;
+  const a=R.int(4,20),b=R.int(4,20),c=R.int(4,20);
+  if(d===2){
+    const A=R.int(30,80),B=R.int(30,80),C=180-A-B,w=k?{A,B,C}:{[x]:A,[y]:B},all={[x]:A,[y]:B,[z]:C},u=R.int(2,9);if(C<30||C>88||new Set([A,B,C]).size<3)return null;const W0=k?{A,B,C}:all;
+    return {q:`Beurteile die Behauptung mit einem Gegenbeispiel. Nenne eine Angabe, die weiterhilft.\nIm Dreieck ${S('ABC')} sind ${liste(satz({},w))} bekannt. ${R.pick(NACHNAMEN)} behauptet: „Das reicht, um ${S(s(x))} zu berechnen.“`,
+      sol:['Die Behauptung stimmt nicht. Es ist keine einzige Länge bekannt.',`Gegenbeispiel: In einem Dreieck mit diesen Winkeln ist ${S(s(x)+'='+L(u))}.`,'Verdopple alle Seiten. Die Winkel bleiben gleich.',`Jetzt ist ${S(s(x)+'='+L(2*u))}. Beide Dreiecke passen zu den Angaben.`,`Es fehlt eine Seite, zum Beispiel ${S(s(y))}. Dann hilft der Sinussatz:`,SINS(x,y)],
+      bild:{allg:[y,z,x],w:[y,z,x].map(u=>W0[u]),vor:[56,50,74],s:{[x]:[s(x)+' = ?','ges',s(x)]},g:Object.fromEntries(Object.keys(w).map(u=>[u,[kg(u,w[u]),'geg']]))},giv:{}};
+  }
+  if(d===1){
+    const wer=R.pick(NACHNAMEN),kopf='Beurteile den Vorschlag. Beschreibe einen Weg, der zum Ziel führt.\n';
+    if(k){                                                    // zwei Winkel und die Seite dazwischen
+      const X=R.int(30,85),Y=R.int(30,85),Zw=180-X-Y;if(Zw<30||Zw===90||X===Y||Zw===X||Zw===Y)return null;const l={[z]:c},w={[x]:X,[y]:Y},wahr={[x]:X,[y]:Y,[z]:Zw};
+      return {q:kopf+frage(l,w,s(x))+` ${wer} möchte sofort den Kosinussatz benutzen.`,
+        sol:[S(kosSatz(x)),`Darin ist auch ${S(s(y))} unbekannt. So geht es nicht direkt.`,'Besser: Berechne zuerst den dritten Winkel mit der Winkelsumme.',S(g(z)+'='+W(180)+'-'+e.filter(u=>u!==z).map(u=>W(wahr[u])).join('-')+'='+W(Zw)),`Jetzt kennst du ${S(s(z))} und den Winkel gegenüber. Der Sinussatz passt:`,SINS(x,z)],bild:bild(l,w,s(x),wahr),giv:{}};
+    }
+    const w=R.int(40,130),v=kos(a,b,w),wahr=alleW({[x]:a,[y]:b,[z]:v});if(w===90||a===b||Math.min(...Object.values(wahr))<20)return null;
+    return {q:kopf+frage({[x]:a,[y]:b},{[z]:w},g(x))+` ${wer} möchte sofort den Sinussatz benutzen.`,
+      sol:[SINW(x,z),`Darin ist auch ${S(s(z))} unbekannt. So geht es nicht direkt.`,`Besser: ${S(g(z))} liegt zwischen ${S([s(x),s(y)].sort()[0])} und ${S([s(x),s(y)].sort()[1])}. Berechne zuerst ${S(s(z))} mit dem Kosinussatz:`,S(kosSatz(z)),`Danach kennst du alle drei Seiten. ${S(g(x))} folgt noch einmal aus dem Kosinussatz:`,S(kosSatz(x))],bild:bild({[x]:a,[y]:b},{[z]:w},g(x),wahr),giv:{}};
+  }
+  const kopf='Welcher Satz führt direkt zur gesuchten Größe: Sinussatz oder Kosinussatz? Begründe ohne zu rechnen.\n',art=R.f()<.5;
+  if(k){                                                      // Kosinussatz
+    if(art){const w=R.int(40,130),wahr=alleW({[x]:kos(a,b,w),[y]:a,[z]:b}),[p,q]=[s(y),s(z)].sort();if(w===90||a===b||Math.min(...Object.values(wahr))<20)return null;
+      return {q:kopf+frage({[y]:a,[z]:b},{[x]:w},s(x)),sol:[`${S(g(x))} liegt zwischen ${S(p)} und ${S(q)}. Der Kosinussatz passt:`,S(kosSatz(x)),`Darin ist nur ${S(s(x))} unbekannt.`,'Für den Sinussatz fehlt eine Seite, bei der du auch den Winkel gegenüber kennst.'],bild:bild({[y]:a,[z]:b},{[x]:w},s(x),wahr),giv:{}}}
+    const l={[x]:a,[y]:b,[z]:c};if(!moeglich(l)||new Set([a,b,c]).size<3||Math.min(...Object.values(alleW(l)))<25)return null;
+    return {q:kopf+frage(l,{},g(x)),sol:['Alle drei Seiten sind bekannt. Der Kosinussatz passt:',S(kosSatz(x)),`Darin ist nur ${S(g(x))} unbekannt.`,'Für den Sinussatz fehlt ein Winkel.'],bild:{...bild(l,{},g(x),alleW(l)),vor:[58,61,61]},giv:{}};
+  }
+  if(art){const X=R.int(30,80),Y=R.int(30,80),wahr={[x]:X,[y]:Y,[z]:180-X-Y};if(X===Y||wahr[z]<30||wahr[z]===90)return null;
+    return {q:kopf+frage({[y]:a},{[x]:X,[y]:Y},s(x)),sol:[`${S(s(y))} liegt gegenüber von ${S(g(y))}. Beide sind bekannt. Der Sinussatz passt:`,SINS(x,y),`Darin ist nur ${S(s(x))} unbekannt.`,`Im Kosinussatz wäre auch ${S(s(z))} unbekannt.`],bild:bild({[y]:a},{[x]:X,[y]:Y},s(x),wahr),giv:{}}}
+  const Y=R.int(35,110),q=b*SW(Y)/a;if(b>=a||q<.35||Y===90)return null;const X=Math.asin(q)/RAD,wahr={[x]:X,[y]:Y,[z]:180-X-Y};if(wahr[z]<20)return null;
+  return {q:kopf+frage({[y]:a,[x]:b},{[y]:Y},g(x)),sol:[`${S(s(y))} liegt gegenüber von ${S(g(y))}. Beide sind bekannt. Der Sinussatz passt:`,SINW(x,y),`Darin ist nur ${S(g(x))} unbekannt.`,`Im Kosinussatz wäre auch ${S(s(z))} unbekannt.`],bild:bild({[y]:a,[x]:b},{[y]:Y},g(x),wahr),giv:{}};
+}
+/* ---- D05 · Dreieck vollständig berechnen ---- */
+function d05(R,d,i){
+  const x=R.pick(['A','B','C']),[p,q]=rest2(x),rest=(w,teile)=>W(180)+teile.map(t=>'-'+t).join('');
+  const seitenBild=(l,ges)=>Object.fromEntries(Object.keys(l).map(u=>[u,u===ges?[s(u)+' = ?','ges',s(u)+' = '+klar(N(l[u]))+' cm']:[ks(u,l[u]),'geg']]));
+  const wBild=(w,geg)=>Object.fromEntries(Object.keys(w).filter(u=>u!==geg||d<2).map(u=>[u,u===geg?[kg(u,w[u]),'geg']:[UNI[g(u)]+' = ?','ges',UNI[g(u)]+' = '+klar(N(w[u]))+'°']]));
+  const ende=(l,w)=>`Die fehlenden Größen sind ${liste([...Object.keys(l).map(u=>S(s(u)+gl(l[u])+E(l[u]))),...Object.keys(w).sort().map(u=>S(g(u)+gl(w[u])+WE(w[u])))])}.`;
+  const kopf='Berechne alle fehlenden Seiten und Winkel. Runde auf zwei Nachkommastellen.\n';
+  if(!d){                                                     // gleichschenklig
+    const n=R.int(3,20),w=umschalten(i)?R.pick([...Array(11)].map((_,j)=>50+10*j).filter(v=>v!==60&&v!==90)):120,l={[p]:n,[q]:n},{v,ok,z}=seiteWeg(x,l,w),h=(180-w)/2;if(!ok)return null;
+    return {q:kopf+`Im Dreieck ${S('ABC')} gilt ${S(s(p)+'='+s(q)+'='+L(n))} und ${S(g(x)+'='+W(w))}.`,
+      sol:[z[0],CMSATZ,...z.slice(1),`${S(s(p))} und ${S(s(q))} sind gleich lang. Also sind auch ${S(g(p))} und ${S(g(q))} gleich groß.`,S(g(p)+'+'+g(q)+'='+W(180)+'-'+W(w)+'='+W(180-w)),S(g(p)+'='+g(q)+'='+W(180-w)+'{:}2='+W(h)),ende({[x]:v},{[p]:h,[q]:h})],
+      bild:bildC([p,q,x],{[x]:w,[p]:h,[q]:h},{stumpf:w>90?x:0,...(w>90?{}:{vor:[58,58,64]}),s:seitenBild({...l,[x]:v},x),g:wBild({[x]:w,[p]:h,[q]:h},x)}),giv:{}};
+  }
+  if(d===1){
+    const l=zufall(R,5,18);if(!moeglich(l)||new Set(Object.values(l)).size<3)return null;
+    const W3=alleW(l),[g1,g2,g3]=['A','B','C'].sort((u,v)=>l[v]-l[u]),e1=winkelWeg(g1,l),e2=winkelWeg(g2,l),r1=rund(W3[g1]),r2=rund(W3[g2]),r3=rund(180-r1-r2);
+    if(!e1.ok||!e2.ok||W3[g3]<28||W3[g1]>115||Math.abs(W3[g1]-90)<3||nahe(W3[g3])||r3!==rund(W3[g3]))return null;
+    return {q:kopf+`Im Dreieck ${S('ABC')} gilt ${drSeiten(l)}.`,
+      sol:[`${S(s(g1))} ist die längste Seite. Beginne mit ${S(g(g1))}. ${CMSATZ}`,...e1.z,`Genauso berechnest du ${S(g(g2))}:`,...e2.z.slice(1),'Der dritte Winkel folgt aus der Winkelsumme:',S(g(g3)+'\\approx '+W(180)+'-'+WE(r1)+'-'+WE(r2)+'='+WE(r3)),ende({},W3)],
+      bild:bildC(['A','B','C'],W3,{vor:[58,61,61],s:seitenBild(l),g:wBild(W3)}),giv:{}};
+  }
+  const l={[p]:R.int(4,20),[q]:R.int(4,20)},w=R.int(40,140);if(l[p]===l[q]||w===90||w===60||w===120)return null;
+  const {v,ok,z}=seiteWeg(x,l,w),voll={...l,[x]:v},W3=alleW(voll);if(!ok||genau(v)||Math.min(...Object.values(W3))<25||W3[p]>88||W3[q]>88)return null;
+  const c=rund(v),wp=W3[p],r1=rund(wp),r2=rund(180-w-r1);
+  // Auch mit gerundeter Seite und mit dem Sinussatz muss dasselbe herauskommen
+  const o=l[p],n=l[q],spitz=u=>wp>90?180-u:u;
+  if(nahe(wp)||nahe(W3[q])||r2!==rund(W3[q])||rund(kosW(o,n,c))!==r1||rund(spitz(Math.asin(Math.min(1,o*SW(w)/c))/RAD))!==r1)return null;
+  const [f1,f2]=rest2(p).map(u=>u===x?s(x):n),[v1,v2]=rest2(p).map(s),prod=(y,z)=>'-2\\cdot '+y+'\\cdot '+z;
+  return {q:kopf+`Im Dreieck ${S('ABC')} gilt ${gleichung(p,l[p])} und ${gleichung(q,l[q])}. Der Nebenwinkel von ${S(g(x))} ist ${S(W(180-w))} groß.`,
+    sol:[...nebenSatz(x,w),z[0],CMSATZ,...z.slice(1),`Rechne mit dem ungerundeten Wert von ${S(s(x))} weiter. Jetzt kennst du alle drei Seiten:`,S(kosSatz(p)+STR+'-'+v1+'^2-'+v2+'^2'),S(s(p)+'^2-'+v1+'^2-'+v2+'^2='+prod(v1,v2)+'\\cdot \\cos '+g(p)+TEIL+'('+prod(v1,v2)+')'),S('\\cos '+g(p)+'='+fr(o+'^2-'+f1+'^2-'+f2+'^2',prod(f1,f2))+STR+'\\cos^{-1}'),S(g(p)+'\\approx '+WE(wp)),'Der dritte Winkel folgt aus der Winkelsumme:',S(g(q)+'\\approx '+W(180)+'-'+W(w)+'-'+WE(r1)+'='+WE(r2)),ende({[x]:v},{[x]:w,[p]:wp,[q]:W3[q]})],
+    bild:bildC([p,x,q],W3,{s:seitenBild(voll,x),g:wBild(W3,x),aussen:[x,180-w+'°']}),giv:{}};
+}
+const BAU={A01:a01,A02:a02,A03:a03,A06:a06,B01:b01,B02:b02,B03:b03,B04:b04,B06:b06,C01:c01,C02:c02,C03:c03,C04:c04,D01:d01,D02:d02,D03:d03,D04:d04,D05:d05};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%TITEL% · Klasse %KLASSE% · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Sinus, Kosinus und Tangens im rechtwinkligen Dreieck: Seiten benennen, Seiten und Winkel berechnen, Dreiecke mit einer Höhe zerlegen. Übungsblätter mit Skizzen und Rechenwegen als PDF.">
+<meta name="description" content="Sinus, Kosinus und Tangens: Seiten benennen, Seiten und Winkel berechnen, Sinussatz und Kosinussatz in beliebigen Dreiecken. Übungsblätter mit Skizzen und Rechenwegen als PDF.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
@@ -149,12 +149,12 @@ function auftrag(g){
 const solHTML=lines=>MTC.solHTML(lines,text,K);
 /*@include themen/trigonometrie/skizzen.js*/
 const drawing=(t,mm)=>t.bild.hilfe?'':'<div class="ks2"><div class="ka">'+blattT(t,false,mm)+'</div><div class="kl">'+blattT(t,true,mm)+'</div></div><div class="rl">'+(nurAntwort(t.typ)?'Antwort':'Rechnung')+'</div>';
-const nurAntwort=typ=>['A01','A02','C01'].includes(typ);      // hier wird nicht gerechnet
+const nurAntwort=typ=>['A01','A02','C01','D04'].includes(typ);      // hier wird nicht gerechnet
 // Blatt aufteilen
 /*@include shared/funktionen-messen.js*/
 /*@include shared/funktionen-balance.js*/
 function growers(it,extra){
-  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?nurAntwort(it.g.typ)?90:240:nurAntwort(it.g.typ)?35:75);
+  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?nurAntwort(it.g.typ)?(it.g.typ<'C'?90:150):240:nurAntwort(it.g.typ)?35:75);
   const feld={mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5};
   // auch die Skizze wächst, dann werden die Rechenfelder nicht riesig
   return it.bh?[feld,{mm:5,lv:()=>.9+(it.bh-it.b0)/60,room:()=>((extra?60:45)-it.bh)/5,go:()=>it.bh+=5}]:[feld];
