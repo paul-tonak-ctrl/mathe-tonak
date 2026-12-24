@@ -75,10 +75,12 @@ function rechenweg(sol,v){
       return;
     }
     const m=o.match(/^(?:(\d+)\\cdot )?\\text\{I+\}'*([+-])(?:(\d+)\\cdot )?\\text\{I+\}'*$/);assert.ok(m,o);
-    const f=+(m[1]||1),g=(m[2]==='+'?1:-1)*(m[3]||1),ziel=P.slice(bis+2).find(x=>x.name===a.name+"'");
+    const f=+(m[1]||1),g=(m[2]==='+'?1:-1)*(m[3]||1),neu=P[bis+2],ziel=neu?.name?P.slice(bis+2).find(x=>x.name===a.name+"'"):neu;
     assert.ok(ziel,a.z);
     assert.ok(vielfach(koeff(A.eq,n).map((w,k)=>f*w+g*koeff(B.eq,n)[k]),koeff(ziel.eq,n)),'Verrechnen: '+a.z+' → '+ziel.z);
   });
+  // Namen nur, solange mindestens zwei Variablen dastehen (Paul, 24.12.2026). Ausnahme: gegebene Gleichungen ohne Strich
+  P.forEach(x=>{if(x.name?.includes("'")&&!x.name.startsWith('$'))assert.ok(new Set(x.eq.match(/[xyz]/g)).size>1,x.z)});
   // Trennstrich nur zwischen Gleichungen
   P.forEach((x,i)=>{if(x==='---')assert.ok(P[i-1]?.eq&&P[i+1]?.eq)});
 }

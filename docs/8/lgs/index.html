@@ -2295,7 +2295,8 @@ if(typeof module!=='undefined')module.exports=MT;
    und liefert die Systeme mit drei Variablen. Im Browser steht gen-v1.js direkt vor diesem Skript.
    Aufgabe: { typ, q (Zeilen; „I $…$“ = Gleichung des Systems), sol, rows [[a,b,c]] für ax+by=c, v = Lösung, giv }
    sol: je Eintrag ein Lösungsschritt, auch mehrzeilig. „I' $…$“ = Gleichung mit Namen, „---“ = Trennstrich.
-   Schreibweise (Paul, 23.12.2026): beide Gleichungen, rechts die Umformung, Trennstrich, dann I' und II', nach jeder Umformung ein Strich mehr. */
+   Schreibweise (Paul, 23.12.2026): beide Gleichungen, rechts die Umformung, Trennstrich, dann I' und II'.
+   Steht nur noch eine Variable in der Gleichung (oder keine), hat sie keinen Namen mehr (Paul, 24.12.2026). */
 var MT=(function(old){
 'use strict';
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
@@ -2378,9 +2379,9 @@ const TR='---\n';
 const strich=n=>"'".repeat(n);
 const RN=(n,p=0)=>'\\text{'+n+'}'+strich(p);                                   // Gleichungsname in der Umformung
 const rm=(n,p,e,o='')=>n+strich(p)+' '+S(e+o);                                // Zeile „II' $…$“
-/* a·u + b = c·u + d Zeile für Zeile lösen; tr = Trennstrich davor; name, p = Gleichungsname mit Strichen, je Umformung einer mehr */
-function loese(L,u,a,b,c,d,{tr=false,name='',p=0}={}){
-  const z=o=>{const e=poly([a,u],[b,''])+'='+poly([c,u],[d,'']);L.push((tr?TR:'')+(name?rm(name,p++,e,o):S(e+o)));tr=false};
+/* a·u + b = c·u + d Zeile für Zeile lösen; tr = Trennstrich davor */
+function loese(L,u,a,b,c,d,{tr=false}={}){
+  const z=o=>{const e=poly([a,u],[b,''])+'='+poly([c,u],[d,'']);L.push((tr?TR:'')+S(e+o));tr=false};
   if(c){z(minus(c,u));a-=c;c=0}
   if(b){z(minus(b));d-=b;b=0}
   if(a!==1){z(durch(a));d=R9(d/a);a=1}
@@ -2412,13 +2413,12 @@ function probe(name,e,v,w){
   const roh=setze(e,Object.fromEntries(v.map((t,i)=>['xyz'[i],t]))),aus=fr(w)+'='+fr(w);
   return 'Probe in '+name+':\n'+name+' '+S(e)+'\n'+S(roh)+(roh===aus?'':'\n'+S(aus));
 }
-/* I und II vervielfachen (Faktoren f, g) und verrechnen; o(p) = Umformung, zum Beispiel I' + II'. Rückgabe: Striche der neuen Gleichung */
+/* I und II vervielfachen (Faktoren f, g) und verrechnen; o(p) = Umformung, zum Beispiel I' + II'. Die neue Gleichung schreibt der Aufrufer, ohne Namen */
 function kombi(L,e1,e2,f,g,m1,m2,o){
-  if(f===1&&g===1){L.push(rm('I',0,e1)+'\n'+rm('II',0,e2,op(o(0))));return 1}
+  if(f===1&&g===1){L.push(rm('I',0,e1)+'\n'+rm('II',0,e2,op(o(0))));return}
   const k=n=>n>1?op('\\cdot '+n):'';
   L.push(rm('I',0,e1,k(f))+'\n'+rm('II',0,e2,k(g)));
   L.push(TR+rm('I',1,m1)+'\n'+rm('II',1,m2,op(o(1))));
-  return 2;
 }
 const plusO=plus=>p=>RN('I',p)+(plus?'+':'-')+RN('II',p), IIminusI=p=>RN('II',p)+'-'+RN('I',p);
 const mult=(r,k)=>r.map(z=>z*k);
@@ -2615,8 +2615,8 @@ function elim(R,d,tr,plus){
 }
 function c34(R,typ,d,tr){
   const x=elim(R,d,tr,typ==='C3'),{v,j,r1,r2,f,g,A,C}=x,L=[],u='xy'[1-j];
-  const p=kombi(L,eq(r1),eq(r2),f,g,eq(mult(r1,f)),eq(mult(r2,g)),plusO(x.plus));
-  loese(L,u,A,0,0,C,{tr:true,name:'II',p});
+  kombi(L,eq(r1),eq(r2),f,g,eq(mult(r1,f)),eq(mult(r2,g)),plusO(x.plus));
+  loese(L,u,A,0,0,C,{tr:true});
   rest(L,r1,1-j,v,'I');
   L.push(lsg(v),probe('II',eq(r2),v,r2[2]));
   return {q:sys(eq(r1),eq(r2)),sol:L,rows:[r1,r2],v,giv:{j}};
@@ -2629,10 +2629,10 @@ function d1(R,d,tr,i){
     const plus=i%2===0,x=bis(()=>{const y=elim(R,0,tr,plus),a=Math.abs(y.r1[1-y.j]),b=Math.abs(y.r2[1-y.j]);return a>1&&b>1&&a%b&&b%a&&y}),{v,j,r1,r2,A,C}=x,o=1-j;
     const a=r1[o],b=r2[o],t=ggt(a,b),F=Math.abs(b)/t,G=Math.abs(a)/t,z=a*b<0?1:-1,B=F*r1[j]+z*G*r2[j],D=F*r1[2]+z*G*r2[2];
     if(!B)return d1(R,d,tr,i);
-    const L=['Weg 1: '+S('xy'[j])+' fällt weg.'],ende=(p,e)=>L.push(TR+rm('II',p,e));
-    ende(kombi(L,eq(r1),eq(r2),1,1,'','',plusO(plus)),poly([A,'xy'[o]])+'='+C);
+    const L=['Weg 1: '+S('xy'[j])+' fällt weg.'],ende=e=>L.push(TR+S(e));
+    kombi(L,eq(r1),eq(r2),1,1,'','',plusO(plus));ende(poly([A,'xy'[o]])+'='+C);
     L.push('Weg 2: '+S('xy'[o])+' fällt weg.');
-    ende(kombi(L,eq(r1),eq(r2),F,G,eq(mult(r1,F)),eq(mult(r2,G)),plusO(z>0)),poly([B,'xy'[j]])+'='+D);
+    kombi(L,eq(r1),eq(r2),F,G,eq(mult(r1,F)),eq(mult(r2,G)),plusO(z>0));ende(poly([B,'xy'[j]])+'='+D);
     L.push('Weg 1 ist kürzer: Vor '+S('xy'[j])+(plus?' stehen schon Gegenzahlen.':' steht schon dieselbe Zahl.'),'Beide Wege führen zu '+S(pair(...v))+'.');
     return {q:'Vergleiche zwei Wege: Forme das System einmal so um, dass $x$ wegfällt, und einmal so, dass $y$ wegfällt. Rechne jeweils bis zur Gleichung mit nur einer Variable. Welcher Weg ist kürzer?\n'+sys(eq(r1),eq(r2)),rows:[r1,r2],v,
       sol:L,giv:{plus}};
@@ -2657,10 +2657,10 @@ function d3(R,d,tr,i){
     const a=nz(R,3),b=R.sign()*R.int(1,3),c=nz(R,6),k=R.int(2,4),I=S(eq([a,b,c])),links=poly([k*a,'x'],[k*b,'y']);
     if(Math.abs(a)===1&&Math.abs(b)===1||ggt(a,b)>1)return null;
     if(i%2===0)return {q:'Für welche Zahlen $k$ hat das System unendlich viele Lösungen, für welche keine?\nI '+I+'\nII '+S(links+'=k'),rows:[[a,b,c],[k*a,k*b,null]],giv:{k:k*c,wo:2},
-      sol:[rm('I',0,eq([a,b,c]),op('\\cdot '+k))+'\n'+rm('II',0,links+'=k'),TR+rm('I',1,links+'='+k*c)+'\n'+rm('II',1,links+'=k',op(plusO(false)(1))),TR+rm('II',2,'0='+k*c+'-k'),'Für '+S('k='+k*c)+' steht da '+S('0=0')+'. Das ist immer wahr: unendlich viele Lösungen.','Für alle anderen $k$ ist die Gleichung falsch: keine Lösung.','Genau eine Lösung gibt es nie, weil beide Geraden dieselbe Steigung haben.']};
+      sol:[rm('I',0,eq([a,b,c]),op('\\cdot '+k))+'\n'+rm('II',0,links+'=k'),TR+rm('I',1,links+'='+k*c)+'\n'+rm('II',1,links+'=k',op(plusO(false)(1))),TR+S('0='+k*c+'-k'),'Für '+S('k='+k*c)+' steht da '+S('0=0')+'. Das ist immer wahr: unendlich viele Lösungen.','Für alle anderen $k$ ist die Gleichung falsch: keine Lösung.','Genau eine Lösung gibt es nie, weil beide Geraden dieselbe Steigung haben.']};
     const e=k*c+nz(R,5),A=k*a;
     return {q:'Für welche Zahl $k$ hat das System keine Lösung? Wie viele Lösungen hat es für alle anderen $k$?\nI '+I+'\nII '+S(poly([A,'x'])+'+ky='+e),rows:[[a,b,c],[A,null,e]],giv:{k:k*b,wo:1},
-      sol:[rm('I',0,eq([a,b,c]),op('\\cdot '+k))+'\n'+rm('II',0,poly([A,'x'])+'+ky='+e),TR+rm('I',1,links+'='+k*c)+'\n'+rm('II',1,poly([A,'x'])+'+ky='+e,op(plusO(false)(1))),TR+rm('II',2,'('+k*b+'-k)\\cdot y='+(k*c-e)),'Für '+S('k='+k*b)+' steht da '+S('0='+(k*c-e))+'. Das ist falsch: keine Lösung.','Für alle anderen $k$ kannst du durch die Klammer teilen: genau eine Lösung.']};
+      sol:[rm('I',0,eq([a,b,c]),op('\\cdot '+k))+'\n'+rm('II',0,poly([A,'x'])+'+ky='+e),TR+rm('I',1,links+'='+k*c)+'\n'+rm('II',1,poly([A,'x'])+'+ky='+e,op(plusO(false)(1))),TR+S('('+k*b+'-k)\\cdot y='+(k*c-e)),'Für '+S('k='+k*b)+' steht da '+S('0='+(k*c-e))+'. Das ist falsch: keine Lösung.','Für alle anderen $k$ kannst du durch die Klammer teilen: genau eine Lösung.']};
   });
   const kind=d?WAHL(['same','none','same'],i):WAHL(['none','one','none'],i);
   return bis(()=>{
@@ -2669,9 +2669,10 @@ function d3(R,d,tr,i){
     const r2=r1.map(z=>z*k);
     if(kind==='none')r2[2]+=nz(R,5);
     if(kind==='one'){r2[0]+=R.int(1,3);r2[2]=r2[0]*v[0]+r2[1]*v[1];if(!r2[0])return null}
-    const D=r2[2]-k*r1[2],A=r2[0]-k*r1[0],p=kombi(sol,eq(r1),eq(r2),k,1,eq(mult(r1,k)),eq(r2),IIminusI);
-    if(kind==='one'){loese(sol,'x',A,0,0,D,{tr:true,name:'II',p});rest(sol,r1,0,v,'I');sol.push('$y$ fällt weg, $x$ bleibt übrig: genau eine Lösung '+S(pair(...v)))}
-    else {sol.push(TR+rm('II',p,'0='+D));
+    const D=r2[2]-k*r1[2],A=r2[0]-k*r1[0];
+    kombi(sol,eq(r1),eq(r2),k,1,eq(mult(r1,k)),eq(r2),IIminusI);
+    if(kind==='one'){loese(sol,'x',A,0,0,D,{tr:true});rest(sol,r1,0,v,'I');sol.push('$y$ fällt weg, $x$ bleibt übrig: genau eine Lösung '+S(pair(...v)))}
+    else {sol.push(TR+S('0='+D));
       if(kind==='none')sol.push('Das ist immer falsch. Das System hat keine Lösung.','Die Geraden sind parallel.');
       else {const n=r1[2]/b,m=-a/b;sol.push('Das ist immer wahr. Das System hat unendlich viele Lösungen.','Beide Gleichungen beschreiben dieselbe Gerade '+S(line(m,n))+'.','Lösungen sind zum Beispiel '+S(pair(0,n))+' und '+S(pair(1,m+n))+'.')}}
     return {q:frage+sys(eq(r1),eq(r2)),sol,rows:[r1,r2],kind,v:kind==='one'?v:undefined};
@@ -2693,11 +2694,11 @@ function d2(R,d,tr,i){
     }else if(d===1){
       const b=R.int(1,4),a2=R.int(1,3),a1=a2+R.int(2,4),r1=row(a1,b,v),r2=row(a2,b,v),n=a1-a2,x=(r1[2]+r2[2])/n;if(!Number.isInteger(x))return null;
       rows=[r1,r2];q=sys(eq(r1),eq(r2));z=['I − II: '+S(mal(n,'x')+'='+r1[2]+'+'+r2[2]),S(mal(n,'x')+'='+(r1[2]+r2[2])),S('x='+x)];falsch=0;
-      grund='Auch die rechten Seiten musst du voneinander abziehen.';gut=[];kombi(gut,eq(r1),eq(r2),1,1,'','',plusO(false));gut.push(TR+rm('II',1,mal(n,'x')+'='+r1[2]+'-'+r2[2]));loese(gut,'x',n,0,0,n*v[0],{name:'II',p:1});
+      grund='Auch die rechten Seiten musst du voneinander abziehen.';gut=[];kombi(gut,eq(r1),eq(r2),1,1,'','',plusO(false));gut.push(TR+S(mal(n,'x')+'='+r1[2]+'-'+r2[2]));loese(gut,'x',n,0,0,n*v[0]);
     }else if(i%2===0){
       const k=R.int(2,3),a=R.int(1,3),e=R.int(1,3),r1=row(a,1,v),r2=row(e,-k,v),n=k*a+e,x=(r1[2]+r2[2])/n;if(!Number.isInteger(x)||x<=0)return null;
       rows=[r1,r2];q=sys(eq(r1),eq(r2));z=[k+' · I: '+S(poly([k*a,'x'],[k,'y'])+'='+r1[2]),k+' · I + II: '+S(mal(n,'x')+'='+(r1[2]+r2[2])),S('x='+x)];falsch=0;
-      grund='Auch die rechte Seite von I musst du mit '+k+' malnehmen.';gut=[];loese(gut,'x',n,0,0,n*v[0],{tr:true,name:'II',p:kombi(gut,eq(r1),eq(r2),k,1,eq(mult(r1,k)),eq(r2),plusO(true))});
+      grund='Auch die rechte Seite von I musst du mit '+k+' malnehmen.';gut=[];kombi(gut,eq(r1),eq(r2),k,1,eq(mult(r1,k)),eq(r2),plusO(true));loese(gut,'x',n,0,0,n*v[0],{tr:true});
     }else{
       const a=R.int(1,3),k=R.int(2,4),r1=row(a,-1,v);if(!r1[2])return null;rows=[r1,r1.map(t=>t*k)];q=sys(eq(r1),eq(rows[1]));
       z=[k+' · I: '+S(eq(rows[1])),k+' · I − II: '+S('0=0'),'Also ist '+S('x=0')+' und '+S('y=0')+'.'];falsch=2;v=undefined;
@@ -2730,9 +2731,9 @@ const sagen=(c,x,y)=>`Es sind ${x} ${c.A} und ${y} ${c.B}.`;
 function rechne(L,c,n,s){
   const D=c.b-c.a,e2=c.a+'x+'+c.b+'y='+s,y=(s-c.a*n)/D;
   L.push('I zählt die '+c.alle+', II '+(c.mass==='Euro'?'das Geld in Euro':'die '+c.mass)+'.');
-  const p=kombi(L,'x+y='+n,e2,c.a,1,c.a+'x+'+c.a+'y='+c.a*n,e2,IIminusI);
-  if(Number.isInteger(y)){loese(L,'y',D,0,0,s-c.a*n,{tr:true,name:'II',p});rest(L,[1,1,n],1,[n-y,y],'I')}
-  else L.push(TR+rm('II',p,mal(D,'y')+'='+(s-c.a*n),D===1?'':durch(D)),rm('II',p+1,'y='+dez(y)));
+  kombi(L,'x+y='+n,e2,c.a,1,c.a+'x+'+c.a+'y='+c.a*n,e2,IIminusI);
+  if(Number.isInteger(y)){loese(L,'y',D,0,0,s-c.a*n,{tr:true});rest(L,[1,1,n],1,[n-y,y],'I')}
+  else L.push(TR+S(mal(D,'y')+'='+(s-c.a*n)+(D===1?'':durch(D))),S('y='+dez(y)));
   return y;
 }
 function e1(R,d,tr,i){
@@ -2831,7 +2832,7 @@ function e2(R,d,tr,i){
 const AUFTRAG={C1:'Löse das System mit dem Gleichsetzungsverfahren.',C2:'Löse das System mit dem Einsetzungsverfahren.',C3:'Löse das System mit dem Additionsverfahren.',C4:'Löse das System mit dem Subtraktionsverfahren.',
   C5a:'Löse das System. Addiere und subtrahiere dazu Gleichungen.',C5b:'Löse das System mit dem Additionsverfahren.',C5c:'Löse das System mit dem Subtraktionsverfahren.'};
 const BAU={A1:a1,A2:a2,A3:a3,B3:b3,C1:c1,C2:c2,D1:d1,D2:d2,D3:d3,E1:e1,E2:e2,E3:e3,E4:e4};
-/* Drei Variablen: Aufgabe aus Version 1, Lösung im einheitlichen Bild. ops = [II', III', III''] als m·Gleichung + n·Gleichung */
+/* Drei Variablen: Aufgabe aus Version 1, Lösung im einheitlichen Bild. ops = [II', III', Gleichung nur mit x] als m·Gleichung + n·Gleichung */
 function drei(t){
   const {rows,v,ops:[a,b,c]}=t,V=['x','y','z'],L=[],e3=r=>poly(...r.slice(0,-1).map((k,i)=>[k,V[i]]))+'='+r.at(-1);
   const komb=(o,A,B,p)=>op((o.m===1?'':o.m+'\\cdot ')+RN(A,p)+(o.n>0?'+':'-')+(Math.abs(o.n)===1?'':Math.abs(o.n)+'\\cdot ')+RN(B,p));
@@ -2845,7 +2846,7 @@ function drei(t){
   };
   L.push('So fällt $z$ zweimal weg:',rm('I',0,e3(rows[0]))+'\n'+rm('II',0,e3(rows[1]),komb(a,'I','II',0))+'\n'+rm('III',0,e3(rows[2]),komb(b,'I','III',0)));
   L.push(TR+rm('II',1,e3(a.row))+'\n'+rm('III',1,e3(b.row),komb(c,'II','III',1)));
-  loese(L,'x',c.row[0],0,0,c.row.at(-1),{tr:true,name:'III',p:2});
+  loese(L,'x',c.row[0],0,0,c.row.at(-1),{tr:true});
   weiter(a.row,1,"II'");weiter(rows[0],2,'I');
   L.push('Lösung: '+S('('+v.join('|')+')'),'Probe:\n'+rows.map((r,i)=>probe(['I','II','III'][i],e3(r),v,r.at(-1)).split('\n').slice(1,3).join('\n')).join('\n'));   // kurz, sonst passt die Lösung nicht auf eine Seite
   const {ops,...ohne}=t;
@@ -2983,8 +2984,8 @@ Object.assign(KASTEN,{
   B3:['Vergleiche zuerst die Steigungen, dann die Achsenabschnitte.','Verschiedene Steigungen: genau eine Lösung.','Gleiche Steigung, verschiedene Achsenabschnitte: keine Lösung.','Beides gleich: unendlich viele Lösungen.'],
   C1:['Setze die beiden rechten Seiten gleich.','Löse nach der Variable auf, die übrig bleibt.','Setze ihren Wert in I ein und berechne die andere.','Prüfe das Paar in II.'],
   C2:d=>[d===2?'Stelle I nach einer Variable um. Setze den Term in II ein.':'Setze die bekannte Variable aus I in II ein.',d?'Setze den Term in Klammern. Löse die Klammer auf und fasse zusammen.':'Jetzt gibt es nur noch eine Variable. Löse nach ihr auf.',d?'Berechne die eine Variable, dann mit I die andere.':'Schreibe die Lösung als Paar $(x|y)$.','Prüfe das Paar in II.'],
-  C3:d=>['Addiere I und II so, dass eine Variable wegfällt.',d?'Vervielfache vorher, bis vor einer Variable Gegenzahlen stehen, zum Beispiel $6y$ und $-6y$.':'Vor der Variable, die wegfällt, stehen Gegenzahlen.','Schreibe die Umformung rechts neben die Gleichung. Die neue Gleichung bekommt einen Strich: Aus II wird $\\text{II}\'$.','Berechne die übrige Variable. Setze ihren Wert in I ein.','Prüfe das Paar in II.'],
-  C4:d=>['Ziehe II von I ab, sodass eine Variable wegfällt.',d?'Vervielfache vorher, bis vor einer Variable zweimal dieselbe Zahl steht.':'Vor der Variable, die wegfällt, steht zweimal dieselbe Zahl.','Schreibe die Umformung rechts neben die Gleichung. Die neue Gleichung bekommt einen Strich: Aus II wird $\\text{II}\'$.','Wechsle beim Abziehen alle Vorzeichen von II.','Berechne die übrige Variable, setze ihren Wert in I ein und prüfe in II.'],
+  C3:d=>['Addiere I und II so, dass eine Variable wegfällt.',d?'Vervielfache vorher, bis vor einer Variable Gegenzahlen stehen, zum Beispiel $6y$ und $-6y$.':'Vor der Variable, die wegfällt, stehen Gegenzahlen.','Schreibe die Umformung rechts neben die Gleichung.'+(d?' Die neue Gleichung bekommt einen Strich: Aus II wird $\\text{II}\'$.':''),'Berechne die übrige Variable. Setze ihren Wert in I ein.','Prüfe das Paar in II.'],
+  C4:d=>['Ziehe II von I ab, sodass eine Variable wegfällt.',d?'Vervielfache vorher, bis vor einer Variable zweimal dieselbe Zahl steht.':'Vor der Variable, die wegfällt, steht zweimal dieselbe Zahl.','Schreibe die Umformung rechts neben die Gleichung.'+(d?' Die neue Gleichung bekommt einen Strich: Aus II wird $\\text{II}\'$.':''),'Wechsle beim Abziehen alle Vorzeichen von II.','Berechne die übrige Variable, setze ihren Wert in I ein und prüfe in II.'],
   D1:d=>d===2?['Rechne zwei Wege: Einmal soll $x$ wegfallen, einmal $y$. Vergleiche dann den Aufwand.','Musst du eine Gleichung vervielfachen? Oder beide? Oder keine?']:
     ['Sieh dir an, was schon dasteht, und wähle danach das Verfahren.','Beide Gleichungen nach derselben Variable aufgelöst: gleichsetzen.','Eine Variable steht allein: einsetzen.','Gegenzahlen vor einer Variable: addieren. Gleiche Zahlen: subtrahieren.'],
   D2:['Prüfe jede Zeile: Folgt sie wirklich aus der Zeile davor?','Achte auf Vorzeichen, Klammern und die rechte Seite.','Rechne ab der falschen Zeile neu und mache die Probe.'],

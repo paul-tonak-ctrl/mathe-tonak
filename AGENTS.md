@@ -270,9 +270,9 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 
 ## Didaktische Regeln (Lineare Gleichungssysteme, Klasse 8, #9)
 
-- **Einheitliches Lösungsbild (Paul, 23.12.2026)**, bei allen Verfahren und Sachaufgaben: beide Gleichungen untereinander, rechts mit Strich die Umformung (`| · 3`, `| I′ + II′`, `| I = II`, `| I in II`), Trennstrich, dann I′ und II′. Mit jeder Umformung ein Strich mehr.
+- **Einheitliches Lösungsbild (Paul, 23.12.2026)**, bei allen Verfahren und Sachaufgaben: beide Gleichungen untereinander, rechts mit Strich die Umformung (`| · 3`, `| I′ + II′`, `| I = II`, `| I in II`), Trennstrich, dann I′ und II′.
 - **Gleichungen eng zusammen** (Paul, 24.12.2026): = steht unter =, aber zwischen den Gliedern einer Gleichung ist nie eine Lücke wie in einer Tabelle. Nur im System selbst (I und II direkt untereinander) steht x unter x und y unter y.
-- Bleibt nach dem Verrechnen nur eine Variable übrig, geht es allein mit dieser Gleichung weiter (II″, II‴). Beim Gleichsetzen und Einsetzen hat die Gleichung mit nur einer Variable keinen Namen.
+- **Ohne Namen, sobald nur noch eine Variable übrig ist** (Paul, 24.12.2026): I, II, I′ und II′ stehen nur vor Gleichungen des Systems. Nach dem Verrechnen, Gleichsetzen oder Einsetzen geht es ohne Namen weiter, auch bei 0 = 4. II″ und II‴ gibt es nicht mehr.
 - Aufbau: Die Generatoren schreiben Zeilen wie `II' $…$` und `---` (Kopf von `gen.js`), `loesung.js` und `loesung.css` richten sie aus. Blätter der Version 1 behalten ihren alten Lösungsweg.
 - `test/themen/lgs.js` rechnet jede Umformung hinter dem Strich nach und prüft, dass Probe und Einsetzen untereinander stehen.
 
