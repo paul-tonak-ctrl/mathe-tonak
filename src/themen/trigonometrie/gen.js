@@ -1,7 +1,8 @@
 /* #4 · Trigonometrie (Klasse 10). Kennungen wie im Katalog (A01 …), Stufen von Paul freigegeben am 24.12.2026.
-   Gebaut sind die Bereiche A (Sinus, Kosinus, Tangens) und B (Rechtwinklige Dreiecke). C bis F stehen schon in blocks, die Seite zeigt sie erst, wenn es Typen gibt.
+   Gebaut sind die Bereiche A (Sinus, Kosinus, Tangens), B (Rechtwinklige Dreiecke) und C (Sinussatz). D bis F stehen schon in blocks, die Seite zeigt sie erst, wenn es Typen gibt.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Angaben), sol (Zeilen), bild (Zahlen und Texte für skizzen.js), giv }
    bild: { e: Ecken (e[1] hat den rechten Winkel, e[0] und e[2] sind spitz), w: Winkel bei e[0], dreh, spiegel, s: Seiten { gegenüberliegende Ecke: [Text, Art, Text in der Lösung] }, g: Winkel ebenso }
+   Beliebige Dreiecke (ab C): { allg: Ecken (e[0]–e[1] unten, e[2] oben), w: wahre Winkel dazu, vor: gezeichnete Winkel vor der Lösung, s, g, aussen: [Ecke, Text], offen: Lage von e[1] unbekannt, faelle: Bilder nach der Lösung }
    Neue Typen immer HINTEN an die Liste types anhängen und die Reihenfolge von blocks nie ändern: Beides steckt in der Blattnummer. */
 var MT=(function(){
 'use strict';
@@ -16,12 +17,16 @@ const types=[
   [2,'B02','Hypotenuse berechnen',['Die gesuchte Seite steht unten im Bruch. Wie bekommst du sie dort weg?','Muss die gesuchte Seite länger oder kürzer sein als die gegebene?','Mach dir zuerst eine eigene Skizze. Welche Seite berührt den rechten Winkel nicht?'],'Multipliziere die Kathete nicht mit dem Sinuswert. Dann käme eine Seite heraus, die kürzer ist als die Kathete.'],
   [2,'B03','Kathete aus der anderen Kathete berechnen',['Weder gegeben noch gesucht ist die Hypotenuse. Welches Verhältnis kommt ohne sie aus?','Steht die gesuchte Seite oben oder unten im Bruch?','Der Außenwinkel liegt nicht im Dreieck. Welchen Winkel brauchst du stattdessen?'],'Sinus und Kosinus passen hier nicht. Bei beiden kommt die Hypotenuse vor, und die kennst du nicht.'],
   [2,'B04','Winkel berechnen',['Welche beiden Seiten kennst du? Welche Rollen haben sie?','Welche beiden Seiten kennst du? Welche Rollen haben sie?','Sieh dir genau an, was hinter den beiden Zahlen steht.'],'Der Bruch ist noch nicht der Winkel. Erst $\\sin^{-1}$, $\\cos^{-1}$ oder $\\tan^{-1}$ liefert die Gradzahl.'],
-  [2,'B06','Dreieck mit einer Höhe zerlegen',['Welche besondere Eigenschaft hat ein gleichschenkliges Dreieck?','Zwei rechtwinklige Dreiecke haben die Höhe gemeinsam. Was kannst du in jedem davon berechnen?','Bei einem stumpfen Winkel trifft die Höhe die Seite nicht. Wo liegt der Punkt $D$ dann?'],'Die Höhe halbiert die Seite nur im gleichschenkligen Dreieck, sonst nicht.']
+  [2,'B06','Dreieck mit einer Höhe zerlegen',['Welche besondere Eigenschaft hat ein gleichschenkliges Dreieck?','Zwei rechtwinklige Dreiecke haben die Höhe gemeinsam. Was kannst du in jedem davon berechnen?','Bei einem stumpfen Winkel trifft die Höhe die Seite nicht. Wo liegt der Punkt $D$ dann?'],'Die Höhe halbiert die Seite nur im gleichschenkligen Dreieck, sonst nicht.'],
+  [3,'C01','Seite und Gegenwinkel zuordnen',['Welche Ecke berührt die Seite nicht?','Einer der beiden Winkel hat noch keinen Namen. Wie kannst du ihn trotzdem angeben?','Vergleiche mit dem Taschenrechner zum Beispiel $\\sin 50^{\\circ}$ und $\\sin 130^{\\circ}$. Was fällt dir auf?'],'Nimm nie einen Winkel, der an der Seite anliegt. Der Buchstabe allein hilft nur im Dreieck $ABC$.'],
+  [3,'C02','Seite mit dem Sinussatz berechnen',['Von welcher Seite kennst du auch den Gegenwinkel?','Zwei Winkel sind gegeben. Hilft dir einer davon schon direkt weiter?','Der Nebenwinkel liegt außerhalb des Dreiecks. Welchen Winkel brauchst du wirklich?'],'Der größere Winkel hat immer die längere Gegenseite. Passt dein Ergebnis nicht dazu, sind die Sinuswerte vertauscht.'],
+  [3,'C03','Winkel mit dem Sinussatz berechnen',['Welche der beiden Seiten ist länger? Was bedeutet das für die Winkel?','Kann ein Dreieck zwei stumpfe Winkel haben?','Der Taschenrechner zeigt einen spitzen Winkel. Passt das zur Angabe im Text?'],'Übernimm die Anzeige des Taschenrechners nicht ungeprüft. Er kennt dein Dreieck nicht.'],
+  [3,'C04','Kein, ein oder zwei Dreiecke?',['Wie groß kann ein Sinuswert höchstens sein?','Stell dir die gestrichelte Seite drehbar vor. Wie oft kann ihr Ende die andere Gerade treffen?','Was bleibt für den dritten Winkel übrig?'],'Zwei Winkel mit demselben Sinuswert bedeuten nicht automatisch zwei Dreiecke.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const tipp=(id,d)=>[].concat(byId[id].tip)[Array.isArray(byId[id].tip)?d:0];
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.map(t=>t.id);
 /* Wofür der Taschenrechner nötig ist */
-const mitTr=(id,d)=>!(id==='A01'||id==='A02'||id==='A03'&&d!==1||id==='A06'&&!d);
+const mitTr=(id,d)=>!(id==='A01'||id==='A02'||id==='A03'&&d!==1||id==='A06'&&!d||id==='C01'||id==='C04'&&d===2);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten: Platz für alle 39 Lernziele des Katalogs */
 const VAR=829,CNT=[4,6,8,12];
 const encode=({choice,d,c,seed})=>String(((choice*3+d)*4+c)*VAR+seed).padStart(6,'0');
@@ -234,7 +239,102 @@ function b06(R,d,i){
       `Dreieck ${S('ADC')}:`,...teil('AD',ai,p),`Dreieck ${S('BDC')}:`,...teil('BD',b,q),S('AB='+n1+op+n2),S('AB'+gl(erg)+E(v1)+op+E(v2)+'='+E(erg)),`Die Seite ${S('AB')} ist ${S(N(erg))} cm lang.`],
     bild:{abc:[a,b],hoehe:aussen?'':'h',h:[h+' cm','geg'],s:{C:['?','ges',klar(N(erg))+' cm']},g:{A:[(aussen?'':'α = ')+a+'°','geg'],B:[(aussen?'':'β = ')+b+'°','geg']},teile:[klar(N(p))+' cm',klar(N(q))+' cm']},giv:{ges:'AB',erg}};
 }
-const BAU={A01:a01,A02:a02,A03:a03,A06:a06,B01:b01,B02:b02,B03:b03,B04:b04,B06:b06};
+/* ==== Beliebige Dreiecke ABC. x, y, z sind die Ecken in zufälliger Reihenfolge, s(x) die Seite gegenüber, g(x) der Winkel ==== */
+const s=x=>x.toLowerCase(),g=x=>GRIECH[x],SIN=w=>'\\sin '+W(w),SW=TRIG.sin,nahe=v=>!genau(v)&&Math.abs(v*1000%10-5)<.05;
+const umschalten=i=>(i+Math.floor(i/6))%2;                                       // wechselt von a) zu b), beginnt aber nicht immer gleich
+const nebenSatz=(x,w)=>[`Der Winkel und sein Nebenwinkel ergeben zusammen ${S(W(180))}.`,S(g(x)+'='+W(180)+'-'+W(180-w)+'='+W(w))];
+const kg=(x,w)=>UNI[g(x)]+' = '+w+'°',ks=(x,v)=>s(x)+' = '+klar(Z(v))+' cm';
+/* Gezeichnete Winkel vor der Lösung: stumpf nur, was in der Aufgabe schon als stumpf gegeben ist */
+const vorWinkel=(e,stumpf)=>e.map((x,i)=>stumpf?(x===stumpf?112:e.indexOf(stumpf)===(i+1)%3?36:32):[56,50,74][i]);
+const bildC=(e,w,o)=>{if(!o.aussen){const m=e.find(x=>w[x]>90);if(m)e=[...e.filter(x=>x!==m),m]}      // Der stumpfe Winkel kommt nach oben, dort hat sein Text Platz
+  return {allg:e,w:e.map(x=>w[x]),vor:vorWinkel(e,o.stumpf),...o}};
+/* ---- C01 · Seite und Gegenwinkel zuordnen ---- */
+function c01(R,d,i){
+  const e=['A','B','C'],[x,y]=R.shuffle(e).slice(0,2).sort();
+  if(!d){
+    const zaehler=umschalten(i),tausch=R.f()<.5,[p,q]=tausch?[y,x]:[x,y],lueck=zaehler?fr('?','\\sin '+g(q)):fr(s(q),'?'),voll=fr(s(p),'\\sin '+g(p));
+    return {q:`Ergänze den Sinussatz.\nIm Dreieck ${S('ABC')} gilt: ${S(voll+'='+lueck)}. Was gehört an die Stelle des Fragezeichens?`,
+      sol:[...[p,q].map(u=>`${S(s(u))} liegt gegenüber von ${S(g(u))}.`),S(voll+'='+fr(s(q),'\\sin '+g(q)))],
+      bild:bildC(e,{A:56,B:50,C:74},{s:{[p]:[s(p),'geg'],[q]:zaehler?['?','ges',s(q)]:[s(q),'geg']},g:{[p]:[UNI[g(p)],'geg'],[q]:zaehler?[UNI[g(q)],'geg']:['?','ges',UNI[g(q)]]}}),giv:{}};
+  }
+  if(d===1){
+    const n=R.pick(['PQR','DEF','KLM','RST','UVW','XYZ']),[p,q,o]=R.shuffle([...n]),[u,v]=R.pick([['u','v'],['m','n'],['s','t'],['x','y'],['f','g']].filter(l=>!l.some(b=>n.includes(b.toUpperCase())))),[h,k]=R.pick([['\\varphi','\\psi'],['\\delta','\\varepsilon'],['\\sigma','\\tau']]);
+    const lang=[p,q].sort().join(''),kurz=[p,o].sort().join('');      // u gegenüber o (Winkel fehlt), v gegenüber q
+    const U={'\\psi':'ψ',...UNI},rest=W(180)+'-'+h+'-'+k;
+    return {q:`Stelle den Sinussatz auf.\nIm Dreieck ${S(n)} ist ${S(lang+'='+u)} und ${S(kurz+'='+v)}. Der Winkel bei ${S(p)} heißt ${S(h)}, der Winkel bei ${S(q)} heißt ${S(k)}. In der Gleichung sollen nur ${S(u)}, ${S(v)}, ${S(h)} und ${S(k)} vorkommen.`,
+      sol:[`${S(v)} liegt gegenüber von ${S(q)}, also gegenüber von ${S(k)}.`,`${S(u)} liegt gegenüber von ${S(o)}. Dort ist der Winkel ${S(rest)} groß.`,S(fr(u,'\\sin('+rest+')')+'='+fr(v,'\\sin '+k))],
+      bild:{allg:[p,q,o],w:[56,50,74],vor:[56,50,74],s:{[o]:[u,'geg'],[q]:[v,'geg']},g:{[p]:[U[h],'geg'],[q]:[U[k],'geg'],[o]:['?','ges','']}},giv:{}};
+  }
+  const [p,q]=R.f()<.5?[x,y]:[y,x],o=e.find(u=>u!==p&&u!==q),n=R.pick(['\\delta','\\varphi','\\varepsilon']);
+  return {q:`Stelle den Sinussatz mit dem Nebenwinkel auf und begründe.\nIm Dreieck ${S('ABC')} ist ${S(n)} der Nebenwinkel von ${S(g(p))}. In der Gleichung sollen nur ${S(s(q))}, ${S(s(p))}, ${S(g(q))} und ${S(n)} vorkommen.`,
+    sol:[`Winkel und Nebenwinkel ergeben zusammen ${S(W(180))}.`,S(g(p)+'='+W(180)+'-'+n),`Zu beiden Winkeln bei ${S(p)} gehören dieselbe Höhe und dieselbe Seite. Deshalb ist ihr Sinus gleich.`,S('\\sin '+g(p)+'=\\sin('+W(180)+'-'+n+')=\\sin '+n),S(fr(s(q),'\\sin '+g(q))+'='+fr(s(p),'\\sin '+n))],
+    bild:{allg:[o,p,q],w:[56,50,74],vor:[56,50,74],s:{[p]:[s(p),'geg'],[q]:[s(q),'geg']},g:{[q]:[UNI[g(q)],'geg']},aussen:[p,UNI[n]]},giv:{}};
+}
+/* ---- C02 · Seite mit dem Sinussatz ---- */
+function c02(R,d,i){
+  const e=['A','B','C'],[x,y,z]=R.shuffle(e),v=d?laenge(R,4,30):R.int(3,20);     // x: gegebenes Paar, y: gesuchte Seite
+  let a,b;
+  if(!d){a=umschalten(i)?winkelZahl(R,25,85):30;b=winkelZahl(R,25,85);if(a+b>150)return null}
+  else if(d===1){a=winkelZahl(R,25,95);b=winkelZahl(R,25,95);if(a+b>150)return null}
+  else{a=R.int(65,130);b=winkelZahl(R,20,60);if(a===90||a+b>158)return null}
+  const w={[x]:a,[y]:b,[z]:180-a-b},erg=v*SW(b)/SW(a);if(w[y]===90||w[z]===90||nahe(erg)||erg<1||a===b)return null;
+  const geg={[x]:1,[d===1?z:y]:1},angabe=d===2?`${S(s(x)+'='+L(v))} und ${S(g(y)+'='+W(b))}. Der Nebenwinkel von ${S(g(x))} ist ${S(W(180-a))} groß`:`${S(s(x)+'='+L(v))}, ${Object.keys(geg).sort().map(u=>S(g(u)+'='+W(w[u]))).join(' und ')}`;
+  const stumpf=d<2&&a>90?x:d===1&&w[z]>90?z:0;
+  return {q:`Berechne die gesuchte Länge. Runde auf zwei Nachkommastellen.\nIm Dreieck ${S('ABC')} gilt ${angabe}. Gesucht ist die Länge von ${S(s(y))}.`,
+    sol:[...(d===2?nebenSatz(x,a):[]),...(d===1?[`Gegenüber von ${S(s(y))} liegt ${S(g(y))}. Die Winkelsumme liefert:`,S(g(y)+'='+W(180)+'-'+W(a)+'-'+W(w[z])+'='+W(b))]:[]),
+      S(fr(s(y),'\\sin '+g(y))+'='+fr(s(x),'\\sin '+g(x))),S(fr(s(y),SIN(b))+'='+fr(L(v),SIN(a))+STR+'\\cdot '+SIN(b)),S(s(y)+'='+fr(L(v)+'\\cdot '+SIN(b),SIN(a))+gl(erg)+E(erg)),`Die Seite ${S(s(y))} ist ${S(N(erg))} cm lang.`],
+    bild:bildC(d===2?[z,x,y]:e,w,{stumpf,s:{[x]:[ks(x,v),'geg'],[y]:[s(y)+' = ?','ges',s(y)+' = '+klar(N(erg))+' cm']},
+      g:{...(d===2?{[y]:[kg(y,b),'geg']}:{[x]:[kg(x,a),'geg'],...(d?{[z]:[kg(z,w[z]),'geg'],[y]:['','ges',kg(y,b)]}:{[y]:[kg(y,b),'geg']})})},...(d===2?{aussen:[x,180-a+'°']}:{})}),giv:{ges:s(y),erg}};
+}
+/* Vom Sinussatz bis zum Sinuswert. x: gegebenes Paar (Seite a, Winkel w), y: gesuchter Winkel mit Seite b */
+const sinusZeilen=(x,y,a,b,w)=>[S(fr('\\sin '+g(y),s(y))+'='+fr('\\sin '+g(x),s(x))),S(fr('\\sin '+g(y),L(b))+'='+fr(SIN(w),L(a))+STR+'\\cdot '+L(b))];
+const sinusBruch=(a,b,w)=>fr(L(b)+'\\cdot '+SIN(w),L(a));
+/* Winkel, der mit dem gerundeten b1 weitergerechnet ist: 161,20° und nicht 161,2° */
+const WR=(v,b1)=>(genau(b1)?Z(v):N2(v))+'^{\\circ}';
+/* Beide Winkel mit diesem Sinuswert */
+const kandidaten=(y,a,b,w,b1)=>[S('\\sin '+g(y)+'='+sinusBruch(a,b,w)+STR+'\\sin^{-1}'),S(g(y)+'_1=\\sin^{-1}\\left('+fr(Z(b)+'\\cdot '+SIN(w),Z(a))+'\\right)'+gl(b1)+WE(b1)),S(g(y)+'_2'+gl(b1)+W(180)+'-'+WE(b1)+'='+WR(180-rund(b1),b1))];
+const summe=(w,b1,zwei)=>{const v=zwei?180-rund(b1):rund(b1);return S(W(w)+'+'+WR(v,b1)+'='+WR(w+v,b1))};
+const NURSPITZ='Beide Winkel haben denselben Sinuswert. Der Taschenrechner zeigt davon immer nur einen an, den spitzen.';
+/* ---- C03 · Winkel mit dem Sinussatz (immer eindeutig) ---- */
+function c03(R,d,i){
+  const e=['A','B','C'],[x,y,z]=R.shuffle(e);let a=laenge(R,4,30),b=laenge(R,3,30),w;
+  if(!d){w=umschalten(i)?winkelZahl(R,25,80):30;if(b>=a)return null}
+  else if(d===1){w=R.int(95,140);if(b>=a)return null}
+  else{w=winkelZahl(R,20,60);if(b<=a)return null}
+  const q=b*SW(w)/a;if(q>.97||q<.2)return null;
+  const b1=Math.asin(q)/RAD,erg=d===2?180-b1:b1,rest=180-w-erg;if(nahe(b1)||rest<8||b1<12||d<2&&b1>85||d===2&&b1<54)return null;
+  const [u,v]=[x,y].sort(),len={[x]:a,[y]:b};
+  return {q:`Berechne den gesuchten Winkel. Prüfe, ob er passt. Runde auf zwei Nachkommastellen.\nIm Dreieck ${S('ABC')} gilt ${S(s(u)+'='+L(len[u]))}, ${S(s(v)+'='+L(len[v]))} und ${S(g(x)+'='+W(w))}. ${d===2?`Der Winkel ${S(g(y))} ist stumpf. `:''}Gesucht ist ${S(g(y))}.`,
+    sol:[...sinusZeilen(x,y,a,b,w),...kandidaten(y,a,b,w,b1),...(d===2?[NURSPITZ,`${S(g(y))} ist stumpf, also gilt der zweite Wert.`]:[`Passt ${S(g(y)+'_2')} zu ${S(g(x))}?`,summe(w,b1,1),`Das ist mehr als ${S(W(180))}. Also gilt nur der erste Wert.`]),`Der Winkel ${S(g(y))} ist ${S(WE(erg))} groß.`],
+    bild:bildC([x,y,z],{[x]:w,[y]:erg,[z]:rest},{stumpf:d===1?x:d===2?y:0,s:{[x]:[ks(x,a),'geg'],[y]:[ks(y,b),'geg']},g:{[x]:[kg(x,w),'geg'],[y]:[UNI[g(y)]+' = ?','ges',UNI[g(y)]+' = '+klar(N(erg))+'°']}}),giv:{ges:g(y),erg}};
+}
+/* ---- C04 · Kein, ein oder zwei Dreiecke? Auf dem Bild fehlt die Ecke y, damit es die Anzahl nicht verrät ---- */
+const ANZ=['kein','genau ein','zwei'];
+function c04(R,d,i){
+  const e=['A','B','C'],[x,y,z]=R.shuffle(e),k=umschalten(i);
+  const zeig=(a,b,w,n,b1,mit)=>n===0?[{allg:[x,y,z],w:[w,50,130-w],offen:{lang:a/b,lot:1},s:{[x]:[mit?ks(x,a):s(x),''],[y]:[mit?ks(y,b):s(y),'']},g:{[x]:[mit?kg(x,w):w+'°','']}}]
+    :[b1].map(u=>({allg:[x,y,z],w:[w,u,180-w-u],zweite:n===2,b,s:{[x]:[mit?ks(x,a):s(x),''],[y]:[mit?ks(y,b):s(y),'']},g:{[x]:[mit?kg(x,w):w+'°',''],...(n<2?{[y]:[klar(N(u))+'°','ges']}:{})}}));
+  if(d===2){                                                  // Grenzfälle bei 30°, ohne Taschenrechner
+    const b=R.pick([6,8,10,12,14,16,18,20,24,30]),h=b/2,klein=R.pick([1,2,3,4,5,6].filter(a=>a<h&&genau(h/a)));
+    const wahl=(k?[[h,b]]:[[h,klein],[klein,b]].filter(p=>p.every(Boolean)));if(!wahl.length)return null;
+    const [a1,a2]=R.shuffle(R.pick(wahl)),anz=a=>a<h?0:1;
+    const fall=a=>{const q=h/a,B=S('\\sin '+g(y)+'='+fr(L(b)+'\\cdot '+SIN(30),L(a))+'='+Z(q));
+      return [`Fall ${S(s(x)+'='+L(a))}:`,B,...(a<h?['Ein Sinuswert ist nie größer als '+S(1)+'. Es gibt kein Dreieck.']:a===h?[`Nur ${S(g(y)+'='+W(90))} hat diesen Sinuswert. Es gibt genau ein Dreieck.`]
+        :[`Möglich wären ${S(g(y)+'_1='+W(30))} und ${S(g(y)+'_2='+W(150))}.`,S(W(30)+'+'+W(150)+'='+W(180)),`Für den dritten Winkel bliebe nichts übrig. Es gibt genau ein Dreieck mit ${S(g(y)+'='+W(30))}.`])]};
+    return {q:`Untersuche beide Fälle ohne Taschenrechner. Es gilt ${S(SIN(30)+'=0{,}5')}.\nIm Dreieck ${S('ABC')} sind ${S(g(x)+'='+W(30))} und ${S(s(y)+'='+L(b))} gegeben. Vergleiche die Fälle ${S(s(x)+'='+L(a1))} und ${S(s(x)+'='+L(a2))}. Bestimme jeweils alle möglichen Winkel ${S(g(y))} und begründe, wie viele Dreiecke es gibt.`,
+      sol:[S('\\sin '+g(y)+'='+fr(s(y)+'\\cdot \\sin '+g(x),s(x))),...fall(a1),...fall(a2)],
+      bild:{allg:[x,y,z],w:[30,50,100],vor:[36,52,92],offen:{lang:.42},s:{[x]:[s(x)+' = ?','ges'],[y]:[ks(y,b),'geg']},g:{[x]:[kg(x,30),'geg']},faelle:[a1,a2].flatMap(a=>zeig(a,b,30,anz(a),a===h?90:30,0))},giv:{anz:[a1,a2].map(anz)}};
+  }
+  const n=d?(k?2:R.int(0,1)):k,w=!d&&R.f()<.4?30:winkelZahl(R,22,65),a=R.int(3,20),b=R.int(4,24),q=b*SW(w)/a,b1=q<1?Math.asin(q)/RAD:0;
+  if(n===0?q<1.08||q>2.4||nahe(q):q>.97||q<.25||nahe(b1)||(n===1?b>=a:b<=a||180-b1-w>167||180-w-(180-b1)<11))return null;
+  const [u,v]=[x,y].sort(),len={[x]:a,[y]:b};
+  return {q:`${d?`Bestimme alle möglichen Winkel ${S(g(y))}. Wie viele verschiedene Dreiecke gibt es? Begründe. Runde auf zwei Nachkommastellen.`:'Untersuche mit dem Sinussatz, wie viele verschiedene Dreiecke es gibt. Begründe.'}\nIm Dreieck ${S('ABC')} sollen ${S(s(u)+'='+L(len[u]))}, ${S(s(v)+'='+L(len[v]))} und ${S(g(x)+'='+W(w))} gelten.`,
+    sol:[...sinusZeilen(x,y,a,b,w),...(n?[...kandidaten(y,a,b,w,b1),...(n===2?[NURSPITZ,summe(w,b1),summe(w,b1,1),`Beide Summen sind kleiner als ${S(W(180))}. Beide Winkel sind möglich.`]:[summe(w,b1,1),`Das ist mehr als ${S(W(180))}. ${S(g(y)+'_2')} ist nicht möglich.`])]
+      :[S('\\sin '+g(y)+'='+sinusBruch(a,b,w)+gl(q)+N(q)),'Ein Sinuswert ist nie größer als '+S(1)+'.']),`Es gibt ${ANZ[n]} Dreieck${n===2?'e':''}.`],
+    bild:{allg:[x,y,z],w:[w,50,130-w],vor:[MT_form(w),52,128-MT_form(w)],offen:{lang:.42},s:{[x]:[ks(x,a),'geg'],[y]:[ks(y,b),'geg']},g:{[x]:[kg(x,w),'geg']},faelle:zeig(a,b,w,n,b1,1)},giv:{anz:[n]}};
+}
+const MT_form=w=>w<40?36:w<=50?44:54;
+const BAU={A01:a01,A02:a02,A03:a03,A06:a06,B01:b01,B02:b02,B03:b03,B04:b04,B06:b06,C01:c01,C02:c02,C03:c03,C04:c04};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}

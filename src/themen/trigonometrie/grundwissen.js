@@ -6,6 +6,8 @@ const GRUNDWISSEN={
   B02:[{wort:NENNER,karte:()=>'xnenner'}],
   B03:[{wort:NENNER,karte:d=>d?'xnenner':null},{wort:/Außenwinkel/,karte:d=>d===2?'nebenwinkel':null}],
   B04:[{wort:/in dieselbe Einheit/,karte:d=>d===2?'einheiten':null}],
-  B06:[{wort:/Nebenwinkel/,karte:d=>d===2?'nebenwinkel':null}]
+  B06:[{wort:/Nebenwinkel/,karte:d=>d===2?'nebenwinkel':null}],
+  C01:[{wort:/Winkelsumme/,karte:d=>d===1?'winkelsumme':null},{wort:/durch seinen (?:Nebenwinkel)/,karte:d=>d===2?'nebenwinkel':null}],
+  C02:[{wort:/Winkelsumme/,karte:d=>d===1?'winkelsumme':null},{wort:/minus Nebenwinkel/,karte:d=>d===2?'nebenwinkel':null}]
 };
 if(typeof module!=='undefined')module.exports=GRUNDWISSEN;

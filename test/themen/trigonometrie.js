@@ -2,16 +2,17 @@
 const assert=require('node:assert/strict');
 global.MTDR=require('../../src/shared/dreieck.js');
 const MT=require('../../src/themen/trigonometrie/gen.js'),BILD=require('../../src/themen/trigonometrie/skizzen.js'),{fehler}=require('../shared/dreieck.js');
-const D=Math.PI/180,GR={alpha:'A',beta:'B',gamma:'C',delta:'D',varepsilon:'E',varphi:'F',kappa:'K',lambda:'L',mu:'M',rho:'R',sigma:'S',tau:'T'};
+const D=Math.PI/180,GR={alpha:'A',beta:'B',gamma:'C',delta:'D',varepsilon:'E',varphi:'F',kappa:'K',lambda:'L',mu:'M',rho:'R',sigma:'S',tau:'T',psi:'Y'};
 const formeln=s=>[...s.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]),zahl=s=>+s.replace('{,}','.').replace(',','.');
 /* TeX → JavaScript. Längen in cm, Winkel im Bogenmaß; Seiten- und Winkelnamen werden in V nachgeschlagen */
 function js(t){
   let s=t.replace(/\\quad.*$/,'').replace(/\{,\}/g,'.').replace(/\\,\\text\{(mm|cm|dm|m)\}/g,(m,e)=>'*'+{mm:.1,cm:1,dm:10,m:100}[e]).replace(/\\left|\\right/g,'').replace(/\{:\}/g,'/').replace(/\^\{\\circ\}/g,'*D');
-  for(let v;v!==s;){v=s;s=s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))')}
+  s=s.replace(/\\([a-z]+)_([12])/g,(m,g,i)=>{assert.ok(GR[g],t);return 'V["w'+GR[g]+i+'"]'}).replace(/\\(sin|cos)\(/g,'Math.$1(').replace(/\^2/g,'**2');
+  for(let v;v!==s;){v=s;s=s.replace(/\\sqrt\{([^{}]*)\}/g,'Math.sqrt($1)').replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))')}
   s=s.replace(/\\(sin|cos|tan)\^\{-1\}/g,'Math.a$1').replace(/\\(sin|cos|tan) ?(\\[a-z]+|[\d.]+\*D)/g,'Math.$1($2)');
   s=s.replace(/\\cdot/g,'*').replace(/\\([a-z]+)/g,(m,g)=>{assert.ok(GR[g],t);return 'V["w'+GR[g]+'"]'});
   s=s.replace(/(^|[^A-Za-z".\[])([A-Z]{2}|[abc])(?![A-Za-z"])/g,'$1V["$2"]').replace(/(^|[^A-Za-z".\[])([A-Z]{2}|[abc])(?![A-Za-z"])/g,'$1V["$2"]');
-  assert.match(s,/^[\d.+*\/()\s\-DVMathsincoa"\[\]A-Zbw]+$/,t+' → '+s);return s;
+  assert.match(s,/^[\d.+*\/()\s\-DVMathsincoa"\[\]A-Zbwqr]+$/,t+' → '+s);return s;
 }
 const wert=(t,V)=>{const x=Function('V','D','return '+js(t))(V,D);assert.ok(Number.isFinite(x),t+' nicht berechenbar');return x};
 /* Prüft a=b≈c …; bei ≈ ist der nächste Wert auf zwei Nachkommastellen gerundet (Winkel: in Grad) */
@@ -52,7 +53,81 @@ function rollenSaetze(z,g){
     const x=m[3]?GR[m[3]]:[...g.n].find(q=>q!==g.recht);assert.equal(rolle(g.n,g.recht,x,vollName(m[1])),m[2],s);k++}
   return k;
 }
+/* ---- Beliebige Dreiecke ABC, unabhängig gerechnet über Koordinaten und Kosinussatz ---- */
+const andere=x=>[...'ABC'].filter(q=>q!==x);
+/* Aus drei Seiten alle Größen */
+function ausSeiten(l){
+  const V={a:l.a,b:l.b,c:l.c};assert.ok(V.a<V.b+V.c&&V.b<V.a+V.c&&V.c<V.a+V.b,'kein Dreieck '+JSON.stringify(l));
+  for(const x of 'ABC'){const [p,q]=andere(x).map(y=>V[y.toLowerCase()]),o=V[x.toLowerCase()];V['w'+x]=Math.acos((p*p+q*q-o*o)/(2*p*q))}
+  return V;
+}
+/* Seite und zwei Winkel */
+function ausWinkeln(name,v,w){
+  const W={...w},fehlt=[...'ABC'].find(x=>!(x in W));if(fehlt)W[fehlt]=Math.PI-Object.values(w).reduce((x,y)=>x+y);assert.ok(Object.values(W).every(x=>x>0));
+  const k=v/Math.sin(W[name.toUpperCase()]);return ausSeiten({a:k*Math.sin(W.A),b:k*Math.sin(W.B),c:k*Math.sin(W.C)});
+}
+/* Zwei Seiten und ein nicht eingeschlossener Winkel bei x: alle Dreiecke. Ecke y liegt auf dem Strahl von x aus, Abstand t mit t² − 2·t·b·cos w + b² = a² */
+function alleDreiecke(laengen,x,w){
+  const a=laengen[x.toLowerCase()],y=andere(x).find(q=>q.toLowerCase() in laengen),b=laengen[y.toLowerCase()],z=andere(x).find(q=>q!==y),h=b*Math.sin(w),q=a*a-h*h;
+  if(q<-1e-9)return [];const m=b*Math.cos(w),k=q<1e-9?0:Math.sqrt(q);
+  return [...new Set([m+k,m-k].map(t=>+t.toFixed(9)))].filter(t=>t>1e-6).map(t=>ausSeiten({[x.toLowerCase()]:a,[y.toLowerCase()]:b,[z.toLowerCase()]:t}));
+}
+function liesAllg(q){
+  const g=lies(q);g.neben={};
+  for(const m of q.matchAll(/Nebenwinkel von \$\\([a-z]+)\$ ist \$(\d+)\^/g)){g.neben[GR[m[1]]]=+m[2];g.winkel[GR[m[1]]]=(180-m[2])*D}
+  return g;
+}
+const inGrad=v=>v/D;
+/* Winkelsatz am Ende */
+function winkelErgebnis(t,V){const m=/Winkel \$\\([a-z]+)\$ ist \$([\d{},]+)\^\{\\circ\}\$ groß\.$/.exec(t.sol.at(-1));assert.ok(m,t.sol.at(-1));assert.ok(Math.abs(zahl(m[2])-inGrad(V['w'+GR[m[1]]]))<.00501,t.q+' → '+m[2]);return GR[m[1]]}
 const PRUEFE={
+  C01(t,d){
+    const W1={a:7,b:8,c:9},W2={a:6,b:11,c:8},ende=formeln(t.sol.at(-1))[0],n=lies(t.q).n;
+    if(d===1){                                                // eigene Namen für zwei Seiten und zwei Winkel
+      const sn=[...t.q.matchAll(/\$([A-Z]{2})=([a-z])\$/g)].map(m=>[m[1],m[2]]),wn=[...t.q.matchAll(/Winkel bei \$([A-Z])\$ heißt \$\\([a-z]+)\$/g)].map(m=>[m[1],m[2]]);assert.equal(sn.length+wn.length,4);
+      for(const l of [W1,W2]){
+        const V0=ausSeiten(l),V={},ecke=Object.fromEntries([...n].map((q,i)=>[q,'ABC'[i]]));
+        for(const [p,x] of sn)V[x]=V0[ecke[[...n].find(q=>!p.includes(q))].toLowerCase()];for(const [q,x] of wn)V['w'+GR[x]]=V0['w'+ecke[q]];
+        const [p,q]=ende.replace(/(?<![a-z\\])[a-z](?![a-z])/g,x=>x in V?String(V[x]):x).split('=').map(u=>wert(u,V));assert.ok(Math.abs(p-q)<1e-9,t.q+ende);
+        assert.deepEqual([...new Set(ende.replace(/\\(dfrac|sin|circ)/g,'').match(/\\[a-z]+|(?<![a-z\\])[a-z](?![a-z])/g))].sort(),[...sn.map(m=>m[1]),...wn.map(m=>'\\'+m[1])].sort());
+        for(const [,x,g] of t.sol[0].matchAll(/\$([a-z])\$ liegt.*von \$\\([a-z]+)\$/g))assert.ok(Math.abs(V[x]/Math.sin(V['w'+GR[g]])-V0.a/Math.sin(V0.wA))<1e-9);
+      }
+      return;
+    }
+    const neben=/\$\\([a-z]+)\$ der Nebenwinkel von \$\\([a-z]+)\$/.exec(t.q);assert.equal(!!neben,d===2);
+    for(const l of [W1,W2]){const V=ausSeiten(l);if(neben)V['w'+GR[neben[1]]]=Math.PI-V['w'+GR[neben[2]]];alle(t.sol,V,t);
+      if(!d){const lueck=/gilt: \$([^$]+)\$/.exec(t.q)[1];assert.ok(/\?/.test(lueck)&&!/\?/.test(ende));assert.ok(ende.startsWith(lueck.split('=')[0]))}}
+    if(neben){const nur=[...t.q.split('sollen nur')[1].matchAll(/\$([^$]+)\$/g)].map(m=>m[1]);assert.deepEqual([...new Set(ende.replace(/\\dfrac|\\sin/g,'').match(/\\[a-z]+|[abc]/g))].sort(),nur.sort())}
+  },
+  C02(t,d){
+    const g=liesAllg(t.q),[l]=Object.keys(g.laengen);assert.equal(Object.keys(g.laengen).length,1);assert.equal(Object.keys(g.winkel).length,2);assert.equal(Object.keys(g.neben).length,+(d===2));
+    const V=ausWinkeln(l,g.laengen[l],g.winkel);alle(t.sol,V,t);const z=/Länge von \$([abc])\$/.exec(t.q)[1];assert.notEqual(z,l);assert.ok(t.sol.at(-1).includes('Seite $'+z+'$'));ergebnis(t,V);
+    assert.equal(z.toUpperCase() in g.winkel,d!==1);
+  },
+  C03(t,d){
+    const g=liesAllg(t.q),[x]=Object.keys(g.winkel),T=alleDreiecke(g.laengen,x,g.winkel[x]),y=GR[/Gesucht ist \$\\([a-z]+)\$/.exec(t.q)[1]],stumpf=/ist stumpf/.test(t.q);
+    assert.equal(d===1,g.winkel[x]>Math.PI/2);assert.equal(d===2,stumpf);const da=T.filter(V=>!stumpf||V['w'+y]>Math.PI/2);assert.equal(da.length,1,t.q);
+    const V=da[0],s=Math.asin(Math.sin(V['w'+y]));V['w'+y+1]=s;V['w'+y+2]=Math.PI-s;alle(t.sol,V,t);assert.equal(winkelErgebnis(t,V),y);
+  },
+  C04(t,d){
+    const g=liesAllg(t.q),[x]=Object.keys(g.winkel),anzahl=s=>/kein Dreieck/.test(s)?0:/genau ein Dreieck/.test(s)?1:/zwei Dreiecke/.test(s)?2:-1;
+    if(d<2){
+      const T=alleDreiecke(g.laengen,x,g.winkel[x]);assert.equal(anzahl(t.sol.at(-1)),T.length,t.q);assert.deepEqual(t.giv.anz,[T.length]);if(!d)assert.ok(T.length<2);
+      const y=andere(x).find(q=>q.toLowerCase() in g.laengen),V={...g.laengen,['w'+x]:g.winkel[x]},sw=g.laengen[y.toLowerCase()]*Math.sin(g.winkel[x])/g.laengen[x.toLowerCase()];
+      if(d)assert.equal(GR[/Winkel \$\\([a-z]+)\$\. Wie/.exec(t.q)[1]],y);
+      if(!T.length){assert.ok(sw>1.05);for(const f of t.sol.flatMap(formeln).slice(2,3))assert.ok(Math.abs(wert(f.split('\\approx')[0].split('=')[1],V)-sw)<1e-9&&Math.abs(zahl(f.split(/\\approx |=/).at(-1))-sw)<.00501);return}
+      V['w'+y]=T[0]['w'+y];V['w'+y+1]=Math.asin(sw);V['w'+y+2]=Math.PI-Math.asin(sw);alle(t.sol,V,t);
+      if(T.length===2){const z=T.map(q=>q['w'+y]).sort((p,q)=>p-q);assert.ok(Math.abs(z[0]-V['w'+y+1])<1e-6&&Math.abs(z[1]-V['w'+y+2])<1e-6);assert.match(t.sol.join(' '),/Taschenrechner zeigt davon immer nur einen/)}
+      return;
+    }
+    const a=x.toLowerCase(),faelle=[.../Fälle (.*?)\. Bestimme/.exec(t.q)[1].matchAll(/\$([abc])=([\d{},]+)/g)].map(m=>{assert.equal(m[1],a);return zahl(m[2])});assert.equal(faelle.length,2);
+    delete g.laengen[a];const b=Object.keys(g.laengen)[0],y=b.toUpperCase(),teil=t.sol.join('\n').split(/\nFall /).slice(1);assert.equal(teil.length,2);
+    teil.forEach((z,i)=>{
+      const T=alleDreiecke({[b]:g.laengen[b],[a]:faelle[i]},x,g.winkel[x]),q=g.laengen[b]*Math.sin(g.winkel[x])/faelle[i];assert.equal(anzahl(z),T.length,t.q);assert.equal(t.giv.anz[i],T.length);assert.ok(z.startsWith('$'+a+'='+faelle[i]));
+      const f=formeln(z.split('\n')[1])[0];assert.ok(Math.abs(wert(f.split('=')[1],{})-q)<1e-9&&Math.abs(zahl(f.split('=')[2])-q)<1e-9);
+      if(T.length){const m=new RegExp('\\\\'+Object.keys(GR).find(k=>GR[k]===y)+'=(\\d+)\\^').exec(z.split('\n').at(-1));assert.ok(Math.abs(m[1]-inGrad(T[0]['w'+y]))<1e-4,z)}
+    });
+  },
   A01(t,d){
     const {n,recht}=lies(t.q);
     if(d<2){
@@ -139,7 +214,7 @@ module.exports=function(){
   for(const k in gesehen)assert.ok(gesehen[k].size>=12,k+' hat zu wenig Varianten: '+gesehen[k].size);
   // Blattnummer hin und zurück; Bereiche ohne Aufgaben haben keine Nummer, für die nächsten 18 Kerntypen ist Platz
   for(let n=0;n<1e6;n+=101){const s=String(n).padStart(6,'0'),k=MT.decode(s);if(k)assert.equal(MT.encode(k),s);count++}
-  assert.equal(MT.decode(MT.encode({choice:3,d:0,c:0,seed:0})),null);assert.ok(MT.encode({choice:MT.blocks.length+38,d:2,c:3,seed:828}).length===6);
+  assert.equal(MT.decode(MT.encode({choice:5,d:0,c:0,seed:0})),null);assert.ok(MT.encode({choice:MT.blocks.length+38,d:2,c:3,seed:828}).length===6);
   const wahl=[0,...new Set(MT.types.map(t=>t.block)),...MT.types.map(t=>t.choice)];
   for(const choice of wahl)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,411,828]){
     const s=MT.makeSheet({choice,d,c,seed}),q=s.groups.flatMap(g=>g.items);count++;assert.equal(q.length,MT.CNT[c]);

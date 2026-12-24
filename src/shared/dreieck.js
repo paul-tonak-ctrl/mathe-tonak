@@ -8,6 +8,9 @@
        aussen: { bei: 0, von: 1, t, art },   Außenwinkel: Die Seite von–bei wird über bei hinaus verlängert
        hoehe: { von: 2, fuss: 'D', t, art, teile: [{t, art}, {t, art}] },   Lot auf die gegenüberliegende Seite oder ihre Verlängerung
        laenge: 1, dreh: 0, spiegel: false }  laenge der Seite 0–1 (nur bei mehreren Dreiecken wichtig)
+       offen: { lang: .5, lot: 1 }      Ecke 1 ist noch unbekannt: Von Ecke 2 aus steht nur ein gestricheltes Stück der Länge lang × Seite 0–2 da, mit lot senkrecht zur Seite 0–1.
+                                        So verrät das Bild nicht, wie viele Dreiecke es gibt.
+       zweite: 'B₂'                     zweite mögliche Lage der Ecke 1 auf derselben Geraden, gleich weit von Ecke 2 entfernt
    art: 'geg' = gegeben (grün), 'ges' = gesucht (orange), 'dick' = hervorgehoben, sonst neutral.
    layout rechnet alles aus und sucht freie Plätze für die Texte, svg zeichnet. blatt: true = schwarz auf dem Arbeitsblatt, Ergebnisse dunkelblau.
    form(w) wählt einen gezeichneten Winkel, der nicht zum Nachmessen taugt. Geprüft von test/shared/dreieck.js. */
@@ -52,7 +55,7 @@ function einzeln(d, s) {                                    // ein Dreieck, s = 
       const tief = [];
       if (!innen && halb < 1.5) {                            // möglichst nah an der Ecke: berührt beide Schenkel fast, aber nicht den Bogen
         const [nu, nv] = [u, v].map(n), du = 5 + weit(k, nu), dv = 5 + weit(k, nv), det = nu[0] * nv[1] - nu[1] * nv[0], q = [(du * nv[1] - dv * nu[1]) / det, (nu[0] * dv - nv[0] * du) / det];
-        for (let y = 0; y < 60; y += 3) { const z = plus(q, m, y), kk = ecken({ ...k, x: S[0] + z[0], y: S[1] + z[1] }); if (drin(kk) && !bogen.some((p, i) => i && stossen(kk, [bogen[i - 1], p], 2))) (nur || len(z) < .6 * kurz ? da : tief).push(plus(S, z)); }
+        for (let y = 0; y < 60; y += 3) { const z = plus(q, m, y), kk = ecken({ ...k, x: S[0] + z[0], y: S[1] + z[1] }); if (drin(kk) && !bogen.some((p, i) => i && stossen(kk, [bogen[i - 1], p], 2))) (nur || rolle === 'aussen' || len(z) < .6 * kurz ? da : tief).push(plus(S, z)); }
       } else if (!innen) da.push(plus(S, m, e));
       if (!nur || neben) for (const g of [.5, 1, 1.5]) for (const x of neben ? [neben === 1 ? u : v] : Math.abs(n(u)[0]) > Math.abs(n(v)[0]) ? [u, v] : [v, u]) { const q = [-n(x)[0], -n(x)[1]]; da.push(plus(plus(S, x, Math.min(R, kurz / 2) * g), q, 6 + weit(k, q))); }   // zu eng: außen neben der Ecke
       da.push(...tief); if (!da.length) da.push(plus(S, m, e));
@@ -79,8 +82,11 @@ function einzeln(d, s) {                                    // ein Dreieck, s = 
     (h.teile || []).forEach((x, y) => x && x.t && neben(y ? B : A, F, n, x.t, x.art, 'teil' + y, 7));
   }
   [0, 1, 2].forEach(i => {
-    const x = (d.seiten || {})[i] || {}, [j, k] = [0, 1, 2].filter(y => y !== i), A = P[j], B = P[k], n = aussen(A, B, P[i]);
-    linien.push({ A, B, art: x.mass ? '' : x.art, seite: i });
+    const x = (d.seiten || {})[i] || {}, [j, k] = [0, 1, 2].filter(y => y !== i), offen = i === 0 && d.offen, B = P[k];
+    let A = P[j];
+    if (offen) { const v = eins(minus(P[1], P[0])), lot = minus(plus(P[0], v, mal(minus(B, P[0]), v)), B); A = plus(B, eins(offen.lot ? lot : minus(P[1], B)), offen.lang * len(minus(P[2], P[0]))); }
+    const n = aussen(A, B, P[i]);
+    linien.push({ A, B, art: x.mass ? '' : x.art, seite: i, ...(offen ? { dash: 1 } : {}) });
     if (!x.t) return;
     if (x.mass) { const o = h && h.von === i ? (h.teile || []).some(y => y && y.t) ? 54 : 34 : 18; pfeile.push({ A: plus(A, n, o), B: plus(B, n, o), art: x.art, seite: i }); neben(A, B, n, x.t, x.art, 'seite' + i, o + 7); }
     else neben(A, B, n, x.t, x.art, 'seite' + i, 7, x);
@@ -96,13 +102,14 @@ function einzeln(d, s) {                                    // ein Dreieck, s = 
     if (i === ohne) n = eins(plus(aussen(P[i], P[3 - i - h.von], P[h.von]), eins(minus(P[3 - i - h.von], P[i])), .35));      // die Verlängerung zum Lotfuß freihalten
     const t = kasten(d.ecken[i]); text(t, [plus(P[i], n, 5 + weit(t, n))], '', 'ecke' + i, 0);
   });
+  if (d.zweite) { const v = eins(minus(P[1], P[0])), q = plus(P[1], v, -2 * mal(minus(P[1], P[2]), v)), n = aussen(P[0], P[1], P[2]), k = kasten(d.zweite); linien.push({ A: P[2], B: q }); text(k, [plus(q, n, 5 + weit(k, n))], '', 'zweite', 0); }
   const strecken = [...linien, ...pfeile].map(l => [l.A, l.B]);
   const rund = boegen.flatMap(b => { const p = [0, .25, .5, .75, 1].map(y => plus(b.S, eins(plus(b.u, minus(b.v, b.u), y)), b.r)); return p.slice(1).map((q, i) => [p[i], q]); });
   warten.sort((a, b) => a.rang - b.rang).forEach(({ k, plaetze, rang }) => {
     const gut = x => { const e = ecken(Object.assign(k, { x: x[0], y: x[1] })); return !strecken.some(l => stossen(e, l, 1)) && !(rang > 1 && rund.some(l => stossen(e, l, 1))) && !texte.some(q => stossen(e, ecken(q), 2)); };
     const x = plaetze.find(gut) || plaetze[0]; texte.push(Object.assign(k, { x: x[0], y: x[1] }));
   });
-  return { P, M, F, linien, boegen, punkte, texte, pfeile };
+  return { P, M, F, linien, boegen, punkte, texte, pfeile, offen: d.offen };
 }
 function rahmen(t) {
   const p = [...t.P, ...t.linien.flatMap(l => [l.A, l.B]), ...t.pfeile.flatMap(l => [l.A, l.B]), ...t.texte.flatMap(ecken)];
@@ -137,7 +144,7 @@ function svg(bilder, o = {}) {
   const spitze = (S, v, c) => { const n = [-v[1], v[0]], a = plus(plus(S, v, 8), n, 4), b = plus(plus(S, v, 8), n, -4); return `<path d="M${r(a[0])} ${r(a[1])}L${r(S[0])} ${r(S[1])}L${r(b[0])} ${r(b[1])}" stroke="${c}" stroke-width="1.8" fill="none"/>`; };
   let h = '';
   for (const t of L.teile) {
-    h += `<path d="M${t.P.map(p => r(p[0]) + ' ' + r(p[1])).join('L')}Z" fill="${bl ? 'none' : '#f3f7fb'}"/>`;
+    if (!t.offen) h += `<path d="M${t.P.map(p => r(p[0]) + ' ' + r(p[1])).join('L')}Z" fill="${bl ? 'none' : '#f3f7fb'}"/>`;
     for (const b of t.boegen) {
       const A = plus(b.S, b.u, b.r), E = plus(b.S, b.v, b.r), w = b.u[0] * b.v[1] - b.u[1] * b.v[0] > 0 ? 1 : 0;
       h += `<path d="M${r(A[0])} ${r(A[1])}A${r(b.r)} ${r(b.r)} 0 0 ${w} ${r(E[0])} ${r(E[1])}" stroke="${b.art ? farbe(b.art) : bl ? C.schwarz : C.grau}" stroke-width="${b.art ? 2.2 : 1.6}" fill="none"/>`;

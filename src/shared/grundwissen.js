@@ -197,7 +197,14 @@ function neben(w) {
   return { auftrag: 'Zwei Winkel ergeben zusammen eine gerade Linie. Einer ist $' + w + g + '$ groß. Berechne den anderen.', gl: '\\alpha+' + w + g + '=180' + g, z: ['\\alpha=180' + g + '-' + w + g, '\\alpha=' + (180 - w) + g], wahr: { x: 180 - w },
     satz: ['Eine gerade Linie entspricht $180' + g + '$. Ziehe den bekannten Winkel ab.', 'Rechne aus.'] };
 }
+function dritter(a, b) {
+  var g = '^{\\circ}';
+  return { auftrag: 'In einem Dreieck sind zwei Winkel $' + a + g + '$ und $' + b + g + '$ groß. Berechne den dritten.', gl: '\\alpha+' + a + g + '+' + b + g + '=180' + g, z: ['\\alpha=180' + g + '-' + a + g + '-' + b + g, '\\alpha=' + (180 - a - b) + g], wahr: { x: 180 - a - b },
+    satz: ['Alle drei Winkel ergeben zusammen $180' + g + '$. Ziehe die beiden bekannten ab.', 'Rechne aus.'] };
+}
 Object.assign(KARTEN, {
+  winkelsumme: { titel: 'Winkelsumme im Dreieck', kurz: ['In jedem Dreieck ergeben die drei Winkel zusammen $180^{\\circ}$.', 'Kennst du zwei Winkel, bekommst du den dritten durch Abziehen.'],
+    bsp: [dritter(64, 39)], ueben: function (R) { return ohne(dritter(R.int(21, 88), R.int(21, 88))); } },
   xnenner: { titel: 'Unbekannte im Nenner', kurz: ['Steht die gesuchte Größe unten im Bruch, multipliziere beide Seiten mit ihr. Danach steht sie nicht mehr im Nenner.', 'Teile dann durch die Zahl, mit der sie multipliziert wird.'],
     bsp: [bruchX(4, 3), bruchX(20, 0.6)], ueben: function (R, k) { return ohne(bruchX(R.int(2, 12), k % 2 ? R.pick([0.2, 0.4, 0.5, 0.8, 1.5]) : R.int(2, 9))); } },
   einheiten: { titel: 'Längen umrechnen', kurz: ['Du darfst zwei Längen nur dann durcheinander teilen, wenn sie dieselbe Einheit haben.', 'Es gilt: $1$ cm $=10$ mm, $1$ dm $=10$ cm und $1$ m $=100$ cm.'],

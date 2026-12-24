@@ -26,7 +26,7 @@ function fehler(bilder, B, H) {
     if (d.hoehe) { const [a, b] = [0, 1, 2].filter(x => x !== d.hoehe.von); if (Math.abs(mal(minus(t.F, P[d.hoehe.von]), minus(P[b], P[a]))) > .01) out.push('Höhe nicht senkrecht'); }
   });
   alle.forEach((k, i) => {
-    for (const q of alle.slice(i + 1)) if (stossen(box(k), box(q), -1)) out.push('Texte übereinander ' + k.s + ' / ' + q.s);
+    for (const q of alle.slice(i + 1)) if (stossen(box(k), box(q))) out.push('Texte übereinander ' + k.s + ' / ' + q.s);
     if (box(k).some(([x, y]) => x < 0 || y < 0 || x > L.B || y > L.H)) out.push('Text außerhalb ' + k.s);
   });
   const hoch = Math.max(...L.teile.flatMap(t => t.P.map(p => p[1]))) - Math.min(...L.teile.flatMap(t => t.P.map(p => p[1])));

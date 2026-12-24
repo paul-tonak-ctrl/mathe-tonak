@@ -149,7 +149,7 @@ function auftrag(g){
 const solHTML=lines=>MTC.solHTML(lines,text,K);
 /*@include themen/trigonometrie/skizzen.js*/
 const drawing=(t,mm)=>t.bild.hilfe?'':'<div class="ks2"><div class="ka">'+blattT(t,false,mm)+'</div><div class="kl">'+blattT(t,true,mm)+'</div></div><div class="rl">'+(nurAntwort(t.typ)?'Antwort':'Rechnung')+'</div>';
-const nurAntwort=typ=>typ==='A01'||typ==='A02';      // hier wird nicht gerechnet
+const nurAntwort=typ=>['A01','A02','C01'].includes(typ);      // hier wird nicht gerechnet
 // Blatt aufteilen
 /*@include shared/funktionen-messen.js*/
 /*@include shared/funktionen-balance.js*/
