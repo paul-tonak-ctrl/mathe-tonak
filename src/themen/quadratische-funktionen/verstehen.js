@@ -70,8 +70,8 @@ var R = {
 var ALLE = [
   [/frac p2\\pm/, 'Schreibe die pq-Formel auf.'],
   [/p=.*q=/, function (l, v, t) { return 'Lies $p$ und $q$ mit ihren Vorzeichen ab: $p$ steht vor $' + (t.typ === 'H09' ? 't' : 'x') + '$, $q$ ist die Zahl allein.'; }],
-  [/^\$[xt]_\{1,2\}=.*\^2-/, 'Setze $p$ und $q$ ein. Negative Zahlen stehen dabei in Klammern.'],
-  [/^\$[xt]_\{1,2\}=/, 'Rechne unter der Wurzel zusammen.'],
+  [/^\$[xt]_\{1;2\}=.*\^2-/, 'Setze $p$ und $q$ ein. Negative Zahlen stehen dabei in Klammern.'],
+  [/^\$=.*\\pm\\sqrt/, 'Rechne unter der Wurzel zusammen.'],
   [/<0\$ unter/, 'Aus einer negativen Zahl kannst du keine Wurzel ziehen. Es gibt keine Nullstelle.'],
   [/^\$[xt]_1=(?!.*_2).+(=|\\approx)/, 'Ziehe die Wurzel. Die erste Lösung bekommst du mit plus.'],
   [/^\$[xt]_2=/, 'Die zweite Lösung bekommst du mit minus.'],

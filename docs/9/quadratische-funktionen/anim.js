@@ -304,8 +304,8 @@ const nullForm = v => `0 = x^2${near(v.m, 0) ? '' : (v.m > 0 ? ' - ' : ' + ') + 
 const rechne = v => {
   const { r, xs } = schnitt(v), h = v.m / 2, q = -2 - v.n, gleich = near(v.m, 0), kl = x => x < 0 ? `(${z(x)})` : z(x), g = x => v.m * x + v.n;
   const L = [['Gleichsetzen', `$f(x) = g(x)$\n$x^2 - 2 = ${gerade(v)}$ | $${gleich ? '+2' : (v.m < 0 ? '+' : '') + gerade({ m: -v.m, n: -v.n })}$`]];
-  if (gleich) L.push(['Nach x² umstellen', `$x^2 = ${z(-q)}$` + (xs.length > 1 ? `\n$x_{1,2} = \\pm\\sqrt{${z(-q)}}$` : '')]);
-  else L.push(['Alles auf eine Seite', `$${nullForm(v)}$`], ['pq-Formel', `$p = ${z(-v.m)}$ und $q = ${z(q)}$\n$x_{1,2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$\n$x_{1,2} = ${z(h)} \\pm \\sqrt{${kl(-h)}^2${pm(-q)}}$\n$x_{1,2} = ${z(h)} \\pm \\sqrt{${z(r, 4)}}$`]);
+  if (gleich) L.push(['Nach x² umstellen', `$x^2 = ${z(-q)}$` + (xs.length > 1 ? `\n$x_{1;2} = \\pm\\sqrt{${z(-q)}}$` : '')]);
+  else L.push(['Alles auf eine Seite', `$${nullForm(v)}$`], ['pq-Formel', `$p = ${z(-v.m)}$ und $q = ${z(q)}$\n$x_{1;2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$\n$x_{1;2} = ${z(h)} \\pm \\sqrt{${kl(-h)}^2${pm(-q)}}$\n$= ${z(h)} \\pm \\sqrt{${z(r, 4)}}$`]);
   if (!xs.length) { L.push(['Ergebnis', gleich ? 'Ein Quadrat ist nie negativ. Es gibt keinen Schnittpunkt.' : 'Unter der Wurzel steht eine negative Zahl. Es gibt keinen Schnittpunkt.']); return L; }
   const ein = xs.length < 2, rundet = xs.some(x => !near(x, rund(x)));
   L.push([ein ? 'Schnittstelle' : 'Schnittstellen', xs.map((x, i) => `$x_${i + 1} = ${gleich || ein ? '' : `${z(h)} ${i ? '+' : '-'} \\sqrt{${z(r, 4)}} ${gl(x)} `}${gleich && !near(x, rund(x)) ? `${i ? '' : '-'}\\sqrt{${z(-q)}} \\approx ` : ''}${z(x)}$`).join('\n')]);
@@ -336,10 +336,10 @@ const schnitte = {
     { v: { n: -2 }, leer: 1, t: 'Jetzt berührt die Gerade die Parabel im Scheitelpunkt.\nAus zwei Schnittpunkten ist einer geworden.', r: ['$x^2 - 2 = -2$ | $+2$', '$x^2 = 0$', '$x_1 = 0$'] },
     { v: { n: -3 }, leer: 1, t: 'Noch tiefer gibt es keinen gemeinsamen Punkt.\nEin Quadrat ist nie negativ, also gibt es keine Lösung.', r: ['$x^2 - 2 = -3$ | $+2$', '$x^2 = -1$'] },
     { v: { m: 1, n: 0 }, neu: 'Schräge Gerade', t: 'Schräge Geraden gehen genauso.\nSetze gleich und bringe alles auf eine Seite.', r: ['$x^2 - 2 = x$ | $-x$', '$0 = x^2 - x - 2$'] },
-    { v: { m: 1, n: 0 }, t: 'Jetzt hilft die pq-Formel mit $p = -1$ und $q = -2$.', r: ['$x_{1,2} = 0{,}5 \\pm \\sqrt{(-0{,}5)^2 + 2}$', '$x_{1,2} = 0{,}5 \\pm \\sqrt{2{,}25}$'] },
-    { v: { m: 1, n: 0 }, leer: 1, t: 'Unter der Wurzel steht eine positive Zahl. Also gibt es zwei Schnittpunkte.', r: ['$x_{1,2} = 0{,}5 \\pm 1{,}5$', '$x_1 = 0{,}5 - 1{,}5 = -1$', '$x_2 = 0{,}5 + 1{,}5 = 2$'] },
+    { v: { m: 1, n: 0 }, t: 'Jetzt hilft die pq-Formel mit $p = -1$ und $q = -2$.', r: ['$x_{1;2} = 0{,}5 \\pm \\sqrt{(-0{,}5)^2 + 2}$', '$= 0{,}5 \\pm \\sqrt{2{,}25}$'] },
+    { v: { m: 1, n: 0 }, leer: 1, t: 'Unter der Wurzel steht eine positive Zahl. Also gibt es zwei Schnittpunkte.', r: ['$x_{1;2} = 0{,}5 \\pm 1{,}5$', '$x_1 = 0{,}5 - 1{,}5 = -1$', '$x_2 = 0{,}5 + 1{,}5 = 2$'] },
     { v: { m: 2, n: -3 }, neu: 'Gerade berührt', t: 'Diese Gerade ist steiler und berührt die Parabel.\nSetze wieder gleich.', r: ['$x^2 - 2 = 2x - 3$ | $-2x + 3$', '$0 = x^2 - 2x + 1$'] },
-    { v: { m: 2, n: -3 }, t: 'Unter der Wurzel steht $0$. Also gibt es nur eine Lösung.', r: ['$x_{1,2} = 1 \\pm \\sqrt{(-1)^2 - 1}$', '$x_{1,2} = 1 \\pm \\sqrt{0}$', '$x_1 = 1$'] }],
+    { v: { m: 2, n: -3 }, t: 'Unter der Wurzel steht $0$. Also gibt es nur eine Lösung.', r: ['$x_{1;2} = 1 \\pm \\sqrt{(-1)^2 - 1}$', '$= 1 \\pm \\sqrt{0}$', '$x_1 = 1$'] }],
   raetsel(zu) {
     const art = aus(zu, [0, 1, 2]), lage = v => schnitt(v).r;
     if (art === 0) { const m = aus(zu, [-2, -1, 1, 2]);

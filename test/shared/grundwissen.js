@@ -28,7 +28,8 @@ module.exports=()=>{
         nah(b.wert(x),0);const rein=b.z.map(z=>z.replace(/\\quad.*/,''));
         for(const z of rein){
           if(z.startsWith('p=')){const [,p,q]=z.match(/^p=(-?\d+),\\quad q=(-?\d+)$/)||b.z[0].match(/^p=(-?\d+),\\quad q=(-?\d+)$/);nah(x*x+p*x+ +q,b.wert(x));continue}
-          if(z.startsWith('x_{1,2}=')){if(z.includes('p'+'}{'))continue;const [,m,w]=z.match(/^x_\{1,2\}=(-?\d+)\\pm\\sqrt\{(.+)\}$/);nah((x-m)**2,seite(w));continue}
+          assert.ok(!z.includes('_{1,2}'),z);
+          if(z.startsWith('x_{1;2}=')||z[0]==='='){if(z.includes('p'+'}{'))continue;const [,m,w]=z.match(/^(?:x_\{1;2\})?=(-?\d+)\\pm\\sqrt\{(.+)\}$/);nah((x-m)**2,seite(w));continue}
           if(/x_1|text/.test(z)||z.startsWith('y='))continue;
           const [l,r]=z.split('=');nah(seite(l,x,0,x),seite(r,x,0,x));
         }

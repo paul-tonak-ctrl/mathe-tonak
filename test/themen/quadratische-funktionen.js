@@ -92,6 +92,9 @@ function check(t,tr){
     if(!p){if(!lines.includes('$'+number(-q)+'=x^2\\quad'))has('^2='+number(-q));assert(!lines.includes('p='))}
     else has('p='+number(p)+',\\quad q='+number(q));
     const r=p*p/4-q;
+    // x_{1;2} nur bei der Formel und beim Einsetzen, danach beginnt die Zeile mit = (Paul, 24.12.2026)
+    assert(!/_\{1,2\}/.test(lines));
+    if(p){const i=lines.split('\n').findLastIndex(s=>/^\$[xt]_\{1;2\}=/.test(s));assert.equal((lines.match(/_\{1;2\}=/g)||[]).length,2);if(r>=0)assert.equal(lines.split('\n')[i+1],'$='+number(-p/2)+'\\pm\\sqrt{'+number(r)+'}$')}
     if(r<0){has('Keine reelle Lösung');return}
     // pq-Formel, Experte: Die Wurzel bleibt stehen, gerundet wird nur mit Taschenrechner.
     const exakt=typ==='E07'&&l===2&&r>0;

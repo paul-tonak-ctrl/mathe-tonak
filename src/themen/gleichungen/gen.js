@@ -198,7 +198,7 @@ function solvePQ(p, c, opts) {
   }
   var Pp = coef(p, 1), Q = coef(p, 0);
   c.line(['m', 'p = ' + decTex(Pp) + ', \\quad q = ' + decTex(Q)]);
-  var k0 = opts.lab ? 0 : c.sols.length, m = Pp.div(2).neg(), A = Pp.div(2).mul(Pp.div(2)), D = A.sub(Q), V = v + '_{' + (k0 + 1) + ',' + (k0 + 2) + '}';
+  var k0 = opts.lab ? 0 : c.sols.length, m = Pp.div(2).neg(), A = Pp.div(2).mul(Pp.div(2)), D = A.sub(Q), V = v + '_{' + (k0 + 1) + ';' + (k0 + 2) + '}';
   c.row(V, '-\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}');
   c.row(V, '-\\frac{' + parS(decTex(Pp)) + '}{2} \\pm \\sqrt{\\left(\\frac{' + decTex(Pp) + '}{2}\\right)^2 - ' + parS(decTex(Q)) + '}');
   var line = decTex(m) + ' \\pm \\sqrt{' + decTex(A) + (Q.sgn() < 0 ? ' + ' : ' - ') + decTex(Q.abs()) + '}';

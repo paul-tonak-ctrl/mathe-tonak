@@ -75,7 +75,7 @@ const points = tex => [...tex.matchAll(/([A-Z])(?:_(\d))?\((.*?)\|\{?(.*?)\}?\)(
 function chain(t, rows, p) { rows.forEach(r => { if (!same(quad(r.r), p)) err(t, 'Umformung falsch: ' + r.r); }); }
 /* Rechenweg einer quadratischen Gleichung: Gleichungen stimmen für die Lösungen, die pq-Zeilen ergeben sie */
 function pqWay(t, xs, tr) {
-  const v = t.typ === 'Q10' ? 't' : 'x', rows = t.sol.filter(r => r.t === 'row'), eq = rows.filter(r => r.l && r.l !== v + '_{1,2}' && !/^g\(/.test(r.l)), pq = rows.filter(r => (!r.l || r.l === v + '_{1,2}') && !/p/.test(r.r.replace(/\\pm/g, '')));
+  const v = t.typ === 'Q10' ? 't' : 'x', rows = t.sol.filter(r => r.t === 'row'), eq = rows.filter(r => r.l && r.l !== v + '_{1;2}' && !/^g\(/.test(r.l)), pq = rows.filter(r => (!r.l || r.l === v + '_{1;2}') && !/p/.test(r.r.replace(/\\pm/g, '')));
   eq.forEach(r => xs.forEach(x => { if (!near(evq(r.l, x), evq(r.r, x), 1e-7)) err(t, 'Gleichung stimmt nicht für x = ' + x + ': ' + r.l + ' = ' + r.r); }));
   eq.forEach((r, i) => { if (!r.op) { if (i < eq.length - 1) err(t, 'Umformung ohne Rechenzeichen'); return; }
     const n = eq[i + 1], f = x => [evq(r.l, x), evq(r.r, x)], o = r.op.replace(/\{:\}\\,/, '/');

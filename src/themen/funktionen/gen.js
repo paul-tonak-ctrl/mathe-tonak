@@ -1,7 +1,7 @@
 /* mathe-tonak · Lineare und quadratische Funktionen · Aufgabengeneratoren mit Lösungswegen
    Lineare Funktionen L1–L12 und quadratische Funktionen Q1–Q10 (Steckbrief, Festlegungen vom 11.12.2026),
    dazu L13–L21 (Schwerpunkt „Verstehen und Anwenden“, 15.12.2026).
-   Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert: erst Steigung, Achsenabschnitt,
+   Läuft im Browser und in Node. Aufgaben werden rückwärts konstruiert: erst Steigung, y-Achsenabschnitt,
    Punkte wählen, dann die Aufgabe bauen. Notation: f(x) = mx + n, Punkte P(2|5), Dezimalkomma. */
 var MT = (function () {
 'use strict';
@@ -497,7 +497,7 @@ function rootF(f) {
 }
 /* pq-Formel zu 0 = v² + pv + q (Zeile steht schon da); liefert die Lösungen als [{ v: Zahl, tex, f }] */
 function solvePQ(c, p, q, tr, v) {
-  v = v || 'x'; var S = 'd', m = p.div(2).neg(), A = sq(p.div(2)), D = A.sub(q), V = v + '_{1,2}', M = T(m, S);
+  v = v || 'x'; var S = 'd', m = p.div(2).neg(), A = sq(p.div(2)), D = A.sub(q), V = v + '_{1;2}', M = T(m, S);
   c.line(['m', 'p = ' + T(p, S) + ', \\quad q = ' + T(q, S)]);
   c.row(V, '-\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}');
   c.row(V, '-\\frac{' + PT(p, S) + '}{2} \\pm \\sqrt{\\left(\\frac{' + T(p, S) + '}{2}\\right)^2 - ' + PT(q, S) + '}');

@@ -291,6 +291,8 @@ function solHTML(lines, text, K) {
     for (let i = 0, k = 0; i < g.length; i++) { if (g[i] === '{') k++; else if (g[i] === '}') k--; else if (g[i] === '=' && !k) return { l: g.slice(0, i), r: g.slice(i), s, rest: m[2] }; }
     return null;
   };
+  // Nach x_{1;2} = … beginnt die nächste Zeile nur mit =. Die linke Seite bleibt als Lücke stehen, damit = unter = steht (Paul, 24.12.2026)
+  let links = ''; lines = lines.map(l => { const m = /^\$([^={]*_\{\d;\d\})=/.exec(l); if (m) links = m[1]; else if (!l.startsWith('$=')) links = ''; return links && !m ? '$\\phantom{' + links + '}' + l.slice(1) : l; });
   const T = lines.map(teile), out = [], einfach = i => '<div>' + text(lines[i]) + '</div>';
   for (let i = 0; i < lines.length;) {
     let e = i; while (e < lines.length && T[e]) e++;

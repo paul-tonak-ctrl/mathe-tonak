@@ -31,7 +31,7 @@ function texte(art, t, d) {
   var p = z(d.p), q = z(d.q), A = z(d.A), D = z(d.D), m = z(d.h.neg());
   var norm = 'Vor dem Einsetzen muss da stehen: $0 = ' + d.norm + '$', vor = t.kind === 'eq' || !d.a.eq(1) ? norm + '.\n' : '';
   var unter = '$' + A + ' - ' + kl(q) + (d.q.n < 0 ? ' = ' + A + ' + ' + z(d.q.neg()) : '') + '$';
-  var ein = '$x_{1,2} = -\\frac{' + kl(p) + '}{2} \\pm \\sqrt{\\left(\\frac{' + p + '}{2}\\right)^2 - ' + kl(q) + '}$';
+  var ein = '$x_{1;2} = -\\frac{' + kl(p) + '}{2} \\pm \\sqrt{\\left(\\frac{' + p + '}{2}\\right)^2 - ' + kl(q) + '}$';
   switch (art) {
   case 'q': return { tipp: t.kind === 'eq' ? 'Achte auf das Vorzeichen von $q$: Welches hat es, wenn alles auf einer Seite steht? Und welches Zeichen steht unter der Wurzel vor $q$?' : 'Welches Vorzeichen hat $q$ unter der Wurzel?',
     erkl: vor + 'Unter der Wurzel steht minus $q$. Hier ist $q = ' + q + '$.\nDu rechnest unter der Wurzel also ' + unter + '.' };

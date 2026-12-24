@@ -37,7 +37,7 @@ function satz(t, rows, i) {
   if (r.t === 'row') {
     if (i === 0) return t.kind === 'f' ? 'An einer Nullstelle ist $f(x) = 0$. Setze also $0$ für $f(x)$ ein.' : t.kind === 'eq' ? 'Schreibe die Gleichung ab.' : 'Schreibe die Gleichung ab. Auf einer Seite steht schon $0$.';
     if (r.r.indexOf('\\frac{p}{2}') >= 0) return 'Schreibe die pq-Formel auf.';
-    if (/^[xu]_\{\d,\d\}$/.test(r.l)) return 'Setze $p$ und $q$ ein. Negative Zahlen stehen dabei in Klammern.';
+    if (/^[xu]_\{\d;\d\}$/.test(r.l)) return 'Setze $p$ und $q$ ein. Negative Zahlen stehen dabei in Klammern.';
     if (r.l === '') {
       if (/^[xu]_/.test(v.l)) return 'Rechne zwei Teile einzeln aus: die Zahl vor der Wurzel und das Quadrat unter der Wurzel.';
       if (/\\sqrt\{0\}/.test(r.r)) return 'Rechne unter der Wurzel zusammen. Die Wurzel aus $0$ ist $0$.';

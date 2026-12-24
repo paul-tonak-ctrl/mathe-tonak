@@ -147,8 +147,9 @@ const arrow=(v,left,right)=>M(N(Math.abs(v)))+' '+(Math.abs(v)===1?'Einheit':'Ei
 const horiz=v=>arrow(v,'nach links','nach rechts'), vert=v=>arrow(v,'nach unten','nach oben');
 const form=a=>(a<0?'nach unten':'nach oben')+' geöffnet';
 const fact=a=>Math.abs(a)===1?'Normalbreite':(Math.abs(a)>1?'gestreckt':'gestaucht')+' mit Faktor '+M(N(Math.abs(a)));
-const pqText='x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
+const pqText='x_{1;2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
 /* Erst normieren, dann den Radikanden auswerten. Nur die letzte Zeile runden. */
+// Nach dem Einsetzen beginnt die nächste Zeile mit =, x_{1;2} steht nur in den beiden Zeilen davor (Paul, 24.12.2026).
 // Bei ± zwei einzelne Gleichungen, erst mit plus, dann mit minus (Paul, 23.12.2026). v1: Blätter der Version 1 bleiben gleich.
 // Umformungsschritt rechts neben der Gleichung (Paul, 23.12.2026): strich(':2'), weg(5) → | −5, wegGerade(m,n) → | −mx−n
 const strich=s=>'\\quad | '+s,WURZEL=strich('\\sqrt{\\phantom{x}}'),weg=v=>v?strich((v>0?'-':'+')+N(Math.abs(v))):'';
@@ -166,11 +167,11 @@ function pq(a,b,c,sol,x='x',genau=0,v1=false){   // genau: 1 = Wurzel stehen las
     sol.push(M(xs.map((z,i)=>x+'_'+(i+1)+(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2))).join(',\\quad ')));
     return xs;
   }
-  sol.push(M('p='+N(p)+',\\quad q='+N(q)),M(pqText.replace('x',x)));
-  sol.push(M(x+'_{1,2}='+N(h)+'\\pm\\sqrt{'+par(h)+'^2-'+par(q)+'}'));
+  sol.push(M('p='+N(p)+',\\quad q='+N(q)),M((v1?pqText.replace(';',','):pqText).replace('x',x)));
+  sol.push(M(x+(v1?'_{1,2}=':'_{1;2}=')+N(h)+'\\pm\\sqrt{'+par(h)+'^2-'+par(q)+'}'));
   if(r<0){sol.push(M(N(r)+'<0')+' unter der Wurzel. Keine reelle Lösung.');return []}
   const xs=r?[h+Math.sqrt(r),h-Math.sqrt(r)]:[h];
-  sol.push(M(x+'_{1,2}='+N(h)+'\\pm\\sqrt{'+N(r)+'}'));
+  sol.push(M((v1?x+'_{1,2}=':'=')+N(h)+'\\pm\\sqrt{'+N(r)+'}'));
   if(genau&&!Number.isInteger(16*Math.sqrt(r))){
     sol.push(M(['+','-'].map((v,i)=>x+'_'+(i+1)+'='+N(h)+v+'\\sqrt{'+N(r)+'}').join(',\\quad ')));
     if(genau===1)return xs;

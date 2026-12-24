@@ -592,6 +592,8 @@ function solHTML(lines, text, K) {
     for (let i = 0, k = 0; i < g.length; i++) { if (g[i] === '{') k++; else if (g[i] === '}') k--; else if (g[i] === '=' && !k) return { l: g.slice(0, i), r: g.slice(i), s, rest: m[2] }; }
     return null;
   };
+  // Nach x_{1;2} = … beginnt die nächste Zeile nur mit =. Die linke Seite bleibt als Lücke stehen, damit = unter = steht (Paul, 24.12.2026)
+  let links = ''; lines = lines.map(l => { const m = /^\$([^={]*_\{\d;\d\})=/.exec(l); if (m) links = m[1]; else if (!l.startsWith('$=')) links = ''; return links && !m ? '$\\phantom{' + links + '}' + l.slice(1) : l; });
   const T = lines.map(teile), out = [], einfach = i => '<div>' + text(lines[i]) + '</div>';
   for (let i = 0; i < lines.length;) {
     let e = i; while (e < lines.length && T[e]) e++;
@@ -2370,8 +2372,9 @@ const arrow=(v,left,right)=>M(N(Math.abs(v)))+' '+(Math.abs(v)===1?'Einheit':'Ei
 const horiz=v=>arrow(v,'nach links','nach rechts'), vert=v=>arrow(v,'nach unten','nach oben');
 const form=a=>(a<0?'nach unten':'nach oben')+' geöffnet';
 const fact=a=>Math.abs(a)===1?'Normalbreite':(Math.abs(a)>1?'gestreckt':'gestaucht')+' mit Faktor '+M(N(Math.abs(a)));
-const pqText='x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
+const pqText='x_{1;2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}';
 /* Erst normieren, dann den Radikanden auswerten. Nur die letzte Zeile runden. */
+// Nach dem Einsetzen beginnt die nächste Zeile mit =, x_{1;2} steht nur in den beiden Zeilen davor (Paul, 24.12.2026).
 // Bei ± zwei einzelne Gleichungen, erst mit plus, dann mit minus (Paul, 23.12.2026). v1: Blätter der Version 1 bleiben gleich.
 // Umformungsschritt rechts neben der Gleichung (Paul, 23.12.2026): strich(':2'), weg(5) → | −5, wegGerade(m,n) → | −mx−n
 const strich=s=>'\\quad | '+s,WURZEL=strich('\\sqrt{\\phantom{x}}'),weg=v=>v?strich((v>0?'-':'+')+N(Math.abs(v))):'';
@@ -2389,11 +2392,11 @@ function pq(a,b,c,sol,x='x',genau=0,v1=false){   // genau: 1 = Wurzel stehen las
     sol.push(M(xs.map((z,i)=>x+'_'+(i+1)+(Number.isInteger(16*z)?'=':'\\approx')+N(+z.toFixed(2))).join(',\\quad ')));
     return xs;
   }
-  sol.push(M('p='+N(p)+',\\quad q='+N(q)),M(pqText.replace('x',x)));
-  sol.push(M(x+'_{1,2}='+N(h)+'\\pm\\sqrt{'+par(h)+'^2-'+par(q)+'}'));
+  sol.push(M('p='+N(p)+',\\quad q='+N(q)),M((v1?pqText.replace(';',','):pqText).replace('x',x)));
+  sol.push(M(x+(v1?'_{1,2}=':'_{1;2}=')+N(h)+'\\pm\\sqrt{'+par(h)+'^2-'+par(q)+'}'));
   if(r<0){sol.push(M(N(r)+'<0')+' unter der Wurzel. Keine reelle Lösung.');return []}
   const xs=r?[h+Math.sqrt(r),h-Math.sqrt(r)]:[h];
-  sol.push(M(x+'_{1,2}='+N(h)+'\\pm\\sqrt{'+N(r)+'}'));
+  sol.push(M((v1?x+'_{1,2}=':'=')+N(h)+'\\pm\\sqrt{'+N(r)+'}'));
   if(genau&&!Number.isInteger(16*Math.sqrt(r))){
     sol.push(M(['+','-'].map((v,i)=>x+'_'+(i+1)+'='+N(h)+v+'\\sqrt{'+N(r)+'}').join(',\\quad ')));
     if(genau===1)return xs;
@@ -3165,7 +3168,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         return {...out('Für die Funktion gilt '+M('f(x)='+sp(a2,D,e2))+'. Zeige: An den Stellen '+M(D+'+t')+' und '+M(D+'-t')+' hat '+M('f')+' für jede Zahl '+M('t')+' denselben Funktionswert.',[a2,D,e2],'Setze beide Stellen ein:',M('f('+D+'+t)='+N(a2)+'('+D+'+t'+addN(-D)+')^2'+addN(e2)),M('='+N(a2)+'t^2'+addN(e2)),M('f('+D+'-t)='+N(a2)+'('+D+'-t'+addN(-D)+')^2'+addN(e2)),M('='+r('(-t)')),M('='+N(a2)+'t^2'+addN(e2)),
           'Beide Ergebnisse sind gleich, egal welche Zahl '+M('t')+' ist.','Der Graph ist also symmetrisch zur Geraden '+M('x='+D)+'.'),tip:'Was bleibt in der Klammer übrig?'};
       }
-      if(art===2)return {...out('Für die Funktion gilt '+M('f(x)=x^2+px-'+E)+'. Zeige: '+M('f')+' hat für jede Zahl '+M('p')+' zwei Nullstellen.',[E],'Setze in die pq-Formel ein. Hier ist '+M('q=-'+E)+':',M('x_{1,2}=-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2+'+E+'}'),
+      if(art===2)return {...out('Für die Funktion gilt '+M('f(x)=x^2+px-'+E)+'. Zeige: '+M('f')+' hat für jede Zahl '+M('p')+' zwei Nullstellen.',[E],'Setze in die pq-Formel ein. Hier ist '+M('q=-'+E)+':',M('x_{1;2}=-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2+'+E+'}'),
         M('\\left(\\frac{p}{2}\\right)^2')+' ist ein Quadrat und nie negativ. Unter der Wurzel steht also mindestens '+M(E)+'.','Die Wurzel ist immer größer als null. Mit '+M('+')+' und '+M('-')+' kommen zwei verschiedene Lösungen heraus.'),tip:'Was steht in der pq-Formel unter der Wurzel?'};
       const c2=D*D+E;
       return {...out('Für die Funktion gilt '+M('f(x)='+nf(1,-2*D,c2))+'. Zeige: '+M('f(x)')+' ist für jede Zahl '+M('x')+' positiv.',[D,E],'Bringe den Term in die Scheitelpunktform:',M('f(x)=x^2'+addN(-2*D)+'x+'+D*D+'-'+D*D+'+'+c2),eq(sp(1,D,E)),'Ein Quadrat ist nie negativ, also ist '+M('(x'+addN(-D)+')^2\\ge 0')+'.','Deshalb ist '+M('f(x)')+' immer mindestens '+M(E)+' und damit positiv.'),tip:'Welche Form zeigt dir den kleinsten Wert?'};
@@ -4205,7 +4208,7 @@ var KASTEN = {
   C06: d => d === 2 ? ['Das Extremum ist der Scheitelpunkt. Setze ihn in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ ein und löse nach $a$ auf.'] : ['Das Extremum liegt im Scheitelpunkt $S(d|e)$: Der Wert ist $e$, die Stelle ist $d$.', 'Nach oben geöffnet: Minimum. Nach unten geöffnet: Maximum.'],
   C07: d => ['Prüfe zuerst, ob die Stelle des Scheitelpunkts '+(d === 2 ? 'im erlaubten Bereich' : 'im Intervall')+' liegt. Nur dann zählt er.', 'Berechne die Werte an beiden Rändern und vergleiche.', ...(d === 2 ? ['Ein Rand mit $<$ gehört nicht dazu. Sein Wert wird nie erreicht.'] : [])],
   C08: ['Auf der y-Achse ist $x=0$. Setze also $0$ für $x$ ein.', 'Schreibe das Ergebnis als Punkt $S_y(0|\\ldots)$.'],
-  C09: d => ['Gesucht sind Stellen, also $x$-Werte. Setze den Term gleich dem gegebenen Wert.', ...(d ? ['Bringe alles auf eine Seite und teile durch die Zahl vor $x^2$.', 'Löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.'] : ['Stelle nach $x^2$ um.', 'Ziehe die Wurzel. Es gibt eine positive und eine negative Lösung.'])],
+  C09: d => ['Gesucht sind Stellen, also $x$-Werte. Setze den Term gleich dem gegebenen Wert.', ...(d ? ['Bringe alles auf eine Seite und teile durch die Zahl vor $x^2$.', 'Löse mit der pq-Formel: $x_{1;2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.'] : ['Stelle nach $x^2$ um.', 'Ziehe die Wurzel. Es gibt eine positive und eine negative Lösung.'])],
   C10: d => d ? [d === 2 ? 'Scheitelpunkt: $d=-\\frac{b}{2a}$, dann $d$ einsetzen für die Höhe.' : 'Lies den Scheitelpunkt $S(d|e)$ und die Öffnung aus $a(x-d)^2+e$ ab.', 'Die Symmetrieachse $x=d$ ist die senkrechte Gerade durch den Scheitelpunkt.', 'Schnittpunkt mit der y-Achse: Setze $0$ für $x$ ein. Nullstellen: Setze den Term gleich $0$.', 'Der Wertebereich beginnt oder endet bei der Höhe des Scheitelpunkts.'] : ['Lies den Scheitelpunkt ab. Die Symmetrieachse ist die senkrechte Gerade durch ihn.', 'Ist die Parabel nach oben oder nach unten geöffnet? Das ist die Öffnung.'],
   D02: ['Ausmultiplizieren heißt: die Klammer auflösen. Beginne mit dem Quadrat: $(x-d)^2=x^2-2dx+d^2$.', 'Multipliziere dann jeden Summanden mit dem Faktor vor der Klammer und fasse zusammen.'],
   E01: d => d === 2 ? ['Vergleiche die Höhe $k$ mit der Höhe des Scheitelpunkts.', 'Auf gleicher Höhe gibt es einen gemeinsamen Punkt, auf der Seite der Öffnung zwei, sonst keinen.'] : ['Liegt der Scheitelpunkt über, unter oder auf der x-Achse? Ist die Parabel nach oben oder nach unten geöffnet?', 'Zwei Nullstellen: Der Scheitelpunkt $S$ liegt unter der x-Achse und die Parabel ist nach oben geöffnet. Oder $S$ liegt darüber und sie ist nach unten geöffnet.', 'Eine Nullstelle: Der Scheitelpunkt $S$ liegt auf der x-Achse.', 'In allen anderen Fällen gibt es keine Nullstelle.'],
@@ -4228,7 +4231,7 @@ var KASTEN = {
   F12: d => [['An der doppelten Nullstelle liegt der Scheitelpunkt.', 'Wo die Parabel die $x$-Achse berührt, liegt der Scheitelpunkt.', 'Die Parabel berührt die waagerechte Gerade im Scheitelpunkt. Die Gerade nennt seine Höhe.'][d], 'Setze den Scheitelpunkt in $a(x-d)^2+e$ ein.', 'Setze $P$ ein und berechne $a$.'],
   F13: d => d === 2 ? ['Setze die Angaben in die passende Form ein.', 'Ergibt sich $a=0$, passt keine Parabel.', 'Bleibt $a$ frei, passen unendlich viele.'] : d ? ['Die Punkte liegen auf der $x$-Achse, es sind Nullstellen.', 'Schreibe $a(x-x_1)(x-x_2)$ und wähle zwei Zahlen für $a$.'] : ['Lies an beiden Termen den Scheitelpunkt ab.', 'Die Zahl vor der Klammer ändert den Scheitelpunkt nicht.'],
   F14: d => ['Setze die Nullstelle für $x$ ein. Der Funktionswert ist null.', 'Stelle nach dem fehlenden Buchstaben um.', ...(d === 2 ? ['Fällt der Buchstabe dabei weg, lässt er sich nicht bestimmen.'] : [])],
-  E07: ['Setze den Term gleich null und teile durch die Zahl vor $x^2$, bis $0=x^2+px+q$ dasteht.', 'Lies $p$ und $q$ mit Vorzeichen ab und setze ein: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Unter der Wurzel: positiv heißt zwei Lösungen, null eine, negativ keine.'],
+  E07: ['Setze den Term gleich null und teile durch die Zahl vor $x^2$, bis $0=x^2+px+q$ dasteht.', 'Lies $p$ und $q$ mit Vorzeichen ab und setze ein: $x_{1;2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.', 'Unter der Wurzel: positiv heißt zwei Lösungen, null eine, negativ keine.'],
   E13: ['Zeichne in der gesuchten Höhe eine waagerechte Gerade ein.', 'Gehe von den Schnittpunkten senkrecht zur x-Achse und lies dort $x_1$ und $x_2$ ab.'],
   F02: ['Setze die Koordinaten von $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Quadriere zuerst den $x$-Wert.'],
   F05: ['Setze den Scheitelpunkt $S(d|e)$ in $a(x-d)^2+e$ ein.', 'Setze dann den Punkt $P$ für $x$ und $y$ ein und löse nach $a$ auf.', 'Schreibe am Ende die vollständige Gleichung auf.'],
@@ -4249,7 +4252,7 @@ var KASTEN = {
   G06: d => d ? ['Setze beide Terme gleich und bringe alles auf eine Seite.', 'Teile durch die Zahl vor $x^2$ und löse mit der pq-Formel.', 'Setze jede Stelle in $f(x)$ ein.', ...(d === 2 ? ['Zwei Lösungen: Die Parabeln schneiden sich. Eine Lösung: Sie berühren sich. Keine Lösung: kein gemeinsamer Punkt.'] : [])] : ['Setze beide Terme gleich.', 'Bringe $x^2$ auf eine Seite und die Zahlen auf die andere. Ziehe die Wurzel mit plus und minus.', 'Setze beide Stellen in $f(x)$ ein.'],
   G09: d => [['Lies die Nullstellen ab.', 'Setze $f(x)$ gleich der Zahl rechts und berechne die beiden Stellen.', 'Setze beide Terme gleich und berechne die Schnittstellen.'][d], d ? 'Nach oben geöffnet: Zwischen den Stellen liegt die Parabel darunter, außen darüber. Nach unten geöffnet ist es umgekehrt.' : 'Schau, wo der Graph über der x-Achse liegt und wo darunter: zwischen den Nullstellen oder links und rechts davon.', d === 1 ? 'Bei $\\le$ und $\\ge$ gehören die Grenzen dazu.' : 'An den Grenzen selbst ist beides gleich hoch. Sie gehören nicht dazu.'],
   G02: d => ['Setze die $x$-Koordinate von $P$ in beide Funktionen ein.', 'Nur wenn beide Male die $y$-Koordinate von $P$ herauskommt, liegt $P$ auf beiden Graphen.', ...(d === 2 ? ['Kommt beide Male dieselbe andere Zahl heraus, stimmt die Stelle, aber nicht die Höhe.'] : [])],
-  G03: d => ['Setze die beiden Funktionsgleichungen gleich.', ...(d ? ['Bringe alles auf eine Seite und löse mit der pq-Formel: $x_{1,2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.'] : ['Stelle nach $x^2$ um und ziehe die Wurzel. Es gibt eine positive und eine negative Lösung.']), 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],
+  G03: d => ['Setze die beiden Funktionsgleichungen gleich.', ...(d ? ['Bringe alles auf eine Seite und löse mit der pq-Formel: $x_{1;2}=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$.'] : ['Stelle nach $x^2$ um und ziehe die Wurzel. Es gibt eine positive und eine negative Lösung.']), 'Setze jede Lösung in die Gerade ein. So bekommst du die $y$-Werte der Schnittpunkte.'],
   G04: d => [d ? 'Berechne die gemeinsamen Punkte: Setze beide Terme gleich und löse mit der pq-Formel.' : 'Schau am Bild, wie viele gemeinsame Punkte Gerade und Parabel haben.', ...(d ? ['Jede Lösung ist die Stelle eines gemeinsamen Punkts. So siehst du, wie viele es sind.'] : []), 'Zwei gemeinsame Punkte: Sekante. Ein gemeinsamer Punkt: Tangente. Kein gemeinsamer Punkt: Passante.'],
   H01: d => [['Überlege, ob es in der Situation einen höchsten oder einen tiefsten Punkt gibt.', 'Nach unten geöffnet: höchster Punkt. Nach oben geöffnet: tiefster Punkt.'], ['Lies bei $x=0$ ab, in welcher Höhe jeder Graph beginnt.', 'Lies am Scheitelpunkt die größte Höhe ab.', 'Der passende Graph erfüllt beide Angaben.'], ['Prüfe zuerst den Start und die größte Höhe.', 'Passen beide Graphen, hilft die dritte Angabe: Gehe zu dieser Entfernung und lies beide Höhen ab.']][d],
   H04: d => ['Lies den Scheitelpunkt $S(d|e)$ ab. $d$ ist die Zeit, $e$ der größte oder kleinste Wert.', ...(d ? ['Setze $t=0$ ein. Das ist der Wert am Anfang.'] : ['Schreibe einen Satz mit der passenden Einheit.']), ...(d === 2 ? ['Überlege, ob der Verlauf nach dem Scheitelpunkt noch zur Situation passt.'] : [])],
@@ -4608,8 +4611,8 @@ var R = {
 var ALLE = [
   [/frac p2\\pm/, 'Schreibe die pq-Formel auf.'],
   [/p=.*q=/, function (l, v, t) { return 'Lies $p$ und $q$ mit ihren Vorzeichen ab: $p$ steht vor $' + (t.typ === 'H09' ? 't' : 'x') + '$, $q$ ist die Zahl allein.'; }],
-  [/^\$[xt]_\{1,2\}=.*\^2-/, 'Setze $p$ und $q$ ein. Negative Zahlen stehen dabei in Klammern.'],
-  [/^\$[xt]_\{1,2\}=/, 'Rechne unter der Wurzel zusammen.'],
+  [/^\$[xt]_\{1;2\}=.*\^2-/, 'Setze $p$ und $q$ ein. Negative Zahlen stehen dabei in Klammern.'],
+  [/^\$=.*\\pm\\sqrt/, 'Rechne unter der Wurzel zusammen.'],
   [/<0\$ unter/, 'Aus einer negativen Zahl kannst du keine Wurzel ziehen. Es gibt keine Nullstelle.'],
   [/^\$[xt]_1=(?!.*_2).+(=|\\approx)/, 'Ziehe die Wurzel. Die erste Lösung bekommst du mit plus.'],
   [/^\$[xt]_2=/, 'Die zweite Lösung bekommst du mit minus.'],

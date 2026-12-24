@@ -67,6 +67,7 @@ for (let v = 0; v < MT.VERF.length; v++) for (let d = 0; d < 3; d++) for (const 
       count++;
       let cx;
       try { cx = MT.solveTask(t, tr); } catch (e) { console.log('Fehler beim Lösen', t.tex, e.message); bad++; continue; }
+      if (/_\{\d,\d\}/.test(dump(cx))) { console.log('Schreibweise: x_{1;2}', t.tex); bad++; }
       const poly = MT.polyOf(t);
       const roots = t.roots.slice().sort((a, b) => a - b);
       const got = [...new Set(cx.sols.map(x => Math.round(x * 1e6) / 1e6))].sort((a, b) => a - b);
