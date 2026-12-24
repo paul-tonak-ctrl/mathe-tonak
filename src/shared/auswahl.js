@@ -19,3 +19,17 @@ function auswahl(areas){
   seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{delete st.wahl;st.choice=areas[i][0];regen()});
   typWahl('',types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
 }
+/* Statt auswahl(): Bereiche und wichtige Aufgabentypen in Gruppen mit Überschrift, alle sofort sichtbar.
+   gruppen: [{titel, knoepfe: [[Nummer in st.choice, Beschriftung, breit], …]}, …]; #sB braucht class="grp".
+   Stehen alle Typen eines Bereichs schon als Knopf da, entfällt „Genauer auswählen“. */
+function gruppenWahl(gruppen){
+  const b=block(),one=single(),alle=gruppen.flatMap(g=>g.knoepfe.map(k=>k[0]));
+  const an=alle.includes(st.choice)?st.choice:b;
+  $('sB').innerHTML=gruppen.map((g,i)=>(g.titel?`<h4 id="hB${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sB${i}" role="group" ${g.titel?`aria-labelledby="hB${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
+  gruppen.forEach((g,i)=>{
+    seg('sB'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===an),j=>{delete st.wahl;st.choice=g.knoepfe[j][0];regen()});
+    g.knoepfe.forEach((k,j)=>$('sB'+i).children[j].classList.toggle('br',!!k[2]));
+  });
+  const types=MT.types.filter(t=>t.block===b&&!t.aus&&(!t.nurExperte||st.d===2));
+  typWahl('',types.every(t=>alle.includes(t.choice))?[]:types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
+}

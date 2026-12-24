@@ -54,6 +54,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **LGS #9b** · Gleichsetzen und Einsetzen separat, Geraden zeichnen und ablesen, Lösungsanzahl und Restgleichung, Sachaufgaben mit Eintrittskarten, Fahrzeugen und Tarifen. Alte Nummern #9 bleiben gültig.
 - [x] **LGS nach dem Katalog** (22.12.2026) · Kern und Stufen von Paul freigegeben: 11 Kerntypen, dazu 7 im Zusatz. Alle Lernziele haben einen Generator, Rechteckaufgaben eine Skizze. Im Prüfbereich wählbar.
 - [x] LGS: Notizen zu den fünf Typen aus „Zuerst prüfen“ umgesetzt (23.12.2026), einheitliches Lösungsbild für alle Typen
+- [x] LGS: Auswahl in zwei Gruppen, die vier Rechenverfahren sind sofort wählbar (24.12.2026), Paul prüft noch
 - [ ] **(P)** LGS im Prüfbereich durchsehen
 - [ ] LGS: Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen (erst nach Pauls Durchsicht)
 

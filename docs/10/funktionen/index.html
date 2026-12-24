@@ -33,9 +33,14 @@ button,input{font:inherit;color:inherit}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:6px 11px;cursor:pointer;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff}      /* nicht fett: Der Knopf würde breiter, und die Knöpfe daneben rutschen */
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 .seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+/* Auswahl in Gruppen (gruppenWahl in auswahl.js): zwei feste Spalten */
+.grp h4{margin:12px 0 6px;font-size:15px;font-weight:600}
+.grp .seg{display:grid;grid-template-columns:1fr 1fr}
+.grp .seg button{padding:6px 8px;min-width:0}
+.grp .seg button.br{grid-column:1/-1}
 /* Auswahl: einzelner Aufgabentyp zum Aufklappen unter den Bereichen */
 .fein{margin-top:8px;border:1px solid var(--line);border-radius:8px}
 .fein summary{cursor:pointer;padding:9px 11px;font-size:15px;border-radius:8px}
@@ -66,7 +71,7 @@ button,input{font:inherit;color:inherit}
 .help p{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .chips button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:4px 10px;cursor:pointer;font-size:15px}
-.chips button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2);font-weight:600}
+.chips button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2)}
 .card{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
 .card .typ{display:inline-block;background:var(--ak2);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:14px;margin:4px 0 8px}
 .out{margin-top:12px;background:#fff;color:#111;border-radius:8px;padding:12px 14px;border:1px solid var(--line);overflow-x:auto}

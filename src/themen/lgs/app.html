@@ -39,7 +39,7 @@
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <h3>Was möchtest du üben?</h3><div id="sB" class="grp"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
@@ -116,8 +116,14 @@ const title=()=>st.previous&&Math.floor(+st.previous/(2976*24))===1?'Gleichsetze
 /*@include shared/kasten.js*/
 /*@include shared/skizze.js*/
 /*@include themen/lgs/skizzen.js*/
+/* Zwei Gruppen (Paul, 24.12.2026): die Rechenverfahren einzeln, darunter alles andere */
+const GRUPPEN=[
+  {knoepfe:[[0,'Alles gemischt',1]]},
+  {titel:'Rechnerisch lösen',knoepfe:[[3,'Alle Verfahren gemischt',1]].concat([['C1','Gleichsetzen'],['C2','Einsetzen'],['C3','Addition'],['C4','Subtraktion']].map(([t,n])=>[MT.byId[t].choice,n]))},
+  {titel:'Weitere Themen',knoepfe:[1,2,5,6,4].map(i=>[i,MT.blocks[i],i===4])}
+];
 function controls(){
-  auswahl(MT.blocks.map((n,i)=>[i,n]));
+  gruppenWahl(GRUPPEN);
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});

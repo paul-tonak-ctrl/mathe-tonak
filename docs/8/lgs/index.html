@@ -33,9 +33,14 @@ button,input{font:inherit;color:inherit}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:6px 11px;cursor:pointer;font-size:15px}
-.seg button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff}      /* nicht fett: Der Knopf würde breiter, und die Knöpfe daneben rutschen */
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 .seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+/* Auswahl in Gruppen (gruppenWahl in auswahl.js): zwei feste Spalten */
+.grp h4{margin:12px 0 6px;font-size:15px;font-weight:600}
+.grp .seg{display:grid;grid-template-columns:1fr 1fr}
+.grp .seg button{padding:6px 8px;min-width:0}
+.grp .seg button.br{grid-column:1/-1}
 /* Auswahl: einzelner Aufgabentyp zum Aufklappen unter den Bereichen */
 .fein{margin-top:8px;border:1px solid var(--line);border-radius:8px}
 .fein summary{cursor:pointer;padding:9px 11px;font-size:15px;border-radius:8px}
@@ -66,7 +71,7 @@ button,input{font:inherit;color:inherit}
 .help p{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .chips button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:4px 10px;cursor:pointer;font-size:15px}
-.chips button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2);font-weight:600}
+.chips button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2)}
 .card{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
 .card .typ{display:inline-block;background:var(--ak2);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:14px;margin:4px 0 8px}
 .out{margin-top:12px;background:#fff;color:#111;border-radius:8px;padding:12px 14px;border:1px solid var(--line);overflow-x:auto}
@@ -296,7 +301,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
+  <h3>Was möchtest du üben?</h3><div id="sB" class="grp"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
@@ -2933,6 +2938,20 @@ function auswahl(areas){
   seg('sB',areas.map(a=>a[1]),()=>areas.findIndex(a=>a[0]===b),i=>{delete st.wahl;st.choice=areas[i][0];regen()});
   typWahl('',types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
 }
+/* Statt auswahl(): Bereiche und wichtige Aufgabentypen in Gruppen mit Überschrift, alle sofort sichtbar.
+   gruppen: [{titel, knoepfe: [[Nummer in st.choice, Beschriftung, breit], …]}, …]; #sB braucht class="grp".
+   Stehen alle Typen eines Bereichs schon als Knopf da, entfällt „Genauer auswählen“. */
+function gruppenWahl(gruppen){
+  const b=block(),one=single(),alle=gruppen.flatMap(g=>g.knoepfe.map(k=>k[0]));
+  const an=alle.includes(st.choice)?st.choice:b;
+  $('sB').innerHTML=gruppen.map((g,i)=>(g.titel?`<h4 id="hB${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sB${i}" role="group" ${g.titel?`aria-labelledby="hB${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
+  gruppen.forEach((g,i)=>{
+    seg('sB'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===an),j=>{delete st.wahl;st.choice=g.knoepfe[j][0];regen()});
+    g.knoepfe.forEach((k,j)=>$('sB'+i).children[j].classList.toggle('br',!!k[2]));
+  });
+  const types=MT.types.filter(t=>t.block===b&&!t.aus&&(!t.nurExperte||st.d===2));
+  typWahl('',types.every(t=>alle.includes(t.choice))?[]:types,one,t=>{delete st.wahl;st.choice=t?t.choice:b;regen()});
+}
 // Oben die Aufgabentypen der Version 1, unten die nach dem Katalog. Text oder (Stufe) => Text.
 const KASTEN={
   gleich:['Setze die beiden Terme für $y$ gleich.','Löse nach $x$ auf und setze den Wert in I ein.'],
@@ -3240,8 +3259,14 @@ function skizzeL(t,fertig){
     text:MTZ.text('die Länge des ganzen Randes, also der Umfang, und wie viel länger die lange Seite ist.','die lange Seite x und die kurze Seite y.','Wie oft kommt jede Seite im Umfang vor? Wie schreibst du die lange Seite mit der kurzen?','Die Skizze ist nicht maßstabsgetreu.')};
 }
 if(typeof module!=='undefined')module.exports=skizzeL;
+/* Zwei Gruppen (Paul, 24.12.2026): die Rechenverfahren einzeln, darunter alles andere */
+const GRUPPEN=[
+  {knoepfe:[[0,'Alles gemischt',1]]},
+  {titel:'Rechnerisch lösen',knoepfe:[[3,'Alle Verfahren gemischt',1]].concat([['C1','Gleichsetzen'],['C2','Einsetzen'],['C3','Addition'],['C4','Subtraktion']].map(([t,n])=>[MT.byId[t].choice,n]))},
+  {titel:'Weitere Themen',knoepfe:[1,2,5,6,4].map(i=>[i,MT.blocks[i],i===4])}
+];
 function controls(){
-  auswahl(MT.blocks.map((n,i)=>[i,n]));
+  gruppenWahl(GRUPPEN);
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
