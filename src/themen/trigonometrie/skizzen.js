@@ -55,7 +55,8 @@ const SKT={
   D02:['alle drei Seiten.','ein Winkel.','Welche Seite liegt ihm gegenüber?'],
   D03:['alle drei Seiten.','die Art des größten Winkels.','Bei welcher Seite musst du suchen?'],
   D04:['die Größen aus dem Aufgabentext.','der Weg zur Größe mit dem Fragezeichen.','Kennst du zu einer Seite auch den Winkel gegenüber?'],
-  D05:['die Größen aus dem Aufgabentext.','alle Größen mit Fragezeichen.','Was kannst du als Erstes berechnen?']
+  D05:['die Größen aus dem Aufgabentext.','alle Größen mit Fragezeichen.','Was kannst du als Erstes berechnen?'],
+  D07:['die Größen aus dem Aufgabentext.','die Größe mit dem Fragezeichen.','Was kennst du bei jeder Seite: die Länge, den Winkel gegenüber oder beides?']
 };
 function skizzeT(t,fertig){
   let [g,s,d]=SKT[t.typ];const b=t.bild;

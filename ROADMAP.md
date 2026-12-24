@@ -70,10 +70,10 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
-- [~] **Trigonometrie** (Kennung 4): 18 Kerntypen in den Bereichen A bis D gebaut (24.12.2026), noch nicht veröffentlicht
-  - [ ] **(P)** Alle 54 Stufen im Prüfbereich durchsehen
+- [~] **Trigonometrie** (Kennung 4): 19 Kerntypen in den Bereichen A bis D gebaut (24.12.2026), noch nicht veröffentlicht
+  - [ ] **(P)** Alle 57 Stufen im Prüfbereich durchsehen
   - [ ] Bereiche Sinussatz und Kosinussatz im Browser prüfen: Blatt, Lösung, Hilfe, Skizzen, 390 px, PDF
-  - [ ] D07 „Seite oder Winkel berechnen“ und Knopf „Sinussatz oder Kosinussatz?“ bauen (Stufen freigegeben am 24.12.2026)
+  - [x] D07 „Seite oder Winkel berechnen“ und Knopf „Sinussatz oder Kosinussatz?“ (24.12.2026)
   - [ ] Bereiche Flächeninhalt sowie Messen und Anwenden: **(P)** Kern und Stufen festlegen, dann bauen
   - [ ] Danach Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen
 - [x] **Terme und Rechenregeln** (Kennung 2, Bereich Grundlagen): Typen T1–T13 und „Fehler finden“ im gemeinsamen Baustein `src/shared/terme.js` (Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“, https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT)

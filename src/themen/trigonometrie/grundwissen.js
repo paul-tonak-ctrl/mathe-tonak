@@ -11,6 +11,7 @@ const GRUNDWISSEN={
   C02:[{wort:/Winkelsumme/,karte:d=>d===1?'winkelsumme':null},{wort:/minus Nebenwinkel/,karte:d=>d===2?'nebenwinkel':null}],
   D01:[{wort:/minus Nebenwinkel/,karte:d=>d===2?'nebenwinkel':null}],
   D02:[{wort:/in dieselbe Einheit/,karte:d=>d===2?'einheiten':null}],
-  D05:[{wort:/Winkelsumme/,karte:()=>'winkelsumme'}]
+  D05:[{wort:/Winkelsumme/,karte:()=>'winkelsumme'}],
+  D07:[{wort:/Winkelsumme/,karte:d=>d===1?'winkelsumme':null}]
 };
 if(typeof module!=='undefined')module.exports=GRUNDWISSEN;

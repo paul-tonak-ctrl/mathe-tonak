@@ -111,8 +111,14 @@ try{
   }
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
-const block=()=>single()?.block||st.choice;
-const title=()=>single()?.name||MT.blocks[st.choice];
+/* Der Knopf „Sinussatz oder Kosinussatz?“ hat eigene Typen. D04 steht auch im Bereich: Es bleibt der Knopf an, über den man kam. */
+let gruppe=false;
+const block=()=>{
+  const t=single(),G=MT.GRUPPE;
+  if(!t)gruppe=st.choice===G.choice;
+  return t?G.nur.includes(t.id)||gruppe&&G.typen.includes(t.id)?G.choice:t.block:st.choice;
+};
+const title=()=>single()?.name||(st.choice===MT.GRUPPE.choice?MT.GRUPPE.name:MT.blocks[st.choice]);
 /*@include shared/auswahl.js*/
 /*@include themen/trigonometrie/kasten.js*/
 /*@include themen/trigonometrie/grundwissen.js*/
@@ -121,7 +127,7 @@ function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ,st.d)}
 /*@include shared/kasten.js*/
 function controls(){
   const da=MT.blocks.map((n,i)=>[i,n]).filter(([i])=>MT.types.some(t=>t.block===i));   // nur gebaute Bereiche
-  auswahl(da.length>1?[[0,MT.blocks[0]]].concat(da):da);
+  auswahl([[0,MT.blocks[0]],...da,[MT.GRUPPE.choice,MT.GRUPPE.name]]);
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});

@@ -130,6 +130,37 @@ const PRUEFE={
     assert.ok(!paarda);const erst=/sofort den (Sinus|Kosinus)satz/.exec(t.q)[1];assert.equal(/cos/.test(eq[0]),erst==='Kosinus');const o=offen(eq[0]);assert.equal(o.length,2);assert.ok(o.includes(name));
     const auch=/auch \$(\\?[a-z]+)\$ unbekannt/.exec(t.sol[1])[1];assert.ok(o.includes(auch));for(const f of eq.slice(1)){const n=offen(f);assert.equal(n.length,1,f);bekannt.add(n[0])}assert.ok(bekannt.has(name));
   },
+  D07(t,d){
+    const verrat=/[Ss]inussatz|Kosinus|\\cos|\\sin|Winkelsumme/;assert.ok(!verrat.test(t.q),t.q);assert.ok(t.q.startsWith('Berechne die gesuchte Größe.'));
+    /* Andere Ecken auf ABC abbilden, das Dreieck berechnen und die Namen zurückübersetzen */
+    const g=liesAllg(t.q),n=[...g.n],zu=Object.fromEntries(n.map((x,i)=>[x,'ABC'[i]])),gegen=l=>l.length===1?l.toUpperCase():n.find(x=>!l.includes(x));assert.equal(d===2,g.n!=='ABC');
+    const L=Object.fromEntries(Object.entries(g.laengen).map(([k,v])=>[(zu[gegen(k)]).toLowerCase(),v])),W=Object.fromEntries(Object.entries(g.winkel).map(([k,v])=>[zu[k],v])),nl=Object.keys(L).length,nw=Object.keys(W).length;assert.equal(nl+nw,3,t.q);
+    let V,fall;
+    if(nl===3){V=ausSeiten(L);fall='SSS'}else if(nl===1){V=ausWinkeln(Object.keys(L)[0],Object.values(L)[0],W);fall='W'}
+    else{const [x]=Object.keys(W);if(x.toLowerCase() in L){const T=alleDreiecke(L,x,W[x]);assert.equal(T.length,1,'nicht eindeutig: '+t.q);V=T[0];fall='SSW'}else{V=ausSWS(L,x,W[x]);fall='SWS'}}
+    const U={};for(const x of n){const name=d===2?paar(...n.filter(y=>y!==x)):x.toLowerCase();U[name]=V[zu[x].toLowerCase()];U['w'+x]=V['w'+zu[x]]}
+    /* Der zweite Winkel zum Sinuswert wird ausgeschlossen und ist es zu Recht */
+    const zwei=/\\([a-z]+)_2/.exec(t.sol.join(' '));if(zwei){const y=GR[zwei[1]],a=U['w'+y];assert.ok(a<Math.PI/2);U['w'+y+1]=a;U['w'+y+2]=Math.PI-a;assert.ok(Object.values(W)[0]+Math.PI-a>Math.PI);assert.ok(t.sol.some(z=>/Das ist mehr als .* Also gilt nur der erste Wert/.test(z)))}
+    alle(t.sol,U,t);
+    /* Die Lösung beginnt mit der Entscheidung und ihrem Grund */
+    const kos=fall==='SSS'||fall==='SWS',grund={SSS:/^Alle drei Seiten sind bekannt/,SWS:/^Zwei Seiten und der Winkel dazwischen sind bekannt/,SSW:/gegenüber bekannt/,W:/gegenüber bekannt|^Eine Seite und zwei Winkel sind bekannt/}[fall];
+    assert.match(t.sol[0],grund);assert.match(t.sol[0],kos?/also (zuerst )?Kosinussatz\.$/:/also (zuerst )?Sinussatz\.$/);assert.equal(/zuerst/.test(t.sol[0]),d===2);assert.equal(t.giv.satz,kos?'kos':'sin');
+    const nennt=/^Zur Seite \$([^$]+)\$ ist auch der Winkel \$\\([a-z]+)\$/.exec(t.sol[0]);if(nennt){assert.equal(gegen(nennt[1]),GR[nennt[2]]);assert.ok(nennt[1] in g.laengen&&GR[nennt[2]] in g.winkel)}
+    const erste=t.sol.find(z=>/\\sin|\\cos/.test(z));assert.equal(/\\cos/.test(erste),kos);if(d<2)assert.ok(!t.sol.some(z=>(kos?/\\sin/:/\\cos/).test(z)));
+    /* Winkelsumme nur, wenn ein Winkel fehlt */
+    if(d<2)assert.equal(t.sol.some(z=>/fehlt noch der Winkel/.test(z)),d===1&&fall==='W');
+    /* gesucht ist, was am Ende dasteht, und es war nicht gegeben */
+    const s=/Gesucht ist die Länge (?:von|der Seite) \$([^$]+)\$/.exec(t.q),e=t.sol.at(-1);
+    if(s){assert.ok(!(s[1] in g.laengen));assert.ok(e.includes('Seite $'+s[1]+'$'));ergebnis(t,U);const r=/ist \$([\d{},]+)\$ cm/.exec(e)[1];assert.ok(!Object.values(g.laengen).includes(zahl(r)),'Ergebnis sieht aus wie gegeben')}
+    else{const y=GR[/Gesucht ist (?:der Winkel )?\$\\([a-z]+)\$/.exec(t.q)[1]];assert.ok(!(y in g.winkel));assert.equal(winkelErgebnis(t,U),y)}
+    if(d===2){assert.equal(!!s,fall==='SSW');assert.ok(['SWS','SSW'].includes(fall));
+      /* Weiterrechnen mit gerundeten Werten gibt dasselbe Ergebnis */
+      const r2=v=>+(v+1e-9).toFixed(2),r=zahl(/ist \$([\d{},]+)/.exec(e)[1]);
+      if(s){const [x]=Object.keys(g.winkel),a=g.laengen[Object.keys(g.laengen).find(l=>gegen(l)===x)],w3=r2(inGrad(U['w'+gegen(s[1])]));assert.equal(r2(a*Math.sin(w3*D)/Math.sin(g.winkel[x])),r)}
+      else{const [x]=Object.keys(g.winkel),y=GR[/ist der Winkel \$\\([a-z]+)/.exec(t.q)[1]],nm=q=>paar(...n.filter(z=>z!==q)),c=r2(U[nm(x)]);assert.equal(r2(inGrad(Math.asin(U[nm(y)]*Math.sin(g.winkel[x])/c))),r)}
+    }
+    (PRUEFE.D07.f??=new Set()).add(d+fall+!!s);
+  },
   D05(t,d){
     const g=liesAllg(t.q),gl=/\$([abc])=([abc])=(\d+)/.exec(t.q);if(gl)g.laengen[gl[1]]=g.laengen[gl[2]]=+gl[3];assert.equal(!!gl,!d);const [x]=Object.keys(g.winkel);
     const V=d===1?ausSeiten(g.laengen):ausSWS(g.laengen,x,g.winkel[x]);
@@ -264,19 +295,28 @@ module.exports=function(){
       for(const n of texte(vor.svg).flatMap(zahlen))assert.ok(q.has(n),t.typ+' Skizze verrät '+n+': '+t.q);
       assert.ok(!texte(da.svg).some(s=>s.includes('?')),t.typ+' am Ende noch offen');
       if(t.giv.erg){assert.ok(texte(vor.svg).some(s=>s.includes('?')));const e=formeln(t.sol.at(-1)).flatMap(zahlen).at(-1);assert.ok(texte(da.svg).flatMap(zahlen).includes(e),t.typ+' Ergebnis fehlt im Bild: '+e)}
-      const auf=BILD.blattT(t,false);assert.equal(!auf,d===2&&['A03','B01','B02'].includes(b.id));
+      const auf=BILD.blattT(t,false);assert.equal(!auf,d===2&&['A03','B01','B02'].includes(b.id)||d>0&&b.id==='D07');
       if(i<60)for(const [f,h] of [[false,176],[true,176],...(auf?[BILD.BILD_MM(b.id,d),[45,50,55,60][i%4]].flatMap(mm=>[[false,4*mm],[true,4*mm]]):[])]){const e=fehler(BILD.bilderT(t,f),320,b.id==='B06'&&h===176?190:h);assert.deepEqual(e,[],b.id+' '+d+' '+f+' '+JSON.stringify(t.bild))}
     }
   }
   for(const k in gesehen)assert.ok(gesehen[k].size>=12,k+' hat zu wenig Varianten: '+gesehen[k].size);
+  assert.deepEqual([...PRUEFE.D07.f].sort(),['0SSSfalse','0SSWfalse','0SWStrue','0Wtrue','1SSSfalse','1SSWfalse','1SWStrue','1Wtrue','2SSWtrue','2SWSfalse']);
+  // Knopf „Sinussatz oder Kosinussatz?“: feste Nummer 99, 98 ist noch frei; nichts auf dem Blatt verrät den Satz von D07
+  assert.equal(MT.GRUPPE.choice,99);assert.equal(MT.byId.D07.choice,25);assert.equal(MT.decode(MT.encode({choice:98,d:0,c:0,seed:0})),null);
+  const KA=require('../../src/themen/trigonometrie/kasten.js');for(let d=0;d<3;d++){const z=[MT.byId.D07.name,MT.tipp('D07',d),MT.byId.D07.trap,...BILD.skizzeT(MT.oneTask('D07',d,5),false).text];assert.ok(!/inussatz/.test(z.join('')));for(const s of KA.D07(d))assert.equal(/Sinussatz/.test(s),/Kosinussatz/.test(s))}
+  for(const choice of [0,99,25])for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(let seed=0;seed<829;seed+=41){
+    const s=MT.makeSheet({choice,d,c,seed}),z=s.groups.filter(g=>g.typ==='D07');count++;if(choice)assert.ok(z.length);
+    for(const g of z){assert.deepEqual(g.items.map(t=>t.giv.satz).sort(),['kos','sin'],'nur ein Satz in '+s.code);assert.equal(g.items[0].q.split('\n')[0],g.items[1].q.split('\n')[0])}
+    if(choice===99){assert.deepEqual([...new Set(s.groups.map(g=>g.typ))],['D04','D07']);assert.ok(z.length>=s.groups.length/2)}
+  }
   // Blattnummer hin und zurück; Bereiche ohne Aufgaben haben keine Nummer, für die nächsten 18 Kerntypen ist Platz
   for(let n=0;n<1e6;n+=101){const s=String(n).padStart(6,'0'),k=MT.decode(s);if(k)assert.equal(MT.encode(k),s);count++}
   assert.equal(MT.decode(MT.encode({choice:5,d:0,c:0,seed:0})),null);assert.ok(MT.encode({choice:MT.blocks.length+38,d:2,c:3,seed:828}).length===6);
-  const wahl=[0,...new Set(MT.types.map(t=>t.block)),...MT.types.map(t=>t.choice)];
+  const wahl=[0,99,...new Set(MT.types.map(t=>t.block)),...MT.types.map(t=>t.choice)];
   for(const choice of wahl)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,411,828]){
     const s=MT.makeSheet({choice,d,c,seed}),q=s.groups.flatMap(g=>g.items);count++;assert.equal(q.length,MT.CNT[c]);
     assert.equal(new Set(q.map(t=>t.q+(t.typ==='A01'?JSON.stringify(t.bild):''))).size,q.length,'doppelte Aufgabe in '+s.code);
-    if(choice&&choice<MT.blocks.length)assert.ok(s.groups.every(g=>MT.byId[g.typ].block===choice));
+    if(choice&&choice<MT.blocks.length)assert.ok(s.groups.every(g=>MT.byId[g.typ].block===choice&&g.typ!=='D07'));
     if(!choice&&c)assert.ok(new Set(s.groups.map(g=>MT.byId[g.typ].block)).size>1);
     assert.deepEqual(MT.makeSheet(MT.decode(s.code)),s);
   }
