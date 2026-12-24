@@ -46,7 +46,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Lineare Funktionen, Kern gebaut** (22.12.2026) · Klasse 8, #7: 25 Kerntypen in je drei Stufen mit eigener Seite, Kasten, Hilfe, Animationen und Test, im Prüfbereich angeschlossen. 18 Experte mit vier Hilfen. Ältere Nummern #7 zeigen andere Blätter, das Thema ist nicht eingefroren.
 - [ ] **(P)** Lineare Funktionen Klasse 8 im Prüfbereich durchsehen (75 Stufen)
 - [ ] Lineare Funktionen Klasse 8, Zusatz: entscheiden, ob „Fehler finden“, Tabellen mit Lücken und Sachaufgaben in vier Teilen aus Klasse 10 zurückkommen. `klasse8()` und `LIN` in `themen/funktionen/` werden nicht mehr gebraucht und können dann weg
-- [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Gebaut wird erst nach den fünf Themen in der nächsten Zeile.
+- [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Bereiche A bis D sind seit dem 24.12.2026 gebaut (siehe Trigonometrie, Kennung 4).
 - [ ] **Reihenfolge der nächsten Themen (Vorschlag, Paul prüft)**: Quadratische Funktionen abschließen → Exponentialfunktionen → Lineare Gleichungssysteme → Lineare Funktionen → Ableitungen, danach Trigonometrie. Je Thema: Kernliste, Stufen, Bauen, Durchsicht im Prüfbereich, Liste abarbeiten
 
 - [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
@@ -63,7 +63,12 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
-- [ ] **Trigonometrie** (Kennung 4): Material teilweise vorhanden **(P)**; braucht Dreiecksskizzen
+- [~] **Trigonometrie** (Kennung 4): 18 Kerntypen in den Bereichen A bis D gebaut (24.12.2026), noch nicht veröffentlicht
+  - [ ] **(P)** Alle 54 Stufen im Prüfbereich durchsehen
+  - [ ] Bereiche Sinussatz und Kosinussatz im Browser prüfen: Blatt, Lösung, Hilfe, Skizzen, 390 px, PDF
+  - [ ] D07 „Seite oder Winkel berechnen“ und Knopf „Sinussatz oder Kosinussatz?“ bauen (Stufen freigegeben am 24.12.2026)
+  - [ ] Bereiche Flächeninhalt sowie Messen und Anwenden: **(P)** Kern und Stufen festlegen, dann bauen
+  - [ ] Danach Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen
 - [x] **Terme und Rechenregeln** (Kennung 2, Bereich Grundlagen): Typen T1–T13 und „Fehler finden“ im gemeinsamen Baustein `src/shared/terme.js` (Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“, https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT)
 - [x] Grundlagen-Training in Gleichungen ganz, in Funktionen die binomischen Formeln aus dem Baustein Terme (Trigonometrie behält ihre eigenen Aufgaben mit π und Bogenmaß)
 - [ ] **(P)** Terme und Rechenregeln ansehen: Aufgaben je Stufe, Fehlermuster, Kasten-Regeln, Bild zur binomischen Formel in der Hilfe
@@ -120,7 +125,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **(P)** Gliederung und Platzhalter-Themen für 11/12 prüfen (welche Themen in welcher Klasse, Lehrplan der Schule)
 - [~] **Logo/Favicon**: Tab-Symbol fertig (`src/shared/favicon.svg`); Symbol für den Startbildschirm des Handys (PNG, apple-touch-icon) fehlt noch
 - [x] Gemeinsamer **Koordinatensystem-Baustein** `src/shared/koord.js` (`MTK.draw`): SVG auf dem 5-mm-Karo, ganze Kästchen, π-Achse mit Brüchen (π im Zähler), Gradmaß, Polstellen, Asymptoten, Punkte, Lösungsfarbe; Vorschau lokal unter `/vorschau/koord.html`. Feinschliff (Achsenlängen, Beschriftung) nach Pauls Trig-Material
-- [ ] Gemeinsamer **Skizzen-Baustein** für Dreiecke (Trigonometrie)
+- [x] Gemeinsamer **Skizzen-Baustein** für Dreiecke (`src/shared/dreieck.js`, 24.12.2026)
 - [~] Kleine **Animationen** in der Hilfe („Animation ansehen“): Trigonometrische Funktionen fertig als Vorschau, Allgemeine Form (S1, S2) und Einheitskreis → Lösungen (S3, S4). **(P)** ansehen
 - [x] **Rechnung in der Animation „Schnittpunkte“** (18.12.2026) · Zum Auf- und Zuklappen, passt sich der eingestellten Geraden an, im Rätsel ausgeblendet (`rechnung` in `experiment.js`)
 - [x] **Animationen überarbeitet** (18.12.2026) · Quadratische Funktionen (Parabel verändern, Schnittpunkte, Durchfahrt) und Exponentialfunktionen (Plus oder mal?, Grenze erreichen, Kurve verändern, Was ist der Logarithmus?) mit Vorführung, Selbst probieren und Rätsel. **(P)** ansehen

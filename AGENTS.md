@@ -1,6 +1,6 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, dazu Klasse 8 **Lineare Funktionen** und, noch nicht veröffentlicht, **Exponentialfunktionen** Klasse 9 **Quadratische Funktionen** und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, **Trigonometrie** (bisher die Bereiche A bis D bis zum Kosinussatz, noch nicht veröffentlicht), dazu Klasse 8 **Lineare Funktionen** und, noch nicht veröffentlicht, **Exponentialfunktionen** Klasse 9 **Quadratische Funktionen** und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
 
 **Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
 
@@ -28,6 +28,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/kasten.js`, `y-oder-f.html` | Kasten „So gehst du vor“ passend zu den Aufgaben; Erklärung zu y und f(x) über dem Blatt |
 | `src/shared/auswahl.js` | Auswahl in zwei Schritten (Bereich, dann freiwillig ein Aufgabentyp); bisher Quadratische Funktionen und Exponentialfunktionen |
 | `src/shared/skizze.js` | Baustein Skizzen zu Sachaufgaben (`MTZ`), dazu `src/themen/<slug>/skizzen.js`; geprüft von `test/shared/skizze.js` |
+| `src/shared/dreieck.js` | Baustein Dreiecksskizzen (`MTDR`) für beliebige Dreiecke, auf dem Blatt und in der Hilfe; bisher Trigonometrie. Beschreibung im Kopf der Datei, geprüft von `test/shared/dreieck.js` |
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |
@@ -136,7 +137,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Gleichungen ausrichten** (Paul, 23.12.2026): = steht unter = und | unter |. Das macht `MTC.solHTML` (`shared/core.js`) von selbst, bisher bei Quadratische Funktionen (Klasse 9) und Exponentialfunktionen.
 - **Nie durch x teilen** (Paul, 23.12.2026, alle Themen): Als Grund steht immer dabei, dass x = 0 sein könnte und man durch 0 nicht teilen darf. Die Lösung x = 0 ginge dabei verloren.
 - **„Ausmultiplizieren“ erklären** (Paul, 23.12.2026, Quadratische Funktionen): „Löse die Klammer auf“ schreiben oder das Wort so erklären.
-- **Kasten, Tipp und Achtung sagen nie dasselbe** (Paul, 23.12.2026, alle Themen): „Achtung“ nennt einen typischen Fehler, der weder im Kasten „So gehst du vor“ noch im Tipp steht. Der Tipp gibt einen Anstoß und wiederholt nicht den ersten Schritt. `test/doppelt.js` prüft das bei Exponentialfunktionen, Quadratischen Funktionen (Klasse 9), Linearen Funktionen (Klasse 8) und Ableitungen, `test/themen/lgs.js` bei Gleichungssystemen. Neue Themen dort anschließen.
+- **Kasten, Tipp und Achtung sagen nie dasselbe** (Paul, 23.12.2026, alle Themen): „Achtung“ nennt einen typischen Fehler, der weder im Kasten „So gehst du vor“ noch im Tipp steht. Der Tipp gibt einen Anstoß und wiederholt nicht den ersten Schritt. `test/doppelt.js` prüft das bei Exponentialfunktionen, Quadratischen Funktionen (Klasse 9), Linearen Funktionen (Klasse 8), Ableitungen und Trigonometrie, `test/themen/lgs.js` bei Gleichungssystemen. Neue Themen dort anschließen.
 - **Nie „beseitige x“** (Paul, 23.12.2026, alle Themen): „Forme so um, dass x wegfällt“.
 - **Probe und Einsetzen genau untereinander** (Paul, 23.12.2026, alle Themen): Zuerst steht die Gleichung mit den Variablen da, direkt darunter dieselbe Gleichung mit den Zahlen, x-Glied unter x-Glied und = unter =. So sieht man, was eingesetzt wurde. Ausnahme Gleichungssysteme (Paul, 24.12.2026): Dort steht nur = unter =, jede Gleichung bleibt eng zusammen.
 - **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
@@ -184,7 +185,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Auge in Stufen (Paul, 20.12.2026):** Bei kurzen Aufgaben a) bis d) (Grundlagen-Training aller Themen und Terme) zeigt der erste Klick nur die erste Zeile, der zweite die ganze Lösung, der dritte blendet aus. Einzeilige Lösungen und „Fehler finden“ erscheinen sofort ganz. Die erste Zeile eines Rechenwegs muss deshalb ein brauchbarer Anstoß sein.
 - „?“, Markierungen und Rahmen dürfen nie ins PDF oder in den Ausdruck.
 
-## Grundfertigkeiten nachschlagen (Paul, 23.12.2026, bisher Ableitungen und Exponentialfunktionen)
+## Grundfertigkeiten nachschlagen (Paul, 23.12.2026, bisher Ableitungen, Exponentialfunktionen und Trigonometrie)
 
 - **Gehört in alle Themen der Klassen 10 bis 12** (Paul, 23.12.2026). Bei neuen Themen von Anfang an mitplanen: `grundwissen.js` im Themenordner. Ausnahme: Terme und Rechenregeln, dort sind die Grundfertigkeiten selbst das Thema. Klasse 8 und 9 erst später.
 - Idee von Paul: Wörter wie „Potenzgesetze“ oder „Multipliziere zuerst aus“ sind in Aufgabe, Kasten und Hilfe unterstrichen. Ein Klick öffnet ein kleines Fenster (kurz erklärt, Beispiel, selbst üben, ganzes Übungsblatt aus dem Thema Terme), die Aufgabe bleibt stehen. Paul gefällt es. Bei den Ableitungen 18 Fenster (`KARTEN`) für 14 Aufgabentypen.
@@ -306,6 +307,21 @@ Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claud
 - Ablesen und Zeichnen: rechts neben dem Koordinatensystem eine **schlichte Tabelle** für d, a, p, b … (oben und unten bündig, dünne graue Linien, ohne Kopfzeile und ohne Farbe), die Gleichung in einem eigenen Kasten. Keine frei stehenden Lücken.
 - Nach Änderungen an den Zahlenbereichen das lokale Prüfskript in `material/trig-funktionen/` ausführen (Erklärung steht dort).
 
+## Didaktische Regeln (Trigonometrie, Klasse 10, #4)
+
+- 18 Kerntypen, alle Stufen von Paul freigegeben am 24.12.2026: A01, A02, A03, A06 (Sinus, Kosinus, Tangens), B01, B02, B03, B04, B06 (Rechtwinklige Dreiecke), C01 bis C04 (Sinussatz), D01 bis D05 (Kosinussatz und Lösungsweg). Die Bereiche Flächeninhalt sowie Messen und Anwenden stehen schon in `blocks`, haben aber noch keine Typen und erscheinen deshalb nicht.
+- **Neue Typen immer hinten an `types` anhängen, `blocks` nie ändern.** Beides steckt in der Blattnummer.
+- Keine Einstellung zum Taschenrechner. `mitTr` entscheidet je Typ und Stufe, auf dem Blatt steht dann „Taschenrechner (auf DEG stellen)“.
+- Ergebnisse genau oder auf zwei Nachkommastellen, mit Einheit. Gerechnet wird mit ungerundeten Werten. Es werden nur Zahlen gezogen, bei denen Weiterrechnen mit gerundeten Werten dasselbe Ergebnis gibt.
+- Kosinussatz: In der Rechnung stehen die Längen ohne Einheit („Alle Längen stehen in cm.“), das Ergebnis mit Einheit.
+- Basis B01 und B02: a) glatt mit 30°, b) mit einem anderen Winkel. B03 Basis a) mit 45°.
+- Keine Geometriesoftware. Bei A03 Standard stehen zwei fertige Dreiecke auf dem Blatt.
+- In Experte haben A03, B01 und B02 keine Skizze auf dem Blatt, nur in der Hilfe. Skizzen vor der Lösung taugen nie zum Nachmessen.
+- C02, C03 und D05 sind immer eindeutig. Mehrere Lösungen gibt es nur bei C04 (kein, ein oder zwei Dreiecke). Dort lässt die Skizze die dritte Ecke offen und zeigt erst am Ende beide Lagen.
+- D04 „Lösungsweg auswählen“: Der passende Satz steht erst in der Lösung, auch Kasten und Tipp nennen ihn nicht.
+- **Geplant (Paul, 24.12.2026):** D07 „Seite oder Winkel berechnen“, ohne dass der Satz genannt wird, dazu ein eigener Knopf „Sinussatz oder Kosinussatz?“ für D04 und D07. Stufen sind freigegeben, gebaut ist noch nichts. Der Platz in der Blattnummer ist in `material/recherchen/trigonometrie/korrekturen.md` festgelegt.
+- `test/themen/trigonometrie.js` liest nur den gedruckten Text und die Skizze und rechnet unabhängig vom Generator nach.
+
 ## Design der Blätter
 
 - A4, Ränder oben 20 mm, unten 15 mm, links/rechts 20 mm. Kopfzeile: links „Mathematik Klasse 10“, Mitte Thema, rechts „**mathe-tonak**: #1-482193“ (auf der Lösung „Lösung · mathe-tonak: #…“), Linie 0,6 pt.
@@ -346,7 +362,7 @@ Vorgehen je neuem Thema, immer nur eines (Paul, 22.12.2026): Recherche mit ChatG
 
 Hier sieht Paul alle Aufgabentypen didaktisch durch, auch am Handy. Nur für Paul, nicht für Schüler, nicht auf GitHub Pages.
 
-- **Private Claude-Seite „Aufgaben prüfen“:** https://claude.ai/artifact/AALFKwJizkhtveuFNJzn17 (slug `4a2fcda2-7735-4a73-8502-756fcb6322f2`). Nie freigeben oder öffentlich machen, außer Paul will es. Bisher Quadratische Funktionen (Klasse 9), Exponentialfunktionen, Lineare Gleichungssysteme (Klasse 8), Ableitungen und Lineare Funktionen (Klasse 8), oben unter „Thema“ wählbar. Direktlinks: `#a02` für das erste Thema, sonst mit Thema davor (`#exponential-a02`).
+- **Private Claude-Seite „Aufgaben prüfen“:** https://claude.ai/artifact/AALFKwJizkhtveuFNJzn17 (slug `4a2fcda2-7735-4a73-8502-756fcb6322f2`). Nie freigeben oder öffentlich machen, außer Paul will es. Bisher Quadratische Funktionen (Klasse 9), Exponentialfunktionen, Lineare Gleichungssysteme (Klasse 8), Ableitungen, Lineare Funktionen (Klasse 8) und Trigonometrie, oben unter „Thema“ wählbar. Direktlinks: `#a02` für das erste Thema, sonst mit Thema davor (`#exponential-a02`).
 - **Bewertungen lesen:** Datenbank der Seite, Sammlung `bewertungen` (`db_query` mit `urteil` = `ueber`, alle Notizen mit `db_list`, auch Notizen ohne Urteil abarbeiten). Schlüssel `<slug>_<typ>_<Stufe 0–2>`, Notizen für alle Stufen unter `<slug>_<typ>_alle`, Felder `urteil` (`gut`, `ueber` oder leer), `notiz`, `spur`, `beispiel` (`zufall`, `tr` für `MT.oneTask`). Notizen nicht ins Repository kopieren, es ist öffentlich.
 - **„Noch offen“ und „Schon bewertet“ (Paul, 22.12.2026):** „Noch offen“ zeigt nur Stufen, zu denen es weder Urteil noch Notiz gibt. Alles andere steht unter „Schon bewertet“, dort führt „Geänderte noch einmal ansehen“ durch geänderte Stufen und solche mit Notiz ohne Urteil. Paul will zuerst alles einmal sehen, geänderte Aufgaben dürfen sich nie dazwischenschieben. Ist ein Thema durch, geht es ohne Filter im nächsten weiter.
 - **„Zuerst prüfen“ (Paul, 23.12.2026):** dritter Bereich, voreingestellt, solange im ersten Thema dort etwas offen ist. Je Thema fünf möglichst verschiedene Typen (`zuerst` im Anschluss). Paul tauscht mit dem Stern an der Aufgabe, das steht dann als `zuerst: true/false` unter `<slug>_<typ>_alle` und geht vor. Ein Thema nach dem anderen: prüfen, Liste abarbeiten, erst dann das nächste Thema.
