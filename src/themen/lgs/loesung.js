@@ -1,7 +1,7 @@
 /* Lösungswege der Gleichungssysteme als HTML. Einheitliches Bild (Paul, 23.12.2026): Name der Gleichung, x unter x, y unter y,
    = unter =, rechts die Umformung, dazwischen Trennstriche. Aufbau der Zeilen: siehe Kopf von gen.js.
    Die Seite liefert KM (Text mit $Formeln$) und K (Formel). alt = Lösungsweg aus Version 1, ohne Ausrichtung. */
-const GLZEILE=/^(?:(I{1,3}'*|\$\([^$]*\)\$:) )?\$([^$]*=[^$]*)\$( stimmt(?: nicht)?)?$/;
+const GLZEILE=/^(?:(I{1,3}'*|\$\([^$]*\)\$:) )?\$([^$]*(?:=|\\neq)[^$]*)\$( stimmt(?: nicht)?)?$/;
 /* Summanden einer Seite, Klammern bleiben zusammen: 2x-3\cdot (y+1) → 2x | -3\cdot (y+1) */
 function glieder(t){
   const out=[];let k=0,a=0;
@@ -22,7 +22,7 @@ function solHTML(lines,alt=false){
   const teile=alle.map(z=>{
     const m=z==='---'?null:GLZEILE.exec(z);
     if(!m)return null;
-    const [gl,um]=m[2].split('\\quad'),i=gl.indexOf('=');
+    const [gl,um]=m[2].split('\\quad'),i=gl.search(/=|\\neq/);
     return {name:m[1],g:glieder(gl.slice(0,i)),links:gl.slice(0,i),rechts:gl.slice(i),um:um?K(um):m[3]||''};
   });
   const zelle=(cls,r,h)=>`<span class="${cls}" style="grid-row:${r}">${h}</span>`;

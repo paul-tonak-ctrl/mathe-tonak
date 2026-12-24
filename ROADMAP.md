@@ -57,6 +57,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] **Lineare Gleichungssysteme** · [Steckbrief und Recherche](steckbriefe/lineare-gleichungssysteme.md) mit 15 Lernzielen und 45 Beispielen.
 - [x] **Lineare Gleichungssysteme rechnen** · Klasse 8, #9. Gleichsetzen, Einsetzen, Addition, Subtraktion und separat drei Variablen. Beispiel #9-312522 enthält alle drei Wege für drei Variablen.
+- [x] **Lineare Gleichungssysteme**: Pauls Notizen zum Kern abgearbeitet (24.12.2026). **(P)** Geänderte Stufen im Prüfbereich noch einmal ansehen
 - [x] **LGS #9b** · Gleichsetzen und Einsetzen separat, Geraden zeichnen und ablesen, Lösungsanzahl und Restgleichung, Sachaufgaben mit Eintrittskarten, Fahrzeugen und Tarifen. Alte Nummern #9 bleiben gültig.
 - [x] **LGS nach dem Katalog** (22.12.2026) · Kern und Stufen von Paul freigegeben: 11 Kerntypen, dazu 7 im Zusatz. Alle Lernziele haben einen Generator, Rechteckaufgaben eine Skizze. Im Prüfbereich wählbar.
 - [x] LGS: Notizen zu den fünf Typen aus „Zuerst prüfen“ umgesetzt (23.12.2026), einheitliches Lösungsbild für alle Typen

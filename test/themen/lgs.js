@@ -110,31 +110,38 @@ function situation(q){
   return {n:n[0],a,b,s:n[1]};
 }
 const TARIF=/nimmt (\d+) € \S+ und (\d+) € .*? (\d+) € \S+ und (\d+) €/;
+/* Probe in drei Zeilen: Gleichung, darunter mit den Zahlen, darunter das Ergebnis, etwa 2 = 2 oder -19 ≠ -16 */
+function probeZeilen(z,r,p,name){
+  assert.equal(z.length,3,z.join(' '));assert.ok(z[0].startsWith(name+' $'));assert.deepEqual(lies(formeln(z[0])[0]),r);
+  const [l,c]=formeln(z[1])[0].split('='),w=r[0]*p[0]+r[1]*p[1],ok=gleich(w,r[2]);assert.ok(!/[xy]/.test(l)&&gleich(value(l,[]),w)&&gleich(value(c,[]),r[2]),z[1]);
+  const [a,b]=formeln(z[2])[0].split(ok?'=':'\\neq ');assert.ok(!/cdot|\d[+-]/.test(a)&&gleich(value(a,[]),w)&&gleich(value(b,[]),r[2]),z[2]);assert.ok(z[2].endsWith(ok?' stimmt':' stimmt nicht'));
+}
 const PR={
   A1(t,d,s,out){
+    const ps=paar(t.q.split('\n')[d?0:3]),ok=ps.map(p=>s.map(r=>gleich(r[0]*p[0]+r[1]*p[1],r[2])));
     if(!d){
-      const ps=paar(t.q),gut=ps.filter(p=>s.every(r=>gleich(r[0]*p[0]+r[1]*p[1],r[2])));
-      assert.equal(ps.length,4);assert.equal(gut.length,1);assert.deepEqual(paar(t.sol.at(-1)),gut);
-      assert.equal(new Set(ps.map(String)).size,4);
-      s.forEach((r,j)=>{const z=t.sol[j].split('\n');assert.deepEqual(lies(formeln(z[1])[0]),r);
-        ps.forEach((p,i)=>{assert.deepEqual(paar(z[2+i])[0],p);assert.equal(/ stimmt$/.test(z[2+i]),gleich(r[0]*p[0]+r[1]*p[1],r[2]))})});
+      // zwei Paare, jedes für sich geprüft (Paul, 24.12.2026)
+      assert.equal(ps.length,2);assert.notDeepEqual(...ps);assert.equal(ok.filter(o=>o[0]&&o[1]).length,1);assert.equal(t.sol.length,8);
+      ps.forEach((p,i)=>{const [kopf,a,b,satz]=t.sol.slice(4*i);assert.deepEqual(paar(kopf),[p]);
+        [a,b].forEach((z,j)=>probeZeilen(z.split('\n'),s[j],p,['I','II'][j]));
+        assert.deepEqual(paar(satz),[p]);assert.ok(satz.startsWith(ok[i][0]&&ok[i][1]?'Beide Gleichungen stimmen':ok[i][0]?'II stimmt nicht':ok[i][1]?'I stimmt nicht':'Keine Gleichung stimmt'));assert.equal(/ist die Lösung/.test(satz),ok[i][0]&&ok[i][1])});
       return;
     }
-    const p=paar(t.q)[0],ok=s.map(r=>gleich(r[0]*p[0]+r[1]*p[1],r[2]));
-    ok.forEach((o,j)=>{assert.equal(/ stimmt$/.test(t.sol[j]),o);assert.deepEqual(lies(formeln(t.sol[j])[0]),s[j])});
-    assert.ok(t.sol[2].includes(ok[0]&&ok[1]?'erfüllt beide':!ok[0]&&!ok[1]?'erfüllt keine':'erfüllt nur Gleichung '+(ok[0]?'I ':'II ')));
+    const p=ps[0],o=ok[0];
+    o.forEach((_,j)=>{const z=t.sol[j].split('\n');assert.equal(z[0],'Einsetzen in '+['I','II'][j]+':');probeZeilen(z.slice(1),s[j],p,['I','II'][j])});
+    assert.ok(t.sol[2].includes(o[0]&&o[1]?'erfüllt beide':!o[0]&&!o[1]?'erfüllt keine':'erfüllt nur Gleichung '+(o[0]?'I ':'II ')));
     if(d===2)assert.ok(p.some(w=>!Number.isInteger(w)));
   },
   A2(t,d,s){const v=loese(s);assert.deepEqual(paar(t.sol.at(-1))[0],v);assert.equal(Number.isInteger(v[0]),d<2);assert.ok(v.every(w=>w>=0))},
   A3(t,d,s){
-    if(d===1){const ps=paar(t.q),v=loese(s);assert.ok(ps.every(p=>gleich(p[0]*s[0][0]+p[1]*s[0][1],s[0][2])));assert.ok(ps.some(p=>String(p)===String(v)));assert.deepEqual(paar(t.sol.at(-1))[0],v);return}
+    if(d===1){const ps=paar(t.q),v=loese(s);assert.ok(ps.every(p=>gleich(p[0]*s[0][0]+p[1]*s[0][1],s[0][2])));assert.ok(ps.some(p=>String(p)===String(v)));ps.forEach((p,i)=>{const z=t.sol[i].split('\n');assert.deepEqual(paar(z[0]),[p]);probeZeilen(z.slice(1),s[1],p,'II')});assert.deepEqual(paar(t.sol.at(-1))[0],v);return}
     const r=d?s[0]:lies(formeln(t.q)[0]);if(d)assert.equal(anzahl(s),'same');
     const ps=paar(t.sol.find(z=>z.startsWith('Zum')));assert.equal(ps.length,2);assert.notDeepEqual(...ps);
     for(const p of ps)assert.ok(gleich(r[0]*p[0]+r[1]*p[1],r[2]));
   },
   B1(t,d,s){
     const v=loese(s);assert.deepEqual(paar(t.sol.at(-1))[0],v);
-    bild(t,s,v);
+    bild(t,s,v);if(!d)assert.ok(t.graph.lines.every(l=>l.m));                  // Basis: keine waagerechte Gerade (Paul, 24.12.2026)
     t.sol.slice(0,2).forEach((z,i)=>{for(const p of paar(z))assert.ok(gleich(s[i][0]*p[0]+s[i][1]*p[1],s[i][2])&&Math.abs(p[1])<=6&&Math.abs(p[0])<=7,z)});
     if(d===2)assert.ok(/x=-?\d\$/.test(t.q));
   },
@@ -180,6 +187,7 @@ const PR={
       assert.ok(b.every(x=>x[1]===(/unendlich viele Lösungen, für/.test(t.q)?'none':'one')));return;
     }
     const k=anzahl(s);assert.ok(out.includes({one:'genau eine Lösung',none:'keine Lösung',same:'unendlich viele'}[k]));
+    assert.match(t.q,/^Wie viele Lösungen hat das System\?/);
     if(k==='same')for(const p of paar(t.sol.at(-1)))assert.ok(gleich(s[0][0]*p[0]+s[0][1]*p[1],s[0][2]));
     if(k==='one')assert.deepEqual(paar(t.sol.at(-1))[0],loese(s));
   },
@@ -232,7 +240,8 @@ function check(t,d){
   assert.ok(!/NaN|undefined|Infinity|[+-]0[^,{]|--|\+-/.test((t.q+(/^(A|C5)/.test(t.typ)?'':out.replace(/^---$/gm,''))).replace(/\{,\}/g,',')),t.q+'\n'+out);
   assert.ok(!/ (x|y) (in|nach|fällt)/.test(' '+out));
   assert.ok(!/beseitig/i.test(t.q+out));                                   // unklares Wort (Paul, 23.12.2026)
-  if(t.v)untereinander(t.sol,t.v);
+  assert.ok(!/(?<!y-)Achsenabschnitt/.test(t.q+out));
+  if(t.v&&t.typ!=='A3')untereinander(t.sol,t.v);
   if(/^C/.test(t.typ))assert.equal(t.sol.filter(z=>z.startsWith('Probe')).length,1);
   if(/^C5/.test(t.typ)){rechenweg(t.sol,t.v);return drei(t)}
   const s=/^D3$/.test(t.typ)&&d===2?null:systemAus(t.q);
@@ -247,7 +256,7 @@ function check(t,d){
   if(t.typ==='E4')rechenweg(t.sol,t.v);
   if(t.typ==='B1'||t.typ==='B2')for(const z of t.sol)if(z.startsWith('Probe')){const [a,b]=formeln(z)[0].split('=');assert.ok(gleich(value(a,t.v),value(b,t.v)),z)}
   if(t.typ==='E3'&&t.giv.art)rechenweg(t.sol,t.v);
-  if(t.typ==='A1'||t.typ==='A2')for(const z of t.sol)for(const f of formeln(z))if(/^[-\d(\\][^xy|]*=/.test(f)){const [a,b]=f.split('\\neq '),k=a.split('=').map(w=>value(w,[]));assert.ok(k.every(w=>gleich(w,k[0]))&&(!b||!gleich(k[0],value(b,[]))),z)}
+  if(t.typ==='A2')for(const z of t.sol)for(const f of formeln(z))if(/^[-\d(\\][^xy|]*=/.test(f)){const [a,b]=f.split('\\neq '),k=a.split('=').map(w=>value(w,[]));assert.ok(k.every(w=>gleich(w,k[0]))&&(!b||!gleich(k[0],value(b,[]))),z)}
 }
 // Drei Variablen: Einsetzen und Determinante
 function drei(t){

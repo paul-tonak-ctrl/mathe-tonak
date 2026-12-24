@@ -10,7 +10,7 @@ Kern, Reihenfolge und Stufen hat Paul am 22.12.2026 freigegeben. „Gemischt“ 
 
 | Kern | Aufgabentyp | Basis · Standard · Experte | Beispiel (Standard) |
 |---|---|---|---|
-| A1 | Zahlenpaare prüfen | vier Paare · negative Zahlen · Brüche | [#9b-271577](http://localhost:8080/8/lgs/?nr=9b-271577) |
+| A1 | Zahlenpaare prüfen | zwei Paare, jedes einzeln geprüft · negative Zahlen · Brüche | [#9b-271577](http://localhost:8080/8/lgs/?nr=9b-271577) |
 | B1 | Grafisch lösen | ganze Steigungen · Steigung ½ · senkrechte Gerade | [#9b-382673](http://localhost:8080/8/lgs/?nr=9b-382673) |
 | B3 | Anzahl der Lösungen begründen | beide als y = … · erst umformen · Schnittpunkt außerhalb des Bildes | [#9b-456737](http://localhost:8080/8/lgs/?nr=9b-456737) |
 | C1 | Gleichsetzungsverfahren | y = … · x = … · 4y = … | [#9b-493769](http://localhost:8080/8/lgs/?nr=9b-493769) |
