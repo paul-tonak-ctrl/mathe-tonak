@@ -6,6 +6,9 @@ const GRUNDWISSEN={
   C01:[{wort:/löse die Gleichung/,karte:d=>d?null:'linear'},{wort:/ausklammern/,karte:d=>d===1?'ausklammern':null},{wort:/Satz vom Nullprodukt/,karte:d=>d===2?'nullprodukt':null}],
   C03:[NEGATIV],
   C04:[NEGATIV],
-  /*BEREICH-D*/
+  D02:[{wort:/löse die Gleichung/,karte:d=>d?null:'linear'},{wort:/pq-Formel/,karte:d=>d===1?'pq':null},{wort:/Satz vom Nullprodukt/,karte:d=>d===2?'nullprodukt':null}],
+  D03:[{wort:/löse die Gleichung/,karte:d=>d===1?'linear':null}],
+  D01:[{wort:/löse die Gleichung/,karte:d=>d?null:'linear'},{wort:/Wurzel ziehen/,karte:d=>d===1?'quadrat':null}],
+  D05:[{wort:/Setze Punkt und Steigung/,karte:()=>'nberechnen'}]
 };
 if(typeof module!=='undefined')module.exports=GRUNDWISSEN;

@@ -1,4 +1,4 @@
-/* #11 · Funktionsuntersuchung. Kennungen wie im Katalog (C02 …). Gebaut sind Extrempunkte und Monotonie.
+/* #11 · Funktionsuntersuchung. Kennungen wie im Katalog (C02 …). Gebaut sind Extrempunkte und Monotonie, Wendepunkte und Krümmung.
    Aufgabe: { typ, q (erste Zeile Auftrag, danach die Funktion), sol (Zeilen), graph (nur für das Bild zur Lösung) }
    Blattnummer: Die Bereiche stehen an festen Plätzen (blocks, A bis H wie im Katalog), Aufgabentypen beginnen erst bei AB.
    So können die übrigen Bereiche später dazukommen. Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
@@ -11,7 +11,12 @@ const types=[
   [3,'C02','Extrempunkte berechnen','An einem Extrempunkt ist die Tangente waagerecht. Welche Stellen kommen dann infrage?',"Den y-Wert berechnest du mit $f$. Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus."],
   [3,'C01','Monotonie untersuchen','Der Graph kann nur an einer Extremstelle zwischen Steigen und Fallen wechseln. Welche Extremstellen gibt es?','In den Intervallen stehen x-Werte und nicht die y-Werte der Hochpunkte und Tiefpunkte.'],
   [3,'C03','Globale Extrema mit Rand',['Wo liegt der Scheitelpunkt der Parabel, im Intervall oder außerhalb?','Der größte Wert kann innen oder am Rand liegen. Wie viele Stellen kommen insgesamt infrage?','Eine Randstelle gehört nicht zum Intervall. Was bedeutet das für den Wert dort?'],'Der y-Wert eines Hochpunkts ist nicht automatisch der größte Wert im ganzen Intervall.'],
-  [3,'C04','Wertemenge bestimmen','Wie tief und wie hoch kommt der Graph?','Der Definitionsbereich besteht aus x-Werten, die Wertemenge aus y-Werten. Verwechsle die beiden nicht.']
+  [3,'C04','Wertemenge bestimmen','Wie tief und wie hoch kommt der Graph?','Der Definitionsbereich besteht aus x-Werten, die Wertemenge aus y-Werten. Verwechsle die beiden nicht.'],
+  [4,'D02','Wendepunkte berechnen','An welcher Stelle wird aus einer Linkskurve eine Rechtskurve oder umgekehrt?',"Die Nullstellen von $f'$ sind mögliche Extremstellen. Für Wendepunkte brauchst du sie nicht."],
+  [4,'D03','Sattelpunkte','Ein Sattelpunkt hat zwei besondere Eigenschaften. Welche sind das?','Waagerecht ist die Tangente auch am Hochpunkt und am Tiefpunkt. Das allein beweist noch keinen Sattelpunkt.'],
+  [4,'D01','Krümmung untersuchen','Stell dir vor, du fährst mit dem Rad von links nach rechts auf dem Graphen. Lenkst du nach links oder nach rechts?','Linksgekrümmt heißt nicht, dass der Graph steigt. Er kann dabei auch fallen.'],
+  [4,'D04','Stärkste Änderung im Sachzusammenhang',['Die Funktion $r$ ist schon die Änderungsrate. Wo ist ihr Wert am größten?','Wie sieht der Graph von $f$ dort aus, wo sich am meisten ändert?','Welche drei Zeitpunkte kommen für die stärkste Änderung infrage?'],'Die stärkste Änderung ist etwas anderes als der größte Bestand.'],
+  [4,'D05','Wendetangente','Für eine Gerade brauchst du einen Punkt und die Steigung. Woher bekommst du beides?',"$f''$ liefert nicht die Steigung der Tangente. An der Wendestelle kommt dort immer $0$ heraus."]
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:AB+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.filter(t=>t.kern).map(t=>t.id);
 const tipp=(id,d)=>[byId[id].tip].flat()[d]??byId[id].tip;                     // ein Tipp für alle Stufen oder je Stufe einer
@@ -211,8 +216,140 @@ function c04(R,d,i){
       luecke?menge(w(A)+'\\cup '+w(B)):menge(w(ganz)),luecke?`Zwischen ${S(A.hi)} und ${S(B.lo)} ist eine Lücke. Diese Werte nimmt $f$ nicht an, auch nicht ${S(an(k,v1))}.`:'Beide Bereiche zusammen ergeben ein einziges Intervall. Es gibt keine Lücke.'],
     graph:{art:'menge',k,teile:[[u1,u2],[v1,v2]],offen:[[v1,an(k,v1)]],w:luecke?[[A.lo,A.hi],[B.lo,B.hi]]:[[ganz.lo,ganz.hi]],p:[u1,u2,v2].map(x=>[x,an(k,x)])}};
 }
-/*BEREICH-D*/
-const BAU={C01:c01,C02:c02,C03:c03,C04:c04};
+/* ---- Wendepunkte und Krümmung. v = Vorzeichen von f″ links der Stelle: positiv heißt Links-Rechts ---- */
+const wArt=v=>v>0?'Links-Rechts-Wendepunkt':'Rechts-Links-Wendepunkt', gekr=v=>v>0?'linksgekrümmt':'rechtsgekrümmt';
+const F2="f''", F3="f'''";
+const wSatz=(x,v)=>`$f''$ wechselt bei ${S(zt(x))} ${von(v)}. Dort liegt ein ${wArt(v)}.`;
+const kontrolle=(l3,x,v)=>eine(F3,l3,x,` ist ${vz(-v)}. Das passt zu ${v>0?'Links-Rechts':'Rechts-Links'}.`);
+const wPunkte=l=>'Der Graph hat '+und(l.map(([x,y,v],i)=>`den ${wArt(v)} ${pkt(l.length>1?'W_'+(i+1):'W',x,y)}`))+'.';
+const alleAbl=k=>{const a=abl(k),b=abl(a);return [a,b,abl(b)]};
+/* Grad 4 mit f″ = 12a(x−p)(x−q), p+q gerade */
+const grad4=(a,p,q,c,d)=>[d,c,6*p*q,-2*(p+q),1].map((v,i)=>i<2?v:a*v||0);
+/* ---- D02 · Wendepunkte ---- */
+function d02(R,d,i){
+  if(!d){
+    const a=R.pick([1,1,-1,-1,2,-2]),w=i%4?nz(R,2):0,c=R.int(-5,5),e=R.int(-6,6),k=[e,c,-3*a*w||0,a],[l,m]=alleAbl(k),y=an(k,w);
+    return {q:'Berechne den Wendepunkt des Graphen von $f$ und gib seine Art an. Beim Links-Rechts-Wendepunkt geht eine Linkskurve in eine Rechtskurve über, beim Rechts-Links-Wendepunkt ist es umgekehrt.\n'+gl('f',k),
+      sol:[gl("f'",l),gl(F2,m),...loese(m).z,...[w-1,w+1].flatMap(x=>zeichen(F2,m,x)),`Links von ${S(w)} ist es eine ${a>0?'Rechtskurve':'Linkskurve'}, rechts davon eine ${a>0?'Linkskurve':'Rechtskurve'}.`,wSatz(w,-a),...wert('f',k,w),wPunkte([[w,y,-a]])],graph:{art:'punkte',k,p:[[w,y,'W']]}};
+  }
+  if(d===1){
+    const [p,q]=zweiStellen(R,i),a=R.sign(),k=grad4(a,p,q,...(R.f()<.5?[R.int(-6,6),0]:[0,R.int(-6,6)])),[l,m,n]=alleAbl(k),P=[[p,an(k,p),a],[q,an(k,q),-a]];
+    if(P.some(z=>Math.abs(z[1])>90))return null;
+    return {q:'Berechne die Wendepunkte des Graphen von $f$ und gib jeweils die Art an.\n'+gl('f',k),
+      sol:[gl("f'",l),gl(F2,m),...loese(m).z,...proben([p,q]).flatMap(x=>zeichen(F2,m,x)),...P.map(([x,,v])=>wSatz(x,v)),'Kontrolle mit der dritten Ableitung:',gl(F3,n),...P.flatMap(([x,,v])=>kontrolle(n,x,v)),...P.flatMap(([x])=>wert('f',k,x)),wPunkte(P)],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W'])}};
+  }
+  const s=R.sign(),p=i%3===2?nz(R,2):R.sign()*R.pick([1,1,2]),c=R.f()<.5?0:R.int(-6,6),e=R.int(-6,6),k=(i%3===2?[0,0,6*p*p,-4*p,1]:[0,0,0,0,-5*p,3]).map(v=>v*s||0);k[0]=e;k[1]=c;
+  const [l,m]=alleAbl(k),g=loese(m),xs=g.x,pr=proben(xs),L=xs.map((x,j)=>[x,an(m,pr[j]),an(m,pr[j+1])]),P=L.filter(([,u,v])=>u*v<0).map(([x,u])=>[x,an(k,x),Math.sign(u)]),flach=L.filter(([,u,v])=>u*v>0).map(z=>z[0]);
+  if(P.some(z=>Math.abs(z[1])>90))return null;
+  return {q:"Untersuche den Graphen von $f$ auf Wendepunkte. Begründe bei jeder Lösung von $f''(x)=0$, ob dort ein Wendepunkt liegt.\n"+gl('f',k),
+    sol:[gl("f'",l),gl(F2,m),...g.z,...pr.flatMap(x=>zeichen(F2,m,x)),...L.map(([x,u,v])=>u*v<0?wSatz(x,u):`$f''$ bleibt ${vz(u)}. Bei ${S(x)} liegt kein Wendepunkt.`),...P.flatMap(([x])=>wert('f',k,x)),
+      P.length?wPunkte(P):`Der Graph hat keinen Wendepunkt. Er ist überall ${gekr(s)}.`],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W']),flach}};
+}
+/* ---- D03 · Sattelpunkte ---- */
+const hoch3=(a,s,m,e)=>[e-a*s**3-m*s,3*a*s*s+m,-3*a*s||0,a].map(v=>v||0);   // a(x−s)³ + m(x−s) + e
+function d03(R,d,i){
+  if(!d){
+    const a=R.pick([1,1,-1,-1,2,-2]),s=i%4?nz(R,2):0,e=R.int(-9,9),k=hoch3(a,s,0,e),[l,m]=alleAbl(k);
+    return {q:`Prüfe, ob der Graph von $f$ an der Stelle ${S('x='+s)} einen Sattelpunkt hat. Ein Sattelpunkt ist ein Wendepunkt mit waagerechter Tangente.\n`+gl('f',k),
+      sol:[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,''),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Der Graph hat den Sattelpunkt ${pkt('W',s,e)}. Er ist zugleich ein ${wArt(-a)}.`],graph:{art:'punkte',k,p:[[s,e,'W']],t:[[e,0]]}};
+  }
+  if(d===1){
+    const a=R.pick([1,1,-1,-1,2,-2]),s=nz(R,2),g=i%2?0:nz(R,4),e=R.int(-9,9),k=hoch3(a,s,g,e),[l,m]=alleAbl(k);
+    return {q:'Berechne den Wendepunkt des Graphen von $f$. Entscheide, ob er ein Sattelpunkt ist.\n'+gl('f',k),
+      sol:[gl("f'",l),gl(F2,m),...loese(m).z,...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Steigung im Wendepunkt ${pkt('W',s,e)}:`,...kette("f'("+s+')',setz(l,s),g),
+        g?`Die Steigung ist nicht $0$. ${pkt('W',s,e)} ist kein Sattelpunkt.`:`Die Tangente ist waagerecht. ${pkt('W',s,e)} ist ein Sattelpunkt.`],graph:{art:'punkte',k,p:[[s,e,'W']],t:[[e-g*s,g]]}};
+  }
+  const n=[5,4,7,6][i%4],a=R.sign()*R.int(1,3),e=R.int(-9,9),k=[e,...Array(n-1).fill(0),a],[l,m,o]=alleAbl(k),ja=n%2===1;
+  return {q:"Untersuche, ob der Graph von $f$ an der Stelle $x=0$ einen Sattelpunkt hat. Erkläre, warum dir $f'''(0)$ dabei nicht hilft.\n"+gl('f',k),
+    sol:[gl("f'",l),"$f'(0)=0$. Die Tangente ist waagerecht.",gl(F2,m),"$f''(0)=0$",gl(F3,o),"$f'''(0)=0$. Damit kannst du einen Wendepunkt weder nachweisen noch ausschließen. Prüfe das Vorzeichen von $f''$.",...[-1,1].flatMap(x=>zeichen(F2,m,x)),
+      ...(ja?[wSatz(0,-a),...wert('f',k,0),`Der Graph hat den Sattelpunkt ${pkt('W',0,e)}. Er ist zugleich ein ${wArt(-a)}.`]:
+        [`$f''$ bleibt ${vz(a)}. Bei $0$ liegt kein Wendepunkt, also auch kein Sattelpunkt.`,...[-1,1].flatMap(x=>zeichen("f'",l,x)),...wert('f',k,0),`$f'$ wechselt bei $0$ ${von(-a)}. Der Graph hat dort den ${art(a)} ${pkt(a<0?'H':'T',0,e)}.`])],
+    graph:{art:'punkte',k,p:[[0,e,ja?'W':a<0?'H':'T']],t:[[e,0]]}};
+}
+/* ---- D01 · Krümmung ---- */
+const krSatz=b=>'Der Graph von $f$ ist '+und(b.map(([a,e,v])=>gekr(v)+' für '+inIv(a,e)))+'.';
+function d01(R,d,i){
+  if(!d){
+    const m=R.sign()*R.pick([2,3,4,6,6,12]),s=i%4?nz(R,5):0,l=[-m*s||0,m],b=bereiche([s],-m);
+    return {q:"Von der Funktion $f$ kennst du nur die zweite Ableitung $f''$. In welchem Intervall ist der Graph von $f$ linksgekrümmt und in welchem rechtsgekrümmt?\n"+gl(F2,l),
+      sol:[...loese(l).z,...[s-1,s+1].flatMap(x=>zeichen(F2,l,x)),wSatz(s,-m),krSatz(b)],graph:{art:'vorzeichen',n:F2,k:l,b,w:[s]}};
+  }
+  if(d===1){
+    const [p,q]=zweiStellen(R,i+1),a=R.sign(),k=grad4(a,p,q,R.int(-6,6),R.int(-6,6)),[l,m]=alleAbl(k),b=bereiche([p,q],a);
+    return {q:'Gib alle Intervalle an, in denen der Graph von $f$ linksgekrümmt oder rechtsgekrümmt ist.\n'+gl('f',k),
+      sol:[gl("f'",l),gl(F2,m),...loese(m).z,...proben([p,q]).flatMap(x=>zeichen(F2,m,x)),wSatz(p,a),wSatz(q,-a),krSatz(b)],graph:{art:'verlauf',kr:1,k,b,p:[p,q].map(x=>[x,an(k,x)])}};
+  }
+  const [p,q]=zweiStellen(R,i),a=R.sign()*R.pick([3,3,6]),k=kubisch(a,p,q,R.int(-5,5)),[l,m]=alleAbl(k),h=(p+q)/2,B=bereiche([p,q],a),C=bereiche([h],-a);
+  const [mo,kr]=[[1,1],[-1,1],[1,-1],[-1,-1]][i%4],[A]=B.filter(z=>z[2]*mo>0).flatMap(([u,v])=>C.filter(z=>z[2]*kr>0).map(([x,y])=>[Math.max(u,x),Math.min(v,y)])).filter(([u,v])=>u<v),flach=mo*kr<0;
+  return {q:`Gib das Intervall an, in dem der Graph von $f$ ${tut(mo)} und zugleich ${gekr(kr)} ist. Beschreibe, ob er dort immer steiler oder immer flacher wird.\n`+gl('f',k),
+    sol:[gl("f'",l),...loese(l).z,...proben([p,q]).flatMap(x=>zeichen("f'",l,x)),monoSatz(B),gl(F2,m),...loese(m).z,...[h-1,h+1].flatMap(x=>zeichen(F2,m,x)),wSatz(h,-a),krSatz(C),`Beides zusammen gilt für ${inIv(...A)}.`,
+      `Die Steigung ist dort ${vz(mo)} und wird ${kr>0?'größer':'kleiner'}. Der Graph ${tut(mo)} also immer ${flach?'flacher':'steiler'}.`],graph:{art:'verlauf',kr:1,k,b:[[...A,kr]],p:[[h,an(k,h),'W']],ganz:1}};
+}
+/* ---- D04 · Stärkste Änderung. Alle Sachtexte sind eigene ---- */
+const zeit=s=>s.replace(/\$([^$]+)\$/g,(m,f)=>'$'+f.replace(/\\text\{[^}]*\}|x/g,z=>z==='x'?'t':z)+'$');       // x wird zu t
+const RATE=[   // Text, Zeiteinheit (Mehrzahl), Einheit der Rate, Frage, Antwort (t, Wert), Vorfaktoren, Zeitachse, y-Achse
+  {t:'Bei einem Gewitter läuft Regenwasser in eine Tonne. Die Funktion $r$ gibt an, wie viele Liter pro Minute nach $t$ Minuten hineinlaufen.',f:'Berechne, wann am meisten Wasser pro Minute hineinläuft und wie viel es dann ist.',a:(t,v)=>`Nach ${t} Minuten läuft am meisten Wasser hinein, nämlich ${v} Liter pro Minute.`,A:[1,2],nx:'Minuten',ny:'Liter pro Minute'},
+  {t:'Ein Freibad öffnet am Morgen. Die Funktion $r$ gibt an, wie viele Gäste pro Stunde nach $t$ Stunden durch den Eingang kommen.',f:'Berechne, wann der Andrang am größten ist und wie viele Gäste pro Stunde dann kommen.',a:(t,v)=>`Nach ${t} Stunden ist der Andrang am größten. Dann kommen ${v} Gäste pro Stunde.`,A:[5,10,20],nx:'Stunden',ny:'Gäste pro Stunde'},
+  {t:'Eine Solaranlage lädt tagsüber einen Speicher. Die Funktion $r$ gibt an, wie viele Kilowattstunden pro Stunde sie $t$ Stunden nach Sonnenaufgang liefert.',f:'Berechne, wann die Anlage am meisten liefert und wie viel es dann ist.',a:(t,v)=>`Nach ${t} Stunden liefert die Anlage am meisten, nämlich ${v} Kilowattstunden pro Stunde.`,A:[1,.5],s:[5,6,7],nx:'Stunden',ny:'kWh pro Stunde'},
+  {t:'Eine Schülerband stellt ein neues Lied ins Netz. Die Funktion $r$ gibt an, wie viele Aufrufe pro Tag das Lied nach $t$ Tagen bekommt.',f:'Berechne, wann das Lied die meisten Aufrufe pro Tag bekommt und wie viele es dann sind.',a:(t,v)=>`Nach ${t} Tagen bekommt das Lied die meisten Aufrufe, nämlich ${v} Aufrufe pro Tag.`,A:[10,20,50],nx:'Tage',ny:'Aufrufe pro Tag'}];
+const BESTAND=[   // auf: 1 nimmt zu, −1 nimmt ab. A = Vorfaktoren, s = mögliche Wendestellen, g = zusätzliche Rate, r = Rest am Anfang bzw. Ende
+  {auf:1,t:'Nach starkem Regen steigt ein Bach. Die Funktion $f$ gibt den Wasserstand in Zentimetern nach $t$ Stunden an.',f:'Berechne, wann das Wasser am schnellsten steigt und wie schnell es dann steigt.',a:(t,v)=>`Nach ${t} Stunden steigt das Wasser am schnellsten, nämlich um ${v} Zentimeter pro Stunde.`,A:[1],s:[2,3],g:[0,1,2],r:[20,60,5],nx:'Stunden',ny:'cm'},
+  {auf:1,t:'Ein Sportverein startet einen neuen Kanal. Die Funktion $f$ gibt an, wie viele Menschen dem Kanal nach $t$ Wochen folgen.',f:'Berechne, wann die Zahl am schnellsten wächst und wie schnell sie dann wächst.',a:(t,v)=>`Nach ${t} Wochen wächst die Zahl am schnellsten, nämlich um ${v} Menschen pro Woche.`,A:[2,3,5],s:[2,3,4],g:[0,5,10],r:[10,80,10],nx:'Wochen',ny:'Menschen'},
+  {auf:-1,t:'Eine Gärtnerei leert ihren Wassertank. Die Funktion $f$ gibt an, wie viele Liter nach $t$ Minuten noch im Tank sind.',f:'Berechne, wann das Wasser am schnellsten abfließt und wie schnell es dann abfließt.',a:(t,v)=>`Nach ${t} Minuten fließt das Wasser am schnellsten ab, nämlich mit ${v} Litern pro Minute.`,A:[1,2,5],s:[2,3,4],g:[0,5,10],r:[0,60,10],nx:'Minuten',ny:'Liter'},
+  {auf:-1,t:'Auf einer Wiese taut der Schnee. Die Funktion $f$ gibt die Schneehöhe in Zentimetern nach $t$ Tagen an.',f:'Berechne, wann die Schneehöhe am schnellsten abnimmt und wie schnell sie dann abnimmt.',a:(t,v)=>`Nach ${t} Tagen nimmt die Schneehöhe am schnellsten ab, nämlich um ${v} Zentimeter pro Tag.`,A:[1],s:[2],g:[0,1,2,3],r:[0,20,1],nx:'Tage',ny:'cm'},
+  {auf:-1,t:'Ein Lautsprecher läuft mit Akku. Die Funktion $f$ gibt den Ladestand in Prozent nach $t$ Stunden an.',f:'Berechne, wann der Ladestand am schnellsten sinkt und wie schnell er dann sinkt.',a:(t,v)=>`Nach ${t} Stunden sinkt der Ladestand am schnellsten, nämlich um ${v} Prozentpunkte pro Stunde.`,A:[1,2],s:[2],g:[0,1,2],r:[4,20,1],nx:'Stunden',ny:'Prozent'}];
+const URTEIL=[
+  {t:'Ein Heißluftballon ist unterwegs. Die Funktion $f$ gibt seine Höhe in Metern nach $t$ Minuten an.',w:'die Höhe',e:'Meter pro Minute',z:'Minuten',ez:'Minute',nx:'Minuten',ny:'Meter'},
+  {t:'An einem Stausee wird jeden Tag gemessen. Die Funktion $f$ gibt den Wasserstand in Zentimetern über einer Marke nach $t$ Tagen an.',w:'der Wasserstand',e:'Zentimeter pro Tag',z:'Tagen',ez:'Tag',nx:'Tage',ny:'cm'},
+  {t:'Ein Museum zählt seine Gäste. Die Funktion $f$ gibt an, wie viele Menschen $t$ Stunden nach 11 Uhr im Haus sind.',w:'die Zahl der Gäste',e:'Menschen pro Stunde',z:'Stunden',ez:'Stunde',nx:'Stunden',ny:'Menschen'},
+  {t:'An einer Station werden Leihräder abgeholt und zurückgebracht. Die Funktion $f$ gibt an, wie viele Räder $t$ Stunden nach 8 Uhr dort stehen.',w:'die Zahl der Räder',e:'Räder pro Stunde',z:'Stunden',ez:'Stunde',nx:'Stunden',ny:'Räder'}];
+const NAMEN=['Mira','Jonas','Elif','Tom','Lena','Samir','Ida','Noah'];
+function d04(R,d,i){
+  if(!d){
+    const c=RATE[i%4],a=R.pick(c.A),s=c.s?R.pick(c.s):R.int(2,6),T=s+R.int(2,s),rand=R.int(0,8),e=a*Math.max(s,T-s)**2+rand*(a<5?1:a);
+    if(T>12)return null;
+    const k=[e-a*s*s,2*a*s,-a],A=a===1?'-':'-'+betrag(a),D=S('t\\in [0;'+T+']');
+    return {q:`${c.t} ${c.f}\n${S('r(t)='+A+'(t-'+s+')^2+'+komma(e))} für ${D}`,
+      sol:['Das Quadrat ist nie negativ. Davor steht ein Minus. Am größten ist $r(t)$ also, wenn die Klammer $0$ ist.',S('0=t-'+s+STR+'+'+s),S('t='+s),...kette('r('+s+')',A+(a===1?'':'\\cdot ')+'('+s+'-'+s+')^2+'+komma(e),komma(e)),`${S(s)} liegt im Intervall ${S('[0;'+T+']')}.`,c.a(S(s),S(komma(e)))],graph:{art:'sach',k,T,p:[[s,e]],nx:c.nx,ny:c.ny}};
+  }
+  if(d===1){
+    const c=BESTAND[i%5],A=R.pick(c.A),s=R.pick(c.s),T=2*s,g=R.pick(c.g),rest=c.r[0]+c.r[2]*R.int(0,Math.floor((c.r[1]-c.r[0])/c.r[2])),ganz=4*A*s**3+g*T;
+    const start=c.auf>0?rest:rest+ganz,k=[start,c.auf*g||0,3*A*s*c.auf,-A*c.auf],[l,m]=alleAbl(k),v=an(l,s);
+    if(c.ny==='Prozent'&&start>100||c.ny==='cm'&&start+(c.auf>0?ganz:0)>200)return null;
+    const sol=[`$f'$ gibt an, wie schnell sich der Wert ändert. Gesucht ist der ${c.auf>0?'größte':'kleinste'} Wert von $f'$.`,gl("f'",l),gl(F2,m),...loese(m).z,...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,c.auf),
+      ...wert("f'",l,s),'Zum Vergleich die beiden Ränder:',...wert("f'",l,0),...wert("f'",l,T),...(c.auf<0?['Das Minus bedeutet: Der Wert nimmt ab.']:[])];
+    return {q:`${c.t} ${c.f}\n${zeit(gl('f',k))} für ${S('t\\in [0;'+T+']')}`,sol:[...sol.map(zeit),c.a(S(s),S(Math.abs(v)))],graph:{art:'sach',k,T,p:[[s,an(k,s)]],nx:c.nx,ny:c.ny}};
+  }
+  const c=URTEIL[i%4],a=R.sign(),s=R.int(1,4),T=s+R.int(1,4),b=R.int(-30,30),l=[b,-6*a*s,3*a],k=[0,b,-3*a*s,a],m=abl(l),O=[0,s,T],r=O.map(t=>an(l,t)),B=r.map(Math.abs),M=Math.max(...B),sieg=B.indexOf(M);
+  if(sieg!==i%3||B.filter(x=>x===M).length>1||r.some(x=>!x))return null;
+  let tief=0,hoch=0;for(let t=0;t<=T;t+=.05){tief=Math.min(tief,an(k,t));hoch=Math.max(hoch,an(k,t))}
+  k[0]=Math.ceil(-tief/10)*10+10*R.int(1,4);if(hoch-tief<8||hoch-tief>160)return null;
+  const wann=j=>j===0?'ganz am Anfang':j===1?`nach ${S(s)} ${s===1?c.ez:c.z}`:`am Ende, also nach ${S(T)} ${c.z}`,sagt=R.f()<.5?sieg:R.pick([0,1,2].filter(j=>j!==sieg)),n=R.pick(NAMEN);
+  const sol=["$f'$ gibt an, wie schnell sich der Wert ändert.",gl("f'",l),gl(F2,m),...loese(m).z,...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),'Vergleiche die Änderungsrate dort mit den beiden Rändern:',...wert("f'",l,0),...wert("f'",l,s),...wert("f'",l,T)];
+  return {q:`${c.t} ${n} behauptet: „Am schnellsten ändert sich ${c.w} ${wann(sagt)}.“ Beurteile die Behauptung. Zunahme und Abnahme zählen dabei gleich.\n${zeit(gl('f',k))} für ${S('t\\in [0;'+T+']')}`,
+    sol:[...sol.map(zeit),`Ohne Vorzeichen sind das ${S(B[0])}, ${S(B[1])} und ${S(B[2])}. Am größten ist ${S(M)}.`,`Die Behauptung stimmt ${sagt===sieg?'':'nicht'}.`.replace(' .','.'),
+      `Am schnellsten ändert sich ${c.w} ${wann(sieg)}. Die Änderungsrate ist dort ${S(r[sieg])} ${c.e}, der Wert nimmt also ${r[sieg]>0?'zu':'ab'}.`],graph:{art:'sach',k,T,p:O.map(t=>[t,an(k,t)]),nx:c.nx,ny:c.ny}};
+}
+/* ---- D05 · Wendetangente ---- */
+/* Gerade durch (w|y) mit Steigung m, Name t */
+const gerade=(w,y,m)=>{const n=y-m*w,mx=term([0,m]);return [S('t(x)='+mx+'+n'),`Setze den Punkt ${S('('+zt(w)+'|'+zt(y)+')')} ein.`,S(zt(y)+'='+(w?zt(m*w)+'+':'')+'n'+(w?STR+plus(-m*w):'')),...(w?[S('n='+zt(n))]:[]),S('t(x)='+term([n,m]))]};
+function d05(R,d,i){
+  if(d<2){
+    const a=R.pick([1,1,-1,-1,2,-2]),w=d||i%3?nz(R,2):0,g=nz(R,6),e=R.int(-8,8),k=hoch3(a,w,g,e),[l,m]=alleAbl(k),n=e-g*w;
+    if(Math.abs(k[1])>30||Math.abs(k[0])>30)return null;
+    const tang=[...kette("m=f'("+w+')',w?setz(l,w):g,g),...gerade(w,e,g)],graph={art:'punkte',k,p:[[w,e,'W']],t:[[n,g]]};
+    if(!d)return {q:`Der Graph von $f$ hat den Wendepunkt ${pkt('W',w,e)}. Berechne die Gleichung der Tangente $t$ in diesem Punkt.\n`+gl('f',k),sol:[gl("f'",l),...tang],graph};
+    return {q:'Berechne den Wendepunkt des Graphen von $f$ und gib seine Art an. Stelle dann die Gleichung der Wendetangente $t$ auf. Das ist die Tangente im Wendepunkt.\n'+gl('f',k),
+      sol:[gl("f'",l),gl(F2,m),...loese(m).z,...[w-1,w+1].flatMap(x=>zeichen(F2,m,x)),wSatz(w,-a),...wert('f',k,w),`Wendepunkt: ${pkt('W',w,e)}`,'Steigung im Wendepunkt:',...tang],graph};
+  }
+  const p=i%4===3?2:1,a=R.sign()*(p===2?.25:R.pick([1,2,.5])),z=R.pick(p===2?[.5,1,2]:[.5,1,2,3]),h=8*a*p**3*z,c=h-3*a*p**4,k=[c,0,-6*a*p*p,0,a],[l,m]=alleAbl(k),y=an(k,p),g=8*a*p**3,F=z*Math.abs(h);
+  return {q:'Berechne die Gleichungen der beiden Wendetangenten. Zusammen mit der x-Achse begrenzen sie ein Dreieck. Berechne seinen Flächeninhalt.\n'+gl('f',k),
+    sol:[gl("f'",l),gl(F2,m),...loese(m).z,...[-p-1,0,p+1].flatMap(x=>zeichen(F2,m,x)),wSatz(-p,a),wSatz(p,-a),...wert('f',k,-p),...kette("m=f'("+-p+')',setz(l,-p),zt(g)),...gerade(-p,y,g).map(s=>s.replace('t(x)','t_1(x)')),
+      'In $f(x)$ kommen nur gerade Exponenten vor. Der Graph ist also symmetrisch zur y-Achse, die zweite Tangente auch.',S('t_2(x)='+term([h,-g])),'Schnittpunkte mit der x-Achse:',...loese([h,g]).z.map(s=>s.replace('x=','x_1=')),`Wegen der Symmetrie ist ${S('x_2='+zt(z))}.`,
+      'Grundseite: '+S(zt(z)+'-('+zt(-z)+')='+zt(2*z))+' Längeneinheiten',`Beide Tangenten schneiden die y-Achse bei ${S(zt(h))}. Die Höhe ist ${S(zt(Math.abs(h)))}.`,...kette('A','\\frac{1}{2}\\cdot '+zt(2*z)+'\\cdot '+zt(Math.abs(h)),zt(F)),`Der Flächeninhalt beträgt ${S(zt(F))} Flächeneinheiten.`],
+    graph:{art:'punkte',k,p:[[-p,y,'W'],[p,y,'W']],t:[[h,g],[h,-g]],ex:[[0,h],[z,0],[-z,0]]}};
+}
+const BAU={C01:c01,C02:c02,C03:c03,C04:c04,D01:d01,D02:d02,D03:d03,D04:d04,D05:d05};
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
   for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t&&t.sol.every(passt))return {typ,...t}}
