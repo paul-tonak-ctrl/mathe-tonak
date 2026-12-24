@@ -44,6 +44,7 @@
 <aside class="pan" aria-label="Einstellungen">
   <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
   <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
+  <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="grp"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
@@ -56,6 +57,7 @@
 </aside>
 
 <main>
+<section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
 <section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
 <div data-m="p">
 <div class="bar">
@@ -122,6 +124,7 @@ const title=()=>st.wahl?'Mein Übungsblatt':st.previous&&Math.floor(+st.previous
   single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/lgs/kasten.js*/
+/*@include themen/lgs/verstehen.js*/
 /*@include shared/kasten.js*/
 /*@include shared/skizze.js*/
 /*@include themen/lgs/skizzen.js*/
@@ -137,10 +140,10 @@ function controls(){
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl[+(st.d===2)];wegCtl();
+  $('anl').checked=anl[+(st.d===2)];wegWahl();
 }
 function regen(){
-  if(weg!=='p'){controls();uebersicht();return}
+  if(weg!=='p'){controls();frisch();return}
   delete st.previous;
   view='A';st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
@@ -169,9 +172,10 @@ function auftrag(g){
   return !ZEILE.test(a[0])&&a.every(s=>s===a[0])?a[0]:'';
 }
 /*@include themen/lgs/loesung.js*/
-function picture(t,solution){
+/* teil: nur so viele Geraden zeichnen, noch ohne Schnittpunkt („Verstehen“) */
+function picture(t,solution,teil){
   const {lines,x,y,read,fern}=t.graph;               // fern: Schnittpunkt liegt außerhalb des Bildes
-  const curves=read||solution?lines:[],X=fern?5:7,Y=fern?5:6;
+  const curves=teil!==undefined&&!read?lines.slice(0,teil):read||solution?lines:[],X=fern?5:7,Y=fern?5:6;
   return MTK.draw({
     x:{min:-X,max:X},y:{min:-Y,max:Y},
     graphs:curves.flatMap((l,i)=>l.x===undefined?[{f:u=>l.m*u+l.b,dash:i===1}]:[]),
