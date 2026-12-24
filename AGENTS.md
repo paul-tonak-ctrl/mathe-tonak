@@ -118,7 +118,8 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 - **Nie „Äste“** (Paul, 20.12.2026). Stattdessen: „Die Parabel ist nach oben geöffnet“ und „S liegt unter der x-Achse“.
 - **Exponent statt Hochzahl** (Paul, 22.12.2026, alle Themen): in neuen und geänderten Texten immer „Exponent“. Seit dem 22.12.2026 auf der ganzen Website umgesetzt.
-- **Bereiche als Intervalle** (Paul, 22.12.2026, bisher Ableitungen): „fällt für x ∈ [−1; 2]“ statt „für −1 < x < 2“. Extremstellen gehören mit eckiger Klammer zu beiden Intervallen, bei ∞ steht eine runde Klammer.
+- **Bereiche als Intervalle** (Paul, 22.12.2026, bisher Ableitungen): „fällt für x ∈ [−1; 2]“ statt „für −1 < x < 2“. Extremstellen gehören mit eckiger Klammer zu beiden Intervallen, bei ∞ steht eine runde Klammer. Auch Definitionsbereiche in allen Themen der Oberstufe als Intervall: x ∈ (0; 10) (Paul, 24.12.2026).
+- **Nie „Hochachse“, „Abszisse“ oder „Wurzel“ für eine Nullstelle** (Paul, 24.12.2026, alle Themen). Stattdessen „y-Achse“, „x-Wert“ und „Nullstelle“.
 - **Wörter (Paul, 22.12.2026, bisher Quadratische Funktionen Klasse 9):** „Wertetabelle“ statt „Tabelle“. „Gib die Funktionsgleichung an“ statt „Gib den Term an“. „Verschiebung um 3 Einheiten nach rechts“, nie nur „3 Einheiten nach rechts“. Schnittpunkt mit der y-Achse als S_y(0|4), Nullstellen als x₁ = 2. Δy beim ersten Auftreten erklären: Abstand zwischen zwei y-Werten, y₂ − y₁.
 - **x ist die Zeit** in Stunden, Tagen oder Jahren, nie „Schritte“ oder „Einheiten“ (Paul, 23.12.2026, Exponentialfunktionen). Ausnahme: In Experte darf x bei B02, B03 und B04 Zeitabschnitte von mehreren Jahren zählen. Die Lösung endet mit einem ganzen Satz: „Die Masse nimmt pro Stunde um 20 % ab.“
 - **Kästen konkret und mathematisch sauber:** Formel statt Umschreibung (b = y₂/y₁ statt „rechter durch linken“), nie „halber Exponent“, sondern Dezimalzahl als Bruch und dann als Wurzel schreiben (Paul, 23.12.2026).
