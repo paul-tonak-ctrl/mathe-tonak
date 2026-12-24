@@ -137,7 +137,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **„Ausmultiplizieren“ erklären** (Paul, 23.12.2026, Quadratische Funktionen): „Löse die Klammer auf“ schreiben oder das Wort so erklären.
 - **Kasten, Tipp und Achtung sagen nie dasselbe** (Paul, 23.12.2026, alle Themen): „Achtung“ nennt einen typischen Fehler, der weder im Kasten „So gehst du vor“ noch im Tipp steht. Der Tipp gibt einen Anstoß und wiederholt nicht den ersten Schritt. `test/doppelt.js` prüft das bei Exponentialfunktionen, Quadratischen Funktionen (Klasse 9), Linearen Funktionen (Klasse 8) und Ableitungen, `test/themen/lgs.js` bei Gleichungssystemen. Neue Themen dort anschließen.
 - **Nie „beseitige x“** (Paul, 23.12.2026, alle Themen): „Forme so um, dass x wegfällt“.
-- **Probe und Einsetzen genau untereinander** (Paul, 23.12.2026, alle Themen): Zuerst steht die Gleichung mit den Variablen da, direkt darunter dieselbe Gleichung mit den Zahlen, x-Glied unter x-Glied und = unter =. So sieht man, was eingesetzt wurde.
+- **Probe und Einsetzen genau untereinander** (Paul, 23.12.2026, alle Themen): Zuerst steht die Gleichung mit den Variablen da, direkt darunter dieselbe Gleichung mit den Zahlen, x-Glied unter x-Glied und = unter =. So sieht man, was eingesetzt wurde. Ausnahme Gleichungssysteme (Paul, 24.12.2026): Dort steht nur = unter =, jede Gleichung bleibt eng zusammen.
 - **Eine Schreibweise je Aufgabe:** `y = …` oder `f(x) = …`, nie „y = f(x) = …“. Bei #6 und #8 wechseln die Aufgaben eines Blatts ab (`MTT.wechsel`), a) und b) sind gleich. Generatoren schreiben f(x), `MTT.yForm` macht daraus y. Wo der Name f gebraucht wird (f(3), f und g), bleibt f(x). Lineare und quadratische Funktionen (Klasse 8 und 10) schreiben f(x).
 - Über dem Blatt erklärt „y oder f(x): Was ist der Unterschied?“ (`shared/y-oder-f.html`), dass beides dasselbe ist. Kommt auf dem Blatt y vor, steht es auch im Kasten.
 - **Kasten „So gehst du vor“** ist bei Basis und Standard am Anfang an, bei Experte aus, in allen Themen (Paul, 23.12.2026). Das Häkchen wird für Experte getrennt gemerkt (`MTC.kasten`).
@@ -271,6 +271,7 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 ## Didaktische Regeln (Lineare Gleichungssysteme, Klasse 8, #9)
 
 - **Einheitliches Lösungsbild (Paul, 23.12.2026)**, bei allen Verfahren und Sachaufgaben: beide Gleichungen untereinander, rechts mit Strich die Umformung (`| · 3`, `| I′ + II′`, `| I = II`, `| I in II`), Trennstrich, dann I′ und II′. Mit jeder Umformung ein Strich mehr.
+- **Gleichungen eng zusammen** (Paul, 24.12.2026): = steht unter =, aber zwischen den Gliedern einer Gleichung ist nie eine Lücke wie in einer Tabelle. Nur im System selbst (I und II direkt untereinander) steht x unter x und y unter y.
 - Bleibt nach dem Verrechnen nur eine Variable übrig, geht es allein mit dieser Gleichung weiter (II″, II‴). Beim Gleichsetzen und Einsetzen hat die Gleichung mit nur einer Variable keinen Namen.
 - Aufbau: Die Generatoren schreiben Zeilen wie `II' $…$` und `---` (Kopf von `gen.js`), `loesung.js` und `loesung.css` richten sie aus. Blätter der Version 1 behalten ihren alten Lösungsweg.
 - `test/themen/lgs.js` rechnet jede Umformung hinter dem Strich nach und prüft, dass Probe und Einsetzen untereinander stehen.

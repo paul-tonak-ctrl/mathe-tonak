@@ -16,17 +16,30 @@ const mitStrich=z=>z.split('$').map((t,i)=>i%2?t:t.replace(/\b(I{1,3})('+)/g,(m,
 function solHTML(lines,alt=false){
   const alle=lines.flatMap(l=>l.split('\n'));
   if(alt||!alle.some(z=>GLZEILE.test(z)))return alle.map(z=>'<div>'+KM(z)+'</div>').join('');
-  const n=alle.some(z=>/^I+'* \$[^$|]*z/.test(z))?3:2,G=1+n;                      // so viele Spalten links vom =
-  const zelle=(von,bis,cls,h)=>`<span class="${cls}" style="grid-column:${von}/${bis}">${h}</span>`;
-  const seite=(g,von,anz,links)=>g.length===1||g.length>anz?zelle(von,von+anz,links?'zr':'',K((links?'':'{}=')+g.join(''))):
-    g.map((t,i)=>zelle(von+i,i===g.length-1?von+anz:von+i+1,links&&!i?'zr':'',K((links?'':i?'':'{}=')+(i?'{}':'')+t))).join('');
-  const h=alle.map(z=>{
-    if(z==='---')return '<i class="zs"></i>';
-    const m=GLZEILE.exec(z);
-    if(!m)return '<span class="zt">'+KM(mitStrich(z))+'</span>';
+  const drei=alle.some(z=>/^I+'* \$[^$|]*z/.test(z)),n=drei?3:2;                   // so viele Spalten links vom =
+  /* Jede Gleichung steht eng zusammen, nur = steht unter = (Paul, 24.12.2026). Spalten für x, y und z gibt es nur
+     innerhalb eines Systems, also bei Gleichungen mit Namen direkt untereinander: ein eigenes Raster (.zb) über diese Zeilen. */
+  const teile=alle.map(z=>{
+    const m=z==='---'?null:GLZEILE.exec(z);
+    if(!m)return null;
     const [gl,um]=m[2].split('\\quad'),i=gl.indexOf('=');
-    return '<span class="zn">'+(m[1]?KM(mitStrich(m[1])):'')+'</span>'+seite(glieder(gl.slice(0,i)),2,n,true)+seite(glieder(gl.slice(i+1)),G+1,2,false)+
-      (um||m[3]?zelle(G+3,G+4,'zu',um?K(um):m[3]):'');
-  }).join('');
-  return `<div class="gz lgz${n===3?' drei':''}" data-z="${alle.length}" style="--sp:${G+3}">${h}</div>`;
+    return {name:m[1],g:glieder(gl.slice(0,i)),links:gl.slice(0,i),rechts:gl.slice(i),um:um?K(um):m[3]||''};
+  });
+  const zelle=(cls,r,h)=>`<span class="${cls}" style="grid-row:${r}">${h}</span>`;
+  const spalten=(t,r)=>t.g.length===1||t.g.length>n?`<span style="grid-area:${r}/1/${r+1}/-1">${K(t.links)}</span>`:
+    t.g.map((x,i)=>`<span style="grid-area:${r}/${i+1}/${r+1}/${i===t.g.length-1?n+1:i+2}">${K((i?'{}':'')+x)}</span>`).join('');
+  let h='';
+  alle.forEach((z,k)=>{
+    const t=teile[k],r=k+1;
+    if(z==='---'){h+=`<i class="zs" style="grid-row:${r}"></i>`;return}
+    if(!t){h+=zelle('zt',r,KM(mitStrich(z)));return}
+    if(t.name)h+=zelle('zn',r,KM(mitStrich(t.name)));
+    if(!t.name||!teile[k-1]?.name){
+      let e=k+1;if(t.name)while(teile[e]?.name)e++;
+      h+=e-k>1?`<div class="zb" style="grid-row:${r}/${e+1};--n:${n}">${teile.slice(k,e).map((u,i)=>spalten(u,i+1)).join('')}</div>`:zelle('zr',r,K(t.links));
+    }
+    h+=zelle('ze',r,K('{}'+t.rechts));
+    if(t.um)h+=zelle('zu',r,t.um);
+  });
+  return `<div class="gz lgz${drei?' drei':''}" data-z="${alle.length}">${h}</div>`;
 }
