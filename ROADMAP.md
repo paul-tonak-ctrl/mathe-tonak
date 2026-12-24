@@ -35,7 +35,13 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Probe Grundfertigkeiten nachschlagen: „Ausmultiplizieren“ und „Potenzgesetze“ bei D38, D39 und D56 anklickbar (23.12.2026)
 - [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)
 - [x] Ableitungen: neuer Kerntyp D95 „Allgemeine Wurzeln ableiten“ in drei Stufen, Stufen von Paul freigegeben (23.12.2026)
-- [ ] pq-Formel als Grundfertigkeit verlinken, sobald die Funktionsuntersuchung mit Extrem- und Wendepunkten kommt (Paul, 23.12.2026)
+- [x] pq-Formel als Grundfertigkeit verlinkt, bei Extrempunkten, Monotonie und Wendepunkten (24.12.2026)
+- [~] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): neun Kerntypen in den Bereichen Extrempunkte und Monotonie (C01 bis C04) und Wendepunkte und Krümmung (D01 bis D05) gebaut (24.12.2026), noch nicht veröffentlicht
+  - [ ] **(P)** Alle 27 Stufen im Prüfbereich durchsehen
+  - [ ] Im Browser prüfen: Blatt, Lösung, Hilfe, Bilder, 390 px, PDF, Konsole
+  - [ ] Sachtexte von D04 im Web vergleichen, bevor Schüler das Thema nutzen
+  - [ ] Übrige Bereiche des Katalogs: **(P)** Kern und Stufen festlegen, dann bauen. Ihre Plätze in der Blattnummer sind frei gehalten
+  - [ ] Danach Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
 - [x] Exponentialfunktionen: B09, A09, B02, B03, B04 mit echten Zeiten statt „Schritten“, Kästen zu E01, C06, C08 und B09 konkreter, Basiswechsel im Fenster „Logarithmus“ erklärt (23.12.2026)
 - [x] Exponentialfunktionen Experte: Bei B02, B03 und B04 zählt x Zeitabschnitte von mehreren Jahren. Das bleibt so (Paul, 23.12.2026)
