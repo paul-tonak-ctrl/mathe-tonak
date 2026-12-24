@@ -316,5 +316,21 @@ module.exports=function(){
         }
       }
   assert.equal(MT.decode('999999'),null);
+  // Meine Übersicht: jeder Kerntyp genau einmal, nach Bereichen geordnet
+  assert.deepEqual(MT.REIHENFOLGE.slice().sort(),MT.KERN.slice().sort());assert.deepEqual(MT.UEBERSICHT.slice().sort(),MT.KERN.slice().sort());
+  {const b=MT.UEBERSICHT.map(id=>MT.byId[id].block);assert.deepEqual(b,b.slice().sort());assert.deepEqual([...new Set(b)],[1,2,3,4,5])}
+  // Blatt aus eigener Auswahl: alle Auswahlen, Nummer hin und zurück, jeder gewählte Typ kommt vor, sonst keiner
+  let z=1;const zz=n=>(z=z*48271%2147483647)%n,N=MT.REIHENFOLGE.length,nummern=new Set();
+  for(let m=1;m<2**N;m++){
+    const wahl=MT.REIHENFOLGE.filter((_,i)=>m>>i&1),s={choice:0,wahl,d:zz(3),tr:!!zz(2),c:zz(4),seed:zz(99)},code=MT.encode(s);
+    assert.match(code,/^\d{10}$/);assert.ok(!nummern.has(code));nummern.add(code);
+    if(wahl.length>MT.MAXWAHL){assert.equal(MT.decode(code),null);continue}
+    assert.deepEqual(MT.decode(code),s);
+    if(m%5)continue;
+    const sheet=MT.makeSheet(s),typen=sheet.groups.map(g=>g.typ);
+    assert.equal(sheet.code,code);assert.equal(typen.length,Math.max(MT.CNT[s.c]/2,wahl.length));assert.deepEqual([...new Set(typen)],wahl);
+    for(const g of sheet.groups)for(const t of g.items){check(t,s.d);count++}
+  }
+  assert.equal(MT.decode('9999999999'),null);assert.equal(MT.decode('0000000000'),null);
   return {name:'Lineare Gleichungssysteme',count,bad:0};
 };

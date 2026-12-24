@@ -10,6 +10,8 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -37,20 +39,25 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <h3>Was möchtest du üben?</h3><div id="sB" class="grp"></div>
-  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
+  <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
+  <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
+  <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="grp"></div>
+  <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
-  <h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
+  <div data-m="p" class="anz"><h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
-  <div class="msg" id="mOpen"></div>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="15" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <div class="msg" id="mOpen"></div></div>
 </aside>
 
 <main>
+<section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -62,9 +69,10 @@
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> </p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -85,6 +93,7 @@
 <script>
 /*@include themen/lgs/gen-v1.js*/
 /*GEN*/
+/*@include shared/merken.js*/
 </script>
 <script>
 {
@@ -108,8 +117,8 @@ try{
   }
 }catch(e){}
 const single=()=>MT.types[st.choice-MT.blocks.length];
-const block=()=>single()?.block||st.choice;
-const title=()=>st.previous&&Math.floor(+st.previous/(2976*24))===1?'Gleichsetzen und Einsetzen':
+const block=()=>st.wahl?-1:single()?.block||st.choice;      // -1: Blatt aus einer eigenen Auswahl
+const title=()=>st.wahl?'Mein Übungsblatt':st.previous&&Math.floor(+st.previous/(2976*24))===1?'Gleichsetzen und Einsetzen':
   single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
 /*@include themen/lgs/kasten.js*/
@@ -128,9 +137,10 @@ function controls(){
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>+st.tr,i=>{st.tr=!!i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl[+(st.d===2)];
+  $('anl').checked=anl[+(st.d===2)];wegCtl();
 }
 function regen(){
+  if(weg!=='p'){controls();uebersicht();return}
   delete st.previous;
   view='A';st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl}))}catch(e){}
@@ -198,7 +208,7 @@ function growers(it,extra){
 }
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
-  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`+
+  return `<h1>${esc(st.choice||st.wahl?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
 function itemHTML(it){
@@ -230,7 +240,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   MTH.unmark($('pages'));
@@ -256,10 +266,18 @@ function helpView(x){
     },
     ex:u=>system(u.q)+helpGraph(u,true)+'<div class="sol">'+solHTML(u.sol)+'</div>',
     exShown:bindGraph,
-    whole:()=>{st.choice=b.choice;regen()}};
+    whole:()=>{delete st.wahl;st.choice=b.choice;regen()}};
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät. Typen aus Version 1 zählen als der heutige Typ. */
+const heute=typ=>MT.types.find(t=>t.choice===MT.byId[typ].choice).id;
+MTM.init({key:MERK+'-merkliste',gueltig:typ=>MT.types.some(t=>t.id===typ),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
+  gruppen:()=>sheet.groups.map((g,i)=>({typ:heute(g.typ),d:st.d,n:i+1,titel:MT.byId[heute(g.typ)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),
+  sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
+/*@include themen/lgs/wege.js*/
+const AUF=location.search;
 /*@include shared/blatt-oeffnen.js*/
+wegStart(AUF);
 }
 </script>
 </body>

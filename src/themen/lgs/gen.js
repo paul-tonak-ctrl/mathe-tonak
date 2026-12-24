@@ -9,6 +9,11 @@ var MT=(function(old){
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Zahlenpaare prüfen','Grafisch lösen','Rechnerisch lösen','Verfahren und Sonderfälle','Sachaufgaben','Drei Variablen'];
 const KERN=['A1','B1','B3','C1','C2','C3','C4','D1','D3','E1','E4'];
+/* Kern vom Grundlegenden zum Schwierigen: In dieser Reihenfolge kommen die Typen auf das Blatt aus einer eigenen Auswahl.
+   Die Plätze stecken in der zehnstelligen Blattnummer, nach dem Einfrieren also nicht mehr ändern. */
+const REIHENFOLGE=['A1','B1','B3','C1','C2','C3','C4','D1','D3','E1','E4'];
+/* „Meine Übersicht“: je Bereich ein Schritt */
+const UEBERSICHT=KERN;
 const types=[
   [1,'A1','Zahlenpaare prüfen','Schreibe die Gleichung auf und direkt darunter dieselbe Gleichung mit den Zahlen.','Verwechsle $x$ und $y$ nicht: $(2|5)$ und $(5|2)$ sind verschiedene Paare.'],
   [1,'A2','Lösung durch Probieren finden','Stelle I zuerst nach $y$ um. Dann geht das Ausrechnen schneller.','Ein Paar, das nur in I passt, ist noch keine Lösung.'],
@@ -37,10 +42,18 @@ const ALT={gleich:'C1',ein:'C2',ax:'C3',ay:'C3',sx:'C4',sy:'C4',mix:'C5a',aaa:'C
 for(const t of old.types)byId[t.id]={...byId[ALT[t.id]],id:t.id,name:t.name};
 // 27 Auswahlen × 3 Stufen × 2 Hilfsmittel × 4 Längen × 1543 Varianten.
 const VAR=1543,CNT=old.CNT;
-function encode({choice,d,tr,c,seed}){
+/* Zehn Stellen: Blatt aus einer eigenen Auswahl von höchstens MAXWAHL Kerntypen.
+   Auswahl als Bits nach REIHENFOLGE (11 Bit) · Schwierigkeit · Taschenrechner · Anzahl · 99 Varianten */
+const WVAR=99,MAXWAHL=6;
+function encode({choice,d,tr,c,seed,wahl}){
+  if(wahl)return String((((wahl.reduce((m,id)=>m+2**REIHENFOLGE.indexOf(id),0)*3+d)*2+Number(tr))*4+c)*WVAR+seed%WVAR).padStart(10,'0');
   return String((((choice*3+d)*2+Number(tr))*4+c)*VAR+seed).padStart(6,'0');
 }
 function decode(code){
+  if(/^\d{10}$/.test(code)){
+    const n=Math.floor(+code/WVAR),m=Math.floor(n/24),wahl=REIHENFOLGE.filter((_,i)=>Math.floor(m/2**i)%2);
+    return m>=2**REIHENFOLGE.length||!wahl.length||wahl.length>MAXWAHL?null:{choice:0,wahl,d:Math.floor(n/8)%3,tr:!!(n&4),c:n%4,seed:+code%WVAR};
+  }
   if(!/^\d{6}$/.test(code)||+code>=24*(blocks.length+types.length)*VAR)return null;
   const n=Math.floor(+code/VAR);
   return {choice:Math.floor(n/24),d:Math.floor(n/8)%3,tr:!!(n&4),c:n%4,seed:+code%VAR};
@@ -581,6 +594,8 @@ function task(R,typ,d,tr,i=R.int(0,59)){
 }
 /* Welche Typen kommen auf das Blatt? Gemischt: nur Kern, zuerst ein Rechenverfahren, höchstens eine Sachaufgabe je Runde */
 function folge(R,s,n){
+  // Eigene Auswahl: jeder Typ mindestens einmal
+  if(s.wahl){const l=REIHENFOLGE.filter(id=>s.wahl.includes(id));return Array.from({length:n},(_,i)=>byId[l[i%l.length]]).sort((a,b)=>REIHENFOLGE.indexOf(a.id)-REIHENFOLGE.indexOf(b.id))}
   const one=types[s.choice-blocks.length];
   if(one)return Array(n).fill(one);
   const aus=b=>{const l=types.filter(t=>t.block===b),k=l.filter(t=>t.kern);return k.length?k:l};
@@ -594,7 +609,7 @@ function folge(R,s,n){
 }
 function makeSheet(s){
   if(s.previous)return old.makeSheet(old.decode(s.previous));
-  const code=encode(s),R=TT.makeRng(+code),n=CNT[s.c],groups=[],seen=new Set(),lauf={};
+  const code=encode(s),R=TT.makeRng(+code),n=s.wahl?Math.max(CNT[s.c],2*s.wahl.length):CNT[s.c],groups=[],seen=new Set(),lauf={};
   for(const b of folge(R,s,n/2)){
     const items=[];
     lauf[b.id]??=R.int(0,59);
@@ -608,6 +623,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,['T2','T3','T5'][i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,KERN,CNT,VAR,encode,decode,previous,makeSheet,oneTask:(typ,d,tr,seed)=>task(TT.makeRng(seed),typ,d,tr)};
+return {types,byId,blocks,KERN,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,previous,makeSheet,oneTask:(typ,d,tr,seed)=>task(TT.makeRng(seed),typ,d,tr)};
 })(typeof module!=='undefined'?require('./gen-v1.js'):MT);
 if(typeof module!=='undefined')module.exports=MT;
