@@ -2418,23 +2418,23 @@ const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Änderungsrate und Ableitung','Ableitungsregeln','Graphen von f und f′','Tangenten','Produkt- und Kettenregel'];
 const types=[
   [2,'D35','Potenzregel','Welcher Exponent steht am $x$?','Nach vorne kommt der alte Exponent, nicht der neue: Aus $x^4$ wird $4x^3$, nicht $3x^3$.'],
-  [2,'D37','Summen und Vorfaktoren ableiten','Aus wie vielen Summanden besteht die Funktion?','Addiere Vorfaktor und Exponent nicht: Aus $5x^3$ wird $15x^2$ und nicht $8x^2$.'],
+  [2,'D37','Summen und Vorfaktoren ableiten','Aus wie vielen Summanden besteht die Funktion?','Addiere Vorfaktor und Exponent nicht: Aus $4x^2$ wird $8x$ und nicht $6x$.'],
   [2,'D38','Erst umformen, dann ableiten','Stehen hier schon einzelne Summanden oder noch ein Produkt?','Klammern darfst du nicht einzeln ableiten und dann multiplizieren.'],
-  [2,'D39','Brüche mit x im Nenner ableiten','Wo steht das $x$, im Zähler oder im Nenner?','Verringerst du einen negativen Exponenten um 1, wird sein Betrag größer.'],
-  [2,'D56','Wurzeln ableiten','Welcher Exponent gehört zu einer Wurzel?','Leite nicht einfach den Term unter der Wurzel ab.'],
+  [2,'D39','Brüche mit x im Nenner ableiten','Wo steht das $x$, im Zähler oder im Nenner?','Rechne beim Exponenten in die richtige Richtung: $-4-1$ ist $-5$ und nicht $-3$.'],
+  [2,'D56','Wurzeln ableiten','Welcher Exponent gehört zu einer Wurzel?','Leite nicht einfach den Term unter der Wurzel ab: Die Ableitung von $\\sqrt{x}$ ist nicht $\\sqrt{1}$.'],
   [1,'D03','Sekantensteigung ablesen','Um wie viel ändern sich $x$ und $y$ von $P$ nach $Q$?','Ziehe oben und unten in derselben Reihenfolge ab. Sonst stimmt das Vorzeichen nicht.'],
-  [1,'D04','Mittlere Änderungsrate berechnen','Wie lang ist das Intervall?','Das Intervall $[2;5]$ hat die Länge $5-2=3$ und nicht $5$.'],
+  [1,'D04','Mittlere Änderungsrate berechnen',['Stell dir die Sekante vor: Welche zwei Punkte des Graphen verbindet sie?','Stell dir die Sekante vor: Welche zwei Punkte des Graphen verbindet sie?','Schreibe zuerst nur $f(b)$ und $f(a)$ auf. Was fällt weg, wenn du sie subtrahierst?'],'Das Intervall $[2;5]$ hat die Länge $5-2=3$ und nicht $5$.'],
   [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Was passiert dabei mit der Steigung?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
-  [1,'D16','Ableitung an einer Stelle herleiten','Schreibe die Steigung der Sekante zwischen $a$ und $a+h$ auf. Kürze zuerst $h$. Erst danach geht $h$ gegen $0$.','Klammere $h$ erst aus, bevor du kürzt. Aus Summen darfst du nicht kürzen.'],
+  [1,'D16','Ableitung an einer Stelle herleiten',['Schreibe zuerst nur $f(a+h)$ auf. Welche binomische Formel steckt darin?','Welche Zahl steht im Zähler einmal mit Plus und einmal mit Minus?','Multipliziere die beiden kleinen Nenner miteinander. Das ist der gemeinsame Nenner.'],'Vergiss den Nenner $h$ nicht. Er steht in jeder Zeile, bis du gekürzt hast.'],
   [1,'D41','Steigung an einer Stelle berechnen','Welche Funktion gibt die Steigung an?','$f(2)$ ist die Höhe des Graphen bei $x=2$ und nicht seine Steigung.'],
   [3,'D24','Graph der Ableitung zeichnen',['Gehe am Graphen von $f$ eine Einheit nach rechts. Um wie viel geht es dabei nach oben oder unten?','Beginne beim Scheitelpunkt von $f$. Welche Steigung hat der Graph dort?','Vergleiche die Stellen $-1$ und $1$. Was fällt dir an den beiden Steigungen auf?'],'Übertrage nicht die y-Werte von $f$ nach unten. Auch wenn der Graph von $f$ weit oben liegt, kann seine Steigung $0$ oder negativ sein.'],
-  [3,'D25','Graph der Ableitung auswählen',"Suche zuerst die Stellen, an denen $f$ waagerecht verläuft. Dort muss $f'$ den Wert $0$ haben. Prüfe dann, wo $f$ steigt.",'Eine einzige passende Stelle reicht nicht. Prüfe immer mindestens zwei.'],
-  [3,'D26','Steigen und Fallen bestimmen',"Ist $f'$ positiv, steigt $f$. Ist $f'$ negativ, fällt $f$. Suche zuerst die Nullstellen von $f'$.","Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."],
+  [3,'D25','Graph der Ableitung auswählen',['Fahre mit dem Finger auf dem Graphen von $f$ von links bis zur y-Achse. Geht es dabei nach oben oder nach unten?','Lies am Bild ab: Welche y-Werte haben die drei Geraden genau über oder unter dem Scheitelpunkt?','Lies am Bild ab, wo $g$ und $h$ die x-Achse schneiden. Welche Steigung müsste $f$ an diesen Stellen haben?'],'Die Steigung von $f$ ist der y-Wert der Ableitung. Vergleiche sie nicht mit der Steigung der anderen Graphen.'],
+  [3,'D26','Steigen und Fallen bestimmen',["Skizziere den Graphen von $f'$. Für welche $x$ liegt er über der x-Achse?",'Die beiden Nullstellen teilen die x-Achse in drei Bereiche. Welche Zahlen liegen in welchem Bereich?','Ein Quadrat ist nie negativ. Welcher Teil des Terms entscheidet also über das Vorzeichen?'],"Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."],
   [4,'D63','Tangente aufstellen',"Du brauchst einen Punkt und eine Steigung. $y=f(a)$ ist der y-Wert des Punktes, $m=f'(a)$ ist die Steigung.","Den y-Wert berechnest du mit $f$, die Steigung mit $f'$. Verwechsle die beiden nicht."],
-  [4,'D65','Waagerechte Tangenten finden',"Waagerecht heißt Steigung $0$. Löse $f'(x)=0$, so findest du die Stellen, also die $x$-Werte. Setze die Lösungen dann in $f$ ein, nicht in $f'$.","Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus. Die Höhe der Tangente liefert nur $f$."],
-  [4,'D66','Stellen mit gegebener Steigung finden',"Stellen sind $x$-Werte. Leite $f$ ab und setze $f'(x)$ gleich der Steigung. Denk bei $x^2$ an zwei Lösungen.","Setze die Steigung mit $f'(x)$ gleich, nicht mit $f(x)$."],
+  [4,'D65','Waagerechte Tangenten finden',['Stellen sind $x$-Werte. Der Graph ist eine Parabel. In welchem Punkt verläuft sie waagerecht?','Stellen sind $x$-Werte. Eine waagerechte Gerade hat eine Gleichung wie $y=3$, ohne $x$.',"Stellen sind $x$-Werte. Was haben die beiden Summanden von $f'(x)$ gemeinsam?"],"Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus. Die Höhe der Tangente liefert nur $f$."],
+  [4,'D66','Stellen mit gegebener Steigung finden',['Stellen sind $x$-Werte. Welche Funktion gibt dir an jeder Stelle die Steigung an?','Stellen sind $x$-Werte. Ein Graph kann an mehreren Stellen dieselbe Steigung haben.','Stellen sind $x$-Werte. Untersuche die beiden Steigungen nacheinander.'],'Die gegebene Steigung ist kein y-Wert von $f$. Mit $f(x)=12$ findest du nicht die Stellen mit der Steigung $12$.'],
   [5,'D48','Ableitungsregel erkennen','Probiere es in Gedanken mit $x=2$: Schreibe auf, was du der Reihe nach rechnest. Womit hörst du auf?','Ein Malzeichen allein reicht nicht. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
-  [5,'D49','Produktregel anwenden',"Schreibe zuerst $u$, $v$, $u'$ und $v'$ einzeln auf. Dann gilt $f'(x)=u'(x)\\cdot v(x)+u(x)\\cdot v'(x)$.","Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
+  [5,'D49','Produktregel anwenden',['Welche Klammer nennst du $u(x)$, welche $v(x)$?','Welche Klammer nennst du $u(x)$, welche $v(x)$?','Hier stehen drei Faktoren. Wie viele braucht die Produktregel?'],"Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
   [5,'D51','Kettenregel anwenden','Was ist innen, was ist außen?','Bei $(2x+1)^3$ ist $3\\cdot (2x+1)^2$ noch nicht die ganze Ableitung. Der Faktor $2$ fehlt.'],
   [2,'D95','Allgemeine Wurzeln ableiten','Welcher Exponent gehört zu dieser Wurzel?','Beim Abziehen von $1$ ändert sich nur der Zähler des Exponenten, der Nenner bleibt gleich.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
@@ -2547,7 +2547,7 @@ function d39(R,d){
   }
   const m=R.int(2,3),k=m+R.int(1,3),j=R.int(1,m-1),b=nz(R,9),c=nz(R,9),z=[[[1,1],k],[[b,1],j],[[c,1],0]],l=z.map(([a,e])=>[a,e-m]),g=abl(l);
   return {q:"Teile zuerst jeden Summanden im Zähler durch den Nenner. Nutze dazu die Potenzgesetze. Bestimme dann die Ableitung $f'(x)$. Schreibe das Ergebnis ohne negative Exponenten.\n"+S('f(x)=\\dfrac{'+poly(z)+'}{'+pot(m)+'}'+NN),
-    sol:[S('f(x)='+summe(z.map(t=>{const [v,s]=glied(...t);return [v,'\\dfrac{'+s+'}{'+pot(m)+'}']}))),S('f(x)='+poly(l)),S(F+poly(g)),S(F+nenner(g))],giv:{l}};
+    sol:[S('f(x)='+summe(z.map(t=>{const [v,s]=glied(...t);return [v,'\\dfrac{'+s+'}{'+pot(m)+'}']}))),S('f(x)='+poly(l)),S(F+summe(l.map(schritt))),S(F+poly(g)),S(F+nenner(g))],giv:{l}};
 }
 /* ---- D56 · Wurzeln ---- */
 const H='\\frac{1}{2}',W='\\sqrt{x}';
@@ -2567,9 +2567,10 @@ function d56(R,d,i){
       sol:[S('f(x)='+hoch(a)+v+zeig),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+v+B[1]),S(F+halb(a)+v+B[1]),...kette("f'("+s+')','\\dfrac{'+a/2+'}{\\sqrt{'+s+'}}'+v+B[1],k+v+B[1],k+b)],giv:{a,b,s}};
   }
   const a=2*R.int(1,4)+(i%2?0:R.int(0,1)),b=i%2?R.int(1,9):0,z=b?'+'+vor(b)+'x':'',f=x=>a*Math.sqrt(x)+b*x;
+  const fw=x=>S('f('+komma(x)+')='+a+'\\cdot \\sqrt{'+komma(x)+'}'+(b?'+'+(b===1?'':b+'\\cdot ')+komma(x):'')+'='+komma(f(x)));
   const sek=x=>S('\\dfrac{f('+komma(x)+')-f(0)}{'+komma(x)+'}=\\dfrac{'+komma(f(x))+'}{'+komma(x)+'}='+komma(f(x)/x));
   return {q:"Die Funktion $f$ hat auch an der Stelle $0$ einen Funktionswert. Bestimme $f'(x)$ für $x>0$. Berechne die Sekantensteigungen zwischen $0$ und $0{,}01$ sowie zwischen $0$ und $0{,}0001$. Erkläre damit, warum es an der Stelle $0$ trotzdem keine Ableitung gibt.\n"+S('f(x)='+a+W+z+'\\quad (x\\geq 0)'),
-    sol:[S('f(x)='+hoch(a)+z),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+(b?'+'+b:'')),S(F+halb(a)+(b?'+'+b:'')),sek(.01),sek(.0001),
+    sol:[S('f(x)='+hoch(a)+z),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+(b?'+'+b:'')),S(F+halb(a)+(b?'+'+b:'')),S('f(0)=0'),fw(.01),sek(.01),fw(.0001),sek(.0001),
       'Die Sekantensteigungen wachsen immer weiter und nähern sich keiner Zahl. Deshalb gibt es an der Stelle $0$ keine Ableitung.'],giv:{a,b},graph:{art:'wurzel',a,b}};
 }
 /* ---- D95 · Allgemeine Wurzeln, immer x > 0 ---- */
@@ -2649,10 +2650,11 @@ function d12(R,d){
   if(!d)return {q:WO+'Welcher Zahl nähern sich die Steigungen, wenn $h$ immer kleiner wird? Was gibt diese Zahl an?\n'+kopf+[1,.1,.01].map(h=>'\n'+S('h='+komma(h))+': Steigung '+S(komma(sek(h)))).join(''),
     sol:['Der Abstand zu '+S(s)+' wird immer kleiner:',...[1,.1,.01].map(h=>S(komma(sek(h))+'-'+s+'='+komma(h))),`Die Steigungen nähern sich der Zahl ${S(s)}. Das ist die Steigung der Tangente an der Stelle ${S(a)}, also ${S("f'("+a+')='+s)}.`],giv:{k,a},graph};
   const z=h=>S('\\dfrac{f('+komma(a+h)+')-f('+a+')}{'+komma(h)+'}=\\dfrac{'+komma(f(a+h))+'-'+kl(f(a))+'}{'+komma(h)+'}='+komma(sek(h)));
+  const fw=h=>S('f('+komma(a+h)+')='+ein(k,a+h)+'='+komma(f(a+h)));
   if(d===1)return {q:WO+'Berechne ihre Steigung für ${h=1}$, für ${h=0{,}1}$ und für ${h=0{,}01}$. Welche Steigung hat die Tangente an der Stelle $a$?\n'+kopf,
-    sol:[z(1),z(.1),z(.01),`Die Steigungen nähern sich der Zahl ${S(s)}. Die Tangente hat die Steigung ${S(s)}.`],giv:{k,a},graph};
+    sol:[fw(0),...[1,.1,.01].flatMap(h=>[fw(h),z(h)]),`Die Steigungen nähern sich der Zahl ${S(s)}. Die Tangente hat die Steigung ${S(s)}.`],giv:{k,a},graph};
   return {q:WO+'Nähere dich der Stelle $a$ von beiden Seiten: Berechne die Steigung für ${h=0{,}1}$ und ${h=0{,}01}$, dann für ${h=-0{,}1}$ und ${h=-0{,}01}$. Begründe damit, welche Steigung die Tangente an der Stelle $a$ hat.\n'+kopf,
-    sol:[S('f('+a+')='+ein(k,a)+'='+f(a)),'Von rechts:',z(.1),z(.01),'Von links:',z(-.1),z(-.01),`Beide Seiten nähern sich der Zahl ${S(s)}. Die Tangente hat die Steigung ${S(s)}.`],giv:{k,a},graph:{...graph,p:[a-2,a,a+2]}};
+    sol:[fw(0),'Von rechts:',...[.1,.01].flatMap(h=>[fw(h),z(h)]),'Von links:',...[-.1,-.01].flatMap(h=>[fw(h),z(h)]),`Beide Seiten nähern sich der Zahl ${S(s)}. Die Tangente hat die Steigung ${S(s)}.`],giv:{k,a},graph:{...graph,p:[a-2,a,a+2]}};
 }
 /* ---- D16 · h-Methode ---- */
 function d16(R,d,i){
@@ -2741,7 +2743,7 @@ function d26(R,d,i){
   if(!d){
     const m=nz(R,3),s=nz(R,4),n=-m*s,t=term([n,m]),z=x=>`${S("f'("+x+')='+(Math.abs(m)===1?(m<0?'-':'')+(m<0?kl(x):x):m+'\\cdot '+kl(x))+plus(n)+'='+(m*x+n))}, also ${vz(m*x+n)}.`;
     return {q:kopf+'In welchem Intervall steigt der Graph von $f$ und in welchem fällt er?\n'+S(F+t),
-      sol:[S(t+'=0\\quad |'+plus(-n)),...(m===1?[]:[S(term([0,m])+'='+-n+'\\quad |{:}\\,'+kl(m))]),S('x='+s),'Links davon: '+z(s-1),'Rechts davon: '+z(s+1),`Die Stelle ${S(s)} gehört zu beiden Intervallen, deshalb steht dort eine eckige Klammer. ${KLAMMER}`,
+      sol:[S(F+'0'),S(t+'=0\\quad |'+plus(-n)),...(m===1?[]:[S(term([0,m])+'='+-n+'\\quad |{:}\\,'+kl(m))]),S('x='+s),'Links davon: '+z(s-1),'Rechts davon: '+z(s+1),`Die Stelle ${S(s)} gehört zu beiden Intervallen, deshalb steht dort eine eckige Klammer. ${KLAMMER}`,
         `Der Graph von $f$ ${tut(-m)} für ${iv(null,s)} und ${tut(m)} für ${iv(s,null)}.`],giv:{},graph:{art:'vorzeichen',k:[n,m],n:[s],z:[-m,m].map(Math.sign)}};
   }
   const fak=p=>'(x'+plus(-p)+')',a=i%2?-1:1,v=a<0?'-':'';
@@ -2749,13 +2751,13 @@ function d26(R,d,i){
     const p=nz(R,4),q=p+R.int(2,4);if(q>4||!q)return null;
     const g=x=>a*(x-p)*(x-q),mitte=[1,-1,2,3,0].find(x=>x>p&&x<q)??p+1,z=x=>`${S("f'("+x+')='+v+(a<0||x-p>=0?kl(x-p):'('+(x-p)+')')+'\\cdot '+kl(x-q)+'='+g(x))}, also ${vz(g(x))}.`;
     return {q:kopf+'In welchen Intervallen steigt der Graph von $f$ und in welchen fällt er?\n'+S(F+v+fak(p)+'\\cdot '+fak(q)),
-      sol:['Ein Produkt ist $0$, wenn ein Faktor $0$ ist.',S('x_1='+p)+', '+S('x_2='+q),z(p-1),z(mitte),z(q+1),KLAMMER,
+      sol:[S(F+'0'),'Ein Produkt ist $0$, wenn ein Faktor $0$ ist.',S('x'+plus(-p)+'=0')+' oder '+S('x'+plus(-q)+'=0'),S('x_1='+p)+', '+S('x_2='+q),'Setze aus jedem Bereich eine Zahl ein:',z(p-1),z(mitte),z(q+1),KLAMMER,
         `Der Graph von $f$ ${tut(a)} für ${iv(null,p)}, ${tut(-a)} für ${iv(p,q)} und ${tut(a)} für ${iv(q,null)}.`],giv:{},graph:{art:'vorzeichen',k:[a*p*q,-a*(p+q),a],n:[p,q],z:[a,-a,a]}};
   }
   const p=nz(R,3),q=p+R.sign()*R.int(2,3);if(!q||Math.abs(q)>4)return null;          // p doppelt, q einfach
   const g=x=>a*(x-p)**2*(x-q),lo=Math.min(p,q),hi=Math.max(p,q),z=x=>`${S("f'("+x+')='+v+kl(x-p)+'^2\\cdot '+kl(x-q)+'='+g(x))}, also ${vz(g(x))}.`,danach=p>q?a:-a;
   return {q:kopf+'Untersuche, in welchen Intervallen der Graph von $f$ steigt und in welchen er fällt.\n'+S(F+v+fak(p)+'^2\\cdot '+fak(q))+`\nWas passiert an der Stelle ${S('x='+p)}?`,
-    sol:[`Die Nullstellen von $f'$ sind ${S(lo)} und ${S(hi)}.`,z(lo-1),z(lo+1),z(hi+1),`Bei ${S('x='+p)} wechselt das Vorzeichen nicht.`,`Der Graph von $f$ ${tut(-a)} für ${iv(null,q)} und ${tut(a)} für ${iv(q,null)}.`,
+    sol:[S(F+'0'),'Ein Produkt ist $0$, wenn ein Faktor $0$ ist.',S('x'+plus(-p)+'=0')+' oder '+S('x'+plus(-q)+'=0'),`Die Nullstellen von $f'$ sind ${S(lo)} und ${S(hi)}.`,'Setze aus jedem Bereich eine Zahl ein:',z(lo-1),z(lo+1),z(hi+1),`Bei ${S('x='+p)} wechselt das Vorzeichen nicht.`,`Der Graph von $f$ ${tut(-a)} für ${iv(null,q)} und ${tut(a)} für ${iv(q,null)}.`,
       `Bei ${S('x='+p)} hat er nur eine waagerechte Tangente und ${tut(danach)} danach weiter.`],giv:{},graph:{art:'vorzeichen',k:[-a*p*p*q,a*(p*p+2*p*q),-a*(2*p+q),a],n:[q],z:[-a,a],flach:p}};
 }
 /* ---- Tangenten: k wie oben, Rechenzeichen mit Strich ---- */
@@ -2790,18 +2792,18 @@ function d65(R,d){
   if(!d){
     const s=nz(R,4),e=nz(R,5),k=[s*s+e,-2*s,1];
     return {q:'An welcher Stelle hat der Graph von $f$ eine waagerechte Tangente? Gib auch die Gleichung dieser Tangente an.\n'+S('f(x)='+term(k)),
-      sol:[S(F+term([-2*s,2])),S(term([-2*s,2])+'=0'+STR+plus(2*s)),S('2x='+2*s+DURCH(2)),S('x='+s),S('f('+s+')='+setz(k,s)+'='+e),`Die waagerechte Tangente liegt an der Stelle ${S('x='+s)}. Ihre Gleichung ist ${S('y='+e)}.`],giv:{},graph:{art:'tangente',k,s:[s],t:[[e,0]]}};
+      sol:[S(F+term([-2*s,2])),S(F+'0'),S(term([-2*s,2])+'=0'+STR+plus(2*s)),S('2x='+2*s+DURCH(2)),S('x='+s),S('f('+s+')='+setz(k,s)+'='+e),`Die waagerechte Tangente liegt an der Stelle ${S('x='+s)}. Ihre Gleichung ist ${S('y='+e)}.`],giv:{},graph:{art:'tangente',k,s:[s],t:[[e,0]]}};
   }
   const p=R.int(1,2),q=p*p;
   if(d===1){
     const a=R.sign(),c=R.int(-3,3),k=[c,-3*a*q,0,a],l=[-3*a*q,0,3*a],u=an(k,p),v=an(k,-p);
     return {q:'Bestimme alle waagerechten Tangenten an den Graphen von $f$. Gib ihre Gleichungen an.\n'+S('f(x)='+term(k)),
-      sol:[S(F+term(l)),S(term(l)+'=0'+STR+plus(3*a*q)),S(term([0,0,3*a])+'='+3*a*q+DURCH(3*a)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+v),
+      sol:[S(F+term(l)),S(F+'0'),S(term(l)+'=0'+STR+plus(3*a*q)),S(term([0,0,3*a])+'='+3*a*q+DURCH(3*a)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+v),
         `Die waagerechten Tangenten sind ${S('y='+u)} an der Stelle ${S(p)} und ${S('y='+v)} an der Stelle ${S(-p)}.`],giv:{},graph:{art:'tangente',k,s:[p,-p],t:[[u,0],[v,0]]}};
   }
   const c=R.int(-6,6),k=[c,0,-2*q,0,1],u=an(k,p);
   return {q:'Bestimme alle Stellen mit waagerechter Tangente und die Gleichungen dieser Tangenten. Begründe, warum es weniger Tangenten als Stellen gibt.\n'+S('f(x)='+term(k)),
-    sol:[S(F+term([0,-4*q,0,4])),S(term([0,-4*q,0,4])+'=0'),S('4x\\cdot (x^2-'+q+')=0'),S('4x=0')+' oder '+S('x^2-'+q+'=0'),S('x_1=0')+', '+S('x_2='+p)+', '+S('x_3='+-p),S('f(0)='+c),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+u),
+    sol:[S(F+term([0,-4*q,0,4])),S(F+'0'),S(term([0,-4*q,0,4])+'=0'),S('4x\\cdot (x^2-'+q+')=0'),S('4x=0')+' oder '+S('x^2-'+q+'=0'),S('x=0')+' oder '+S('x^2='+q+WURZEL),S('x_1=0')+', '+S('x_2='+p)+', '+S('x_3='+-p),S('f(0)='+c),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+u),
       `Es gibt nur zwei Tangenten: ${S('y='+c)} und ${S('y='+u)}. Die Gerade ${S('y='+u)} berührt den Graphen an zwei Stellen.`],giv:{},graph:{art:'tangente',k,s:[0,p,-p],t:[[c,0],[u,0]]}};
 }
 /* ---- D66 · Stellen mit gegebener Steigung ---- */
@@ -2809,17 +2811,17 @@ function d66(R,d){
   if(!d){
     const s=nz(R,5),b=nz(R,8),m=2*s+b;
     return {q:'An welcher Stelle hat der Graph von $f$ die angegebene Steigung?\n'+S('f(x)='+term([0,b,1]))+', Steigung '+S(m),
-      sol:[S(F+term([b,2])),S(term([b,2])+'='+m+STR+plus(-b)),S('2x='+2*s+DURCH(2)),S('x='+s),`An der Stelle ${S('x='+s)} hat der Graph die Steigung ${S(m)}.`],giv:{}};
+      sol:[S(F+term([b,2])),S(F+m),S(term([b,2])+'='+m+STR+plus(-b)),S('2x='+2*s+DURCH(2)),S('x='+s),`An der Stelle ${S('x='+s)} hat der Graph die Steigung ${S(m)}.`],giv:{}};
   }
   const p=R.int(1,d===1?4:3),q=p*p;
   if(d===1){
     const c=R.int(-4,4),k=[c,0,0,1],P=x=>S('('+x+'|'+an(k,x)+')');
     return {q:'An welchen Stellen hat der Graph von $f$ die angegebene Steigung? Gib auch die Punkte auf dem Graphen an.\n'+S('f(x)='+term(k))+', Steigung '+S(3*q),
-      sol:[S(F+'3x^{2}'),S('3x^2='+3*q+DURCH(3)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),...[p,-p].map(x=>S('f('+x+')='+setz(k,x)+'='+an(k,x))),`Der Graph hat in den Punkten ${P(p)} und ${P(-p)} die Steigung ${S(3*q)}.`],giv:{}};
+      sol:[S(F+'3x^{2}'),S(F+3*q),S('3x^2='+3*q+DURCH(3)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),...[p,-p].map(x=>S('f('+x+')='+setz(k,x)+'='+an(k,x))),`Der Graph hat in den Punkten ${P(p)} und ${P(-p)} die Steigung ${S(3*q)}.`],giv:{}};
   }
   const b=R.int(1,9),m=3*q+b,w=R.int(-2,b-1),r=kurz([b-w,3]),l=term([b,0,3]);
   return {q:'Untersuche, an welchen Stellen der Graph von $f$ die beiden angegebenen Steigungen hat. Welche Steigung ist die kleinste, die vorkommt?\n'+S('f(x)='+term([0,b,0,1]))+', Steigungen '+S(m)+' und '+S(w),
-    sol:[S(F+l),`Steigung ${S(m)}:`,S(l+'='+m+STR+-b),S('3x^2='+3*q+DURCH(3)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),`Steigung ${S(w)}:`,S(l+'='+w+STR+-b),S('3x^2='+(w-b)+DURCH(3)),S('x^2=-'+br(r,1)),
+    sol:[S(F+l),`Steigung ${S(m)}:`,S(l+'='+m+STR+-b),S('3x^2='+3*q+DURCH(3)),S('x^2='+q+WURZEL),S('x_1='+p)+', '+S('x_2='+-p),`An den Stellen ${S(p)} und ${S(-p)} hat der Graph die Steigung ${S(m)}.`,`Steigung ${S(w)}:`,S(l+'='+w+STR+-b),S('3x^2='+(w-b)+DURCH(3)),S('x^2=-'+br(r,1)),
       `Ein Quadrat ist nie negativ. Die Steigung ${S(w)} kommt nirgends vor.`,`${S('3x^2')} ist mindestens ${S(0)}. Die kleinste Steigung ist also ${S(b)} an der Stelle ${S(0)}.`],giv:{}};
 }
 /* ---- Produkt- und Kettenregel ---- */
@@ -2980,9 +2982,9 @@ function gruppenWahl(gruppen){
 const KASTEN={
   D03:d=>[['Setze beide Punkte in $m=\\frac{y_2-y_1}{x_2-x_1}$ ein.','Lies zuerst ab, wofür ein Kästchen auf jeder Achse steht. Bestimme dann $P$ und $Q$.','Rechne einmal mit dem kleinsten und einmal mit dem größten y-Wert von $Q$.'][d],d?'Teile den Unterschied der y-Werte durch den Unterschied der x-Werte.':'Setze negative Zahlen in Klammern.',...(d===1?['Die Einheit ist zum Beispiel Meter pro Minute.']:[])],
   D04:d=>d===2?['Schreibe $m=\\frac{f(b)-f(a)}{b-a}$ auf und setze den Funktionsterm ein.','Forme den Zähler mit der dritten binomischen Formel um: $b^2-a^2=(b+a)\\cdot (b-a)$.','Kürze $b-a$. Setze erst danach die Zahlen ein.']:
-    ['Berechne die Funktionswerte an beiden Grenzen des Intervalls.',...(d?['Setze negative Zahlen in Klammern: $(-1)^2=1$.']:[]),'Teile den Unterschied der Funktionswerte durch die Länge des Intervalls.'],
+    ['Berechne die Funktionswerte an beiden Grenzen des Intervalls.',...(d?['Setze negative Zahlen in Klammern: $(-1)^2=1$.']:[]),'Setze ein: $m=\\frac{f(b)-f(a)}{b-a}$. Dabei ist $a$ die linke und $b$ die rechte Grenze.'],
   D12:d=>[d?'Berechne die Steigung der Sekante für jedes $h$: $\\frac{f(a+h)-f(a)}{h}$.':'Schau dir die Steigungen der Reihe nach an. Welcher Zahl kommen sie immer näher?',...(d===2?['Bei negativem $h$ liegt der zweite Punkt links. Teile dann auch durch die negative Zahl.']:[]),d?'Welcher Zahl kommen die Steigungen immer näher? Das ist die Steigung der Tangente an der Stelle $a$, also $f\'(a)$.':'Diese Zahl ist die Steigung der Tangente an der Stelle $a$, also $f\'(a)$.'],
-  D16:d=>['Schreibe $\\frac{f(a+h)-f(a)}{h}$ auf und setze den Funktionsterm ein.',d===2?'Bringe die Brüche im Zähler auf einen gemeinsamen Nenner und fasse zusammen.':'Löse die Klammer auf und fasse den Zähler zusammen.',d===2?'Kürze $h$.':'Klammere $h$ aus und kürze.','Lass erst jetzt $h$ gegen $0$ gehen.'],
+  D16:d=>['Schreibe $\\frac{f(a+h)-f(a)}{h}$ auf und setze den Funktionsterm ein.',d===2?'Bringe die Brüche im Zähler auf einen gemeinsamen Nenner und fasse zusammen.':d?'Setze die Hilfe aus der Aufgabe ein und fasse den Zähler zusammen.':'Löse die Klammer auf und fasse den Zähler zusammen.',d===2?'Kürze $h$.':'Klammere $h$ aus und kürze.','Lass erst jetzt $h$ gegen $0$ gehen.'],
   D41:d=>['Bestimme zuerst $f\'(x)$. Setze dann die Stelle ein.',d===2?'Quadriere den Bruch: $(\\frac{1}{3})^2=\\frac{1}{9}$. Bringe die Brüche auf einen gemeinsamen Nenner.':d?'Setze negative Zahlen in Klammern: $(-2)^2=4$.':'Das Ergebnis ist die Steigung des Graphen an dieser Stelle.'],
   D24:d=>[d?'Bestimme $f\'(x)$ und setze die Stellen ein. Das sind die Steigungen von $f$.':'Lies am Graphen von $f$ die Steigung ab. Eine Gerade hat überall dieselbe Steigung.','Die Steigung von $f$ ist der y-Wert von $f\'$. Trage die Punkte unten ein und verbinde sie.','Prüfe: Wo $f$ steigt, liegt $f\'$ über der x-Achse. Wo $f$ fällt, liegt $f\'$ darunter.'],
   D25:d=>[d?'Suche den Scheitelpunkt von $f$. Dort ist die Steigung $0$, also muss auch die Ableitung $0$ sein.':'Schau, ob $f$ steigt oder fällt. Steigt $f$, ist die Ableitung positiv. Fällt $f$, ist sie negativ.','Vergleiche die Graphen an dieser Stelle. Was nicht passt, scheidet aus.',...(d?['Prüfe eine zweite Stelle.']:[])],

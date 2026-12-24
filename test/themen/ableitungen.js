@@ -82,7 +82,8 @@ function rate(t,d,f){
       if(m){const h=wert(m[2]);assert.equal(h,hs[n]);n++;assert.ok(nah(wert(m[1])-A,h));for(const w of u.split('='))assert.ok(nah(wert(w,0,0,{},f),(f(A+h)-f(A))/h),z)}
       else if(/=/.test(u)&&!/'/.test(u)){const w=u.split('=').map(y=>wert(y,0,0,{},f));assert.ok(w.every(y=>nah(y,w[0])),z)}
     }
-    assert.equal(n,[0,3,4][d]);assert.ok(nah(zahlen(satz)[0],abl));if(!d)assert.ok(nah(+satz.match(/'\(\d+\)=(-?\d+)/)[1],abl));return;
+    assert.equal(n,[0,3,4][d]);
+    if(d){const w=t.sol.flatMap(formeln).map(u=>u.match(/^f\((.+?)\)=/)?.[1]).filter(Boolean).map(x=>+(wert(x)-A).toFixed(6));assert.deepEqual(w,[0,...hs],'Funktionswerte ausgerechnet')}assert.ok(nah(zahlen(satz)[0],abl));if(!d)assert.ok(nah(+satz.match(/'\(\d+\)=(-?\d+)/)[1],abl));return;
   }
   // D16: Jede Zeile ist derselbe Term in h
   let n=0;for(const z of t.sol.concat(t.q.split('\n').filter(l=>l.startsWith('Hilfe'))))for(const u of formeln(z)){
@@ -96,6 +97,7 @@ function rate(t,d,f){
 const kurven=svg=>[...svg.matchAll(/<path d="(M[^"]+)" fill="none" stroke="[^"]+" stroke-width="(\d+)"/g)].map(m=>[...m[1].matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map(p=>[p[1]/50,-p[2]/50]));
 const passt=(punkte,f,box=1)=>punkte.length>2&&punkte.every(([x,y])=>Math.abs(f(x/box)-y)<.02*Math.max(1,Math.abs(y))||Math.abs(y)>9);
 const steig=(f,x)=>(f(x-2e-3)-8*f(x-1e-3)+8*f(x+1e-3)-f(x+2e-3))/12e-3;
+const NULL="f'(x)=0";
 function graphen(t,d){
   const T={},s=t.sol.join('\n');
   for(const z of formeln(t.q)){const m=z.match(/^([fghk]'?)\(x\)=(.+)$/);if(m)T[m[1]]=x=>wert(m[2],x)}
@@ -105,11 +107,15 @@ function graphen(t,d){
   let zeilen=0;const fs=t.typ==='D26'?T["f'"]:x=>steig(T.f,x);
   const soll=(n,x)=>n==="f'"?fs(x):T[n](x);
   for(const z of t.sol)for(const u of formeln(z)){
-    const m=u.match(/^([fghk]'?)\((-?\d+|x)\)=(.+)$/);if(!m)continue;zeilen++;
+    const m=u.match(/^([fghk]'?)\((-?\d+|x)\)=(.+)$/);if(!m||t.typ==='D26'&&u===NULL)continue;zeilen++;
     for(const w of m[3].split('='))for(const x of m[2]==='x'?[-1.3,.4,2.2]:[+m[2]])assert.ok(Math.abs(soll(m[1],x)-wert(w,x))<1e-5,z);
     const v=z.match(/(?:ist|also) (positiv|negativ)\.$/);if(v)assert.equal(v[1],soll(m[1],+m[2])>0?'positiv':'negativ',z);
   }
   assert.ok(zeilen>=2);
+  if(t.typ==='D26'){                                        // erst die Bedingung, dann jeder Faktor einzeln
+    assert.equal(t.sol[0],'$'+NULL+'$');
+    if(d){const o=t.sol.find(z=>z.includes(' oder ')),x=formeln(o).map(u=>-wert(u.slice(1,-2)));assert.ok(x.length===2&&x[0]!==x[1]&&x.every(w=>Math.abs(fs(w))<1e-9),o)}
+  }
   if(t.typ==='D24'){
     const xs=t.q.match(/Stellen ([^.?\n]+?)(?:[.?]|\n|$)/g).map(z=>[...z.matchAll(/(?<![\d}])-?\d+/g)].map(m=>+m[0])).find(l=>l.length),da=[...s.matchAll(/f'\((-?\d+)\)=/g)].map(m=>+m[1]);
     assert.deepEqual(da.sort((a,b)=>a-b),xs);assert.equal(xs.length,[3,3,5][d]);assert.equal(vor.length,1);assert.equal(nach.length,2);
@@ -160,7 +166,7 @@ function tangenten(t,d){
   const s=t.sol.join('\n'),satz=t.sol.at(-1),T={},ft=t.q.match(/\$f\(x\)=(.+?)\$/)[1],f=x=>wert(ft,x),fs=x=>steig(f,x),nah3=(a,b)=>Math.abs(a-b)<1e-5*Math.max(1,Math.abs(a));
   for(const z of t.sol.concat(t.q))assert.ok(!/NaN|undefined|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d}])0x|Hochzahl/.test(z),z);
   for(const z of t.sol)for(const u of formeln(z)){                       // f(3)=…, f'(x)=…, f'(3)=…
-    const m=u.match(/^(?:[ym]=)?(f'?)\((-?\d+|x)\)=(.+)$/);if(!m)continue;
+    const m=u.match(/^(?:[ym]=)?(f'?)\((-?\d+|x)\)=(.+)$/);if(!m||t.typ!=='D63'&&/^f'\(x\)=-?\d+$/.test(u))continue;
     for(const w of m[3].split('='))for(const x of m[2]==='x'?[.6,1.7,2.4]:[+m[2]])assert.ok(nah3((m[1]==='f'?f:fs)(x),wert(w,x)),z);
   }
   /* Gleichung in x ist gleichwertig zu D(x)=0: Der Quotient ist überall gleich */
@@ -186,6 +192,9 @@ function tangenten(t,d){
   let i=ziel[0];
   for(const z of t.sol){const m=z.match(/^Steigung \$(-?\d+)\$:$/);if(m)i=+m[1];if(gl.includes(z))gleich(z,x=>fs(x)-i)}
   assert.ok(gl.length>=[2,2,2][d]);
+  if(t.typ==='D65'||d<2)assert.equal(t.sol[1],"$f'(x)="+ziel[0]+'$','Bedingung zuerst');
+  if(t.typ==='D65'&&d===2)for(const x of suche(0))assert.ok(x===0||t.sol.some(z=>z.startsWith('$x=0$ oder $x^2='+x*x+'\\quad')));
+  if(t.typ==='D66'&&d===2)assert.ok(t.sol.includes('An den Stellen $'+Math.max(...suche(ziel[0]))+'$ und $'+Math.min(...suche(ziel[0]))+'$ hat der Graph die Steigung $'+ziel[0]+'$.'));
   const orte=suche(ziel[0]);assert.deepEqual([...new Set(stellen)].sort((a,b)=>a-b),orte);assert.equal(orte.length,t.typ==='D65'?d+1:d?2:1);
   for(const x of orte)assert.ok(nah3(fs(x),ziel[0]));
   for(const z of gl){const u=formeln(z)[0],m=u.match(/\|(.+)$/);if(!m||/sqrt/.test(m[1]))continue;const [l,r]=u.replace(/\\quad.*/,'').split('='),j=t.sol.indexOf(z),v=formeln(t.sol[j+1])[0].replace(/\\quad.*/,'').split('=');
@@ -282,7 +291,8 @@ function check(t,d){
         const x=wert(m[1]);assert.ok(f.includes('}{'+m[1]+'}='),z);
         for(const teil of f.slice(f.indexOf('}{'+m[1]+'}=')+m[1].length+4).split('='))assert.ok(nah((F.f(x)-F.f(0))/x,wert(teil)),z);
         t.sek=(t.sek||0)+1;
-      }else if(m=f.match(/^n=(\d+)$/))assert.equal(+m[1],n);
+      }else if(m=f.match(/^f\((0|0\{,\}0*1)\)=(.*)$/)){t.fw=(t.fw||0)+1;for(const teil of m[2].split('='))assert.ok(nah(F.f(wert(m[1])),wert(teil)),z)}
+      else if(m=f.match(/^n=(\d+)$/))assert.equal(+m[1],n);
       else if(/=/.test(f)&&!/n/.test(f)){const [a,b]=f.split('=');assert.ok(nah(wert(a),wert(b)),z)}
     }
   }
@@ -300,7 +310,7 @@ function check(t,d){
     D38(){assert.equal((t.q.match(/\(x|\(\dx/g)||[]).length>=1,true);assert.ok(!e.includes('('));if(d===2){const p=+t.q.match(/=(\d+)\$\.$/)[1];assert.ok(!nah(dif(u=>F.f(u-1),1),p));assert.ok(t.sol.at(-1).includes('nicht $'+p+'$'))}},
     D39(){assert.ok(!/\{-/.test(e)&&/dfrac/.test(e)&&/neq 0/.test(t.q))},
     D56(){assert.ok(/sqrt/.test(e)&&!/\^/.test(e)&&/x>0/.test(t.q));assert.equal(/geq 0/.test(t.q),d===2);if(d===1){const x=+t.q.match(/Stelle \$x=(\d+)\$/)[1];assert.ok(Number.isInteger(Math.sqrt(x)));assert.ok(nah(dif(F.f,x),+t.sol.at(-1).match(/=(-?\d+)\$$/)[1]))}
-      if(d===2){assert.equal(t.sek,2);assert.ok(t.graph)}},
+      if(d===2){assert.equal(t.sek,2);assert.equal(t.fw,3,'Funktionswerte ausgerechnet');assert.ok(t.graph)}},
     D95(){assert.ok(/\(x>0\)/.test(t.q)&&!/geq/.test(t.q));assert.ok(/sqrt/.test(e)&&!/\^\{-|\^\{\\frac/.test(e),e);assert.equal(t.sol.length,4);
       const w=[...t.q.matchAll(/sqrt(?:\[(\d)\])?\{x(?:\^\{(\d+)\})?\}/g)].map(m=>[+(m[1]||2),+(m[2]||1)]);assert.equal(w.length,d===2?2:1);
       const [n,m]=w[0];assert.ok(n>2&&(d?m>1:m===1));for(let i=2;i<10;i++)assert.ok(n%i||m%i);if(d===2)assert.deepEqual(w[1],[2,1])}
