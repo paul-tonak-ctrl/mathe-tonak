@@ -134,8 +134,35 @@ function striche({typ,sol,ans}){
   });
   assert(typ==='D05'||n>=(ans===null?1:2),typ+': Umformungsschritt fehlt');
 }
+/* Vorprüfung vom 24.12.2026: ganze Sätze, das Einsetzen und das Ergebnis stehen da. Nur aus dem gedruckten Text gelesen. */
+const SATZ={A03:/Der Bestand nimmt um .* (zu|ab)\.$/,A06:/Die Werte ändern sich (linear|exponentiell|weder linear noch exponentiell)\.$/,A09:/(zu|ab)genommen\.$/,B05:/^Nach .* sind es .* mg\.$/,B08:/^Zu Beginn waren es .* kg\.$/,
+  C05:/^(Nach|Zu Beginn).* (sind|ist) es .* m?g\.$/,G01:/^Die (Halbwerts|Verdopplungs)zeit beträgt .* Stunden?\.$/,G02:/^Nach .*(Stunden|Minuten) .*(übrig|mg)\.$/,G09:/^(Nach|Schon zu Beginn)/,G11:/^Nach \d Tagen wiegt Kultur [AB] mehr\.$/,D01:/^Die Funktion ist streng (steigend|fallend)\.$/,D04:/^Der Schnittpunkt mit der y-Achse ist \$S_y\(0\|/};
+function saetze(MT){
+  let n=0;const sieger=new Set();
+  for(const id of [...Object.keys(SATZ),'A02','B02','B03','E02','E04','F02','G04','G05'])for(let l=0;l<3;l++)for(let i=0;i<120;i++){
+    const t=MT.oneTask(id,l,i%4>1,i*31+7),S=t.sol.map(plain),s=S.join('\n'),q=plain(t.q);n++;
+    assert(!/Runde|Schritt/.test(q+s),id+': '+q+s);
+    if(SATZ[id])assert.match(S.at(-1),SATZ[id],id);
+    if(id==='A06')assert.equal(/ (linear|exponentiell|weder)/.exec(S.at(-1))[1],['linear','exponentiell','weder'][t.ans]);
+    if(id==='A09'){const p=+/([\d.]+)\\,/.exec(S.at(-1))[1];assert(Math.abs(p-Math.abs(t.ans))<=.0050001);assert(S[2].includes('-1='))}
+    if(id==='B08'){const [,y,p]=/\$([\d.]+)=a\\cdot ([\d.]+)\\quad/.exec(s);eq(y/p,t.ans);eq(+/es \$([\d.]+)/.exec(S.at(-1))[1],t.ans)}
+    if(id==='B05')assert(S.at(-1).includes('$'+money(t.ans)+'$ mg'));
+    if(id==='C05'){const [x,y]=t.ans;assert(S[0].includes('('+x+'|'+y+')')&&S[1].includes('$'+y+'$')&&(x===0?S[1].startsWith('Zu Beginn'):S[1].startsWith('Nach '+x+' ')))}
+    if(id==='G01'){eq(+/\$(\d+)\$ Stunden?\.$/.exec(S.at(-1))[1],t.ans);const [u,v]=[/Bestand \$([\d.]+)/,/davon ist \$([\d.]+)/].map(r=>+r.exec(s)[1]);eq(v/u,S[1].startsWith('Die Hälfte')?.5:2)}
+    if(id==='G02')assert(S.at(-1).includes('$'+t.ans+'$ mg')&&S.at(-1).includes(/nach (\d+ \S+?n)\b/.exec(q)[1]));
+    if(id==='G09'){
+      const [,w,L]=/ersten Mal (\S+(?: als)?) \$([\d.]+)/.exec(q),ok={'mehr als':v=>v>L,'mindestens':v=>v>=L,'weniger als':v=>v<L,'höchstens':v=>v<=L}[w],W=[...s.matchAll(/f\((\d)\)=[^$]*=([\d.]+)\$/g)].map(m=>+m[2]);
+      assert(ok(W.at(-1))&&(W.length<2||!ok(W[0])),q);assert(S.at(-1).includes(w)&&(t.ans===0||S.at(-1).startsWith('Nach '+t.ans+' ')));
+    }
+    if(id==='G11'){const [f,g]=['f','g'].map(h=>+new RegExp(h+'\\(\\d\\)=[^$]*[=x] ?([\\d.]+)\\$').exec(s)[1]);eq(f,t.ans[0]);eq(g,money(t.ans[1]));const A=S.at(-1).includes('Kultur A');assert.equal(A,f>g);sieger.add(l+''+A)}
+    if(id==='E04'&&l){const m=/([-\d.]+)=a\\cdot ([\d.]+)\\quad/.exec(s);eq(m[1]/m[2],t.ans[0]);assert(s.includes('Probe mit'))}
+    if((id==='G04'||id==='G05')&&!t.giv.tr){const h=+/In (\d+) h/.exec(q)[1],m=/^\$\\log_\{([\d.]+)\}\(([\d.]+)\)=([\d.]+)\$, denn/m.exec(s);eq(m[1]**m[3],+m[2]);eq(h*m[3],t.ans)}
+  }
+  assert.equal(sieger.size,6,'G11: beide Kulturen müssen in jeder Stufe gewinnen können');
+  return n;
+}
 module.exports=function(){
-  let count=0,bad=0;
+  let count=saetze(MT),bad=0;
   for(const typ of ['F07','F08','F09','F10','G07','D05'])for(let l=0;l<3;l++)for(let i=0;i<150;i++){
     const t=MT.oneTask(typ,l,!!(i%2),i*7919+1);count++;try{striche(t)}catch(e){if(++bad<=4)console.error(t.sol,t.ans,e.message)}
   }
@@ -199,7 +226,7 @@ module.exports=function(){
   // F07 geht ohne Logarithmus. Der Platz für „Gleichungen lösen“ ist in „Gemischt“ aber für eine Gleichung mit Logarithmus reserviert.
   for(const [choice,B] of [[0,[1,2,3,4]],[6,MIT]])assert.deepEqual([...da[choice]].sort(),kern.filter(t=>B.includes(t.block)&&t.id!=='F07').map(t=>t.id).sort());
   // Ohne Logarithmus darf ihn kein Kerntyp der Bereiche 1 bis 5 brauchen.
-  for(const t of kern.filter(t=>t.block<6))for(let d=0;d<3;d++)for(let i=0;i<40;i++){const x=MT.oneTask(t.id,d,!!(i%2),i);assert(!/log|\\ln/i.test([x.q,...x.sol].join()),t.id)}
+  for(const t of kern.filter(t=>t.block<6))for(let d=0;d<3;d++)for(let i=0;i<40;i++){const x=MT.oneTask(t.id,d,!!(i%2),i);assert(!/\\log|\\ln|Logarithm/i.test([x.q,...x.sol].join()),t.id)}
   // „Prozent und Wachstum“ schreibt immer „Wachstumsfaktor“.
   for(const t of MT.types.filter(t=>t.block===1)){assert(!/(^|[^s])Faktor|Gesamtfaktor/.test([t.name,t.tip,t.method,t.trap].join()),t.id);for(let d=0;d<3;d++)for(let i=0;i<60;i++){const x=MT.oneTask(t.id,d,!!(i%2),i);assert(!/(^|[^s])Faktor|Gesamtfaktor/.test([x.q,...x.sol].join()),t.id+x.q)}}
   // Blatt aus eigener Auswahl: Nummer hin und zurück, jeder gewählte Typ kommt vor, sonst keiner.

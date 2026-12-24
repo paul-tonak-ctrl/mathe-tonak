@@ -2536,47 +2536,47 @@ function add(block,id,name,tip,method,trap,film=-1){
   t.film=film; types.push(t); byId[id]=t;
 }
 add(1,'A01','Absolute und relative Änderung','Welche Zahl war zuerst da?','Ziehe den Anfangswert vom Endwert ab. Teile diese Änderung durch den Anfangswert.','In der Gegenrichtung ändert sich der Grundwert.');
-add(1,'A02','Von Prozent zum Wachstumsfaktor','Beginne mit 100 Prozent.','Addiere die Zunahme oder ziehe den Verlust ab. Teile durch 100.','Der Verlust ist nicht der Rest.');
+add(1,'A02','Von Prozent zum Wachstumsfaktor','Zu Beginn sind es $100\\,\\%$. Wie viel Prozent sind es nach der Änderung?','Addiere die Zunahme oder ziehe den Verlust ab. Teile durch 100.','Bei $30\\,\\%$ weniger ist $b=0{,}7$ und nicht $0{,}3$. Der Wachstumsfaktor sagt, wie viel danach noch da ist.');
 add(1,'A03','Vom Wachstumsfaktor zur Rate','Vergleiche den Wachstumsfaktor mit 1.','Ziehe 1 ab und multipliziere mit 100.','Unter 1 sagt der Wachstumsfaktor, wie viel bleibt. Er sagt nicht, wie viel verschwindet.');
 add(1,'A04','„Um“ oder „auf“?','Probiere es mit 100 Einheiten.','Bei „um“ berechnest du die Änderung. Bei „auf“ kennst du den Zielanteil.','Achte auf die Bezugsgröße.');
 add(1,'A05','Wachstum im Text erkennen','Was bleibt von Schritt zu Schritt gleich?','Ein fester Betrag führt zu einer Geraden. Ein fester Anteil des aktuellen Wertes führt zu einer Exponentialfunktion.','Prozent vom Anfangswert können einen festen Betrag bedeuten.');
-add(1,'A06','Tabellen untersuchen','Vergleiche die Abstände der Stellen.','Prüfe bei gleichen Schritten die Differenzen und Quotienten.','Werden die Zahlen größer, ist das noch kein Beweis für exponentielles Wachstum.');
+add(1,'A06','Tabellen untersuchen','Um wie viel ändert sich der $y$-Wert von Stelle zu Stelle?','Prüfe bei gleichen Schritten die Differenzen und Quotienten.','Werden die Zahlen größer, ist das noch kein Beweis für exponentielles Wachstum.');
 add(1,'A07','Wachstumsfaktor nachweisen','Welcher Wert ist der Startwert?','Berechne jeden Wert mit einer Potenz. Vergleiche dann mit den Angaben.','Runde erst für den Vergleich.');
 add(1,'A08','Vom Folgeschritt zum Term','Markiere den Startindex.','Jeder Schritt multipliziert den letzten Wert mit b. Zähle die Schritte ab dem Start.','Der Start selbst ist noch kein Schritt.');
-add(1,'A09','Gesamte Änderung','Multipliziere die Wachstumsfaktoren.','Bilde die Potenz und vergleiche den gesamten Wachstumsfaktor mit 1.','Runde den Wachstumsfaktor nicht schon nach dem ersten Jahr.');
+add(1,'A09','Gesamte Änderung','Mit welcher Zahl multiplizierst du den Bestand jedes Jahr?','Bilde die Potenz und vergleiche den gesamten Wachstumsfaktor mit 1.','Runde den Wachstumsfaktor nicht schon nach dem ersten Jahr.');
 add(1,'A10','Fehler finden','Prüfe die Zeilen der Reihe nach.','Berechne den zweiten Zuwachs aus dem neuen Bestand.','Markiere nur den ersten Fehler.');
 add(2,'B01','Tabellenlücken','Suche zwei bekannte Werte.','Vorwärts mit b multiplizieren, rückwärts durch b teilen.','Beachte die Anzahl der Schritte.');
-add(2,'B02','Wachstumsmodell aufstellen','Wann ist x gleich null?','Ermittle Startwert und Faktor. Bilde den Term und gib die Zeiteinheit an.','Verwechsle Jahr und Zeitspanne nicht.');
-add(2,'B03','Abnahme modellieren','Welcher Anteil bleibt übrig?','Ziehe den Verlust von 100 Prozent ab und bilde die Potenz des Restfaktors.','Die Basis bleibt positiv.');
+add(2,'B02','Wachstumsmodell aufstellen','Zu welchem Jahr gehört $x=0$?','Ermittle Startwert und Faktor. Bilde den Term und gib die Zeiteinheit an.','Setze für $x$ nie die Jahreszahl ein, sondern die Zeit, die seit dem Anfang vergangen ist.');
+add(2,'B03','Abnahme modellieren','Welcher Anteil bleibt übrig?','Ziehe den Verlust von 100 Prozent ab und bilde die Potenz des Restfaktors.','Ein Wachstumsfaktor wie $-0{,}2$ ist immer falsch. Es bleibt ja etwas übrig, also ist $b$ positiv.');
 add(2,'B04','Parameter deuten','Setze x gleich null.','Lies den Anfangswert ab. Bestimme aus dem Faktor die Änderung pro Zeitraum.','Nenne auch die Zeiteinheit.');
-add(2,'B05','Endbestand berechnen','Zähle die Zeitabschnitte.','Setze die Zahl der Schritte in den Exponenten ein.','Runde erst am Ende.');
+add(2,'B05','Endbestand berechnen','Wie groß ist der Anfangswert und wie viele Tage vergehen?','Setze die Zahl der Schritte in den Exponenten ein.','Multipliziere den Prozentsatz nicht mit der Zahl der Tage. Die Änderung bezieht sich jeden Tag auf den neuen Wert.');
 add(2,'B06','Prognose überprüfen','Wie viele Jahre liegen dazwischen?','Berechne den Bestand und prüfe das verlangte Vergleichszeichen.','Setze nie die Jahreszahl selbst für $x$ ein.');
 add(2,'B07','Änderung im Intervall','Markiere beide Zeitpunkte.','Berechne beide Werte getrennt und ziehe den früheren ab.','Gefragt ist die Änderung und nicht der Bestand am Ende.');
-add(2,'B08','Startwert zurückrechnen','Was ist der gesamte Faktor?','Dividiere den späteren Bestand durch die Potenz des Faktors.','Bei Abnahme war der Anfangswert größer.');
-add(2,'B09','Rate aus zwei Werten','Um welchen Wachstumsfaktor hat sich der Wert insgesamt verändert?','Ziehe die positive Wurzel passend zur Zeit. Berechne dann die Rate.','Die Gesamtrate durch die Zeit zu teilen ist falsch.');
+add(2,'B08','Startwert zurückrechnen','Welche Größe in $f(x)=a\\cdot b^x$ ist hier unbekannt?','Dividiere den späteren Bestand durch die Potenz des Faktors.','Prüfe dein Ergebnis: Nimmt die Menge ab, war es zu Beginn mehr. Nimmt sie zu, war es zu Beginn weniger.');
+add(2,'B09','Rate aus zwei Werten','Um welchen Wachstumsfaktor hat sich der Wert insgesamt verändert?','Ziehe die positive Wurzel passend zur Zeit. Berechne dann die Rate.','Teile die gesamte Änderung in Prozent nicht durch die Zeit. Aus $44\\,\\%$ Zunahme in $2$ Jahren werden $20\\,\\%$ pro Jahr und nicht $22\\,\\%$.');
 add(2,'B10','Zeiteinheit wechseln','Welcher der beiden Zeiträume ist länger?','Potenziere den alten Faktor mit dem Verhältnis der Zeiträume.','Die Änderung in Prozent darfst du nicht einfach multiplizieren oder teilen.');
 add(3,'C03','Einzelne Punkte zeichnen','Welche Zeitpunkte sind möglich?','Trage die Wertepaare der Tabelle einzeln ein.','Vergiss den Startwert nicht. Er gehört zu $x=0$.');
 add(3,'C04','Wertefolge prüfen','Welcher Wert gehört zu $x=0$?','Prüfe danach am zweiten Schritt, ob der Faktor gleich bleibt.','Zwei übereinstimmende Punkte reichen hier nicht.');
-add(3,'C05','Zeit und Bestand ablesen','Beginne bei der gegebenen Koordinate.','Gehe zum Punkt und von dort zur anderen Achse.','Beachte die Achseneinheiten.');
+add(3,'C05','Zeit und Bestand ablesen','Ist in der Aufgabe ein $x$-Wert oder ein $y$-Wert gegeben?','Gehe zum Punkt und von dort zur anderen Achse.','Ein Kästchen steht an der y-Achse oft für mehr als $1$. Sieh dir zuerst die Zahlen an der Achse an.');
 add(3,'E01','Term aus der Tabelle','Um welchen Wachstumsfaktor ändern sich die Werte von Stelle zu Stelle?','Bestimme b durch Division und rechne zu x gleich null zurück.','Auch bei fallenden Werten rechnest du $y_2$ durch $y_1$. Dann liegt $b$ unter $1$.');
-add(3,'E02','Term aus dem Graphen','Lies zwei genaue Punkte ab.','Bestimme den Faktor pro Schritt und den Wert an der y-Achse.','Bei zwei Schritten ist der Quotient das Quadrat des Faktors.');
+add(3,'E02','Term aus dem Graphen','Welche Koordinaten haben die beiden markierten Punkte?','Bestimme den Faktor pro Schritt und den Wert an der y-Achse.','Ein Kästchen steht an der y-Achse oft für mehr als $1$. Sieh dir zuerst die Zahlen an der Achse an.');
 add(4,'F01','Den richtigen Ansatz finden','Welche Größe ist unbekannt?','Schreibe zuerst das Modell, dann eine Gleichung oder Ungleichung.','Zeit steht im Exponenten.');
-add(4,'F02','Ein Ziel eingrenzen','Erstelle eine kurze Tabelle.','Suche die beiden Nachbarwerte, zwischen denen das Ziel liegt.','Der Zielwert muss nicht genau getroffen werden.');
-add(4,'G01','Periodendauer ablesen','Suche am Bild den doppelten oder halben Wert.','Ziehe die Zeitpunkte voneinander ab.','Die Zeitspanne ist unabhängig vom Startpunkt.');
-add(4,'G02','Ganze Perioden','Zähle die vollständigen Perioden.','Verdopple oder halbiere einmal pro Periode.','Rechne beide Zeiten in derselben Einheit.');
-add(4,'G09','Erster ganzer Schritt','Ist Gleichheit erlaubt?','Prüfe den ersten passenden Wert und seinen Vorgänger.','Runde einen Zeitpunkt nicht einfach kaufmännisch.');
+add(4,'F02','Ein Ziel eingrenzen','Erstelle eine kurze Wertetabelle.','Suche die beiden Nachbarwerte, zwischen denen das Ziel liegt.','Die Lösung selbst ist meistens keine ganze Zahl. Gesucht sind nur die beiden ganzen Zahlen links und rechts davon.');
+add(4,'G01','Verdopplungszeit und Halbwertszeit ablesen','Wie groß ist der Bestand zu dem Zeitpunkt, bei dem du beginnst?','Ziehe die Zeitpunkte voneinander ab.','Gefragt ist eine Zeit. Sie steht auf der x-Achse, der Bestand auf der y-Achse.');
+add(4,'G02','Mehrmals verdoppeln oder halbieren','Wie oft passt die Verdopplungszeit oder Halbwertszeit in die gesamte Zeit?','Verdopple oder halbiere einmal pro Periode.','Nach zwei Halbwertszeiten ist nicht alles weg, sondern noch ein Viertel übrig.');
+add(4,'G09','Ziel zum ersten Mal erreicht','Darf der Wert genau so groß sein wie die Grenze?','Prüfe den ersten passenden Wert und seinen Vorgänger.','Liegt der Zeitpunkt zwischen zwei ganzen Zahlen, zählt erst die größere, auch wenn die kleinere näher liegt.');
 add(5,'C02','Zulässige Basis','Teste negative und gebrochene Exponenten.','Für eine nicht konstante reelle Exponentialfunktion gilt $b>0$ und $b\\ne1$, außerdem $a\\ne0$.','Eine negative Basis scheitert schon bei einer Quadratwurzel.');
 add(5,'C06','Funktionswerte','Betrachte zuerst den Exponenten.','Ein Minus bedeutet Kehrwert, ein Bruch kann eine Wurzel bedeuten.','Der Vorfaktor wird nicht mitpotenziert.');
 add(5,'C07','Punktprobe','Welche Zahl in $P$ gehört zu $x$?','Vergleiche den Funktionswert mit der zweiten Koordinate.','Vergiss die Verschiebung nicht.');
 add(5,'C08','Graph zeichnen','Welcher Punkt liegt auf der y-Achse?','Trage die Punkte ein und verbinde sie zu einer glatten Kurve.','Ein Minus im Exponenten macht den Wert nicht negativ: $2^{-1}$ ist positiv.');
-add(5,'D01','Monotonie','Liegt b über oder unter 1?','Bei negativem a kehrt sich die Richtung der Grundfunktion um.','Die Verschiebung ändert die Richtung nicht.');
+add(5,'D01','Monotonie','Welche Zahl ist $b$? Steht vor der Potenz ein Minus?','Bei negativem a kehrt sich die Richtung der Grundfunktion um.','Bei $b=0{,}5$ fällt $b^x$, obwohl $0{,}5$ positiv ist. Vergleiche $b$ mit $1$ und nicht mit $0$.');
 add(5,'D02','Definitions- und Wertemenge','Welche x sind erlaubt?','Prüfe das Vorzeichen von a und die Höhe der Asymptote.','Eine nur angenäherte Grenze bleibt offen.');
-add(5,'D03','Asymptote und Grenzverhalten','In welche Richtung geht die Potenz gegen null?','Die Verschiebung legt die Höhe fest. Das Vorzeichen von a bestimmt die Seite.','Untersuche beide Richtungen.');
-add(5,'D04','Schnitt mit der y-Achse','Welchen $x$-Wert hat jeder Punkt auf der y-Achse?','Jede positive Basis hoch null ergibt 1. Addiere anschließend die Verschiebung.','Der Anfangswert kann von a abweichen.');
+add(5,'D03','Asymptote und Grenzverhalten','Wann wird $b^x$ fast null: wenn du für $x$ sehr große oder sehr kleine Zahlen einsetzt?','Die Verschiebung legt die Höhe fest. Das Vorzeichen von a bestimmt die Seite.','Die Asymptote ist eine Gerade. Schreibe deshalb $y=3$ und nicht nur $3$.');
+add(5,'D04','Schnitt mit der y-Achse','Welchen $x$-Wert hat jeder Punkt auf der y-Achse?','Jede positive Basis hoch null ergibt 1. Addiere anschließend die Verschiebung.','Ein Schnittpunkt hat zwei Koordinaten. Gib nicht nur den $y$-Wert an.');
 add(5,'D05','Existiert eine Nullstelle?','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz. Sie kann nur positive Werte annehmen.','Null selbst ist kein möglicher Potenzwert.');
-add(5,'E04','Term aus zwei Punkten','Wie weit liegen die beiden Stellen auseinander?','Der Vorfaktor fällt weg. Bestimme b über den Abstand der Stellen und setze einen Punkt ein.','Achte auf die Reihenfolge der Punkte.');
-add(7,'F03','Potenz und Logarithmus','Markiere Basis, Exponent und Ergebnis.','Der Logarithmus fragt nach dem Exponenten.','Verwechsle den Exponenten nicht mit dem Ergebnis der Potenz.');
-add(7,'F04','Logarithmen im Kopf','Schreibe das Argument als Potenz.','Lies den Exponenten ab und prüfe durch Potenzieren.','Der Logarithmus ist keine Division: $\\log_2(8)=3$ und nicht $8:2=4$.');
+add(5,'E04','Term aus zwei Punkten','Welcher der beiden Punkte liegt weiter links?','Der Vorfaktor fällt weg. Bestimme b über den Abstand der Stellen und setze einen Punkt ein.','Teile immer den $y$-Wert des rechten Punktes durch den des linken Punktes und nicht umgekehrt.');
+add(7,'F03','Potenz und Logarithmus','Markiere Basis, Exponent und Ergebnis.','Der Logarithmus fragt nach dem Exponenten.','In der Klammer des Logarithmus steht das Ergebnis der Potenz und nicht der Exponent.');
+add(7,'F04','Logarithmen im Kopf','Schreibe die Zahl in der Klammer als Potenz der Basis.','Lies den Exponenten ab und prüfe durch Potenzieren.','Der Logarithmus ist keine Division: $\\log_2(8)=3$ und nicht $8:2=4$.');
 add(7,'F05','Basiswechsel','Teile zwei Logarithmen derselben Basis.','Der Logarithmus des Arguments steht im Zähler, der der Basis unten.','Runde erst nach der Division.');
 add(8,'F08','Exponent bestimmen','Isoliere die Potenz durch Division.','Logarithmiere beide Seiten und löse dann nach x auf.','Bei einer Basis unter 1 ist ihr Logarithmus negativ.');
 add(8,'G07','Zeit bis zum Ziel','Kann der Bestand den Zielwert erreichen?','Ziehe die Verschiebung ab, teile durch a und logarithmiere.','Ein negativer Zeitpunkt liegt vor dem Start.');
@@ -2601,20 +2601,20 @@ add(5,"E06","Asymptote und zwei Punkte","Lies die Verschiebung an der Asymptote 
 add(5,"E07","Vorfaktor und Verschiebung","Setze beide Punkte ein.","Subtrahiere die Gleichungen, um die Verschiebung zu eliminieren.","Der Wert an der Stelle null ist die Summe aus Vorfaktor und Verschiebung.");
 add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor?","Setze den bisherigen Zeitpunkt ein und nutze den Wert als neuen Anfangswert.","Der Faktor pro Zeiteinheit bleibt gleich.");
 add(7,"F06","Logarithmengesetze","Vergleiche zuerst die Basen.","Bei gleicher Basis wird eine Summe von Logarithmen zum Logarithmus eines Produkts, eine Differenz zum Logarithmus eines Quotienten.","Die Argumente müssen positiv sein.",3);
-add(8,'F07','Basen angleichen','Welche Zahl steckt in beiden Basen?','Vergleiche dann die Exponenten und löse die lineare Gleichung.','Achte beim Potenzieren auf die Klammern.');
-add(8,'F09','Nullstelle berechnen','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz und bestimme den Exponenten.','Eine positive Basis liefert nur positive Potenzwerte.',3);
+add(8,'F07','Basen angleichen','Welche Zahl steckt in beiden Basen?','Vergleiche dann die Exponenten und löse die lineare Gleichung.','Der ganze Exponent gehört in Klammern: $4^{x+1}=2^{2(x+1)}$ und nicht $2^{2x+1}$.');
+add(8,'F09','Nullstelle berechnen','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz und bestimme den Exponenten.','Teile zuerst durch den Vorfaktor. Du darfst ihn nicht mit der Basis multiplizieren: $4\\cdot 3^x$ ist nicht $12^x$.',3);
 add(8,"F10","Lösbarkeit prüfen","Isoliere die Potenz.","Prüfe, ob die rechte Seite positiv ist.","Auch null ist als Potenzwert ausgeschlossen.");
 add(8,"F11","Potenzprodukte und Quotienten","Bringe alles auf dieselbe Basis.","Addiere beim Multiplizieren die Exponenten, beim Dividieren subtrahiere sie.","Bei einer Differenz gehören Klammern um den zweiten Exponenten.");
 add(8,"F12","Exponentialpotenz ausklammern","Suche die gemeinsame Potenz.","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Teile erst danach durch den Klammerwert.");
 add(8,"F13","Substitution","Entdecke das Quadrat einer Potenz.","Ersetze die Potenz durch u und nutze die pq-Formel. Löse danach für jeden positiven Wert von u nach x auf.","Negative Werte für u entfallen.",3);
 add(8,"F14","Verschiedene Basen","Teile durch eine der Potenzen.","Fasse den Quotienten als eine Potenz zusammen und bestimme den Exponenten.","Teile auch die Vorfaktoren.",6);
 add(2,"G03","Modell aus der Periodendauer","Wie viele Perioden sind vergangen?","Teile die Zeit durch die Dauer einer Periode. Nutze das Ergebnis als Exponenten von zwei oder einem Halb.","Zeit und Periodendauer brauchen dieselbe Einheit.",4);
-add(7,"G04","Verdopplungszeit berechnen","Bilde den Wachstumsfaktor.","Setze die Potenz gleich zwei und bestimme die Zeit mit dem Logarithmus.","Der Anfangswert kürzt sich heraus.",4);
-add(7,"G05","Halbwertszeit berechnen","Wie viel bleibt pro Schritt übrig?","Setze die Potenz gleich einem Halb und löse mit dem Logarithmus.","Der Faktor ist eins minus Verlustrate.",4);
+add(7,'G04','Verdopplungszeit berechnen','Mit welcher Zahl wird der Bestand in dem angegebenen Zeitraum multipliziert?','Setze die Potenz gleich zwei und bestimme die Zeit mit dem Logarithmus.','Bei $50\\,\\%$ Zunahme pro Stunde dauert es keine $2$ Stunden bis zum Doppelten, denn auch der Zuwachs wird jede Stunde größer.',4);
+add(7,'G05','Halbwertszeit berechnen','Welcher Anteil ist nach dem angegebenen Zeitraum noch übrig?','Setze die Potenz gleich einem Halb und löse mit dem Logarithmus.','Bei $10\\,\\%$ Abnahme pro Stunde dauert es mehr als $5$ Stunden bis zur Hälfte, denn die $10\\,\\%$ beziehen sich immer auf den neuen, kleineren Wert.',4);
 add(2,"G06","Rate aus der Periodendauer","Welcher Faktor gilt für eine ganze Periode?","Ziehe die Wurzel mit der Periodendauer als Wurzelexponenten. Ziehe dann eins ab.","Gib die relative Änderung in Prozent an.",4);
 add(7,"G08","Alter aus Restanteil","Wandle den Prozentwert in einen Anteil um.","Bestimme die Anzahl der Halbwertszeiten und multipliziere mit der Dauer einer Periode.","Nutze den Restanteil und nicht den verlorenen Anteil.",4);
 add(8,"G10","Zwei Wachstumsmodelle","Wann sind beide Bestände gleich?","Setze die Terme gleich und teile die Potenzen. Bestimme Zeit und gemeinsamen Bestand.","Prüfe das Ergebnis in beiden Modellen.",6);
-add(3,"G11","Linear und exponentiell vergleichen","Welche Größe bleibt pro Schritt gleich?","Stelle beide Terme auf und vergleiche ihre Werte zum selben Zeitpunkt.","Ein fester Zuwachs ist kein fester Faktor.",5);
+add(3,'G11','Linear und exponentiell vergleichen','Welche Kultur wächst linear, welche exponentiell?','Stelle beide Terme auf und vergleiche ihre Werte zum selben Zeitpunkt.','$50\\,\\%$ Zunahme bedeuten den Wachstumsfaktor $1{,}5$ und nicht $0{,}5$.',5);
 add(3,"G12","Schnitt mit einer Geraden","Suche alle Kreuzungen im Bild.","Lies jeweils beide Koordinaten ab und prüfe sie mit den Termen.","Beachte den dargestellten Ausschnitt.",5);
 add(7,"H01","Umkehrfunktion bestimmen","Vertausche Eingabe und Ausgabe.","Isoliere die Potenz und nutze den Logarithmus zur Basis der Funktion.","Das Argument des Logarithmus muss positiv sein.",7);
 add(7,"H02","Umkehrgraph zeichnen","Markiere die Gerade mit Steigung eins durch den Ursprung.","Vertausche bei jedem Punkt die beiden Koordinaten und verbinde die Bildpunkte zu einer Kurve.","Aus der waagerechten Asymptote wird eine senkrechte.",7);
@@ -2646,20 +2646,95 @@ const ZEIT={
   C04:({q})=>({q:q.replace(/Prüfe die Werte für (.*?) und berichtige sie, falls nötig\./,'Gehören die folgenden Werte für $1 zu dieser Funktion? Berichtige sie, falls nötig.')}),
   I02:({q})=>({q:'Die Tabelle zeigt einen Bestand, der exponentiell wächst. '+q}),
   A09({q,sol,giv:{b,n}}){
-    const v=100*(b**n-1),r=cents(v);
+    const v=100*(b**n-1),r=cents(v),u=Math.abs(v-r)>1e-9?'\\approx ':'=';
     return {q:q.replace('in jedem Schritt','jedes Jahr').replace(' Schritten ',' Jahren '),
-      sol:[...sol,`Der Bestand hat in ${n} Jahren um ${Math.abs(v-r)>1e-9?'rund ':''}${pct(Math.abs(r))} ${v>0?'zugenommen':'abgenommen'}.`]};
+      sol:[sol[0],M(exp(b,n)+u+N(1+r/100)),M(N(1+r/100)+'-1='+N(r/100)),`Der Bestand hat in ${n} Jahren um ${Math.abs(v-r)>1e-9?'rund ':''}${pct(Math.abs(r))} ${v>0?'zugenommen':'abgenommen'}.`]};
   },
   B04({q,sol,giv:{period}}){
     if(period>1)return {};
     return {q:q.replace('Die Größe einer Fläche in m² wird durch ','Die Funktion ').replace(' beschrieben. Ein Schritt dauert 1 Jahr.',' gibt die Größe einer Fläche in m² nach $x$ Jahren an.'),sol:[sol[0],sol[1].replace('pro Schritt','pro Jahr')]};
   },
-  B02:({q,sol,giv:{period}})=>period>1?{}:{q:q.replace('Ein Schritt ist ein Jahr.','Dabei ist $x$ die Zeit in Jahren.'),sol:sol.map(z=>z.replace('Ein Schritt entspricht 1 Jahr.','$x$ ist die Zeit in Jahren.'))},
+  B02:({typ,q,sol,giv:{a,year,period}})=>({
+    q:(typ==='B02'?q.replace('Eine Fläche ist','Ein Algenteppich auf einem See ist').replace(' Sie wird',' Er wird'):q.replace('Eine Fläche ist','Ein Schneefeld in den Bergen ist').replace(' Sie wird',' Es wird')).replace('Ein Schritt ist ein Jahr.','Dabei ist $x$ die Zeit in Jahren.'),
+    sol:[`Im Jahr ${year} ist $x=0$, der Anfangswert ist ${M('a='+a)}.`,period>1?`$x$ zählt Zeitabschnitte von je ${period} Jahren.`:'$x$ ist die Zeit in Jahren.',...sol.slice(2)]}),
   B09({giv:{a,b,n}}){
     const [eins,mehr,was]=b>1?[['Stunde','Stunden','Eine Bakterienkultur wiegt'],['Tag','Tage','Eine Algenmenge wiegt'],['Woche','Wochen','Eine Pilzkultur wiegt']][a/100%3]:[['Stunde','Stunden','Von einem Wirkstoff sind im Körper'],['Tag','Tage','Von einem radioaktiven Stoff sind in einer Probe'],['Minute','Minuten','Von einem Stoff sind in einer Lösung']][a/100%3];
     const ende=N(a*b**n),jede=eins==='Tag'?'jeden Tag':'jede '+eins,nach=n+' '+(eins==='Tag'?'Tagen':mehr);
     return {q:`${was} zu Beginn ${a} mg. Nach ${nach} sind es ${M(ende)} mg. Die Masse ändert sich ${jede} um denselben Prozentsatz. Um wie viel Prozent nimmt sie pro ${eins} zu oder ab?`,
       sol:[M(a+mul+'b^'+n+'='+ende),M('b^'+n+'=\\frac{'+ende+'}{'+a+'}='+N(b**n)),M('b=\\sqrt'+(n===2?'':'['+n+']')+'{'+N(b**n)+'}='+N(b)),M(N(b)+'-1='+N(b-1)),`Die Masse nimmt pro ${eins} um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}.`]};
+  },
+  /* Vorprüfung vom 24.12.2026: ganze Sätze, sinnvolle Situationen, das Einsetzen und jede Umformung als eigene Zeile */
+  A02:({giv:{b}})=>({sol:[pct(Math.abs(100*(b-1)))+' als Dezimalzahl: '+num(Math.abs(b-1)),M('b=1'+sign(b-1)+'='+N(b))]}),
+  A03:({giv:{b}})=>({q:`Der Wachstumsfaktor eines Bestands ist ${M('b='+N(b))}. Um wie viel Prozent nimmt der Bestand zu oder ab?`,
+    sol:[M(N(b)+'-1='+N(b-1)),M(N(b-1)+mul+'100='+N(100*(b-1))),`Der Bestand nimmt um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}.`]}),
+  A06({ans,table:{ys}}){
+    const D=ys.slice(1).map((v,i)=>v-ys[i]),Q=ys.slice(1).map((v,i)=>calc('\\frac{'+N(v)+'}{'+N(ys[i])+'}',v/ys[i])),und=l=>l.slice(0,-1).join(', ')+' und '+l.at(-1);
+    return {q:'Ändern sich die $y$-Werte in der Wertetabelle linear, exponentiell oder keines von beiden? Begründe.',
+      sol:ans?['Differenzen: '+und(D.map(num))+'. Sie sind verschieden.','Quotienten:',...Q,ans===1?'Die Quotienten sind gleich. Die Werte ändern sich exponentiell.':'Auch die Quotienten sind verschieden. Die Werte ändern sich weder linear noch exponentiell.']
+        :['Differenzen: '+und(D.map(num)),'Die Differenzen sind gleich. Die Werte ändern sich linear.']};
+  },
+  B05({sol,ans,giv:{a,b,n}}){
+    const v=cents(ans),nach=n+(n===1?' Tag':' Tagen');
+    return {q:(b>1?`Eine Bakterienkultur wiegt zu Beginn ${a} mg. Ihre Masse`:`Von einem radioaktiven Stoff sind in einer Probe zu Beginn ${a} mg. Die Masse`)+` nimmt jeden Tag um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}. Wie viel Milligramm sind es nach ${nach}?`,
+      sol:[sol[0],sol[1],sol[2].replace(/ ml$/,' mg'),`Nach ${nach} sind es ${Math.abs(v-ans)>1e-9?'rund ':''}${num(v)} mg.`]};
+  },
+  B08({q,sol,giv:{a,b,n}}){
+    const y=N(round(a*b**n)),p=N(round(b**n));
+    return {q:q.replace('Die Wassermenge in einem Becken',b>1?'Die Algenmenge in einem Teich':'Die Menge eines Schadstoffs in einem Teich').replace('Liter.','Kilogramm.').replace('Liter waren','Kilogramm waren'),
+      sol:[sol[0],M(y+'=a'+mul+exp(b,n)),...n>1?[M(y+'=a'+mul+p+durch(b**n))]:[mit(M(y+'=a'+mul+p),durch(b))],M(a+'=a'),`Zu Beginn waren es ${num(a)} kg.`].filter((z,i,l)=>i!==1||n>1)};
+  },
+  C05({l,q,graph,giv:{n},ans}){
+    const y=num(ans[1]),auf=graph.points[1][1]>graph.points[0][1],[was,E,ein,mehr]=auf?['wie viele Gramm Algen in einem Aquarium sind','g','Tag','Tagen']:['wie viele Milligramm eines Wirkstoffs im Körper sind','mg','Stunde','Stunden'],W=auf?'Gramm':'Milligramm',sind=ans[1]===1?'ist':'sind';
+    const nach=n+' '+(n===1?ein:mehr),vor=`Die Punkte zeigen, ${was}. Dabei ist $x$ die Zeit in ${mehr}. `,P=point(...ans);
+    return /^Lies/.test(q)?{q:vor+(n?`Wie viele ${W} sind es nach ${nach}?`:`Wie viele ${W} sind es zu Beginn?`),sol:[`Gegeben ist der $x$-Wert ${num(n)}. Dort liegt der Punkt ${P}.`,`${n?'Nach '+nach:'Zu Beginn'} ${sind} es ${y} ${E}.`]}
+      :{q:vor+`Nach wie vielen ${mehr} ${sind} es ${y} ${E}?`,sol:[`Gegeben ist der $y$-Wert ${y}. Auf dieser Höhe liegt der Punkt ${P}.`,`${n?'Nach '+nach:'Zu Beginn, also nach 0 '+mehr+','} ${sind} es ${y} ${E}.`]};
+  },
+  E02({graph,giv:{a,b}}){
+    const [[,u],[x,v]]=graph.points,h=x>1;
+    return {sol:[`Abgelesen: ${point(0,u)} und ${point(x,v)}`,M('a='+N(a)),mit(M('b'+(h?'^2':'')+'=\\frac{'+N(v)+'}{'+N(u)+'}='+N(b**x)),h?wurzel(2):''),...h?[M('b=\\sqrt{'+N(b*b)+'}='+N(b))]:[],M(term(a,b))]};
+  },
+  E04({giv:{a,b,c,j,h}}){
+    const f=x=>round(a*b**x+c),u=round(f(j)-c),v=round(f(j+h)-c),minus=c<0?'-('+N(c)+')':'-'+N(c),ab=x=>M(N(f(x))+minus+'='+N(round(f(x)-c)));
+    return {sol:[...c?[`Ziehe von beiden $y$-Werten ${num(c)} ab:`,ab(j),ab(j+h)]:[],mit(M('b'+(h===2?'^2':'')+'=\\frac{'+N(v)+'}{'+N(u)+'}='+N(b**h)),h===2?wurzel(2):''),...h===2?[M('b=\\sqrt{'+N(b*b)+'}='+N(b))]:[],
+      ...j?[`Setze $b$ und ${point(1,f(1),'P')} ein:`,...c?[M(N(f(1))+'=a'+mul+N(b)+sign(c)+weg(c))]:[],M(N(u)+'=a'+mul+N(b)+durch(b)),M(N(a)+'=a')]:[point(0,f(0),'P')+' liegt auf der y-Achse, also ist '+M('a='+N(a))+'.'],
+      M(term(a,b,c)),'Probe mit $Q$:',powLine(a,b,j+h,c)]};
+  },
+  F02:({q,sol,giv:{limit,a,b},ans:[u,v]})=>({sol:[sol[0],sol[1],`${num(limit)} liegt zwischen ${num(Math.min(a*b**u,a*b**v))} und ${num(Math.max(a*b**u,a*b**v))}.`,'Die Lösung liegt zwischen '+num(u)+' und '+num(v)+': '+sol[2]]}),
+  G09({q,ans,giv:{a,b,limit}}){
+    const [,wort,L]=/zum ersten Mal (\S+(?: als)?) (\$[^$]+\$) Liter/.exec(q),auf=b>1,E=auf?'g':'mg',ein=auf?'Tag':'Stunde',mehr=auf?'Tagen':'Stunden',f=x=>round(a*b**x);
+    const zeichen={'mehr als':'>','mindestens':'\\ge ','weniger als':'<','höchstens':'\\le '}[wort],kein={'mehr als':'nicht mehr als','mindestens':'weniger als','weniger als':'nicht weniger als','höchstens':'mehr als'}[wort];
+    return {q:(auf?`In einem Aquarium sind zu Beginn ${a} g Algen. Die Masse nimmt jeden Tag um `:`Von einem Wirkstoff sind zu Beginn ${a} mg im Körper. Die Menge nimmt jede Stunde um `)+pct(Math.abs(100*(b-1)))+(auf?' zu':' ab')+`. Nach wie vielen ganzen ${mehr} sind es zum ersten Mal ${wort} ${L} ${E}? Beginne mit $x=0$.`,
+      sol:[M(term(a,b)),'Gesucht ist die erste Zahl $x$ mit '+M('f(x)'+zeichen+N(limit))+'.',...ans?[powLine(a,b,ans-1)+' '+E+', das ist noch '+kein+' '+L+' '+E+'.']:[],powLine(a,b,ans)+' '+E,
+        ans?`Nach ${ans} ${ans===1?ein:mehr} sind es zum ersten Mal ${wort} ${L} ${E}.`:`Schon zu Beginn sind es ${wort} ${L} ${E}, also bei $x=0$.`]};
+  },
+  G01({q,graph,giv:{T,j}}){
+    const [u,v]=[j/T,j/T+1].map(i=>graph.points[i]),ab=v[1]<u[1],h=T===1?' Stunde':' Stunden';
+    return {sol:[`Bei ${M('x='+j)} beträgt der Bestand ${num(u[1])}.`,`${ab?'Die Hälfte':'Das Doppelte'} davon ist ${num(v[1])}. Dieser Bestand ist bei ${M('x='+(j+T))} erreicht.`,M((j+T)+'-'+j+'='+T),`Die ${ab?'Halbwertszeit':'Verdopplungszeit'} beträgt ${num(T)}${h}.`]};
+  },
+  G02:({q,sol,ans,giv:{b}})=>({sol:[...sol,`Nach ${/nach (\d+ \S+?)(?: noch|\?)/.exec(q)[1]} ${b>1?'wiegt die Kultur '+num(ans)+' mg':'sind noch '+num(ans)+' mg übrig'}.`]}),
+  D01({giv:{a,b,c}}){
+    const auf=(b>1)===(a>0);
+    return {q:TT.gegeben(M(term(a,b,c))+'. Ist die Funktion streng steigend oder streng fallend? Begründe.'),
+      sol:[(b>1?M('b='+N(b))+' ist größer als $1$':M('b='+N(b))+' liegt zwischen $0$ und $1$')+', deshalb '+(b>1?'steigt ':'fällt ')+M(exp(b,'x'))+'.',M('a='+N(a))+(a>0?' ist positiv, deshalb bleibt die Richtung gleich.':' ist negativ, deshalb kehrt sich die Richtung um.'),'Die Funktion ist streng '+(auf?'steigend.':'fallend.')]};
+  },
+  D03({giv:{a,b,c}}){
+    const [nah,fern]=b>1?['-','+']:['+','-'];
+    return {q:TT.gegeben(M(term(a,b,c))+'. Bestimme die Asymptote. Beschreibe, wie sich der Graph für $x\\to -\\infty$ und für $x\\to +\\infty$ verhält.'),
+      sol:['Die Asymptote ist '+M('y='+c)+'.','Für '+M('x\\to '+nah+'\\infty')+' nähert sich der Graph von '+(a>0?'oben':'unten')+' der Asymptote.','Für '+M('x\\to '+fern+'\\infty')+(a>0?' werden die $y$-Werte beliebig groß.':' werden die $y$-Werte beliebig klein.')]};
+  },
+  D04:({giv:{a,b,c}})=>({sol:[M('f(0)='+lead(a)+exp(b,0)+sign(c)),M('='+(Math.abs(a)===1?N(a):N(a)+mul+'1')+sign(c)+(Math.abs(a)===1&&!c?'':'='+N(a+c))),'Der Schnittpunkt mit der y-Achse ist '+point(0,a+c,'S_y')+'.']}),
+  F03:({q,sol,ans,giv:{target}})=>({sol:[sol[0].replace(', der Exponent ',', der Exponent ist ').replace(/\.$/,', das Ergebnis der Potenz ist '+num(target)+'.'),sol[1]]}),
+  F07:({q})=>({q:q.replace('Löse durch Basisangleichung.','Löse die Gleichung. Schreibe dazu beide Seiten als Potenzen mit derselben Basis.')}),
+  G05:({q,sol,typ,giv})=>({q:q.replace(/verliert er (.*?) seines Wertes\./,'nimmt er um $1 ab.'),sol:sol.flatMap(z=>{
+    const m=/^Denn \$(.+?)\^\{(.+?)\}=(.+)\$\.$/.exec(z);z=z.replace(/^Faktor für/,'Wachstumsfaktor für');if(!m)return [z];
+    const h=+/je (\d+) h/.exec(sol.join())[1],x=+m[2].replace('{,}','.');
+    return [M('\\log_{'+m[1]+'}('+m[3]+')='+m[2])+', denn '+M(m[1]+'^{'+m[2]+'}='+m[3]),...h>1?[M('t='+h+mul+m[2]+'='+N(h*x))]:[]];
+  })}),
+  /* Bei jeder zweiten Aufgabe ist nach der gefragten Zeit noch die lineare Kultur schwerer, sonst stünde die Antwort schon fest. */
+  G11({l,giv}){
+    const {a}=giv,t=l+2,n=a/8%2?[3,4,5][l]*a/4:giv.n,L=a+n*t,E=a*1.5**t,A=L>E?'A':'B';
+    return {q:`Zwei Bakterienkulturen A und B wiegen zu Beginn je ${a} mg. Kultur A nimmt jeden Tag um ${n} mg zu, Kultur B jeden Tag um 50 %. Stelle für Kultur A die Funktion $f$ und für Kultur B die Funktion $g$ auf. Welche Kultur wiegt nach ${t} Tagen mehr?`,
+      giv:{...giv,n},ans:[L,E],sol:[M('f(x)='+n+'x+'+a),M(term(a,1.5).replace('f(','g(')),M('f('+t+')='+n+mul+t+'+'+a+'='+L)+' mg',calc('g('+t+')='+a+mul+exp(1.5,t),E)+' mg',`Nach ${t} Tagen wiegt Kultur ${A} mehr.`]};
   },
   /* Dezimalzahl im Exponenten erst als Bruch, dann als Wurzel */
   C06({sol,giv:{b,n}}){
@@ -2668,7 +2743,7 @@ const ZEIT={
     return {sol:[M(exp(b,N(n))+'='+(n<0?'\\frac{1}{'+h+'}=\\frac{1}{'+u+'}='+(b===9?'\\frac{1}{3}':N(b**n)):h+'='+u+'='+N(b**n))),sol[1]]};
   }
 };
-ZEIT.B03=ZEIT.B02;
+ZEIT.B03=ZEIT.B02;ZEIT.G04=ZEIT.G05;
 /* Umformungsschritt rechts neben jeder Gleichung (Paul, 23.12.2026), je Zeile eine Umformung */
 const strich=s=>'\\quad | '+s,weg=v=>strich((v>0?'-':'+')+N(Math.abs(v))),wurzel=n=>strich('\\sqrt'+(n===2?'':'['+n+']')+'{\\phantom{x}}'),lg=b=>strich('\\log_{'+N(b)+'}'),durch=v=>strich(':'+(v<0?'('+N(v)+')':N(v)));
 const mit=(z,s)=>z.replace(/\$([^$]*)$/,(_,r)=>s+'$'+r);   // Strich ans Ende der letzten Formel
@@ -2680,9 +2755,8 @@ const WEG={
   F07:({sol,giv:{c,z}})=>({sol:[sol[0],mit(sol[1],durch(2)),M('x'+sign(c)+'='+z+weg(c)),sol[2]]}),
   F09:({sol,ans,giv:{n,m,k,c,z},typ})=>({sol:[...nullZeilen(n,m,-n*(typ==='F10'&&c<0?(k%2?0:-(m**z)):m**z),ans!==null),sol[2]]}),
   D05:({sol,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c),sol.at(-1)]}),
-  B08:({sol,giv:{b,n}})=>({sol:[sol[0],mit(sol[1],strich(':'+exp(b,n))),...sol.slice(2)]}),
   B09:({sol,giv:{a,n}})=>({sol:[mit(sol[0],durch(a)),mit(sol[1],wurzel(n)),...sol.slice(2)]}),
-  B01:mitWurzel,E02:mitWurzel,E04:mitWurzel,
+  B01:mitWurzel,
   F12:({sol,l,giv:{m}})=>({sol:[mit(sol[0],durch(m**(l+1)+1)),mit(sol[1],lg(m)),sol[2]]}),
   H04:({sol,giv:{c}})=>({sol:[sol[0],mit(sol[0],weg(c)),...sol.slice(1)].slice(1)})
 };
@@ -3496,7 +3570,7 @@ function auswahl(areas){
    Stehen alle Typen eines Bereichs schon als Knopf da, entfällt „Genauer auswählen“. */
 function gruppenWahl(gruppen){
   const b=block(),one=single(),alle=gruppen.flatMap(g=>g.knoepfe.map(k=>k[0]));
-  const an=alle.includes(st.choice)?st.choice:b;
+  const an=st.wahl?-1:alle.includes(st.choice)?st.choice:b;      // eigene Auswahl: kein Knopf ist gewählt
   $('sB').innerHTML=gruppen.map((g,i)=>(g.titel?`<h4 id="hB${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sB${i}" role="group" ${g.titel?`aria-labelledby="hB${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
   gruppen.forEach((g,i)=>{
     seg('sB'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===an),j=>{delete st.wahl;st.choice=g.knoepfe[j][0];regen()});
@@ -3513,29 +3587,29 @@ var KASTEN = {
   A03: ['Ziehe $1$ vom Wachstumsfaktor ab und multipliziere mit $100$. Das ist die Änderung in Prozent.', 'Wachstumsfaktor über $1$: Zunahme. Wachstumsfaktor unter $1$: Abnahme.'],
   A04: ['„Um $20\\,\\%$ steigen“ heißt mal $1{,}2$. „Auf $20\\,\\%$ sinken“ heißt mal $0{,}2$.', 'Bei „um“ rechnest du von $100\\,\\%$ aus, bei „auf“ steht der Anteil schon da.'],
   A05: d => ['Kommt immer derselbe Betrag dazu, ist es linear. Ist es immer derselbe Anteil vom aktuellen Wert, ist es exponentiell.', ...(d === 2 ? ['Achte darauf, wovon die Prozente berechnet werden: Vom ursprünglichen Umfang ist es jeden Tag gleich viel, vom aktuellen Umfang jeden Tag mehr.'] : [])],
-  A06: ['Immer dieselbe Differenz: linear. Immer derselbe Quotient: exponentiell.', 'Prüfe alle Schritte in der Tabelle, nicht nur den ersten.'],
+  A06: ['Ist die Differenz $y_2-y_1$ immer gleich, ist es linear. Ist der Quotient $\\dfrac{y_2}{y_1}$ immer gleich, ist es exponentiell.', 'Prüfe alle Schritte in der Wertetabelle, nicht nur den ersten.'],
   A07: ['Rechne vom ersten Wert aus: $f(x)=a\\cdot b^x$. Vergleiche jeden Wert mit der Tabelle.'],
   A08: ['Nächster Wert: alter Wert mal $b$. Direkter Term: Startwert mal $b$ hoch Anzahl der Runden.', 'Zähle die Runden ab dem Start.'],
   A09: ['Berechne den Wachstumsfaktor $b$ für ein Jahr. Nach $3$ Jahren ist der gesamte Wachstumsfaktor $b^3$.', 'Ziehe davon $1$ ab und multipliziere mit $100$. Prozentsätze darfst du nicht einfach addieren.'],
   A10: ['Rechne jede Zeile nach. Der zweite Zuwachs bezieht sich auf den neuen Wert, nicht auf den Anfang.', 'Verbessere ab der ersten falschen Zeile.'],
   B01: d => ['Teile einen Wert durch den vorigen, das ist $b$. Weiter rechts: mal $b$. Weiter links: durch $b$.', ...(d === 2 ? ['Fehlt ein Wert dazwischen, bekommst du $b^2$. Ziehe dann die Wurzel.'] : [])],
-  B02: ['$a$ ist der Wert am Anfang. $b=1+\\frac{p}{100}$ bei $p\\,\\%$ Zunahme.', 'Schreibe die Prozentzahl als Dezimalzahl. Setze dann $a$ und $b$ in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
-  B03: ['$a$ ist der Wert am Anfang. $b=1-\\frac{p}{100}$ bei $p\\,\\%$ Abnahme.', 'Schreibe die Prozentzahl als Dezimalzahl. Setze dann $a$ und $b$ in $f(x)=a\\cdot b^x$ ein und schreibe dazu, wofür $x$ steht.'],
+  B02: d => ['Schreibe die Prozentzahl als Dezimalzahl und addiere sie zu $1$. Bei $5\\,\\%$ Zunahme ist $b=1+0{,}05=1{,}05$.', 'Setze $b$ und den Anfangswert $a$ in $f(x)=a\\cdot b^x$ ein.', ...(d ? ['Schreibe dazu, wofür $x$ steht' + (d === 2 ? '. Bei „alle $5$ Jahre“ zählt $x$ Zeitabschnitte von je $5$ Jahren.' : ', zum Beispiel für die Zeit in Jahren.')] : [])],
+  B03: d => ['Schreibe die Prozentzahl als Dezimalzahl und ziehe sie von $1$ ab. Bei $5\\,\\%$ Abnahme ist $b=1-0{,}05=0{,}95$.', 'Setze $b$ und den Anfangswert $a$ in $f(x)=a\\cdot b^x$ ein.', ...(d ? ['Schreibe dazu, wofür $x$ steht' + (d === 2 ? '. Bei „alle $5$ Jahre“ zählt $x$ Zeitabschnitte von je $5$ Jahren.' : ', zum Beispiel für die Zeit in Jahren.')] : [])],
   B04: d => ['$a$ ist der Wert am Anfang, also bei $x=0$.', '$b$ zeigt die Änderung ' + (d === 2 ? 'je Schritt' : 'pro Jahr') + ': $1{,}2$ heißt $20\\,\\%$ mehr, $0{,}8$ heißt $20\\,\\%$ weniger.'],
   B05: ['Schreibe die Prozentzahl als Dezimalzahl und bestimme damit den Wachstumsfaktor $b$. Setze die Zahl der Tage in den Exponenten: $f(x)=a\\cdot b^x$.'],
   B06: ['Ziehe die Jahreszahlen voneinander ab, das ist $x$. Berechne dann $f(x)=a\\cdot b^x$.', '„Mindestens“ schließt die Zahl mit ein, „mehr als“ nicht.'],
   B07: ['Berechne beide Funktionswerte und ziehe den früheren vom späteren ab.', 'Ein Minus heißt: Es ist weniger geworden.'],
-  B08: ['Gesucht ist $a$. Setze ein und teile den späteren Wert durch $b$ hoch Anzahl der Tage.'],
+  B08: ['Setze den Wachstumsfaktor $b$, die Zeit $x$ und den späteren Wert in $f(x)=a\\cdot b^x$ ein.', 'Rechne die Potenz aus und teile den späteren Wert durch das Ergebnis. Dann hast du den Anfangswert $a$.'],
   B09: ['Setze Anfangswert $a$, Zeit $x$ und Endwert $y$ in $a\\cdot b^x=y$ ein und teile durch $a$: $b^x=\\dfrac{y}{a}$.', 'Ziehe die passende Wurzel, bei $b^3$ also die dritte. Dann hast du den Wachstumsfaktor $b$.', 'Rechne $b-1$ und schreibe das Ergebnis in Prozent. Ein Minus bedeutet Abnahme.'],
   B10: d => d ? ['Wie oft passt die kurze Zeit in die lange? Ziehe diese Wurzel aus dem Faktor.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'] : ['Wie oft passt die kurze Zeit in die lange? Nimm den Faktor hoch diese Zahl.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'],
   C03: ['Trage die Werte als einzelne Punkte ein. Verbinde sie nicht, denn es gibt nur ganze Runden.'],
   C04: ['Multipliziere vom Startwert aus bei jedem Schritt mit $b$ und vergleiche.'],
-  C05: ['Runde gegeben: vom $x$-Wert zum Punkt, dann zur y-Achse. Bestand gegeben: andersherum.'],
+  C05: ['Ist die Zeit gegeben, gehe vom $x$-Wert senkrecht zum Punkt und dann waagerecht zur y-Achse.', 'Ist die Menge gegeben, gehe vom $y$-Wert waagerecht zum Punkt und dann senkrecht zur x-Achse.'],
   E01: d => ['Nimm zwei $y$-Werte, die in der Tabelle nebeneinanderstehen: links $y_1$, rechts $y_2$. Dann ist $b=\\dfrac{y_2}{y_1}$.', d === 2 ? 'Die Stelle $x=0$ fehlt. Bei $x=1$ steht der Wert $a\\cdot b$. Teile ihn durch $b$, dann hast du den Startwert $a$.' : 'Bei $x=0$ steht der Startwert $a$, denn $a\\cdot b^0=a$.', 'Setze $a$ und $b$ in $f(x)=a\\cdot b^x$ ein. Prüfe die Gleichung mit einem weiteren Wert aus der Tabelle.'],
-  E02: d => ['Der Wert auf der y-Achse ist $a$.', d === 2 ? 'Teile den zweiten Wert durch $a$. Es sind zwei Schritte, also ist das $b^2$. Ziehe die Wurzel.' : 'Teile den Wert bei $x=1$ durch $a$. Das ist $b$.', 'Setze beides in $f(x)=a\\cdot b^x$ ein.'],
+  E02: d => ['Lies am Schnittpunkt mit der y-Achse den Wert $a$ ab.', d === 2 ? 'Teile den Wert bei $x=2$ durch $a$. Das ist $b^2$, denn von $x=0$ bis $x=2$ wird zweimal mit $b$ multipliziert. Ziehe die Wurzel.' : 'Teile den Wert bei $x=1$ durch $a$. Das ist $b$.', 'Setze $a$ und $b$ in $f(x)=a\\cdot b^x$ ein.'],
   F01: ['Stelle $f(x)=a\\cdot b^x$ auf und setze statt „$=$“ das passende Zeichen zum Zielwert.', 'Mindestens $\\ge$, mehr als $>$, höchstens $\\le$, weniger als $<$. Ausrechnen musst du nichts.'],
   F02: ['Setze $x=0, 1, 2, \\ldots$ ein, bis der Zielwert zwischen zwei Ergebnissen liegt.', 'Schreibe die beiden Stellen als Ungleichung auf, zum Beispiel $2<x<3$.'],
-  G01: ['Verdopplungszeit: Nach welcher Zeit ist der Wert doppelt so groß? Halbwertszeit: halb so groß?', 'Lies beide Zeitpunkte ab und ziehe sie voneinander ab.'],
+  G01: ['In der Verdopplungszeit verdoppelt sich der Wert, in der Halbwertszeit halbiert er sich.', 'Lies den Bestand am Anfang ab. Suche am Graphen den doppelten oder halben Bestand.', 'Ziehe die beiden $x$-Werte voneinander ab: $x_2-x_1$.'],
   G02: d => ['Teile die Zeit durch die Verdopplungs- oder Halbwertszeit. So oft verdoppelst oder halbierst du.', ...(d === 2 ? ['Rechne vorher Minuten in Stunden um.'] : [])],
   G09: ['Setze $x=0, 1, 2, \\ldots$ ein, bis die Bedingung zum ersten Mal erfüllt ist.', '„Mindestens“ und „höchstens“ schließen die Zahl mit ein, „mehr als“ und „weniger als“ nicht.'],
   C02: ['Bei einer Exponentialfunktion gilt $b>0$ und $b\\ne1$, außerdem $a\\ne0$. Prüfe alle drei.'],
@@ -3544,20 +3618,20 @@ var KASTEN = {
   C08: d => ['Berechne die Werte für $x=-2$ bis $2$. Steht ein Minus im Exponenten, bilde den Kehrwert: $2^{-1}=\\frac12$.', 'Trage die Punkte ein und verbinde sie zu einer glatten Kurve.', 'Die Kurve kommt der Geraden $y=' + (d === 2 ? 'c' : '0') + '$ immer näher, berührt sie aber nie.'],
   D01: d => ['Bei positivem $a$ gilt: $b>1$ steigt, $0<b<1$ fällt.', ...(d === 2 ? ['Bei negativem $a$ ist es umgekehrt. $c$ ändert daran nichts.'] : [])],
   D02: ['Definitionsmenge: Du darfst jede reelle Zahl einsetzen.', 'Wertemenge: Bei $a>0$ liegen alle Werte über der Asymptote $y=c$, bei $a<0$ darunter. Steht kein $c$ da, ist $c=0$.'],
-  D03: ['Die Asymptote ist $y=c$. Steht kein $c$ da, ist es die x-Achse.', 'Bei $b>1$ nähert sich der Graph ihr nach links, bei $0<b<1$ nach rechts. Auf der anderen Seite entfernt er sich.'],
-  D04: ['Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a+c$ übrig.'],
+  D03: d => ['Die Asymptote ist $y=c$. Steht kein $c$ da, ist es die x-Achse mit $y=0$.', 'Bei $b>1$ nähert sich der Graph ihr nach links, bei $0<b<1$ nach rechts. Auf der anderen Seite entfernt er sich.', ...(d === 2 ? ['Bei $a>0$ liegt der Graph über der Asymptote, bei $a<0$ darunter.'] : [])],
+  D04: d => [d ? 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a+c$ übrig.' : 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a$ übrig.'],
   D05: ['Setze den Term gleich null und stelle nach $b^x$ um.', '$b^x$ ist immer positiv. Steht rechts eine positive Zahl, gibt es genau eine Nullstelle, sonst keine.'],
-  E04: d => d === 2 ? ['Ziehe von beiden $y$-Werten zuerst die Asymptote ab: $y_1-c$ und $y_2-c$.', 'Zwischen den Punkten liegen zwei Schritte: $b^2=\\dfrac{y_2-c}{y_1-c}$. Ziehe die Wurzel.', 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x+c$ ein und löse nach $a$ auf.'] :
-    ['Die Punkte liegen einen Schritt auseinander. Teile die $y$-Werte: $b=\\dfrac{y_2}{y_1}$.', d ? 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x$ ein und löse nach $a$ auf.' : 'Der Punkt $P$ liegt auf der y-Achse. Sein $y$-Wert ist $a$.', 'Schreibe die Gleichung auf und prüfe sie mit dem Punkt $Q$.'],
+  E04: d => d === 2 ? ['Ziehe von beiden $y$-Werten zuerst die Asymptote ab: $y_1-c$ und $y_2-c$.', 'Die Stellen haben den Abstand $2$: $b^2=\\dfrac{y_2-c}{y_1-c}$. Ziehe die Wurzel.', 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x+c$ ein und löse nach $a$ auf.'] :
+    ['Die Stellen haben den Abstand $1$. Teile die $y$-Werte: $b=\\dfrac{y_2}{y_1}$.', d ? 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x$ ein und löse nach $a$ auf.' : 'Der Punkt $P$ liegt auf der y-Achse. Sein $y$-Wert ist $a$.', 'Schreibe die Gleichung auf und prüfe sie mit dem Punkt $Q$.'],
   F03: ['$b^x=y$ und $\\log_b(y)=x$ sagen dasselbe. Die Basis $b$ bleibt unten stehen.', 'Der Logarithmus ist der Exponent.'],
-  F04: ['Frage dich: Basis hoch wie viel ergibt die Zahl in der Klammer?', 'Zahlen unter $1$ haben bei einer Basis über $1$ einen negativen Exponenten.'],
+  F04: d => ['Frage dich: Basis hoch wie viel ergibt die Zahl in der Klammer?', 'Zahlen unter $1$ haben bei einer Basis über $1$ einen negativen Exponenten.', ...(d === 2 ? ['Auch $0{,}5$ kann der Exponent sein, denn $49^{0{,}5}=\\sqrt{49}=7$.'] : [])],
   F05: (d, tr) => tr ? ['$\\log_b(y)=\\frac{\\ln(y)}{\\ln(b)}$. Die Zahl in der Klammer steht oben, die Basis unten.', 'Runde erst ganz am Ende.'] : ['$\\log_b(y)=\\frac{\\log_g(y)}{\\log_g(b)}$ mit der neuen Basis $g$. Die Zahl in der Klammer steht oben, die alte Basis unten.', 'Beide Logarithmen gehen dann im Kopf.'],
   F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“'],
   F07: ['Schreibe beide Seiten als Potenzen derselben Zahl, zum Beispiel $4^x=2^{2x}$.', 'Sind die Basen gleich, müssen auch die Exponenten gleich sein. Setze sie gleich und löse die lineare Gleichung.'],
   F09: ['Setze den Term gleich null und stelle nach $b^x$ um.', 'Bestimme dann den Exponenten: Aus $b^x=z$ wird $x=\\log_b(z)$.'],
   G04: ['Der Wert soll sich verdoppeln. Setze also $b^x=2$ mit dem Wachstumsfaktor $b$.', 'Bestimme $x$ mit dem Logarithmus: $x=\\log_b(2)$.', '$x$ zählt die Zeitabschnitte. Multipliziere $x$ mit der Länge eines Zeitabschnitts.'],
   G05: ['Der Wert soll sich halbieren. Setze also $b^x=\\frac12$ mit dem Wachstumsfaktor $b$.', 'Bestimme $x$ mit dem Logarithmus: $x=\\log_b\\left(\\frac12\\right)$.', '$x$ zählt die Zeitabschnitte. Multipliziere $x$ mit der Länge eines Zeitabschnitts.'],
-  G11: ['Stelle beide Terme auf: Beim linearen Wachstum kommt immer derselbe Betrag dazu, beim exponentiellen multiplizierst du immer mit demselben Wachstumsfaktor.', 'Berechne beide Werte zum selben Zeitpunkt und vergleiche sie.'],
+  G11: ['Kommt immer derselbe Betrag $m$ dazu, ist es linear: $f(x)=m\\cdot x+n$. Wird immer mit $b$ multipliziert, ist es exponentiell: $g(x)=a\\cdot b^x$.', 'Setze die Zeit in beide Funktionen ein und vergleiche die Ergebnisse.'],
   G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])]
 };
 if (typeof module !== 'undefined') module.exports = KASTEN;
@@ -4166,6 +4240,7 @@ const ueBereiche=()=>log?[1,2,3,5,7,8]:[1,2,3,4,5],ueTest=null;
      weg, geh(w)                        // gewählter Bereich der Seite: p Übungsblatt, u Übersicht
      ueBereiche()                       // Nummern der Bereiche aus MT.blocks, je Bereich ein Schritt
      ueTest                             // öffnet den kurzen Test, null = gibt es noch nicht
+     aufgabeHTML(t)                     // freiwillig: Aufgabentext als HTML, sonst frage(aufgabentext(t))
      aufgabentext(t), skizzeZu(t, fertig), helpFig(t, fertig), bind(t, element), solHTML, KM, random, controls, build */
 const zufall=()=>Math.floor(Math.random()*1e6);
 /* Zeilen, die nur aus einer Formel bestehen, stehen groß für sich */
@@ -4194,7 +4269,7 @@ function uebersicht(){
   else box.innerHTML='<nav class="te-n" aria-label="Schritte der Übersicht"></nav><div class="ei-k"><span>Schritt '+(ueS+1)+' von '+ueN()+' · '+DIFF[st.d]+'</span></div><h2 tabindex="-1">'+esc(MT.blocks[ueBereiche()[ueS]])+'</h2>'+(ueS?'':'<p>Könntest du diese Aufgaben lösen? Du musst nichts ausrechnen, nur einschätzen.</p>')+
     ueTyp(ueS).map((id,k)=>{
       const b=MT.byId[id],t=T[id]=MT.oneTask(id,st.d,st.tr,ueSeed+997*k);
-      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
+      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
     }).join('')+'<div class="ei-b">'+(ueS?'<button type="button" class="btn o" data-s="'+(ueS-1)+'">Zurück</button>':'')+'<button type="button" class="btn" data-s="'+(ueS+1)+'">'+(ueS===ueN()-1?'Zum Ergebnis':'Weiter')+'</button></div>';
   box.querySelectorAll('.ue-a').forEach(e=>{
     const id=e.dataset.u;MTM.knoepfe(e.querySelector('.mk-z'),{typ:id,d:st.d,titel:MT.byId[id].name},ueNav);

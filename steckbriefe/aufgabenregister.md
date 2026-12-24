@@ -199,15 +199,15 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | F12 | Gemeinsame Exponentialpotenz ausklammern | Umgesetzt · B | Gleichungen lösen → Exponentialpotenz ausklammern |
 | F13 | Substitution zur quadratischen Gleichung | Umgesetzt · B · nur Experte | Gleichungen lösen → Substitution |
 | F14 | Unterschiedliche Basen mit variablen Exponenten | Umgesetzt · B | Gleichungen lösen → Verschiedene Basen |
-| G01 | Verdopplungs- oder Halbwertszeit ablesen | Umgesetzt | Ziel durch Probieren → Periodendauer ablesen |
-| G02 | Mit ganzen Verdopplungen oder Halbierungen rechnen | Umgesetzt | Ziel durch Probieren → Ganze Perioden |
+| G01 | Verdopplungs- oder Halbwertszeit ablesen | Umgesetzt | Ziel durch Probieren → Verdopplungszeit und Halbwertszeit ablesen |
+| G02 | Mit ganzen Verdopplungen oder Halbierungen rechnen | Umgesetzt | Ziel durch Probieren → Mehrmals verdoppeln oder halbieren |
 | G03 | Modell aus einer Verdopplungs- oder Halbwertszeit | Umgesetzt · B | Bestände und Raten → Modell aus der Periodendauer |
 | G04 | Verdopplungszeit aus der Rate | Umgesetzt · B | Logarithmus → Verdopplungszeit berechnen |
 | G05 | Halbwertszeit aus der Verlustrate | Umgesetzt · B | Logarithmus → Halbwertszeit berechnen |
 | G06 | Rate aus Verdopplungs- oder Halbwertszeit | Umgesetzt · B | Bestände und Raten → Rate aus der Periodendauer |
 | G07 | Zeit bis zu einem Zielbestand bestimmen | Umgesetzt | Gleichungen lösen → Zeit bis zum Ziel |
 | G08 | Alter aus einem Restanteil erschließen | Umgesetzt · B | Logarithmus → Alter aus Restanteil |
-| G09 | Ersten ganzen Schritt über oder unter einer Schwelle finden | Umgesetzt | Ziel durch Probieren → Erster ganzer Schritt |
+| G09 | Ersten ganzen Schritt über oder unter einer Schwelle finden | Umgesetzt | Ziel durch Probieren → Ziel zum ersten Mal erreicht |
 | G10 | Zwei exponentielle Modelle gleichsetzen | Umgesetzt · B | Gleichungen lösen → Zwei Wachstumsmodelle |
 | G11 | Lineare und exponentielle Prognose vergleichen | Umgesetzt · B | Tabellen und Graphen → Linear und exponentiell vergleichen |
 | G12 | Schnittpunkte mit einer Geraden grafisch ermitteln | Umgesetzt · B | Tabellen und Graphen → Schnitt mit einer Geraden |
