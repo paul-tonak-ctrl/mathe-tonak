@@ -55,8 +55,8 @@ function ganz(sol){
   let links='',vor='';
   return sol.map(z=>{
     if(z.startsWith('$=')){assert.ok(links,'Rechenkette ohne Anfang: '+z);return '$'+links+z.slice(1)}
-    const l=z.match(/^\$((?:[ftrgwA-Z]'*(?:\([^x=)]*\))?|x_\{?[\d,]+\}?|m|n))=/)?.[1];
-    if(l){assert.notEqual(l,vor,'linke Seite wiederholt: '+z);links=l}vor=l||'';return z});
+    const l=z.match(/^\$((?:[ftrgwA-Z]'*(?:\([^x=)]*\))?|x_\{?[\d;]+\}?|m|n))=/)?.[1];
+    if(l){assert.ok(l!==vor||/;/.test(l),'linke Seite wiederholt: '+z);links=l}vor=l||'';return z});
 }
 /* F = { f, f', f'', f''' }, dazu weitere Namen. Prüft jede Formel der Form name(…)=…=… und die Wörter dahinter */
 function zeilen(t,F){
@@ -79,7 +79,7 @@ function gleichung(sol,D){
     const rein=u.replace(/\\quad.*$/,''),strich=u.match(/\\quad \|(.+)$/)?.[1];let m;
     if(m=rein.match(/^x(?:_\d)?=(.+)$/)){const w=m[1].split('=').map(zahl);assert.ok(w.every(v=>nah(v,w[0])),z);assert.ok(nst.some(x=>nah(x,w[0])),'keine Lösung: '+z);xs.push(w[0])}
     else if(m=u.match(/^p=(-?\d+),\\quad q=(-?\d+)$/)){pq=[+m[1],+m[2]];const g=formeln(sol[i-1])[0].split('=')[1];for(const x of [-1.7,.6,2.9])assert.ok(nah(wert(g,x),x*x+pq[0]*x+pq[1]),'p und q: '+z)}
-    else if(m=rein.match(/^x_\{\d,\d\}=(.+)$/)){
+    else if(m=rein.match(/^x_\{\d;\d\}=(.+)$/)){
       const [a1,a2]=rein.match(/\d/g).map(Number);assert.equal(a2,a1+1,z);if(m[1].includes('{p}'))return;
       const [a,b]=m[1].split('\\pm');assert.ok(nah(zahl(a),-pq[0]/2)&&nah(zahl(b)**2,pq[0]**2/4-pq[1]),z);
     }
@@ -208,7 +208,7 @@ const PRUEF={
     assert.ok(T<=12&&!/undefined/.test(t.q));for(const x of raster)assert.ok((F.r||F.f)(x)>=0,'Bestand oder Rate negativ');
     const EIN=/(Liter|Gäste|Kilowattstunden|Aufrufe|Zentimeter|Menschen|Litern|Prozentpunkte|Meter|Räder) pro (Minute|Stunde|Tag|Woche)/;assert.match(letzte,EIN);
     const zs=[...letzte.matchAll(/\$(-?[\d{},]+)\$/g)].map(m=>zahl(m[1]));
-    if(!d){const s=max(F.r,raster);gleichung(t.sol,x=>x-s);assert.ok(s>0&&s<T);assert.equal(t.sol.at(-2),'$'+s+'$ liegt im Intervall $[0;'+T+']$.');assert.deepEqual(zs,[s,F.r(s)].map(v=>+v.toFixed(6)));return}
+    if(!d){const s=max(F.r,raster),e=t.q.match(/\$r\(x\)=(.*?)\(x-(\d+)\)\^2\+(.+?)\$/);assert.ok(t.sol.some(z=>z==='$r('+s+')='+(e[1]==='-'?'-':e[1]+'\\cdot ')+'('+s+'-'+e[2]+')^2+'+e[3]+'$'),'Einsetzen');assert.ok(/ist der Andrang am größten|am meisten|meisten Aufrufe/.test(letzte),letzte);gleichung(t.sol,x=>x-s);assert.ok(s>0&&s<T);assert.equal(t.sol.at(-2),'$'+s+'$ liegt im Intervall $[0;'+T+']$.');assert.deepEqual(zs,[s,F.r(s)].map(v=>+v.toFixed(6)));return}
     const R=F["f'"],s=gleichung(t.sol,F["f''"])[0],b=x=>Math.abs(R(x)),M=max(b,raster),W=wenden(t,F);assert.equal(W.length,1);assert.ok(s>0&&s<T);proben(t,"f''",[s]);
     for(const x of [0,s,T])assert.ok(t.sol.some(z=>z.startsWith("$f'("+x+')=')),'Rate bei '+x);
     if(d===1){assert.equal(M,s);assert.deepEqual(zs,[s,b(s)]);const auf=/steigt|wächst/.test(letzte);for(const x of raster)assert.ok(auf?R(x)>=-1e-9:R(x)<=1e-9);assert.equal(auf,W[0][1]==='Links-Rechts');assert.ok(t.sol[0].includes(auf?'größte':'kleinste'));return}
@@ -242,6 +242,9 @@ function wenden(t,F){
 }
 const funktionen=f=>{const a=ab(f),b=ab(a);return {f,"f'":a,"f''":b,"f'''":ab(b)}};
 function check(t,d){
+  // pq-Formel: x_{1;2} steht vor der Formel und beim Einsetzen, die Zeile danach beginnt mit = (Paul, 24.12.2026)
+  t.sol.forEach((z,i)=>{if(/^\$x_\{\d;\d\}=-\\frac\{p\}/.test(z)){const n=z.slice(0,9);assert.ok(n.endsWith('=')&&t.sol[i+1].startsWith(n)&&t.sol[i+2].startsWith('$=')&&/^\$x_\d=/.test(t.sol[i+3]),'pq-Formel')}});
+  assert.ok(!/x_\{?\d,|x_1,|(?<!y-)Achsenabschnitt/.test([t.q,...t.sol].join('\n')),'Schreibweise');
   t={...t,sol:ganz(t.sol)};
   if(t.typ==='D04'){const um=s=>s.replace(/\$([^$]+)\$/g,(m,f)=>'$'+f.replace(/(\\[a-z]+)|t/g,(z,b)=>b||'x')+'$');t={...t,q:um(t.q),sol:t.sol.map(um)}}   // t als x lesen
   const q=n=>formeln(t.q).find(z=>z.startsWith(n+'(x)='))?.slice(n.length+4),ft=q('f'),f1=q("f'"),f2=q("f''"),rt=q('r');

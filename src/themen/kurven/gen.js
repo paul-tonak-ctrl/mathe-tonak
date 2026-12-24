@@ -66,9 +66,10 @@ const inIv=(a,b,l,r)=>'${x\\in '+iv(a,b,l,r)+'}$';
 const und=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' und '+l.at(-1);
 
 /* ---- Gleichung 0 = Term lösen, jede Umformung mit Strich. Liefert Zeilen und Lösungen (der Größe nach) ---- */
-const PQ='x_{1,2}=-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2-q}';
+// x_{1;2} steht nur vor der Formel und beim Einsetzen von p und q, danach beginnt jede Zeile mit = (Paul, 24.12.2026)
+const PQ='-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2-q}';
 function pq(b,c,i=1){                                                          // 0 = x² + bx + c mit ganzen Lösungen, i = Nummer der ersten Lösung
-  const h=-b/2,w=h*h-c,r=Math.sqrt(w),n='x_{'+i+(w?','+(i+1):'')+'}',z=[S('p='+b+',\\quad q='+c),S(PQ.replace('x_{1,2}','x_{'+i+','+(i+1)+'}')),S('='+h+'\\pm\\sqrt{'+kl(-h||0)+'^2-'+kl(c)+'}'),S('='+h+'\\pm\\sqrt{'+w+'}')];
+  const h=-b/2,w=h*h-c,r=Math.sqrt(w),n='x_{'+i+';'+(i+1)+'}=',z=[S('p='+b+',\\quad q='+c),S(n+PQ),S(n+h+'\\pm\\sqrt{'+kl(-h||0)+'^2-'+kl(c)+'}'),S('='+h+'\\pm\\sqrt{'+w+'}')];
   return w?{z:[...z,S('x_'+i+'='+h+'-'+r+'='+(h-r)),S('x_'+(i+1)+'='+h+'+'+r+'='+(h+r))],x:[h-r,h+r]}:{z:[...z,S('x_'+i+'='+h)],x:[h]};
 }
 const wurzel=n=>n===2?'\\sqrt{\\ }':'\\sqrt['+n+']{\\ }';
