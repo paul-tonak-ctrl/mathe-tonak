@@ -449,7 +449,7 @@ var MT_THEMEN = {
     { k: '11-12', titel: 'Klasse 11 und 12', bereiche: [
       { titel: 'Analysis', text: 'Ableitungen, Integrale und Exponentialfunktionen', themen: [
         { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel', fertig: true, version: 1, eingefroren: false },
-        { slug: 'kurven',       titel: 'Funktionsuntersuchung', text: 'Ganzrationale Funktionen, Extrem- und Wendepunkte, Monotonie', fertig: false },
+        { id: 11, slug: 'kurven', titel: 'Funktionsuntersuchung', text: 'Extrempunkte, Monotonie, größte und kleinste Werte im Intervall, Wertemenge', fertig: true, version: 1, eingefroren: false },
         { slug: 'integrale',    titel: 'Integralrechnung',      text: 'Stammfunktionen, Flächen, Hauptsatz', fertig: false },
         { slug: 'e-funktion',   titel: 'e-Funktion',            text: 'Ableiten, Untersuchen, Wachstumsmodelle', fertig: false }
       ] },
@@ -709,7 +709,7 @@ return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
      x: { min: 0, max: 2*Math.PI, pi: 2, box: 3 },      // Schritt π/2, ein Schritt = 3 Kästchen, Beschriftung π/2, π, 3π/2 … (π im Zähler)
      y: { min: -1.5, max: 1.5, step: .5, box: 1, every: 2 },   // Schritt 0,5 = 1 Kästchen, nur jede 2. Marke beschriften
      graphs: [{ f: Math.sin, label: 'f', at: [2, 1.1] }],
-     points: [{ x: Math.PI/2, y: 1, label: 'H' }],
+     points: [{ x: Math.PI/2, y: 1, label: 'H' }],          // mark: 'x' = Kreuz, 'o' = leerer Kreis (Punkt gehört nicht dazu)
      lines:  [{ y: -1, dash: true }],                   // auch { x: … } oder { x1, y1, x2, y2 }
      lsg: true                                          // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
    })  ->  { svg, w, h }   (w, h in mm)
@@ -836,7 +836,7 @@ function draw(spec) {
     ro: [12, -10, 'start'], lo: [-12, -10, 'end'], ru: [12, 32, 'start'], lu: [-12, 32, 'end'] };
   for (const p of spec.points || []) {
     const px = X(p.x), py = Y(p.y), c = p.col || col;
-    top += p.mark === 'x' ? `<path d="M${px - 9} ${py - 9}l18 18m0 -18l-18 18" stroke="${c}" stroke-width="4"/>` : `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    top += p.mark === 'x' ? `<path d="M${px - 9} ${py - 9}l18 18m0 -18l-18 18" stroke="${c}" stroke-width="4"/>` : p.mark === 'o' ? `<circle cx="${px}" cy="${py}" r="9" fill="#fff" stroke="${c}" stroke-width="4"/>` : `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
     if (p.label) { const o = OFF[p.pos || 'ro']; top += T(px + o[0], py + o[1], p.label, o[2], { col: c }); }
   }
   for (const t of spec.texts || []) top += T(X(t.x), Y(t.y), t.t, t.anchor || 'start', { it: t.it, col: t.col || col });

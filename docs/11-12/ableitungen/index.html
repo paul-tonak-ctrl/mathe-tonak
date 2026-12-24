@@ -454,7 +454,7 @@ var MT_THEMEN = {
     { k: '11-12', titel: 'Klasse 11 und 12', bereiche: [
       { titel: 'Analysis', text: 'Ableitungen, Integrale und Exponentialfunktionen', themen: [
         { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel', fertig: true, version: 1, eingefroren: false },
-        { slug: 'kurven',       titel: 'Funktionsuntersuchung', text: 'Ganzrationale Funktionen, Extrem- und Wendepunkte, Monotonie', fertig: false },
+        { id: 11, slug: 'kurven', titel: 'Funktionsuntersuchung', text: 'Extrempunkte, Monotonie, größte und kleinste Werte im Intervall, Wertemenge', fertig: true, version: 1, eingefroren: false },
         { slug: 'integrale',    titel: 'Integralrechnung',      text: 'Stammfunktionen, Flächen, Hauptsatz', fertig: false },
         { slug: 'e-funktion',   titel: 'e-Funktion',            text: 'Ableiten, Untersuchen, Wachstumsmodelle', fertig: false }
       ] },
@@ -714,7 +714,7 @@ return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
      x: { min: 0, max: 2*Math.PI, pi: 2, box: 3 },      // Schritt π/2, ein Schritt = 3 Kästchen, Beschriftung π/2, π, 3π/2 … (π im Zähler)
      y: { min: -1.5, max: 1.5, step: .5, box: 1, every: 2 },   // Schritt 0,5 = 1 Kästchen, nur jede 2. Marke beschriften
      graphs: [{ f: Math.sin, label: 'f', at: [2, 1.1] }],
-     points: [{ x: Math.PI/2, y: 1, label: 'H' }],
+     points: [{ x: Math.PI/2, y: 1, label: 'H' }],          // mark: 'x' = Kreuz, 'o' = leerer Kreis (Punkt gehört nicht dazu)
      lines:  [{ y: -1, dash: true }],                   // auch { x: … } oder { x1, y1, x2, y2 }
      lsg: true                                          // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
    })  ->  { svg, w, h }   (w, h in mm)
@@ -841,7 +841,7 @@ function draw(spec) {
     ro: [12, -10, 'start'], lo: [-12, -10, 'end'], ru: [12, 32, 'start'], lu: [-12, 32, 'end'] };
   for (const p of spec.points || []) {
     const px = X(p.x), py = Y(p.y), c = p.col || col;
-    top += p.mark === 'x' ? `<path d="M${px - 9} ${py - 9}l18 18m0 -18l-18 18" stroke="${c}" stroke-width="4"/>` : `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    top += p.mark === 'x' ? `<path d="M${px - 9} ${py - 9}l18 18m0 -18l-18 18" stroke="${c}" stroke-width="4"/>` : p.mark === 'o' ? `<circle cx="${px}" cy="${py}" r="9" fill="#fff" stroke="${c}" stroke-width="4"/>` : `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
     if (p.label) { const o = OFF[p.pos || 'ro']; top += T(px + o[0], py + o[1], p.label, o[2], { col: c }); }
   }
   for (const t of spec.texts || []) top += T(X(t.x), Y(t.y), t.t, t.anchor || 'start', { it: t.it, col: t.col || col });
@@ -2169,6 +2169,12 @@ function produkt(a, b) {
   return { auftrag: 'Löse die Gleichung.', gl: '(x' + vz(-a) + ')\\cdot (x' + vz(-b) + ')=0', z: ['x' + vz(-a) + '=0\\;\\text{ oder }\\;x' + vz(-b) + '=0', 'x_1=' + a + ',\\; x_2=' + b], x: [a, b], wert: function (x) { return (x - a) * (x - b); },
     satz: ['Setze jeden Faktor gleich $0$.', 'Löse beide Gleichungen einzeln.'] };
 }
+/* 0 = x² + px + q mit den ganzen Lösungen m − w und m + w */
+function pqF(m, w) {
+  var p = -2 * m, q = m * m - w * w, gl = 'x^2' + (p ? glied(p).replace(/ /g, '') : '') + vz(q) + '=0';
+  return { auftrag: 'Löse die Gleichung.', gl: gl, z: ['p=' + p + ',\\quad q=' + q, 'x_{1,2}=-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2-q}', 'x_{1,2}=' + m + '\\pm\\sqrt{' + kl(-m) + '^2-' + kl(q) + '}', 'x_{1,2}=' + m + '\\pm\\sqrt{' + w * w + '}', 'x_1=' + (m - w) + ',\\; x_2=' + (m + w)], x: [m - w, m + w], wert: function (x) { return x * x + p * x + q; },
+    satz: ['Lies $p$ und $q$ mit dem Vorzeichen ab. $p$ steht vor $x$, $q$ ist die Zahl ohne $x$.', 'Schreibe die Formel auf.', 'Setze ein. ' + S('-\\frac{p}{2}') + ' ist hier ' + S(m) + '.', 'Rechne die Zahl unter der Wurzel aus.', 'Rechne einmal mit Minus und einmal mit Plus.'] };
+}
 function vorherAusklammern(b) {
   return { auftrag: 'Löse die Gleichung.', gl: 'x^2' + vz(-b) + 'x=0', z: ['x\\cdot (x' + vz(-b) + ')=0', 'x=0\\;\\text{ oder }\\;x' + vz(-b) + '=0', 'x_1=0,\\; x_2=' + b], x: [0, b], wert: function (x) { return x * x - b * x; },
     satz: ['Klammere $x$ aus. Jetzt steht links ein Produkt.', 'Setze jeden Faktor gleich $0$.', 'Löse beide Gleichungen einzeln. Die Lösung $x=0$ gehört dazu.'] };
@@ -2279,6 +2285,8 @@ var KARTEN = {
     bsp: [lin(3, -5, 7)], ueben: function (R) { for (;;) { var a = R.int(2, 6), b = nz(R, 9), x = nz(R, 6), g = lin(a, b, a * x + b); if (Math.abs(a * x + b) < 30) { delete g.satz; return g; } } } },
   quadrat: { titel: 'Gleichung mit x² lösen', blatt: [1, '285557'], kurz: ['Löse zuerst nach $x^2$ auf. Ziehe dann die Wurzel.', 'Es gibt zwei Lösungen, denn $3^2=9$ und $(-3)^2=9$. Steht rechts eine negative Zahl, gibt es keine Lösung.'],
     bsp: [quad(5, -7)], ueben: function (R) { for (;;) { var g = quad(R.int(2, 6), R.int(2, 9)); delete g.satz; return g; } } },
+  pq: { titel: 'pq-Formel', blatt: [1, '571111'], kurz: ['Mit der pq-Formel löst du Gleichungen der Form $x^2+px+q=0$: $x_{1,2}=-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2-q}$.', 'Vor $x^2$ darf keine Zahl mehr stehen. Teile sonst zuerst die ganze Gleichung durch diese Zahl.', 'Ist die Zahl unter der Wurzel negativ, gibt es keine Lösung. Ist sie $0$, gibt es genau eine.'],
+    bsp: [pqF(5, 2)], ueben: function (R) { for (;;) { var m = nz(R, 6), w = R.int(1, 5); if (Math.abs(m) !== w) return ohne(pqF(m, w)); } } },
   nullprodukt: { titel: 'Satz vom Nullprodukt', blatt: [1, '142781'], kurz: ['Ein Produkt ist genau dann $0$, wenn mindestens ein Faktor $0$ ist.', 'Setze deshalb jeden Faktor einzeln gleich $0$. Ausmultiplizieren brauchst du nicht.', 'Steht noch kein Produkt da, hat aber jeder Summand ein $x$? Dann klammere zuerst $x$ aus. Danach hilft der Satz vom Nullprodukt.'],
     bsp: [produkt(-7, 9), vorherAusklammern(12)], ueben: function (R, k) { if (k % 2) { var v = vorherAusklammern(nz(R, 9)); if (Math.abs(v.x[1]) === 1) v = vorherAusklammern(5); delete v.satz; return v; } for (;;) { var a = nz(R, 9), b = nz(R, 9); if (a !== b) { var g = produkt(a, b); delete g.satz; return g; } } } }
 };

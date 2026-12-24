@@ -1,0 +1,63 @@
+/* Bilder zur Funktionsuntersuchung (SVG mit MTK).
+   svg(g): Bild zur Lösung mit den Zahlen der Aufgabe (t.graph). Es erscheint erst am Ende des Rechenwegs.
+   skizze(typ): allgemeine Skizze, die nur die Begriffe zeigt. Sie hat nichts mit den Zahlen der Aufgabe zu tun. */
+const MTB=(()=>{
+const poly=k=>x=>k.reduce((s,c,e)=>s+c*x**e,0),GRUEN='#1d7a3a',ROT='#b8501a',farbe=v=>v>0?GRUEN:ROT;
+const SY=[.5,1,2,5,10,20,50,100];
+/* Rahmen um die x-Werte xs und die y-Werte ys, höchstens 10 Schritte hoch */
+function rahmen(xs,ys,rand=2){
+  const x0=Math.min(-1,Math.floor(Math.min(...xs)-rand)),x1=Math.max(1,Math.ceil(Math.max(...xs)+rand)),hi=Math.max(0,...ys),lo=Math.min(0,...ys),sy=SY.find(s=>(hi-lo)/s<=9)||200;
+  return {x:{min:x0,max:x1,box:x1-x0<=7?2:1},y:{min:Math.floor(lo/sy+1e-9)*sy-sy,max:Math.ceil(hi/sy-1e-9)*sy+sy,step:sy,box:1}};
+}
+const POS={H:'o',T:'u',W:'ro'};
+/* Schrift neben die Stelle, aber nicht auf die y-Achse */
+const frei=(a,b)=>{let m=(a+b)/2,z=m;for(let x=a+.5;x<=b-.5;x+=.25)if(Math.abs(x)>=1.5&&(Math.abs(z)<1.5||Math.abs(x-m)<Math.abs(z-m)))z=x;return z};
+function zeichne(g){
+  const f=g.k&&poly(g.k),P=(g.p||[]).map(([x,y,n])=>({x,y,...(n?{label:n[0],pos:POS[n[0]]}:{})})),O=(g.offen||[]).map(([x,y])=>({x,y,mark:'o'}));
+  if(g.art==='punkte'){
+    const xs=g.p.map(p=>p[0]).concat(g.flach||[]),r=rahmen(xs,xs.map(f).concat(g.p.length<2?[f(xs[0]-1.5),f(xs[0]+1.5)]:[]));
+    return {...r,graphs:[{f},...(g.t||[]).map(([n,m])=>({f:x=>m*x+n,w:6}))],points:P.concat((g.flach||[]).map(x=>({x,y:f(x)})))};
+  }
+  if(g.art==='verlauf'){
+    const r=rahmen(g.p.map(p=>p[0]),g.p.map(p=>p[1]).concat(g.p.length<2?[f(g.p[0][0]-1),f(g.p[0][0]+1)]:[]));
+    return {...r,graphs:g.b.map(([a,b,v])=>({f,from:Math.max(a,r.x.min),to:Math.min(b,r.x.max),col:farbe(v),w:7})),points:P};
+  }
+  if(g.art==='vorzeichen'){
+    const st=g.w.concat(g.flach??[]),A=Math.min(...st),E=Math.max(...st),ys=[];for(let x=A-1;x<=E+1;x+=.25)ys.push(f(x));
+    const r=rahmen(st,ys,3),sy=r.y.step;
+    r.y.min=Math.min(r.y.min,-3*sy);r.y.max=Math.max(r.y.max,3*sy);r.y.name=g.n.replace(/'/g,'′')+'(x)';r.x.box=1;
+    const w=g.n==="f'"?['f steigt','f fällt']:['links','rechts'],T=g.b.map(([a,b,v])=>[Math.max(a,r.x.min),Math.min(b,r.x.max),v]);
+    return {...r,graphs:[{f}],lines:T.map(([a,b,v])=>({x1:a,y1:0,x2:b,y2:0,w:9,col:farbe(v)})),points:st.map(x=>({x,y:0})),
+      texts:T.map(([a,b,v])=>({x:frei(a,b),y:(v>0?-1.9:1.2)*sy,t:w[v>0?0:1],anchor:'middle',col:farbe(v)}))};
+  }
+  if(g.art==='intervall'){
+    const r=rahmen([g.von,g.bis],P.concat(O).map(p=>p.y),1);
+    return {...r,graphs:[{f,from:g.von,to:g.bis,w:6}],points:P.concat(O)};
+  }
+  // Wertemenge: Graph und auf der y-Achse alle Werte, die vorkommen
+  const s=g.p[0][0],ganz=g.teile[0][0]===-Infinity,ends=ganz?[s]:g.teile.flat(),r=rahmen(ends,P.concat(O).map(p=>p.y).concat(ganz?[f(s-2),f(s+2)]:[]),ganz?3:1);
+  return {...r,graphs:g.teile.map(([a,b])=>({f,from:Math.max(a,r.x.min),to:Math.min(b,r.x.max)})),
+    lines:g.w.map(([a,b])=>({x1:0,y1:Math.max(a,r.y.min),x2:0,y2:Math.min(b,r.y.max),w:14,col:GRUEN})),points:P.concat(O)};
+}
+const TEXT={punkte:g=>g.t?'Der Graph mit dem, was du berechnet hast. Die Tangente ist dicker gezeichnet.':g.flach?.length?'Der Graph mit den berechneten Punkten. Der Punkt ohne Namen gehört zur Stelle, die du genauer prüfen musstest.':'Der Graph mit den berechneten Punkten.',
+  verlauf:g=>g.kr?'Grün ist der Graph linksgekrümmt, orange ist er rechtsgekrümmt.':'Grün steigt der Graph, orange fällt er.',
+  vorzeichen:g=>g.n==="f'"?"Das ist der Graph von $f'$. Liegt er über der x-Achse, steigt $f$. Liegt er darunter, fällt $f$.":"Das ist der Graph von $f''$. Liegt er über der x-Achse, ist $f$ linksgekrümmt. Liegt er darunter, ist $f$ rechtsgekrümmt.",
+  intervall:g=>'Der Graph im angegebenen Intervall.'+(g.offen?' Der leere Kreis gehört nicht dazu.':''),
+  menge:g=>'Der grüne Balken auf der y-Achse zeigt die Wertemenge.'+(g.offen?' Der leere Kreis gehört nicht zum Graphen.':'')};
+
+/* ---- Allgemeine Skizzen ohne Zahlen ---- */
+const S3=x=>(x**3-12*x)/8,waag=(x,y,l=1.3)=>({x1:x-l,y1:y,x2:x+l,y2:y,dash:true}),A={x:{min:-5,max:5},y:{min:-4,max:4},skala:false};
+const ALLG={
+  C02:[()=>({...A,graphs:[{f:S3}],lines:[waag(-2,2),waag(2,-2)],points:[{x:-2,y:2},{x:2,y:-2}],texts:[{x:-2,y:2.6,t:'Hochpunkt',anchor:'middle'},{x:2,y:-3.1,t:'Tiefpunkt',anchor:'middle'}]}),
+    'Am Hochpunkt und am Tiefpunkt ist die Tangente waagerecht. Am Hochpunkt steigt der Graph zuerst und fällt danach, am Tiefpunkt ist es umgekehrt.'],
+  C01:[()=>({...A,graphs:[[-5,-2,1],[-2,2,-1],[2,5,1]].map(([from,to,v])=>({f:S3,from,to,col:farbe(v),w:7})),points:[{x:-2,y:2},{x:2,y:-2}],texts:[{x:-3.9,y:.8,t:'steigt',anchor:'end',col:GRUEN},{x:.6,y:.5,t:'fällt',col:ROT},{x:3.9,y:.8,t:'steigt',col:GRUEN}]}),
+    'Gehe von links nach rechts am Graphen entlang. Grün geht es nach oben, orange nach unten.'],
+  C03:[()=>({...A,graphs:[{f:S3,from:-4,to:3}],lines:[-4,3].map(x=>({x1:x,y1:-4,x2:x,y2:4,dash:true})),points:[{x:-4,y:S3(-4)},{x:-2,y:2},{x:2,y:-2},{x:3,y:S3(3)}],texts:[{x:-4.1,y:-3.6,t:'Rand',anchor:'end'},{x:3.1,y:-3.6,t:'Rand'},{x:-2,y:2.6,t:'innen',anchor:'middle'},{x:2,y:-3.1,t:'innen',anchor:'middle'}]}),
+    'Nur der Teil zwischen den gestrichelten Linien zählt. Infrage kommen die Extremstellen innen und die beiden Ränder.'],
+  C04:[()=>({...A,graphs:[{f:x=>x*x/2-2,from:-1.5,to:3}],lines:[{x1:0,y1:-2,x2:0,y2:2.5,w:14,col:GRUEN},{x1:0,y1:2.5,x2:3,y2:2.5,dash:true}],points:[{x:-1.5,y:-.875},{x:0,y:-2},{x:3,y:2.5}],texts:[{x:-.4,y:1.2,t:'Wertemenge',anchor:'end',col:GRUEN}]}),
+    'Der grüne Balken auf der y-Achse zeigt alle y-Werte, die der Graph erreicht. Das ist die Wertemenge.'],
+  /*BEREICH-D*/
+};
+return {text:g=>TEXT[g.art](g),svg:g=>MTK.draw({...zeichne(g),lsg:true}).svg,skizze:typ=>MTK.draw(ALLG[typ][0]()).svg,skizzeText:typ=>'Diese Skizze gehört nicht zu den Zahlen der Aufgabe. '+ALLG[typ][1]};
+})();
+if(typeof module!=='undefined')module.exports=MTB;
