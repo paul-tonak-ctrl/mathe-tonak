@@ -140,10 +140,14 @@ $('anl').onchange=e=>{
 const text=s=>s.split('\n').map(KM).join('<br>');
 /* Haben a) und b) denselben Auftrag, steht er nur einmal über der Aufgabe */
 function auftrag(g){
-  const a=g.items.map(t=>t.q.split('\n')[0]);
+  const a=g.items.map(t=>t.q.split('\n').at(-1));
   return a.every(s=>s===a[0])?a[0]:'';
 }
-const solHTML=lines=>lines.map(l=>'<div><span>'+text(l)+'</span></div>').join('');   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
+/* Zeilen, die mit = beginnen, setzen die Rechnung darüber fort: Die linke Seite bleibt als Lücke stehen.
+   Danach richtet MTC.solHTML = unter = und | unter | aus. */
+const solHTML=lines=>{let links='';return MTC.solHTML(lines.map(l=>{
+  const m=l.match(/^\$([^={]+(?:\{[^={]*\}[^={]*)*)=/);if(m)links=m[1];
+  return l.startsWith('$=')?'$\\phantom{'+links+'}'+l.slice(1):l}),s=>'<span>'+text(s)+'</span>',K)};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /*@include themen/lineare-funktionen/bilder.js*/
 /* Wertetabelle und Bild zur Aufgabe */
 const picture=(t,fertig)=>(t.tab?MTB.tabelle(t.tab,fertig,K):'')+(t.graph?MTB.svg(t.graph,fertig):'');
@@ -164,7 +168,7 @@ function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${t.graph?'<div class="rl">Rechnung</div>':''}${field(80,t.html)}</div>`).join('')}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(0,-a.length-1):t.q)}</div></div>${drawing(t)}${t.graph?'<div class="rl">Rechnung</div>':''}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -211,7 +215,7 @@ function helpView(x){
 
   const t=x.t,b=MT.byId[t.typ],i=filmOf(t),hl=t.hilfen||[],gleich=u=>u.q+JSON.stringify([u.graph,u.tab]);
   return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
-    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:hl.length?'Hier gibt es erst '+hl.length+' Hilfen und danach die Lösung.':b.tip,
+    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:hl.length?'Hier gibt es erst '+hl.length+' Hilfen und danach die Lösung.':MT.tipp(t.typ,st.d),
     n:hl.length+t.sol.length,
     step:(k,done)=>figur(t,done)+hl.slice(0,k).map((h,j)=>'<p><b>Hilfe '+(j+1)+':</b> '+KM(h)+'</p>').join('')+'<div class="sol">'+solHTML(t.sol.slice(0,Math.max(0,k-hl.length)))+'</div>',
     fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(gleich(u)===gleich(t));return u},

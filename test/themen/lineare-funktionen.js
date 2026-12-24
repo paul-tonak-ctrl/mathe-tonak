@@ -27,7 +27,7 @@ const punkte=s=>[...s.matchAll(/\$([A-Z]?)(?:_y)?\(([^|$]+)\|([^$]+)\)\$/g)].map
 function geraden(s){
   const G={};
   for(const f of formeln(s)){const m=f.match(/^([a-z])\(([xts])\)=(.+)$/);if(!m||/[a-z]/.test(m[3].replace(/\\d?frac|\\cdot/g,'').replaceAll(m[2],'')))continue;
-    const w=x=>wert(m[3],{[m[2]]:x}),n=w(0);assert(nah(w(3)-n,3*(w(1)-n)),'nicht linear '+f);G[m[1]]=[w(1)-n,n]}
+    const w=x=>wert(m[3],{[m[2]]:x}),n=w(0);assert(nah(w(3)-n,3*(w(1)-n)),'nicht linear '+f);G[m[1]]??=[w(1)-n,n]}   // die erste Angabe gilt, f(x)=9 danach ist nur ein Wert
   return G;
 }
 /* Jede Rechenzeile: „a = b = c“ muss stimmen, Funktionsnamen werden mit der Geraden der Aufgabe ausgerechnet */
@@ -44,6 +44,8 @@ function zeile(l,G,env){
   return n;
 }
 const enden=(t,re)=>assert.match(t.sol.at(-1),re),letzteG=t=>Object.values(geraden(t.sol.slice().reverse().find(l=>/^\$f\(x\)=[^$]*\$/.test(l)&&Object.keys(geraden(l)).length)))[0];
+/* Zeilen, die mit = beginnen, setzen die Rechnung darüber fort: linke Seite ergänzen */
+const voll=sol=>{let l='';return sol.map(z=>{const m=z.match(/^\$(m|[fg]\([^x]+?\))=/);if(m){assert.notEqual(m[1],l,'linke Seite wiederholt: '+z);l=m[1]}else if(z.startsWith('$=')){assert(l,'Kette ohne Anfang: '+z);return '$'+l+z.slice(1)}else l='';return z})};
 const linear=(x,y)=>x.every((v,k)=>k<2||nah((y[k]-y[0])*(x[1]-x[0]),(y[1]-y[0])*(v-x[0])));
 const gleichG=(a,b)=>assert(nah(a[0],b[0])&&nah(a[1],b[1]),'Gerade '+a+' statt '+b);
 const durch=(p,q)=>{const m=(q.y-p.y)/(q.x-p.x);return [m,p.y-m*p.x]};
@@ -54,13 +56,13 @@ const PRUEF={
     assert(!linear(x,y));const g=geraden(t.q).f,passt=x.every((v,k)=>Math.round(g[0]*v)===y[k]);assert.equal(/^Die Funktion passt\./.test(s),passt);if(!passt)assert(x.some((v,k)=>Math.abs(g[0]*v-y[k])>1.2));
     assert.deepEqual(zahlen(t.sol.find(l=>/^Gerundet/.test(l))),x.map(v=>Math.round(g[0]*v)))},
   LF15(t,d,g){const l=t.sol.find(l=>/^\$m=/.test(l));gleichG(formeln(l).map(f=>wert(f.slice(2))),g.f);if(d===1)assert(nah(punkte(t.sol.at(-1))[0].y,g.f[1]))},
-  LF18(t,d,g){if(d<2){for(const [n,[m]] of Object.entries(g))assert(t.sol.includes(`Der Graph von $${n}$ ${m>0?'steigt':m<0?'fällt':'ist konstant'}.`));return}
+  LF18(t,d,g){if(d<2){for(const [n,[m]] of Object.entries(g))assert(t.sol.includes(`Der Graph von $${n}$ ${m>0?'steigt':m<0?'fällt':'verläuft waagerecht'}.`));return}
     const k=t.q.match(/f\(x\)=\(([^)]+)\)x/)[1],a=+formeln(t.sol.at(-1))[1].slice(2);assert.equal(wert(k,{a}),0);assert(wert(k,{a:a+1})>0&&wert(k,{a:a-1})<0);assert.equal(t.hilfen.length,4)},
   LF20(t,d,g){const x=wert(t.q.match(/\$f\((.+?)\)\$/)[1]);assert(nah(wert(t.sol.at(-1).split('=')[1].replace('$','')),g.f[0]*x+g.f[1]))},
   LF21(t,d,g){const w=[...t.q.matchAll(/f\(x\)=(-?[\d{},]+)\$/g)].map(m=>wert(m[1]));if(d<2)assert(nah(g.f[0]*wert(t.sol.at(-1).match(/x=([^$]+)/)[1])+g.f[1],w[0]));
     else for(const v of w)assert(t.sol.includes(`$f(x)=${v}$ gilt für ${v===g.f[1]?'alle':'kein'} $x$.`))},
   LF25(t,d,g){const P=punkte(t.q),bis=d===2?+t.q.match(/x\\le (\d+)/)[1]:99,auf=P.filter(p=>nah(g.f[0]*p.x+g.f[1],p.y)&&p.x<=bis);if(d<2)assert.equal(/^Ja/.test(t.sol.at(-1)),auf.length===1);else {assert.equal(auf.length,1);assert(t.sol.at(-1).startsWith(`Nur $${auf[0].n}$`))}},
-  LF27(t,d,g){const p=punkte(t.sol.at(-1))[0];assert.equal(p.x,0);if(d<2)assert(nah(p.y,g.f[1]));else {const [l,r]=formeln(t.q).at(-1).split('=');assert(nah(wert(l,{x:0,y:p.y}),wert(r,{x:0,y:p.y})))}},
+  LF27(t,d,g){const p=punkte(t.sol.at(-1))[0];assert.equal(p.x,0);if(d<2)assert(nah(p.y,g.f[1]));else {const [l,r]=formeln(t.q).find(f=>f.includes('=')).split('=');assert(nah(wert(l,{x:0,y:p.y}),wert(r,{x:0,y:p.y})))}},
   LF29(t,d,g){assert(nah(g.f[0]*wert(t.sol.at(-1).match(/x=([^$]+)/)[1])+g.f[1],0))},
   LF37(t,d,g){if(d<2){assert(t.tab.leer);t.tab.x.forEach((x,k)=>assert(nah(t.tab.y[k],g.f[0]*x+g.f[1])));gleichG(t.graph.g[0],g.f);if(d)assert.deepEqual(t.graph.g[0].slice(3),[-2,4]);return}
     const {x,y}=t.tab,ok=[0,1,2,3,4].filter(j=>{const r=[0,1,2,3,4].filter(k=>k!==j);return linear(r.map(k=>x[k]),r.map(k=>y[k]))});assert.equal(ok.length,1);const j=ok[0],[a,b]=[0,1,2,3,4].filter(k=>k!==j),m=(y[b]-y[a])/(x[b]-x[a]);assert.deepEqual(zahlen(t.sol.at(-2)),[x[j],y[a]+m*(x[j]-x[a])]);gleichG(t.graph.g[0],[m,y[a]-m*x[a]])},
@@ -101,10 +103,11 @@ module.exports=function(){
   for(const b of MT.types)for(let d=0;d<3;d++){
     const viele=new Set();let stand=0;
     for(let i=0;i<250;i++){
-      const t=MT.oneTask(b.id,d,i*6007+17),wo=b.id+' '+d+' '+i+' '+t.q;viele.add(t.q+JSON.stringify([t.tab,t.graph]));
+      const t=MT.oneTask(b.id,d,i*6007+17);t.sol=voll(t.sol);const wo=b.id+' '+d+' '+i+' '+t.q;viele.add(t.q+JSON.stringify([t.tab,t.graph]));
       versuch(wo,()=>{
         const g=b.id==='LF24'?{f:t.graph.g[0]}:geraden(t.q);PRUEF[b.id](t,d,g);
-        const alles=[t.q,...t.sol].join('\n');assert.doesNotMatch(alles,PLURAL);assert.equal((alles.match(/\$/g).length)%2,0);assert.doesNotMatch(alles,/[+-]-|\\cdot -|\d\.\d/);
+        const alles=[t.q,...t.sol].join('\n');assert.doesNotMatch(alles,PLURAL);assert.doesNotMatch(alles,/Schritt|Graph (ist|von \$.\$ ist) konstant|[^e]Tabelle/);assert.doesNotMatch(t.q,/^\$/,'beginnt mit der nackten Gleichung');
+        if(/LF(21|29)/.test(b.id)&&(d<2||b.id==='LF29'))assert.match(t.sol[0],/^\$f\(x\)=/);if(b.id==='LF59')assert.equal(t.sol[0],'$f(x)=g(x)$');for(const [k,l] of t.sol.entries())assert.notEqual(l.split('\\quad')[0].replace('$',''),(t.sol[k-1]||'').split('\\quad')[0].replace('$',''),'Zeile doppelt');assert.equal((alles.match(/\$/g).length)%2,0);assert.doesNotMatch(alles,/[+-]-|\\cdot -|\d\.\d/);
         const env=belegung(t.sol);if(b.id==='LF18')delete env.m;if(b.id==='LF74'||/LF5[79]/.test(b.id))delete env.y;
         if(!['LF21','LF18'].includes(b.id)||d<2)for(const l of t.sol){const n=zeile(l,{...geraden(t.sol.join(' ')),...g},b.id==='LF27'&&d===2?{...env,x:0}:env);zeilen+=n;stand+=n}
       });
@@ -116,7 +119,7 @@ module.exports=function(){
         for(const [x,y] of t.graph.p)assert(x>=t.graph.x.min&&x<=t.graph.x.max&&y>=t.graph.y.min&&y<=t.graph.y.max,'Punkt außerhalb');
       });
     }
-    versuch(b.id+' '+d,()=>{assert(viele.size>=12,'nur '+viele.size+' verschiedene Aufgaben');const k=KASTEN[b.id](d);assert(k.length>1&&k.every(z=>z.split('$').length%2))});
+    versuch(b.id+' '+d,()=>{assert(viele.size>=12,'nur '+viele.size+' verschiedene Aufgaben');const k=KASTEN[b.id](d);assert.doesNotMatch([MT.tipp(b.id,d),b.trap,...k].join(' '),/Schritt|[^e]Tabelle/);assert.equal(MT.tipp(b.id,d).split('$').length%2,1);assert(k.length>1&&k.every(z=>z.split('$').length%2))});
   }
   /* Blätter: Nummer hin und zurück, Auswahl, Grundlagen, keine doppelte Aufgabe */
   const N=MT.blocks.length+MT.types.length;

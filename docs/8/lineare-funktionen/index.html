@@ -2112,7 +2112,7 @@ if (typeof module !== 'undefined') module.exports = MTT;
 </script>
 <script>
 /* #7 · Lineare Funktionen (Klasse 8). 25 Kerntypen, Kennungen wie im Katalog (LF06 = Lernziel 06). Stufen von Paul freigegeben am 22.12.2026.
-   Aufgabe: { typ, q (erste Zeile Auftrag, danach die Angaben), sol (Zeilen), graph?, tab?, hilfen? }
+   Aufgabe: { typ, q (zuerst die Angaben, letzte Zeile Auftrag), sol (Zeilen), graph?, tab?, hilfen? }
    graph: { x, y (Achsen wie in MTK), g: [[m, n, Name, von, bis]], p: [[x, y, Name]], vor } – vor: 'bild' (Graph gehört zur Aufgabe), 'leer' (nur Achsen), 'karo' (Achsen ohne Zahlen)
    tab: { n: [Kopf oben, Kopf unten], x, y, leer (y-Zeile zum Ausfüllen) }
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
@@ -2121,31 +2121,31 @@ var MT=(function(){
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Was ist linear?','Mit der Gleichung rechnen','Zeichnen und ablesen','Gleichung aufstellen','Zwei Geraden','Sachaufgaben'];
 const types=[
-  [1,'LF06','Proportionalität prüfen','Was müsste bei jedem Paar gleich sein?','Es reicht nicht, dass beide Werte wachsen. Der Quotient muss überall gleich sein.'],
-  [1,'LF12','Tabelle auf Linearität prüfen','Woran erkennst du an einer Wertetabelle, dass die Punkte auf einer Geraden liegen?','Achte auf die Abstände der $x$-Werte. Sind sie verschieden, reichen die Unterschiede der $y$-Werte nicht.'],
-  [1,'LF15','m und n ablesen','Welche Zahl gehört zum $x$, welche steht allein?','Die Reihenfolge im Term entscheidet nicht. In $6-x$ ist $m=-1$, denn $-x=-1\\cdot x$.'],
-  [1,'LF18','Steigt oder fällt der Graph?','Nur $m$ entscheidet. Ist $m$ positiv, negativ oder null?','$n$ sagt nur, wo der Graph die y-Achse schneidet. Auch mit negativem $n$ kann er steigen.'],
-  [2,'LF20','Funktionswert berechnen','Setze die Zahl für $x$ ein. Eine negative Zahl kommt in Klammern.','Erst multiplizieren, dann addieren. Minus mal Minus ergibt Plus.'],
-  [2,'LF21','Stelle berechnen','Der gegebene Wert steht für $f(x)$. Setze ihn dort ein, nicht für $x$.','$f(x)=14$ heißt: Der y-Wert ist $14$. Gesucht ist $x$.'],
-  [2,'LF25','Punktprobe','Welche Zahl des Punktes gehört zu $x$?','Der erste Wert eines Punktes ist $x$, der zweite ist $y$. Verwechsle sie nicht.'],
-  [2,'LF27','Schnittpunkt mit der y-Achse','Welchen x-Wert hat jeder Punkt auf der y-Achse?','Achte auf die Reihenfolge: Bei $S_y$ steht die $0$ vorne.'],
-  [2,'LF29','Nullstelle berechnen','An der Nullstelle ist der Funktionswert $0$. Setze $f(x)=0$ und löse nach $x$ auf.','Setze nicht $x=0$ ein. Damit bekommst du den Schnittpunkt mit der y-Achse.'],
-  [3,'LF37','Wertetabelle und Graph','Welcher y-Wert gehört zum ersten $x$ der Wertetabelle?','Liegt ein Punkt nicht auf der Geraden, hast du dich verrechnet.'],
-  [3,'LF24','Werte am Graphen ablesen','Ist $x$ gegeben, starte auf der x-Achse. Ist der Funktionswert gegeben, starte auf der y-Achse.','$f(3)$ und $f(x)=3$ sind zwei verschiedene Fragen.'],
-  [3,'LF31','Steigung am Graphen ablesen','Steigt oder fällt die Gerade?','Die Höhe steht im Bruch oben, die Breite unten. Vertausche sie nicht.'],
-  [3,'LF39','Gerade mit m und n zeichnen','Was sagen dir $m$ und $n$ über die Gerade?','Vertausche Zähler und Nenner nicht: Eine Gerade mit $m=\\frac{1}{3}$ ist flach und nicht steil.'],
-  [4,'LF41','Gleichung am Graphen bestimmen','Welche Punkte der Geraden liegen genau auf dem Gitter?','Ist die y-Achse nicht im Bild, kannst du $n$ nicht ablesen. Dann musst du rechnen.'],
-  [4,'LF42','Gleichung aus einer Tabelle','Welche Zahl in $f(x)=mx+n$ kannst du ohne Rechnung finden?','Nicht immer steht $x=0$ vorne in der Tabelle.'],
+  [1,'LF06','Proportionalität prüfen',['Stell dir vor, $x$ ist eine Menge und $y$ der Preis dafür. Kostet jedes Stück gleich viel?','Stell dir vor, $x$ ist eine Menge und $y$ der Preis dafür. Kostet jedes Stück gleich viel?','Was kostet $1$ kg oder $1$ Meter? Wie viel Wasser fließt in $1$ Minute? Das muss überall gleich sein.'],'Es reicht nicht, dass beide Werte wachsen. Bei $y=2x+1$ wachsen auch beide, aber $y$ ist nicht proportional zu $x$.'],
+  [1,'LF12','Wertetabelle auf Linearität prüfen',['Bei einer linearen Funktion liegen alle Punkte auf einer Geraden. Was gilt dann für die Steigung zwischen zwei Punkten?','Bei einer linearen Funktion liegen alle Punkte auf einer Geraden. Was gilt dann für die Steigung zwischen zwei Punkten?','Gerundete Werte sind höchstens $0{,}5$ zu groß oder zu klein. Passt das zu den Unterschieden?'],'Achte auf die Abstände der $x$-Werte. Sind sie verschieden, reichen die Unterschiede der $y$-Werte nicht.'],
+  [1,'LF15','m und n ablesen',['Welche Zahl gehört zum $x$, welche steht allein?','Welche Zahl gehört zum $x$, welche steht allein?','Welche Summanden darfst du zusammenfassen?'],'Die Reihenfolge im Term entscheidet nicht. In $6-x$ ist $m=-1$, denn $-x=-1\\cdot x$.'],
+  [1,'LF18','Steigt oder fällt der Graph?','Was passiert mit $f(x)$, wenn $x$ um $1$ größer wird?','$n$ sagt nur, wo der Graph die y-Achse schneidet. Auch mit negativem $n$ kann er steigen.'],
+  [2,'LF20','Funktionswert berechnen','Schreibe die Gleichung ab und lass für $x$ eine Lücke. Welche Zahl gehört hinein?','$4x$ heißt $4\\cdot x$. Für $x=5$ ist das $20$ und nicht $45$. Minus mal minus ergibt plus.'],
+  [2,'LF21','Stelle berechnen','Ist hier ein x-Wert oder ein y-Wert gegeben?','Bei $f(x)=14$ ist $14$ der y-Wert. Rechne also nicht $f(14)$ aus.'],
+  [2,'LF25','Punktprobe',['Welche Zahl des Punktes gehört zu $x$?','Welche Zahl des Punktes gehört zu $x$?','Zwei Dinge entscheiden: der erlaubte Bereich für $x$ und die Rechnung.'],'Der erste Wert eines Punktes ist $x$, der zweite ist $y$. Verwechsle sie nicht.'],
+  [2,'LF27','Schnittpunkt mit der y-Achse',['Welchen x-Wert hat jeder Punkt auf der y-Achse?','Welchen x-Wert hat jeder Punkt auf der y-Achse?','Welcher Summand fällt weg, wenn der Punkt auf der y-Achse liegt?'],'Achte auf die Reihenfolge: Bei $S_y$ steht die $0$ vorne.'],
+  [2,'LF29','Nullstelle berechnen','An der Nullstelle schneidet der Graph die x-Achse. Welchen y-Wert hat er dort?','Setze nicht $x=0$ ein. Damit bekommst du den Schnittpunkt mit der y-Achse.'],
+  [3,'LF37','Wertetabelle und Graph',['Welcher y-Wert gehört zum ersten $x$ der Wertetabelle?','Welcher y-Wert gehört zum ersten $x$ der Wertetabelle?','„Gleichmäßig“ heißt: In gleichen Zeiten ändert sich der Wert immer um gleich viel.'],'Liegt ein Punkt nicht auf der Geraden, hast du dich verrechnet.'],
+  [3,'LF24','Werte am Graphen ablesen','Bei $f(2)$ ist $2$ der x-Wert. Bei $f(x)=2$ ist $2$ der y-Wert.','Zähle nicht nur Kästchen. Schau nach, welche Zahl an der Achse steht.'],
+  [3,'LF31','Steigung am Graphen ablesen',['Steigt oder fällt die Gerade? Daran erkennst du das Vorzeichen von $m$.','Steigt oder fällt die Gerade? Daran erkennst du das Vorzeichen von $m$.','Rechne für beide Dreiecke getrennt. Was fällt dir an den Brüchen vor dem Kürzen auf?'],'Vertausche Höhe und Breite nicht: $1$ nach rechts und $3$ nach oben ergibt $m=3$ und nicht $m=\\frac{1}{3}$.'],
+  [3,'LF39','Gerade mit m und n zeichnen',['Was sagen dir $m$ und $n$ über die Gerade?','Was sagen dir $m$ und $n$ über die Gerade?','Wo auf der x-Achse beginnt das Bild? Ist die y-Achse dabei?'],'Vertausche Zähler und Nenner nicht: Eine Gerade mit $m=\\frac{1}{3}$ ist flach und nicht steil.'],
+  [4,'LF41','Gleichung am Graphen bestimmen',['Welche Punkte der Geraden liegen genau auf dem Gitter?','Welche Punkte der Geraden liegen genau auf dem Gitter?','Die y-Achse fehlt im Bild. Wie findest du $n$ trotzdem?'],'Fällt die Gerade, ist $m$ negativ. Das Minus wird oft vergessen.'],
+  [4,'LF42','Gleichung aus einer Wertetabelle',['Welche Zahl in $f(x)=mx+n$ kannst du ohne Rechnung finden?','Welche Zahl in $f(x)=mx+n$ kannst du ohne Rechnung finden?','Fehlt der Wert zu $x=0$, brauchst du zuerst $m$.'],'Springt $x$ um $2$, ist die Änderung von $f(x)$ noch nicht $m$. Teile sie zuerst durch $2$.'],
   [4,'LF32','Steigung aus zwei Punkten','Welche Zahlen der Punkte sind x-Werte, welche sind y-Werte?','Minus und minus ergibt plus: $2-(-4)=2+4=6$.'],
-  [4,'LF45','Gleichung aus Steigung und Punkt','Schreibe $f(x)=mx+n$ mit der gegebenen Steigung. Setze dann den Punkt ein, um $n$ zu berechnen.','Der y-Wert des Punktes ist nicht $n$, außer der Punkt liegt auf der y-Achse.'],
-  [4,'LF47','Gleichung aus zwei Punkten','Berechne zuerst $m$ aus beiden Punkten. Setze dann einen Punkt ein, um $n$ zu berechnen.','Der y-Wert eines Punktes ist nicht $n$, außer der Punkt liegt auf der y-Achse.'],
-  [5,'LF55','Lage zweier Geraden','Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Gleiches $n$ heißt nicht parallel. Dann schneiden sich die Geraden auf der y-Achse.'],
-  [5,'LF57','Schnittpunkt zeichnerisch bestimmen','Was haben beide Geraden im Schnittpunkt gemeinsam?','Zeichne mit dem Lineal und lang genug. Schon eine leicht schiefe Gerade verschiebt den Schnittpunkt.'],
-  [5,'LF59','Schnittpunkt berechnen','Im Schnittpunkt haben $f$ und $g$ denselben y-Wert. Setze also $f(x)=g(x)$.','Mit $x$ bist du noch nicht fertig. Zum Schnittpunkt gehört auch der y-Wert.'],
-  [6,'LF63','m und n im Alltag deuten','Welche der beiden Zahlen wird mit der Zeit multipliziert?','$n$ und $m$ haben verschiedene Einheiten, zum Beispiel „cm“ und „cm pro Stunde“.'],
-  [6,'LF64','Gleichung aus einem Text','Welcher Wert ändert sich in jedem Schritt, welcher steht von Anfang an fest?','Nicht jede Zahl im Text gehört in die Gleichung. Wird es weniger, ist $m$ negativ.'],
-  [6,'LF66','Zielwert erreichen','Die Zielgröße steht für $f(x)$. Setze sie dort ein und löse nach $x$ auf.','Teile die Zielgröße nicht einfach durch $m$. Der Anfangswert zählt auch mit.'],
-  [6,'LF74','Zwei Angebote vergleichen','Welches Angebot hat den höheren festen Betrag, welches den höheren Preis pro Schritt?','Ein kleinerer Preis pro Schritt macht ein Angebot nicht von Anfang an günstiger.']
+  [4,'LF45','Gleichung aus Steigung und Punkt',['In $f(x)=mx+n$ kennst du die Steigung schon. Welche Zahl fehlt noch?','In $f(x)=mx+n$ kennst du die Steigung schon. Welche Zahl fehlt noch?','Wie weit nach rechts und wie weit nach oben oder unten? Welche Zahl gehört in den Nenner?'],'Der y-Wert des Punktes ist nicht $n$, außer der Punkt liegt auf der y-Achse.'],
+  [4,'LF47','Gleichung aus zwei Punkten','Für $n$ brauchst du $m$. Wie bekommst du $m$ aus zwei Punkten?','Ziehe oben und unten in derselben Reihenfolge ab: beide Male zweiter Punkt minus erster Punkt.'],
+  [5,'LF55','Lage zweier Geraden',['Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Die ganze Klammer vor $x$ ist die Steigung von $f$.'],'Gleiches $n$ heißt nicht parallel. Dann schneiden sich die Geraden auf der y-Achse.'],
+  [5,'LF57','Schnittpunkt zeichnerisch bestimmen',['Was haben beide Geraden im Schnittpunkt gemeinsam?','Was haben beide Geraden im Schnittpunkt gemeinsam?','Je ähnlicher die Steigungen sind, desto weiter weg liegt der Schnittpunkt.'],'Zeichne mit dem Lineal und lang genug. Schon eine leicht schiefe Gerade verschiebt den Schnittpunkt.'],
+  [5,'LF59','Schnittpunkt berechnen','Der Schnittpunkt liegt auf beiden Geraden. Was gilt dort für die beiden y-Werte?','Mit $x$ bist du noch nicht fertig. Zum Schnittpunkt gehört auch der y-Wert.'],
+  [6,'LF63','m und n im Alltag deuten',['Welche der beiden Zahlen wird mit der Zeit multipliziert?','Welche der beiden Zahlen wird mit der Zeit multipliziert?','Was ist zur neuen Startzeit schon da? Regnet, fährt oder lädt es danach schneller oder gleich schnell weiter?'],'$n$ und $m$ haben verschiedene Einheiten, zum Beispiel „cm“ und „cm pro Stunde“.'],
+  [6,'LF64','Gleichung aus einem Text',['Welche Zahl gilt nur einmal, welche für jede Stunde, jeden Tag oder jede Seite?','Welche Zahl gilt nur einmal, welche für jede Stunde, jeden Tag oder jede Seite?','Die Änderung ist für mehrere Minuten oder Stunden angegeben. Du brauchst sie für eine.'],'Nicht jede Zahl im Text gehört in die Gleichung. Wird es weniger, ist $m$ negativ.'],
+  [6,'LF66','Zielwert erreichen',['Welche Zahl im Text soll am Ende herauskommen? Ist das ein x-Wert oder ein y-Wert?','Welche Zahl im Text soll am Ende herauskommen? Ist das ein x-Wert oder ein y-Wert?','Ab welcher Uhrzeit zählst du die Zeit? Wie viel ist dann schon geschafft?'],'Gibt es einen Anfangswert, darfst du den Zielwert nicht einfach durch $m$ teilen.'],
+  [6,'LF74','Zwei Angebote vergleichen','Achte auf zwei Dinge: Was zahlst du schon am Anfang? Wie schnell wird es dann teurer?','Wer pro Stunde oder pro Kilometer weniger verlangt, ist nicht sofort günstiger. Die Grundgebühr zählt mit.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t])), KERN=types.map(t=>t.id);
 /* Bis zu 100 Auswahlen × 3 Stufen × 4 Längen × 829 Varianten. Ein Taschenrechner wird hier nie gebraucht. */
@@ -2194,14 +2194,14 @@ function steigung(x1,y1,x2,y2,F=Z){
 /* n aus Punkt und Steigung */
 function nAus(name,m,x,y,F=Z){
   const p=rund(m*x),n=rund(y-p);
-  return [`Setze ${P(name,x,y,F)} in ${S('f(x)='+mx(m,F)+'+n')} ein.`,...(m===1?[]:[S(F(y)+'='+(m===-1?'-'+kl(x,F):F(m)+'\\cdot '+kl(x,F))+'+n')]),S(F(y)+'='+F(p)+'+n'+STR+pm(-p,F)),S('n='+F(n))];
+  return [`Setze ${P(name,x,y,F)} in ${S('f(x)='+mx(m,F)+'+n')} ein.`,...(m===1||m===-1&&x>0?[]:[S(F(y)+'='+(m===-1?'-'+kl(x,F):F(m)+'\\cdot '+kl(x,F))+'+n')]),S(F(y)+'='+F(p)+'+n'+STR+pm(-p,F)),S('n='+F(n))];
 }
 const teile=(l,x)=>l.map((y,i)=>S(fr(Z(y),Z(x[i]))+'='+Z(y/x[i])));
 const achse=(min,max,z={})=>({min,max,...z}),K5={x:achse(-5,5),y:achse(-5,5)};
 
 /* ---------------- Was ist linear? ---------------- */
 function d06(R,d,i){
-  const kopf='Prüfe, ob $y$ proportional zu $x$ ist. Gib die Gleichung an, wenn das stimmt.';
+  const kopf='In der Wertetabelle ist jedem $x$ ein $y$ zugeordnet. Prüfe, ob $y$ proportional zu $x$ ist. Gib die Gleichung an, wenn das stimmt.';
   if(d===2){
     const L=R.pick([['Auf einer Preistafel stehen Preise für Äpfel.','Der Preis soll proportional zum Gewicht sein, aber ein Preis ist falsch.','kg','€',[1.5,2.5,3.5],x=>`Der Preis für ${S(x)} kg ist falsch.`,'Preis pro Kilogramm'],
       ['Auf einer Preistafel stehen Preise für Stoff.','Der Preis soll proportional zur Länge sein, aber ein Preis ist falsch.','Meter','€',[4.5,6.5,7.5,8.5],x=>`Der Preis für ${S(x)} Meter ist falsch.`,'Preis pro Meter'],
@@ -2210,7 +2210,7 @@ function d06(R,d,i){
     const m=R.pick(L[4]),x=R.shuffle([2,3,4,5,6,8,10]).slice(0,4).sort((a,b)=>a-b),j=R.int(0,3),f=x[j],e=R.pick([-1,1])*(L[3]==='€'?.5:1)*R.int(1,2);
     if(![2,4,5,8,10].includes(f)||!glatt((m*f+e)/f))return null;
     const y=x.map((v,k)=>m*v+(k===j?e:0)),F=L[3]==='€'?eu:Z;
-    return {q:`${L[0]} ${L[1]} Finde ihn und berichtige ihn.`,tab:{n:[L[2],L[3]],x,y,geld:L[3]==='€'},sol:[...teile(y,x),`Nur bei ${S(f)} ${{Meter:'Metern',Liter:'Litern'}[L[2]]||L[2]} passt der ${L[6]} nicht.`,S(Z(m)+'\\cdot '+f+'='+Z(m*f)),`${L[5](f)} Richtig sind ${S(F(m*f))} ${L[3]}.`]};
+    return {q:`${L[0]} ${L[1]} Finde ihn und berichtige ihn.`,tab:{n:[L[2],L[3]],x,y,geld:L[3]==='€'},sol:[...teile(y,x),`Der ${L[6]} ist sonst immer ${S(F(m))} ${L[3]}. Nur bei ${S(f)} ${{Meter:'Metern',Liter:'Litern'}[L[2]]||L[2]} passt er nicht.`,S(Z(m)+'\\cdot '+f+'='+Z(m*f)),`${L[5](f)} Richtig sind ${S(F(m*f))} ${L[3]}.`]};
   }
   const ja=i%2,x=d?[0,...R.shuffle([2,4,5,8,10]).slice(0,3).sort((a,b)=>a-b)]:R.shuffle([1,2,4,5,10]).slice(0,3).sort((a,b)=>a-b),m=d?R.pick([.5,1.5,2.5,3.5,4.5]):R.int(2,9);
   const art=d&&!ja?R.int(0,1):0,c=ja?0:R.int(1,5),j=x.length-1,y=x.map((v,k)=>m*v+(art?(k===j?c:0):c));
@@ -2223,13 +2223,13 @@ function d12(R,d,i){
   if(!d){
     const a=R.int(0,3),m=nz(R,6),s=R.int(-5,12),e=ja?0:R.pick([-2,-1,1,2]),D=[m,m,m];if(!ja)D[R.int(0,2)]+=e;
     const y=[s];D.forEach(v=>y.push(y.at(-1)+v));if(D.includes(0))return null;
-    return {q:kopf,tab:{n:['x','y'],x:[0,1,2,3].map(v=>v+a),y},sol:['$x$ wächst immer um $1$.',...D.map((v,k)=>S(y[k+1]+'-'+kl(y[k])+'='+v)),ja?`$y$ ändert sich immer um ${S(m)}.`:'$y$ ändert sich nicht immer gleich.',ja?`Ja, die Tabelle gehört zu einer linearen Funktion. Die Steigung ist ${S('m='+m)}.`:'Nein, die Tabelle gehört nicht zu einer linearen Funktion.']};
+    return {q:kopf,tab:{n:['x','y'],x:[0,1,2,3].map(v=>v+a),y},sol:['$x$ wächst immer um $1$.',...D.map((v,k)=>S(y[k+1]+'-'+kl(y[k])+'='+v)),ja?`$y$ ändert sich immer um ${S(m)}.`:'$y$ ändert sich nicht immer gleich.',ja?`Ja, die Wertetabelle gehört zu einer linearen Funktion. Die Steigung ist ${S('m='+m)}.`:'Nein, die Wertetabelle gehört nicht zu einer linearen Funktion.']};
   }
   if(d===1){
     const D=R.shuffle([1,2,3,4]).slice(0,3),x=[R.int(-4,0)];D.forEach(v=>x.push(x.at(-1)+v));
     const m=nz(R,4),M=[m,m,m];if(!ja)M[R.int(0,2)]+=R.sign();if(M.includes(0))return null;
     const y=[R.int(-6,9)];D.forEach((v,k)=>y.push(y.at(-1)+v*M[k]));
-    return {q:kopf+' Achte auf die Abstände der $x$-Werte.',tab:{n:['x','y'],x,y},sol:['Die $x$-Werte haben verschiedene Abstände. Berechne deshalb jedes Mal die Steigung.',...D.map((v,k)=>S(fr(y[k+1]+'-'+kl(y[k]),x[k+1]+'-'+kl(x[k]))+'='+M[k])),ja?`Ja, die Tabelle gehört zu einer linearen Funktion. Die Steigung ist überall ${S('m='+m)}.`:'Nein, die Steigungen sind nicht alle gleich. Die Tabelle gehört nicht zu einer linearen Funktion.']};
+    return {q:kopf+' Achte auf die Abstände der $x$-Werte.',tab:{n:['x','y'],x,y},sol:['Die $x$-Werte haben verschiedene Abstände. Berechne deshalb jedes Mal die Steigung.',...D.map((v,k)=>S(fr(y[k+1]+'-'+kl(y[k]),x[k+1]+'-'+kl(x[k]))+'='+M[k])),ja?`Ja, die Wertetabelle gehört zu einer linearen Funktion. Die Steigung ist überall ${S('m='+m)}.`:'Nein, die Steigungen sind nicht alle gleich. Die Wertetabelle gehört nicht zu einer linearen Funktion.']};
   }
   const L=R.pick([['Wasser läuft gleichmäßig in eine Wanne.','abgelesen','Minuten','Liter'],['Ein Förderband schüttet gleichmäßig Sand auf einen Haufen.','gewogen','Minuten','kg'],['Eine Pumpe füllt gleichmäßig ein Becken.','abgelesen','Minuten','Liter']]);
   const q=R.pick([3,3,6]),p=R.int(q===3?4:7,q===3?29:41),x=R.pick([[1,2,3,4],[2,4,6,8],[2,3,5,6]]);if(p%3===0||q===6&&p%2===0)return null;
@@ -2256,16 +2256,16 @@ function d15(R,d,i){
     sol:[S('f(x)='+mx(a,B)+(b<0?'-':'+')+mx(Math.abs(b),B)+pm(n1)+pm(n2)),z2,f1(m,n,B),S('m='+B(m))+' und '+S('n='+n)]};
 }
 function d18(R,d){
-  const art=m=>m>0?'steigt':m<0?'fällt':'ist konstant',vz=m=>m>0?'positiv':'negativ';
+  const art=m=>m>0?'steigt':m<0?'fällt':'verläuft waagerecht',vz=m=>m>0?'positiv':'negativ';
   if(d===2){
     const p=R.int(2,4),a=R.int(1,5)*R.pick([1,1,-1]),q=-p*a,n=nz(R,9),k=S('m='+p+'a'+pm(q)),w=x=>`Für ${S('a='+x)} ist ${S('m='+p+'\\cdot '+kl(x)+pm(q)+'='+(p*x+q))}, also ${vz(p*x+q)}. Der Graph ${art(p*x+q)}.`;
-    return {q:`Die Steigung der Funktion $f$ hängt von der Zahl $a$ ab. Setze zuerst ${S('a='+(a+1))} und dann ${S('a='+(a-1))} ein. Entscheide jeweils, ob der Graph steigt oder fällt. Berechne danach, für welches $a$ der Graph konstant ist. Gib zum Schluss an, für welche $a$ er steigt und für welche er fällt.\n`+S('f(x)=('+p+'a'+pm(q)+')x'+pm(n)),
-      hilfen:[`Die Zahl vor dem $x$ ist die Steigung. Hier ist das die ganze Klammer ${S(p+'a'+pm(q))}.`,`Setze für $a$ eine Zahl ein, zum Beispiel ${S(a+1)}. Ist die Klammer dann positiv oder negativ?`,`Konstant heißt Steigung $0$. Löse also ${S(p+'a'+pm(q)+'=0')}.`,'Prüfe je eine Zahl links und rechts von deinem Ergebnis.'],
-      sol:[`Die Steigung ist ${k}.`,w(a+1),w(a-1),'Konstant ist der Graph, wenn die Steigung $0$ ist.',...loese(p,q,0,Z,'a'),`Der Graph steigt für ${S('a>'+a)}, ist konstant für ${S('a='+a)} und fällt für ${S('a<'+a)}.`]};
+    return {q:`Die Steigung der Funktion $f$ hängt von der Zahl $a$ ab. Setze zuerst ${S('a='+(a+1))} und dann ${S('a='+(a-1))} ein. Entscheide jeweils, ob der Graph steigt oder fällt. Berechne danach, für welches $a$ der Graph waagerecht verläuft. Gib zum Schluss an, für welche $a$ er steigt und für welche er fällt.\n`+S('f(x)=('+p+'a'+pm(q)+')x'+pm(n)),
+      hilfen:[`Die Zahl vor dem $x$ ist die Steigung. Hier ist das die ganze Klammer ${S(p+'a'+pm(q))}.`,`Setze für $a$ eine Zahl ein, zum Beispiel ${S(a+1)}. Ist die Klammer dann positiv oder negativ?`,`Waagerecht heißt Steigung $0$. Löse also ${S(p+'a'+pm(q)+'=0')}.`,'Prüfe je eine Zahl links und rechts von deinem Ergebnis.'],
+      sol:[`Die Steigung ist ${k}.`,w(a+1),w(a-1),'Waagerecht ist der Graph, wenn die Steigung $0$ ist.',...loese(p,q,0,Z,'a'),`Der Graph steigt für ${S('a>'+a)}, verläuft waagerecht für ${S('a='+a)} und fällt für ${S('a<'+a)}.`]};
   }
   const namen=['f','g','h'],M=d?R.shuffle([0,R.sign(),nz(R,9)/2]):R.shuffle([R.int(2,7),-R.int(2,7)]),N=M.map(()=>nz(R,9));
   if(new Set(M).size<M.length)return null;
-  return {q:`Entscheide für jede Funktion, ob der Graph steigt${d?', fällt oder konstant ist':' oder fällt'}. Begründe mit der Steigung $m$.\n`+M.map((m,k)=>f1(m,N[k],Z,namen[k])).join('\n'),
+  return {q:`Entscheide für jede Funktion, ob der Graph steigt${d?', fällt oder waagerecht verläuft':' oder fällt'}. Begründe mit der Steigung $m$.\n`+M.map((m,k)=>f1(m,N[k],Z,namen[k])).join('\n'),
     sol:[...M.map((m,k)=>m?`Bei ${S(namen[k])} ist ${S('m='+Z(m))}, also ${vz(m)}.`:`${S(namen[k]+'(x)=0\\cdot x'+pm(N[k]))}, also ist ${S('m=0')}.`),...M.map((m,k)=>`Der Graph von ${S(namen[k])} ${art(m)}.`)]};
 }
 /* ---------------- Mit der Gleichung rechnen ---------------- */
@@ -2288,7 +2288,7 @@ function d21(R,d,i){
     return {q:`Bestimme alle Stellen $x$ mit ${S('f(x)='+(alle?c:w))} und danach alle Stellen $x$ mit ${S('f(x)='+(alle?w:c))}. Begründe deine Antworten.\n`+S('f(x)=0\\cdot x'+pm(c)),sol:alle?[...A,...N,...e]:[...N,...A,e[1],e[0]]};
   }
   const m=d?-R.pick([.5,1.5,2.5,.2,.4]):R.int(2,9),n=nz(R,9),x=d?nz(R,8):R.int(2,9),w=rund(m*x+n);if(!glatt(w,1)||w===n)return null;
-  return {q:`Berechne die Stelle $x$, an der ${S('f(x)='+Z(w))} gilt.\n`+f1(m,n),sol:[...loese(m,n,w),`Die Stelle ist ${S('x='+x)}.`]};
+  return {q:`Berechne die Stelle $x$, an der ${S('f(x)='+Z(w))} gilt.\n`+f1(m,n),sol:[S('f(x)='+Z(w)),...loese(m,n,w),`Die Stelle ist ${S('x='+x)}.`]};
 }
 function d25(R,d,i){
   if(d===2){
@@ -2298,7 +2298,7 @@ function d25(R,d,i){
       sol:[...pk.flatMap(([a,x,y,k])=>k===2?[`Bei ${S(a)} ist ${S('x='+x)}. Das liegt nicht zwischen $0$ und ${S(b)}.`]:[S('f('+x+')='+ein(m,n,x,B)+'='+B(f(x))),k?`${S(a)} liegt auf dem Graphen.`:`Der y-Wert von ${S(a)} ist aber ${S(B(y))}.`]),`Nur ${S(pk.find(p=>p[3]===1)[0])} liegt auf dem Graphen von $f$.`]};
   }
   const ja=i%2,m=nz(R,6),n=nz(R,9),x=d?-R.int(1,6):R.int(1,8),w=m*x+n,y=ja?w:w+R.pick([-2,-1,1,2]);if(Math.abs(m)===1||w===y&&!ja)return null;
-  return {q:`Prüfe durch eine Rechnung, ob der Punkt auf dem Graphen von $f$ liegt.\n`+f1(m,n)+' und '+P('P',x,y),
+  return {q:`Prüfe durch eine Rechnung, ob der Punkt $P$ auf dem Graphen von $f$ liegt.\n`+f1(m,n)+' und '+P('P',x,y),
     sol:[...wert(m,n,x),ja?`Der y-Wert von $P$ ist auch ${S(y)}.`:`Der y-Wert von $P$ ist ${S(y)}, nicht ${S(w)}.`,ja?'Ja, der Punkt $P$ liegt auf dem Graphen von $f$.':'Nein, der Punkt $P$ liegt nicht auf dem Graphen von $f$.']};
 }
 function d27(R,d){
@@ -2307,26 +2307,26 @@ function d27(R,d){
   if(d===1){const q=R.int(2,6),a=nz(R,9),n=nz(R,6),z=q*n;if(ggt(a,q)>1||Math.abs(a)===1)return null;
     return {q:kopf+'\n'+S('f(x)='+fr(a+'x'+pm(z),q)),sol:[S('f(0)='+fr(a+'\\cdot 0'+pm(z),q)),S('f(0)='+fr(z,q)),S('f(0)='+n),S('S_y(0|'+n+')')]}}
   const k=R.int(1,4),l=R.int(1,3),n=nz(R,5),c=(k+l)*n,a=nz(R,5),K=k===1?'':k,L=l===1?'':l;
-  return {q:'Bestimme den Schnittpunkt $S_y$ der Geraden mit der y-Achse.\nDie Gerade hat die Gleichung '+S(K+'y'+(a<0?'-':'+')+mx(Math.abs(a))+'='+c+'-'+L+'y')+'.',
-    sol:[`Setze ${S('x=0')} ein.`,S(K+'y+0='+c+'-'+L+'y'+STR+'+'+L+'y'),S((k+l)+'y='+c+STR+'{:}\\,'+(k+l)),S('y='+n),S('S_y(0|'+n+')')]};
+  return {q:'Eine Gerade hat die Gleichung '+S(K+'y'+(a<0?'-':'+')+mx(Math.abs(a))+'='+c+'-'+L+'y')+'.\nBestimme den Schnittpunkt $S_y$ der Geraden mit der y-Achse.',
+    sol:[`Setze ${S('x=0')} ein.`,S(K+'y'+(a<0?'-':'+')+Math.abs(a)+'\\cdot 0='+c+'-'+L+'y'),S(K+'y='+c+'-'+L+'y'+STR+'+'+L+'y'),S((k+l)+'y='+c+STR+'{:}\\,'+(k+l)),S('y='+n),S('S_y(0|'+n+')')]};
 }
 function d29(R,d){
   const kopf='Berechne die Nullstelle der Funktion $f$.',e=(x,F=Z)=>`Die Nullstelle ist ${S('x='+F(x))}.`;
   if(d===2){
     const a=nz(R,6),b=nz(R,6),c=nz(R,12),n=a*b+c,x=-n/a;if(Math.abs(a)===1||!n||ganz(x)||zn(x)[1]>6)return null;
-    return {q:kopf+' Gib das Ergebnis als Bruch an.\n'+S('f(x)='+a+'\\cdot (x'+pm(b)+')'+pm(c)),sol:[S(a+'\\cdot (x'+pm(b)+')'+pm(c)+'=0'),S(a+'x'+pm(a*b)+pm(c)+'=0'),...loese(a,n,0,(v)=>B(v)),e(x,B)]};
+    return {q:kopf+' Gib das Ergebnis als Bruch an.\n'+S('f(x)='+a+'\\cdot (x'+pm(b)+')'+pm(c)),sol:[S('f(x)=0'),S(a+'\\cdot (x'+pm(b)+')'+pm(c)+'=0'),S(a+'x'+pm(a*b)+pm(c)+'=0'),...loese(a,n,0,(v)=>B(v)),e(x,B)]};
   }
   const [p,q]=d?R.pick([[1,2],[2,3],[3,4],[1,3],[3,2],[2,5],[1,4]]):[R.int(2,9),1],x=d?p*R.int(1,4)*q/ggt(p,1)*R.sign():nz(R,8),m=p/q*(d?R.sign():1);
   const n=rund(-m*x);if(Math.abs(x)>12||Math.abs(n)>15||!ganz(n)||!n)return null;
-  return {q:kopf+'\n'+f1(m,n,B),sol:[...loese(m,n,0,B),e(x)]};
+  return {q:kopf+'\n'+f1(m,n,B),sol:[S('f(x)=0'),...loese(m,n,0,B),e(x)]};
 }
 /* ---------------- Zeichnen und ablesen ---------------- */
 function d37(R,d){
   if(d===2){
-    const L=R.pick([['Wasser läuft gleichmäßig aus einem Tank.','Minuten','Liter',10,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Ein Löschteich wird leer gepumpt. Die Pumpe arbeitet gleichmäßig.','Stunden','m³',2,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Eine Wandergruppe steigt gleichmäßig auf einen Berg.','Minuten','Meter',20,100,()=>R.int(5,10)*10,()=>R.int(10,20)*10]]);
+    const L=R.pick([['Wasser läuft gleichmäßig aus einem Tank. Die Wertetabelle zeigt, wie viel Liter noch im Tank sind.','Minuten','Liter',10,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Ein Löschteich wird leer gepumpt. Die Pumpe arbeitet gleichmäßig. Die Wertetabelle zeigt, wie viel Wasser noch im Teich ist.','Stunden','m³',2,100,()=>-R.int(5,11)*10,()=>R.int(45,60)*10],['Eine Wandergruppe steigt gleichmäßig auf einen Berg. Die Wertetabelle zeigt ihre Höhe über dem Meeresspiegel.','Minuten','Meter',20,100,()=>R.int(5,10)*10,()=>R.int(10,20)*10]]);
     const h=L[3],D=L[5](),s=L[6](),x=[0,1,2,3,4].map(k=>k*h),r=x.map((_,k)=>s+k*D),j=R.int(1,3),e=R.pick([-20,-10,10,20]),y=r.map((v,k)=>v+(k===j?e:0));if(r.some(v=>v<0||v>620)||Math.abs(D)<=20)return null;
     const Dn=y.slice(1).map((v,k)=>v-y[k]);
-    return {q:`${L[0]} In der Tabelle wurde ein Wert falsch notiert. Finde und berichtige ihn. Beschrifte dann die Achsen passend und zeichne den Graphen.`,tab:{n:[L[1],L[2]],x,y},
+    return {q:`${L[0]} Ein Wert wurde falsch notiert. Finde und berichtige ihn. Beschrifte dann die Achsen passend und zeichne den Graphen.`,tab:{n:[L[1],L[2]],x,y},
       sol:[...Dn.map((v,k)=>S(y[k+1]+'-'+y[k]+'='+v)),`Meistens ist die Änderung ${S(D)}. Der Wert nach ${S(x[j])} ${L[1]} passt nicht.`,S(r[j-1]+pm(D)+'='+r[j]),S(r[j]+pm(D)+'='+r[j+1]),`Nach ${S(x[j])} ${L[1]} sind es ${S(r[j])} ${L[2]}.`,`Passende Einteilung: ${S(1)} cm für ${S(h)} ${L[1]} und ${S(1)} cm für ${S(100)} ${L[2]}.`],
       graph:{x:achse(0,5*h,{step:h,box:2,name:L[1]}),y:achse(0,Math.ceil(Math.max(...r)/100)*100,{step:100,box:2,name:L[2]}),g:[[D/h,s,'',0,4*h]],p:x.map((v,k)=>[v,r[k]]),vor:'karo'}};
   }
@@ -2368,7 +2368,7 @@ function d31(R,d){
   }
   const s=R.pick([2,5,10,20]),b=R.pick([2,4,5]),h=nz(R,4),x=R.int(0,2),y=h>0?R.int(0,3):R.int(4,7),Y=y+h,m=h*s/b;if(Y<0||Y>8||!glatt(m,1)||x+b>7)return null;
   return {q:'Die Gerade geht durch die Punkte $A$ und $B$. Achte auf die Einteilung der y-Achse. Bestimme die Steigung $m$.',graph:{x:achse(0,8),y:achse(0,8*s,{step:s,box:1}),g:[[m,y*s-m*x]],p:[[x,y*s,'A'],[x+b,Y*s,'B']],dr:[[0,1]],drL:1,vor:'bild'},
-    sol:[`Ein Kästchen ist auf der y-Achse ${S(s)} Einheiten hoch.`,'Breite: '+S(b+'\\cdot 1='+b),'Höhe: '+S(Math.abs(h)+'\\cdot '+kl(Math.sign(h)*s)+'='+h*s),S('m='+fr(h*s,b)),S('m='+Z(m))]};
+    sol:[`Ein Kästchen ist auf der y-Achse ${S(s)} Einheiten hoch.`,`${S(b)} Kästchen nach rechts: `+S(b+'\\cdot 1='+b),`${S(Math.abs(h))} Kästchen nach ${h<0?'unten':'oben'}: `+S(Math.abs(h)+'\\cdot '+kl(Math.sign(h)*s)+'='+h*s),S('m='+fr(h*s,b)),S('m='+Z(m))]};
 }
 function d39(R,d){
   if(d===2){
@@ -2394,14 +2394,14 @@ function d41(R,d){
   return {q:kopf,graph:{...K5,g:[[m,n]],p:[[0,n,'S'],[b,n+h,'P']],dr:[[0,1]],drL:1,vor:'bild'},sol:[`Die Gerade schneidet die y-Achse bei ${S(n)}, also ist ${S('n='+n)}.`,`Von $S$ nach $P$ gehst du ${gang(b,h)}.`,S('m='+fr(h,b)),...(b>1&&ggt(h,b)===1&&h>0?[]:[S('m='+B(m))]),f1(m,n,B)]};
 }
 function d42(R,d){
-  const kopf='Bestimme die Gleichung der linearen Funktion $f$.',n=nz(R,9);
+  const kopf='Die Wertetabelle gehört zu einer linearen Funktion $f$. Bestimme ihre Funktionsgleichung.',n=nz(R,9);
   if(!d){const m=nz(R,7),x=[0,1,2,3],y=x.map(v=>m*v+n);
     return {q:kopf,tab:{n:['x','f(x)'],x,y},sol:[`Bei ${S('x=0')} steht ${S(n)}, also ist ${S('n='+n)}.`,`Wächst $x$ um $1$, ändert sich ${S('f(x)')} um ${S(y[1]+'-'+kl(n)+'='+m)}. Also ist ${S('m='+m)}.`,f1(m,n)]}}
   if(d===1){const m=R.pick([-2.5,-1.5,-.5,.5,1.5,2.5]),x=[0,...R.shuffle([1,2,3,4,5,6,7]).slice(0,3).sort((a,b)=>a-b)],y=x.map(v=>m*v+n);if(new Set(x.slice(1).map((v,k)=>v-x[k])).size<2)return null;
     const j=x.findIndex((v,k)=>k&&v%2===0);if(j<0)return null;
     return {q:kopf,tab:{n:['x','f(x)'],x,y},sol:[`Bei ${S('x=0')} steht ${S(n)}, also ist ${S('n='+n)}.`,`Berechne $m$ mit den Paaren ${P('',0,n)} und ${P('',x[j],y[j])}.`,...steigung(0,n,x[j],y[j]),f1(m,n)]}}
   const m=nz(R,5),x=[R.int(1,4)];x.push(x[0]+R.int(2,4));x.push(x[1]+R.int(1,4));const y=x.map(v=>m*v+n);if(Math.abs(m)===1)return null;
-  return {q:kopf+' Prüfe sie am letzten Wert.',tab:{n:['x','f(x)'],x,y},sol:[`Der Wert zu ${S('x=0')} fehlt. Berechne zuerst $m$.`,...steigung(x[0],y[0],x[1],y[1]),...nAus('',m,x[0],y[0]),f1(m,n),S('f('+x[2]+')='+ein(m,n,x[2])+'='+y[2]),'Der letzte Wert passt.']};
+  return {q:kopf+' Prüfe sie mit dem letzten Wert.',tab:{n:['x','f(x)'],x,y},sol:[`Der Wert zu ${S('x=0')} fehlt. Berechne zuerst $m$.`,...steigung(x[0],y[0],x[1],y[1]),...nAus('',m,x[0],y[0]),f1(m,n),S('f('+x[2]+')='+ein(m,n,x[2])+'='+y[2]),'Der letzte Wert passt.']};
 }
 const FORMEL=S('m=\\dfrac{y_2-y_1}{x_2-x_1}');
 function d32(R,d){
@@ -2419,18 +2419,19 @@ function d45(R,d){
   const kopf='Bestimme die Funktionsgleichung der Geraden.';
   if(d===2){
     const [h,b]=R.pick([[3,4],[1,2],[3,2],[1,4],[2,3],[4,3],[1,3]]),v=R.sign(),m=v*h/b,x=R.pick([2,3,-2,4,-3]),n=nz(R,4),y=rund(m*x+n);if(ganz(y)||zn(y)[1]>4)return null;
-    return {q:`Eine Gerade ${v>0?'steigt':'fällt'} auf ${S(b)} Einheiten nach rechts um ${S(h)} ${h===1?'Einheit':'Einheiten'}. Sie geht durch den Punkt ${P('P',x,y,B)}. ${kopf}`,sol:[S('m='+B(m)),...nAus('P',m,x,y,B),f1(m,n,B)]};
+    return {q:`Eine Gerade ${v>0?'steigt':'fällt'} auf ${S(b)} Einheiten nach rechts um ${S(h)} ${h===1?'Einheit':'Einheiten'}. Sie geht durch den Punkt ${P('P',x,y,B)}.\n${kopf}`,sol:[S('m='+B(m)),...nAus('P',m,x,y,B),f1(m,n,B)]};
   }
   const m=d?-R.pick([.5,1.5,2.5]):R.int(2,6)*R.pick([1,1,-1]),x=d?-R.int(1,3)*2:R.int(1,6),n=nz(R,9),y=m*x+n;
-  return {q:`${kopf}\nSteigung ${S('m='+Z(m))} und Punkt ${P('P',x,y)}`,sol:[...nAus('P',m,x,y),f1(m,n)]};
+  return {q:`Eine Gerade hat die Steigung ${S('m='+Z(m))} und geht durch den Punkt ${P('P',x,y)}.\n${kopf}`,sol:[...nAus('P',m,x,y),f1(m,n)]};
 }
 function d47(R,d){
+  const probe=(m,n,b,Y,F=Z)=>[`Probe mit ${P('B',b,Y,F)}:`,S('f('+F(b)+')='+ein(m,n,b,F)+'='+F(Y))];
   const q=(a,y,b,Y,F)=>`Bestimme die Funktionsgleichung der Geraden durch die beiden Punkte.\n${P('A',a,y,F)} und ${P('B',b,Y,F)}`;
-  if(!d){const m=nz(R,5),n=nz(R,9),b=R.int(1,5),Y=m*b+n;return {q:q(0,n,b,Y),sol:[...steigung(0,n,b,Y),`$A$ liegt auf der y-Achse, also ist ${S('n='+n)}.`,f1(m,n)]}}
-  if(d===1){const m=nz(R,5),n=nz(R,9),a=-R.int(1,4),b=R.int(1,5),y=m*a+n,Y=m*b+n;if(Math.abs(y)>15||Math.abs(Y)>15)return null;return {q:q(a,y,b,Y),sol:[...steigung(a,y,b,Y),...nAus('A',m,a,y),f1(m,n)]}}
+  if(!d){const m=nz(R,5),n=nz(R,9),b=R.int(1,5),Y=m*b+n;return {q:q(0,n,b,Y),sol:[...steigung(0,n,b,Y),`$A$ liegt auf der y-Achse, also ist ${S('n='+n)}.`,f1(m,n),...probe(m,n,b,Y)]}}
+  if(d===1){const m=nz(R,5),n=nz(R,9),a=-R.int(1,4),b=R.int(1,5),y=m*a+n,Y=m*b+n;if(Math.abs(y)>15||Math.abs(Y)>15)return null;return {q:q(a,y,b,Y),sol:[...steigung(a,y,b,Y),...nAus('A',m,a,y),f1(m,n),...probe(m,n,b,Y)]}}
   const a=(2*R.int(0,2)+1)/2*R.sign(),b=a+R.int(1,3),m=R.pick([1,3,5,2,4])/R.pick([2,3])*R.sign(),y=nz(R,12)/2,Y=rund(y+m*(b-a)),n=rund(y-m*a);
   if(ganz(m)||!n||ganz(n)||zn(Y)[1]>2||zn(n)[1]>6||Math.abs(Y)>9)return null;
-  return {q:q(a,y,b,Y,B),sol:[...steigung(a,y,b,Y,B).filter((s,k,l)=>s!==l[k-1]),...nAus('A',m,a,y,B),f1(m,n,B)]};
+  return {q:q(a,y,b,Y,B),sol:[...steigung(a,y,b,Y,B).filter((s,k,l)=>s!==l[k-1]),...nAus('A',m,a,y,B),f1(m,n,B),...probe(m,n,b,Y,B)]};
 }
 /* ---------------- Zwei Geraden ---------------- */
 function d55(R,d,i){
@@ -2448,7 +2449,7 @@ function d55(R,d,i){
   }
   const u=nz(R,6),w=m-u,N=nz(R,9),M=R.pick([-m,m+1,m-1]);if(!w||N===n||!M||Math.abs(M)===1)return null;
   const namen=['g','h','k'],F=R.shuffle([0,1,2]),T=[mx(u)+(w<0?'-':'+')+mx(Math.abs(w))+pm(n),term(m,N),term(M,n)],E=[x=>[`${S(x+'(x)='+term(m,n))}, also gleiches $m$ und gleiches $n$ wie bei $f$.`,`${S(x)} ist dieselbe Gerade wie $f$.`],x=>[`${S(x)} hat dieselbe Steigung ${S(m)}, aber ein anderes $n$.`,`${S(x)} ist parallel zu $f$.`],x=>[`${S(x)} hat die Steigung ${S(M)}, also eine andere.`,`${S(x)} schneidet $f$ in einem Punkt.`]];
-  return {q:`Vergleiche die Gerade ${f1(m,n)} mit jeder der drei anderen Geraden. Entscheide, ob sie parallel sind, gleich sind oder sich in einem Punkt schneiden.\n${F.map((k,j)=>S(namen[j]+'(x)='+T[k])).join('\n')}`,sol:F.flatMap((k,j)=>E[k](namen[j]))};
+  return {q:`Vergleiche die Gerade $f$ mit jeder der drei anderen Geraden. Entscheide, ob sie parallel sind, gleich sind oder sich in einem Punkt schneiden.\n${f1(m,n)}\n${F.map((k,j)=>S(namen[j]+'(x)='+T[k])).join('\n')}`,sol:F.flatMap((k,j)=>E[k](namen[j]))};
 }
 function d57(R,d){
   const pruef=(m,n,x,name,F)=>S(name+'('+x+')='+ein(m,n,x,F)+'='+Z(m*x+n)),e=(x,y)=>`Der Schnittpunkt ist ${P('S',x,y)}.`;
@@ -2457,12 +2458,12 @@ function d57(R,d){
     if(!ganz(N)||!ganz(y)||y>10)return null;
     const diff=N-n;
     return {q:`Die Geraden sind fast parallel. Beschrifte die Achsen so, dass ihr Schnittpunkt $S$ ins Bild passt. Zeichne beide Geraden, lies $S$ ab und prüfe dein Ergebnis durch Einsetzen.\n${f1(m,n)}\n${f1(m2,N,Z,'g')}`,
-      sol:[`Bei ${S('x=0')} liegt $g$ um ${S(N+'-'+n+'='+diff)} höher. Bei jedem Schritt nach rechts holt $f$ nur ${S(Z(m)+'-'+Z(m2)+'='+Z(D))} auf.`,`Der Schnittpunkt liegt also weit rechts. Zeichne $x$ mindestens bis ${S(x+1)}.`,`Die Geraden treffen sich bei ${S('x='+x)} und ${S('y='+y)}.`,pruef(m,n,x,'f'),pruef(m2,N,x,'g'),e(x,y)],
+      sol:[`Bei ${S('x=0')} liegt $g$ um ${S(N+'-'+n+'='+diff)} höher. Geht man $1$ nach rechts, holt $f$ nur ${S(Z(m)+'-'+Z(m2)+'='+Z(D))} auf.`,`Der Schnittpunkt liegt also weit rechts. Zeichne $x$ mindestens bis ${S(x+1)}.`,`Die Geraden treffen sich bei ${S('x='+x)} und ${S('y='+y)}.`,pruef(m,n,x,'f'),pruef(m2,N,x,'g'),e(x,y)],
       graph:{x:achse(0,13),y:achse(0,Math.min(12,y+2)),g:[[m,n,'f'],[m2,N,'g']],p:[[x,y,'S']],vor:'karo'}};
   }
   const x=nz(R,3),y=nz(R,3),[a,b]=d?[R.pick([.5,-.5,1.5,-1.5]),R.pick([1,-1,2,-2])]:[R.pick([1,2,-1]),R.pick([-1,1,-2,.5])],n=rund(y-a*x),N=rund(y-b*x);
   if(a===b||!ganz(n)||!ganz(N)||Math.abs(n)>4||Math.abs(N)>4||!n||!N||n===N||d&&[[a,n],[b,N]].some(([m,k])=>Math.abs(k+zn(m)[0])>5))return null;
-  const F=d?B:Z,start=(m,k,name)=>{const [z,q]=zn(m);return `$${name}$ beginnt bei ${P('',0,k)}. Gehe ${gang(q,z)} zu ${P('',q,k+z)}.`};
+  const F=d?B:Z,start=(m,k,name)=>{const [z,q]=zn(m);return `$${name}$ schneidet die y-Achse in ${P('',0,k)}. Gehe von dort ${gang(q,z)} zu ${P('',q,k+z)}.`};
   return {q:`${d?'Zeichne die Geraden $f$ und $g$':'Die Geraden $f$ und $g$ sind gezeichnet'}. Lies ihren Schnittpunkt $S$ ab und prüfe ihn durch Einsetzen.\n${f1(a,n,F)}\n${f1(b,N,F,'g')}`,
     sol:[...(d?[start(a,n,'f'),start(b,N,'g')]:[]),`Die Geraden treffen sich bei ${S('x='+x)} und ${S('y='+y)}.`,pruef(a,n,x,'f',F),pruef(b,N,x,'g',F),e(x,y)],
     graph:{...K5,g:[[a,n,'f'],[b,N,'g']],p:d?[[x,y,'S']]:[],loesP:d?0:[[x,y,'S']],vor:d?'leer':'bild'}};
@@ -2479,12 +2480,12 @@ function d59(R,d){
     const [p,q]=R.pick([[2,3],[1,3],[3,4],[1,2],[4,3],[3,2]]),[r,s]=R.pick([[1,2],[1,3],[1,4],[2,3],[1,6]]),a=p/q,b=-r/s,n=nz(R,4),N=nz(R,4),H=q*s/ggt(q,s),A=Math.round(a*H),Bb=Math.round(b*H),x=rund((N-n)/(a-b)),y=rund(a*x+n);
     if(n===N||q===s||ganz(x)||zn(x)[1]>17||zn(y)[1]>17||!y)return null;
     const h='f('+B(x)+')=';
-    return {q:kopf+` Gib die Koordinaten als Brüche an.\n${f1(a,n,B)}\n${f1(b,N,B,'g')}`,sol:[S(term(a,n,B)+'='+term(b,N,B)+STR+'\\cdot '+H),...gleich(A,n*H,Bb,N*H,B),`Setze ${S('x='+B(x))} in $f$ ein.`,S(h+ein(a,n,x,B)),S(h+B(a*x)+pm(n)),S(h+B(y)),`Der Schnittpunkt ist ${P('S',x,y,B)}.`]};
+    return {q:kopf+` Gib die Koordinaten als Brüche an.\n${f1(a,n,B)}\n${f1(b,N,B,'g')}`,sol:[S('f(x)=g(x)'),S(term(a,n,B)+'='+term(b,N,B)+STR+'\\cdot '+H),...gleich(A,n*H,Bb,N*H,B),`Setze ${S('x='+B(x))} in $f$ ein.`,S(h+ein(a,n,x,B)),S(h+B(a*x)+pm(n)),S(h+B(y)),`Der Schnittpunkt ist ${P('S',x,y,B)}.`]};
   }
   let a,b,x;const n=nz(R,9);
   if(!d){a=R.int(2,6);b=R.int(-3,a-1);x=nz(R,6)}else{b=nz(R,5)/2;a=rund(b+R.int(1,4));x=nz(R,6);if(ganz(b)&&ganz(a))return null}
   const N=rund((a-b)*x+n),y=rund(a*x+n);if(!b||!N||Math.abs(N)>20||Math.abs(y)>25||n===N)return null;
-  return {q:`${kopf}\n${f1(a,n)}\n${f1(b,N,Z,'g')}`,sol:[...gleich(a,n,b,N),`Setze ${S('x='+x)} in $f$ ein.`,S('f('+x+')='+ein(a,n,x)+'='+Z(y)),`Der Schnittpunkt ist ${P('S',x,y)}.`]};
+  return {q:`${kopf}\n${f1(a,n)}\n${f1(b,N,Z,'g')}`,sol:[S('f(x)=g(x)'),...gleich(a,n,b,N),`Setze ${S('x='+x)} in $f$ ein.`,S('f('+x+')='+ein(a,n,x)+'='+Z(y)),`Der Schnittpunkt ist ${P('S',x,y)}.`]};
 }
 /* ---------------- Sachaufgaben ---------------- */
 const vonBis=(R,[a,b,s=1])=>a+s*R.int(0,Math.round((b-a)/s));
@@ -2512,19 +2513,19 @@ function d63(R,d){
       sol:[`Am Anfang ist ${S('t=0')}.`,S(F+'(0)='+ein(m,n,0)+'='+n),L[4](S(n)),...(d?[`Das Minus bei ${S(Z(m))} zeigt, dass der Wert kleiner wird.`]:[]),L[5](S(Z(Math.abs(m)))),...(d?[`Die Steigung ist ${S(Z(m))} ${L[6]}.`]:[])]};
   }
   const m=vonBis(R,L[2])*L[4],n=vonBis(R,L[3]),H=R.int(7,10),k=R.int(2,4),N=m*k+n,wer=R.pick(['Lina','Amir','Jonas','Mia','Elif']),T=term(m,n,Z,'t');
-  return {q:`${L[0]} ${S(H)} ${L[1](S('w(t)='+T))} ${wer} möchte die Zeit ab ${S(H+k)} Uhr zählen. Stelle die neue Gleichung auf und erkläre, welche Zahl gleich bleibt und welche sich ändert.`,
+  return {q:`${L[0]} ${S(H)} ${L[1](S('w(t)='+T))} ${wer} möchte die Zeit ab ${S(H+k)} Uhr zählen. Stelle die neue Funktionsgleichung ${S('v(s)')} auf. Dabei ist $s$ die Zeit in Stunden nach ${S(H+k)} Uhr. Erkläre, welche Zahl gleich bleibt und welche sich ändert.`,
     sol:[`Um ${S(H+k)} Uhr sind ${S(k)} Stunden vergangen.`,S('w('+k+')='+ein(m,n,k)+'='+N),`Der neue Anfangswert ist ${S(N)}.`,`Pro Stunde ändert sich der Wert weiter um ${S(m)} ${L[5]}.`,`Mit $s$ Stunden nach ${S(H+k)} Uhr gilt ${S('v(s)='+term(m,N,Z,'s'))}.`,`Die Steigung ${S(m)} bleibt gleich. Der Anfangswert ändert sich von ${S(n)} auf ${S(N)}.`]};
 }
 const AUF='Stelle eine Funktionsgleichung auf';
 const TEXTE=[[
   [(m,n)=>`An einer Eisbahn kostet das Ausleihen von Schlittschuhen einmalig ${n} €. Dazu kommen ${m} € für jede Stunde auf dem Eis.`,'den Preis','in Euro für $x$ Stunden',[2,6],[3,8],'Pro Stunde','€'],
   [(m,n)=>`Ein Handwerker verlangt ${n} € für die Anfahrt und ${m} € für jede Arbeitsstunde.`,'den Preis','in Euro für $x$ Arbeitsstunden',[40,65,5],[15,35,5],'Pro Arbeitsstunde','€'],
-  [(m,n)=>`Ein Fotobuch kostet ${n} € für den Einband und ${m} € für jede Seite.`,'den Preis','in Euro für $x$ Seiten',[2,4],[8,15],'Pro Seite','€'],
+  [(m,n)=>`Ein Fotobuch kostet ${n} € für den Einband und ${m} € für jede Seite.`,'den Preis','in Euro für $x$ Seiten',[2,2],[8,15],'Pro Seite','€'],
   [(m,n)=>`In der Klassenkasse sind ${n} €. Jede Woche zahlt die Klasse zusammen ${m} € ein.`,'den Betrag in der Kasse','in Euro nach $x$ Wochen',[10,25],[30,80,5],'Pro Woche','€'],
   [(m,n)=>`Ein Baum ist beim Pflanzen ${n} cm hoch. Er wächst jedes Jahr um ${m} cm.`,'die Höhe','in Zentimetern nach $x$ Jahren',[20,45,5],[80,160,10],'Pro Jahr','cm']],[
   [(m,n,u,v)=>`In eine Regentonne passen ${u} Liter. Sie ist ${v} cm hoch. Gerade sind ${n} Liter Wasser in der Tonne. Eine Pumpe entnimmt in jeder Minute ${m} Liter.`,'die Wassermenge','in Litern nach $x$ Minuten',[10,20],[120,190,10],'Pro Minute','Liter',[200,300,50],'Liter',[80,110,5],'cm'],
   [(m,n,u,v)=>`Eine Kerze ist ${n} cm hoch und ${u} cm dick. Sie hat ${v} € gekostet. In jeder Stunde brennen ${m} cm ab.`,'die Höhe','in Zentimetern nach $x$ Stunden',[1.5,2.5,1],[16,28],'Pro Stunde','cm',[5,8],'cm',[9,13],'€'],
-  [(m,n,u,v)=>`Ein Buch hat ${n} Seiten und kostet ${u} €. Es ist ${v} Jahre alt. Lena liest jeden Tag ${m} Seiten.`,'die Anzahl der Seiten, die noch übrig sind,','nach $x$ Tagen',[15,25,5],[240,400,20],'Pro Tag','Seiten',[9,14],'€',[2,8],'Jahre'],
+  [(m,n,u,v)=>`Ein Buch hat ${n} Seiten und kostet ${u} €. Es ist ${v} Jahre alt. Lena liest jeden Tag ${m} Seiten.`,'die Anzahl der übrigen Seiten','nach $x$ Tagen',[15,25,5],[240,400,20],'Pro Tag','Seiten',[9,14],'€',[2,8],'Jahre'],
   [(m,n,u,v)=>`Ein Zug hat ${u} Sitzplätze und ${v} Wagen. Bis zum Ziel sind es noch ${n} km. In jeder Minute fährt der Zug ${m} km.`,'die restliche Strecke','in Kilometern nach $x$ Minuten',[2,3],[180,360,30],'Pro Minute','km',[400,600,20],'Sitzplätze',[7,12],'Wagen']],[
   ['Tank',(b,k,n)=>`In einem Tank sind ${n} Liter Wasser. In je ${k} Minuten fließen gleichmäßig ${b} Liter ab.`,'die Wassermenge','in Litern nach $x$ Minuten','Minuten','fließen','Liter ab','sind '+'%n'+' Liter im Tank','ist der Tank leer',[4,9],[4,5,10],[30,60,5]],
   ['Kerze',(b,k,n)=>`Eine Kerze ist ${n} cm hoch. In je ${k} Stunden brennen gleichmäßig ${b} cm ab.`,'die Höhe','in Zentimetern nach $x$ Stunden','Stunden','brennen','cm ab','ist die Kerze %n cm hoch','ist die Kerze abgebrannt',[.5,2.5,1],[2,4],[8,14,2]],
@@ -2556,44 +2557,55 @@ const ZIEL=[[
   [(r,H,a,z)=>`Eine Maschine füllt gleichmäßig ${r} Flaschen pro Stunde ab. Um ${H} Uhr sind schon ${a} Flaschen fertig. Der Auftrag ist bei ${z} Flaschen erledigt.`,'der Auftrag',[200,600,50]]]];
 function d66(R,d){
   const L=R.pick(ZIEL[d]);
-  if(!d){const m=vonBis(R,L[4]),x=R.int(3,9),z=m*x;return {q:`${L[0](S(m))} ${L[1](S('f(x)='+m+'x'))} Berechne, ${L[2](S(z))}.`,sol:[...loese(m,0,z),L[3](S(x),S(z))]}}
-  if(d===1){const m=vonBis(R,L[5]),n=vonBis(R,L[6]),x=/Seite/.test(L[3])?R.int(6,12)*2:R.int(3,10),z=m*x+n;if(!ganz(z)||m===1)return null;
+  if(!d){const m=vonBis(R,L[4]),x=R.int(3,/Radgruppe/.test(L[0](1))?6:9),z=m*x;return {q:`${L[0](S(m))} ${L[1](S('f(x)='+m+'x'))} Berechne, ${L[2](S(z))}.`,sol:[`Setze ${S('f(x)='+z)} ein.`,...loese(m,0,z),L[3](S(x),S(z))]}}
+  if(d===1){const m=vonBis(R,L[5]),n=vonBis(R,L[6]),x=/Seite/.test(L[3])?R.int(6,12)*2:/klettern/.test(L[3])?R.int(2,5):R.int(3,10),z=m*x+n;if(!ganz(z)||m===1)return null;
     return {q:`${L[0](S(eu(m)),S(n),S(z))} Stelle eine Funktionsgleichung für ${L[1]} ${S('f(x)')} ${L[2]} auf. Berechne, ${L[3]}.`,sol:[f1(m,n),`Setze ${S('f(x)='+z)} ein.`,...loese(m,n,z),L[4](S(x))]}}
   const r=vonBis(R,L[2]),v=R.int(2,5),x=R.int(2,5),H=R.int(10,15),a=r*v,z=r*(v+x);if(v===x||L[1]==='die Fahrt'&&v+x>7)return null;
   return {q:`${L[0](S(r),S(H),S(a),S(z))} Berechne, wie lange es ab ${S(H)} Uhr noch dauert. Berechne dann, wie lange ${L[1]} insgesamt dauert.`,
     sol:[`Zähle $x$ in Stunden ab ${S(H)} Uhr. Dann ist ${f1(r,a)}.`,...loese(r,a,z),`Bis ${S(H)} Uhr sind schon ${S(fr(a,r)+'='+v)} Stunden vergangen.`,S(v+'+'+x+'='+(v+x)),`Ab ${S(H)} Uhr dauert es noch ${S(x)} Stunden, also bis ${S(H+x)} Uhr. Insgesamt dauert ${L[1]} ${S(v+x)} Stunden.`]};
 }
 const ANG=[[['Bootsverleihen','Verleih','Stunden'],['Fahrradverleihen','Verleih','Stunden'],['Kletterhallen','Halle','Stunden'],['Taxi-Unternehmen','Unternehmen','Kilometer','km']],
-  [['Verleih','für ein Fahrrad','Grundgebühr','pro Stunde','Stunden',[2,6],[3,12]],['Unternehmen','für eine Taxifahrt','Grundpreis','pro Kilometer','Kilometern',[1,3],[2,8]],['Anbieter','für ein Fotobuch','Grundpreis','pro Seite','Seiten',[1,3],[4,14]]],
+  [['Verleih','für ein Fahrrad','Grundgebühr','pro Stunde','Stunden',[2,6],[3,12]],['Unternehmen','für eine Taxifahrt','Grundpreis','pro Kilometer','Kilometern',[1,3],[2,8]],['Anbieter','für ein Fotobuch','Grundpreis','pro Seite','Seiten',[.5,1.5,.5],[4,14]]],
   [['Fotolabor','Labor','Grundgebühr','Foto','Fotos'],['Kopierladen','Laden','Grundgebühr','Kopie','Kopien'],['Druckerei','Druckerei','Grundgebühr','Flyer','Flyer']]];
 function d74(R,d){
   const L=R.pick(ANG[d]);
   if(!d){
-    const x=R.int(3,8),y=2*R.int(4,9),n=2*R.int(0,3),N=2*R.int(1,6);if(n===N||n>=y||N>=y)return null;
-    const a=(y-n)/x,b=(y-N)/x;if(Math.min(a,b)<.4||Math.max(a,b)>4)return null;
+    const x=R.int(3,L[3]?8:6),y=2*R.int(4,9),n=2*R.int(0,3),N=2*R.int(1,6);if(n===N||n>=y||N>=y)return null;
+    const a=(y-n)/x,b=(y-N)/x;if(Math.min(a,b)<1||Math.max(a,b)>4)return null;
     const [l,r]=n<N?['A','B']:['B','A'],ein1=L[3]||L[2],w=L[1];
-    return {q:`Das Bild zeigt die Preise von zwei ${L[0]} (A und B). Auf der x-Achse stehen die ${L[2]}, auf der y-Achse die Euro. Lies ab, bei wie vielen ${L[2]==='Kilometer'?'Kilometern':L[2]} beide gleich viel kosten. Gib an, was davor und was danach günstiger ist.`,
+    return {q:`Das Bild zeigt die Preise von zwei ${L[0]} (A und B). Auf der x-Achse stehen die ${L[2]}, auf der y-Achse die Euro. Lies ab, bei wie vielen ${L[2]==='Kilometer'?'Kilometern':L[2]} beide gleich viel kosten. Gib an, was für weniger und was für mehr ${L[2]} günstiger ist.`,
       graph:{x:achse(0,12,{every:2,name:L[2]}),y:achse(0,20,{step:2,box:1,every:2,name:'Euro'}),g:[[a,n,'A'],[b,N,'B']],p:[],loesP:[[x,y,'S']],vor:'bild'},
       sol:[`Die Geraden schneiden sich im Punkt ${P('S',x,y)}.`,`Links davon liegt die Gerade von ${l} tiefer.`,`Rechts davon liegt die Gerade von ${r} tiefer.`,`Bei ${S(x)} ${ein1==='Kilometer'||ein1==='km'?'km':ein1} kosten beide ${S(y)} €. Für weniger als ${S(x)} ${ein1} ist ${w} ${l} günstiger, für mehr als ${S(x)} ${ein1} ist ${w} ${r} günstiger.`]};
   }
   if(d===1){
-    const [w,was,gr,pro,E,rm,rn]=L,a=vonBis(R,rm),D=R.pick([.5,1,1.5,2]),b=a+D,x=E==='Seiten'?R.int(5,12)*2:R.int(3,10),N=R.int(rn[0],rn[1]),n=N+D*x,AB=R.sign()>0,EA=E==='Kilometern'?'Kilometer':E;
+    const [w,was,gr,pro,E,rm,rn]=L,a=vonBis(R,rm),D=R.pick(E==='Seiten'?[.5,1]:[.5,1,1.5,2]),b=a+D,x=E==='Seiten'?R.int(5,12)*2:R.int(3,10),N=R.int(rn[0],rn[1]),n=N+D*x,AB=R.sign()>0,EA=E==='Kilometern'?'Kilometer':E;
     if(!ganz(n)||n>30)return null;
     const [mA,nA,mB,nB]=AB?[a,n,b,N]:[b,N,a,n],fl=AB?'A':'B',st=AB?'B':'A',y=a*x+n;
     const gl=[S(term(mA,nA)+'='+term(mB,nB)+STR+'-'+mx(a)),...(AB?[S(n+'='+term(D,N)+STR+'-'+N),...(D===1?[]:[S(Z(n-N)+'='+mx(D)+STR+'{:}\\,'+Z(D))])]:[S(term(D,N)+'='+n+STR+'-'+N),...(D===1?[]:[S(mx(D)+'='+Z(n-N)+STR+'{:}\\,'+Z(D))])]),S('x='+x)];
     return {q:`${w} A verlangt ${was} ${S(eu(nA))} € ${gr} und ${S(eu(mA))} € ${pro}. ${w} B verlangt ${S(eu(nB))} € ${gr} und ${S(eu(mB))} € ${pro}. Berechne, bei wie vielen ${E} beide gleich viel kosten. Gib an, wann was günstiger ist.`,
-      sol:['A: '+f1(mA,nA),'B: '+f1(mB,nB,Z,'g'),...gl,S('f('+x+')='+ein(mA,nA,x)+'='+Z(y)),`Bei ${S(x)} ${E} kosten beide ${S(eu(y))} €.`,`Vergleiche bei ${S('x=0')}: A kostet ${S(nA)} €, B kostet ${S(nB)} €.`,`Für weniger als ${S(x)} ${EA} ist ${w} ${st} günstiger, für mehr als ${S(x)} ${EA} ist ${w} ${fl} günstiger.`]};
+      sol:['A: '+f1(mA,nA),'B: '+f1(mB,nB,Z,'g'),S('f(x)=g(x)'),...gl,S('f('+x+')='+ein(mA,nA,x)+'='+Z(y)),`Bei ${S(x)} ${E} kosten beide ${S(eu(y))} €.`,`Vergleiche bei ${S('x=0')}: A kostet ${S(nA)} €, B kostet ${S(nB)} €.`,`Für weniger als ${S(x)} ${EA} ist ${w} ${st} günstiger, für mehr als ${S(x)} ${EA} ist ${w} ${fl} günstiger.`]};
   }
   const a=R.int(1,5)*.05,D=R.pick([.05,.1,.1]),b=rund(a+D),n=R.int(2,9),x=Math.round(n/D),F=eu,c=v=>rund(a*v+n),g=v=>rund(b*v);if(x>120||!glatt(a))return null;
   const [w,k,gr,e1,E]=L;
   return {q:`${w} A verlangt ${S(n)} € ${gr} und ${S(F(a))} € pro ${e1}. ${w} B verlangt keine ${gr}, aber ${S(F(b))} € pro ${e1}. Berechne, bei wie vielen ${E==='Flyer'?'Flyern':E} beide gleich viel kosten. Ab wie vielen ${E==='Flyer'?'Flyern':E} ist ${k} A zum ersten Mal günstiger?`,
-    sol:['A: '+f1(a,n),'B: '+f1(b,0,Z,'g'),S(term(a,n)+'='+mx(b)+STR+'-'+mx(a)),S(n+'='+mx(D)+STR+'{:}\\,'+Z(D)),S('x='+x),S('g('+x+')='+Z(b)+'\\cdot '+x+'='+Z(g(x))),`Bei ${S(x)} ${E==='Flyer'?'Flyern':E} kosten beide ${S(F(g(x)))} €. Prüfe die nächste ganze Zahl ${S(x+1)}.`,
+    sol:['A: '+f1(a,n),'B: '+f1(b,0,Z,'g'),S('f(x)=g(x)'),S(term(a,n)+'='+mx(b)+STR+'-'+mx(a)),S(n+'='+mx(D)+STR+'{:}\\,'+Z(D)),S('x='+x),S('g('+x+')='+Z(b)+'\\cdot '+x+'='+Z(g(x))),`Bei ${S(x)} ${E==='Flyer'?'Flyern':E} kosten beide ${S(F(g(x)))} €. Prüfe die nächste ganze Zahl ${S(x+1)}.`,
       S('f('+(x+1)+')='+ein(a,n,x+1)+'='+Z(c(x+1))),S('g('+(x+1)+')='+Z(b)+'\\cdot '+(x+1)+'='+Z(g(x+1))),`Ab ${S(x+1)} ${E==='Flyer'?'Flyern':E} ist ${k} A günstiger.`]};
 }
 const BAU={LF06:d06,LF12:d12,LF15:d15,LF18:d18,LF20:d20,LF21:d21,LF25:d25,LF27:d27,LF29:d29,LF37:d37,LF24:d24,LF31:d31,LF39:d39,LF41:d41,LF42:d42,LF32:d32,LF45:d45,LF47:d47,LF55:d55,LF57:d57,LF59:d59,LF63:d63,LF64:d64,LF66:d66,LF74:d74};
+/* Eine Aufgabe beginnt mit „Gegeben ist f(x) = …“, der Auftrag steht darunter (Paul, 23.12.2026) */
+function gegeben(q){
+  const [a,...r]=q.split('\n');if(!r.length||!r.every(z=>z[0]==='$'))return q;
+  const F=r.join(' ').match(/\$[^$]+\$/g);
+  return 'Gegeben '+(F.length>1?'sind '+F.slice(0,-1).join(', ')+' und ':'ist ')+F.at(-1)+'.\n'+a;
+}
+/* Rechenkette (Paul, 23.12.2026): m = … oder f(5) = … steht nur in der ersten Zeile, danach beginnt jede Zeile mit = */
+function kette(sol){
+  let links='';
+  return sol.map(l=>{const k=l.match(/^\$(m|[fg]\([^x]+?\))=/)?.[1]||'',gleich=k&&k===links;links=k;return gleich?'$'+l.slice(k.length+1):l});
+}
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Form steht */
 function task(R,typ,d,i=R.int(0,59)){
-  for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t}}
+  for(let n=0;n<5000;n++){const t=BAU[typ](R,d,i);if(t)return {typ,...t,q:gegeben(t.q),sol:kette(t.sol)}}
   throw Error('keine Aufgabe gefunden: '+typ+' '+d);
 }
 /* „Gemischt“ wechselt zwischen den Bereichen, ein Bereich zwischen seinen Typen */
@@ -2632,7 +2644,8 @@ function makeSheet(s){
   const G=R.shuffle(['T1','T2','T3']),basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,G[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,KERN,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,d,seed)=>task(TT.makeRng(seed),typ,d)};
+return {types,byId,blocks,tipp:(id,d)=>{const t=byId[id].tip;return Array.isArray(t)?t[d]:t},   // manche Tipps gibt es je Stufe
+  KERN,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,d,seed)=>task(TT.makeRng(seed),typ,d)};
 })();
 if(typeof module!=='undefined')module.exports=MT;
 
@@ -2691,7 +2704,7 @@ function auswahl(areas){
    Stehen alle Typen eines Bereichs schon als Knopf da, entfällt „Genauer auswählen“. */
 function gruppenWahl(gruppen){
   const b=block(),one=single(),alle=gruppen.flatMap(g=>g.knoepfe.map(k=>k[0]));
-  const an=alle.includes(st.choice)?st.choice:b;
+  const an=st.wahl?-1:alle.includes(st.choice)?st.choice:b;      // eigene Auswahl: kein Knopf ist gewählt
   $('sB').innerHTML=gruppen.map((g,i)=>(g.titel?`<h4 id="hB${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sB${i}" role="group" ${g.titel?`aria-labelledby="hB${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
   gruppen.forEach((g,i)=>{
     seg('sB'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===an),j=>{delete st.wahl;st.choice=g.knoepfe[j][0];regen()});
@@ -2702,11 +2715,11 @@ function gruppenWahl(gruppen){
 }
 // Schritte im Kasten „So gehst du vor“, je Aufgabentyp. Text oder (Stufe) => Text.
 const KASTEN={
-  LF06:d=>['Teile bei jedem Paar den unteren Wert durch den oberen.',...(d<2?['Kommt immer dieselbe Zahl $m$ heraus? Dann ist $y$ proportional zu $x$ und es gilt $y=m\\cdot x$.']:['Bei einem Paar kommt etwas anderes heraus. Dort steht der falsche Wert.','Berichtige ihn: Multipliziere mit der Zahl, die sonst immer herauskommt.']),...(d===1?['Zu $x=0$ muss $y=0$ gehören.']:[])],
-  LF12:d=>d===2?['Berechne, um wie viel sich der Wert von Messung zu Messung ändert. Sind die Änderungen gleich?','Setze dann die Zeiten in $f(x)$ ein und runde.','Vergleiche mit der Tabelle. Kleine Abweichungen können vom Runden kommen, große nicht.']:
-    d?['Berechne von Paar zu Paar die Steigung $\\frac{y_2-y_1}{x_2-x_1}$.','Sind alle Steigungen gleich? Dann ist die Funktion linear.']:['Berechne, um wie viel sich $y$ von Paar zu Paar ändert.','Ist die Änderung immer gleich? Dann ist die Funktion linear und die Änderung ist $m$.'],
+  LF06:d=>[...(d===1?['Zu $x=0$ muss $y=0$ gehören.']:[]),d<2?`Berechne für jedes ${d?'andere ':''}Paar $\\frac{y}{x}$.`:'Berechne in jeder Spalte den Wert pro Einheit, zum Beispiel Euro durch Kilogramm.',...(d<2?['Kommt immer dieselbe Zahl $m$ heraus? Dann ist $y$ proportional zu $x$ und es gilt $y=m\\cdot x$.']:['In einer Spalte kommt etwas anderes heraus. Dort steht der falsche Wert.','Berichtige ihn: Multipliziere mit der Zahl, die sonst immer herauskommt.'])],
+  LF12:d=>d===2?['Berechne, um wie viel sich der Wert von Messung zu Messung ändert. Sind die Änderungen gleich?','Setze dann die Zeiten in $f(x)$ ein und runde.','Vergleiche mit der Wertetabelle. Kleine Abweichungen können vom Runden kommen, große nicht.']:
+    d?['Berechne von Paar zu Paar die Steigung $\\frac{y_2-y_1}{x_2-x_1}$.','Sind alle Steigungen gleich? Dann ist die Funktion linear.']:['Berechne von Paar zu Paar die Änderung $y_2-y_1$.','Ist sie immer gleich? Dann ist die Funktion linear. Wächst $x$ immer um $1$, ist die Änderung gleich $m$.'],
   LF15:d=>[d===2?'Sortiere zuerst: Summanden mit $x$ nach vorne, Zahlen ohne $x$ nach hinten.':'Vergleiche mit $f(x)=mx+n$. $m$ steht vor dem $x$, $n$ steht ohne $x$.',...(d===2?['Bringe die Brüche vor $x$ auf einen gemeinsamen Nenner und fasse zusammen.','Lies $m$ und $n$ ab.']:['Das Vorzeichen gehört immer dazu.']),...(d===1?['Steht nur $x$ da, ist $m=1$. Steht $-x$ da, ist $m=-1$.','Der Graph schneidet die y-Achse in $S_y(0|n)$.']:[])],
-  LF18:d=>d===2?['Die ganze Klammer vor dem $x$ ist die Steigung $m$. Setze die Zahlen für $a$ dort ein.','Konstant heißt $m=0$. Löse diese Gleichung nach $a$ auf.','Prüfe je eine Zahl links und rechts davon.']:['Schau nur auf $m$, die Zahl vor dem $x$.',`$m$ positiv: Der Graph steigt. $m$ negativ: Der Graph fällt.${d?' $m=0$: Der Graph ist konstant.':''}`,...(d?['Steht kein $x$ da, ist $m=0$.']:[])],
+  LF18:d=>d===2?['Die ganze Klammer vor dem $x$ ist die Steigung $m$. Setze die Zahlen für $a$ dort ein.','Der Graph verläuft waagerecht, wenn $m=0$ ist. Löse diese Gleichung nach $a$ auf.','Prüfe je eine Zahl links und rechts davon.']:['Schau nur auf $m$, die Zahl vor dem $x$.',`$m$ positiv: Der Graph steigt. $m$ negativ: Der Graph fällt.${d?' $m=0$: Der Graph verläuft waagerecht.':''}`,...(d?['Steht kein $x$ da, ist $m=0$.']:[])],
   LF20:d=>['Ersetze $x$ durch die gegebene Zahl.',d===2?'Rechne zuerst die Klammer aus. Bringe dazu beide Zahlen auf einen gemeinsamen Nenner.':d?'Setze negative Zahlen in Klammern.':'Rechne erst mal, dann plus oder minus.',...(d===2?['Multipliziere, kürze und rechne zum Schluss plus oder minus.']:d?['Rechne erst mal, dann plus oder minus.']:[])],
   LF21:d=>['Setze den gegebenen Wert für $f(x)$ ein.',...(d===2?['$0\\cdot x$ ist immer $0$, egal welche Zahl für $x$ steht.','Entsteht eine wahre Aussage, passt jedes $x$. Entsteht eine falsche, passt kein $x$.']:['Bringe die Zahl ohne $x$ auf die andere Seite.','Teile durch die Zahl vor dem $x$.'])],
   LF25:d=>['Setze den x-Wert des Punktes in $f(x)$ ein.','Kommt der y-Wert des Punktes heraus? Dann liegt er auf dem Graphen.',...(d===2?['Prüfe auch, ob $x$ im erlaubten Bereich liegt.']:[])],
@@ -2715,20 +2728,20 @@ const KASTEN={
   LF37:d=>d===2?['Berechne, um wie viel sich der Wert von Spalte zu Spalte ändert. Wo passt es nicht?','Berichtige den Wert mit der Änderung, die sonst gilt.','Beschrifte die Achsen so, dass der größte Wert gerade noch passt. Trage die Punkte ein und verbinde sie.']:
     ['Setze jedes $x$ aus der Wertetabelle in $f(x)$ ein.','Trage jedes Paar als Punkt ein.',d?'Verbinde die Punkte mit dem Lineal. Der Graph endet an den beiden äußeren Punkten.':'Zeichne mit dem Lineal die Gerade durch alle Punkte.'],
   LF24:d=>['Ist $x$ gegeben: Starte auf der x-Achse, gehe zum Graphen und dann zur y-Achse.','Ist der Funktionswert gegeben: Starte auf der y-Achse, gehe zum Graphen und dann zur x-Achse.',...(d===2?['Genau ablesen kannst du nur dort, wo der Graph durch eine Kreuzung im Karo geht.']:[])],
-  LF31:d=>d===2?['Teile bei jedem Dreieck die Höhe durch die Breite.','Vergleiche die beiden Dreiecke: Wie viel mal so breit und so hoch ist das zweite?']:['Gehe von $A$ nach rechts und dann nach oben oder unten bis $B$.',...(d?['Rechne die Kästchen in Einheiten um. Die y-Achse ist anders eingeteilt.']:[]),'Teile die Höhe durch die Breite. Geht es nach unten, ist $m$ negativ.'],
+  LF31:d=>d===2?['Berechne bei jedem Dreieck $m=\\frac{y_2-y_1}{x_2-x_1}$, also Höhe durch Breite.','Vergleiche die beiden Dreiecke: Wie viel mal so breit und so hoch ist das zweite?']:['Gehe von $A$ nach rechts und dann nach oben oder unten bis $B$.',...(d?['Rechne die Kästchen in Einheiten um. Die y-Achse ist anders eingeteilt.']:[]),'Berechne $m=\\frac{y_2-y_1}{x_2-x_1}$, also Höhe durch Breite. Geht es nach unten, ist die Höhe negativ.'],
   LF39:d=>d===2?['Berechne zwei Punkte, die im Bild liegen. Setze dafür zwei passende x-Werte ein.','Trage beide Punkte ein und zeichne die Gerade.']:['Markiere $n$ auf der y-Achse.',d?'Der Nenner von $m$ sagt, wie weit du nach rechts gehst. Der Zähler sagt, wie weit nach oben oder unten.':'Gehe $1$ nach rechts und $m$ nach oben. Ist $m$ negativ, geh nach unten.','Zeichne die Gerade durch beide Punkte.'],
-  LF41:d=>d===2?['Lies zwei Punkte ab und berechne $m=\\frac{y_2-y_1}{x_2-x_1}$.','Setze einen Punkt in $f(x)=mx+n$ ein und berechne $n$.','Schreibe die Funktionsgleichung auf.']:['Lies $n$ ab: Dort schneidet die Gerade die y-Achse.','Bestimme $m$ mit einem Steigungsdreieck: Höhe durch Breite.','Schreibe die Funktionsgleichung $f(x)=mx+n$ auf.'],
+  LF41:d=>d===2?['Lies zwei Punkte ab und berechne $m=\\frac{y_2-y_1}{x_2-x_1}$.','Setze einen Punkt in $f(x)=mx+n$ ein und berechne $n$.','Schreibe die Funktionsgleichung auf.']:['Lies $n$ ab: Dort schneidet die Gerade die y-Achse.','Zeichne ein Steigungsdreieck ein und berechne $m=\\frac{y_2-y_1}{x_2-x_1}$, also Höhe durch Breite.','Schreibe die Funktionsgleichung $f(x)=mx+n$ auf.'],
   LF42:d=>d===2?['Berechne $m$ aus zwei Paaren: $m=\\frac{y_2-y_1}{x_2-x_1}$.','Setze ein Paar in $f(x)=mx+n$ ein und berechne $n$.','Prüfe die Gleichung mit dem letzten Paar.']:['Suche $x=0$. Der Wert darunter ist $n$.',d?'Berechne $m$ aus zwei Paaren: $m=\\frac{y_2-y_1}{x_2-x_1}$.':'Um wie viel ändert sich $f(x)$, wenn $x$ um $1$ wächst? Das ist $m$.','Schreibe $f(x)=mx+n$ auf.'],
   LF32:d=>['Setze beide Punkte in $m=\\frac{y_2-y_1}{x_2-x_1}$ ein.',d?'Setze negative Zahlen in Klammern.':'Oben stehen die y-Werte, unten die x-Werte.',d===2?'Steht unten $0$, gibt es keine Steigung. Überlege, wie die Gerade dann verläuft.':'Kürze den Bruch.'],
-  LF45:d=>[d===2?'Bestimme $m$: Teile die Höhe durch die Breite. Fällt die Gerade, ist $m$ negativ.':'Setze $m$ und den Punkt in $f(x)=mx+n$ ein. Der y-Wert steht für $f(x)$.',...(d===2?['Setze $m$ und den Punkt in $f(x)=mx+n$ ein.']:[]),'Löse nach $n$ auf.','Schreibe die Funktionsgleichung auf.'],
+  LF45:d=>[d===2?'Berechne $m$ mit $\\frac{\\text{Einheiten nach oben}}{\\text{Einheiten nach rechts}}$. Fällt die Gerade, ist $m$ negativ.':'Setze $m$ und den Punkt in $f(x)=mx+n$ ein. Der y-Wert steht für $f(x)$.',...(d===2?['Setze $m$ und den Punkt in $f(x)=mx+n$ ein.']:[]),'Löse nach $n$ auf.','Schreibe die Funktionsgleichung auf.'],
   LF47:d=>['Berechne $m=\\frac{y_2-y_1}{x_2-x_1}$.',d?'Setze einen Punkt in $f(x)=mx+n$ ein und löse nach $n$ auf.':'Liegt ein Punkt auf der y-Achse, kannst du $n$ direkt ablesen.','Schreibe die Funktionsgleichung auf. Prüfe sie mit dem anderen Punkt.'],
   LF55:d=>d===2?['Parallel heißt gleiche Steigung. Setze beide Steigungen gleich und löse nach $a$ auf.','Gleich sind Geraden nur, wenn auch $n$ gleich ist.']:[d?'Fasse zusammen, wenn nötig. Vergleiche dann die Steigungen.':'Vergleiche zuerst die Steigungen $m$.','Verschiedene $m$: ein Schnittpunkt.','Gleiches $m$, verschiedenes $n$: parallel. Beides gleich: dieselbe Gerade.'],
-  LF57:d=>[...(d===2?['Überlege zuerst, wie weit rechts der Schnittpunkt liegt. Beschrifte danach die Achsen.']:[]),...(d?['Zeichne beide Geraden mit $n$ und einem Steigungsdreieck.']:[]),'Lies den Schnittpunkt ab, zuerst $x$, dann $y$.','Setze $x$ in beide Gleichungen ein. Es muss zweimal derselbe y-Wert herauskommen.'],
+  LF57:d=>[...(d===2?['Vergleiche bei $x=0$: Wie weit liegen die Geraden auseinander? Berechne dann, um wie viel sie sich nähern, wenn $x$ um $1$ wächst.','Daraus siehst du, wie weit rechts der Schnittpunkt liegt. Beschrifte danach die Achsen.']:[]),...(d?['Zeichne beide Geraden mit $n$ und einem Steigungsdreieck.']:[]),'Lies den Schnittpunkt ab, zuerst $x$, dann $y$.','Setze $x$ in beide Gleichungen ein. Es muss zweimal derselbe y-Wert herauskommen.'],
   LF59:d=>['Setze gleich: $f(x)=g(x)$.',...(d===2?['Multipliziere beide Seiten so, dass keine Brüche mehr da sind.']:[]),'Löse nach $x$ auf.','Setze $x$ in $f$ oder $g$ ein. Das ergibt den y-Wert von $S$.'],
-  LF63:d=>d===2?['Berechne, welchen Wert die Funktion zur neuen Startzeit hat. Das ist der neue Anfangswert.','Überlege: Ändert sich, wie viel pro Stunde dazukommt oder weggeht?']:['$n$ ist der Wert am Anfang, also für $t=0$.',`$m$ sagt, um wie viel sich der Wert in jedem Schritt ändert.${d?' Ein Minus heißt: Er wird kleiner.':''}`,'Antworte mit Einheiten.'],
-  LF64:d=>['Was ist am Anfang da? Das ist $n$.',d===2?'Rechne um, wie viel in einer Minute oder Stunde weggeht. Das ist $m$, hier mit Minus.':d?'Was geht in jedem Schritt weg? Das ist $m$, mit Minus.':'Was kommt in jedem Schritt dazu? Das ist $m$.',...(d===2?['Berechne, wann nichts mehr da ist. Bis dahin passt die Gleichung.']:['Schreibe $f(x)=mx+n$ auf.']),...(d===1?['Prüfe, welche Zahlen du nicht gebraucht hast.']:[])],
-  LF66:d=>[d?'Stelle die Funktionsgleichung auf: $n$ ist der Anfang, $m$ die Änderung pro Schritt.':'Setze den Zielwert für $f(x)$ ein.',...(d?['Setze den Zielwert für $f(x)$ ein.']:[]),'Löse nach $x$ auf und antworte mit Einheit.',...(d===2?['Für die Gesamtzeit brauchst du auch die Zeit, die schon vergangen ist.']:[])],
-  LF74:d=>d?['Stelle für beide Angebote eine Gleichung auf: $n$ ist der feste Betrag, $m$ der Preis pro Schritt.','Setze gleich und löse nach $x$ auf. Dort kosten beide gleich viel.',d===2?'Prüfe die nächste ganze Zahl. Welches Angebot ist dort günstiger?':'Vergleiche bei $x=0$. So siehst du, welches Angebot davor günstiger ist.']:['Suche den Schnittpunkt der Geraden. Dort kosten beide gleich viel.','Links und rechts davon gilt: Die untere Gerade ist das günstigere Angebot.']
+  LF63:d=>d===2?['Berechne, welchen Wert die Funktion zur neuen Startzeit hat. Das ist der neue Anfangswert.','Überlege: Ändert sich, wie viel pro Stunde dazukommt oder weggeht?']:['$n$ ist der Wert am Anfang, also für $t=0$.',`$m$ sagt, um wie viel sich der Wert pro Minute, Stunde, Tag oder Woche ändert.${d?' Ein Minus heißt: Er wird kleiner.':''}`,'Antworte mit Einheiten.'],
+  LF64:d=>['Was ist am Anfang da? Das ist $n$.',d===2?'Rechne um, wie viel in einer Minute oder Stunde weggeht. Das ist $m$, hier mit Minus.':d?'Was geht pro Minute, Stunde oder Tag weg? Das ist $m$, mit Minus.':'Was kommt pro Stunde, Woche oder Seite dazu? Das ist $m$.',...(d===2?['Berechne, wann nichts mehr da ist. Bis dahin passt die Gleichung.']:['Schreibe $f(x)=mx+n$ auf.']),...(d===1?['Prüfe, welche Zahlen du nicht gebraucht hast.']:[])],
+  LF66:d=>[d?'Stelle die Funktionsgleichung auf: $n$ ist der Wert am Anfang, $m$ die Änderung pro '+(d===2?'Stunde.':'Kilometer, Stunde, Seite oder Woche.'):'Setze den Zielwert für $f(x)$ ein.',...(d?['Setze den Zielwert für $f(x)$ ein.']:[]),'Löse nach $x$ auf und antworte mit Einheit.',...(d===2?['Für die Gesamtzeit brauchst du auch die Zeit, die schon vergangen ist.']:[])],
+  LF74:d=>d?['Stelle für beide Angebote eine Gleichung auf: $n$ ist der feste Betrag, $m$ der Preis pro '+(d===2?'Stück.':'Stunde, Kilometer oder Seite.'),'Setze gleich: $f(x)=g(x)$. Löse nach $x$ auf. Dort kosten beide gleich viel.',d===2?'Prüfe die nächste ganze Zahl. Welches Angebot ist dort günstiger?':'Vergleiche bei $x=0$. So siehst du, welches Angebot davor günstiger ist.']:['Suche den Schnittpunkt der Geraden. Dort kosten beide gleich viel.','Links und rechts davon gilt: Die untere Gerade ist das günstigere Angebot.']
 };
 /* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
    Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
@@ -2773,10 +2786,14 @@ $('anl').onchange=e=>{
 const text=s=>s.split('\n').map(KM).join('<br>');
 /* Haben a) und b) denselben Auftrag, steht er nur einmal über der Aufgabe */
 function auftrag(g){
-  const a=g.items.map(t=>t.q.split('\n')[0]);
+  const a=g.items.map(t=>t.q.split('\n').at(-1));
   return a.every(s=>s===a[0])?a[0]:'';
 }
-const solHTML=lines=>lines.map(l=>'<div><span>'+text(l)+'</span></div>').join('');   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
+/* Zeilen, die mit = beginnen, setzen die Rechnung darüber fort: Die linke Seite bleibt als Lücke stehen.
+   Danach richtet MTC.solHTML = unter = und | unter | aus. */
+const solHTML=lines=>{let links='';return MTC.solHTML(lines.map(l=>{
+  const m=l.match(/^\$([^={]+(?:\{[^={]*\}[^={]*)*)=/);if(m)links=m[1];
+  return l.startsWith('$=')?'$\\phantom{'+links+'}'+l.slice(1):l}),s=>'<span>'+text(s)+'</span>',K)};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /* Bilder und Wertetabellen (t.graph, t.tab → HTML). fertig: Bild zur Lösung, vorher wird nichts verraten.
    vor: 'bild' = der Graph gehört zur Aufgabe, 'leer' = nur Achsen, 'karo' = Achsen ohne Zahlen, die Einteilung wählt der Schüler selbst */
 const MTB=(()=>{
@@ -2888,7 +2905,7 @@ function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?KM(a):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(a.length+1):t.q)}</div></div>${drawing(t)}${t.graph?'<div class="rl">Rechnung</div>':''}${field(80,t.html)}</div>`).join('')}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${text(a?t.q.slice(0,-a.length-1):t.q)}</div></div>${drawing(t)}${t.graph?'<div class="rl">Rechnung</div>':''}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -3016,7 +3033,7 @@ function helpView(x){
 
   const t=x.t,b=MT.byId[t.typ],i=filmOf(t),hl=t.hilfen||[],gleich=u=>u.q+JSON.stringify([u.graph,u.tab]);
   return {head:text(t.q),typ:b.name+' · '+DIFF[st.d],
-    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:hl.length?'Hier gibt es erst '+hl.length+' Hilfen und danach die Lösung.':b.tip,
+    expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:hl.length?'Hier gibt es erst '+hl.length+' Hilfen und danach die Lösung.':MT.tipp(t.typ,st.d),
     n:hl.length+t.sol.length,
     step:(k,done)=>figur(t,done)+hl.slice(0,k).map((h,j)=>'<p><b>Hilfe '+(j+1)+':</b> '+KM(h)+'</p>').join('')+'<div class="sol">'+solHTML(t.sol.slice(0,Math.max(0,k-hl.length)))+'</div>',
     fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(gleich(u)===gleich(t));return u},
