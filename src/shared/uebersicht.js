@@ -3,6 +3,7 @@
      weg, geh(w)                        // gewählter Bereich der Seite: p Übungsblatt, u Übersicht
      ueBereiche()                       // Nummern der Bereiche aus MT.blocks, je Bereich ein Schritt
      ueTest                             // öffnet den kurzen Test, null = gibt es noch nicht
+     aufgabeHTML(t)                     // freiwillig: Aufgabentext als HTML, sonst frage(aufgabentext(t))
      aufgabentext(t), skizzeZu(t, fertig), helpFig(t, fertig), bind(t, element), solHTML, KM, random, controls, build */
 const zufall=()=>Math.floor(Math.random()*1e6);
 /* Zeilen, die nur aus einer Formel bestehen, stehen groß für sich */
@@ -31,7 +32,7 @@ function uebersicht(){
   else box.innerHTML='<nav class="te-n" aria-label="Schritte der Übersicht"></nav><div class="ei-k"><span>Schritt '+(ueS+1)+' von '+ueN()+' · '+DIFF[st.d]+'</span></div><h2 tabindex="-1">'+esc(MT.blocks[ueBereiche()[ueS]])+'</h2>'+(ueS?'':'<p>Könntest du diese Aufgaben lösen? Du musst nichts ausrechnen, nur einschätzen.</p>')+
     ueTyp(ueS).map((id,k)=>{
       const b=MT.byId[id],t=T[id]=MT.oneTask(id,st.d,st.tr,ueSeed+997*k);
-      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
+      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
     }).join('')+'<div class="ei-b">'+(ueS?'<button type="button" class="btn o" data-s="'+(ueS-1)+'">Zurück</button>':'')+'<button type="button" class="btn" data-s="'+(ueS+1)+'">'+(ueS===ueN()-1?'Zum Ergebnis':'Weiter')+'</button></div>';
   box.querySelectorAll('.ue-a').forEach(e=>{
     const id=e.dataset.u;MTM.knoepfe(e.querySelector('.mk-z'),{typ:id,d:st.d,titel:MT.byId[id].name},ueNav);

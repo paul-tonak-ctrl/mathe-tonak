@@ -25,7 +25,7 @@ function auswahl(areas){
    Stehen alle Typen eines Bereichs schon als Knopf da, entfällt „Genauer auswählen“. */
 function gruppenWahl(gruppen){
   const b=block(),one=single(),alle=gruppen.flatMap(g=>g.knoepfe.map(k=>k[0]));
-  const an=alle.includes(st.choice)?st.choice:b;
+  const an=st.wahl?-1:alle.includes(st.choice)?st.choice:b;      // eigene Auswahl: kein Knopf ist gewählt
   $('sB').innerHTML=gruppen.map((g,i)=>(g.titel?`<h4 id="hB${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sB${i}" role="group" ${g.titel?`aria-labelledby="hB${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
   gruppen.forEach((g,i)=>{
     seg('sB'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===an),j=>{delete st.wahl;st.choice=g.knoepfe[j][0];regen()});
