@@ -133,6 +133,9 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Stellen sind x-Werte** (Paul, 23.12.2026, alle Themen): Fragt eine Aufgabe nach „Stellen“, sagt der Tipp dazu, dass damit x-Werte gemeint sind.
 - **Bei plus und minus zwei einzelne Gleichungen** (Paul, 23.12.2026, alle Themen): Nach dem Wurzelziehen steht eine Zeile mit plus und eine mit minus da, jede wird für sich zu Ende gerechnet. ± steht nur in der pq-Formel selbst.
 - **Umformungsschritt immer mitschreiben** (Paul, 23.12.2026, alle Themen): Rechts neben jeder Gleichung steht mit Strich, was als Nächstes gerechnet wird, auch beim Wurzelziehen und Logarithmieren (`| log₂`). Je Zeile eine Umformung.
+- **pq-Formel mit x_{1;2}** (Paul, 24.12.2026, alle Themen): immer Strichpunkt, nie x_{1,2}. Es steht nur bei der Formel und in der Zeile mit den eingesetzten Werten. Danach beginnt die Zeile mit =, dann folgen x₁ und x₂ einzeln.
+- **Immer „y-Achsenabschnitt“**, nie nur „Achsenabschnitt“ (Paul, 24.12.2026, alle Themen).
+- **Das Ergebnis der Probe steht in einer eigenen Zeile** (Paul, 24.12.2026, Gleichungssysteme): nach dem Einsetzen zum Beispiel 2 = 2 oder −19 ≠ −16. Ausnahme ist die Probe bei drei Variablen, dort fehlt der Platz.
 - **Schnittpunkte beginnen mit f(x) = g(x)** (Paul, 23.12.2026): In der nächsten Zeile stehen die Terme, dann wird nullgesetzt.
 - **Gleichungen ausrichten** (Paul, 23.12.2026): = steht unter = und | unter |. Das macht `MTC.solHTML` (`shared/core.js`) von selbst, bisher bei Quadratische Funktionen (Klasse 9) und Exponentialfunktionen.
 - **Nie durch x teilen** (Paul, 23.12.2026, alle Themen): Als Grund steht immer dabei, dass x = 0 sein könnte und man durch 0 nicht teilen darf. Die Lösung x = 0 ginge dabei verloren.
