@@ -22,8 +22,10 @@ function bilderT(t,fertig){
   return [{ecken:b.e,w:[g,90,90-g],recht:1,dreh:b.dreh,spiegel:b.spiegel,seiten:zu(b.s||{}),winkel:w,...(b.aussen?{aussen:{bei:b.e.indexOf(b.aussen[0]),von:1,t:b.aussen[1],art:'geg'}}:{})}];
 }
 const SAGT={A01:'Dreieck mit rechtem Winkel und einem markierten spitzen Winkel',A02:'Rechtwinkliges Dreieck mit markiertem Winkel',A03:'Zwei rechtwinklige Dreiecke mit gleichem Winkel',A06:'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe',B06:'Dreieck ABC mit den Angaben aus der Aufgabe'};
-function blattT(t,fertig){
-  return t.bild.hilfe?null:MTDR.svg(bilderT(t,fertig),{blatt:true,fertig,hoehe:t.typ==='B06'?176:168,sagen:SAGT[t.typ]||'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe'});
+/* mm: Höhe des Bilds auf dem Blatt, wächst mit dem freien Platz (BILD_MM bis 60), Mindesthöhe je Typ: darunter stoßen Texte aneinander */
+const BILD_MM=(typ,d)=>({A01:[30,40,30],A03:[40,30,30],B03:[30,30,45],B06:[35,45,45]})[typ]?.[d]||30;
+function blattT(t,fertig,mm){
+  return t.bild.hilfe?null:MTDR.svg(bilderT(t,fertig),{blatt:true,fertig,hoehe:4*(mm||45),sagen:SAGT[t.typ]||'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe'});
 }
 /* [gegeben, gesucht, überlege dann] */
 const SKT={
@@ -46,4 +48,4 @@ function skizzeT(t,fertig){
   const hinweis=fertig?(t.typ==='A03'&&b.hilfe?'Die Winkel α und β sind verschieden groß. Deshalb ändert sich das Verhältnis.':'Hier sind die Ergebnisse eingetragen.'):'';
   return {svg:MTDR.svg(bilderT(t,fertig),{fertig,hoehe:t.typ==='B06'?190:176,sagen:SAGT[t.typ]||'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe'}),text:MTDR.text(g,s,fertig?'':d,hinweis)};
 }
-if(typeof module!=='undefined')module.exports={bilderT,blattT,skizzeT};
+if(typeof module!=='undefined')module.exports={bilderT,blattT,skizzeT,BILD_MM};

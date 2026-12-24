@@ -85,7 +85,7 @@ function a01(R,d){
   if(d<2){
     const e=d?drei(R,DREI):ABCe(R),x=d?R.pick([e[0],e[2]]):R.pick([e[0],e[2]]),ro=rollen(e,x),n=e.slice().sort().join('');
     return {q:'Gib die Hypotenuse, die Gegenkathete und die Ankathete an.\n'+`Im Dreieck ${S(n)} liegt der rechte Winkel bei ${S(e[1])}. Gehe vom Winkel ${d?`bei ${S(x)}`:S(GRIECH[x])} aus.`,
-      sol:[`${S(paar(e,ro.H))} liegt dem rechten Winkel gegenüber.`,`Hypotenuse: ${S(paar(e,ro.H))}`,`${S(paar(e,ro.G))} berührt die Ecke ${S(x)} nicht.`,`Gegenkathete: ${S(paar(e,ro.G))}`,'Die dritte Seite liegt am Winkel.',`Ankathete: ${S(paar(e,ro.A))}`],
+      sol:[`Hypotenuse: ${S(paar(e,ro.H))} (gegenüber von ${S(e[1])})`,`Gegenkathete: ${S(paar(e,ro.G))} (berührt ${S(x)} nicht)`,`Ankathete: ${S(paar(e,ro.A))} (beginnt bei ${S(x)})`],
       bild:{e,w:35,...lage(R,d),s:Object.fromEntries('HGA'.split('').map(r=>[ro[r],['?','ges',ROLLE[r],1]])),g:{[x]:[d?'':UNI[GRIECH[x]],'geg']}},giv:{}};
   }
   const e=drei(R,DREI),[k,r,m]=e,kl=[k,r].sort().join(''),n=e.slice().sort().join(''),an=R.f()<.5,wer=R.pick(NACHNAMEN);

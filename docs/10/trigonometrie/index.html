@@ -2474,7 +2474,7 @@ function a01(R,d){
   if(d<2){
     const e=d?drei(R,DREI):ABCe(R),x=d?R.pick([e[0],e[2]]):R.pick([e[0],e[2]]),ro=rollen(e,x),n=e.slice().sort().join('');
     return {q:'Gib die Hypotenuse, die Gegenkathete und die Ankathete an.\n'+`Im Dreieck ${S(n)} liegt der rechte Winkel bei ${S(e[1])}. Gehe vom Winkel ${d?`bei ${S(x)}`:S(GRIECH[x])} aus.`,
-      sol:[`${S(paar(e,ro.H))} liegt dem rechten Winkel gegenüber.`,`Hypotenuse: ${S(paar(e,ro.H))}`,`${S(paar(e,ro.G))} berührt die Ecke ${S(x)} nicht.`,`Gegenkathete: ${S(paar(e,ro.G))}`,'Die dritte Seite liegt am Winkel.',`Ankathete: ${S(paar(e,ro.A))}`],
+      sol:[`Hypotenuse: ${S(paar(e,ro.H))} (gegenüber von ${S(e[1])})`,`Gegenkathete: ${S(paar(e,ro.G))} (berührt ${S(x)} nicht)`,`Ankathete: ${S(paar(e,ro.A))} (beginnt bei ${S(x)})`],
       bild:{e,w:35,...lage(R,d),s:Object.fromEntries('HGA'.split('').map(r=>[ro[r],['?','ges',ROLLE[r],1]])),g:{[x]:[d?'':UNI[GRIECH[x]],'geg']}},giv:{}};
   }
   const e=drei(R,DREI),[k,r,m]=e,kl=[k,r].sort().join(''),n=e.slice().sort().join(''),an=R.f()<.5,wer=R.pick(NACHNAMEN);
@@ -2672,7 +2672,7 @@ const K=(t)=>{try{return katex.renderToString(t.replace(/\|-/g,'|{-}'),   // P(1
 /* Text mit $Formeln$; Einheit und Satzzeichen bleiben bei der Formel */
 const ZEICHEN=/^( cm(?![a-zäöü]))?[.,:;]?/;
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>{
-  if(!(i%2))return esc(i?p.replace(ZEICHEN,''):p);
+  if(!(i%2)){const u=i?p.replace(ZEICHEN,''):p;return i&&i<a.length-1&&/^\s+$/.test(u)?'<span> </span>':esc(u)}   // ohne span fällt das Leerzeichen zwischen zwei Formeln weg
   const z=a[i+1].match(ZEICHEN);return z[0]?`<span style="white-space:nowrap">${K(p)}${z[0].replace(' ','\u00a0')}</span>`:K(p)}).join('');
 
 const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-trigonometrie-1';
@@ -2823,8 +2823,10 @@ function bilderT(t,fertig){
   return [{ecken:b.e,w:[g,90,90-g],recht:1,dreh:b.dreh,spiegel:b.spiegel,seiten:zu(b.s||{}),winkel:w,...(b.aussen?{aussen:{bei:b.e.indexOf(b.aussen[0]),von:1,t:b.aussen[1],art:'geg'}}:{})}];
 }
 const SAGT={A01:'Dreieck mit rechtem Winkel und einem markierten spitzen Winkel',A02:'Rechtwinkliges Dreieck mit markiertem Winkel',A03:'Zwei rechtwinklige Dreiecke mit gleichem Winkel',A06:'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe',B06:'Dreieck ABC mit den Angaben aus der Aufgabe'};
-function blattT(t,fertig){
-  return t.bild.hilfe?null:MTDR.svg(bilderT(t,fertig),{blatt:true,fertig,hoehe:t.typ==='B06'?176:168,sagen:SAGT[t.typ]||'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe'});
+/* mm: Höhe des Bilds auf dem Blatt, wächst mit dem freien Platz (BILD_MM bis 60), Mindesthöhe je Typ: darunter stoßen Texte aneinander */
+const BILD_MM=(typ,d)=>({A01:[30,40,30],A03:[40,30,30],B03:[30,30,45],B06:[35,45,45]})[typ]?.[d]||30;
+function blattT(t,fertig,mm){
+  return t.bild.hilfe?null:MTDR.svg(bilderT(t,fertig),{blatt:true,fertig,hoehe:4*(mm||45),sagen:SAGT[t.typ]||'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe'});
 }
 /* [gegeben, gesucht, überlege dann] */
 const SKT={
@@ -2847,8 +2849,9 @@ function skizzeT(t,fertig){
   const hinweis=fertig?(t.typ==='A03'&&b.hilfe?'Die Winkel α und β sind verschieden groß. Deshalb ändert sich das Verhältnis.':'Hier sind die Ergebnisse eingetragen.'):'';
   return {svg:MTDR.svg(bilderT(t,fertig),{fertig,hoehe:t.typ==='B06'?190:176,sagen:SAGT[t.typ]||'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe'}),text:MTDR.text(g,s,fertig?'':d,hinweis)};
 }
-if(typeof module!=='undefined')module.exports={bilderT,blattT,skizzeT};
-const drawing=t=>t.bild.hilfe?'':'<div class="ks2"><div class="ka">'+blattT(t,false)+'</div><div class="kl">'+blattT(t,true)+'</div></div><div class="rl">Rechnung</div>';
+if(typeof module!=='undefined')module.exports={bilderT,blattT,skizzeT,BILD_MM};
+const drawing=(t,mm)=>t.bild.hilfe?'':'<div class="ks2"><div class="ka">'+blattT(t,false,mm)+'</div><div class="kl">'+blattT(t,true,mm)+'</div></div><div class="rl">'+(nurAntwort(t.typ)?'Antwort':'Rechnung')+'</div>';
+const nurAntwort=typ=>typ==='A01'||typ==='A02';      // hier wird nicht gerechnet
 // Blatt aufteilen
 const PXMM=96/25.4, CAP=258;
 const meas=document.createElement('div');meas.className='show-lsg';meas.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';
@@ -2879,8 +2882,10 @@ function balance(its,np,headH){
 /* freier Platz unter dem letzten Element einer Seite in mm */
 function freeMM(pg){const ct=pg.querySelector('.ct'),r=ct.getBoundingClientRect();return (r.bottom-Math.max(...[...ct.children].map(k=>k.getBoundingClientRect().bottom)))*262/r.height-3}
 function growers(it,extra){
-  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?240:75);
-  return [{mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5}];
+  const limit=it.k==='gr'?(extra?70:40):Math.max(it.need+15,extra?nurAntwort(it.g.typ)?90:240:nurAntwort(it.g.typ)?35:75);
+  const feld={mm:5*(it.lines||1),lv:()=>it.fh/(it.need+10),room:()=>(limit-it.fh)/5,go:()=>it.fh+=5};
+  // auch die Skizze wächst, dann werden die Rechenfelder nicht riesig
+  return it.bh?[feld,{mm:5,lv:()=>.9+(it.bh-it.b0)/60,room:()=>((extra?60:45)-it.bh)/5,go:()=>it.bh+=5}]:[feld];
 }
 const room=(it,extra)=>growers(it,extra).reduce((s,x)=>s+(x.all||Math.max(0,x.room())*x.mm),0);
 /* Freien Platz einer Seite nach Bedarf verteilen: Es wächst immer das, was am weitesten unter seinem Wunsch liegt.
@@ -2900,7 +2905,7 @@ function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?verweis(KM(a),it.g.typ):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${drawing(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${drawing(t,it.bh)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -2917,8 +2922,9 @@ function build(){
       t.label=n+ABC[i];
       t.html=solHTML(t.sol);
     });
-    const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
-    return {k:'row',g,n,first:true,need,fh:Math.max(35,need)};
+    const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+1);   // h enthält schon den Rand oben und unten
+    const b0=g.items[0].bild.hilfe?0:BILD_MM(g.typ,st.d);
+    return {k:'row',g,n,first:true,need,fh:Math.max(nurAntwort(g.typ)?20:35,need),b0,bh:b0};
   });
   for(const g of sheet.grund.concat(sheet.mehr))g.min=20;
     const gb=sheet.grund.concat(sheet.mehr).map(g=>{g.items.forEach(x=>{x.html=x.s.map(l=>'<div>'+K(l)+'</div>').join('')});

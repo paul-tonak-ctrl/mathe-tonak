@@ -133,7 +133,7 @@ module.exports=function(){
       assert.ok(!texte(da.svg).some(s=>s.includes('?')),t.typ+' am Ende noch offen');
       if(t.giv.erg){assert.ok(texte(vor.svg).some(s=>s.includes('?')));const e=formeln(t.sol.at(-1)).flatMap(zahlen).at(-1);assert.ok(texte(da.svg).flatMap(zahlen).includes(e),t.typ+' Ergebnis fehlt im Bild: '+e)}
       const auf=BILD.blattT(t,false);assert.equal(!auf,d===2&&['A03','B01','B02'].includes(b.id));
-      if(i<30)for(const [f,h] of [[false,176],[true,176],...(auf?[[false,168],[true,168]]:[])]){const e=fehler(BILD.bilderT(t,f),320,b.id==='B06'?(h===168?176:190):h);assert.deepEqual(e,[],b.id+' '+d+' '+f+' '+JSON.stringify(t.bild))}
+      if(i<60)for(const [f,h] of [[false,176],[true,176],...(auf?[BILD.BILD_MM(b.id,d),[45,50,55,60][i%4]].flatMap(mm=>[[false,4*mm],[true,4*mm]]):[])]){const e=fehler(BILD.bilderT(t,f),320,b.id==='B06'&&h===176?190:h);assert.deepEqual(e,[],b.id+' '+d+' '+f+' '+JSON.stringify(t.bild))}
     }
   }
   for(const k in gesehen)assert.ok(gesehen[k].size>=12,k+' hat zu wenig Varianten: '+gesehen[k].size);
