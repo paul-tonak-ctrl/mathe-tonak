@@ -17,3 +17,6 @@
 .sol .gz.lgz{font-size:.84em}
 .sol .gz.lgz>.zn{padding-right:.4em}
 .sol .gz.lgz>.zu{padding-left:.5em}
+/* Sätze zwischen den Schritten, nur am Bildschirm */
+.sol .satz,.sol .gz.lgz>.satz{color:#4a5060;margin:.7em 0 .15em;line-height:1.4}
+.sol .gz.lgz>.satz{font-size:1.19em}

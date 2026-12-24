@@ -63,7 +63,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] LGS: Notizen zu den fünf Typen aus „Zuerst prüfen“ umgesetzt (23.12.2026), einheitliches Lösungsbild für alle Typen
 - [x] LGS: Auswahl in zwei Gruppen, die vier Rechenverfahren sind sofort wählbar (24.12.2026), Paul prüft noch
 - [ ] **(P)** LGS im Prüfbereich durchsehen
-- [ ] LGS: Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen (erst nach Pauls Durchsicht)
+- [x] LGS: Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen für die 11 Kerntypen (24.12.2026). **(P)** Ausprobieren
 
 - [ ] **Steckbriefe für Schülerinnen und Schüler** · Ältere Themenbeschreibungen schrittweise in `steckbriefe/` zusammenführen. Daraus je Thema kurze Lernhilfen mit Beispiel, typischem Fehler, Selbsttest und passenden Übungsblättern entwickeln. Ein erster Entwurf steht im [Steckbrief Exponentialfunktionen](steckbriefe/exponentialfunktionen.md#beispiel-für-eine-schülerfassung).
 - [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt f(x) = a · bˣ oder y = a · bˣ, je Aufgabe nur eines. Die Verschiebung + c erst bei Bedarf einführen.

@@ -1,5 +1,6 @@
 /* Lösungswege der Gleichungssysteme als HTML. Einheitliches Bild (Paul, 23.12.2026): Name der Gleichung, x unter x, y unter y,
    = unter =, rechts die Umformung, dazwischen Trennstriche. Aufbau der Zeilen: siehe Kopf von gen.js.
+   „§ …“ ist ein erklärender Satz zwischen den Schritten (am Bildschirm).
    Die Seite liefert KM (Text mit $Formeln$) und K (Formel). alt = Lösungsweg aus Version 1, ohne Ausrichtung. */
 const GLZEILE=/^(?:(I{1,3}'*|\$\([^$]*\)\$:) )?\$([^$]*(?:=|\\neq)[^$]*)\$( stimmt(?: nicht)?)?$/;
 /* Summanden einer Seite, Klammern bleiben zusammen: 2x-3\cdot (y+1) → 2x | -3\cdot (y+1) */
@@ -15,7 +16,7 @@ function glieder(t){
 const mitStrich=z=>z.split('$').map((t,i)=>i%2?t:t.replace(/\b(I{1,3})('+)/g,(m,n,p)=>'$\\text{'+n+'}'+p+'$')).join('$');
 function solHTML(lines,alt=false){
   const alle=lines.flatMap(l=>l.split('\n'));
-  if(alt||!alle.some(z=>GLZEILE.test(z)))return alle.map(z=>'<div>'+KM(z)+'</div>').join('');
+  if(alt||!alle.some(z=>GLZEILE.test(z)))return alle.map(z=>z[0]==='§'?'<div class="satz">'+KM(mitStrich(z.slice(2)))+'</div>':'<div>'+KM(z)+'</div>').join('');
   const drei=alle.some(z=>/^I+'* \$[^$|]*z/.test(z)),n=drei?3:2;                   // so viele Spalten links vom =
   /* Jede Gleichung steht eng zusammen, nur = steht unter = (Paul, 24.12.2026). Spalten für x, y und z gibt es nur
      innerhalb eines Systems, also bei Gleichungen mit Namen direkt untereinander: ein eigenes Raster (.zb) über diese Zeilen. */
@@ -32,7 +33,7 @@ function solHTML(lines,alt=false){
   alle.forEach((z,k)=>{
     const t=teile[k],r=k+1;
     if(z==='---'){h+=`<i class="zs" style="grid-row:${r}"></i>`;return}
-    if(!t){h+=zelle('zt',r,KM(mitStrich(z)));return}
+    if(!t){h+=z[0]==='§'?zelle('zt satz',r,KM(mitStrich(z.slice(2)))):zelle('zt',r,KM(mitStrich(z)));return}
     if(t.name)h+=zelle('zn',r,KM(mitStrich(t.name)));
     if(!t.name||!teile[k-1]?.name){
       let e=k+1;if(t.name)while(teile[e]?.name)e++;

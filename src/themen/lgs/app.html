@@ -39,16 +39,18 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
-<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div></div>
+<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
-  <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
+  <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
+  <div data-m="pb"><div class="mk-b" id="mkBox" hidden></div></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
+  <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div id="sWas" class="grp"></div></div>
   <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="grp"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
+  <div data-m="t" class="anz" hidden><h3>Anzahl Aufgaben</h3><div class="seg" id="sN"></div></div>
   <div data-m="p" class="anz"><h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
@@ -58,6 +60,8 @@
 
 <main>
 <section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
+<section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
+<section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
 <section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
 <div data-m="p">
 <div class="bar">
@@ -125,6 +129,8 @@ const title=()=>st.wahl?'Mein Übungsblatt':st.previous&&Math.floor(+st.previous
 /*@include shared/auswahl.js*/
 /*@include themen/lgs/kasten.js*/
 /*@include themen/lgs/verstehen.js*/
+/*@include shared/eintippen.js*/
+/*@include themen/lgs/antworten.js*/
 /*@include shared/kasten.js*/
 /*@include shared/skizze.js*/
 /*@include themen/lgs/skizzen.js*/

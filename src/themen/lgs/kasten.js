@@ -44,3 +44,4 @@ Object.assign(KASTEN,{
 for(const [id,how] of [['C5a','Addiere und subtrahiere'],['C5b','Addiere'],['C5c','Subtrahiere']])KASTEN[id]=[how+' so, dass $z$ zweimal wegfällt.',
   'Verrechne I mit II und I mit III. Vervielfache dafür bei Bedarf die ganzen Gleichungen. Die neuen Gleichungen heißen $\\text{II}\'$ und $\\text{III}\'$.',
   'Verrechne $\\text{II}\'$ und $\\text{III}\'$ so, dass auch $y$ wegfällt, und berechne $x$.','Setze $x$ in $\\text{II}\'$ ein und berechne $y$. Setze dann beide Werte in I ein und berechne $z$.','Prüfe deine Lösung in allen drei Gleichungen.'];
+if(typeof module!=='undefined')module.exports=KASTEN;

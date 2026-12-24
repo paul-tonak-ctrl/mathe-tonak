@@ -388,22 +388,27 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 .sol .gz.lgz{font-size:.84em}
 .sol .gz.lgz>.zn{padding-right:.4em}
 .sol .gz.lgz>.zu{padding-left:.5em}
+/* Sätze zwischen den Schritten, nur am Bildschirm */
+.sol .satz,.sol .gz.lgz>.satz{color:#4a5060;margin:.7em 0 .15em;line-height:1.4}
+.sol .gz.lgz>.satz{font-size:1.19em}
 </style>
 </head>
 <body>
 
 <header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite"><img src="../../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 8</a> · Lineare Gleichungssysteme · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
-<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div></div>
+<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
-  <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
-  <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
+  <div data-m="pb" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
+  <div data-m="pb"><div class="mk-b" id="mkBox" hidden></div></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
+  <div data-m="bt" hidden><h3>Was möchtest du üben?</h3><div id="sWas" class="grp"></div></div>
   <div data-m="p"><h3>Was möchtest du üben?</h3><div id="sB" class="grp"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
+  <div data-m="t" class="anz" hidden><h3>Anzahl Aufgaben</h3><div class="seg" id="sN"></div></div>
   <div data-m="p" class="anz"><h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
@@ -413,6 +418,8 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <main>
 <section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
+<section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
+<section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
 <section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
 <div data-m="p">
 <div class="bar">
@@ -3234,6 +3241,7 @@ Object.assign(KASTEN,{
 for(const [id,how] of [['C5a','Addiere und subtrahiere'],['C5b','Addiere'],['C5c','Subtrahiere']])KASTEN[id]=[how+' so, dass $z$ zweimal wegfällt.',
   'Verrechne I mit II und I mit III. Vervielfache dafür bei Bedarf die ganzen Gleichungen. Die neuen Gleichungen heißen $\\text{II}\'$ und $\\text{III}\'$.',
   'Verrechne $\\text{II}\'$ und $\\text{III}\'$ so, dass auch $y$ wegfällt, und berechne $x$.','Setze $x$ in $\\text{II}\'$ ein und berechne $y$. Setze dann beide Werte in I ein und berechne $z$.','Prüfe deine Lösung in allen drei Gleichungen.'];
+if(typeof module!=='undefined')module.exports=KASTEN;
 /* mathe-tonak · Lineare Gleichungssysteme · Bereich „Verstehen“ (MTV)
    PLAN               Welches Verfahren passt wann? Dazu frage() und antwort() zum Ausprobieren
    schritte(t)        Lösungsweg in Klicks zerlegen: [{ bis: so viele Einträge aus t.sol sind zu sehen, satz: was hier passiert, bild: so viele Geraden sind gezeichnet }]
@@ -3391,6 +3399,613 @@ var typen = function (b) { return M.types.filter(function (x) { return x.kern &&
 return { PLAN: PLAN, frage: frage, antwort: antwort, schritte: schritte, typen: typen, eine: M.oneTask };
 })();
 if (typeof module !== 'undefined') module.exports = MTV;
+/* mathe-tonak · Baustein „Antwort eintippen“ (MTI): „Üben am Bildschirm“, eine Aufgabe nach der anderen.
+   lies(text)  liest eine Schülereingabe: 3 · -2,5 · 3/2 · 2+√3 · 2-wurzel(3) · x=4
+               -> { v: Zahlenwert, einfach: fertige Zahl oder Bruch, wurzel: enthält √, stellen: Nachkommastellen } oder null
+   start(opt)  Oberfläche mit Hilfe in vier Stufen: stimmt noch nicht -> Tipp -> Fehlerstelle -> ganzer Lösungsweg.
+   Das Thema liefert in opt:
+     box      Element, in das die Aufgabe kommt
+     KM       Text mit $Formel$ -> HTML
+     neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen, max: höchste wählbare Anzahl (2) }
+              Statt einer Lösungsmenge auch eigene Felder: felder: [{ art: 'zahl'|'term'|'wahl', vor, nach: Text davor und danach, opt: [Wörter] bei wahl,
+              zu: gehört zur selben Gruppe wie das Feld davor, ab: erst zu sehen, wenn so viele gewählt sind, zeile: steht allein in einer Zeile,
+              lies: freiwillig eine eigene Lesefunktion (Text -> Ergebnis oder null), dazu unlesbar: Hinweis, wenn sie null liefert, lang: breites Feld }], anz: { frage, namen: ['Keine', 'Eine', 'Zwei'], keine },
+              zeichen: ['√', '²'] Knöpfe zum Einfügen, kurz: Aufgabe als HTML für die Auswertung. Felder mit ab stehen am Ende der Liste.
+     pruefe(aufgabe, anzahl, [Eingabe, …])   anzahl null = noch nichts eingegeben
+              -> { ok, art, text, tipp, erkl }  oder  { hinweis: Text } (Zahl stimmt, nur die Form noch nicht; kostet nichts)
+     loesung(aufgabe)  Lösungsweg als HTML
+   test(opt)   dieselben Aufgaben ohne Hilfe, Auswertung am Ende (Beschreibung bei der Funktion)
+   Es wird nichts gespeichert und nichts verschickt. */
+var MTI = (function () {
+'use strict';
+
+function lies(text) {
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').trim();
+  if (/\d\s+\d/.test(s)) return null;                      // „1 1/2“ nicht als 11/2 lesen
+  s = s.replace(/\s+/g, '').replace(/^x[₁₂12]?=/, '').replace(/wurzel|sqrt/g, '√').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  if (!s || /[^0-9.+\-*\/()√]/.test(s)) return null;
+  var i = 0, kaputt = false;
+  function zahl() {
+    var m = /^\d+(\.\d+)?/.exec(s.slice(i));
+    if (!m) { kaputt = true; return NaN; }
+    i += m[0].length; return parseFloat(m[0]);
+  }
+  function atom() {
+    if (s[i] === '(') { i++; var v = summe(); if (s[i] !== ')') kaputt = true; i++; return v; }
+    if (s[i] === '√') { i++; return Math.sqrt(atom()); }
+    return zahl();
+  }
+  function produkt() {
+    var v = atom();
+    while (!kaputt && i < s.length) {
+      if (s[i] === '*') { i++; v *= atom(); }
+      else if (s[i] === '/') { i++; v /= atom(); }
+      else if (s[i] === '√' || s[i] === '(') v *= atom();   // 2√3
+      else break;
+    }
+    return v;
+  }
+  function summe() {
+    var v = 0, z = 1;
+    if (s[i] === '-' || s[i] === '+') { z = s[i] === '-' ? -1 : 1; i++; }
+    v = z * produkt();
+    while (!kaputt && (s[i] === '+' || s[i] === '-')) { z = s[i] === '-' ? -1 : 1; i++; v += z * produkt(); }
+    return v;
+  }
+  var v = summe();
+  if (kaputt || i !== s.length || !isFinite(v)) return null;
+  var d = /\.(\d+)$/.exec(s);
+  return { v: v, einfach: /^[+-]?\d+(\.\d+)?(\/\d+)?$/.test(s), wurzel: s.indexOf('√') >= 0, stellen: d ? d[1].length : 0 };
+}
+
+/* Term mit x (oder t) lesen: -2(x+3)^2-1 · 1/2x² + 4x -> { k: [a, b, c] für ax² + bx + c, klammer, fertig: zusammengefasst } oder null */
+function liesTerm(text) {
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^([fgh]\([xt]\)|y)=/, '').replace(/t/g, 'x').replace(/²/g, '^2').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  if (!s || /[^0-9.+\-*\/()x^]/.test(s)) return null;
+  var kaputt = false;
+  function wert(x) {
+    var i = 0;
+    function atom() {
+      var v;
+      if (s[i] === '(') { i++; v = summe(); if (s[i] !== ')') kaputt = true; i++; }
+      else if (s[i] === 'x') { i++; v = x; }
+      else { var m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) { kaputt = true; return NaN; } i += m[0].length; v = parseFloat(m[0]); }
+      if (s[i] === '^') { if (s[i + 1] !== '2' || /\d/.test(s[i + 2] || '')) kaputt = true; i += 2; v *= v; }
+      return v;
+    }
+    function produkt() {
+      var v = atom();
+      while (!kaputt && i < s.length) {
+        if (s[i] === '*') { i++; v *= vorz(); } else if (s[i] === '/') { i++; v /= vorz(); }
+        else if (s[i] === 'x' || s[i] === '(') v *= atom(); else break;
+      }
+      return v;
+    }
+    function vorz() { if (s[i] === '-') { i++; return -atom(); } return atom(); }
+    function summe() {
+      var z = 1; if (s[i] === '-' || s[i] === '+') { z = s[i] === '-' ? -1 : 1; i++; }
+      var v = z * produkt();
+      while (!kaputt && (s[i] === '+' || s[i] === '-')) { z = s[i] === '-' ? -1 : 1; i++; v += z * produkt(); }
+      return v;
+    }
+    var v = summe(); if (i !== s.length) kaputt = true; return v;
+  }
+  var c = wert(0), p = wert(1), m = wert(-1), a = (p + m) / 2 - c, b = (p - m) / 2;
+  if (kaputt || !isFinite(a + b + c)) return null;
+  if ([2, -3, 5].some(function (x) { return Math.abs(wert(x) - (a * x * x + b * x + c)) > 1e-7 * (1 + Math.abs(a) * 25); })) return null;   // kein quadratischer Term
+  var rund = function (v) { return Math.round(v * 1e9) / 1e9; }, teile = s.replace(/^[+-]/, '').split(/[+-]/), q = 0, l = 0, z = 0;
+  teile.forEach(function (w) { if (w.indexOf('x^2') >= 0) q++; else if (w.indexOf('x') >= 0) l++; else z++; });
+  return { k: [rund(a), rund(b), rund(c)], klammer: s.indexOf('(') >= 0, fertig: s.indexOf('(') < 0 && q < 2 && l < 2 && z < 2 && !/\d\*\d/.test(s) && teile.every(function (w) { return w.split('x').length < 3; }) };
+}
+
+/* Eigene Felder einer Aufgabe (Punkte, Terme, Auswahl) */
+var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function gruppen(a) { var G = []; a.felder.forEach(function (f, i) { if (f.zu) G[G.length - 1].push(i); else G.push([i]); }); return G; }
+function eigene(a, knopf) {
+  var feld = function (i) {
+    var f = a.felder[i], vor = esc(f.vor || '').replace('S_y', 'S<sub>y</sub>'), nach = esc(f.nach || ''), name = esc(f.name || f.vor || '');
+    return '<span>' + vor + '</span>' + (f.art === 'wahl' ? '<span class="seg ei-o" role="group" aria-label="' + name + '">' + f.opt.map(function (o) { return '<button type="button" data-v="' + esc(o) + '" aria-pressed="false">' + esc(o) + '</button>'; }).join('') + '<input type="hidden"></span>' :
+      '<input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"' + (f.art === 'term' || f.lang ? ' class="lang"' : '') + ' aria-label="' + name + '">') + '<span>' + nach + '</span>';
+  };
+  var G = gruppen(a), z = function (g) { var ab = a.felder[g[0]].ab; return '<div class="ei-g' + (a.felder[g[0]].zeile ? ' zl' : '') + '"' + (ab ? ' data-ab="' + ab + '"' : '') + '>' + g.map(feld).join('') + '</div>'; };
+  var da = function (g) { return !a.felder[g[0]].ab; };
+  return '<form autocomplete="off" novalidate><div class="ei-e">' + G.filter(da).map(z).join('') + '</div>' +
+    (a.anz ? '<p class="ei-a">' + esc(a.anz.frage) + '</p><div class="seg ei-n" role="group" aria-label="' + esc(a.anz.frage) + '">' + a.anz.namen.map(function (n, i) { return '<button type="button" data-n="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div><div class="ei-e">' + G.filter(function (g) { return !da(g); }).map(z).join('') + '</div>' : '') +
+    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + (c === '√' ? 'Wurzelzeichen' : 'hoch 2') + ' einfügen">' + (c === '²' ? 'x²' : c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    (a.hinweis ? '<p class="ei-h">' + a.hinweis + '</p>' : '');
+}
+/* wie viele Felder sind zu sehen, wenn n gewählt ist? */
+function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { return !f.ab || f.ab <= n; }).length : n; }
+function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return f && f.lies ? !!f.lies(x) : !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
+function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
+  if (!a.felder) return n ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
+  var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
+  if (a.anz && !n) T.push(a.anz.keine);
+  return T.join(', ');
+}
+
+/* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen */
+function felder(a, knopf) {
+  if (a.felder) return eigene(a, knopf);
+  var W = a.wort, viele = W === 'Lösung' ? 'Lösungen' : 'Nullstellen';
+  var max = a.max || 2, wahl = []; for (var n = max; n >= 0; n--) wahl.push(n);
+  return '<form autocomplete="off" novalidate>' + (max > 2 ? '<p class="ei-a">Wie viele ' + viele + ' gibt es?</p>' : '') + '<div class="seg" role="group" aria-label="Wie viele ' + viele + ' gibt es?">' +
+    (max > 2 ? wahl.slice().reverse() : wahl).map(function (n) { return '<button type="button" data-n="' + n + '">' + (max > 2 ? n || 'keine' : ['Keine ' + W, 'Eine ' + W, 'Zwei ' + viele][n]) + '</button>'; }).join('') + '</div>' +
+    '<div class="ei-e">' + wahl.filter(Boolean).reverse().map(function (i) { return '<label><i>x</i><sub>' + i + '</sub> = <input type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="x ' + i + '"></label>'; }).join('') +
+    (a.wurzel ? '<button type="button" class="btn o ei-w" aria-label="Wurzelzeichen einfügen">√</button>' : '') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    '<p class="ei-h">' + a.hinweis + '</p>';
+}
+function verbinde(a, form, vor, ab) {                          // vor: { n, w: [Text, …] }
+  var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : a.felder && !a.anz ? 0 : 2, zu: false }, seg = form.querySelector(a.felder ? '.ei-n' : '.seg');
+  F.werte = function () { return fe.slice(0, sichtbar(a, F.n)).map(function (f) { return f.value; }); };
+  F.wahl = function () {
+    if (seg) seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === F.n); });
+    if (a.felder) {
+      form.querySelectorAll('[data-ab]').forEach(function (g) { g.hidden = +g.dataset.ab > F.n; });
+      form.querySelectorAll('.ei-o').forEach(function (o) { var v = o.querySelector('input').value; o.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); }); });
+      return;
+    }
+    form.querySelectorAll('label').forEach(function (l, i) { l.hidden = i >= F.n; });
+    form.querySelector('label sub').hidden = F.n === 1;
+  };
+  fe.forEach(function (f, i) { if (vor) f.value = vor.w[i] || ''; f.onfocus = function () { zuletzt = f; }; });
+  form.querySelectorAll('.ei-o').forEach(function (o) { o.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { o.querySelector('input').value = b.dataset.v; F.wahl(); } }; });
+  if (zuletzt && zuletzt.type === 'hidden') zuletzt = fe.filter(function (f) { return f.type !== 'hidden'; })[0];
+  if (seg) seg.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { F.n = +b.dataset.n; F.wahl(); } };
+  form.querySelectorAll('.ei-w').forEach(function (w) { w.onclick = function () { zuletzt.setRangeText(w.dataset.c || '√', zuletzt.selectionStart, zuletzt.selectionEnd, 'end'); zuletzt.focus(); }; });
+  form.onsubmit = function (e) { e.preventDefault(); if (!F.zu) ab(); };
+  F.wahl(); return F;
+}
+var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
+var unlesbar = function (x, f) { return f && f.unlesbar ? f.unlesbar : f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
+var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
+
+var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
+function start(opt) {
+  var box = opt.box, nr = 0, gut = 0, a, F, stufe, diag, fertig, status, form;
+  var q = function (s) { return box.querySelector(s); };
+  function neu() {
+    a = opt.neu(); nr++; stufe = 0; fertig = false; status = ''; diag = opt.pruefe(a, null, []);
+    box.innerHTML = '<div class="ei-k"><span>Aufgabe ' + nr + '</span><span class="ei-z"></span></div>' +
+      '<p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' + felder(a, 'Prüfen') + '<div class="ei-r" aria-live="polite"></div><div class="ei-b"></div>';
+    form = q('form'); F = verbinde(a, form, null, pruefen); zeig();
+    if (nr > 1 && feinzeiger()) F.fe[0].focus();
+  }
+  function pruefen() {
+    var ein = F.werte(), leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x, i) { return x.trim() && !lesbar(a, i, x); });
+    if (leer >= 0 || un >= 0) {
+      status = leer >= 0 ? (a.felder ? (ein.length === 1 ? (a.felder[0].art === 'wahl' ? 'Wähle zuerst eine Antwort aus.' : 'Trage zuerst deine Antwort ein.') : 'Es fehlt noch etwas. Fülle alle Felder aus.') : F.n > 1 ? 'Trage in ' + (F.n === 2 ? 'beide' : 'alle') + ' Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : unlesbar(ein[un], a.felder && a.felder[un]);
+      F.fe[leer >= 0 ? leer : un].focus(); zeig(); return;
+    }
+    var d = opt.pruefe(a, F.n, ein);
+    if (d.hinweis) status = d.hinweis;
+    else if (d.ok) { if (stufe < 3) gut++; fertig = true; diag = d; status = ''; }
+    else { if (d.art !== diag.art) stufe = 0; diag = d; status = d.text; }
+    zeig();
+  }
+  function zeig() {
+    q('.ei-z').textContent = gut ? 'Richtig gelöst: ' + gut : '';
+    var h = '', Z = zeilen.bind(null, opt.KM);
+    if (diag.ok) h = '<p class="ei-ok">Richtig!' + (diag.text ? ' ' + opt.KM(diag.text) : '') + '</p>';
+    else if (status) h = '<div class="ei-s">' + Z(status) + '</div>';
+    if (!diag.ok && stufe > 0) h += '<div class="ei-x"><b>Tipp</b>' + Z(diag.tipp) + '</div>';
+    if (!diag.ok && stufe > 1) h += '<div class="ei-x"><b>Genauer</b>' + Z(diag.erkl) + '</div>';
+    if (stufe > 2) h += '<div class="out"><h4>Lösungsweg</h4><div class="sol">' + opt.loesung(a) + '</div></div>';
+    q('.ei-r').innerHTML = h; F.zu = fertig;
+    form.querySelectorAll('input,button').forEach(function (e) { e.disabled = fertig; });
+    q('.ei-b').innerHTML = (fertig ? '<button type="button" class="btn" data-b="neu">Nächste Aufgabe</button>' + (stufe < 3 ? '<button type="button" class="btn o" data-b="weg">Lösungsweg ansehen</button>' : '') :
+      '<button type="button" class="btn o" data-b="hilfe">' + KNOPF[stufe] + '</button><button type="button" class="btn o" data-b="neu">Andere Aufgabe</button>');
+    if (fertig) q('[data-b=neu]').focus({ preventScroll: true });
+  }
+  box.onclick = function (e) {
+    var b = e.target.closest('[data-b]'); if (!b) return;
+    if (b.dataset.b === 'neu') return neu();
+    if (b.dataset.b === 'weg') stufe = 3; else { stufe++; if (stufe === 3) { fertig = true; status = ''; } }
+    zeig();
+  };
+  return { neu: neu, null: function () { nr = gut = 0; neu(); } };
+}
+
+/* Antwort im Test bewerten: ant = { n, w: [Text, Text] } -> { stand: 'leer' | 'ok' | 'fast' | 'falsch', d: Ergebnis von pruefe, w: Eingaben } */
+function werte(pruefe, a, ant) {
+  if (a.felder) {
+    var W = ant ? ant.w.slice(0, sichtbar(a, ant.n)).map(function (x) { return x || ''; }) : [];
+    if (!ant || (W.length && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
+    var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', d: D, w: W };
+  }
+  var w = ant ? ant.w.slice(0, ant.n).filter(function (x) { return x && x.trim(); }) : [];
+  if (!ant || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
+  var d = pruefe(a, w.length, w);
+  return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', d: d, w: w };
+}
+/* Test: alle Aufgaben ohne Hilfe, Auswertung erst am Ende. opt wie bei start, dazu
+     aufgaben()             alle Aufgaben des Tests
+     titel(), kurz          Überschrift und Text vor dem Start
+     laeuft(ja)             Einstellungen sperren, solange der Test läuft
+     thema(aufgabe, art)    was bei diesem Fehler zu üben ist (Text) oder null
+     blatt(aufgabe)         freiwillig: öffnet das Übungsblatt dazu, dann steht bei jedem Thema ein Knopf. Auch leere Aufgaben zählen dann als „zu üben“
+     ergebnis([{ a, stand }])  freiwillig, einmal nach der Abgabe: stand ist ok, fast, falsch oder leer
+     danach: [[Knopf, Funktion], …]  Wege nach der Auswertung */
+function test(opt) {
+  var box = opt.box, L, A, i, F, phase, meldung, sicher, Z = zeilen.bind(null, opt.KM);
+  var q = function (s) { return box.querySelector(s); };
+  var stand = function (k) { return werte(opt.pruefe, L[k], A[k]); };
+  function anfang() { phase = 'start'; opt.laeuft(false); zeig(); }
+  function los() { L = opt.aufgaben(); A = []; i = 0; phase = 'lauf'; meldung = ''; sicher = false; opt.laeuft(true); zeig(); hin(); }
+  function hin() { box.scrollIntoView({ block: 'nearest' }); if (feinzeiger()) F.fe[0].focus({ preventScroll: true }); }
+  function merke() {                                        // false: eine Zahl ist nicht lesbar
+    var un = F.werte().findIndex(function (x, k) { return x.trim() && !lesbar(L[i], k, x); });
+    A[i] = { n: F.n, w: F.fe.map(function (f) { return f.value; }) };
+    if (un >= 0) { meldung = unlesbar(F.werte()[un], L[i].felder && L[i].felder[un]); zeig(); F.fe[un].focus(); return false; }
+    meldung = ''; return true;
+  }
+  function geh(k) { if (!merke()) return; sicher = false; i = k; zeig(); hin(); }
+  function weiter() { if (i < L.length - 1) geh(i + 1); else abgeben(); }
+  function abgeben() {                                      // geht von jeder Aufgabe aus
+    if (!merke()) return;
+    var o = L.map(function (a, k) { return k; }).filter(function (k) { return stand(k).stand === 'leer'; });
+    if (o.length && !sicher) {
+      sicher = true; meldung = (o.length === 1 ? 'Aufgabe ' + (o[0] + 1) + ' ist noch leer.' : 'Diese Aufgaben sind noch leer: ' + o.map(function (k) { return k + 1; }).join(', ') + '.') + ' Du kannst sie noch lösen oder den Test so abgeben.';
+      zeig(); return;
+    }
+    phase = 'aus'; opt.laeuft(false); if (opt.ergebnis) opt.ergebnis(L.map(function (a, k) { return { a: a, stand: stand(k).stand }; })); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
+  }
+  function aufgabe() {
+    var a = L[i], letzte = i === L.length - 1, ab = sicher ? 'Trotzdem abgeben' : 'Test abgeben';
+    box.innerHTML = '<nav class="te-n" aria-label="Aufgaben des Tests">' + L.map(function (x, k) {
+      var da = k !== i && stand(k).stand !== 'leer';
+      return '<button type="button" data-k="' + k + '"' + (da ? ' class="da"' : '') + (k === i ? ' aria-current="step"' : '') + ' aria-label="Aufgabe ' + (k + 1) + (da ? ', beantwortet' : '') + '">' + (k + 1) + '</button>';
+    }).join('') + '</nav><div class="ei-k"><span>Aufgabe ' + (i + 1) + ' von ' + L.length + '</span></div><p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' +
+      felder(a, letzte ? ab : 'Weiter') + '<div class="ei-r" aria-live="polite">' + (meldung ? '<div class="ei-s">' + Z(meldung) + '</div>' : '') + '</div>' +
+      '<div class="ei-b">' + (letzte ? '' : '<button type="button" class="btn o" data-b="fertig">' + ab + '</button>') + '<button type="button" class="btn o" data-b="ab">Test abbrechen</button></div>';
+    F = verbinde(a, q('form'), A[i], weiter);
+  }
+  var NAME = { ok: 'Richtig', fast: 'Fast richtig', falsch: 'Noch nicht richtig', leer: 'Keine Antwort' };
+  function auswertung() {
+    var E = L.map(function (a, k) { return stand(k); }), gut = E.filter(function (e) { return e.stand === 'ok'; }).length, T = [];
+    E.forEach(function (e, k) { var t = (e.stand === 'falsch' || opt.blatt && e.stand === 'leer') && opt.thema(L[k], e.d && e.d.art); if (t && !T.some(function (x) { return x.t === t; })) T.push({ t: t, k: k }); });
+    box.innerHTML = '<h2 tabindex="-1">' + gut + ' von ' + L.length + ' richtig</h2>' + (gut === L.length ? '<p>Alles richtig, das sitzt.</p>' : '') +
+      (T.length ? '<div class="ei-x"><b>Das übst du am besten noch einmal</b><ul' + (opt.blatt ? ' class="te-u"' : '') + '>' + T.map(function (x) { return '<li>' + opt.KM(x.t) + (opt.blatt ? '<button type="button" class="btn o" data-u="' + x.k + '">Übungsblatt öffnen</button>' : '') + '</li>'; }).join('') + '</ul></div>' : '') +
+      L.map(function (a, k) {
+        var e = E[k];
+        return '<section class="te-a ' + e.stand + '"><div class="te-k"><b>Aufgabe ' + (k + 1) + '</b><span>' + NAME[e.stand] + '</span></div><div class="te-f">' + (a.kurz || a.formel) + '</div>' +
+          (e.stand === 'leer' ? '' : '<p>Deine Antwort: <b class="te-w" data-w="' + k + '"></b></p>') +
+          (e.stand === 'fast' ? Z(e.d.hinweis) : e.stand === 'falsch' ? '<div class="ei-x"><b>Schau hier noch einmal hin</b>' + Z(e.d.erkl) + '</div>' : '') +
+          '<details><summary>Lösungsweg</summary><div class="out"><div class="sol">' + opt.loesung(a) + '</div></div></details></section>';
+      }).join('') +
+      '<div class="ei-b"><button type="button" class="btn" data-b="los">Neuer Test</button>' + opt.danach.map(function (d, k) { return '<button type="button" class="btn o" data-d="' + k + '">' + d[0] + '</button>'; }).join('') + '</div>';
+    box.querySelectorAll('.te-w').forEach(function (b) { var k = +b.dataset.w; b.textContent = antwortText(L[k], A[k].n, E[k].w); b.innerHTML = b.innerHTML.replace(/S_y/g, 'S<sub>y</sub>'); });   // Eingaben nur als Text einsetzen
+  }
+  function zeig() {
+    if (phase === 'lauf') aufgabe(); else if (phase === 'aus') auswertung();
+    else box.innerHTML = '<h2 tabindex="-1">' + opt.titel() + '</h2><p>' + opt.kurz + '</p><div class="ei-b"><button type="button" class="btn" data-b="los">Test starten</button></div>';
+  }
+  box.onclick = function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.k !== undefined) geh(+b.dataset.k);
+    else if (b.dataset.u !== undefined) opt.blatt(L[+b.dataset.u]);
+    else if (b.dataset.d !== undefined) opt.danach[+b.dataset.d][1]();
+    else if (b.dataset.b === 'los') los();
+    else if (b.dataset.b === 'fertig') abgeben();
+    else if (b.dataset.b === 'ab') anfang();
+  };
+  return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };
+}
+
+return { lies: lies, liesTerm: liesTerm, lesbar: lesbar, antwortText: antwortText, start: start, test: test, werte: werte };
+})();
+if (typeof module !== 'undefined') module.exports = MTI;
+/* mathe-tonak · Lineare Gleichungssysteme · Antworten am Bildschirm prüfen (MTLG).
+   Je Kerntyp: felder (siehe shared/eintippen.js), soll (richtige Werte), q (Aufgabentext am Bildschirm) und fehler.
+   fehler(t, Werte, falsch) nennt den typischen Fehler: { art, text, tipp, erkl }. Nur art ist Pflicht, der Rest kommt dann aus HILFE.
+   Zeichnen und Begründen bleibt auf dem Papier. Die Tipps verraten nie das Ergebnis, Beispiele darin haben andere Zahlen. */
+var MTLG = (function () {
+'use strict';
+var M = typeof MT !== 'undefined' ? MT : require('./gen.js'), I = typeof MTI !== 'undefined' ? MTI : require('../../shared/eintippen.js'), KA = typeof KASTEN !== 'undefined' ? KASTEN : require('./kasten.js');
+var V = typeof MTV !== 'undefined' ? MTV : require('./verstehen.js');
+var nah = function (a, b) { return Math.abs(a - b) <= 1e-9; }, S = function (s) { return '$' + s + '$'; };
+var ggt = function (a, b) { return b ? ggt(b, a % b) : Math.abs(a); };
+/* „y = 3“ und „k = 3“ sind auch richtig geschrieben */
+var liesZahl = function (s) { return I.lies(String(s).replace(/^\s*[a-z]\s*=/i, '')); };
+var Z = function (vor, nach, name, zu) { return { art: 'zahl', vor: vor, nach: nach || '', name: name, zu: zu, lies: liesZahl }; };
+var W = function (vor, opt, name) { return { art: 'wahl', vor: vor, opt: opt, name: name, zeile: true }; };
+var PAAR = function (n) { return [Z(n + ' (', '', 'x'), Z('|', ')', 'y', true)]; };
+var ANZ = { one: 'genau eine Lösung', none: 'keine Lösung', same: 'unendlich viele Lösungen' }, ANZAHL = [ANZ.none, ANZ.one, ANZ.same];
+var system = function (t) { return t.q.split('\n').filter(function (z) { return /^II? \$/.test(z); }); };
+var formel = function (t, i) { return system(t)[i].split('$')[1]; };
+/* Zahl für den Tipp: 3 · 1/2 */
+function br(v) { for (var d = 1; d < 7; d++) { var n = Math.round(v * d); if (nah(v * d, n)) return d === 1 ? String(n) : (n < 0 ? '-' : '') + '\\tfrac{' + Math.abs(n) + '}{' + d + '}'; } return String(v); }
+var mal = function (k, w) { return k === 1 ? w : k === -1 ? '-' + w : br(k) + w; };
+var passt = function (r, p) { return nah(r[0] * p[0] + r[1] * p[1], r[2]); };
+
+/* Gleichung mit x und y lesen: 2x+3y=12 · y = 3·x · 2(x+1)=y -> { r: [a, b, c] für ax + by = c } oder null */
+function gleichung(text) {
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').replace(/€|euro/g, '').replace(/^\s*i{1,2}\s*[:)]?\s*(?=[\dxy(-])/, '').replace(/\s+/g, '').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.'), T = s.split('=');
+  if (T.length !== 2 || !T[0] || !T[1] || /[^0-9.+\-*\/()xy]/.test(T[0] + T[1])) return null;
+  var kaputt = false;
+  function wert(s, x, y) {
+    var i = 0;
+    function atom() {
+      var c = s[i], v, m;
+      if (c === '(') { i++; v = summe(); if (s[i] !== ')') kaputt = true; i++; return v; }
+      if (c === 'x' || c === 'y') { i++; return c === 'x' ? x : y; }
+      m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) { kaputt = true; return NaN; }
+      i += m[0].length; return parseFloat(m[0]);
+    }
+    function vorz() { if (s[i] === '-') { i++; return -atom(); } return atom(); }
+    function produkt() {
+      var v = atom();
+      while (!kaputt && i < s.length) { if (s[i] === '*') { i++; v *= vorz(); } else if (s[i] === '/') { i++; v /= vorz(); } else if (/[xy(]/.test(s[i])) v *= atom(); else break; }
+      return v;
+    }
+    function summe() {
+      var z = 1; if (s[i] === '-' || s[i] === '+') { z = s[i] === '-' ? -1 : 1; i++; }
+      var v = z * produkt();
+      while (!kaputt && (s[i] === '+' || s[i] === '-')) { z = s[i] === '-' ? -1 : 1; i++; v += z * produkt(); }
+      return v;
+    }
+    var v = summe(); if (i !== s.length) kaputt = true; return v;
+  }
+  var f = function (x, y) { return wert(T[0], x, y) - wert(T[1], x, y); };
+  var c = -f(0, 0), a = f(1, 0) + c, b = f(0, 1) + c;
+  if (kaputt || !isFinite(a + b + c) || nah(a, 0) && nah(b, 0)) return null;
+  if ([[2, 3], [-1, 4], [5, -2]].some(function (p) { return Math.abs(f(p[0], p[1]) - (a * p[0] + b * p[1] - c)) > 1e-7; })) return null;      // nicht linear
+  return { r: [a, b, c].map(function (v) { return Math.round(v * 1e9) / 1e9; }) };
+}
+/* dieselbe Gleichung, auch vervielfacht oder umgestellt */
+var gleichR = function (p, q) { return nah(p[0] * q[1], p[1] * q[0]) && nah(p[0] * q[2], p[2] * q[0]) && nah(p[1] * q[2], p[2] * q[1]); };
+
+/* Typische Fehler: [Tipp, genauere Erklärung, was zu üben ist] */
+var HILFE = {
+  tausch: ['Welche Zahl gehört zu $x$ und welche zu $y$?', 'In einem Paar steht zuerst $x$, dann $y$.\nBeispiel: $x=8$ und $y=1$ ergibt das Paar $(8|1)$.', '$x$ und $y$ nicht vertauschen'],
+  zweite: ['Setze die richtige Zahl noch einmal in eine der beiden Gleichungen ein.', 'Schreibe die Gleichung auf und direkt darunter dieselbe Gleichung mit der richtigen Zahl. Forme dann Zeile für Zeile um. Setze negative Zahlen in Klammern.', 'Den gefundenen Wert einsetzen'],
+  seite: ['Prüfe, wie du die Zahlen auf die andere Seite gebracht hast.', 'Du musst auf beiden Seiten dasselbe rechnen. Steht links $+5$, rechnest du auf beiden Seiten $-5$.\nBeispiel: Aus $2x+5=11$ wird $2x=6$.', 'Gleichungen umformen: auf beiden Seiten dasselbe rechnen'],
+  teilen: ['Bist du schon fertig? Sieh dir die Zahl vor der Variable an.', 'Am Ende muss die Variable allein stehen. Teile deshalb beide Seiten durch die Zahl davor.\nBeispiel: Aus $4x=12$ wird $x=3$.', 'Am Ende durch die Zahl vor der Variable teilen'],
+  klammer: ['Prüfe, wie du die Klammer aufgelöst hast.', 'Die Zahl vor der Klammer gehört zu jedem Summanden in der Klammer. Ein Minus davor dreht alle Vorzeichen um.\nBeispiele: $3\\cdot (x+5)=3x+15$ und $-(x-7)=-x+7$', 'Klammern nach dem Einsetzen auflösen'],
+  rechts: ['Hast du auch die rechten Seiten verrechnet?', 'Was du links rechnest, rechnest du auch rechts. Addierst du die Gleichungen, addierst du auch die rechten Seiten. Beim Subtrahieren ziehst du auch rechts ab.', 'Auch die rechten Seiten addieren oder subtrahieren'],
+  spalte: ['Prüfe die Variable, die übrig bleibt. Wie viele sind es?', 'Rechne in jeder Spalte dasselbe. Beim Subtrahieren wird aus Minus ein Plus.\nBeispiel: $5y-(-2y)=7y$', 'Beim Addieren und Subtrahieren in jeder Spalte gleich rechnen'],
+  seitemal: ['Hast du beim Vervielfachen beide Seiten malgenommen?', 'Nimmst du eine Gleichung mal, gilt das für jeden Summanden und auch für die rechte Seite.\nBeispiel: Aus $x+4y=5$ wird mit $3$ die Gleichung $3x+12y=15$.', 'Beim Vervielfachen auch die rechte Seite malnehmen'],
+  vorz: ['Prüfe das Vorzeichen beim letzten Schritt.', 'Teilst du durch eine negative Zahl, dreht sich das Vorzeichen um.\nBeispiel: Aus $-2x=14$ wird $x=-7$.', 'Vorzeichen beim Teilen'],
+  schluss: ['Was muss gelten, damit ein Paar das ganze System löst?', 'Ein Paar löst das System nur, wenn beide Gleichungen stimmen. Stimmt nur eine, reicht das nicht.', 'Eine Lösung muss beide Gleichungen erfüllen'],
+  lage: ['Jeder gemeinsame Punkt der Geraden ist eine Lösung. Wie viele gemeinsame Punkte haben sie?', 'Zeichne dir zwei Geraden in dieser Lage auf. Zähle dann die Punkte, die auf beiden liegen.', 'Von der Lage der Geraden auf die Anzahl der Lösungen schließen'],
+  deuten: ['Überlege: Für welche Zahlen $x$ und $y$ stimmt deine letzte Gleichung?', 'Es gibt drei Fälle.\nDie Gleichung stimmt immer: Jedes Paar auf der Geraden ist eine Lösung.\nDie Gleichung stimmt nie: Kein Paar passt.\nEine Variable bleibt übrig: Du kannst sie ausrechnen.', 'Die letzte Gleichung deuten'],
+  andere: ['Setze eine andere Zahl für $k$ ein und sieh dir die letzte Gleichung an.', 'Bleibt eine Variable übrig, kannst du sie ausrechnen. Bleibt keine übrig, prüfe, ob die Gleichung stimmt.', 'Fälle mit $k$ unterscheiden'],
+  nichtmal: ['Hast du I schon vervielfacht?', 'Vor $x$ muss in beiden Gleichungen dieselbe Zahl stehen. Nimm dafür I mal, und zwar jeden Summanden und auch die rechte Seite.', 'Zuerst eine Gleichung vervielfachen'],
+  geloest: ['Du sollst noch nichts ausrechnen. Welche Angabe steht im Text?', 'Eine Gleichung beschreibt eine Angabe aus dem Text. Darin kommen $x$ und $y$ vor.', 'Gleichungen aufstellen, ohne sie schon zu lösen'],
+  doppelt: ['Vergleiche deine beiden Gleichungen miteinander.', 'Beide Gleichungen sagen dasselbe. Im Text stehen aber zwei verschiedene Angaben. Jede ergibt eine eigene Gleichung.', 'Zu jeder Angabe eine eigene Gleichung aufstellen'],
+  ganz: ['Gibt es die Hälfte davon wirklich, oder eine negative Anzahl?', 'Anzahlen sind ganze Zahlen und nicht negativ. Prüfe deine Gleichungen am Text und rechne neu.', 'Prüfen, ob das Ergebnis zum Text passt']
+};
+
+/* ---- Fehler beim Rechnen: Mit welchem falschen Schritt kommt dieser Wert heraus? Liste [Fehlerart, Wert, Variable: 0 = x, 1 = y] ---- */
+function kandidaten(t) {
+  var R = t.rows, a, b, zu = function (u, L) { return L.map(function (e) { return [e[0], e[1], u]; }); };
+  if (t.typ === 'C1' || t.giv && t.giv.tarif) {                      // k·w = m·u + b und k·w = n·u + c
+    var j = /^\d*y=/.test(formel1(t)) ? 1 : 0, o = 1 - j, m = -R[0][o], n = -R[1][o], bb = R[0][2], c = R[1][2];
+    return zu(o, [['seite', (c + bb) / (m - n)], ['seite', (c + bb) / (n - m)], ['seite', (c - bb) / (m + n)], ['vorz', -(c - bb) / (m - n)], ['teilen', c - bb], ['teilen', bb - c]]);
+  }
+  if (t.typ === 'C2') {
+    var P = einsetzen(t), w = P.w, u = 1 - w, k = P.k, T = P.T, z = P.z;      // w = k·u + T eingesetzt in z
+    a = z[u] + z[w] * k; b = z[w] * T;
+    return zu(u, (P.zahl ? [] : [['klammer', (z[2] - T) / a], ['klammer', (z[2] + b) / a], ['klammer', (z[2] - b) / (z[u] - z[w] * k)]]).concat([['seite', (z[2] + b) / a], ['vorz', -(z[2] - b) / a], ['teilen', z[2] - b]]));
+  }
+  if (t.typ === 'C3' || t.typ === 'C4') {
+    /* Man darf auch die andere Variable wegfallen lassen */
+    return [t.giv.j, 1 - t.giv.j].reduce(function (out, i) { var q = 1 - i, x = Math.abs(R[0][i]), y = Math.abs(R[1][i]), g = ggt(x, y), f1 = y / g, f2 = x / g, s = t.typ === 'C3' ? 1 : -1;
+    var A = f1 * R[0][q] + s * f2 * R[1][q], C = f1 * R[0][2] + s * f2 * R[1][2];
+    var L = f1 * f2 === 1 ? [] : [[R[0][2], R[1][2]], [R[0][2], f2 * R[1][2]], [f1 * R[0][2], R[1][2]]].map(function (r) { return ['seitemal', (r[0] + s * r[1]) / A]; });
+    return out.concat(zu(q, L.concat([['rechts', (f1 * R[0][2] - s * f2 * R[1][2]) / A], ['spalte', C / (f1 * R[0][q] - s * f2 * R[1][q])], ['vorz', -C / A], ['teilen', C]]))); }, []);
+  }
+  return [];
+}
+var formel1 = function (t) { var z = system(t)[0]; return z ? z.split('$')[1] : 'y='; };
+/* C2: Welcher Term wird für welche Variable eingesetzt? */
+function einsetzen(t) {
+  var R = t.rows, m = /^([xy])=/.exec(formel1(t)) || /I' \$([xy])=/.exec(t.sol.join('\n')), w = 'xy'.indexOf(m[1]);      // I' : zuerst umgestellt
+  return { w: w, k: -R[0][1 - w] / R[0][w], T: R[0][2] / R[0][w], z: R[1], zahl: R[0][1 - w] === 0 };
+}
+/* Zahlenpaar mit zwei Feldern: vertauscht, eine Zahl richtig, bekannter Rechenfehler, passt nur zu einer Gleichung */
+function paarFehler(t, A, namen) {
+  var v = t.v, p = [A[0].v, A[1].v], N = namen || [S('x'), S('y')], sach = !!namen;
+  if (nah(p[0], v[1]) && nah(p[1], v[0])) return { art: 'tausch', tipp: sach ? 'Welche Zahl gehört zu „' + N[0] + '“ und welche zu „' + N[1] + '“?' : null, erkl: sach ? 'Lies noch einmal nach, wofür $x$ und $y$ stehen. Prüfe dann beide Zahlen am Text.' : null };
+  var i = nah(p[0], v[0]) ? 0 : nah(p[1], v[1]) ? 1 : -1;
+  if (i >= 0) return { art: 'zweite', text: 'Ein Teil stimmt schon: ' + N[i] + '. Prüfe noch: ' + N[1 - i] + '.' };
+  if (sach && t.typ === 'E4' && !(t.giv && (t.giv.tarif || t.giv.k)) && p.some(function (z) { return z < 0 || !Number.isInteger(z); })) return { art: 'ganz' };
+  var x = kandidaten(t).filter(function (e) { return isFinite(e[1]) && nah(e[1], p[e[2]]) && !nah(e[1], v[e[2]]); })[0];
+  var nur = t.rows.map(function (r) { return passt(r, p); }), eine = nur[0] !== nur[1], g = nur[0] ? 'I' : 'II', h = nur[0] ? 'II' : 'I';
+  var text = !eine ? '' : sach ? 'Deine Zahlen passen erst zu einer der beiden Angaben.' : 'Dein Paar passt zu ' + g + ', aber nicht zu ' + h + '.';
+  if (x) return { art: x[0], text: text };
+  if (eine && t.typ === 'B1') return { art: 'gerade' + h, text: text, tipp: 'Dein Punkt liegt auf ' + g + '. Zeichne ' + h + ' noch einmal.', erkl: gerade(t, nur[0] ? 1 : 0) };
+  return { art: 'sonst', text: text };
+}
+/* so zeichnet man eine der beiden Geraden */
+function gerade(t, i) {
+  var l = t.graph.lines[i], n = i ? 'II' : 'I';
+  return l.x !== undefined ? n + ' heißt ' + S('x=' + l.x) + '. Alle Punkte mit diesem $x$-Wert liegen auf einer senkrechten Geraden.' :
+    'Beginne bei ' + n + ' auf der $y$-Achse bei ' + S(l.b) + '. Die Steigung ist ' + S(br(l.m)) + ': ' + (Number.isInteger(l.m) ? 'Gehe $1$ nach rechts und ' + S(Math.abs(l.m)) : 'Gehe $2$ nach rechts und ' + S(Math.abs(2 * l.m))) + ' nach ' + (l.m > 0 ? 'oben' : 'unten') + '.';
+}
+/* A1: Die Zeile nach dem Einsetzen steht im Lösungsweg an zweiter Stelle */
+function eingesetzt(t, k, j) { var z = t.sol[t.giv.paare ? 4 * k + 1 + j : j].split('\n'), g = z[z.length - 2]; return 'Nach dem Einsetzen in ' + (j ? 'II' : 'I') + ' steht da: ' + g + '\nRechne die linke Seite aus und vergleiche sie mit der rechten.'; }
+var ERF = ['beide', 'nur I', 'nur II', 'keine'], stimmen = function (R, p) { var a = passt(R[0], p), b = passt(R[1], p); return a && b ? 0 : a ? 1 : b ? 2 : 3; };
+var paare = function (t) { return t.giv.paare || [t.giv.p]; };
+function a1Fehler(t, A, falsch) {
+  var i = falsch[0], P = paare(t);
+  if (i >= P.length) return { art: 'schluss' };
+  var p = P[i], g = ERF.indexOf(A[i].v), r = stimmen(t.rows, p), sagt = function (n) { return [n === 0 || n === 1, n === 0 || n === 2]; }, a = sagt(g), b = sagt(r), j = a[0] !== b[0] ? 0 : 1, N = j ? 'II' : 'I';
+  return { art: 'einsetzen' + i + j, text: P.length > 1 && falsch.length < P.length ? 'Ein Paar stimmt schon. Prüfe noch ' + S('(' + p.join('|') + ')') + '.' : '', tipp: 'Prüfe Gleichung ' + N + ' noch einmal. Setze ' + S(br(p[0])) + ' für $x$ und ' + S(br(p[1])) + ' für $y$ ein.', erkl: eingesetzt(t, i, j) };
+}
+
+/* ---- E1: Gleichungen aus dem Text ---- */
+var gleichFeld = function (vor) { return { art: 'term', vor: vor, name: vor ? 'Gleichung ' + vor.trim() : 'Gleichung', lies: gleichung, zeile: true,
+  unlesbar: 'Das kann ich nicht lesen. Schreibe eine Gleichung mit x, y und einem Gleichheitszeichen, zum Beispiel 8x-3y=20.' }; };
+/* Welcher Fehler macht aus der richtigen Gleichung r die eingetippte g? */
+function gleichFehler(t, r, g) {
+  var G = t.giv, c = G.c, wert = nah(r[2], G.s) && !(nah(r[0], 1) && nah(r[1], 1)), hat = function (q) { return gleichR(g, q); };
+  if (nah(g[0], 0) || nah(g[1], 0)) return { art: 'geloest' };
+  if (wert) {
+    if (hat([c.b, c.a, G.s])) return { art: 'zuordnung', tipp: 'Welche Zahl gehört zu $x$ und welche zu $y$?', erkl: 'Im Text steht: $x$ ist die Anzahl der ' + c.A + '. Suche die Zahl, die im Text dazu gehört, und nimm sie mal $x$.' };
+    if (hat([1, 1, G.s])) return { art: 'ohnewert', tipp: 'Welche Zahl gehört im Text zu jeder Sorte? Kommt sie in deiner Gleichung vor?', erkl: 'Links stehen bei dir nur Anzahlen. Nimm jede Anzahl mit der Zahl mal, die im Text zu dieser Sorte gehört.' };
+  }
+  if (c && G.s !== undefined && (hat([c.a, c.b, G.n]) || hat([1, 1, G.s]))) return { art: 'summen', tipp: 'Zählst du auf beiden Seiten dasselbe?', erkl: 'Steht links nur $x+y$, gehört rechts hin, wie viele es zusammen sind. Lies nach, was die andere Zahl im Text zählt.' };
+  if (G.k && !(nah(r[0], 1) && nah(r[1], 1))) {
+    var um = nah(r[2], 0) ? [r[1], r[0], 0] : [r[0], r[1], -r[2]];
+    if (hat(um)) return { art: 'umgekehrt', tipp: 'Wovon gibt es im Text mehr? Prüfe das an deiner Gleichung.', erkl: 'Setze zur Kontrolle eine Zahl für die eine Variable ein und rechne die andere aus. Ist dann wirklich die richtige Seite größer?' };
+    if (!nah(r[2], 0) && (hat([1, -1, r[2] * r[0] > 0 ? r[2] : -r[2]]) || hat([1, -1, G.k]) || hat([1, -1, -G.k]))) return { art: 'ohnewert', tipp: 'Vergleicht der Text die Anzahlen oder etwas anderes?', erkl: 'Links und rechts stehen bei dir nur Anzahlen. Nimm jede Anzahl mit der Zahl mal, die im Text zu dieser Sorte gehört.' };
+  }
+  return null;
+}
+function e1Fehler(t, A) {
+  var R = t.rows, G = A.map(function (a) { return a.r; });
+  if (R.length === 1) return gleichFehler(t, R[0], G[0]) || { art: 'sonst' };
+  if (gleichR(G[0], G[1])) return { art: 'doppelt' };
+  var da = R.map(function (r) { return G.findIndex(function (g) { return gleichR(g, r); }); }), frei = [0, 1].filter(function (i) { return da.indexOf(i) < 0; }), offen = [0, 1].filter(function (i) { return da[i] < 0; });
+  var text = frei.length === 1 ? 'Gleichung ' + ['I', 'II'][1 - frei[0]] + ' stimmt schon. Prüfe noch Gleichung ' + ['I', 'II'][frei[0]] + '.' : '', x = null;
+  frei.some(function (i) { return offen.slice().reverse().some(function (o) { x = gleichFehler(t, R[o], G[i]); return x; }); });
+  x = x || { art: frei.length === 1 ? 'eine' + offen[0] : 'sonst' };
+  if (!x.tipp && /^eine/.test(x.art)) { var h = TIPP.E1(t, offen[0]); x.tipp = h[0]; x.erkl = h[1]; }
+  x.text = text; return x;
+}
+
+/* ---- Die Kerntypen ---- */
+var WEG = ['Gleichsetzen', 'Einsetzen', 'Addieren', 'Subtrahieren'], ARTEN = ['C1', 'C2', 'C3', 'C4'];
+var LAGE = { one: 'schneiden sich in einem Punkt', none: 'sind parallel', same: 'liegen aufeinander' }, ENDE = { same: '0 = 0', none: '0 = andere Zahl', one: 'eine Variable' };
+var rechnen = function (block) { return { block: block, felder: function () { return PAAR('Lösung:'); }, soll: function (t) { return t.v; }, fehler: function (t, A) { return paarFehler(t, A); } }; };
+/* Namen der beiden gesuchten Größen in einer Sachaufgabe */
+function groessen(t) {
+  if (t.giv.c) return [t.giv.c.A, t.giv.c.B];
+  return t.sol[0].split('$').filter(function (x, i) { return i % 2 === 0 && x; }).map(function (x) { return x.replace(/^: |, $/g, ''); });
+}
+var mehr = function (t) { return groessen(t)[0].replace('Anzahl der ', ''); }, anbieter = function (t) { var n = t.giv.gut.replace(/ [AB]$/, ''); return [n + ' A', n + ' B']; };
+var TYP = {
+  A1: { block: 1,
+    q: function (t) { return t.giv.paare ? 'Setze beide Zahlenpaare ein. Welche Gleichungen erfüllen sie?\n' + system(t).join('\n') : t.q; },
+    felder: function (t) { return t.giv.paare ? t.giv.paare.map(function (p) { var n = '(' + p.join('|') + ')'; return W(n + ' erfüllt', ERF, 'Paar ' + n); }) : [W('Das Paar erfüllt', ERF, 'erfüllte Gleichungen'), W('Lösung des Systems?', ['Ja', 'Nein'], 'Lösung des Systems')]; },
+    soll: function (t) { var s = paare(t).map(function (p) { return ERF[stimmen(t.rows, p)]; }); return t.giv.paare ? s : s.concat(s[0] === ERF[0] ? 'Ja' : 'Nein'); }, fehler: a1Fehler },
+  B1: { block: 2, q: function (t) { return t.q.replace('Zeichne beide Geraden und', 'Zeichne beide Geraden auf Karopapier und'); }, felder: function () { return PAAR('Lösung:'); }, soll: function (t) { return t.v; }, fehler: function (t, A) { return paarFehler(t, A); } },
+  B3: { block: 2, q: function (t) { return t.graph ? t.q.replace(' Begründe.', '') : t.q.replace('Begründe mit der Lage der Geraden, ohne die Lösung zu berechnen.', 'Vergleiche dazu die Geraden. Du musst die Lösung nicht berechnen.'); },
+    felder: function (t) { return [t.graph ? W('Hat ' + wer(t) + ' recht?', ['Ja', 'Nein'], 'Hat ' + wer(t) + ' recht?') : W('Die Geraden', [LAGE.one, LAGE.none, LAGE.same], 'Lage der Geraden'), W('Das System hat', ANZAHL, 'Anzahl der Lösungen')]; },
+    soll: function (t) { return [t.graph ? t.kind === 'none' ? 'Ja' : 'Nein' : LAGE[t.kind], ANZ[t.kind]]; },
+    fehler: function (t, A, falsch) { return falsch[0] === 0 ? { art: 'sonst' } : t.graph ? { art: 'recht', tipp: 'Passt deine zweite Antwort zu dem, was ' + wer(t) + ' sagt?', erkl: wer(t) + ' sagt, dass es keine Lösung gibt. Entscheide, ob das stimmt, und gib dann die Anzahl an.' } : { art: 'lage' }; } },
+  C1: rechnen(3), C2: rechnen(3), C3: rechnen(3), C4: rechnen(3),
+  D1: { block: 4, max: 1, q: function (t) { return 'Welches Verfahren passt hier am besten? Du musst die Lösung nicht berechnen.\n' + system(t).join('\n'); },
+    felder: function () { return [W('Am besten passt', WEG, 'Verfahren')]; }, soll: function (t) { return [WEG[ARTEN.indexOf(t.giv.art)]]; },
+    fehler: function (t, A) { var g = WEG.indexOf(A[0].v); return { art: 'weg' + g, text: 'Es gibt einen kürzeren Weg.', tipp: V.antwort({ r: ARTEN.indexOf(t.giv.art), t: t, q: system(t).join('\n') }, g).text }; } },
+  D3: { block: 4, q: function (t) { return t.giv ? t.q.replace(/, für welche keine\?/, '? Wie viele Lösungen hat es für alle anderen $k$?').replace('Für welche Zahlen $k$', 'Für welche Zahl $k$') : 'Rechne, bis eine Variable wegfällt. Was bleibt übrig, und wie viele Lösungen hat das System?\n' + system(t).join('\n'); },
+    felder: function (t) { return t.giv ? [Z('k = ', '', 'k'), W('Für alle anderen k gibt es', ANZAHL, 'Anzahl für alle anderen k')] : [W('Übrig bleibt', [ENDE.same, ENDE.none, ENDE.one], 'letzte Gleichung'), W('Das System hat', ANZAHL, 'Anzahl der Lösungen')]; },
+    soll: function (t) { return t.giv ? [t.giv.k, t.giv.wo === 2 ? ANZ.none : ANZ.one] : [ENDE[t.kind], ANZ[t.kind]]; },
+    fehler: function (t, A, falsch) {
+      if (falsch[0] === 1) return { art: t.giv ? 'andere' : 'deuten' };
+      if (!t.giv) return { art: 'sonst' };
+      return { art: nah(A[0].v, t.rows[0][t.giv.wo]) ? 'nichtmal' : nah(A[0].v, -t.giv.k) ? 'kvorz' : 'sonst', tipp: nah(A[0].v, -t.giv.k) ? 'Prüfe das Vorzeichen von $k$.' : null, erkl: nah(A[0].v, -t.giv.k) ? 'Setze deine Zahl für $k$ in II ein. Vergleiche dann II mit der vervielfachten Gleichung I.' : null };
+    } },
+  E1: { block: 5, felder: function (t) { return t.rows.length === 1 ? [gleichFeld('')] : [gleichFeld('I '), gleichFeld('II ')]; }, soll: function (t) { return t.rows; }, fehler: e1Fehler },
+  E4: { block: 5, q: function (t) { return t.giv.tarif ? t.q.replace(/ Wann kosten beide gleich viel\?.*$/, ' Bei welcher Anzahl kosten beide gleich viel? Wie hoch ist dann der Preis? Was ist günstiger, wenn es mehr ' + mehr(t) + ' werden?') : t.q.replace(/ Lege zuerst fest.*$/, ''); },
+    felder: function (t) { return groessen(t).map(function (n) { var f = Z(n + ': ', '', n); f.zeile = true; return f; }).concat(t.giv.tarif ? [W('Bei mehr ' + /mehr als \d+ (\S+)/.exec(t.sol[t.sol.length - 1])[1] + ' ist günstiger:', anbieter(t), 'das günstigere Angebot')] : []); },
+    soll: function (t) { return t.giv.tarif ? t.v.concat(t.giv.gut) : t.v; },
+    fehler: function (t, A, falsch) {
+      if (falsch[0] === 2) return { art: 'guenstig', tipp: 'Welcher der beiden Preise steigt langsamer?', erkl: 'Beim gleichen Preis ist kein Angebot besser. Danach zählt nur noch, um wie viel Euro der Preis jedes Mal steigt.' };
+      return paarFehler(t, A, groessen(t));
+    } }
+};
+var wer = function (t) { return / Hat (\S+) recht/.exec(t.q)[1]; };
+var kasten = function (t, d) { var k = KA[t.typ]; return typeof k === 'function' ? k(d) : k; };
+
+/* Tipp, wenn noch nichts eingetippt ist oder kein bekannter Fehler passt: [Tipp, Genauer]. Immer mit den Zahlen der Aufgabe. Ohne „Genauer“ gilt der Kasten */
+var TIPP = {
+  A1: function (t) { var p = paare(t)[0]; return ['Setze ' + S(br(p[0])) + ' für $x$ und ' + S(br(p[1])) + ' für $y$ zuerst in I ein. Was kommt links heraus?', eingesetzt(t, 0, 0)]; },
+  B1: function (t) { var i = t.graph.lines[0].x === undefined ? 0 : 1; return ['Wo schneidet Gerade ' + (i ? 'II' : 'I') + ' die $y$-Achse? Welche Steigung hat sie?', gerade(t, i)]; },
+  B3: function (t) {
+    var k = t.rows[1][1];
+    if (t.graph) return ['Das Bild zeigt nur einen Ausschnitt. Vergleiche die Steigungen: Welche Zahl steht in I vor $x$, welche in II?', 'Verschiedene Steigungen: Die Geraden treffen sich, auch außerhalb des Bildes.\nGleiche Steigung und verschiedene y-Achsenabschnitte: Die Geraden sind parallel.'];
+    return [k !== 1 ? 'In II steht links ' + S(k + 'y') + '. Was musst du tun, damit $y$ allein steht?' : 'Welche Zahl steht in I vor $x$, welche in II?'];
+  },
+  C1: function (t) { var a = formel(t, 0).split('='), b = formel(t, 1).split('='); return ['Links steht beide Male ' + S(a[0]) + '. Was gilt dann für ' + S(a[1]) + ' und ' + S(b[1]) + '?']; },
+  C2: function (t) {
+    var g = formel(t, 0).split('='), w = einsetzen(t).w ? 'y' : 'x';
+    return [/^[xy]$/.test(g[0]) ? 'In I steht ' + S(g[0]) + ' allein. Was kannst du in II für ' + S(g[0]) + ' schreiben?' : 'Keine Variable steht allein. Stelle I so um, dass ' + S(w) + ' allein steht.'];
+  },
+  C3: function (t) { return verrechnen(t, 'addierst', 'Gegenzahlen werden'); },
+  C4: function (t) { return verrechnen(t, 'subtrahierst', 'zweimal dieselbe Zahl wird'); },
+  D1: function (t) { var z = [formel(t, 0), formel(t, 1)]; return ['Sieh dir ' + S(z[0]) + ' und ' + S(z[1]) + ' an. Steht schon eine Variable allein? Vergleiche sonst die Zahlen vor $x$ und vor $y$.']; },
+  D3: function (t) {
+    var a = t.rows[0][0], b = t.rows[1][0];
+    return [a === b ? 'In beiden Gleichungen steht ' + S(mal(a, 'x')) + '. Was passiert, wenn du I von II abziehst?' : t.kind === 'one' ? 'Vor $y$ steht zweimal dieselbe Zahl. Was passiert, wenn du I von II abziehst?' :
+      'In I steht ' + S(mal(a, 'x')) + ', in II ' + S(mal(b, 'x')) + '. Womit musst du I malnehmen, damit beide gleich sind?'];
+  },
+  E1: function (t, welche) {
+    var c = t.giv.c, i = welche === undefined ? 0 : welche, zwei = t.rows.length === 1 ? t.giv.zwei : i === 1;
+    if (!zwei) return ['Im Text steht die Zahl ' + S(t.giv.n) + '. Was wird damit gezählt?', 'Die Zahl ' + S(t.giv.n) + ' zählt beide Sorten zusammen, also ' + c.A + ' und ' + c.B + '. Schreibe das mit $x$ und $y$ auf.'];
+    if (t.giv.k) return nah(t.rows[1][2], 0) ? ['Gibt es mehr ' + c.A + ' oder mehr ' + c.B + '?', 'Rechne immer auf der kleineren Seite: Vervielfache die kleinere Anzahl, dann ist sie so groß wie die andere.'] :
+      ['Im Text steht „mehr als“. Welche Seite ist kleiner?', 'Schreibe zuerst mit $x$ und mit $y$ auf, was zu jeder Sorte gehört. Rechne dann auf der kleineren Seite ' + S(t.giv.k) + ' dazu.'];
+    return ['Im Text steht die Zahl ' + S(t.giv.s) + '. Was wird damit gezählt?', 'Lies zuerst nach, welche Zahl zu jeder Sorte gehört. Nimm sie mal die Anzahl, einmal für $x$ und einmal für $y$. Zähle dann zusammen.'];
+  },
+  E4: function (t) {
+    var g = t.giv, N = groessen(t);
+    if (g.tarif) return ['$x$ ist die ' + N[0] + ', $y$ der Preis. Wie rechnest du bei jedem Angebot den Preis aus?', 'Nimm den Betrag, der jedes Mal dazukommt, mal $x$. Zähle dann den festen Betrag dazu. So erhältst du zwei Gleichungen für $y$. Beide Preise sollen gleich sein.'];
+    if (g.recht) return ['Eine Angabe beschreibt alle vier Seiten zusammen, die andere vergleicht zwei Seiten. Welche Gleichungen ergeben sich?', 'Jede Seitenlänge kommt im Rechteck zweimal vor. Für den Vergleich gilt: Die lange Seite ist so lang wie die kurze plus ' + S(g.k) + '.'];
+    if (g.c) return ['$x$ und $y$ zählen zusammen ' + S(g.n) + '. Was wird mit der Zahl ' + S(g.s) + ' gezählt?', 'Stelle zwei Gleichungen auf, eine für die Anzahl und eine für ' + S(g.s) + '. Löse dann das System.'];
+    return ['Zusammen sind es ' + S(g.n) + '. Welche zweite Angabe steht im Text?', 'Nenne „' + N[0] + '“ $x$ und „' + N[1] + '“ $y$. Schreibe jede Angabe als eigene Gleichung auf. Setze dann eine in die andere ein.'];
+  }
+};
+function verrechnen(t, tust, ziel) {
+  var j = t.giv.j, w = 'xy'[j], a = S(mal(t.rows[0][j], w)), b = S(mal(t.rows[1][j], w));
+  return [Math.abs(t.rows[0][j]) === Math.abs(t.rows[1][j]) ? (a === b ? 'In beiden Gleichungen steht ' + a : 'In I steht ' + a + ', in II ' + b) + '. Was passiert damit, wenn du ' + tust + '?' : 'In I steht ' + a + ', in II ' + b + '. Womit musst du malnehmen, damit daraus ' + ziel + '?'];
+}
+
+/* d: Stufe. anzahl null = noch nichts eingegeben */
+function pruefe(t, d, tr, anzahl, ein) {
+  var D = TYP[t.typ], F = D.felder(t), soll = D.soll(t);
+  var erg = function (x) {
+    var h = HILFE[x.art], s = TIPP[t.typ](t);
+    return { ok: false, art: x.art, text: x.text || 'Das stimmt noch nicht. Prüfe deine Rechnung und versuche es noch einmal.', tipp: x.tipp || (h || s)[0], erkl: x.erkl || (h || s)[1] || kasten(t, d).join('\n') };
+  };
+  if (anzahl === null) return erg({ art: 'start' });
+  var A = F.map(function (f, i) { var x = ein[i]; return !x || !x.trim() ? null : f.art === 'wahl' ? { v: x } : f.lies(x); });
+  if (A.some(function (a) { return !a; })) {                         // im Test darf etwas fehlen
+    return erg({ art: 'start', text: 'Es fehlt noch etwas.' });
+  }
+  if (t.typ === 'E1') {
+    var R = t.rows, ja = R.length === 1 ? gleichR(A[0].r, R[0]) : [[0, 1], [1, 0]].some(function (p) { return gleichR(A[p[0]].r, R[0]) && gleichR(A[p[1]].r, R[1]); });
+    return ja ? { ok: true, text: '' } : erg(D.fehler(t, A));
+  }
+  var falsch = soll.map(function (v, i) { return i; }).filter(function (i) { return typeof soll[i] === 'string' ? A[i].v !== soll[i] : !nah(A[i].v, soll[i]); });
+  if (falsch.length) {
+    var x = D.fehler(t, A, falsch);
+    if (!x.text && falsch.length < soll.length) x.text = 'Ein Teil stimmt schon. Prüfe noch: ' + falsch.map(function (i) { return F[i].name; }).join(', ') + '.';
+    return erg(x);
+  }
+  return A.some(function (a, i) { return F[i].art === 'zahl' && !a.einfach; }) ? { hinweis: 'Das stimmt. Rechne es noch ganz aus.' } : { ok: true, text: '' };
+}
+
+/* alles, was die Seite zum Anzeigen braucht (Text mit $Formeln$) */
+function aufgabe(t) {
+  var D = TYP[t.typ];
+  return { q: D.q ? D.q(t) : t.q, felder: D.felder(t), zeichen: [], hinweis: t.typ === 'E1' ? (t.rows.length > 1 ? 'Die Reihenfolge ist egal. ' : '') + 'Schreibe zum Beispiel 8x-3y=20.' : '' };
+}
+var typen = function (block) { return M.KERN.filter(function (id) { return TYP[id] && (!block || TYP[id].block === block); }); };
+function eine(id, d, tr, seed) { var m = TYP[id].max; return M.oneTask(id, m === undefined ? d : Math.min(d, m), tr, seed); }
+var gleiche = function (t) { return t.typ + t.q + JSON.stringify(t.graph ? t.graph.lines : ''); };
+/* Test: wahl = Bereich (0 gemischt, 1 bis 5) oder Aufgabentyp. Gemischt: jede Runde beginnt mit einem Rechenverfahren, dann kommen die anderen Bereiche */
+function testAufgaben(wahl, d, tr, n, seed) {
+  var z = seed % 2147483646 + 1, rnd = function (k) { z = z * 48271 % 2147483647; return z % k; }, out = [], da = {}, bloecke = [], je = {};
+  var misch = function (l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = rnd(i + 1), x = l[i]; l[i] = l[j]; l[j] = x; } return l; };
+  for (var i = 0; i < 5; i++) rnd(2);
+  while (out.length < n) {
+    var b = wahl, t, k = 0;
+    if (!b) { if (!bloecke.length) bloecke = misch([1, 2, 4, 5]).concat(3); b = bloecke.pop(); }
+    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b));
+    var id = je[b].pop();
+    do t = eine(id, d, tr, rnd(1000000)); while (da[gleiche(t)] && k++ < 60);
+    da[gleiche(t)] = 1; out.push(t);
+  }
+  return out;
+}
+/* Was ist zu üben, wenn kein bestimmter Fehler zu erkennen ist? */
+var UEBEN = { A1: 'Zahlen einsetzen und beide Gleichungen prüfen', B1: 'Geraden zeichnen und den Schnittpunkt ablesen', B3: 'Steigungen und y-Achsenabschnitte vergleichen', C1: 'Die rechten Seiten gleichsetzen', C2: 'Einen Term für eine Variable einsetzen',
+  C3: 'Gegenzahlen herstellen und addieren', C4: 'Dieselbe Zahl herstellen und subtrahieren', D1: 'Das kürzeste Verfahren erkennen', D3: 'Rechnen, bis eine Variable wegfällt, und die letzte Gleichung deuten', E1: 'Jede Angabe in eine Gleichung übersetzen', E4: 'Gleichungen aufstellen und lösen' };
+var ueben = function (t, d, art) { return M.byId[t.typ].name + ': ' + (HILFE[art] ? HILFE[art][2] : UEBEN[t.typ]); };
+return { TYP: TYP, HILFE: HILFE, gleichung: gleichung, pruefe: pruefe, aufgabe: aufgabe, typen: typen, eine: eine, testAufgaben: testAufgaben, ueben: ueben };
+})();
+if (typeof module !== 'undefined') module.exports = MTLG;
 /* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
    Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
    Hat die Seite verweis(html, typ), werden darin Grundfertigkeiten anklickbar (shared/grundwissen.js).
@@ -3699,6 +4314,7 @@ function auftrag(g){
 }
 /* Lösungswege der Gleichungssysteme als HTML. Einheitliches Bild (Paul, 23.12.2026): Name der Gleichung, x unter x, y unter y,
    = unter =, rechts die Umformung, dazwischen Trennstriche. Aufbau der Zeilen: siehe Kopf von gen.js.
+   „§ …“ ist ein erklärender Satz zwischen den Schritten (am Bildschirm).
    Die Seite liefert KM (Text mit $Formeln$) und K (Formel). alt = Lösungsweg aus Version 1, ohne Ausrichtung. */
 const GLZEILE=/^(?:(I{1,3}'*|\$\([^$]*\)\$:) )?\$([^$]*(?:=|\\neq)[^$]*)\$( stimmt(?: nicht)?)?$/;
 /* Summanden einer Seite, Klammern bleiben zusammen: 2x-3\cdot (y+1) → 2x | -3\cdot (y+1) */
@@ -3714,7 +4330,7 @@ function glieder(t){
 const mitStrich=z=>z.split('$').map((t,i)=>i%2?t:t.replace(/\b(I{1,3})('+)/g,(m,n,p)=>'$\\text{'+n+'}'+p+'$')).join('$');
 function solHTML(lines,alt=false){
   const alle=lines.flatMap(l=>l.split('\n'));
-  if(alt||!alle.some(z=>GLZEILE.test(z)))return alle.map(z=>'<div>'+KM(z)+'</div>').join('');
+  if(alt||!alle.some(z=>GLZEILE.test(z)))return alle.map(z=>z[0]==='§'?'<div class="satz">'+KM(mitStrich(z.slice(2)))+'</div>':'<div>'+KM(z)+'</div>').join('');
   const drei=alle.some(z=>/^I+'* \$[^$|]*z/.test(z)),n=drei?3:2;                   // so viele Spalten links vom =
   /* Jede Gleichung steht eng zusammen, nur = steht unter = (Paul, 24.12.2026). Spalten für x, y und z gibt es nur
      innerhalb eines Systems, also bei Gleichungen mit Namen direkt untereinander: ein eigenes Raster (.zb) über diese Zeilen. */
@@ -3731,7 +4347,7 @@ function solHTML(lines,alt=false){
   alle.forEach((z,k)=>{
     const t=teile[k],r=k+1;
     if(z==='---'){h+=`<i class="zs" style="grid-row:${r}"></i>`;return}
-    if(!t){h+=zelle('zt',r,KM(mitStrich(z)));return}
+    if(!t){h+=z[0]==='§'?zelle('zt satz',r,KM(mitStrich(z.slice(2)))):zelle('zt',r,KM(mitStrich(z)));return}
     if(t.name)h+=zelle('zn',r,KM(mitStrich(t.name)));
     if(!t.name||!teile[k-1]?.name){
       let e=k+1;if(t.name)while(teile[e]?.name)e++;
@@ -3930,10 +4546,10 @@ const heute=typ=>MT.types.find(t=>t.choice===MT.byId[typ].choice).id;
 MTM.init({key:MERK+'-merkliste',gueltig:typ=>MT.types.some(t=>t.id===typ),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
   gruppen:()=>sheet.groups.map((g,i)=>({typ:heute(g.typ),d:st.d,n:i+1,titel:MT.byId[heute(g.typ)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),
   sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
-/* Lineare Gleichungssysteme · Bereiche der Seite: p Übungsblatt, v Verstehen, u Meine Übersicht. data-m an einem Element nennt die Bereiche, in denen es zu sehen ist.
+/* Lineare Gleichungssysteme · Bereiche der Seite: p Übungsblatt, b am Bildschirm, v Verstehen, t Testen, u Meine Übersicht. data-m an einem Element nennt die Bereiche, in denen es zu sehen ist.
    Läuft in der Seite und nutzt deren st, system, skizzeL, helpGraph, solHTML, controls und build */
-let weg='p';
-const ueBereiche=()=>[1,2,3,4,5],ueTest=null;
+let weg='p',uebWeg='p',testN=5,wb=0,wt=null;      // wb, wt: Bereich und Aufgabentyp am Bildschirm und im Test (null = alle Typen)
+const ueBereiche=()=>[1,2,3,4,5],ueTest=()=>kurzerTest();
 const aufgabentext=t=>t.q,aufgabeHTML=t=>system(t.q),skizzeZu=skizzeL,bind=bindGraph;
 /* Ein leeres Koordinatensystem hilft am Bildschirm nicht: Gezeichnet wird auf Papier */
 const helpFig=(t,fertig)=>{const s=skizzeL(t,fertig);return s?MTH.figHTML(s.svg):t.graph&&(fertig||t.graph.read)?helpGraph(t,fertig):''};
@@ -3999,6 +4615,24 @@ $('ue').onclick=e=>{
   else if(b)blattAus(MT.REIHENFOLGE.filter(id=>ueBereiche().includes(MT.byId[id].block)&&ueW(id)===0))
 };
 
+/* Aufgabe zum Eintippen. Beim Üben hilft die Skizze, im Test gibt es sie nicht */
+const aufgabe=(t,hilfe)=>{
+  const a=MTLG.aufgabe(t),D=MTLG.TYP[t.typ],s=hilfe&&skizzeL(t),bild=s?MTH.figHTML(s.svg):t.graph&&t.graph.read?MTH.figHTML(picture(t,false)):'',q=system(a.q).replace(/<div>/g,'<span style="display:block">').replace(/<div/g,'<span').replace(/<\/div>/g,'</span>');      // steht in einem Absatz, dort sind keine <div> erlaubt
+  return {...a,t,tr:st.tr,d:D.max===undefined?st.d:Math.min(st.d,D.max),text:q,formel:bild,kurz:q+bild,
+    hinweis:(/^(B3|D1|E1)$/.test(t.typ)?'':(t.typ==='B1'?'Zeichne':'Rechne')+' auf Papier und tippe dein Ergebnis ein. ')+KM(a.hinweis)+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
+};
+const wahl=()=>wt||wb,wahlName=()=>wt?MT.byId[wt].name:wb?MT.blocks[wb]:'Lineare Gleichungssysteme';
+/* Lösungsweg mit einem Satz zu jedem Schritt, dieselben Sätze wie bei „Verstehen“. Alles in einem Raster, damit = unter = steht */
+const wegHTML=t=>{let a=0;return solHTML(MTV.schritte(t).map(s=>{const z=t.sol.slice(a,s.bis).join('\n'),tr=z.startsWith('---\n');a=s.bis;return (tr?'---\n':'')+'§ '+s.satz+'\n'+(tr?z.slice(4):z)}))};
+const teile={KM:s=>KM(mitStrich(s)),pruefe:(a,n,ein)=>MTLG.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+wegHTML(a.t)};
+let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinander
+const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTLG.testAufgaben(wahl()||MT.UEBERSICHT[zufall()%MT.UEBERSICHT.length],st.d,st.tr,1,zufall())[0];if((wt?t.q:t.typ)!==letzte)break}letzte=wt?t.q:t.typ;return aufgabe(t,true)}});
+const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
+  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',
+  aufgaben:()=>MTLG.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTLG.ueben(a.t,a.d,f),ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.typ,x.a.d,+(x.stand==='ok')])),blatt:a=>{st.d=a.d;blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  danach:[['Erklärung ansehen',()=>{vMin=0;vB=wt?MT.byId[wt].block:wb;if(vB)vT=wt||MTV.typen(vB)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
+let testBlatt=-1;      // vom Testergebnis aus geöffnet: Das Ergebnis bleibt stehen, bis etwas anderes gewählt wird
+
 /* Verstehen: Überblick „Welches Verfahren passt?“ oder ein Aufgabentyp mit Beispiel in Schritten */
 const $v=s=>$('ve').querySelector(s),satzHTML=s=>s.split('**').map((p,i)=>i%2?'<b>'+KM(mitStrich(p))+'</b>':KM(mitStrich(p))).join('');
 let vB=0,vT='C1',vMin=0,vt=null,vs=null,vk=0,vq=null;      // vMin: Dieser Fall kommt erst ab dieser Stufe vor (zuerst multiplizieren)
@@ -4019,7 +4653,7 @@ function typZeig(){
   $('ve').innerHTML=`<h2>${esc(MT.blocks[vB])}</h2>${MTV.typen(vB).length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${MTV.typen(vB).map(id=>`<button type="button" data-t="${id}" aria-pressed="${id===vT}">${esc(MT.byId[id].name)}</button>`).join('')}</div>`:''}`+
     `<h3>So gehst du vor</h3><ol>${s.map(x=>'<li>'+zeilenKM(umbruch(x))+'</li>').join('')}</ol><div class="ei-s"><b>Achtung:</b> ${KM(b.trap)}</div>`+
     `<h3>Beispiel in Schritten</h3><div class="ei-t">${system(vt.q)}</div><div id="vS"></div>`+
-    `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button></div>`;
+    `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button><button type="button" class="btn o" data-b="ueben">Am Bildschirm üben</button><button type="button" class="btn o" data-b="test">Test machen</button></div>`;
   schrittZeig();
 }
 /* Bild zum Schritt: Beim Zeichnen kommt je Schritt eine Gerade dazu */
@@ -4041,6 +4675,7 @@ $('ve').onclick=e=>{
   if(a==='rate'){const alt=vq.r;do vq=MTV.frage(st.d,Math.random);while(vq.r===alt);planZeig();$v('[data-q]').focus({preventScroll:true})}
   if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();($v(`#vS [data-b=${a}]:not(:disabled)`)||$v(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();typZeig();($v('#vS [data-b=vor]')||$v('#vS [data-b=neu]')).focus({preventScroll:true})}
+  if(a==='test'||a==='ueben'){st.d=vD();if(!te.laeuft()&&wt!==vT){wb=vB;wt=vT;te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
   if(a==='blatt'){st.d=vD();blattZu(vT)}
 };
 
@@ -4048,22 +4683,40 @@ $('ve').onclick=e=>{
 function wegWahl(){
   wegCtl();
   seg('sG',['Überblick',...ueBereiche().map(b=>MT.blocks[b])],()=>vB,i=>{vB=i;controls();verstehen()});
+  seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
+  /* dieselben Gruppen wie beim Übungsblatt, nur ohne „Drei Variablen“ */
+  const G=GRUPPEN.map(g=>({...g,knoepfe:g.knoepfe.filter(k=>k[0]!==6)})),an=wt?MT.byId[wt].choice:wb,typ=i=>MT.types.find(t=>t.choice===i);
+  $('sWas').innerHTML=G.map((g,i)=>(g.titel?`<h4 id="hE${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sE${i}" role="group" ${g.titel?`aria-labelledby="hE${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
+  G.forEach((g,i)=>{
+    seg('sE'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===(wt&&MT.byId[wt].block!==3?wb:an)),j=>{const c=g.knoepfe[j][0],t=typ(c);wb=t?t.block:c;wt=t?t.id:null;controls();frisch()});
+    g.knoepfe.forEach((k,j)=>$('sE'+i).children[j].classList.toggle('br',!!k[2]));
+  });
 }
-function frisch(){if(weg==='u')uebersicht();else if(weg==='v'){vq=null;verstehen()}}      // nach einer neuen Einstellung
-function wegCtl(){seg('sWeg',['Üben','Verstehen','Meine Übersicht'],()=>'pvu'.indexOf(weg),i=>i===2?ueStart():geh('pv'[i]))}
+function frisch(){if(weg==='u')uebersicht();else if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
+function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
+function wegCtl(){
+  if('pb'.includes(weg))uebWeg=weg;
+  seg('sWeg',['Üben','Verstehen','Testen','Meine Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
+  seg('sUeb',['Auf Papier','Am Bildschirm'],()=>'pb'.indexOf(weg),i=>geh('pb'[i]));
+}
 function geh(w){
   if(w===weg)return;
-  if(weg==='p')MTH.close();
+  if(weg==='p'){
+    MTH.close();
+    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=Math.max(0,block())%6;if(b!==wb||(o&&o.kern?o.id:null)!==wt){wb=b;wt=o&&o.kern?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
+  }
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
-  controls();if(w==='p')build();else if(w==='v')verstehen();else uebersicht();
+  document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
+  controls();if(w==='p')build();else if(w==='u')uebersicht();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
   if(scrollY>200)scrollTo(0,0);
 }
-/* ?weg=uebersicht oder ?weg=verstehen öffnet gleich diesen Bereich, &bereich=1 bis 5 oder &typ=C3 wählt die Aufgaben */
+/* ?weg=uebersicht, verstehen, bildschirm oder testen öffnet gleich diesen Bereich, &bereich=1 bis 5 oder &typ=C3 wählt die Aufgaben */
 function wegStart(suche){
-  const q=new URLSearchParams(suche),w={verstehen:'v',uebersicht:'u'}[q.get('weg')],b=+q.get('bereich'),t=q.get('typ');
+  const q=new URLSearchParams(suche),w={verstehen:'v',bildschirm:'b',testen:'t',uebersicht:'u'}[q.get('weg')],b=+q.get('bereich'),t=q.get('typ');
   if(!w)return;
   if(MT.byId[t]?.kern){vT=t;vB=MT.byId[t].block}else if(ueBereiche().includes(b)){vB=b;vT=MTV.typen(b)[0]}
   geh(w);
+  if('bt'.includes(w)&&vB){wb=vB;wt=MT.byId[t]?.kern?t:null;controls();frisch()}
 }
 const AUF=location.search;
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
