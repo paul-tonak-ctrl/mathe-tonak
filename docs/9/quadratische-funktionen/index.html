@@ -3723,7 +3723,8 @@ if(typeof module!=='undefined')module.exports=MT;
      KM       Text mit $Formel$ -> HTML
      neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen, max: höchste wählbare Anzahl (2) }
               Statt einer Lösungsmenge auch eigene Felder: felder: [{ art: 'zahl'|'term'|'wahl', vor, nach: Text davor und danach, opt: [Wörter] bei wahl,
-              zu: gehört zur selben Gruppe wie das Feld davor, ab: erst zu sehen, wenn so viele gewählt sind, zeile: steht allein in einer Zeile }], anz: { frage, namen: ['Keine', 'Eine', 'Zwei'], keine },
+              zu: gehört zur selben Gruppe wie das Feld davor, ab: erst zu sehen, wenn so viele gewählt sind, zeile: steht allein in einer Zeile,
+              lies: freiwillig eine eigene Lesefunktion (Text -> Ergebnis oder null), dazu unlesbar: Hinweis, wenn sie null liefert, lang: breites Feld }], anz: { frage, namen: ['Keine', 'Eine', 'Zwei'], keine },
               zeichen: ['√', '²'] Knöpfe zum Einfügen, kurz: Aufgabe als HTML für die Auswertung. Felder mit ab stehen am Ende der Liste.
      pruefe(aufgabe, anzahl, [Eingabe, …])   anzahl null = noch nichts eingegeben
               -> { ok, art, text, tipp, erkl }  oder  { hinweis: Text } (Zahl stimmt, nur die Form noch nicht; kostet nichts)
@@ -3819,7 +3820,7 @@ function eigene(a, knopf) {
   var feld = function (i) {
     var f = a.felder[i], vor = esc(f.vor || '').replace('S_y', 'S<sub>y</sub>'), nach = esc(f.nach || ''), name = esc(f.name || f.vor || '');
     return '<span>' + vor + '</span>' + (f.art === 'wahl' ? '<span class="seg ei-o" role="group" aria-label="' + name + '">' + f.opt.map(function (o) { return '<button type="button" data-v="' + esc(o) + '" aria-pressed="false">' + esc(o) + '</button>'; }).join('') + '<input type="hidden"></span>' :
-      '<input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"' + (f.art === 'term' ? ' class="lang"' : '') + ' aria-label="' + name + '">') + '<span>' + nach + '</span>';
+      '<input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"' + (f.art === 'term' || f.lang ? ' class="lang"' : '') + ' aria-label="' + name + '">') + '<span>' + nach + '</span>';
   };
   var G = gruppen(a), z = function (g) { var ab = a.felder[g[0]].ab; return '<div class="ei-g' + (a.felder[g[0]].zeile ? ' zl' : '') + '"' + (ab ? ' data-ab="' + ab + '"' : '') + '>' + g.map(feld).join('') + '</div>'; };
   var da = function (g) { return !a.felder[g[0]].ab; };
@@ -3830,7 +3831,7 @@ function eigene(a, knopf) {
 }
 /* wie viele Felder sind zu sehen, wenn n gewählt ist? */
 function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { return !f.ab || f.ab <= n; }).length : n; }
-function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
+function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return f && f.lies ? !!f.lies(x) : !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
 function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
   if (!a.felder) return n ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
   var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
@@ -3871,7 +3872,7 @@ function verbinde(a, form, vor, ab) {                          // vor: { n, w: [
   F.wahl(); return F;
 }
 var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
-var unlesbar = function (x, f) { return f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
+var unlesbar = function (x, f) { return f && f.unlesbar ? f.unlesbar : f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
 var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
 
 var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
@@ -4006,7 +4007,7 @@ function test(opt) {
   return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };
 }
 
-return { lies: lies, liesTerm: liesTerm, antwortText: antwortText, start: start, test: test, werte: werte };
+return { lies: lies, liesTerm: liesTerm, lesbar: lesbar, antwortText: antwortText, start: start, test: test, werte: werte };
 })();
 if (typeof module !== 'undefined') module.exports = MTI;
 /* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
@@ -4165,7 +4166,7 @@ function auswahl(areas){
    Stehen alle Typen eines Bereichs schon als Knopf da, entfällt „Genauer auswählen“. */
 function gruppenWahl(gruppen){
   const b=block(),one=single(),alle=gruppen.flatMap(g=>g.knoepfe.map(k=>k[0]));
-  const an=alle.includes(st.choice)?st.choice:b;
+  const an=st.wahl?-1:alle.includes(st.choice)?st.choice:b;      // eigene Auswahl: kein Knopf ist gewählt
   $('sB').innerHTML=gruppen.map((g,i)=>(g.titel?`<h4 id="hB${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sB${i}" role="group" ${g.titel?`aria-labelledby="hB${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
   gruppen.forEach((g,i)=>{
     seg('sB'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===an),j=>{delete st.wahl;st.choice=g.knoepfe[j][0];regen()});
@@ -5120,7 +5121,7 @@ function flug(b, fertig) {
       'Das ist der Graph, nicht der Weg durch die Luft: Nach rechts läuft die Zeit. Das Bild ist nicht maßstabsgetreu.') };
 }
 /* Zeitstrahl mit Halbierungen oder Verdopplungen. Vorher steht nicht da, wie oft. b: { a: Anfangswert, T, n: Perioden, b: 2 oder 0.5, ende: Zeitangabe der Aufgabe } */
-function zeitstrahl(b, fertig) {
+function zeitstrahl(b, fertig) {                             // b.rueck: Der Endwert ist gegeben und der Anfang gesucht
   const L = 78, R = fertig ? 310 : 296, A = 112, o = { a: 'middle', c: C.rot, f: 1 }, g = { a: 'middle', c: C.gruen, f: 1 }, auf = b.b > 1, kurz = fertig || b.n === 1;
   const schritt = (x, e, s) => pfad(`M${r(x + 3)} ${A - 10}Q${r((x + e) / 2)} ${A - 66} ${r(e - 3)} ${A - 10}`, C.gruen) + pfad(`M${r(e - 11)} ${A - 14}L${r(e - 3)} ${A - 10}L${r(e - 3)} ${A - 20}`, C.gruen) + t((x + e) / 2, A - 46, s, { ...g, g: 15 });
   const marke = (x, zeit, wert, fz, fw) => strich(x, A - 6, x, A + 6, C.boden, 2.5) + t(x, A + 26, zeit, { ...fz, g: fertig ? 14 : 16 }) + t(x, A + 52, wert, { ...fw, g: fertig ? 14 : 16 });
@@ -5129,14 +5130,15 @@ function zeitstrahl(b, fertig) {
   h += t(6, A + 26, 'Zeit', { c: C.grau, g: 14 }) + t(6, A + 52, 'in mg', { c: C.grau, g: 14 });
   if (fertig) for (let i = 0; i <= b.n; i++) {
     const x = L + (R - L) * i / b.n;
-    h += marke(x, z(i * b.T) + ' h', z(b.a * b.b ** i), g, i ? o : g) + (i < b.n ? schritt(x, L + (R - L) * (i + 1) / b.n, auf ? '· 2' : ': 2') : '');
+    h += marke(x, z(i * b.T) + ' h', z(b.a * b.b ** i), g, b.rueck ? (i < b.n ? o : g) : i ? o : g) + (i < b.n ? schritt(x, L + (R - L) * (i + 1) / b.n, auf ? '· 2' : ': 2') : '');
   } else {
-    h += marke(L, '0 h', z(b.a), g, g);
-    if (b.n === 1) h += schritt(L, R, wort) + marke(R, b.ende, '?', g, o);
-    else h += schritt(L, 168, wort) + marke(168, z(b.T) + ' h', '?', g, o) + t(232, A - 22, 'wie oft?', { ...o, g: 15 }) + marke(R, b.ende, '?', g, o);
+    const am = b.rueck ? z(b.a * b.b ** b.n) : '?', em = b.rueck ? g : o;
+    h += marke(L, '0 h', b.rueck ? '?' : z(b.a), g, b.rueck ? o : g);
+    if (b.n === 1) h += schritt(L, R, wort) + marke(R, b.ende, am, g, em);
+    else h += schritt(L, 168, wort) + marke(168, z(b.T) + ' h', '?', g, o) + t(232, A - 22, 'wie oft?', { ...o, g: 15 }) + marke(R, b.ende, am, g, em);
   }
-  return { svg: svg(172, `Zeitstrahl: Nach jeweils ${z(b.T)} Stunden hat sich der Bestand ${wort}. Am Anfang sind es ${z(b.a)} Milligramm.`, h),
-    text: text(`der Anfangswert, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am Ende da ist.`,
+  return { svg: svg(172, `Zeitstrahl: Nach jeweils ${z(b.T)} Stunden hat sich der Bestand ${wort}. ${b.rueck ? `Am Ende sind es ${z(b.a * b.b ** b.n)}` : `Am Anfang sind es ${z(b.a)}`} Milligramm.`, h),
+    text: text(`der ${b.rueck ? 'Endwert' : 'Anfangswert'}, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am ${b.rueck ? 'Anfang da war' : 'Ende da ist'}.`,
       /min/.test(b.ende) ? 'Die Zeiten haben verschiedene Einheiten. Was rechnest du zuerst um? Wie oft passt die eine Zeit in die andere?' : b.n === 1 ? 'Wie viele Schritte sind es bis zum Ende?' : `Wie oft passen ${z(b.T)} h in die gesamte Zeit?`) };
 }
 /* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. Links und rechts an den Pfeilen steht, wie viel Prozent da sind.
@@ -5302,6 +5304,7 @@ const ueBereiche=()=>MT.blocks.slice(1).map((_,i)=>i+1),ueTest=()=>kurzerTest();
      weg, geh(w)                        // gewählter Bereich der Seite: p Übungsblatt, u Übersicht
      ueBereiche()                       // Nummern der Bereiche aus MT.blocks, je Bereich ein Schritt
      ueTest                             // öffnet den kurzen Test, null = gibt es noch nicht
+     aufgabeHTML(t)                     // freiwillig: Aufgabentext als HTML, sonst frage(aufgabentext(t))
      aufgabentext(t), skizzeZu(t, fertig), helpFig(t, fertig), bind(t, element), solHTML, KM, random, controls, build */
 const zufall=()=>Math.floor(Math.random()*1e6);
 /* Zeilen, die nur aus einer Formel bestehen, stehen groß für sich */
@@ -5330,7 +5333,7 @@ function uebersicht(){
   else box.innerHTML='<nav class="te-n" aria-label="Schritte der Übersicht"></nav><div class="ei-k"><span>Schritt '+(ueS+1)+' von '+ueN()+' · '+DIFF[st.d]+'</span></div><h2 tabindex="-1">'+esc(MT.blocks[ueBereiche()[ueS]])+'</h2>'+(ueS?'':'<p>Könntest du diese Aufgaben lösen? Du musst nichts ausrechnen, nur einschätzen.</p>')+
     ueTyp(ueS).map((id,k)=>{
       const b=MT.byId[id],t=T[id]=MT.oneTask(id,st.d,st.tr,ueSeed+997*k);
-      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
+      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t))}</div>${leer(t)?'':helpFig(t,false)}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
     }).join('')+'<div class="ei-b">'+(ueS?'<button type="button" class="btn o" data-s="'+(ueS-1)+'">Zurück</button>':'')+'<button type="button" class="btn" data-s="'+(ueS+1)+'">'+(ueS===ueN()-1?'Zum Ergebnis':'Weiter')+'</button></div>';
   box.querySelectorAll('.ue-a').forEach(e=>{
     const id=e.dataset.u;MTM.knoepfe(e.querySelector('.mk-z'),{typ:id,d:st.d,titel:MT.byId[id].name},ueNav);

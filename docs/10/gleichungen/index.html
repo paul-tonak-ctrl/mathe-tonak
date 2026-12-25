@@ -2738,7 +2738,8 @@ if (typeof module !== 'undefined') module.exports = MT;
      KM       Text mit $Formel$ -> HTML
      neu()    neue Aufgabe { text, formel (HTML), wort: 'Lösung'|'Nullstelle', hinweis, wurzel: Knopf √ zeigen, max: höchste wählbare Anzahl (2) }
               Statt einer Lösungsmenge auch eigene Felder: felder: [{ art: 'zahl'|'term'|'wahl', vor, nach: Text davor und danach, opt: [Wörter] bei wahl,
-              zu: gehört zur selben Gruppe wie das Feld davor, ab: erst zu sehen, wenn so viele gewählt sind, zeile: steht allein in einer Zeile }], anz: { frage, namen: ['Keine', 'Eine', 'Zwei'], keine },
+              zu: gehört zur selben Gruppe wie das Feld davor, ab: erst zu sehen, wenn so viele gewählt sind, zeile: steht allein in einer Zeile,
+              lies: freiwillig eine eigene Lesefunktion (Text -> Ergebnis oder null), dazu unlesbar: Hinweis, wenn sie null liefert, lang: breites Feld }], anz: { frage, namen: ['Keine', 'Eine', 'Zwei'], keine },
               zeichen: ['√', '²'] Knöpfe zum Einfügen, kurz: Aufgabe als HTML für die Auswertung. Felder mit ab stehen am Ende der Liste.
      pruefe(aufgabe, anzahl, [Eingabe, …])   anzahl null = noch nichts eingegeben
               -> { ok, art, text, tipp, erkl }  oder  { hinweis: Text } (Zahl stimmt, nur die Form noch nicht; kostet nichts)
@@ -2834,7 +2835,7 @@ function eigene(a, knopf) {
   var feld = function (i) {
     var f = a.felder[i], vor = esc(f.vor || '').replace('S_y', 'S<sub>y</sub>'), nach = esc(f.nach || ''), name = esc(f.name || f.vor || '');
     return '<span>' + vor + '</span>' + (f.art === 'wahl' ? '<span class="seg ei-o" role="group" aria-label="' + name + '">' + f.opt.map(function (o) { return '<button type="button" data-v="' + esc(o) + '" aria-pressed="false">' + esc(o) + '</button>'; }).join('') + '<input type="hidden"></span>' :
-      '<input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"' + (f.art === 'term' ? ' class="lang"' : '') + ' aria-label="' + name + '">') + '<span>' + nach + '</span>';
+      '<input type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="40"' + (f.art === 'term' || f.lang ? ' class="lang"' : '') + ' aria-label="' + name + '">') + '<span>' + nach + '</span>';
   };
   var G = gruppen(a), z = function (g) { var ab = a.felder[g[0]].ab; return '<div class="ei-g' + (a.felder[g[0]].zeile ? ' zl' : '') + '"' + (ab ? ' data-ab="' + ab + '"' : '') + '>' + g.map(feld).join('') + '</div>'; };
   var da = function (g) { return !a.felder[g[0]].ab; };
@@ -2845,7 +2846,7 @@ function eigene(a, knopf) {
 }
 /* wie viele Felder sind zu sehen, wenn n gewählt ist? */
 function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { return !f.ab || f.ab <= n; }).length : n; }
-function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
+function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return f && f.lies ? !!f.lies(x) : !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
 function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
   if (!a.felder) return n ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
   var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
@@ -2886,7 +2887,7 @@ function verbinde(a, form, vor, ab) {                          // vor: { n, w: [
   F.wahl(); return F;
 }
 var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
-var unlesbar = function (x, f) { return f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
+var unlesbar = function (x, f) { return f && f.unlesbar ? f.unlesbar : f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
 var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
 
 var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
@@ -3021,7 +3022,7 @@ function test(opt) {
   return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };
 }
 
-return { lies: lies, liesTerm: liesTerm, antwortText: antwortText, start: start, test: test, werte: werte };
+return { lies: lies, liesTerm: liesTerm, lesbar: lesbar, antwortText: antwortText, start: start, test: test, werte: werte };
 })();
 if (typeof module !== 'undefined') module.exports = MTI;
 /* mathe-tonak · Gleichungen lösen · Antworten zur pq-Formel prüfen und typische Fehler erkennen (MTPQ).
