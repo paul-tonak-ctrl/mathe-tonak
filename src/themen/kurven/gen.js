@@ -223,7 +223,7 @@ function c04(R,d,i){
 const wArt=v=>v>0?'Links-Rechts-Wendepunkt':'Rechts-Links-Wendepunkt', gekr=v=>v>0?'linksgekrümmt':'rechtsgekrümmt';
 const F2="f''", F3="f'''";
 const wSatz=(x,v)=>`$f''$ wechselt bei ${S(zt(x))} ${von(v)}. Dort liegt ein ${wArt(v)}.`;
-const kontrolle=(l3,x,v)=>eine(F3,l3,x,` ist ${vz(-v)}. Das passt zu ${v>0?'Links-Rechts':'Rechts-Links'}.`);
+const kontrolle=(l3,x,v)=>eine(F3,l3,x,` ist nicht $0$, also liegt dort ein Wendepunkt. Der Wert ist ${vz(-v)}. Das passt zu ${v>0?'Links-Rechts':'Rechts-Links'}.`);
 const wPunkte=l=>'Der Graph hat '+und(l.map(([x,y,v],i)=>`den ${wArt(v)} ${pkt(l.length>1?'W_'+(i+1):'W',x,y)}`))+'.';
 const alleAbl=k=>{const a=abl(k),b=abl(a);return [a,b,abl(b)]};
 /* Grad 4 mit f″ = 12a(x−p)(x−q), p+q gerade */
@@ -239,7 +239,7 @@ function d02(R,d,i){
     const [p,q]=zweiStellen(R,i),a=R.sign(),k=grad4(a,p,q,...(R.f()<.5?[R.int(-6,6),0]:[0,R.int(-6,6)])),[l,m,n]=alleAbl(k),P=[[p,an(k,p),a],[q,an(k,q),-a]];
     if(P.some(z=>Math.abs(z[1])>90))return null;
     return {q:'Berechne die Wendepunkte des Graphen von $f$ und gib jeweils die Art an.\n'+gl('f',k),
-      sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...proben([p,q]).flatMap(x=>zeichen(F2,m,x)),...P.map(([x,,v])=>wSatz(x,v)),'Kontrolle mit der dritten Ableitung:',gl(F3,n),...P.flatMap(([x,,v])=>kontrolle(n,x,v)),...P.flatMap(([x])=>wert('f',k,x)),wPunkte(P)],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W'])}};
+      sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...proben([p,q]).flatMap(x=>zeichen(F2,m,x)),...P.map(([x,,v])=>wSatz(x,v)),'Probe mit der dritten Ableitung:',gl(F3,n),...P.flatMap(([x,,v])=>kontrolle(n,x,v)),...P.flatMap(([x])=>wert('f',k,x)),wPunkte(P)],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W'])}};
   }
   const s=R.sign(),p=i%3===2?nz(R,2):R.sign()*R.pick([1,1,2]),c=R.f()<.5?0:R.int(-6,6),e=R.int(-6,6),k=(i%3===2?[0,0,6*p*p,-4*p,1]:[0,0,0,0,-5*p,3]).map(v=>v*s||0);k[0]=e;k[1]=c;
   const [l,m]=alleAbl(k),g=loese(m),xs=g.x,pr=proben(xs),L=xs.map((x,j)=>[x,an(m,pr[j]),an(m,pr[j+1])]),P=L.filter(([,u,v])=>u*v<0).map(([x,u])=>[x,an(k,x),Math.sign(u)]),flach=L.filter(([,u,v])=>u*v>0).map(z=>z[0]);
@@ -252,9 +252,12 @@ function d02(R,d,i){
 const hoch3=(a,s,m,e)=>[e-a*s**3-m*s,3*a*s*s+m,-3*a*s||0,a].map(v=>v||0);   // a(x−s)³ + m(x−s) + e
 function d03(R,d,i){
   if(!d){
-    const a=R.pick([1,1,-1,-1,2,-2]),s=i%4?nz(R,2):0,e=R.int(-9,9),k=hoch3(a,s,0,e),[l,m]=alleAbl(k);
+    // mal Sattelpunkt, mal Wendepunkt mit Steigung g, mal Extrempunkt mit f″(s) = 2b (Paul, 25.12.2026)
+    const a=R.pick([1,1,-1,-1,2,-2]),s=i%4?nz(R,2):0,e=R.int(-9,9),fall=R.pick(['ja','ja','ja','steigung','steigung','extrem','extrem']),g=fall==='steigung'?nz(R,4):0,b=fall==='extrem'?nz(R,3):0;
+    const k=hoch3(a,s,g,e).map((v,j)=>v+[b*s*s,-2*b*s,b,0][j]||0),[l,m]=alleAbl(k),nein=`Der Graph hat an der Stelle ${S('x='+s)} keinen Sattelpunkt.`;
     return {q:`Prüfe, ob der Graph von $f$ an der Stelle ${S('x='+s)} einen Sattelpunkt hat. Ein Sattelpunkt ist ein Wendepunkt mit waagerechter Tangente.\n`+gl('f',k),
-      sol:[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,''),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Der Graph hat den Sattelpunkt ${pkt('W',s,e)}. Er ist zugleich ein ${wArt(-a)}.`],graph:{art:'punkte',k,p:[[s,e,'W']],t:[[e,0]]}};
+      sol:g?[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist nicht waagerecht.'),nein]:b?[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,'. Das ist nicht $0$, also liegt dort kein Wendepunkt.'),nein]:
+      [gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,''),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Der Graph hat den Sattelpunkt ${pkt('W',s,e)}. Er ist zugleich ein ${wArt(-a)}.`],graph:{art:'punkte',k,p:[[s,e,b?b<0?'H':'T':'W']],t:[[e-g*s,g]]}};
   }
   if(d===1){
     const a=R.pick([1,1,-1,-1,2,-2]),s=nz(R,2),g=i%2?0:nz(R,4),e=R.int(-9,9),k=hoch3(a,s,g,e),[l,m]=alleAbl(k);

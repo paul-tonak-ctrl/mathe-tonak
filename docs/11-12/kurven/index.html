@@ -2202,9 +2202,6 @@ function dezT(q, t) {
   var s = Number.isInteger(+(t * 10).toFixed(6)) ? 10 : 100;
   return { auftrag: 'Berechne ohne Taschenrechner.', gl: '\\frac{' + de(q * t) + '}{' + de(t) + '}', kette: ['\\frac{' + de(q * t * s) + '}{' + de(t * s) + '}', de(q)], satz: ['Multipliziere oben und unten mit ' + S(s) + '. Dann steht unten eine ganze Zahl.', 'Teile.'] };
 }
-function minH(m) {
-  return { auftrag: 'Rechne in Stunden um.', gl: m + '\\,\\text{min}', kette: ['\\frac{' + m + '}{60}\\,\\text{h}', de(m / 60) + '\\,\\text{h}'], satz: ['Teile durch $60$, denn eine Stunde hat $60$ Minuten.', 'Rechne aus.'] };
-}
 function potP(b, m, n) {
   var B = Math.pow(b, m);
   return { auftrag: 'Schreibe als Potenz mit der Basis ' + S(b) + '.', gl: B + '^{' + n + '}', kette: ['(' + b + '^{' + m + '})^{' + n + '}', b + '^{' + m + '\\cdot ' + n + '}', b + '^{' + m * n + '}'], satz: ['Schreibe ' + S(B) + ' als Potenz von ' + S(b) + '.', 'Multipliziere die Exponenten.', 'Rechne den Exponenten aus.'] };
@@ -2303,8 +2300,6 @@ Object.assign(KARTEN, {
     bsp: [wurz(0.7, 2), wurz(0.6, 3)], ueben: function (R) { var n = R.int(2, 4); return ohne(wurz(R.pick(n === 2 ? [3, 4, 5, 6, 0.2, 0.3, 0.4, 0.6, 1.1, 1.2] : [2, 3, 0.2, 0.3, 0.4, 10]), n)); } },
   dezimalteilen: { titel: 'Durch eine Dezimalzahl teilen', kurz: ['Multipliziere beide Zahlen mit $10$ oder $100$, bis du durch eine ganze Zahl teilst. Das Ergebnis bleibt dabei gleich.', 'Teilst du durch eine Zahl zwischen $0$ und $1$, wird das Ergebnis größer.'],
     bsp: [dezT(30, 0.6), dezT(300, 0.04)], ueben: function (R) { return ohne(dezT(R.int(2, 12) * R.pick([1, 5, 10]), R.pick([0.2, 0.3, 0.4, 0.6, 0.7, 0.9, 1.5, 0.05, 0.25]))); } },
-  stunden: { titel: 'Minuten in Stunden umrechnen', kurz: ['Eine Stunde hat $60$ Minuten. Teile die Minuten durch $60$, dann hast du die Stunden.'],
-    bsp: [minH(150)], ueben: function (R) { return ohne(minH(30 * R.int(1, 15))); } },
   umstellen: { titel: 'Gleichung umstellen', blatt: [7, '120210'], kurz: ['Bringe zuerst die Zahl, die einzeln steht, auf die andere Seite. Teile danach durch den Faktor vor der Unbekannten.', 'Steht statt $x$ eine Potenz wie $b^x$ da, gehst du genauso vor. Behandle die ganze Potenz wie eine einzige Unbekannte.'],
     bsp: [lin(4, -3, 17)], ueben: function (R) { return KARTEN.linear.ueben(R); } },
   potenzpotenz: { titel: 'Potenzgesetze: Potenz einer Potenz', typ: 'T9', gesetze: true, kurz: ['Wird eine Potenz noch einmal potenziert, multiplizierst du die Exponenten: $(b^m)^n=b^{m\\cdot n}$.', 'So kannst du eine Zahl wie $8$ durch eine kleinere Basis ersetzen, denn $8=2^3$.'],
@@ -2631,7 +2626,7 @@ function c04(R,d,i){
 const wArt=v=>v>0?'Links-Rechts-Wendepunkt':'Rechts-Links-Wendepunkt', gekr=v=>v>0?'linksgekrümmt':'rechtsgekrümmt';
 const F2="f''", F3="f'''";
 const wSatz=(x,v)=>`$f''$ wechselt bei ${S(zt(x))} ${von(v)}. Dort liegt ein ${wArt(v)}.`;
-const kontrolle=(l3,x,v)=>eine(F3,l3,x,` ist ${vz(-v)}. Das passt zu ${v>0?'Links-Rechts':'Rechts-Links'}.`);
+const kontrolle=(l3,x,v)=>eine(F3,l3,x,` ist nicht $0$, also liegt dort ein Wendepunkt. Der Wert ist ${vz(-v)}. Das passt zu ${v>0?'Links-Rechts':'Rechts-Links'}.`);
 const wPunkte=l=>'Der Graph hat '+und(l.map(([x,y,v],i)=>`den ${wArt(v)} ${pkt(l.length>1?'W_'+(i+1):'W',x,y)}`))+'.';
 const alleAbl=k=>{const a=abl(k),b=abl(a);return [a,b,abl(b)]};
 /* Grad 4 mit f″ = 12a(x−p)(x−q), p+q gerade */
@@ -2647,7 +2642,7 @@ function d02(R,d,i){
     const [p,q]=zweiStellen(R,i),a=R.sign(),k=grad4(a,p,q,...(R.f()<.5?[R.int(-6,6),0]:[0,R.int(-6,6)])),[l,m,n]=alleAbl(k),P=[[p,an(k,p),a],[q,an(k,q),-a]];
     if(P.some(z=>Math.abs(z[1])>90))return null;
     return {q:'Berechne die Wendepunkte des Graphen von $f$ und gib jeweils die Art an.\n'+gl('f',k),
-      sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...proben([p,q]).flatMap(x=>zeichen(F2,m,x)),...P.map(([x,,v])=>wSatz(x,v)),'Kontrolle mit der dritten Ableitung:',gl(F3,n),...P.flatMap(([x,,v])=>kontrolle(n,x,v)),...P.flatMap(([x])=>wert('f',k,x)),wPunkte(P)],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W'])}};
+      sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...proben([p,q]).flatMap(x=>zeichen(F2,m,x)),...P.map(([x,,v])=>wSatz(x,v)),'Probe mit der dritten Ableitung:',gl(F3,n),...P.flatMap(([x,,v])=>kontrolle(n,x,v)),...P.flatMap(([x])=>wert('f',k,x)),wPunkte(P)],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W'])}};
   }
   const s=R.sign(),p=i%3===2?nz(R,2):R.sign()*R.pick([1,1,2]),c=R.f()<.5?0:R.int(-6,6),e=R.int(-6,6),k=(i%3===2?[0,0,6*p*p,-4*p,1]:[0,0,0,0,-5*p,3]).map(v=>v*s||0);k[0]=e;k[1]=c;
   const [l,m]=alleAbl(k),g=loese(m),xs=g.x,pr=proben(xs),L=xs.map((x,j)=>[x,an(m,pr[j]),an(m,pr[j+1])]),P=L.filter(([,u,v])=>u*v<0).map(([x,u])=>[x,an(k,x),Math.sign(u)]),flach=L.filter(([,u,v])=>u*v>0).map(z=>z[0]);
@@ -2660,9 +2655,12 @@ function d02(R,d,i){
 const hoch3=(a,s,m,e)=>[e-a*s**3-m*s,3*a*s*s+m,-3*a*s||0,a].map(v=>v||0);   // a(x−s)³ + m(x−s) + e
 function d03(R,d,i){
   if(!d){
-    const a=R.pick([1,1,-1,-1,2,-2]),s=i%4?nz(R,2):0,e=R.int(-9,9),k=hoch3(a,s,0,e),[l,m]=alleAbl(k);
+    // mal Sattelpunkt, mal Wendepunkt mit Steigung g, mal Extrempunkt mit f″(s) = 2b (Paul, 25.12.2026)
+    const a=R.pick([1,1,-1,-1,2,-2]),s=i%4?nz(R,2):0,e=R.int(-9,9),fall=R.pick(['ja','ja','ja','steigung','steigung','extrem','extrem']),g=fall==='steigung'?nz(R,4):0,b=fall==='extrem'?nz(R,3):0;
+    const k=hoch3(a,s,g,e).map((v,j)=>v+[b*s*s,-2*b*s,b,0][j]||0),[l,m]=alleAbl(k),nein=`Der Graph hat an der Stelle ${S('x='+s)} keinen Sattelpunkt.`;
     return {q:`Prüfe, ob der Graph von $f$ an der Stelle ${S('x='+s)} einen Sattelpunkt hat. Ein Sattelpunkt ist ein Wendepunkt mit waagerechter Tangente.\n`+gl('f',k),
-      sol:[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,''),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Der Graph hat den Sattelpunkt ${pkt('W',s,e)}. Er ist zugleich ein ${wArt(-a)}.`],graph:{art:'punkte',k,p:[[s,e,'W']],t:[[e,0]]}};
+      sol:g?[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist nicht waagerecht.'),nein]:b?[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,'. Das ist nicht $0$, also liegt dort kein Wendepunkt.'),nein]:
+      [gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,''),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Der Graph hat den Sattelpunkt ${pkt('W',s,e)}. Er ist zugleich ein ${wArt(-a)}.`],graph:{art:'punkte',k,p:[[s,e,b?b<0?'H':'T':'W']],t:[[e-g*s,g]]}};
   }
   if(d===1){
     const a=R.pick([1,1,-1,-1,2,-2]),s=nz(R,2),g=i%2?0:nz(R,4),e=R.int(-9,9),k=hoch3(a,s,g,e),[l,m]=alleAbl(k);
@@ -2883,11 +2881,12 @@ const KASTEN={
   D02:d=>[d?"Bestimme $f''(x)$ und berechne alle Stellen mit $f''(x)=0$.":"Bestimme $f''(x)$. Setze die zweite Ableitung gleich $0$ und löse die Gleichung nach $x$ auf.",
     ...(d===1?['Kannst du weder $x$ ausklammern noch nach $x^2$ auflösen, nimmst du die pq-Formel.']:d?['Hat jeder Summand ein $x$, klammerst du aus. Danach hilft der Satz vom Nullprodukt.']:[]),
     "Setze aus jedem Bereich eine Zahl in $f''(x)$ ein. Wechsel von plus zu minus: Links-Rechts-Wendepunkt. Wechsel von minus zu plus: Rechts-Links-Wendepunkt.",
-    ...(d===2?['Ohne Wechsel des Vorzeichens gibt es dort keinen Wendepunkt.']:d?["Kontrolle: Bei Links-Rechts ist $f'''(x)$ an der Stelle negativ, bei Rechts-Links positiv."]:[]),
+    ...(d===2?['Ohne Wechsel des Vorzeichens gibt es dort keinen Wendepunkt.']:d?["Probe: Ist $f'''(x)$ an der Stelle nicht $0$, liegt dort ein Wendepunkt. Ein negativer Wert passt zu Links-Rechts, ein positiver zu Rechts-Links."]:[]),
     'Berechne den y-Wert: Setze die Wendestelle in $f(x)$ ein.'],
-  D03:d=>[...(d===1?["Setze $f''(x)$ gleich $0$ und löse die Gleichung nach $x$ auf."]:["Setze die Stelle in $f'(x)$ ein. Kommt $0$ heraus, ist die Tangente dort waagerecht."]),
+  D03:d=>[...(d===1?["Setze $f''(x)$ gleich $0$ und löse die Gleichung nach $x$ auf."]:["Setze die Stelle in $f'(x)$ ein. Kommt $0$ heraus, ist die Tangente dort waagerecht."+(d?'':' Bei jeder anderen Zahl gibt es keinen Sattelpunkt.')]),
+    ...(d?[]:["Setze die Stelle in $f''(x)$ ein. Nur wenn auch hier $0$ herauskommt, kann dort ein Wendepunkt liegen."]),
     "Setze links und rechts der Stelle eine Zahl in $f''(x)$ ein. Wechselt das Vorzeichen, liegt dort ein Wendepunkt.",
-    d===1?"Setze die Wendestelle in $f'(x)$ ein. Nur bei $0$ ist es ein Sattelpunkt.":d?"Bleibt das Vorzeichen gleich, untersuchst du $f'$. Wechselt $f'$ das Vorzeichen, ist es ein Hochpunkt oder ein Tiefpunkt.":'Treffen beide Bedingungen zu, berechnest du noch den y-Wert mit $f(x)$.'],
+    d===1?"Setze die Wendestelle in $f'(x)$ ein. Nur bei $0$ ist es ein Sattelpunkt.":d?"Bleibt das Vorzeichen gleich, untersuchst du $f'$. Wechselt $f'$ das Vorzeichen, ist es ein Hochpunkt oder ein Tiefpunkt.":'Hast du einen Sattelpunkt gefunden, berechnest du noch den y-Wert mit $f(x)$.'],
   D01:d=>[d===2?"Berechne die Nullstellen von $f'$ und gib an, wo der Graph steigt und wo er fällt.":d?"Bestimme $f''(x)$ und berechne die Wendestellen mit $f''(x)=0$.":"Setze $f''(x)$ gleich $0$ und löse die Gleichung nach $x$ auf. Das ist die mögliche Wendestelle.",
     ...(d===1?['Kommt $x$ nur als $x^2$ vor, kannst du die Wurzel ziehen.']:d?["Berechne danach die Nullstelle von $f''$."]:[]),
     "Setze aus jedem Bereich eine Zahl in $f''(x)$ ein. Positiv heißt linksgekrümmt, negativ heißt rechtsgekrümmt.",

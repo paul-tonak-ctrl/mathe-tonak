@@ -182,15 +182,20 @@ const PRUEF={
     assert.deepEqual(l.map(m=>[zahl(m[3]),m[1]]),E);l.forEach((m,i)=>{assert.ok(nah(F.f(zahl(m[3])),zahl(m[4])));assert.equal(m[2],l.length>1?String(i+1):undefined)});
     if(!l.length)assert.equal(t.sol.at(-1),'Der Graph hat keinen Wendepunkt. Er ist überall '+(D(9)>0?'links':'rechts')+'gekrümmt.');
     if(!d){const m=t.sol.join('\n').match(/Links von \$(.+?)\$ ist es eine (Rechts|Links)kurve, rechts davon eine (Rechts|Links)kurve/);assert.equal(m[2]+'-'+m[3],E[0][1]);assert.equal(zahl(m[1]),E[0][0])}
-    if(d===1)assert.equal(saetze(t,/Das passt zu/).length,2);
+    if(d===1){assert.equal(saetze(t,/Das passt zu/).length,2);for(const x of nst)assert.ok(!nah(F["f'''"](x),0));}
   },
   D03(t,d,F){
     const D=F["f''"],s=t.sol.join('\n'),E=wenden(t,F),x=d===1?gleichung(t.sol,D)[0]:+t.q.match(/Stelle \$x=(-?\d+)\$/)[1],ja=E.some(e=>nah(e[0],x))&&nah(F["f'"](x),0),Y=Math.round(F.f(x));
-    proben(t,"f''",[x]);assert.ok(s.includes("$f'("+x+')='));
+    const kurz=!d&&!ja;                                     // Basis ohne Sattelpunkt: Lösung endet, sobald eine Bedingung nicht erfüllt ist
+    if(!kurz)proben(t,"f''",[x]);assert.ok(s.includes("$f'("+x+')='));
     if(d===1){assert.equal(E.length,1);assert.ok(t.sol.at(-1).endsWith('$W('+x+'|'+Y+')$ ist '+(ja?'ein':'kein')+' Sattelpunkt.'))}
-    else if(ja)assert.equal(t.sol.at(-1),'Der Graph hat den Sattelpunkt $W('+x+'|'+Y+')$. Er ist zugleich ein '+E[0][1]+'-Wendepunkt.');
+    else if(ja)assert.ok(/Dort liegt ein/.test(s)),assert.equal(t.sol.at(-1),'Der Graph hat den Sattelpunkt $W('+x+'|'+Y+')$. Er ist zugleich ein '+E[0][1]+'-Wendepunkt.');
+    else if(!d){
+      assert.equal(t.sol.at(-1),'Der Graph hat an der Stelle $x='+x+'$ keinen Sattelpunkt.');const w=nah(F["f'"](x),0);
+      assert.equal(s.includes('Die Tangente ist waagerecht.'),w);assert.equal(s.includes('Die Tangente ist nicht waagerecht.'),!w);assert.equal(s.includes('Das ist nicht $0$, also liegt dort kein Wendepunkt.'),w);assert.equal(s.includes("$f''("+x+')='),w);if(w)assert.ok(!nah(D(x),0));
+    }
     else{assert.equal(d,2);assert.ok(s.includes('kein Wendepunkt, also auch kein Sattelpunkt'));proben(t,"f'",[0]);const v=wechsel(F["f'"],0);assert.ok(t.sol.at(-1).endsWith(v[0]>0?'den Hochpunkt $H(0|'+Y+')$.':'den Tiefpunkt $T(0|'+Y+')$.'));assert.ok(t.sol.at(-1).includes(v[0]>0?'von plus zu minus':'von minus zu plus'))}
-    if(!d)assert.ok(ja);if(d===2)assert.ok(nah(F["f'''"](0),0));
+    if(!d){assert.equal(s.includes('Sattelpunkt $W'),ja);d03.add(ja?'ja':nah(F["f'"](x),0)?'extrem':'steigung')}if(d===2)assert.ok(nah(F["f'''"](0),0));
   },
   D01(t,d,F){
     const D=F["f''"],W={'linksgekrümmt':1,'rechtsgekrümmt':-1},E=wenden(t,F);
@@ -237,11 +242,12 @@ const PRUEF={
   },
 };
 /* Stellen mit Vorzeichenwechsel von f″ und ihre Art. Jeder Satz dazu muss stimmen */
+const d03=new Set();                                       // welche Fälle in D03 Basis vorkommen
 function wenden(t,F){
   const D=F["f''"],E=extremstellen(D).map(([x,v])=>[x,v>0?'Links-Rechts':'Rechts-Links']);
   const l=t.sol.map(z=>z.match(/^\$f''\$ wechselt bei \$(.+?)\$ (von \S+ zu \S+)\. Dort liegt ein (\S+)-Wendepunkt\.$/)).filter(Boolean).map(m=>[zahl(m[1]),m[3]]);
-  wechselSaetze(t,D,"f''");if(t.typ!=='D05'||l.length)assert.deepEqual(l.sort((a,b)=>a[0]-b[0]),E);
-  for(const m of saetze(t,/^\$f'''\((.+?)\)=.*\$ ist (positiv|negativ)\. Das passt zu (Links-Rechts|Rechts-Links)/)){assert.equal(m[2]==='negativ',m[3]==='Links-Rechts');assert.equal(m[3],E.find(e=>nah(e[0],zahl(m[1])))[1])}
+  wechselSaetze(t,D,"f''");if(!['D03','D05'].includes(t.typ)||l.length)assert.deepEqual(l.sort((a,b)=>a[0]-b[0]),E);
+  for(const m of saetze(t,/^\$f'''\((.+?)\)=.*\$ ist nicht \$0\$, also liegt dort ein Wendepunkt\. Der Wert ist (positiv|negativ)\. Das passt zu (Links-Rechts|Rechts-Links)/)){assert.equal(m[2]==='negativ',m[3]==='Links-Rechts');assert.equal(m[3],E.find(e=>nah(e[0],zahl(m[1])))[1])}
   return E;
 }
 const funktionen=f=>{const a=ab(f),b=ab(a);return {f,"f'":a,"f''":b,"f'''":ab(b)}};
@@ -304,6 +310,7 @@ module.exports=function(){
     }
     assert.ok(seen.size>=25,b.id+' Stufe '+d+': nur '+seen.size+' verschiedene Aufgaben');
   }
+  assert.deepEqual([...d03].sort(),['extrem','ja','steigung'],'D03 Basis: Fälle mit und ohne Sattelpunkt');
   // Die allgemeine Skizze enthält keine Zahlen
   for(const b of MT.types)assert.ok(zahlen(MTB.skizze(b.id)).every(z=>!/\d/.test(z))&&/gehört nicht zu den Zahlen/.test(MTB.skizzeText(b.id)));
   const da=[...new Set(MT.types.map(t=>t.block))];
