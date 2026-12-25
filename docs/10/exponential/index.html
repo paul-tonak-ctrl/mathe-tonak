@@ -2316,9 +2316,6 @@ function dezT(q, t) {
   var s = Number.isInteger(+(t * 10).toFixed(6)) ? 10 : 100;
   return { auftrag: 'Berechne ohne Taschenrechner.', gl: '\\frac{' + de(q * t) + '}{' + de(t) + '}', kette: ['\\frac{' + de(q * t * s) + '}{' + de(t * s) + '}', de(q)], satz: ['Multipliziere oben und unten mit ' + S(s) + '. Dann steht unten eine ganze Zahl.', 'Teile.'] };
 }
-function minH(m) {
-  return { auftrag: 'Rechne in Stunden um.', gl: m + '\\,\\text{min}', kette: ['\\frac{' + m + '}{60}\\,\\text{h}', de(m / 60) + '\\,\\text{h}'], satz: ['Teile durch $60$, denn eine Stunde hat $60$ Minuten.', 'Rechne aus.'] };
-}
 function potP(b, m, n) {
   var B = Math.pow(b, m);
   return { auftrag: 'Schreibe als Potenz mit der Basis ' + S(b) + '.', gl: B + '^{' + n + '}', kette: ['(' + b + '^{' + m + '})^{' + n + '}', b + '^{' + m + '\\cdot ' + n + '}', b + '^{' + m * n + '}'], satz: ['Schreibe ' + S(B) + ' als Potenz von ' + S(b) + '.', 'Multipliziere die Exponenten.', 'Rechne den Exponenten aus.'] };
@@ -2417,8 +2414,6 @@ Object.assign(KARTEN, {
     bsp: [wurz(0.7, 2), wurz(0.6, 3)], ueben: function (R) { var n = R.int(2, 4); return ohne(wurz(R.pick(n === 2 ? [3, 4, 5, 6, 0.2, 0.3, 0.4, 0.6, 1.1, 1.2] : [2, 3, 0.2, 0.3, 0.4, 10]), n)); } },
   dezimalteilen: { titel: 'Durch eine Dezimalzahl teilen', kurz: ['Multipliziere beide Zahlen mit $10$ oder $100$, bis du durch eine ganze Zahl teilst. Das Ergebnis bleibt dabei gleich.', 'Teilst du durch eine Zahl zwischen $0$ und $1$, wird das Ergebnis größer.'],
     bsp: [dezT(30, 0.6), dezT(300, 0.04)], ueben: function (R) { return ohne(dezT(R.int(2, 12) * R.pick([1, 5, 10]), R.pick([0.2, 0.3, 0.4, 0.6, 0.7, 0.9, 1.5, 0.05, 0.25]))); } },
-  stunden: { titel: 'Minuten in Stunden umrechnen', kurz: ['Eine Stunde hat $60$ Minuten. Teile die Minuten durch $60$, dann hast du die Stunden.'],
-    bsp: [minH(150)], ueben: function (R) { return ohne(minH(30 * R.int(1, 15))); } },
   umstellen: { titel: 'Gleichung umstellen', blatt: [7, '120210'], kurz: ['Bringe zuerst die Zahl, die einzeln steht, auf die andere Seite. Teile danach durch den Faktor vor der Unbekannten.', 'Steht statt $x$ eine Potenz wie $b^x$ da, gehst du genauso vor. Behandle die ganze Potenz wie eine einzige Unbekannte.'],
     bsp: [lin(4, -3, 17)], ueben: function (R) { return KARTEN.linear.ueben(R); } },
   potenzpotenz: { titel: 'Potenzgesetze: Potenz einer Potenz', typ: 'T9', gesetze: true, kurz: ['Wird eine Potenz noch einmal potenziert, multiplizierst du die Exponenten: $(b^m)^n=b^{m\\cdot n}$.', 'So kannst du eine Zahl wie $8$ durch eine kleinere Basis ersetzen, denn $8=2^3$.'],
@@ -2601,7 +2596,7 @@ add(5,"E06","Asymptote und zwei Punkte","Lies die Verschiebung an der Asymptote 
 add(5,"E07","Vorfaktor und Verschiebung","Setze beide Punkte ein.","Subtrahiere die Gleichungen, um die Verschiebung zu eliminieren.","Der Wert an der Stelle null ist die Summe aus Vorfaktor und Verschiebung.");
 add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor?","Setze den bisherigen Zeitpunkt ein und nutze den Wert als neuen Anfangswert.","Der Faktor pro Zeiteinheit bleibt gleich.");
 add(7,"F06","Logarithmengesetze","Vergleiche zuerst die Basen.","Bei gleicher Basis wird eine Summe von Logarithmen zum Logarithmus eines Produkts, eine Differenz zum Logarithmus eines Quotienten.","Die Argumente müssen positiv sein.",3);
-add(8,'F07','Basen angleichen','Welche Zahl steckt in beiden Basen?','Vergleiche dann die Exponenten und löse die lineare Gleichung.','Der ganze Exponent gehört in Klammern: $4^{x+1}=2^{2(x+1)}$ und nicht $2^{2x+1}$.');
+add(8,'F07','Basen angleichen','Vergleiche die beiden Basen. Welche Zahl steckt in beiden?','Vergleiche dann die Exponenten und löse die lineare Gleichung.','Der ganze Exponent gehört in Klammern: $4^{x+1}=2^{2(x+1)}$ und nicht $2^{2x+1}$.');
 add(8,'F09','Nullstelle berechnen','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz und bestimme den Exponenten.','Teile zuerst durch den Vorfaktor. Du darfst ihn nicht mit der Basis multiplizieren: $4\\cdot 3^x$ ist nicht $12^x$.',3);
 add(8,"F10","Lösbarkeit prüfen","Isoliere die Potenz.","Prüfe, ob die rechte Seite positiv ist.","Auch null ist als Potenzwert ausgeschlossen.");
 add(8,"F11","Potenzprodukte und Quotienten","Bringe alles auf dieselbe Basis.","Addiere beim Multiplizieren die Exponenten, beim Dividieren subtrahiere sie.","Bei einer Differenz gehören Klammern um den zweiten Exponenten.");
@@ -2767,7 +2762,74 @@ WEG.G04=({sol,l,tr,typ,giv:{k,n}})=>{
   return {sol:sol.map((z,j)=>j===i-1?mit(z,strich('\\log_{'+B+'}')):j===i+1&&d!=='1'?mit(z,strich('\\cdot '+d)):z)};
 };
 WEG.G05=WEG.G04;
-const heute=t=>{
+/* Stufen wie im Katalog (Paul, 25.12.2026): Diese Stufen ziehen ihre Zahlen selbst, Blätter der Version 1 bleiben gleich. NEU[Typ][Stufe](R,tr,k), k = 0 bei a), 1 bei b).
+   Basis von F09, D04 und C05 passte schon. */
+const nz=(R,n)=>R.sign()*R.int(1,n);
+const potenz=(p,i)=>i===1?String(p):N(p**i), nachB=(R,b,u,tr)=>{       // x = log_b(u): ohne Taschenrechner mit Probe, mit Taschenrechner über ln
+  const L='\\log_{'+N(b)+'}('+N(u)+')',x=Math.log(u)/Math.log(b),g=Math.abs(x-Math.round(x))<1e-9;
+  return g?[M('x='+L+'='+Math.round(x))+', denn '+M(exp(b,Math.round(x))+'='+N(u))+'.']:[M('x='+L),calc('x=\\frac{\\ln('+N(u)+')}{\\ln('+N(b)+')}',x)];
+};
+const glatt=R=>{const [b,n,z]=R.pick([[.5,1,-1],[.5,1,-2],[.5,1,-3],[.5,1,-4],[.5,4,2],[.5,8,3],[1.5,4,2],[1.5,8,3],[.2,1,-1],[.2,1,-2],[.25,1,-1],[.25,1,-2],[2.5,4,2]]);return {b,u:round(b**z),n:n*R.int(n>1?1:2,n>4?2:n>1?4:9)}};
+const krumm=R=>{const b=R.pick([1.2,1.5,1.8,2.5,3,.8,.6,.5]);return {b,u:b<1?R.pick([.1,.2,.3,.4,2,3,5]):R.int(2,20),n:R.int(2,12)}};
+const seltsam=({b,u})=>{const x=Math.log(u)/Math.log(b);return Math.abs(x-Math.round(x))<.02||Math.abs(x)>15};   // mit Taschenrechner nur Werte, die man wirklich runden muss
+const zeitraum=(R,l)=>{const T=R.int(2,8),n=l?R.int(3,5):R.int(1,2);return {T,n}};
+const kultur=(T,a)=>`Eine Bakterienkultur wiegt zu Beginn ${a} mg. Ihre Verdopplungszeit beträgt ${T} h.`,stoff=(T,a)=>`Von einem Stoff sind zu Beginn ${a} mg vorhanden. Seine Halbwertszeit beträgt ${T} h.`;
+const vorwaerts=l=>R=>{
+  const {T,n}=zeitraum(R,l),b=R.pick([.5,2]),a=b>1?4*R.int(2,20):2**n*R.int(l?2:4,l?12:30),E=round(a*b**n);
+  return {q:(b>1?kultur(T,a):stoff(T,a))+(b>1?` Wie viel Milligramm wiegt sie nach ${T*n} Stunden?`:` Wie viel Milligramm sind nach ${T*n} Stunden noch übrig?`),ans:E,giv:{a,b,c:0,n,T},
+    sol:[`So oft wird ${b>1?'verdoppelt':'halbiert'}: ${M('x='+T*n+':'+T+'='+n)}`,M(term(a,b)),powLine(a,b,n)+' mg',`Nach ${T*n} Stunden ${b>1?'wiegt die Kultur '+num(E)+' mg':'sind noch '+num(E)+' mg übrig'}.`]};
+};
+const MONO=b=>(b>1?M('b='+N(b))+' ist größer als $1$':M('b='+N(b))+' liegt zwischen $0$ und $1$')+', deshalb '+(b>1?'steigt ':'fällt ')+M(exp(b,'x'))+'.';
+const NEU={
+  F07:[
+    R=>{const b=R.int(2,7),k=R.pick([1,1,2,3]),c=nz(R,5),x=R.int(k>1?1:-3,6),z=k*x+c,K=k===1?'x':k+'x';if(z<2||z>9)return null;
+      return {q:'Löse die Gleichung.\n'+M(exp(b,K+sign(c))+'='+exp(b,z)),ans:x,giv:{a:1,b,c,n:x},
+        sol:['Die Basen sind gleich. Also müssen auch die Exponenten gleich sein.',M(K+sign(c)+'='+z+weg(c)),...k>1?[M(K+'='+k*x+durch(k))]:[],M('x='+x)]}},
+    R=>{const p=R.pick([2,2,2,3,3,5]),i=p===2?R.pick([2,2,3,4]):2,j=R.int(2,p===2?6:p===3?5:3),c=nz(R,5),x=j/i-c;if(i===j||p**j>250||j%i===0&&R.f()<.6||i===3&&j%3)return null;
+      return {q:'Löse die Gleichung. Schreibe dazu beide Seiten als Potenzen mit derselben Basis.\n'+M(exp(p**i,'x'+sign(c))+'='+p**j),ans:x,giv:{a:1,b:p**i,c,n:x},
+        sol:[M(p+'^{'+i+'(x'+sign(c)+')}='+exp(p,j)),M(i+'(x'+sign(c)+')='+j+durch(i)),M('x'+sign(c)+'='+N(j/i)+weg(c)),M('x='+N(x))]}},
+    R=>{const p=R.pick([2,2,3,5]),i=R.int(1,p===2?3:2),j=R.int(1,p===2?3:2),c=nz(R,4),e=nz(R,4),s=i+j,r=-i*c-j*e,x=r/s;if(i===j||Math.abs(x*10%1)>1e-9||!r||i*j===1)return null;
+      const re=j===1?'x'+sign(e):j+'(x'+sign(e)+')',ra=(j===1?'':j)+'x'+sign(j*e),li=(i===1?'-':-i)+'(x'+sign(c)+')',ix=(i===1?'':i)+'x';
+      return {q:'Löse die Gleichung. Schreibe dazu beide Seiten als Potenzen mit derselben Basis.\n'+M('\\left(\\frac{1}{'+p**i+'}\\right)^{x'+sign(c)+'}='+exp(p**j,'x'+sign(e))),ans:x,giv:{a:1,b:p,c,n:x},
+        sol:[M(p+'^{'+li+'}='+p+'^{'+re+'}'),M(li+'='+re),M('-'+ix+sign(-i*c)+'='+ra+strich('+'+ix)),M(N(-i*c)+'='+s+'x'+sign(j*e)+weg(j*e)),M(r+'='+s+'x'+durch(s)),M(N(x)+'=x')]}}],
+  F09:[null,
+    (R,tr)=>{const {b,u,n}=tr?krumm(R):glatt(R);if(tr&&seltsam({b,u}))return null;const x=Math.log(u)/Math.log(b);
+      return {q:M(term(n,b,-n*u))+'. Berechne die Nullstelle.'+(tr?' Runde auf zwei Nachkommastellen.':''),ans:tr?x:Math.round(x),giv:{a:n,b,c:-n*u,n:x},sol:[...nullZeilen(n,b,-n*u,true),...nachB(R,b,u,tr)]}},
+    (R,tr)=>{const w=tr?krumm(R):R.f()<.5?glatt(R):(()=>{const b=R.int(2,5),z=R.int(1,b===2?5:b<4?4:2);return {b,u:b**z,n:R.int(2,6)}})(),{b,u,n}=w;if(tr&&seltsam(w))return null;
+      const x=Math.log(u)/Math.log(b),c=-n*u,d=n*R.int(1,5),ja=[`Für ${M('c='+N(c))}:`,...nullZeilen(n,b,c,true),...nachB(R,b,u,tr)],nein=[`Für ${M('c='+d)}:`,...nullZeilen(n,b,d,false),'Eine Potenz mit positiver Basis ist immer positiv. Für '+M('c='+d)+' gibt es also keine Nullstelle.'],zu=R.f()<.5,X=tr?x:Math.round(x);
+      return {q:M('f(x)='+N(n)+mul+exp(b,'x')+'+c')+'. Untersuche für '+M('c='+N(zu?c:d))+' und für '+M('c='+N(zu?d:c))+', ob die Funktion eine Nullstelle hat. Berechne sie, falls es sie gibt.'+(tr?' Runde auf zwei Nachkommastellen.':''),
+        ans:zu?[X,null]:[null,X],giv:{a:n,b,c,d,n:x},sol:zu?[...ja,...nein]:[...nein,...ja]}}],
+  D01:[
+    (R,tr,k)=>{const b=(k?R.pick([.2,.3,.4,.5,.6,.7,.8,.9]):R.int(2,9));return mono(1,b)},
+    (R,tr,k)=>{const gegen=k&&R.f()<.5,b=k&&!gegen?R.pick([2,3,4,1.5,1.2]):R.pick([.2,.3,.4,.5,.6,.7,.8,.9]);return mono((gegen?1:-1)*R.int(2,9),b)},
+    R=>{const b=R.pick([.2,.4,.5,.6,.8,.9,1.2,1.5,2,3,4]),c=nz(R,8),auf=R.f()<.5,plus=(b>1)===auf;
+      return {q:M('f(x)=a'+mul+exp(b,'x')+sign(c))+'. Für welche Zahlen $a$ ist die Funktion streng '+(auf?'steigend':'fallend')+'? Begründe.',ans:plus?1:-1,giv:{a:plus?1:-1,b,c,n:0},
+        sol:[MONO(b),'Ist $a$ positiv, bleibt die Richtung gleich. Ist $a$ negativ, kehrt sie sich um.','Bei $a=0$ hat die Funktion überall den Wert '+num(c)+'. Sie steigt und fällt nicht.','Die Funktion ist für '+M('a'+(plus?'>':'<')+'0')+' streng '+(auf?'steigend.':'fallend.')]}}],
+  D04:[null,
+    R=>{const a=nz(R,9),c=-Math.sign(a)*R.int(1,9),b=R.pick([.5,2,3,1.5,.8,4]);if(a+c===0||Math.abs(a)===1)return null;const giv={a,b,c,n:0};
+      return {q:M(term(a,b,c))+'. Wo schneidet der Graph die y-Achse?',ans:a+c,giv,sol:ZEIT.D04({giv}).sol}},
+    R=>{const a=R.sign()*R.int(2,9),c=nz(R,9),b=R.pick([.5,2,3,1.5,.8,4]),y=a+c;if(!y)return null;
+      return {q:M('f(x)='+lead(a)+exp(b,'x')+'+c')+'. Der Graph schneidet die y-Achse im Punkt '+point(0,y,'S_y')+'. Bestimme '+M('c')+'.',ans:c,giv:{a,b,c,n:0},
+        sol:['Auf der y-Achse ist $x=0$. Setze $x=0$ und '+M('y='+y)+' ein:',M(y+'='+lead(a)+exp(b,0)+'+c'),M(y+'='+lead(a)+'1+c'),M(y+'='+a+'+c'+weg(a)),M(c+'=c'),'Es ist '+M('c='+c)+', die Funktion heißt also '+M(term(a,b,c))+'.']}}],
+  C05:[null,
+    R=>{const auf=R.f()<.5,s=R.int(1,7),B=bestand(auf),a=(auf?1:8)*s,b=auf?2:.5,xs=[0,1,2,3],pts=xs.map(x=>[x,a*b**x]),[p,r]=R.shuffle(pts.slice(1));
+      const nach=n=>n+' '+(n===1?B.ein:B.mehr),sind=y=>(y===1?'ist':'sind');
+      return {q:`Die Punkte zeigen, ${B.was}. Dabei ist $x$ die Zeit in ${B.mehr}. Wie viele ${B.W} sind es nach ${nach(p[0])}? Nach wie vielen ${B.mehr} ${sind(r[1])} es ${num(r[1])} ${B.E}?`,ans:[p,r],giv:{a,b,c:0,n:p[0]},graph:{points:pts,mode:'dots',step:s},
+        sol:[`Gegeben ist zuerst der $x$-Wert ${num(p[0])}. Dort liegt der Punkt ${point(...p)}.`,`Nach ${nach(p[0])} ${sind(p[1])} es ${num(p[1])} ${B.E}.`,`Gegeben ist danach der $y$-Wert ${num(r[1])}. Auf dieser Höhe liegt der Punkt ${point(...r)}.`,`Nach ${nach(r[0])} ${sind(r[1])} es ${num(r[1])} ${B.E}.`]}},
+    R=>{const auf=R.f()<.5,s=R.pick([5,10,20]),w=R.pick(auf?[2,5]:[2,3]),B=bestand(auf),T=2*w,a=(auf?1:8)*s,b=(auf?2:.5)**(1/T),pts=[0,1,2,3].map(i=>[i*T,round(a*(auf?2:.5)**i)]),z=R.pick([3,5,6,7])*s,i=pts.findIndex((p,j)=>j<3&&(p[1]-z)*(pts[j+1][1]-z)<0),[u,v]=[pts[i],pts[i+1]];
+      return {q:`Die Kurve zeigt, ${B.was}. Dabei ist $x$ die Zeit in ${B.mehr}. Zwischen welchen beiden markierten Zeitpunkten sind es genau ${num(z)} ${B.E}?`,ans:[u[0],v[0]],giv:{a,b,c:0,n:u[0],ziel:z},graph:{points:pts,mode:'curve',step:s,xstep:w},
+        sol:[`Die markierten Punkte sind ${pts.slice(0,3).map(p=>point(...p)).join(', ')} und ${point(...pts[3])}.`,`${num(z)} liegt zwischen den $y$-Werten ${num(u[1])} und ${num(v[1])}.`,`Die Punkte dazu haben die $x$-Werte ${num(u[0])} und ${num(v[0])}.`,`Zwischen ${num(u[0])} und ${num(v[0])} ${B.mehr} sind es genau ${num(z)} ${B.E}.`]}}],
+  G02:[vorwaerts(0),vorwaerts(1),
+    R=>{const T=R.int(2,8),n=R.int(4,5),b=R.pick([.5,2]),E=b>1?2**n*R.int(3,15):R.int(3,25),a=round(E/b**n),ab=b<1;
+      return {q:ab?`Ein Stoff hat eine Halbwertszeit von ${T} h. Nach ${T*n} Stunden sind noch ${E} mg übrig. Wie viel Milligramm waren es zu Beginn?`:`Eine Bakterienkultur hat eine Verdopplungszeit von ${T} h. Nach ${T*n} Stunden wiegt sie ${E} mg. Wie viel Milligramm wog sie zu Beginn?`,ans:a,giv:{a,b,c:0,n,T,E},
+        sol:[`So oft wird ${ab?'halbiert':'verdoppelt'}: ${M(T*n+':'+T+'='+n)}`,`Rückwärts wird ${n}-mal ${ab?'verdoppelt':'halbiert'}:`,ab?M('a='+E+mul+'2^{'+n+'}'):M('a=\\frac{'+E+'}{2^{'+n+'}}'),ab?M('='+E+mul+2**n+'='+a):M('=\\frac{'+E+'}{'+2**n+'}='+a),`Zu Beginn ${ab?'waren es':'wog die Kultur'} ${num(a)} mg.`]}}]
+};
+const mono=(a,b)=>({q:M(term(a,b))+'. Ist die Funktion streng steigend oder streng fallend? Begründe.',ans:(b>1)===(a>0),giv:{a,b,c:0,n:0},
+  sol:[MONO(b),...a===1?[]:[M('a='+N(a))+(a>0?' ist positiv, deshalb bleibt die Richtung gleich.':' ist negativ, deshalb kehrt sich die Richtung um.')],'Die Funktion ist streng '+((b>1)===(a>0)?'steigend.':'fallend.')]});
+const bestand=auf=>auf?{was:'wie viele Gramm Algen in einem Aquarium sind',W:'Gramm',E:'g',ein:'Tag',mehr:'Tagen'}:{was:'wie viele Milligramm eines Wirkstoffs im Körper sind',W:'Milligramm',E:'mg',ein:'Stunde',mehr:'Stunden'};
+const heute=(t,R,k)=>{
+  const neu=!t.context&&NEU[t.typ]?.[t.l];
+  if(neu){let u;for(let i=0;i<5000&&!u;i++)u=neu(R,t.tr,k);return {typ:t.typ,l:t.l,neu:true,table:undefined,graph:undefined,...u,q:TT.gegeben(u.q)}}
   if(!t.context&&ZEIT[t.typ])t={...t,...ZEIT[t.typ](t)};
   if(WEG[t.typ])t={...t,...WEG[t.typ](t)};
   t={...t,q:TT.gegeben(t.q)};
@@ -3396,7 +3458,7 @@ function makeSheet(s){
     for(let i=0;i<2;i++){
       let t,key;
       for(let j=0;j<160;j++){
-        t=task(R,typ,s.d,s.tr,i);if(!s.previous)t=heute(t);
+        t=task(R,typ,s.d,s.tr,i);if(!s.previous)t=heute({...t,tr:s.tr},R,i);
         key=JSON.stringify([t.q,t.table,t.graph]);
         if(!seen.has(key))break;
       }
@@ -3410,7 +3472,7 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,poolFor,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>heute(task(TT.makeRng(seed),typ,l,tr,seed%2)),N};
+return {previous,types,byId,blocks,poolFor,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>{const R=TT.makeRng(seed);return heute({...task(R,typ,l,tr,seed%2),tr},R,seed%2)},N};
 })();
 if(typeof module!=='undefined')module.exports=MT;
 
@@ -3604,22 +3666,23 @@ var KASTEN = {
   B10: d => d ? ['Wie oft passt die kurze Zeit in die lange? Ziehe diese Wurzel aus dem Faktor.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'] : ['Wie oft passt die kurze Zeit in die lange? Nimm den Faktor hoch diese Zahl.', 'Änderung in Prozent: neuer Faktor minus $1$, mal $100$.'],
   C03: ['Trage die Werte als einzelne Punkte ein. Verbinde sie nicht, denn es gibt nur ganze Runden.'],
   C04: ['Multipliziere vom Startwert aus bei jedem Schritt mit $b$ und vergleiche.'],
-  C05: ['Ist die Zeit gegeben, gehe vom $x$-Wert senkrecht zum Punkt und dann waagerecht zur y-Achse.', 'Ist die Menge gegeben, gehe vom $y$-Wert waagerecht zum Punkt und dann senkrecht zur x-Achse.'],
+  C05: d => d === 2 ? ['Suche die Menge auf der y-Achse und gehe waagerecht bis zur Kurve.', 'Welcher markierte Punkt liegt links davon, welcher rechts davon?', 'Gehe von diesen beiden Punkten senkrecht zur x-Achse und lies die Zeiten ab.']
+    : ['Ist die Zeit gegeben, gehe vom $x$-Wert senkrecht zum Punkt und dann waagerecht zur y-Achse.', ...(d ? ['Ist die Menge gegeben, gehe vom $y$-Wert waagerecht zum Punkt und dann senkrecht zur x-Achse.'] : [])],
   E01: d => ['Nimm zwei $y$-Werte, die in der Tabelle nebeneinanderstehen: links $y_1$, rechts $y_2$. Dann ist $b=\\dfrac{y_2}{y_1}$.', d === 2 ? 'Die Stelle $x=0$ fehlt. Bei $x=1$ steht der Wert $a\\cdot b$. Teile ihn durch $b$, dann hast du den Startwert $a$.' : 'Bei $x=0$ steht der Startwert $a$, denn $a\\cdot b^0=a$.', 'Setze $a$ und $b$ in $f(x)=a\\cdot b^x$ ein. Prüfe die Gleichung mit einem weiteren Wert aus der Tabelle.'],
   E02: d => ['Lies am Schnittpunkt mit der y-Achse den Wert $a$ ab.', d === 2 ? 'Teile den Wert bei $x=2$ durch $a$. Das ist $b^2$, denn von $x=0$ bis $x=2$ wird zweimal mit $b$ multipliziert. Ziehe die Wurzel.' : 'Teile den Wert bei $x=1$ durch $a$. Das ist $b$.', 'Setze $a$ und $b$ in $f(x)=a\\cdot b^x$ ein.'],
   F01: ['Stelle $f(x)=a\\cdot b^x$ auf und setze statt „$=$“ das passende Zeichen zum Zielwert.', 'Mindestens $\\ge$, mehr als $>$, höchstens $\\le$, weniger als $<$. Ausrechnen musst du nichts.'],
   F02: ['Setze $x=0, 1, 2, \\ldots$ ein, bis der Zielwert zwischen zwei Ergebnissen liegt.', 'Schreibe die beiden Stellen als Ungleichung auf, zum Beispiel $2<x<3$.'],
   G01: ['In der Verdopplungszeit verdoppelt sich der Wert, in der Halbwertszeit halbiert er sich.', 'Lies den Bestand am Anfang ab. Suche am Graphen den doppelten oder halben Bestand.', 'Ziehe die beiden $x$-Werte voneinander ab: $x_2-x_1$.'],
-  G02: d => ['Teile die Zeit durch die Verdopplungs- oder Halbwertszeit. So oft verdoppelst oder halbierst du.', ...(d === 2 ? ['Rechne vorher Minuten in Stunden um.'] : [])],
+  G02: d => ['Teile die Zeit durch die Verdopplungs- oder Halbwertszeit. So oft verdoppelst oder halbierst du.', ...(d === 2 ? ['Gesucht ist der Anfang. Rechne deshalb rückwärts: Statt zu halbieren verdoppelst du, statt zu verdoppeln halbierst du.'] : [])],
   G09: ['Setze $x=0, 1, 2, \\ldots$ ein, bis die Bedingung zum ersten Mal erfüllt ist.', '„Mindestens“ und „höchstens“ schließen die Zahl mit ein, „mehr als“ und „weniger als“ nicht.'],
   C02: ['Bei einer Exponentialfunktion gilt $b>0$ und $b\\ne1$, außerdem $a\\ne0$. Prüfe alle drei.'],
   C06: d => ['Setze die Zahl für $x$ in den Exponenten ein. Rechne zuerst die Potenz aus und multipliziere danach mit $a$.', 'Steht ein Minus im Exponenten, bilde den Kehrwert: $2^{-3}=\\frac{1}{2^3}=\\frac18$.', ...(d === 2 ? ['Steht eine Dezimalzahl im Exponenten, schreibe sie zuerst als Bruch und dann als Wurzel: $16^{0{,}5}=16^{\\frac12}=\\sqrt{16}=4$.'] : [])],
   C07: ['Setze die $x$-Koordinate von $P$ ein und vergleiche das Ergebnis mit der $y$-Koordinate.'],
   C08: d => ['Berechne die Werte für $x=-2$ bis $2$. Steht ein Minus im Exponenten, bilde den Kehrwert: $2^{-1}=\\frac12$.', 'Trage die Punkte ein und verbinde sie zu einer glatten Kurve.', 'Die Kurve kommt der Geraden $y=' + (d === 2 ? 'c' : '0') + '$ immer näher, berührt sie aber nie.'],
-  D01: d => ['Bei positivem $a$ gilt: $b>1$ steigt, $0<b<1$ fällt.', ...(d === 2 ? ['Bei negativem $a$ ist es umgekehrt. $c$ ändert daran nichts.'] : [])],
+  D01: d => ['Bei positivem $a$ gilt: $b>1$ steigt, $0<b<1$ fällt.', ...(d ? ['Bei negativem $a$ ist es umgekehrt.' + (d === 2 ? ' $c$ ändert daran nichts.' : '')] : [])],
   D02: ['Definitionsmenge: Du darfst jede reelle Zahl einsetzen.', 'Wertemenge: Bei $a>0$ liegen alle Werte über der Asymptote $y=c$, bei $a<0$ darunter. Steht kein $c$ da, ist $c=0$.'],
   D03: d => ['Die Asymptote ist $y=c$. Steht kein $c$ da, ist es die x-Achse mit $y=0$.', 'Bei $b>1$ nähert sich der Graph ihr nach links, bei $0<b<1$ nach rechts. Auf der anderen Seite entfernt er sich.', ...(d === 2 ? ['Bei $a>0$ liegt der Graph über der Asymptote, bei $a<0$ darunter.'] : [])],
-  D04: d => [d ? 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a+c$ übrig.' : 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a$ übrig.'],
+  D04: d => d === 2 ? ['Auf der y-Achse ist $x=0$. Setze $x=0$ und den $y$-Wert des Punktes ein.', 'Weil $b^0=1$ ist, bleibt rechts $a+c$ übrig. Löse nach $c$ auf.'] : [d ? 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a+c$ übrig.' : 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a$ übrig.'],
   D05: ['Setze den Term gleich null und stelle nach $b^x$ um.', '$b^x$ ist immer positiv. Steht rechts eine positive Zahl, gibt es genau eine Nullstelle, sonst keine.'],
   E04: d => d === 2 ? ['Ziehe von beiden $y$-Werten zuerst die Asymptote ab: $y_1-c$ und $y_2-c$.', 'Die Stellen haben den Abstand $2$: $b^2=\\dfrac{y_2-c}{y_1-c}$. Ziehe die Wurzel.', 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x+c$ ein und löse nach $a$ auf.'] :
     ['Die Stellen haben den Abstand $1$. Teile die $y$-Werte: $b=\\dfrac{y_2}{y_1}$.', d ? 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x$ ein und löse nach $a$ auf.' : 'Der Punkt $P$ liegt auf der y-Achse. Sein $y$-Wert ist $a$.', 'Schreibe die Gleichung auf und prüfe sie mit dem Punkt $Q$.'],
@@ -3627,8 +3690,8 @@ var KASTEN = {
   F04: d => ['Frage dich: Basis hoch wie viel ergibt die Zahl in der Klammer?', 'Zahlen unter $1$ haben bei einer Basis über $1$ einen negativen Exponenten.', ...(d === 2 ? ['Auch $0{,}5$ kann der Exponent sein, denn $49^{0{,}5}=\\sqrt{49}=7$.'] : [])],
   F05: (d, tr) => tr ? ['$\\log_b(y)=\\frac{\\ln(y)}{\\ln(b)}$. Die Zahl in der Klammer steht oben, die Basis unten.', 'Runde erst ganz am Ende.'] : ['$\\log_b(y)=\\frac{\\log_g(y)}{\\log_g(b)}$ mit der neuen Basis $g$. Die Zahl in der Klammer steht oben, die alte Basis unten.', 'Beide Logarithmen gehen dann im Kopf.'],
   F08: (d, tr) => [(d === 2 ? 'Ziehe zuerst die Zahl ohne $x$ ab, teile dann durch $a$.' : 'Teile durch $a$, bis nur noch die Potenz $b^x$ allein steht.') + ' Danach hilft der Logarithmus.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“'],
-  F07: ['Schreibe beide Seiten als Potenzen derselben Zahl, zum Beispiel $4^x=2^{2x}$.', 'Sind die Basen gleich, müssen auch die Exponenten gleich sein. Setze sie gleich und löse die lineare Gleichung.'],
-  F09: ['Setze den Term gleich null und stelle nach $b^x$ um.', 'Bestimme dann den Exponenten: Aus $b^x=z$ wird $x=\\log_b(z)$.'],
+  F07: d => [...(d ? ['Schreibe beide Seiten als Potenzen derselben Zahl, zum Beispiel $4^x=2^{2x}$.' + (d === 2 ? ' Ein Bruch bekommt einen negativen Exponenten: $\\frac{1}{4}=2^{-2}$.' : '')] : []), 'Sind die Basen gleich, müssen auch die Exponenten gleich sein. Setze sie gleich und löse die lineare Gleichung.'],
+  F09: d => ['Setze den Term gleich null und stelle nach $b^x$ um.' + (d === 2 ? ' Dann steht da $b^x=z$.' : ''), ...(d === 2 ? ['Sieh dir $z$ an: $b^x$ ist immer positiv. Bei $0$ oder einer negativen Zahl gibt es keine Nullstelle.'] : []), 'Bestimme dann den Exponenten: Aus $b^x=z$ wird $x=\\log_b(z)$.'],
   G04: ['Der Wert soll sich verdoppeln. Setze also $b^x=2$ mit dem Wachstumsfaktor $b$.', 'Bestimme $x$ mit dem Logarithmus: $x=\\log_b(2)$.', '$x$ zählt die Zeitabschnitte. Multipliziere $x$ mit der Länge eines Zeitabschnitts.'],
   G05: ['Der Wert soll sich halbieren. Setze also $b^x=\\frac12$ mit dem Wachstumsfaktor $b$.', 'Bestimme $x$ mit dem Logarithmus: $x=\\log_b\\left(\\frac12\\right)$.', '$x$ zählt die Zeitabschnitte. Multipliziere $x$ mit der Länge eines Zeitabschnitts.'],
   G11: ['Kommt immer derselbe Betrag $m$ dazu, ist es linear: $f(x)=m\\cdot x+n$. Wird immer mit $b$ multipliziert, ist es exponentiell: $g(x)=a\\cdot b^x$.', 'Setze die Zeit in beide Funktionen ein und vergleiche die Ergebnisse.'],
@@ -3648,9 +3711,8 @@ const GRUNDWISSEN={
   C06:[{wort:/Rechne zuerst die Potenz/,karte:()=>'potenzzuerst'},{wort:/als Bruch und dann als Wurzel/,karte:d=>d===2?'dezimalexponent':null},{wort:/Minus im Exponenten/,karte:()=>'minuspotenz'}],
   C08:[{wort:/Minus im Exponenten/,karte:()=>'minuspotenz'}],
   F04:[{wort:/negativen Exponenten/,karte:()=>'minuspotenz'}],
-  G02:[{wort:/Minuten in Stunden|Minuten/,karte:d=>d===2?'stunden':null}],
   D05:[UMSTELLEN],F09:[UMSTELLEN],G07:[UMSTELLEN],
-  F07:[{wort:/Potenzen derselben Zahl/,karte:()=>'potenzpotenz'},{wort:/lineare Gleichung/,karte:()=>'linear'}],
+  F07:[{wort:/Potenzen derselben Zahl/,karte:d=>d?'potenzpotenz':null},{wort:/lineare Gleichung/,karte:()=>'linear'}],
   F08:[LOG,UMSTELLEN],G04:[LOG],G05:[LOG]
 };
 if(typeof module!=='undefined')module.exports=GRUNDWISSEN;
@@ -3746,12 +3808,12 @@ function weitereFigur(t,solution){
 }
 function figure(t,solution){
   if(t.graph?.mode==="extra")return weitereFigur(t,solution);
-  const {a,b,c}=t.giv,{mode,step,points}=t.graph;
+  const {a,b,c}=t.giv,{mode,step,points,xstep:w=1}=t.graph;           // xstep: Abstand der Marken auf der x-Achse
   const draw=mode==='draw',dots=mode.startsWith('dots');
-  const x=draw?{min:-3.5,max:3.5,box:2}:{min:-.5,max:6.5,box:2};
+  const x=draw?{min:-3.5,max:3.5,box:2}:{min:-.5*w,max:6.5*w,step:w,box:2};
   const y={min:-step,max:8*step,step,box:2};
   const visible=solution||!['draw','dotsDraw'].includes(mode);
-  const graphs=visible&&!dots?[{f:x=>a*b**x+c}]:[];
+  const graphs=visible&&!dots?[{f:x=>a*b**x+c,from:t.graph.xstep?0:undefined}]:[];
   const lines=solution&&c?[{y:c,dash:true}]:[];
   const svg=MTK.draw({x,y,graphs,lines,lsg:solution,points:visible?points.map(([x,y])=>({x,y})):[]}).svg;
   const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>`$(${MT.N(u)}|${MT.N(v)})$`),
@@ -4120,7 +4182,7 @@ function flug(b, fertig) {
       'Das ist der Graph, nicht der Weg durch die Luft: Nach rechts läuft die Zeit. Das Bild ist nicht maßstabsgetreu.') };
 }
 /* Zeitstrahl mit Halbierungen oder Verdopplungen. Vorher steht nicht da, wie oft. b: { a: Anfangswert, T, n: Perioden, b: 2 oder 0.5, ende: Zeitangabe der Aufgabe } */
-function zeitstrahl(b, fertig) {
+function zeitstrahl(b, fertig) {                             // b.rueck: Der Endwert ist gegeben und der Anfang gesucht
   const L = 78, R = fertig ? 310 : 296, A = 112, o = { a: 'middle', c: C.rot, f: 1 }, g = { a: 'middle', c: C.gruen, f: 1 }, auf = b.b > 1, kurz = fertig || b.n === 1;
   const schritt = (x, e, s) => pfad(`M${r(x + 3)} ${A - 10}Q${r((x + e) / 2)} ${A - 66} ${r(e - 3)} ${A - 10}`, C.gruen) + pfad(`M${r(e - 11)} ${A - 14}L${r(e - 3)} ${A - 10}L${r(e - 3)} ${A - 20}`, C.gruen) + t((x + e) / 2, A - 46, s, { ...g, g: 15 });
   const marke = (x, zeit, wert, fz, fw) => strich(x, A - 6, x, A + 6, C.boden, 2.5) + t(x, A + 26, zeit, { ...fz, g: fertig ? 14 : 16 }) + t(x, A + 52, wert, { ...fw, g: fertig ? 14 : 16 });
@@ -4129,14 +4191,15 @@ function zeitstrahl(b, fertig) {
   h += t(6, A + 26, 'Zeit', { c: C.grau, g: 14 }) + t(6, A + 52, 'in mg', { c: C.grau, g: 14 });
   if (fertig) for (let i = 0; i <= b.n; i++) {
     const x = L + (R - L) * i / b.n;
-    h += marke(x, z(i * b.T) + ' h', z(b.a * b.b ** i), g, i ? o : g) + (i < b.n ? schritt(x, L + (R - L) * (i + 1) / b.n, auf ? '· 2' : ': 2') : '');
+    h += marke(x, z(i * b.T) + ' h', z(b.a * b.b ** i), g, b.rueck ? (i < b.n ? o : g) : i ? o : g) + (i < b.n ? schritt(x, L + (R - L) * (i + 1) / b.n, auf ? '· 2' : ': 2') : '');
   } else {
-    h += marke(L, '0 h', z(b.a), g, g);
-    if (b.n === 1) h += schritt(L, R, wort) + marke(R, b.ende, '?', g, o);
-    else h += schritt(L, 168, wort) + marke(168, z(b.T) + ' h', '?', g, o) + t(232, A - 22, 'wie oft?', { ...o, g: 15 }) + marke(R, b.ende, '?', g, o);
+    const am = b.rueck ? z(b.a * b.b ** b.n) : '?', em = b.rueck ? g : o;
+    h += marke(L, '0 h', b.rueck ? '?' : z(b.a), g, b.rueck ? o : g);
+    if (b.n === 1) h += schritt(L, R, wort) + marke(R, b.ende, am, g, em);
+    else h += schritt(L, 168, wort) + marke(168, z(b.T) + ' h', '?', g, o) + t(232, A - 22, 'wie oft?', { ...o, g: 15 }) + marke(R, b.ende, am, g, em);
   }
-  return { svg: svg(172, `Zeitstrahl: Nach jeweils ${z(b.T)} Stunden hat sich der Bestand ${wort}. Am Anfang sind es ${z(b.a)} Milligramm.`, h),
-    text: text(`der Anfangswert, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am Ende da ist.`,
+  return { svg: svg(172, `Zeitstrahl: Nach jeweils ${z(b.T)} Stunden hat sich der Bestand ${wort}. ${b.rueck ? `Am Ende sind es ${z(b.a * b.b ** b.n)}` : `Am Anfang sind es ${z(b.a)}`} Milligramm.`, h),
+    text: text(`der ${b.rueck ? 'Endwert' : 'Anfangswert'}, die ${auf ? 'Verdopplungszeit' : 'Halbwertszeit'} und die gesamte Zeit.`, `${b.n === 1 ? '' : `wie oft ${auf ? 'verdoppelt' : 'halbiert'} wird und `}wie viel am ${b.rueck ? 'Anfang da war' : 'Ende da ist'}.`,
       /min/.test(b.ende) ? 'Die Zeiten haben verschiedene Einheiten. Was rechnest du zuerst um? Wie oft passt die eine Zeit in die andere?' : b.n === 1 ? 'Wie viele Schritte sind es bis zum Ende?' : `Wie oft passen ${z(b.T)} h in die gesamte Zeit?`) };
 }
 /* Zwei Zeitspannen mit demselben Anfang: oben die bekannte, unten die gesuchte. Links und rechts an den Pfeilen steht, wie viel Prozent da sind.
@@ -4162,7 +4225,7 @@ function skizzeE(t,fertig){
   const g=t.giv,z=MTZ.z,rund=v=>(Math.abs(v-+v.toFixed(2))>1e-9?'rund ':'')+z(+v.toFixed(2));
   const viel=auf=>auf?'doppelt so viel (200 %)':'halb so viel (50 %)',voll=auf=>auf?'200 %':'50 %';
   switch(t.typ){
-    case 'G02':return MTZ.zeitstrahl({a:g.a,T:g.T,n:g.n,b:g.b,ende:t.q.match(/nach (\d+ (?:Minuten|Stunden))/)[1].replace('Minuten','min').replace('Stunden','h')},fertig);
+    case 'G02':return MTZ.zeitstrahl({a:g.a,T:g.T,n:g.n,b:g.b,rueck:g.E!==undefined,ende:t.q.match(/nach (\d+ (?:Minuten|Stunden))/i)[1].replace('Minuten','min').replace('Stunden','h')},fertig);
     case 'G03':{const [a,T,b]=t.ans,n=Math.round(Math.log(t.ans[3]/a)/Math.log(b));return MTZ.zeitstrahl({a,T,n,b,ende:n*T+' h'},fertig)}
     case 'G04':case 'G05':{
       const auf=t.typ==='G04',[,dauer,p]=t.q.replace(/\{,\}/g,'.').match(/In (\d+) h .*?([\d.]+)\\,/);

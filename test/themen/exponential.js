@@ -23,6 +23,7 @@ function check(t,render){
     const back=s=>s.replace(/\$x=([^$:]+)\{:\}\\quad y=/g,'$$f($1)=').replace(/\$y=(?=[^$]*x)/g,'$$f(x)=');
     t={...t,q:back(t.q),sol:t.sol.map(back)};
   }else assert(!/\$y=[^$]*x/.test([t.q,...t.sol].join()),'y und f(x) gemischt');
+  if(t.neu)return neu(t,render);
   const {q,sol,typ,ans,giv,table,graph,l}=t;
   const {a,b,c,n,limit,strict,target}=giv;
   const f=x=>{
@@ -120,6 +121,63 @@ function check(t,render){
     default:assert.fail(typ);
   }
 }
+/* Stufen nach dem Katalog (Paul, 25.12.2026): nur aus dem gedruckten Text und dem Bild nachgerechnet */
+function neu(t,render){
+  const {typ,l,ans,graph}=t,q=plain(t.q),S=t.sol.map(plain),s=S.join('\n'),ende=S.at(-1),fall=typ+l;
+  for(const z of [t.q,...t.sol]){
+    assert(!/NaN|undefined|Infinity|\+-|--/.test(z)&&!/Runde (?!auf)|Schritt/.test(z),z);assert.equal(z.split('$').length%2,1);
+    if(render)for(const m of z.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});
+  }
+  const fn=z=>{const m=/f\(x\)=(-?)(?:([\d.]+)\\cdot )?([\d.]+)\^\{x\}([+-][\d.]+)?/.exec(z);return {a:(m[1]?-1:1)*Number(m[2]||1),b:+m[3],c:Number(m[4]||0)}};
+  if(typ==='F07'){
+    const [L,E]=q.split('\n').at(-1).slice(1,-1).split('=');striche(t);
+    assert(Math.abs(rechne(L,ans)-rechne(E,ans))<1e-7*Math.max(1,rechne(E,ans)),q);assert(S.at(-1)==='$x='+ans+'$'||S.at(-1)==='$'+ans+'=x$');
+    const [B,C]=[L,E].map(z=>/^[\d.]+(?=\^|$)/.exec(z)?.[0]);
+    if(l===0)assert(B===C&&/x/.test(L)&&!/x/.test(E));if(l===1)assert(B!==C&&!/\^/.test(E));if(l===2)assert(/^\\left\(\\frac/.test(L)&&/x/.test(E));
+    return assert.equal(/derselben Basis/.test(q),l>0);
+  }
+  if(typ==='F09'){
+    const {a,b,c}=fn(q),wurzel=c=>c/a<0?Math.log(-c/a)/Math.log(b):null;
+    const pruef=(c,v,z)=>{
+      const w=wurzel(c);if(w===null){eq(v,null);assert(z.some(x=>{const m=/^\$(-[\d.]+)=[\d.]+\^\{x\}\$$/.exec(x);return m&&Math.abs(+m[1]+c/a)<1e-9})&&/keine Nullstelle\.$/.test(z.at(-1)));return}
+      eq(v,w);striche({typ,sol:z.map(x=>x.replaceAll('.','{,}').replace(/\{,\}$/,'.')),ans:w});const e=z.at(-1);
+      if(/approx/.test(e)){assert(t.giv&&/Runde auf zwei/.test(q)&&!Number.isInteger(w));eq(+/approx ([-\d.]+)\$/.exec(e)[1],money(w))}else{eq(+/\)=(-?\d+)\$, denn/.exec(e)[1],Math.round(w));const m=/denn \$([\d.]+)\^\{(-?\d+)\}=([\d.]+)\$/.exec(e);assert(Math.abs(m[1]**m[2]-m[3])<1e-9)}
+    };
+    if(l===1)return pruef(c,ans,S);
+    assert(/\+c\$/.test(q));const cs=[...q.matchAll(/\$c=([-\d.]+)\$/g)].map(m=>+m[1]);assert.equal(cs.length,2);assert.equal(ans.filter(v=>v===null).length,1);
+    const j=S.findIndex((z,i)=>i&&/^Für \$c=/.test(z));cs.forEach((c,i)=>{const z=i?S.slice(j):S.slice(0,j);assert.equal(z[0],'Für $c='+c+'$:');pruef(c,ans[i],z.slice(1))});return;
+  }
+  if(typ==='D01'){
+    if(l<2){const {a,b,c}=fn(q),auf=a*b>a;eq(ans,auf);eq(c,0);assert.equal(ende,'Die Funktion ist streng '+(auf?'steigend.':'fallend.'));assert(l?Math.abs(a)>1:a===1);assert.equal(/Richtung/.test(s),l===1);return}
+    const b=+/a\\cdot ([\d.]+)\^/.exec(q)[1],auf=/streng steigend\?/.test(q),z=/für \$a([<>])0\$ streng (steigend|fallend)\.$/.exec(ende);
+    assert.equal(z[2]==='steigend',auf);for(const a of [-3,-1,1,2])assert.equal((a*b-a>0)===auf,z[1]==='>'?a>0:a<0);return eq(ans,z[1]==='>'?1:-1);
+  }
+  if(typ==='D04'){
+    if(l===1){const {a,b,c}=fn(q);assert(a*c<0&&b>0);eq(ans,a+c);return assert.equal(ende,'Der Schnittpunkt mit der y-Achse ist $S_y(0|'+(a+c)+')$.')}
+    const a=fn(q).a,y=+/S_y\(0\|(-?\d+)\)/.exec(q)[1],w=S.map(z=>/^\$([^$=]+)=([^$]+)\$$/.exec(z.replace(/\\quad[^$]*/,''))).filter(Boolean);
+    eq(ans,y-a);for(const [,u,v] of w)assert.equal(rechne(u,0,ans),rechne(v,0,ans));assert.equal(w.length,4);const e=fn(ende);eq([e.a,e.c],[a,ans]);return assert(ende.startsWith('Es ist $c='+ans+'$'));
+  }
+  if(typ==='C05'){
+    const P=graph.points;for(const [x,y] of P){assert(Math.abs(y-t.giv.a*t.giv.b**x)<1e-7&&y<=8*graph.step&&y>=0)}
+    if(l===1){
+      const x=+/nach (\d) /.exec(q)[1],y=+/(?:sind|ist) es \$([\d.]+)\$ m?g\?/.exec(q)[1],p=P.find(p=>p[0]===x),r=P.find(p=>p[1]===y);
+      assert.deepEqual(ans,[p,r]);assert(x!==r[0]);[[1,p],[3,r]].forEach(([i,[u,v]])=>assert(S[i].startsWith('Nach '+u+' ')&&S[i].includes('$'+v+'$')&&S[i-1].includes('('+u+'|'+v+')')));return;
+    }
+    const z=+/genau \$([\d.]+)\$/.exec(q)[1],i=P.findIndex((p,j)=>j<3&&(p[1]-z)*(P[j+1][1]-z)<0);
+    assert.deepEqual(ans,[P[i][0],P[i+1][0]]);assert(ende.startsWith('Zwischen $'+ans[0]+'$ und $'+ans[1]+'$ ')&&graph.xstep>1&&P.every((p,j)=>p[0]===2*j*graph.xstep));return assert(z%graph.step===0&&z<=8*graph.step);
+  }
+  if(typ==='G02'){
+    const T=+/(?:Halbwerts|Verdopplungs)zeit (?:beträgt|von) (\d+) h/.exec(q)[1],Z=+/[nN]ach (\d+) Stunden/.exec(q)[1],m=+/(\d+) mg/.exec(q)[1],b=/Halbwertszeit/.test(q)?.5:2,n=Z/T;
+    assert(l?n>=(l>1?4:3):n<=2);assert(Number.isInteger(n)&&S[0].includes(Z+':'+T+'='+n));eq(ans,l<2?m*b**n:m/b**n);assert(Number.isInteger(ans));
+    return assert(ende.includes('$'+ans+'$ mg')&&ende.startsWith(l<2?'Nach '+Z+' Stunden':'Zu Beginn'));
+  }
+  assert.fail(fall);
+}
+/* TeX-Term mit x (und c) ausrechnen */
+const rechne=(w,x,c)=>{
+  let z=w.replace(/\{,\}/g,'.').replace(/\\left|\\right/g,'').replace(/\\cdot /g,'*').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'(($1)/($2))').replace(/\^\{([^}]*)\}/g,'**($1)');
+  z=z.replace(/(\d|\))(?=[(xc])/g,'$1*').replace(/(^|[(*])-(\(|x)/g,'$1-1*$2').replace(/(^|[^\d.)])-([\d.]+\*)/g,'$1(-1)*$2');return Function('x','c','return '+z)(x,c);
+};
 // Umformungsschritte: Jede Gleichung stimmt für die Lösung, und der Strich führt genau zur nächsten Zeile
 function striche({typ,sol,ans}){
   const js=(w,x)=>Number(Function('x','return '+w.replace(/\{,\}/g,'.').replace(/\\log_\{([^}]*)\}\(([^)]*)\)/g,'(Math.log($2)/Math.log($1))').replace(/\(\\frac\{([^}]*)\}\{([^}]*)\}\)\^x/g,'(($1)/($2))**x').replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'(($1)/($2))').replace(/\\cdot /g,'*').replace(/([\d.]+)\^\{([^}]*)\}/g,'(($1)**($2))').replace(/([\d.]+)\^x/g,'($1**x)').replace(/(\d|\))\(/g,'$1*(').replace(/-\(/g,'-1*('))(x));
@@ -127,12 +185,13 @@ function striche({typ,sol,ans}){
   sol.forEach((z,i)=>{
     const m=/^\$(.*?)\\quad \| (.*)\$$/.exec(z);if(!m)return;n++;
     if(ans===null||typ==='D05')return;
+    if(typ==='F07'){const [u,w]=m[1].split('=').map(s=>rechne(s,ans)),op=m[2],[v,y]=/^\$([^$]*?)(?:\\quad.*)?\$/.exec(sol[i+1])[1].split('=').map(s=>rechne(s,ans)),g=a=>op[0]===':'?a/rechne(op.slice(1)):a+rechne(op,ans);assert([w-u,g(u)-v,g(w)-y].every(d=>Math.abs(d)<1e-9),z+' → '+sol[i+1]);return}
     const [u,w]=m[1].split('=').map(s=>js(s,ans));assert(Math.abs(u-w)<1e-6*Math.max(1,Math.abs(u)),z);
     const next=/^\$([^$]*?)(?:\\quad.*)?\$/.exec(sol[i+1])[1].split('=').map(s=>js(s,ans)),op=m[2],lg=/^\\log_\{(.*)\}$/.exec(op);
     const g=v=>lg?Math.log(v)/Math.log(js(lg[1])):op[0]===':'?v/js(op.slice(1),ans):v+js(op,ans);
     for(const v of next)assert(Math.abs(g(u)-v)<6e-3*Math.max(1,Math.abs(v)),z+' → '+sol[i+1]);
   });
-  assert(typ==='D05'||n>=(ans===null?1:2),typ+': Umformungsschritt fehlt');
+  assert(typ==='D05'||n>=(ans===null||typ==='F07'?1:2),typ+': Umformungsschritt fehlt');
 }
 /* Vorprüfung vom 24.12.2026: ganze Sätze, das Einsetzen und das Ergebnis stehen da. Nur aus dem gedruckten Text gelesen. */
 const SATZ={A03:/Der Bestand nimmt um .* (zu|ab)\.$/,A06:/Die Werte ändern sich (linear|exponentiell|weder linear noch exponentiell)\.$/,A09:/(zu|ab)genommen\.$/,B05:/^Nach .* sind es .* mg\.$/,B08:/^Zu Beginn waren es .* kg\.$/,
@@ -142,6 +201,7 @@ function saetze(MT){
   for(const id of [...Object.keys(SATZ),'A02','B02','B03','E02','E04','F02','G04','G05'])for(let l=0;l<3;l++)for(let i=0;i<120;i++){
     const t=MT.oneTask(id,l,i%4>1,i*31+7),S=t.sol.map(plain),s=S.join('\n'),q=plain(t.q);n++;
     assert(!/Runde|Schritt/.test(q+s),id+': '+q+s);
+    if(t.neu)continue;                                      // eigene Prüfung in neu()
     if(SATZ[id])assert.match(S.at(-1),SATZ[id],id);
     if(id==='A06')assert.equal(/ (linear|exponentiell|weder)/.exec(S.at(-1))[1],['linear','exponentiell','weder'][t.ans]);
     if(id==='A09'){const p=+/([\d.]+)\\,/.exec(S.at(-1))[1];assert(Math.abs(p-Math.abs(t.ans))<=.0050001);assert(S[2].includes('-1='))}
@@ -164,7 +224,7 @@ function saetze(MT){
 module.exports=function(){
   let count=saetze(MT),bad=0;
   for(const typ of ['F07','F08','F09','F10','G07','D05'])for(let l=0;l<3;l++)for(let i=0;i<150;i++){
-    const t=MT.oneTask(typ,l,!!(i%2),i*7919+1);count++;try{striche(t)}catch(e){if(++bad<=4)console.error(t.sol,t.ans,e.message)}
+    const t=MT.oneTask(typ,l,!!(i%2),i*7919+1);if(t.neu)continue;count++;try{striche(t)}catch(e){if(++bad<=4)console.error(t.sol,t.ans,e.message)}
   }
   require("./vertiefung.js").alt(MT,"exponential");
   function verify(t,render=false){

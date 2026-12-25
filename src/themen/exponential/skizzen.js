@@ -3,7 +3,7 @@ function skizzeE(t,fertig){
   const g=t.giv,z=MTZ.z,rund=v=>(Math.abs(v-+v.toFixed(2))>1e-9?'rund ':'')+z(+v.toFixed(2));
   const viel=auf=>auf?'doppelt so viel (200 %)':'halb so viel (50 %)',voll=auf=>auf?'200 %':'50 %';
   switch(t.typ){
-    case 'G02':return MTZ.zeitstrahl({a:g.a,T:g.T,n:g.n,b:g.b,ende:t.q.match(/nach (\d+ (?:Minuten|Stunden))/)[1].replace('Minuten','min').replace('Stunden','h')},fertig);
+    case 'G02':return MTZ.zeitstrahl({a:g.a,T:g.T,n:g.n,b:g.b,rueck:g.E!==undefined,ende:t.q.match(/nach (\d+ (?:Minuten|Stunden))/i)[1].replace('Minuten','min').replace('Stunden','h')},fertig);
     case 'G03':{const [a,T,b]=t.ans,n=Math.round(Math.log(t.ans[3]/a)/Math.log(b));return MTZ.zeitstrahl({a,T,n,b,ende:n*T+' h'},fertig)}
     case 'G04':case 'G05':{
       const auf=t.typ==='G04',[,dauer,p]=t.q.replace(/\{,\}/g,'.').match(/In (\d+) h .*?([\d.]+)\\,/);

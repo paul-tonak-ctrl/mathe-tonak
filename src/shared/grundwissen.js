@@ -78,9 +78,6 @@ function dezT(q, t) {
   var s = Number.isInteger(+(t * 10).toFixed(6)) ? 10 : 100;
   return { auftrag: 'Berechne ohne Taschenrechner.', gl: '\\frac{' + de(q * t) + '}{' + de(t) + '}', kette: ['\\frac{' + de(q * t * s) + '}{' + de(t * s) + '}', de(q)], satz: ['Multipliziere oben und unten mit ' + S(s) + '. Dann steht unten eine ganze Zahl.', 'Teile.'] };
 }
-function minH(m) {
-  return { auftrag: 'Rechne in Stunden um.', gl: m + '\\,\\text{min}', kette: ['\\frac{' + m + '}{60}\\,\\text{h}', de(m / 60) + '\\,\\text{h}'], satz: ['Teile durch $60$, denn eine Stunde hat $60$ Minuten.', 'Rechne aus.'] };
-}
 function potP(b, m, n) {
   var B = Math.pow(b, m);
   return { auftrag: 'Schreibe als Potenz mit der Basis ' + S(b) + '.', gl: B + '^{' + n + '}', kette: ['(' + b + '^{' + m + '})^{' + n + '}', b + '^{' + m + '\\cdot ' + n + '}', b + '^{' + m * n + '}'], satz: ['Schreibe ' + S(B) + ' als Potenz von ' + S(b) + '.', 'Multipliziere die Exponenten.', 'Rechne den Exponenten aus.'] };
@@ -179,8 +176,6 @@ Object.assign(KARTEN, {
     bsp: [wurz(0.7, 2), wurz(0.6, 3)], ueben: function (R) { var n = R.int(2, 4); return ohne(wurz(R.pick(n === 2 ? [3, 4, 5, 6, 0.2, 0.3, 0.4, 0.6, 1.1, 1.2] : [2, 3, 0.2, 0.3, 0.4, 10]), n)); } },
   dezimalteilen: { titel: 'Durch eine Dezimalzahl teilen', kurz: ['Multipliziere beide Zahlen mit $10$ oder $100$, bis du durch eine ganze Zahl teilst. Das Ergebnis bleibt dabei gleich.', 'Teilst du durch eine Zahl zwischen $0$ und $1$, wird das Ergebnis größer.'],
     bsp: [dezT(30, 0.6), dezT(300, 0.04)], ueben: function (R) { return ohne(dezT(R.int(2, 12) * R.pick([1, 5, 10]), R.pick([0.2, 0.3, 0.4, 0.6, 0.7, 0.9, 1.5, 0.05, 0.25]))); } },
-  stunden: { titel: 'Minuten in Stunden umrechnen', kurz: ['Eine Stunde hat $60$ Minuten. Teile die Minuten durch $60$, dann hast du die Stunden.'],
-    bsp: [minH(150)], ueben: function (R) { return ohne(minH(30 * R.int(1, 15))); } },
   umstellen: { titel: 'Gleichung umstellen', blatt: [7, '120210'], kurz: ['Bringe zuerst die Zahl, die einzeln steht, auf die andere Seite. Teile danach durch den Faktor vor der Unbekannten.', 'Steht statt $x$ eine Potenz wie $b^x$ da, gehst du genauso vor. Behandle die ganze Potenz wie eine einzige Unbekannte.'],
     bsp: [lin(4, -3, 17)], ueben: function (R) { return KARTEN.linear.ueben(R); } },
   potenzpotenz: { titel: 'Potenzgesetze: Potenz einer Potenz', typ: 'T9', gesetze: true, kurz: ['Wird eine Potenz noch einmal potenziert, multiplizierst du die Exponenten: $(b^m)^n=b^{m\\cdot n}$.', 'So kannst du eine Zahl wie $8$ durch eine kleinere Basis ersetzen, denn $8=2^3$.'],

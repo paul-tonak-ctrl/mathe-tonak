@@ -173,12 +173,12 @@ function tableHTML(t,show=false){
 /*@include shared/weitere-figur.js*/
 function figure(t,solution){
   if(t.graph?.mode==="extra")return weitereFigur(t,solution);
-  const {a,b,c}=t.giv,{mode,step,points}=t.graph;
+  const {a,b,c}=t.giv,{mode,step,points,xstep:w=1}=t.graph;           // xstep: Abstand der Marken auf der x-Achse
   const draw=mode==='draw',dots=mode.startsWith('dots');
-  const x=draw?{min:-3.5,max:3.5,box:2}:{min:-.5,max:6.5,box:2};
+  const x=draw?{min:-3.5,max:3.5,box:2}:{min:-.5*w,max:6.5*w,step:w,box:2};
   const y={min:-step,max:8*step,step,box:2};
   const visible=solution||!['draw','dotsDraw'].includes(mode);
-  const graphs=visible&&!dots?[{f:x=>a*b**x+c}]:[];
+  const graphs=visible&&!dots?[{f:x=>a*b**x+c,from:t.graph.xstep?0:undefined}]:[];
   const lines=solution&&c?[{y:c,dash:true}]:[];
   const svg=MTK.draw({x,y,graphs,lines,lsg:solution,points:visible?points.map(([x,y])=>({x,y})):[]}).svg;
   const data={x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v])=>`$(${MT.N(u)}|${MT.N(v)})$`),

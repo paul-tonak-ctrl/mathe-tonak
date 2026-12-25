@@ -10,9 +10,8 @@ const GRUNDWISSEN={
   C06:[{wort:/Rechne zuerst die Potenz/,karte:()=>'potenzzuerst'},{wort:/als Bruch und dann als Wurzel/,karte:d=>d===2?'dezimalexponent':null},{wort:/Minus im Exponenten/,karte:()=>'minuspotenz'}],
   C08:[{wort:/Minus im Exponenten/,karte:()=>'minuspotenz'}],
   F04:[{wort:/negativen Exponenten/,karte:()=>'minuspotenz'}],
-  G02:[{wort:/Minuten in Stunden|Minuten/,karte:d=>d===2?'stunden':null}],
   D05:[UMSTELLEN],F09:[UMSTELLEN],G07:[UMSTELLEN],
-  F07:[{wort:/Potenzen derselben Zahl/,karte:()=>'potenzpotenz'},{wort:/lineare Gleichung/,karte:()=>'linear'}],
+  F07:[{wort:/Potenzen derselben Zahl/,karte:d=>d?'potenzpotenz':null},{wort:/lineare Gleichung/,karte:()=>'linear'}],
   F08:[LOG,UMSTELLEN],G04:[LOG],G05:[LOG]
 };
 if(typeof module!=='undefined')module.exports=GRUNDWISSEN;

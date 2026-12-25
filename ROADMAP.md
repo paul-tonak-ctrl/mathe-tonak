@@ -45,6 +45,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
 - [x] Exponentialfunktionen: B09, A09, B02, B03, B04 mit echten Zeiten statt „Schritten“, Kästen zu E01, C06, C08 und B09 konkreter, Basiswechsel im Fenster „Logarithmus“ erklärt (23.12.2026)
 - [x] Exponentialfunktionen Experte: Bei B02, B03 und B04 zählt x Zeitabschnitte von mehreren Jahren. Das bleibt so (Paul, 23.12.2026)
+- [x] Exponentialfunktionen F07, F09, D01, D04, C05, G02: Stufen wie im Katalog umgebaut, G02 Experte rechnet rückwärts (25.12.2026)
 - [x] Kasten „So gehst du vor“: bei Experte am Anfang ausgeblendet, sonst an, alle Themen (23.12.2026)
 - [x] Quadratische Funktionen (Klasse 9): Notizen zu allen 22 Kerntypen umgesetzt (B07, C09, D02, E04, E05, F05 Experte, G01, G03). Geänderte Stufen sieht Paul noch einmal an (23.12.2026)
 - [ ] **(P)** Grundfertigkeiten bei den Exponentialfunktionen ansehen, danach folgen Lineare und quadratische Funktionen, Trigonometrische Funktionen und Gleichungen lösen
