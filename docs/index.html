@@ -83,12 +83,23 @@ button,input{font:inherit;color:inherit}
 .top .sub a{color:var(--ak);font-weight:600}
 .top .sub a:hover{text-decoration:underline}
 .top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
+/* Fußzeile mit Wegen zu den anderen Bereichen */
+.fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
+.fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media print{.fuss{display:none}}
 /* Reiter oben auf Startseite und „Mein Bereich“ */
 .reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
 .reiter a{display:flex;align-items:center;min-height:46px;padding:4px 14px;margin-bottom:-1px;color:var(--mut);text-decoration:none;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
 .reiter a:hover{color:var(--ink)}
 .reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
 .reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
+@media(max-width:480px){.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
+/* „Das kommt noch“: Vorschau auf geplante Funktionen, steht immer unter dem, was schon geht */
+.bald{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.bald li{border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:10px;padding:12px 14px}
+.bald h3{margin:0;font-size:17px;line-height:1.3;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.bald h3 span{font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2)}
+.bald p{margin:4px 0 0;color:var(--mut);font-size:15px;line-height:1.45}
 /* Startseite: bewusst ohne KaTeX und ohne Bibliotheken, damit sie sofort da ist */
 .home{max-width:1080px;padding:8px max(4vw,16px) 48px}
 .home h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:10px 0 6px;letter-spacing:-.01em}
@@ -108,11 +119,15 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
 .tile.off{opacity:.72}
-.paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px;max-width:940px}
+.paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px;max-width:1080px}
 .openbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .openbox .btn{text-decoration:none}
 .openbox h2{margin:0 0 4px;font-size:18px}
 .openbox p{margin:0 0 6px;color:var(--mut);font-size:15px}
+.such{max-width:560px}.such label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.such input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);color:inherit;font:inherit}.such input:focus-visible,.such a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.such ul{list-style:none;margin:8px 0 0;padding:0 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.such li{padding:8px 0}.such li+li{border-top:1px solid var(--line)}
+.such a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:3px 0;line-height:1.3}.such small{display:block;color:var(--mut);font-size:14px}.such p{color:var(--mut);font-size:15px;margin:8px 0 0}
 .foot{color:var(--mut);font-size:14px;margin-top:30px}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
@@ -121,11 +136,13 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <body>
 
 <header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
-<nav class="reiter" aria-label="Bereiche"><a href="./" aria-current="page">Übungsblätter</a><a href="mein-bereich/">Mein Bereich</a></nav>
+<nav class="reiter" aria-label="Bereiche"><a href="./" aria-current="page">Übungsblätter</a><a href="klassenarbeit/">Klassenarbeit</a><a href="mein-bereich/">Mein Bereich</a></nav>
 
 <main class="home">
   <h1>Übungsblätter mit Lösung</h1>
   <p class="lead">Wähle deine Klasse und ein Thema. Jedes Blatt gibt es mit Lösungsblatt, als PDF zum Ausdrucken und mit einer Blattnummer, mit der du es jederzeit wieder öffnen kannst.</p>
+
+  <div class="such"><label for="iS">Thema suchen</label><input type="search" id="iS" maxlength="80" autocomplete="off" placeholder="z. B. Nullstellen, Handytarif oder Zinsen"><div id="sA" role="status"></div></div>
 
   <h2 class="lbl" id="kLbl">Klasse</h2>
   <div class="seg" id="sK" role="group" aria-labelledby="kLbl"></div>
@@ -134,9 +151,9 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
   <div class="paar">
   <section class="openbox" aria-labelledby="sT">
-    <h2 id="sT">Arbeitsblatt einscannen</h2>
-    <p>Du hast ein Blatt aus dem Unterricht? Finde heraus, welche Aufgabentypen darauf vorkommen, und übe genau diese.</p>
-    <a class="btn o" href="mein-bereich/">Zu „Mein Bereich“</a>
+    <h2 id="sT">Du schreibst bald eine Arbeit?</h2>
+    <p>Scanne ein Blatt aus dem Unterricht oder die Themenliste ein und übe genau diese Aufgabentypen.</p>
+    <a class="btn o" href="klassenarbeit/">Zu „Klassenarbeit“</a>
   </section>
   <section class="openbox" aria-labelledby="oT">
     <h2 id="oT">Blatt öffnen</h2>
@@ -144,10 +161,17 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
     <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#1-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
     <div class="msg" id="mOpen" role="status"></div>
   </section>
+  <section class="openbox" aria-labelledby="aT">
+    <h2 id="aT">Animationen</h2>
+    <p>Parabeln verschieben, Geraden zeichnen, Zinsen wachsen sehen: Hier findest du alle Animationen auf einer Seite.</p>
+    <a class="btn o" href="animationen/">Alle Animationen</a>
+  </section>
   </div>
 
-  <p class="foot">Keine Anmeldung, kein Tracking: Es wird nichts gespeichert außer deinen Einstellungen und Markierungen auf diesem Gerät.</p>
+  <p class="foot">Keine Anmeldung, kein Tracking: Es wird nichts gespeichert außer deinen Einstellungen, Markierungen und zuletzt geöffneten Blättern, und das nur auf diesem Gerät.</p>
 </main>
+
+<footer class="fuss"><a href="animationen/">Animationen</a><a href="eltern/">Für Eltern</a></footer>
 
 <script>
 /* mathe-tonak · Themenverzeichnis (Startseite, Blattnummern, Build)
@@ -401,7 +425,23 @@ $('fOpen').onsubmit=e=>{e.preventDefault();
   location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));
 };
 
-MTC.themeCtl();render();
+/* Thema suchen: Das Verzeichnis (suche.js) lädt erst, wenn jemand ins Suchfeld klickt */
+let lade;
+const verz=()=>lade||(lade=new Promise((ok,nein)=>{const s=document.createElement('script');s.src='suche.js';s.onload=ok;s.onerror=()=>{lade=null;s.remove();nein()};document.head.append(s)}));
+const klT=t=>'Klasse '+String(t.klasse).replace('-','/');
+async function suche(){
+  const q=$('iS').value.trim();if(q.length<2){$('sA').innerHTML='';return}
+  try{await verz()}catch(e){$('sA').innerHTML='<p>Die Suche lässt sich gerade nicht laden. Wähle unten deine Klasse und dein Thema.</p>';return}
+  if($('iS').value.trim()!==q)return;                                   // inzwischen weitergetippt
+  const V=VERZ,r=MTSU.finde(q,V,MT_THEMEN.klassen.flatMap(k=>k.bereiche.flatMap(b=>b.themen.map(t=>Object.assign({klasse:k.k},t)))),6);
+  const typ=i=>{const x=V.typen[i],t=V.themen[x.t],d=x.n[1]!==null?1:x.n.findIndex(n=>n!==null);return `<li><a href="${MTC.themaUrl(BASE,t,MTX.nummer(V,[i],d,Math.random()))}">${esc(x.name)}</a><small>${esc(t.titel)}, ${klT(t)}</small></li>`};
+  const th=t=>`<li>${t.fertig?`<a href="${MTC.themaUrl(BASE,t)}">${esc(t.titel)}</a>`:esc(t.titel)}<small>${t.fertig?'Ganzes Thema':'Noch in Arbeit'}, ${klT(t)}</small></li>`;
+  const F=r.themen.filter(t=>t.fertig),N=r.themen.filter(t=>!t.fertig).slice(0,2);
+  $('sA').innerHTML=F.length||N.length||r.typen.length?'<ul>'+F.map(th).join('')+r.typen.map(typ).join('')+N.map(th).join('')+'</ul>':'<p>Dazu gibt es noch keine Übungsblätter. Versuche ein anderes Wort oder wähle unten dein Thema.</p>';
+}
+$('iS').onfocus=()=>verz().catch(()=>{});$('iS').oninput=suche;
+
+MTC.themeCtl();render();if($('iS').value)suche();
 }
 </script>
 </body>

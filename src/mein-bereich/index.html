@@ -5,145 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mathe-tonak · Mein Bereich</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Arbeitsblatt einscannen, Aufgabentypen erkennen und passende Übungsblätter mit Lösung bekommen. Ohne Anmeldung.">
-<meta name="claude:search" content="Mein Bereich von mathe-tonak: Arbeitsblatt aus dem Matheunterricht einscannen, Aufgabentypen erkennen, Liste zum Üben und passende Übungsblätter mit Lösung.">
+<meta name="description" content="Was übst du als Nächstes? Deine markierten Aufgabentypen und deine zuletzt geöffneten Übungsblätter. Ohne Anmeldung, nur auf deinem Gerät.">
 <style>
 /*@include shared/ui.css*/
 /*@include shared/reiter.css*/
-/* Mein Bereich: links einscannen, rechts die eigene Liste. Ohne KaTeX und ohne Bibliotheken */
-.mb{max-width:1180px;padding:8px max(4vw,16px) 56px}
-.mb h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
-.mb .lead{color:var(--mut);max-width:62ch;margin:0 0 18px}
-.zwei{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
-.kt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-.kt+.kt{margin-top:20px}
-.kt h2{margin:0 0 4px;font-size:21px;line-height:1.25}
-.kt h3.lbl{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
-.kt p{margin:4px 0 8px}.kl{color:var(--mut);font-size:15px}
-[hidden]{display:none!important}
-.weg-k{margin-top:16px}
-.kt ol.so{margin:6px 0 12px;padding-left:22px}.so li{margin:3px 0}
-.mb textarea,input[type=search]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:transparent;color:inherit;font:inherit}
-.mb textarea{min-height:190px;resize:vertical;line-height:1.45}input[type=search]{min-height:44px}
-.mb textarea:focus-visible,summary:focus-visible,.mb a:focus-visible,.lk:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
-.lk{border:0;background:none;padding:6px 0;min-height:36px;color:light-dark(var(--ak),#a9c9f2);font-size:15px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
-.mb .btn{text-decoration:none}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.o{color:light-dark(var(--ak),#a9c9f2)}
-.zurliste{display:none}
-/* Ergebnis: je Aufgabe ein Abschnitt */
-.a{border-top:1px solid var(--line);padding:14px 0}.a h3{margin:0;font-size:17px}
-.a .tx{color:var(--mut);font-size:15px;margin:2px 0 8px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.a sup{line-height:0}
-.w{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin-top:6px}
-.w:hover{border-color:var(--ak)}.w:has(:checked){background:var(--ak2);border-color:var(--ak)}.w:has(:focus-visible){outline:3px solid var(--ak);outline-offset:2px}
-.w input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ak);flex:none}
-.w span{line-height:1.35}.w small{display:block;color:var(--mut);font-size:14px}
-.frage{font-size:15px;font-weight:600;margin:8px 0 2px!important}
-/* Liste aller Aufgabentypen */
-.li details{border-top:1px solid var(--line)}.li summary{cursor:pointer;padding:11px 2px;font-weight:600}.li summary small{font-weight:400;color:var(--mut);font-size:14px}
-.li .in{padding:0 0 12px}.li>div{margin-top:12px}.li .wt{margin:10px 0 0;color:var(--mut);font-size:14px}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px;width:min(560px,calc(100vw - 24px));max-height:86vh}
-dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-bottom:12px}dialog h2{margin:0 0 10px;font-size:20px}
-/* Eigene Liste */
-.th{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.th h3{margin:0;font-size:17px;line-height:1.3}.th h3 small{font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
-.th .btn{width:100%;margin-top:8px}
-.th ul{list-style:none;margin:6px 0 0;padding:0}.th li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0}.th li+li{border-top:1px solid var(--line)}
-.th li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px;line-height:1.3;padding:4px 0}.th li small{display:block;color:var(--mut);font-size:14px}
-.kann{min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.kann:hover{border-color:var(--ak)}.kann:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
-.fertig summary{cursor:pointer;padding:12px 0 6px;width:fit-content;color:light-dark(var(--ak),#a9c9f2)}.fertig{border-top:1px solid var(--line);margin-top:14px}
-.leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
-.neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
-/* Foto mit Rahmen */
-.foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
-.rahmen{position:absolute;outline:2000px solid rgba(8,12,20,.8);border:2px solid #6ea8ee}
-.ecke{position:absolute;width:44px;height:44px;border:0;background:none;padding:0;touch-action:none;cursor:grab}.ecke:after{content:"";position:absolute;inset:12px;border-radius:50%;background:#2d69af;border:3px solid #fff}
-.ecke:focus-visible{outline:none}.ecke:focus-visible:after{box-shadow:0 0 0 4px #ffd257}
-.fragen{background:var(--ak2);border-radius:8px;padding:11px 12px;margin-top:12px}.fragen p{margin:0}
-.foot{color:var(--mut);font-size:14px;margin-top:26px}
-@media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zurliste:not([hidden]){display:inline-block;margin:-6px 0 12px}}
+/*@include mein-bereich/seite.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 </head>
 <body>
 
 <header class="top"><a class="lg" href="%START%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
-<nav class="reiter" aria-label="Bereiche"><a href="%START%">Übungsblätter</a><a href="./" aria-current="page">Mein Bereich</a></nav>
+<nav class="reiter" aria-label="Bereiche"><a href="%START%">Übungsblätter</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="./" aria-current="page">Mein Bereich</a></nav>
 
 <main class="mb">
   <h1>Mein Bereich</h1>
-  <p class="lead">Scanne ein Arbeitsblatt aus dem Unterricht ein. Du siehst, welche Aufgabentypen darauf vorkommen, und bekommst passende Übungsblätter mit Lösung.</p>
-  <a class="lk zurliste" id="aListe" href="#liste" hidden></a>
+  <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du auf einem Übungsblatt markiert oder unter „Klassenarbeit“ übernommen hast.</p>
 
   <div class="zwei">
-    <div>
-      <section class="kt" aria-labelledby="hScan">
-        <h2 id="hScan">Arbeitsblatt einscannen</h2>
-        <h3 class="lbl" id="lK">Klasse</h3>
-        <div class="seg" id="sK" role="group" aria-labelledby="lK"></div>
-        <h3 class="lbl" id="lW">Wie möchtest du anfangen?</h3>
-        <div class="seg" id="sW" role="group" aria-labelledby="lW"></div>
-
-        <div class="weg-k" id="wFoto" hidden>
-          <div id="fAus" hidden>
-            <p><b>Die Erkennung direkt aus dem Foto ist noch in Arbeit.</b> Mit dem Text vom Foto klappt es schon:</p>
-            <ol class="so"><li>Fotografiere das Arbeitsblatt.</li><li>Öffne das Foto, halte den Finger auf den Text und tippe auf „Kopieren“. Bei Android heißt der Knopf in Google Fotos „Lens“ oder „Text kopieren“.</li><li>Füge den Text hier ein.</li></ol>
-            <p class="kl">Google Lens schickt das Bild an Google. Achte darauf, dass kein Name darauf steht.</p>
-            <button class="btn" type="button" id="bZuText">Text einfügen</button>
-          </div>
-          <div id="fAn" hidden>
-            <p>Fotografiere das leere Arbeitsblatt von oben, bei mehreren Seiten jede einzeln.</p>
-            <label class="btn o" for="iFoto" id="lFoto">Foto aufnehmen oder auswählen</label>
-            <input type="file" id="iFoto" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0">
-            <div id="fotos"></div>
-            <div id="fLos" hidden>
-              <div class="fragen"><p><b>Ist noch ein Name zu sehen?</b> Dann ziehe den Rahmen an den Ecken enger. Nur der Ausschnitt im Rahmen wird zum Erkennen an die KI Claude geschickt.</p></div>
-              <div class="row"><button class="btn" type="button" id="bFoto">Aufgaben erkennen</button><button class="btn o" type="button" id="bStopp" hidden>Abbrechen</button></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="weg-k" id="wText" hidden>
-          <label for="tText">Füge den Text des Arbeitsblatts ein oder tippe ihn ab. Auch eine Liste mit Themen für die Klassenarbeit geht.</label>
-          <textarea id="tText" style="margin-top:8px" spellcheck="false" placeholder="1. Berechne die Nullstellen.
-a) f(x) = x² − 4x + 3
-2. Gib den Scheitelpunkt an.
-f(x) = 2(x − 1)² + 5"></textarea>
-          <div class="row"><button class="btn" type="button" id="bText">Aufgaben erkennen</button><button class="btn o" type="button" id="bBsp">Beispiel ansehen</button></div>
-          <details style="margin-top:10px"><summary class="lk" style="width:fit-content">So kopierst du Text aus einem Foto</summary>
-            <p class="kl">Öffne das Foto auf dem Handy, halte den Finger auf den Text und tippe auf „Kopieren“. Bei Android heißt der Knopf in Google Fotos „Lens“ oder „Text kopieren“. Google Lens schickt das Bild an Google, achte deshalb darauf, dass kein Name darauf steht.</p></details>
-        </div>
-
-        <div class="weg-k li" id="wListe" hidden></div>
-        <div class="msg" id="mScan" role="status"></div>
-      </section>
-
-      <section class="kt" id="erg" aria-labelledby="hErg" hidden>
-        <h2 id="hErg" tabindex="-1">Stimmt das?</h2>
-        <p class="kl" id="ergT"></p>
-        <div id="ergA"></div>
-        <h3 class="lbl" id="lD">Schwierigkeit der Übungsblätter</h3>
-        <div class="seg" id="sD" role="group" aria-labelledby="lD"></div>
-        <div class="row" style="margin-top:16px"><button class="btn" type="button" id="bUeber"></button><button class="btn o" type="button" id="bWeg">Verwerfen</button></div>
-      </section>
-    </div>
-
     <section class="kt" id="liste" aria-labelledby="hListe"><h2 id="hListe" tabindex="-1">Das übst du noch</h2><div id="listeA"></div></section>
+    <section class="kt" aria-labelledby="hZ" style="margin-top:0"><h2 id="hZ" tabindex="-1">Zuletzt geöffnete Blätter</h2><div id="zuA"></div></section>
   </div>
 
-  <p class="foot" id="foot"></p>
+  <section class="kommt" aria-labelledby="hK">
+    <h2 id="hK">Das kommt noch</h2>
+    <ul class="bald">
+      <li><h3>Heute üben, 10 Minuten <span>in Arbeit</span></h3><p>Ein Klick, und du bekommst drei kurze Aufgaben aus deiner Liste. Was du schon kannst, kommt später noch einmal dran.</p></li>
+      <li><h3>Fehlerheft <span>in Arbeit</span></h3><p>Du sammelst Aufgaben, die nicht geklappt haben, und rechnest sie später mit neuen Zahlen noch einmal.</p></li>
+    </ul>
+  </section>
+  <p class="foot">Alles hier steht nur auf diesem Gerät. Es gibt kein Konto, und nichts wird verschickt.</p>
 </main>
 
-<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">Aufgabentyp auswählen</h2><div class="li" id="dlgL"></div><div class="row"><button class="btn" type="button" id="dlgZu">Fertig</button></div></dialog>
+<footer class="fuss" id="fuss"><a href="%START%">Alle Themen</a><a href="%BASE%animationen/">Animationen</a><a href="%BASE%eltern/">Für Eltern</a></footer>
 
 <script>
 /*@include themen.js*/
 /*@include shared/core.js*/
 /*@include shared/merken.js*/
+/*@include shared/zuletzt.js*/
 /*@include shared/scannen.js*/
 const VERZ=/*VERZEICHNIS*/;
 </script>
 <script>
+{
+/*@include mein-bereich/gemeinsam.js*/
+/*@include mein-bereich/liste.js*/
 /*@include mein-bereich/seite.js*/
+MTC.themeCtl();
+}
 </script>
 </body>
 </html>

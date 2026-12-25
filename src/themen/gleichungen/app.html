@@ -372,6 +372,7 @@ const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${dv?LAB[VERF[dv]]:'Glei
 const VG=['plan','N','U','A','P','S','I'];
 let vG=0,vt=null,vk=0,vs=null,vq=null,script;
 const absatz=t=>t.split('\n').map(z=>'<p>'+KM(z)+'</p>').join('');
+const film=()=>MTH.film({title:'Zwei, eine oder keine Lösung?',anim:animation});
 function animation(el){
   if(!script)script=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{script=null;s.remove();fail()};document.head.appendChild(s)});
   return script.then(()=>{if(el.isConnected)MTA.mount(el,0,KM)});
@@ -408,7 +409,7 @@ $('ve').onclick=e=>{
   if(b.dataset.v){vG=+b.dataset.v;controls();verstehen();scrollTo(0,0);return}
   if(b.dataset.q){vq.g=b.dataset.q;vq.r=MTG.antwort(vq.t,vq.g);planZeig();q(vq.r.ok?'[data-b=rate]':`[data-q=${vq.g}]`).focus({preventScroll:true});return}
   if(a==='rate'){raten();planZeig();q('[data-q]').focus({preventScroll:true})}
-  if(a==='film')MTH.film({title:'Zwei, eine oder keine Lösung?',anim:animation});
+  if(a==='film')film();
   if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();verfZeig();q('#vS [data-b=vor]').focus({preventScroll:true})}
   if(a==='test'||a==='ueben'){if(dv!==vG){dv=vG;if(!te.laeuft())te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
@@ -453,9 +454,11 @@ const AUF=location.search;
 {const q=new URLSearchParams(AUF).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
 /* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &verfahren=N, U, A, P oder S wählt das Verfahren */
-{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];const v=VERF.indexOf(q.get('verfahren')==='pq'?'P':q.get('verfahren'));if(v>0){vG=v;if(v<6)dv=v}if(w)geh(w)}
+{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];const v=VERF.indexOf(q.get('verfahren')==='pq'?'P':q.get('verfahren'));if(v>0){vG=v;if(v<6)dv=v}if(w)geh(w)
+ if(q.get('film')==='0'){history.replaceState(null,'',location.pathname);film()}}
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
+/*@include shared/themenseite.js*/
 }
 </script>
 </body>

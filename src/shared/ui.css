@@ -74,3 +74,7 @@ button,input{font:inherit;color:inherit}
 .top .sub a{color:var(--ak);font-weight:600}
 .top .sub a:hover{text-decoration:underline}
 .top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
+/* Fußzeile mit Wegen zu den anderen Bereichen */
+.fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
+.fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media print{.fuss{display:none}}

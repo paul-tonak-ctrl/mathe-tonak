@@ -219,6 +219,7 @@ function helpView(x){
 MTH.init({fit,KM:s=>verweis(KM(s),hTyp),view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,KM,K,BASE,aufgabe:typ=>sheet.groups.flatMap(g=>g.items).filter(t=>t.typ===typ).map(t=>t.q).join('\n')});
 /*@include shared/blatt-oeffnen.js*/
+/*@include shared/themenseite.js*/
 }
 </script>
 </body>

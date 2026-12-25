@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathe-tonak · Animationen</title>
+<link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
+<meta name="description" content="Alle Mathe-Animationen von mathe-tonak auf einer Seite: Geraden, Parabeln, Wachstum, Logarithmus und Sinus zum Ansehen und Ausprobieren.">
+<style>
+/*@include shared/ui.css*/
+/*@include shared/reiter.css*/
+/*@include mein-bereich/seite.css*/
+.ag{margin-top:28px}.ag h2{margin:0;font-size:21px;line-height:1.25}.ag>p{margin:2px 0 10px;color:var(--mut);font-size:15px}
+.af{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.af li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;align-content:start}
+.af svg{width:104px;height:84px;grid-row:1/4;border-radius:6px;background:#fff}
+.af h3{margin:0;font-size:17px;line-height:1.3}.af h3 a{color:inherit;text-decoration:none}.af p{margin:2px 0 4px;color:var(--mut);font-size:15px;line-height:1.4}
+.af .w2{display:flex;flex-wrap:wrap;gap:0 16px}.af .w2 a{color:light-dark(var(--ak),#a9c9f2);font-size:15px;padding:7px 0;text-underline-offset:2px}.af a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+</style>
+<script>/*@include shared/theme-head.js*/</script>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="%START%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<nav class="reiter" aria-label="Bereiche"><a href="%START%" aria-current="true">Übungsblätter</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="%MB%">Mein Bereich</a></nav>
+
+<main class="mb">
+  <h1>Animationen</h1>
+  <p class="lead">Sieh dir in kurzen Schritten an, was hinter einem Thema steckt. Danach kannst du selbst an den Reglern drehen und ein Rätsel lösen.</p>
+<!--ANIMATIONEN-->
+</main>
+
+<footer class="fuss" id="fuss"><a href="%START%">Alle Themen</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="%BASE%mein-bereich/">Mein Bereich</a><a href="%BASE%eltern/">Für Eltern</a></footer>
+
+<script>
+/*@include shared/core.js*/
+</script>
+<script>
+{
+/* „Dazu üben“: jedes Mal ein anderes Blatt desselben Typs */
+const neu=a=>{const [n,v]=a.dataset.n.split(' ').map(Number);a.href=a.dataset.a+String(n+Math.floor(Math.random()*v)).padStart(6,'0')};
+document.querySelectorAll('[data-n]').forEach(a=>{neu(a);a.addEventListener('click',()=>setTimeout(neu,0,a))});
+MTC.themeCtl();
+}
+</script>
+</body>
+</html>

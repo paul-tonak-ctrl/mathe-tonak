@@ -141,7 +141,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Animationen ruhiger, Rechnungen untereinander** (19.12.2026, nach Pauls Rückmeldung) · Steigung mit (y₂ − y₁)/(x₂ − x₁) statt Δ; in allen Animationen mit Vorführung stehen Rechnungen Zeile für Zeile am = ausgerichtet mit Umformungsstrich, die neue Zeile ist orange; die sechs linearen Vorführungen ändern je Klick nur eine Sache. **(P)** ansehen
 - [x] **Animationen mit Kontext und in kleinen Schritten** (19.12.2026, nach Pauls Rückmeldung) · alle 23 Animationen mit Vorführung haben den Kasten „Darum geht es“; Parabeln und Exponentialfunktionen sind in kleine Schritte geteilt; „Weiter“ ändert erst den Text, nach einer Lesepause bewegt sich das Bild von selbst; Zinseszins mit gestapelten Säulen (Startkapital, Zinsen, Zinsen auf Zinsen) nach Pauls eigener Unterrichtsanimation. **(P)** ansehen, passt die Länge der Lesepause?
 - [x] **Animationszeile aufgeräumt** (20.12.2026) · über dem Blatt nur die zum Schwerpunkt oder Blatt passenden Animationen, „Alle … anzeigen“ klappt den Rest auf. **(P)** Zuordnung ansehen
-- [ ] **Übersichtsseite „Animationen“** (Vorschlag vom 20.12.2026, **(P)** entscheidet) · alle Animationen nach Klasse und Thema mit kleinem Bild, einem Satz, eigenem Link (QR-Code) und „Dazu üben“; mathe-tonak hätte dann die Bereiche Üben und Verstehen
+- [x] **Übersichtsseite „Animationen“** (25.12.2026) · alle Animationen nach Klasse und Thema mit kleinem Bild, einem Satz, eigenem Link (QR-Code) und „Dazu üben“
 - [ ] Weitere Animationen aus Pauls Material: Modellieren (S5); Riesenrad, Bogenmaß und die übrigen eher auf einer eigenen Seite zum Entdecken
 - [x] Gleichungen: zu breite Lösungszeilen werden im Feld etwas kleiner gesetzt (14.12.2026)
 - [x] Quadratische Funktionen: bei „Zeichnen und Ablesen“ mit 12 Aufgaben bleibt manchmal ein Viertel einer Seite frei (Paul: in Ordnung)
@@ -180,7 +180,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Einzellösungen am Blatt** (18.12.2026) – Mit dem Auge lässt sich jede Teilaufgabe unabhängig kontrollieren, auch im Grundlagen-Training. „Neues Blatt“ startet ohne Lösungen. Druck und PDF folgen der gewählten Blattansicht.
 - [x] **Hilfe direkt am Blatt** in allen drei Themen: „?“ an jeder Aufgabe (auch Grundlagen-Training), Lösung in Schritten, Wertetabelle ↔ Punkt
 - [x] Steigungsdreieck, Nullstelle, Schnittpunkt und Lösungen der Sinusgleichungen in der Hilfe anklickbar
-- [ ] „Zuletzt geöffnete Blätter“ (nur auf dem Gerät gespeichert)
+- [x] „Zuletzt geöffnete Blätter“ in „Mein Bereich“ (nur auf dem Gerät gespeichert, 25.12.2026)
 
 ## 5. Funktionen für Lehrkräfte
 
@@ -204,9 +204,13 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **Datenschutzhinweis und Impressum** als eigene kleine Seite **(P)** Angaben; Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
 - [ ] Barrierefreiheit prüfen: Bedienung mit Tastatur, Kontraste in Hell und Dunkel, Bildschirmleser
 
-## Mein Bereich (Arbeitsblatt einscannen)
+## Drei Reiter: Übungsblätter, Klassenarbeit, Mein Bereich
 
-- [x] Reiter „Mein Bereich“ mit Texterkennung auf dem Gerät, Auswahl aus der Liste und eigener Übungsliste (25.12.2026)
+- [x] Arbeitsblatt einscannen mit Texterkennung auf dem Gerät, Auswahl aus der Liste und eigener Übungsliste (25.12.2026)
+- [x] Aufteilung in drei Reiter, Themensuche mit Alltagswörtern, Seite „Für Eltern“ (Paul, 25.12.2026)
+- [ ] Lernplan bis zum Termin (Klassenarbeit, steht als „in Arbeit“ auf der Seite)
+- [ ] Heute üben, 10 Minuten (Mein Bereich, steht als „in Arbeit“ auf der Seite)
+- [ ] Fehlerheft (Mein Bereich, steht als „in Arbeit“ auf der Seite)
 - [ ] Pauls Durchsicht
 - [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren
 - [ ] Fotoerkennung auf der Website: KI-Anbieter, Server und Datenschutz klären

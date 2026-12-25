@@ -53,6 +53,6 @@ module.exports = () => {
   const P = X.auftrag(V, 9); ok(P.includes('8-E07') && !P.includes('6-F08') && Buffer.byteLength(X.auftrag(V, '11-12')) < 200000, 'Auftrag an die KI');
 
   /* Die Website schickt nichts weg, die private Fassung ist nicht im Git */
-  const S = fs.readFileSync(path.join(__dirname, '../../src/mein-bereich/seite.js'), 'utf8'); ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(S), 'Mein Bereich darf nichts verschicken');
+  const S = ['klassenarbeit/scan.js', 'mein-bereich/gemeinsam.js', 'mein-bereich/liste.js', 'mein-bereich/seite.js', 'shared/suche.js', 'shared/zuletzt.js', 'shared/themenseite.js'].map(f => fs.readFileSync(path.join(__dirname, '../../src', f), 'utf8')).join('\n'); ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(S), 'Mein Bereich darf nichts verschicken');
   return { name: 'Mein Bereich', count, bad };
 };

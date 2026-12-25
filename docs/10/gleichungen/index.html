@@ -84,6 +84,10 @@ button,input{font:inherit;color:inherit}
 .top .sub a{color:var(--ak);font-weight:600}
 .top .sub a:hover{text-decoration:underline}
 .top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
+/* Fußzeile mit Wegen zu den anderen Bereichen */
+.fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
+.fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media print{.fuss{display:none}}
 /* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
    #pages, .qs, .help und .out und kommen deshalb weder in das PDF noch in den Ausdruck.
    Breit (ab 1640px): Hilfe immer rechts neben dem Blatt. Laptop (über 900px): Hilfe unter dem Blatt, offen links
@@ -3648,6 +3652,7 @@ const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${dv?LAB[VERF[dv]]:'Glei
 const VG=['plan','N','U','A','P','S','I'];
 let vG=0,vt=null,vk=0,vs=null,vq=null,script;
 const absatz=t=>t.split('\n').map(z=>'<p>'+KM(z)+'</p>').join('');
+const film=()=>MTH.film({title:'Zwei, eine oder keine Lösung?',anim:animation});
 function animation(el){
   if(!script)script=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='anim.js';s.onload=ok;s.onerror=()=>{script=null;s.remove();fail()};document.head.appendChild(s)});
   return script.then(()=>{if(el.isConnected)MTA.mount(el,0,KM)});
@@ -3684,7 +3689,7 @@ $('ve').onclick=e=>{
   if(b.dataset.v){vG=+b.dataset.v;controls();verstehen();scrollTo(0,0);return}
   if(b.dataset.q){vq.g=b.dataset.q;vq.r=MTG.antwort(vq.t,vq.g);planZeig();q(vq.r.ok?'[data-b=rate]':`[data-q=${vq.g}]`).focus({preventScroll:true});return}
   if(a==='rate'){raten();planZeig();q('[data-q]').focus({preventScroll:true})}
-  if(a==='film')MTH.film({title:'Zwei, eine oder keine Lösung?',anim:animation});
+  if(a==='film')film();
   if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();verfZeig();q('#vS [data-b=vor]').focus({preventScroll:true})}
   if(a==='test'||a==='ueben'){if(dv!==vG){dv=vG;if(!te.laeuft())te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
@@ -3729,9 +3734,50 @@ const AUF=location.search;
 {const q=new URLSearchParams(AUF).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
 /* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &verfahren=N, U, A, P oder S wählt das Verfahren */
-{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];const v=VERF.indexOf(q.get('verfahren')==='pq'?'P':q.get('verfahren'));if(v>0){vG=v;if(v<6)dv=v}if(w)geh(w)}
+{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];const v=VERF.indexOf(q.get('verfahren')==='pq'?'P':q.get('verfahren'));if(v>0){vG=v;if(v<6)dv=v}if(w)geh(w)
+ if(q.get('film')==='0'){history.replaceState(null,'',location.pathname);film()}}
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
+/* Steht am Ende jeder Themenseite. Braucht $, BASE, NR.
+   1. Zuletzt geöffnete Blätter: Gemerkt wird ein Blatt, wenn es über seine Nummer geöffnet, als PDF geladen oder 30 Sekunden angesehen wurde. Beim Durchklicken der Einstellungen entsteht so kein Eintrag.
+   2. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
+   3. Fußzeile mit Mein Bereich und Für Eltern. */
+/* mathe-tonak · Zuletzt geöffnete Blätter (MTL). Nur im localStorage des Geräts, höchstens acht, das neueste vorne.
+   Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
+var MTL = (function () {
+'use strict';
+const KEY = 'mathe-tonak-zuletzt', MAX = 8, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10})$/;
+function lese(text) {
+  let l; try { l = JSON.parse(text); } catch (e) {}
+  const da = new Set();
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].slice(0, 90), x[2].slice(0, 12), x[3]]).slice(0, MAX);
+}
+const setze = (l, nr, titel, stufe, zeit) => lese(JSON.stringify([[nr, titel, stufe, zeit]].concat(l.filter(x => x[0] !== nr))));
+/* „heute“, „gestern“ oder „24.12.“ */
+function wann(zeit, jetzt) {
+  const tag = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), z = new Date(zeit), n = Math.round((tag(new Date(jetzt)) - tag(z)) / 864e5);
+  return n <= 0 ? 'heute' : n === 1 ? 'gestern' : z.getDate() + '.' + (z.getMonth() + 1) + '.';
+}
+const alle = () => { try { return lese(localStorage.getItem(KEY)); } catch (e) { return []; } };
+const merke = (nr, titel, stufe) => { try { localStorage.setItem(KEY, JSON.stringify(setze(alle(), nr, titel, stufe, Date.now()))); } catch (e) {} };
+const leere = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+return { KEY, MAX, lese, setze, wann, alle, merke, leere };
+})();
+if (typeof module !== 'undefined') module.exports = MTL;
+{
+let uhr;
+const merkBlatt=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);if(h)MTL.merke(NR(),h.textContent.trim(),s?s[1].replace(/Hilfsmittel.*/,''):'')};
+const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
+if(/geöffnet/.test($('mOpen').textContent))merkBlatt();
+$('fOpen').addEventListener('submit',()=>{if(/geöffnet/.test($('mOpen').textContent))merkBlatt()});
+['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
+new MutationObserver(warte).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
+const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
+if(b){history.replaceState(null,'',location.pathname);b.click()}
+const fuss=document.createElement('footer');fuss.className='fuss';
+fuss.innerHTML=`<a href="${BASE||'./'}">Alle Themen</a><a href="${BASE}klassenarbeit/">Klassenarbeit</a><a href="${BASE}mein-bereich/">Mein Bereich</a><a href="${BASE}eltern/">Für Eltern</a>`;
+document.body.append(fuss);
+}
 }
 </script>
 </body>

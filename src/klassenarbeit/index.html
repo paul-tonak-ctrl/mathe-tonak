@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathe-tonak · Klassenarbeit</title>
+<link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
+<meta name="description" content="Arbeitsblatt oder Themenliste für die Klassenarbeit einscannen, Aufgabentypen erkennen und passende Übungsblätter mit Lösung bekommen. Ohne Anmeldung.">
+<meta name="claude:search" content="Klassenarbeit bei mathe-tonak: Arbeitsblatt aus dem Matheunterricht einscannen, Aufgabentypen erkennen, Liste zum Üben und passende Übungsblätter mit Lösung.">
+<style>
+/*@include shared/ui.css*/
+/*@include shared/reiter.css*/
+/*@include mein-bereich/seite.css*/
+</style>
+<script>/*@include shared/theme-head.js*/</script>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="%START%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<nav class="reiter" aria-label="Bereiche"><a href="%START%">Übungsblätter</a><a href="./" aria-current="page">Klassenarbeit</a><a href="%MB%">Mein Bereich</a></nav>
+
+<main class="mb schmal">
+  <h1>Klassenarbeit</h1>
+  <p class="lead">Du hast ein Blatt aus dem Unterricht oder eine Themenliste für die Klassenarbeit? Hier siehst du, welche Aufgabentypen darin vorkommen, und bekommst passende Übungsblätter mit Lösung.</p>
+
+  <section class="kt" aria-labelledby="hScan">
+    <h2 id="hScan">Arbeitsblatt einscannen</h2>
+    <h3 class="lbl" id="lK">Klasse</h3>
+    <div class="seg" id="sK" role="group" aria-labelledby="lK"></div>
+    <h3 class="lbl" id="lW">Wie möchtest du anfangen?</h3>
+    <div class="seg" id="sW" role="group" aria-labelledby="lW"></div>
+
+    <div class="weg-k" id="wFoto" hidden>
+      <div id="fAus" hidden>
+        <p><b>Die Erkennung direkt aus dem Foto ist noch in Arbeit.</b> Mit dem Text vom Foto klappt es schon:</p>
+        <ol class="so"><li>Fotografiere das Arbeitsblatt.</li><li>Öffne das Foto, halte den Finger auf den Text und tippe auf „Kopieren“. Bei Android heißt der Knopf in Google Fotos „Lens“ oder „Text kopieren“.</li><li>Füge den Text hier ein.</li></ol>
+        <p class="kl">Google Lens schickt das Bild an Google. Achte darauf, dass kein Name darauf steht.</p>
+        <button class="btn" type="button" id="bZuText">Text einfügen</button>
+      </div>
+      <div id="fAn" hidden>
+        <p>Fotografiere das leere Arbeitsblatt von oben, bei mehreren Seiten jede einzeln.</p>
+        <label class="btn o" for="iFoto" id="lFoto">Foto aufnehmen oder auswählen</label>
+        <input type="file" id="iFoto" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0">
+        <div id="fotos"></div>
+        <div id="fLos" hidden>
+          <div class="fragen"><p><b>Ist noch ein Name zu sehen?</b> Dann ziehe den Rahmen an den Ecken enger. Nur der Ausschnitt im Rahmen wird zum Erkennen an die KI Claude geschickt.</p></div>
+          <div class="row"><button class="btn" type="button" id="bFoto">Aufgaben erkennen</button><button class="btn o" type="button" id="bStopp" hidden>Abbrechen</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="weg-k" id="wText" hidden>
+      <label for="tText">Füge den Text des Arbeitsblatts ein oder tippe ihn ab. Auch eine Liste mit Themen für die Klassenarbeit geht.</label>
+      <textarea id="tText" style="margin-top:8px" spellcheck="false" placeholder="1. Berechne die Nullstellen.
+a) f(x) = x² − 4x + 3
+2. Gib den Scheitelpunkt an.
+f(x) = 2(x − 1)² + 5"></textarea>
+      <div class="row"><button class="btn" type="button" id="bText">Aufgaben erkennen</button><button class="btn o" type="button" id="bBsp">Beispiel ansehen</button></div>
+      <details style="margin-top:10px"><summary class="lk" style="width:fit-content">So kopierst du Text aus einem Foto</summary>
+        <p class="kl">Öffne das Foto auf dem Handy, halte den Finger auf den Text und tippe auf „Kopieren“. Bei Android heißt der Knopf in Google Fotos „Lens“ oder „Text kopieren“. Google Lens schickt das Bild an Google, achte deshalb darauf, dass kein Name darauf steht.</p></details>
+    </div>
+
+    <div class="weg-k li" id="wListe" hidden></div>
+    <div class="msg" id="mScan" role="status"></div>
+  </section>
+
+  <section class="kt" id="erg" aria-labelledby="hErg" hidden>
+    <h2 id="hErg" tabindex="-1">Stimmt das?</h2>
+    <p class="kl" id="ergT"></p>
+    <div id="ergA"></div>
+    <h3 class="lbl" id="lD">Schwierigkeit der Übungsblätter</h3>
+    <div class="seg" id="sD" role="group" aria-labelledby="lD"></div>
+    <div class="row" style="margin-top:16px"><button class="btn" type="button" id="bUeber"></button><button class="btn o" type="button" id="bWeg">Verwerfen</button></div>
+  </section>
+  <section class="kt" id="liste" aria-labelledby="hListe" hidden><h2 id="hListe" tabindex="-1">Das übst du noch</h2><div id="listeA"></div></section>
+
+  <section class="kommt" id="kommt" aria-labelledby="hK">
+    <h2 id="hK">Das kommt noch</h2>
+    <ul class="bald">
+      <li><h3>Foto direkt erkennen <span>in Arbeit</span></h3><p>Du fotografierst das Arbeitsblatt, und die Aufgaben werden gleich aus dem Foto gelesen.</p></li>
+      <li><h3>Lernplan bis zum Termin <span>in Arbeit</span></h3><p>Du trägst den Tag der Klassenarbeit ein und bekommst für jeden Tag bis dahin ein paar Aufgaben.</p></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="fuss" id="fuss"><a href="%START%">Alle Themen</a><a href="%BASE%animationen/">Animationen</a><a href="%BASE%eltern/">Für Eltern</a></footer>
+
+<dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT">Aufgabentyp auswählen</h2><div class="li" id="dlgL"></div><div class="row"><button class="btn" type="button" id="dlgZu">Fertig</button></div></dialog>
+
+<script>
+/*@include themen.js*/
+/*@include shared/core.js*/
+/*@include shared/merken.js*/
+/*@include shared/scannen.js*/
+const VERZ=/*VERZEICHNIS*/;
+</script>
+<script>
+{
+/*@include mein-bereich/gemeinsam.js*/
+/*@include mein-bereich/liste.js*/
+/*@include klassenarbeit/scan.js*/
+if(KI){$('kommt').hidden=$('fuss').hidden=true;$('liste').hidden=false;document.querySelector('.reiter').lastChild.hidden=true;zeigListe()}
+MTC.themeCtl();
+}
+</script>
+</body>
+</html>

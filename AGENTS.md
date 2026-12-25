@@ -6,7 +6,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 
 ## Grundsätze (nicht verhandelbar)
 
-- **Keine Daten, kein Login, kein Tracking.** Es wird nichts gespeichert außer Einstellungen und der Merkliste („Kann ich“, „Noch üben“) im `localStorage` des Geräts.
+- **Keine Daten, kein Login, kein Tracking.** Es wird nichts gespeichert außer Einstellungen, der Merkliste („Kann ich“, „Noch üben“) und den zuletzt geöffneten Blättern, und das nur im `localStorage` des Geräts. Später dürfen dort auch der Termin einer Klassenarbeit und ein Fehlerheft liegen (Paul, 25.12.2026).
 - **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Alle Schriften und Bibliotheken liegen in `docs/`.
 - Statische Seite auf **GitHub Pages** aus dem Ordner `docs/` (Branch `main`).
 - **Schnell laden** (Schüler nutzen oft das Handy): Jede Seite lädt nur, was ihr Thema braucht. Die Startseite kommt ohne KaTeX und ohne Bibliotheken aus; das PDF entsteht ohne Bibliotheken (eigener Code in `src/shared/sheet.js`, die Schriften werden erst beim PDF-Klick eingebettet). Keine großen Bilder oder neuen Bibliotheken ohne Rücksprache; bei Änderungen die Seitengröße (Ausgabe von `node build.js`) im Blick behalten.
@@ -17,7 +17,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | Pfad | Inhalt |
 | --- | --- |
 | `src/themen.js` | **Themenverzeichnis**: Klasse → Bereiche → Themen, Adresse (`slug`), Themen-Kennung (`id`), `fertig`, `version`, `eingefroren` |
-| `src/start/index.html` | Startseite: Klassenauswahl, Themenkacheln, Blatt öffnen (ohne KaTeX) |
+| `src/start/index.html` | Startseite: Thema suchen, Klassenauswahl, Themenkacheln, Blatt öffnen (ohne KaTeX) |
 | `src/themen/<slug>/app.html` | Themenseite: Einstellungen, Blattaufbau, Seitenaufteilung, Hilfe |
 | `src/themen/<slug>/gen.js` | Aufgabengeneratoren, Lösungswege, Blattnummer des Themas (läuft im Browser und in Node) |
 | `src/shared/ui.css` | Gemeinsame Oberfläche (Farben, Hell/Dunkel, Knöpfe, Kopfzeile, Hilfe) |
@@ -38,7 +38,11 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/uebersicht.js` | „Meine Übersicht“ und „Mein Übungsblatt“ (Quadratische Funktionen Klasse 9, Exponentialfunktionen). Die Seite liefert die Bereiche (`ueBereiche`) und, falls vorhanden, den kurzen Test (`ueTest`, sonst `null`); Kernliste und Auswahl stehen in `gen.js` (`REIHENFOLGE`, `UEBERSICHT`) |
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
 | `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Die `anim.js` von Klasse 8 Lineare Funktionen bindet nur die aus `funktionen/` ein; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
-| `src/mein-bereich/` | Reiter „Mein Bereich“: `index.html`, `seite.js` (Ablauf), `worte.js` (Stichwörter je Aufgabentyp), `verzeichnis.js` (alle Aufgabentypen, entsteht beim Bauen aus den Generatoren) |
+| `src/klassenarbeit/` | Reiter „Klassenarbeit“: `index.html`, `scan.js` (einscannen, „Stimmt das?“, übernehmen) |
+| `src/mein-bereich/` | Reiter „Mein Bereich“: `index.html`, `seite.js` (zuletzt geöffnete Blätter), `liste.js` („Das übst du noch“), `gemeinsam.js` und `seite.css` (auch für Klassenarbeit), `worte.js` (Stichwörter je Aufgabentyp), `verzeichnis.js` (alle Aufgabentypen, entsteht beim Bauen aus den Generatoren) |
+| `src/animationen/`, `src/eltern/` | Seite „Animationen“ (`liste.js`: je Animation ein Satz, ein kleines Bild und der Aufgabentyp für „Dazu üben“) und Seite „Für Eltern“ |
+| `src/shared/suche.js` | Themensuche der Startseite (`MTSU`), auch mit Alltagswörtern (`ALLTAG`) und Tippfehlern; `docs/suche.js` lädt erst beim Klick ins Suchfeld |
+| `src/shared/themenseite.js`, `zuletzt.js` | Am Ende jeder Themenseite: merkt sich geöffnete Blätter (`MTL`), öffnet Animationen über `?film=2`, Fußzeile |
 | `src/shared/scannen.js` | Baustein Erkennung (`MTX`): zerlegt den Text eines Arbeitsblatts, ordnet Aufgabentypen zu, prüft die Antwort der KI, macht Blattnummern; geprüft von `test/shared/scannen.js` mit fremden Aufgaben aus `test/daten/` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
 | `src/vorschau/pruefen/` | Prüfbereich für Paul (`index.html`, `seite.js`, je Thema ein Anschluss `<slug>.js`), siehe „Prüfbereich“ |
@@ -222,12 +226,20 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - `?weg=…&typ=E07` oder `&bereich=4` öffnet dort gleich die passenden Aufgaben.
 - `?weg=verstehen`, `?weg=bildschirm` und `?weg=testen` öffnen gleich diesen Bereich, `&verfahren=N`, `U`, `A`, `P` oder `S` wählt dazu das Verfahren.
 
-## Mein Bereich: Arbeitsblatt einscannen (25.12.2026, Paul prüft noch)
+## Drei Reiter (Paul, 25.12.2026)
 
-- Eigener Reiter neben „Übungsblätter“ (`docs/mein-bereich/`), nicht in den einzelnen Themen: Ein Blatt mischt oft Themen, und wer es einscannt, kennt das Thema vielleicht nicht.
-- Ablauf: einscannen → „Stimmt das?“ (Schüler bestätigen immer selbst, Unsicheres ist nicht angekreuzt) → „Das übst du noch“ mit passenden Blättern. Es ist dieselbe Merkliste wie auf den Themenseiten. Themen ohne Merkliste nutzen schon den Namen, den sie später bekommen.
+- Sortiert nach der Frage, mit der jemand kommt: **Übungsblätter** („Ich kenne mein Thema“), **Klassenarbeit** („Ich habe ein Blatt oder schreibe bald eine Arbeit“), **Mein Bereich** („Was übe ich als Nächstes?“). Alles, was jemand einscannt oder markiert, landet in „Mein Bereich“.
+- **Platzhalter „in Arbeit“:** höchstens zwei je Reiter, immer unter dem, was schon geht („Das kommt noch“), ein Satz, kein Datum. Bisher: Foto direkt erkennen, Lernplan bis zum Termin, Heute üben (10 Minuten), Fehlerheft.
+- „Zuletzt geöffnete Blätter“: höchstens acht. Ein Blatt zählt, wenn es über seine Nummer geöffnet, als PDF gespeichert oder 30 Sekunden angesehen wurde, nicht beim Durchklicken der Einstellungen.
+- Jede neue Animation in `src/animationen/liste.js` eintragen, der Test meldet fehlende. Der Link `…/9/quadratische-funktionen/?film=4` öffnet eine Animation direkt, auch als QR-Code.
+- „Für Eltern“ steht unten auf jeder Seite und spricht Eltern mit „Sie“ an. `test/shared/bereiche.js` prüft Reiter, Platzhalter, Suche und Links.
+
+## Klassenarbeit: Arbeitsblatt einscannen (25.12.2026, Paul prüft noch)
+
+- Eigener Reiter, nicht in den einzelnen Themen: Ein Blatt mischt oft Themen, und wer es einscannt, kennt das Thema vielleicht nicht.
+- Ablauf: einscannen → „Stimmt das?“ (Schüler bestätigen immer selbst, Unsicheres ist nicht angekreuzt) → weiter zu „Mein Bereich“, „Das übst du noch“ mit passenden Blättern. Es ist dieselbe Merkliste wie auf den Themenseiten. Themen ohne Merkliste nutzen schon den Namen, den sie später bekommen.
 - Die Website erkennt nur Text, auf dem Gerät und ohne Anfrage nach außen. Fotos direkt erkennen ist dort „in Arbeit“, weil dafür ein Server und ein KI-Anbieter nötig wären.
-- Private Fassung mit Fotoerkennung zum Ausprobieren: `docs/vorschau/mein-bereich/`, private Claude-Seite https://claude.ai/artifact/Mgju3VqNP4kuELaHmFNUXT (slug `a7833774-d613-47ad-9d8d-74dc3b8058da`, Fähigkeit `sample` mit Bildern), nie freigeben. Beim Veröffentlichen eines Themas dessen Kennung in `FERN` (`build.js`) ergänzen.
+- Private Fassung mit Fotoerkennung und Liste auf einer Seite: `docs/vorschau/mein-bereich/`, private Claude-Seite https://claude.ai/artifact/Mgju3VqNP4kuELaHmFNUXT (slug `a7833774-d613-47ad-9d8d-74dc3b8058da`, Fähigkeit `sample` mit Bildern), nie freigeben. Beim Veröffentlichen eines Themas dessen Kennung in `FERN` (`build.js`) ergänzen.
 - Neue Themen erscheinen von allein. Stichwörter in `worte.js` verbessern die Erkennung, Themen ohne Übungsblätter stehen in `FEHLT` (`scannen.js`) und werden dort gestrichen, sobald es sie gibt.
 - Ein gemeinsames Blatt aus mehreren Aufgabentypen gibt es nur bei #6, #8 und #9, sonst ein Blatt je Aufgabentyp.
 
