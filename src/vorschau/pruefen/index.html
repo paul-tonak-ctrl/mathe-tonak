@@ -49,6 +49,8 @@ details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;
 #fertig{display:none;width:100%;background:var(--voll);border-color:var(--voll);color:#fff}
 @media(max-width:899px){.tippt #fertig{display:block}.tippt #knoepfe,.tippt #meld{display:none}}
 #meld:empty{display:none}#meld{font-size:.9rem;color:var(--leise);margin:0 0 6px}
+#fach{display:grid;grid-template-columns:1fr 1fr;gap:6px}#fach button{border:1px solid var(--linie);border-radius:8px}
+.hin{margin:10px 0;color:var(--leise)}.hin.ja{color:var(--ink);background:var(--flaeche);border-left:5px solid var(--blau);border-radius:4px;padding:10px 12px}.hin.ja b{color:var(--blau)}
 .geaendert{color:var(--rot);font-weight:600;margin:6px 0 0}
 label.no{font-weight:600;display:block;margin-top:16px}textarea{width:100%;min-height:92px;padding:10px;border:1px solid var(--linie);border-radius:8px;background:var(--bg);margin-top:6px;resize:vertical}
 .fuss{display:flex;gap:8px;margin-top:10px}.fuss button{flex:1}
@@ -78,6 +80,7 @@ div.gz{display:grid;grid-template-columns:auto auto 1fr;row-gap:.45em;align-item
 <main class="rechts">
   <button type="button" id="zurListe" style="margin-top:12px">Zur Liste</button>
   <div style="margin-top:14px"><h2 id="name" tabindex="-1"></h2><p class="unter" id="wo"></p><p class="geaendert" id="alt" hidden>Die Aufgabe wurde seit deiner Bewertung geändert. Ist es jetzt richtig, tippe auf „Passt“.</p></div>
+  <p class="hin" id="hin"></p>
   <button type="button" id="vorn" aria-pressed="false"></button>
   <div class="wahl drei" id="stufen" role="group" aria-label="Stufe"></div>
   <div class="blatt"><section class="papier"><h3>Aufgabe</h3><div id="aufgabe"></div></section><section class="papier"><h3>Lösung</h3><div class="loes" id="loesung"></div></section></div>
@@ -112,6 +115,7 @@ const THEMEN_PRUEFEN=[];
 /*@include vorschau/pruefen/lineare-funktionen.js*/
 /*@include vorschau/pruefen/trigonometrie.js*/
 /*@include vorschau/pruefen/kurven.js*/
+/*@include vorschau/pruefen/vorpruefung.js*/
 /*@include vorschau/pruefen/seite.js*/
 }
 </script>

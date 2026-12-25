@@ -16,10 +16,10 @@ const types=[
   [1,'D12','Sekantenfolge untersuchen','Der zweite Punkt rückt immer näher an den ersten. Was passiert dabei mit der Steigung?','Setze nicht $h=0$ ein. Dann stünde $0$ im Nenner.'],
   [1,'D16','Ableitung an einer Stelle herleiten',['Schreibe zuerst nur $f(a+h)$ auf. Welche binomische Formel steckt darin?','Welche Zahl steht im Zähler einmal mit Plus und einmal mit Minus?','Multipliziere die beiden kleinen Nenner miteinander. Das ist der gemeinsame Nenner.'],'Vergiss den Nenner $h$ nicht. Er steht in jeder Zeile, bis du gekürzt hast.'],
   [1,'D41','Steigung an einer Stelle berechnen','Welche Funktion gibt die Steigung an?','$f(2)$ ist die Höhe des Graphen bei $x=2$ und nicht seine Steigung.'],
-  [3,'D24','Graph der Ableitung zeichnen',['Gehe am Graphen von $f$ eine Einheit nach rechts. Um wie viel geht es dabei nach oben oder unten?','Beginne beim Scheitelpunkt von $f$. Welche Steigung hat der Graph dort?','Vergleiche die Stellen $-1$ und $1$. Was fällt dir an den beiden Steigungen auf?'],'Übertrage nicht die y-Werte von $f$ nach unten. Auch wenn der Graph von $f$ weit oben liegt, kann seine Steigung $0$ oder negativ sein.'],
+  [3,'D24','Graph der Ableitung zeichnen',["Ist $f$ eine Funktion 1. Grades, dann ist $f'$ nur eine Zahl. Wie sieht der Graph dazu aus?","Ist $f$ eine Funktion 2. Grades, dann ist $f'$ eine Funktion 1. Grades. Wie sieht der Graph von $f'$ also aus?","Ist $f$ eine Funktion 3. Grades, dann ist $f'$ eine Funktion 2. Grades. Wie sieht der Graph von $f'$ also aus?"],'Übertrage nicht die y-Werte von $f$ nach unten. Auch wenn der Graph von $f$ weit oben liegt, kann seine Steigung $0$ oder negativ sein.'],
   [3,'D25','Graph der Ableitung auswählen',['Fahre mit dem Finger auf dem Graphen von $f$ von links bis zur y-Achse. Geht es dabei nach oben oder nach unten?','Lies am Bild ab: Welche y-Werte haben die drei Geraden genau über oder unter dem Scheitelpunkt?','Lies am Bild ab, wo $g$ und $h$ die x-Achse schneiden. Welche Steigung müsste $f$ an diesen Stellen haben?'],'Die Steigung von $f$ ist der y-Wert der Ableitung. Vergleiche sie nicht mit der Steigung der anderen Graphen.'],
   [3,'D26','Steigen und Fallen bestimmen',["Skizziere den Graphen von $f'$. Für welche $x$ liegt er über der x-Achse?",'Die beiden Nullstellen teilen die x-Achse in drei Bereiche. Welche Zahlen liegen in welchem Bereich?','Ein Quadrat ist nie negativ. Welcher Teil des Terms entscheidet also über das Vorzeichen?'],"Es kommt auf das Vorzeichen von $f'$ an, nicht darauf, ob der Graph von $f'$ steigt."],
-  [4,'D63','Tangente aufstellen',"Du brauchst einen Punkt und eine Steigung. $y=f(a)$ ist der y-Wert des Punktes, $m=f'(a)$ ist die Steigung.","Den y-Wert berechnest du mit $f$, die Steigung mit $f'$. Verwechsle die beiden nicht."],
+  [4,'D63','Tangente aufstellen',"Eine Gerade ist durch einen Punkt und ihre Steigung festgelegt. Was davon liefert dir $f$, was liefert dir $f'$?","$f'(a)$ sagt nur, wie steil der Graph ist. Der Punkt selbst liegt auf dem Graphen von $f$."],
   [4,'D65','Waagerechte Tangenten finden',['Stellen sind $x$-Werte. Der Graph ist eine Parabel. In welchem Punkt verläuft sie waagerecht?','Stellen sind $x$-Werte. Eine waagerechte Gerade hat eine Gleichung wie $y=3$, ohne $x$.',"Stellen sind $x$-Werte. Was haben die beiden Summanden von $f'(x)$ gemeinsam?"],"Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus. Die Höhe der Tangente liefert nur $f$."],
   [4,'D66','Stellen mit gegebener Steigung finden',['Stellen sind $x$-Werte. Welche Funktion gibt dir an jeder Stelle die Steigung an?','Stellen sind $x$-Werte. Ein Graph kann an mehreren Stellen dieselbe Steigung haben.','Stellen sind $x$-Werte. Untersuche die beiden Steigungen nacheinander.'],'Die gegebene Steigung ist kein y-Wert von $f$. Mit $f(x)=12$ findest du nicht die Stellen mit der Steigung $12$.'],
   [5,'D48','Ableitungsregel erkennen','Probiere es in Gedanken mit $x=2$: Schreibe auf, was du der Reihe nach rechnest. Womit hörst du auf?','Ein Malzeichen allein reicht nicht. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
@@ -365,14 +365,14 @@ function d63(R,d){
   if(d<2){
     const s=d?-R.int(1,2):R.int(1,4),k=d?[0,nz(R,6),0,1]:[R.pick([0,0,-3,-2,-1,1,2,3]),0,1],l=k.slice(1).map((c,e)=>c*(e+1)),y=an(k,s),m=an(l,s),n=y-m*s;
     if(!m||!y)return null;
-    return {q:kopf+'\n'+S('f(x)='+term(k))+', Stelle '+S('x='+s),sol:[S('y=f('+s+')='+setz(k,s)+'='+y),S(F+term(l)),S("m=f'("+s+')='+setz(l,s)+'='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m]))],
+    return {q:kopf+'\n'+S('f(x)='+term(k))+', Stelle '+S('x='+s),sol:['Idee: '+S('t(x)=mx+n'),S('y=f('+s+')='+setz(k,s)+'='+y),S(F+term(l)),S("m=f'("+s+')='+setz(l,s)+'='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m]))],
       giv:{s},graph:{art:'tangente',k,s:[s],t:[[n,m]],punkt:1}};
   }
   const a=R.int(1,2),s=R.int(1,3),c=s*s*R.int(2,s===1?9:5),y=a*s+c/s,m=a-c/s/s,n=y-m*s;
   if(m>=0||c>24)return null;
   const e=kurz([n,-m]);
   return {q:kopf+' Berechne außerdem, wo die Tangente die x-Achse schneidet.\n'+S('f(x)='+vor(a)+'x+\\dfrac{'+c+'}{x}\\quad (x>0)')+', Stelle '+S('x='+s),
-    sol:[S('y=f('+s+')='+(a>1?a+'\\cdot ':'')+s+'+\\dfrac{'+c+'}{'+s+'}='+y),S(F+a+'-\\dfrac{'+c+'}{x^{2}}'),S("m=f'("+s+')='+a+'-\\dfrac{'+c+'}{'+s+'^2}='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m])),
+    sol:['Idee: '+S('t(x)=mx+n'),S('y=f('+s+')='+(a>1?a+'\\cdot ':'')+s+'+\\dfrac{'+c+'}{'+s+'}='+y),S(F+a+'-\\dfrac{'+c+'}{x^{2}}'),S("m=f'("+s+')='+a+'-\\dfrac{'+c+'}{'+s+'^2}='+m),...geradeAus(s,y,m),S('t(x)='+term([n,m])),
       'Schnittpunkt mit der x-Achse:',S('0='+term([n,m])+STR+'+'+term([0,-m])),...(m===-1?[]:[S(term([0,-m])+'='+n+DURCH(-m))]),`Die Tangente schneidet die x-Achse bei ${S('x='+br(e,1))}.`],
     giv:{s},graph:{art:'tangente',a,c,s:[s],t:[[n,m]],punkt:1}};
 }

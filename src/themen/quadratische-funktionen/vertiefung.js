@@ -31,6 +31,7 @@ function vertiefung(R,typ,l,tr,teil=0){
   const stelle=(a,b)=>M('d=\\frac{'+N(-b)+'}{2\\cdot '+par(a)+'}='+N(-b/(2*a))), einsetzen=(a,b,c,x,name='f')=>M(name+'('+N(x)+')='+(a===1?'':a===-1?'-':N(a)+'\\cdot ')+par(x)+'^2'+(b<0?'-':'+')+(Math.abs(b)===1?'':N(Math.abs(b))+'\\cdot ')+par(x)+addN(c)+'='+N((a*x+b)*x+c));
   // Nullstellen: Rechenwege für Bereich E, je Zeile eine Umformung
   const strich=s=>'\\quad | '+s, weg=v=>(v>0?'-':'+')+N(Math.abs(v)), WZ='\\sqrt{\\phantom{x}}', fuer=(name,L)=>['Für '+M(name)+':',...L];
+  const alles=s=>M(strich((s[0]==='-'?'':'+')+s));   // ganze rechte Seite auf einmal abziehen
   // Aus z = (x − D)² die Lösungen: keine, eine, glatt oder mit Wurzel (mit Taschenrechner auch gerundet)
   const wurzeln=(z,D)=>{
     const q=D?'(x'+addN(-D)+')^2':'x^2',rest='x'+addN(-D);
@@ -450,7 +451,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(l===1)return tab({...out('Bestimme die Funktionsgleichung aus der Wertetabelle.',[a,d,e],'Gleiche Werte bei '+M('x='+N(d-1))+' und '+M('x='+N(d+1))+'. In der Mitte liegt der Scheitelpunkt '+vertex+'.',...sp1),tip:'Suche zwei gleiche $y$-Werte.'},pos?[d-1,d,d+1,d+2,d+3]:[d-3,d-2,d-1,d,d+1]);
       const X=d>0&&d<=2?[-2,-1,0]:[0,1,2],t=X[1]+X[2]>0?1:-1,y1=f(t),y2=f(2*t),C=f(0),pm=t>0?'+':'-';
       return tab({...out('Bestimme die Funktionsgleichung aus der Wertetabelle.',[a,d,e],'Der Scheitelpunkt steht nicht in der Wertetabelle. Setze an:',M('f(x)=ax^2+bx+c'),'Aus '+M('x=0')+': '+M('c='+N(C)),
-        'Aus '+M('x='+N(t))+': '+M(N(y1)+'=a'+pm+'b'+addN(C))+' '+M(strich(weg(C))),M(N(y1-C)+'=a'+pm+'b'),'Aus '+M('x='+N(2*t))+': '+M(N(y2)+'=4a'+pm+'2b'+addN(C))+' '+M(strich(weg(C))),M(N(y2-C)+'=4a'+pm+'2b'),
+        'Aus '+M('x='+N(t))+': '+M(N(y1)+'=a'+pm+'b'+addN(C))+(C?' '+M(strich(weg(C))):''),...C?[M(N(y1-C)+'=a'+pm+'b')]:[],'Aus '+M('x='+N(2*t))+': '+M(N(y2)+'=4a'+pm+'2b'+addN(C))+(C?' '+M(strich(weg(C))):''),...C?[M(N(y2-C)+'=4a'+pm+'2b')]:[],
         'Zweite Gleichung minus zweimal die erste:',M(N(y2-C-2*(y1-C))+'=2a,\\quad a='+N(a)),M(N(y1-C)+'='+N(a)+pm+'b,\\quad b='+N(b)),fun),tip:'Lies bei $x=0$ die Zahl $c$ ab.'},X);
     }
     case 'F08':{
@@ -546,9 +547,9 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(fall===0){const v=sign()*int(1,6);
         return {...out(frage+eq(fx)+'\n'+eq(nf(A,B,C+v),'g'),[],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(fx+'='+nf(A,B,C+v))+' '+ohne,M(lin(B,C)+'='+lin(B,C+v))+' '+minus(B),M(N(C)+'='+N(C+v)),'Das ist nie wahr. Es gibt keinen gemeinsamen Punkt.',
           'Der Graph von '+M('g')+' liegt überall '+M(N(Math.abs(v)))+(Math.abs(v)===1?' Einheit ':' Einheiten ')+(v>0?'über':'unter')+' dem Graphen von '+M('f')+'.'),tip};}
-      const L=B+k,E=C-k*d,Q=B-L;   // Q·x = E − C
-      return {...out(frage+eq(fx)+'\n'+eq(nf(A,L,E),'g'),[[d,h(d)]],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(fx+'='+nf(A,L,E))+' '+ohne,M(lin(B,C)+'='+(L?lin(L,E):N(E)))+(L?' '+minus(L):C?' '+M(strich(weg(C))):''),
-        ...L?[M(lin(Q,C)+'='+N(E))+(C?' '+M(strich(weg(C))):'')]:[],...C?[M(coef(Q)+'x='+N(E-C))+(Q===1?'':' '+M(strich(':'+par(Q))))]:Q===1?[]:[],...Q===1&&C?[]:[M('x='+N(d))],
+      const L=B+k,E=C-k*d,Q=B-L,teile=Q===1?'':' '+M(strich(':'+par(Q)));   // Q·x = E − C
+      return {...out(frage+eq(fx)+'\n'+eq(nf(A,L,E),'g'),[[d,h(d)]],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(fx+'='+nf(A,L,E))+' '+ohne,M(lin(B,C)+'='+(L?lin(L,E):N(E)))+(L?' '+minus(L):C?' '+M(strich(weg(C))):teile),
+        ...L?[M(lin(Q,C)+'='+N(E))+(C?' '+M(strich(weg(C))):teile)]:[],...C?[M(coef(Q)+'x='+N(E-C))+teile]:[],...Q===1?[]:[M('x='+N(d))],
         'Setze '+M('x='+N(d))+' in '+M('f(x)')+' ein:',M('f('+N(d)+')='+wertBei(A,B,C,d)+'='+N(h(d))),M(pt(d,h(d),'S'))),tip};
     }
     case 'G06':{
@@ -565,7 +566,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         L=B+2*Q*u;E=C-Q*p;   // f − g = Q·(x² − 2u·x + p)
       }while(!u||B*G===L*A||!C||!E||Math.abs(L)>12||Math.abs(E)>24||xs.some(x=>Math.abs((A*x+B)*x+C)>20));
       const h=x=>(A*x+B)*x+C,lines=[];pq(Q,B-L,C-E,lines);Object.assign(giv,{A,fall});
-      return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+nf(G,L,E)),'Bringe alles auf eine Seite:',...lines,
+      return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+nf(G,L,E))+' '+alles(nf(-G,-L,-E)),...lines,
         ...xs.length?['Setze in '+M('f(x)')+' ein:',...xs.map(x=>M('f('+N(x)+')='+wertBei(A,B,C,x)+'='+N(h(x)))),...xs.map((x,i)=>M(pt(x,h(x),xs.length>1?'S_'+(i+1):'S')))]:['Es gibt keinen gemeinsamen Punkt.'],
         ...fall===1?['Es gibt nur einen gemeinsamen Punkt. Die Parabeln berühren sich dort.']:[]),tip:'Setze beide Terme gleich und bringe alles auf eine Seite.'};
     }
@@ -581,7 +582,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'\\ge ':'\\le ')+N(t))+'?\n'+normal,[r,s,aussen],'Bestimme zuerst die Stellen mit '+M('f(x)='+N(t))+':',...rueckwaerts(a,d,e,t),'Die Parabel ist nach '+(a>0?'oben':'unten')+' geöffnet. Zwischen den beiden Stellen liegt sie '+(a>0?'unter':'über')+' '+M('y='+N(t))+'.',
           'Die Grenzen gehören dazu, weil auch „gleich“ erlaubt ist:',menge(r,s,aussen,1)),tip:'Bestimme zuerst die Stellen, an denen $f(x)='+N(t)+'$ ist.'};}
       const A=pick([1,-1,2,-2]),m=sign()*int(1,3),n0=sign()*int(1,5),u=d-Math.min(k,4),v=d+Math.min(k,4),B=m-2*A*d,C=n0+A*u*v,aussen=(A>0)===ueber,lines=[];pq(A,B-m,C-n0,lines);Object.assign(giv,{A,m,n:n0,ueber});
-      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+lin(m,n0)),...lines,
+      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+lin(m,n0))+' '+alles(lin(-m,-n0)),...lines,
         'Die Parabel ist nach '+(A>0?'oben':'unten')+' geöffnet. Zwischen den Schnittstellen liegt sie '+(A>0?'unter':'über')+' der Geraden, links und rechts davon '+(A>0?'über':'unter')+' der Geraden.','Gesucht: '+menge(u,v,aussen)),tip:'Wo schneiden sich die beiden Graphen?'};
     }
     case 'H02':{

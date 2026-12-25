@@ -8,11 +8,11 @@ const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Verlauf und Symmetrie','Nullstellen und Vorzeichen','Extrempunkte und Monotonie','Wendepunkte und Krümmung','Graphen von f, f′ und f″','Extremwertaufgaben','Funktionen aus Bedingungen','Funktionenscharen'];
 const AB=20;
 const types=[
-  [3,'C02','Extrempunkte berechnen','An einem Extrempunkt ist die Tangente waagerecht. Welche Stellen kommen dann infrage?',"Den y-Wert berechnest du mit $f$. Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus."],
+  [3,'C02','Extrempunkte berechnen',['An einem Extrempunkt ist die Tangente waagerecht. Welche Stellen kommen dann infrage?',"Ist $f$ eine Funktion 3. Grades, dann ist $f'$ eine Funktion 2. Grades. Wie viele Nullstellen kann $f'$ also höchstens haben?",'An einem Extrempunkt ist die Tangente waagerecht. Welche Stellen kommen dann infrage?'],"Den y-Wert berechnest du mit $f$. Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus."],
   [3,'C01','Monotonie untersuchen','Der Graph kann nur an einer Extremstelle zwischen Steigen und Fallen wechseln. Welche Extremstellen gibt es?','In den Intervallen stehen x-Werte und nicht die y-Werte der Hochpunkte und Tiefpunkte.'],
   [3,'C03','Globale Extrema mit Rand',['Wo liegt der Scheitelpunkt der Parabel, im Intervall oder außerhalb?','Der größte Wert kann innen oder am Rand liegen. Wie viele Stellen kommen insgesamt infrage?','Eine Randstelle gehört nicht zum Intervall. Was bedeutet das für den Wert dort?'],'Der y-Wert eines Hochpunkts ist nicht automatisch der größte Wert im ganzen Intervall.'],
   [3,'C04','Wertemenge bestimmen','Wie tief und wie hoch kommt der Graph?','Der Definitionsbereich besteht aus x-Werten, die Wertemenge aus y-Werten. Verwechsle die beiden nicht.'],
-  [4,'D02','Wendepunkte berechnen','An welcher Stelle wird aus einer Linkskurve eine Rechtskurve oder umgekehrt?',"Die Nullstellen von $f'$ sind mögliche Extremstellen. Für Wendepunkte brauchst du sie nicht."],
+  [4,'D02','Wendepunkte berechnen',['An welcher Stelle wird aus einer Linkskurve eine Rechtskurve oder umgekehrt?',"Ist $f$ eine Funktion 4. Grades, dann ist $f''$ eine Funktion 2. Grades. Wie viele Nullstellen kann $f''$ also höchstens haben?",'An welcher Stelle wird aus einer Linkskurve eine Rechtskurve oder umgekehrt?'],"Die Nullstellen von $f'$ sind mögliche Extremstellen. Für Wendepunkte brauchst du sie nicht."],
   [4,'D03','Sattelpunkte','Ein Sattelpunkt hat zwei besondere Eigenschaften. Welche sind das?','Waagerecht ist die Tangente auch am Hochpunkt und am Tiefpunkt. Das allein beweist noch keinen Sattelpunkt.'],
   [4,'D01','Krümmung untersuchen',["Die Funktion $f$ brauchst du hier nicht. Wo ist $f''$ positiv und wo negativ?",'Stell dir vor, du fährst mit dem Rad von links nach rechts auf dem Graphen. Lenkst du nach links oder nach rechts?','Welche Ableitung sagt dir, ob der Graph steigt? Welche sagt dir, wie er gekrümmt ist?'],'Linksgekrümmt heißt nicht, dass der Graph steigt. Er kann dabei auch fallen.'],
   [4,'D04','Stärkste Änderung im Sachzusammenhang',['Die Funktion $r$ ist schon die Änderungsrate. Wo ist ihr Wert am größten?','Der Graph von $f$ ist dort am steilsten. Welche besonderen Punkte haben diese Eigenschaft?','Welche drei Zeitpunkte kommen für die stärkste Änderung infrage?'],'Die stärkste Änderung ist etwas anderes als der größte Bestand.'],
@@ -346,14 +346,14 @@ function d05(R,d,i){
   if(d<2){
     const a=R.pick([1,1,-1,-1,2,-2]),w=d||i%3?nz(R,2):0,g=nz(R,6),e=R.int(-8,8),k=hoch3(a,w,g,e),[l,m]=alleAbl(k),n=e-g*w;
     if(Math.abs(k[1])>30||Math.abs(k[0])>30)return null;
-    const tang=[...kette("m=f'("+w+')',w?setz(l,w):g,g),...gerade(w,e,g)],graph={art:'punkte',k,p:[[w,e,'W']],t:[[n,g]]};
+    const tang=['Idee: '+S('t(x)=mx+n'),...kette("m=f'("+w+')',w?setz(l,w):g,g),...gerade(w,e,g)],graph={art:'punkte',k,p:[[w,e,'W']],t:[[n,g]]};
     if(!d)return {q:`Der Graph von $f$ hat den Wendepunkt ${pkt('W',w,e)}. Berechne die Gleichung der Tangente $t$ in diesem Punkt.\n`+gl('f',k),sol:[gl("f'",l),...tang],graph};
     return {q:'Berechne den Wendepunkt des Graphen von $f$ und gib seine Art an. Stelle dann die Gleichung der Wendetangente $t$ auf. Das ist die Tangente im Wendepunkt.\n'+gl('f',k),
-      sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...[w-1,w+1].flatMap(x=>zeichen(F2,m,x)),wSatz(w,-a),...wert('f',k,w),`Wendepunkt: ${pkt('W',w,e)}`,'Steigung im Wendepunkt:',...tang],graph};
+      sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...[w-1,w+1].flatMap(x=>zeichen(F2,m,x)),wSatz(w,-a),...wert('f',k,w),`Wendepunkt: ${pkt('W',w,e)}`,...tang],graph};
   }
   const p=i%4===3?2:1,a=R.sign()*(p===2?.25:R.pick([1,2,.5])),z=R.pick(p===2?[.5,1,2]:[.5,1,2,3]),h=8*a*p**3*z,c=h-3*a*p**4,k=[c,0,-6*a*p*p,0,a],[l,m]=alleAbl(k),y=an(k,p),g=8*a*p**3,F=z*Math.abs(h);
   return {q:'Berechne die Gleichungen der beiden Wendetangenten. Zusammen mit der x-Achse begrenzen sie ein Dreieck. Berechne seinen Flächeninhalt.\n'+gl('f',k),
-    sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...[-p-1,0,p+1].flatMap(x=>zeichen(F2,m,x)),wSatz(-p,a),wSatz(p,-a),...wert('f',k,-p),...kette("m=f'("+-p+')',setz(l,-p),zt(g)),...gerade(-p,y,g).map(s=>s.replace('t(x)','t_1(x)')),
+    sol:[gl("f'",l),gl(F2,m),...null0(F2,m),...[-p-1,0,p+1].flatMap(x=>zeichen(F2,m,x)),wSatz(-p,a),wSatz(p,-a),...wert('f',k,-p),'Idee: '+S('t(x)=mx+n'),...kette("m=f'("+-p+')',setz(l,-p),zt(g)),...gerade(-p,y,g).map(s=>s.replace('t(x)','t_1(x)')),
       'In $f(x)$ kommen nur gerade Exponenten vor. Der Graph ist also symmetrisch zur y-Achse, die zweite Tangente auch.',S('t_2(x)='+term([h,-g])),'Schnittpunkte mit der x-Achse:',...loese([h,g]).z.map(s=>s.replace('x=','x_1=')),`Wegen der Symmetrie ist ${S('x_2='+zt(z))}.`,
       'Grundseite: '+S(zt(z)+'-('+zt(-z)+')='+zt(2*z))+' Längeneinheiten',`Beide Tangenten schneiden die y-Achse bei ${S(zt(h))}. Die Höhe ist ${S(zt(Math.abs(h)))}.`,...kette('A','\\frac{1}{2}\\cdot '+zt(2*z)+'\\cdot '+zt(Math.abs(h)),zt(F)),`Der Flächeninhalt beträgt ${S(zt(F))} Flächeneinheiten.`],
     graph:{art:'punkte',k,p:[[-p,y,'W'],[p,y,'W']],t:[[h,g],[h,-g]],ex:[[0,h],[z,0],[-z,0]]}};

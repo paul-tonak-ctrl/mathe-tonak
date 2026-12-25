@@ -49,10 +49,10 @@ return function vertiefung(R,typ,l,tr){
     }
     case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':{
       const B=typ==='D09'?m:typ==='D08'&&b>1?2:b, original=M(term(n,B)), shift=typ==='D08'?Math.sign(c)*j:0;
-      const A=typ==='D06'?n*c:typ==='D08'?n*B**shift:n, C=typ==='D07'?c:0;
+      const s=c===1?2:c,A=typ==='D06'?n*s:typ==='D08'?n*B**shift:n, C=typ==='D07'?c:0;
       const base=typ==='D09'?1/m:typ==='D10'?B**(j+1):B;
-      const instruction={D06:'Multipliziere alle Funktionswerte mit '+num(c)+'. Beschreibe die Wirkung.',D07:'Verschiebe um '+k+' nach '+(c>0?'oben':'unten')+'. Gib auch die Asymptote an.',D08:'Ersetze x durch '+M('x'+sign(shift))+'. Schreibe die Verschiebung als Faktor.',D09:'Spiegle an der y-Achse. Gib die neue Basis an.',D10:'Ersetze x durch '+M((j+1)+'x')+'. Bestimme Basis und horizontale Streckung.'}[typ];
-      const step={D06:(c<0?'Spiegelung an der x-Achse. ':'')+'Faktor der Streckung: '+k+'.',D07:'Asymptote '+M('y='+C),D08:M(power(B,'x'+sign(shift))+'='+power(B,shift)+mul+power(B,'x')),D09:M(power(m,'-x')+'=(\\frac1{'+m+'})^x'),D10:M('b='+power(B,j+1)+'='+N(base))+', Streckfaktor '+M('\\frac1{'+(j+1)+'}')}[typ];
+      const instruction={D06:'Multipliziere alle Funktionswerte mit '+num(s)+'. Beschreibe die Wirkung.',D07:'Verschiebe um '+k+' nach '+(c>0?'oben':'unten')+'. Gib auch die Asymptote an.',D08:'Ersetze x durch '+M('x'+sign(shift))+'. Schreibe die Verschiebung als Faktor.',D09:'Spiegle an der y-Achse. Gib die neue Basis an.',D10:'Ersetze x durch '+M((j+1)+'x')+'. Bestimme Basis und horizontale Streckung.'}[typ];
+      const step={D06:(s<0?'Der Graph wird an der x-Achse gespiegelt. ':'')+(s===-1?'Gestreckt wird er nicht.':(s<0?'Er':'Der Graph')+' wird in y-Richtung mit dem Faktor '+num(Math.abs(s))+' gestreckt.'),D07:'Asymptote '+M('y='+C),D08:M(power(B,'x'+sign(shift))+'='+power(B,shift)+mul+power(B,'x')),D09:M(power(m,'-x')+'=(\\frac1{'+m+'})^x'),D10:M('b='+power(B,j+1)+'='+N(base))+', Streckfaktor '+M('\\frac1{'+(j+1)+'}')}[typ];
       return out(original+'. '+instruction,[A,base,C],step,typ==='D09'?M('g(x)='+lead(n)+'(\\frac1{'+m+'})^x'):M(term(A,base,C).replace('f(','g(')));
     }
     case 'D12':return out('Mit welchem Faktor ändert sich der Funktionswert in '+(j+k)+' Schritten? Weise ihn allgemein nach.\n'+F,b**(j+k),M('\\frac{f(x+'+(j+k)+')}{f(x)}=\\frac{'+power(b,'x+'+(j+k))+'}{'+power(b,'x')+'}'),M('='+power(b,j+k)));
@@ -63,7 +63,7 @@ return function vertiefung(R,typ,l,tr){
       if(typ==='E05')return out(q+'Er ist nicht verschoben. Liegt auch '+point(j+1,v,'R')+' darauf?',v===f(j+1),...lines(a,f(1)),F,val(j+1),v===f(j+1)?'Ja.':'Nein.');
       const known=typ==='E07';
       return out(q+(known?'Die Basis ist '+num(b):'Die Asymptote ist '+M('y='+C))+'. Bestimme die Funktionsgleichung.',[a,b,C],
-        ...known?[M('a+c='+N(y)),M(N(b)+'a+c='+N(Y)),M(N(b-1)+'a='+N(Y-y)),M('a='+a+',\\ c='+C)]:['Verschiebung abziehen: '+num(a)+' und '+num(f(1))+'.',...lines(a,f(1))],M(term(a,b,C)));
+        ...known?[M('a+c='+N(y)),M(N(b)+'a+c='+N(Y)),...b===2?[]:[M(N(b-1)+'a='+N(Y-y))],M('a='+a+',\\ c='+C)]:['Verschiebung abziehen: '+num(a)+' und '+num(f(1))+'.',...lines(a,f(1))],M(term(a,b,C)));
     }
     case 'E08':return out(F+' beschreibt den Bestand nach '+M('x')+' Stunden. Die Zeit soll erst '+j+' h später ab null gezählt werden. Gib den neuen Term an.',[f(j),b],val(j),'Der Faktor bleibt '+num(b)+'.',M(term(f(j),b).replace('f(','g(')));
     case 'F06':{
@@ -77,7 +77,8 @@ return function vertiefung(R,typ,l,tr){
     }
     case 'F11':{
       const div=l===1||l===2&&c<0;
-      return out('Vereinfache zu einer Potenz.\n'+M(power(m,'x'+sign(c))+(div?' : ':mul)+power(m,'x+'+j)),div?[0,c-j]:[2,c+j],M('x'+sign(c)+(div?'-':'+')+'(x+'+j+')='+ (div?N(c-j):'2x'+sign(c+j))),M(power(m,div?c-j:'2x'+sign(c+j))));
+      const s=div&&c===j?-c:c;   // gleiche Exponenten ergäben nur die Zahl 1
+      return out('Vereinfache zu einer Potenz.\n'+M(power(m,'x'+sign(s))+(div?' : ':mul)+power(m,'x+'+j)),div?[0,s-j]:[2,s+j],M('x'+sign(s)+(div?'-':'+')+'(x+'+j+')='+ (div?N(s-j):'2x'+sign(s+j))),M(power(m,div?s-j:'2x'+sign(s+j))));
     }
     case 'F12':return out('Löse durch Ausklammern.\n'+M(power(m,'x+'+j)+'+'+power(m,'x')+'='+(w+1)*u),z,M(power(m,'x')+'('+w+'+1)='+(w+1)*u),M(power(m,'x')+'='+u),M('x='+z));
     case 'F13':{
@@ -86,13 +87,15 @@ return function vertiefung(R,typ,l,tr){
     }
     case 'F14':case 'G10':{
       const t=typ==='G10',B=l===2?1.5:2,D=B*2,T=n*2**z;
-      return out(t?'Zwei Bestände werden nach '+M('x')+' Tagen durch diese Funktionen beschrieben:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'.\nNach wie vielen Tagen sind sie gleich groß? Wie groß sind sie dann?':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,M('('+ratio(D,B)+')^x='+ratio(T,n)),M('2^x='+2**z),M('x='+log(2,2**z)+'='+z)+(t?' Tage':''),...t?[M('f('+z+')='+N(n*D**z))]:[]);
+      return out(t?'Zwei Bestände werden nach '+M('x')+' Tagen durch diese Funktionen beschrieben:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'.\nNach wie vielen Tagen sind sie gleich groß? Wie groß sind sie dann?':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,M('('+ratio(D,B)+')^x='+ratio(T,n)),M('2^x='+2**z),M('x='+log(2,2**z)+'='+z),...t?[M('f('+z+')='+n+mul+power(D,z)+'='+N(n*D**z)),'Nach '+z+(z===1?' Tag':' Tagen')+' sind beide Bestände gleich groß.']:[]);
     }
     case 'G03':case 'G06':{
       const B=c>0?2:.5,T=typ==='G06'?period:n,rate=100*(B**(1/T)-1);
       const stoff=B<1,q=stoff?'Die Halbwertszeit eines Stoffs beträgt '+T+' h. ':'Die Verdopplungszeit einer Bakterienkultur beträgt '+T+' h. ';
       if(typ==='G03')return out(q+'Zu Beginn sind es '+A+' mg. Stelle die Funktionsgleichung für die Menge nach '+M('x')+' Stunden auf. Berechne dann die Menge nach '+j*T+' Stunden.',[A,T,B,A*B**j],M('f(x)='+A+mul+power(B,'x/'+T)),M('f('+j*T+')='+A+mul+power(B,j)+'='+N(A*B**j))+' mg');
-      return out(q+'Um wie viel Prozent '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'?',rate,M('b^{'+T+'}='+N(B)),M('b='+power(B,'1/'+T)),(tr?calc('100(b-1)',rate):M('100('+power(B,'1/'+T)+'-1)'))+' %');
+      const w='\\sqrt'+(T===2?'':'['+T+']')+'{'+N(B)+'}',b1=B**(1/T),g=v=>N(Math.round(v*1e4)/1e4);
+      if(!tr)return out(q+'Mit welchem Wachstumsfaktor '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Schreibe ihn als Wurzel.',rate,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w));
+      return out(q+'Um wie viel Prozent '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Runde auf zwei Nachkommastellen.',rate,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w+'\\approx '+g(b1)),M(g(b1)+'-1='+g(b1-1)),(stoff?'Die Menge nimmt':'Die Kultur wächst')+' pro Stunde um rund '+pct(Math.round(Math.abs(rate)*100)/100)+(stoff?' ab.':'.'));
     }
     case 'G04':case 'G05':{
       const up=typ==='G04',target=up?2:.5,dauer=tr?k:n;
@@ -126,7 +129,7 @@ return function vertiefung(R,typ,l,tr){
     }
     case 'G12':{
       const x=l+1,B=c>0?2:.5,t=c>0?x:-x,C=int(-1,5),slope=(2**x-1)/t;
-      return grid(out('Lies alle Schnittpunkte ab und prüfe sie.\n'+M(term(1,B,C))+'\n'+M('g(x)='+ratio(2**x-1,t)+'x'+sign(1+C)),[[0,1+C],[t,2**x+C]],M('f(0)=g(0)='+(1+C)),M('f('+t+')=g('+t+')='+(2**x+C)),point(0,1+C,'S_1')+', '+point(t,2**x+C,'S_2')),[['exp',1,B,C],['line',slope,1+C]],[[0,1+C],[t,2**x+C]],{maxY:14});
+      return grid(out('Lies alle Schnittpunkte ab und prüfe sie.\n'+M(term(1,B,C))+'\n'+M('g(x)='+(t<0?'-':'')+(x===1?'':ratio(2**x-1,x))+'x'+sign(1+C)),[[0,1+C],[t,2**x+C]],M('f(0)=g(0)='+(1+C)),M('f('+t+')=g('+t+')='+(2**x+C)),point(0,1+C,'S_1')+', '+point(t,2**x+C,'S_2')),[['exp',1,B,C],['line',slope,1+C]],[[0,1+C],[t,2**x+C]],{maxY:14});
     }
     case 'H01':case 'H03':{
       const C=l?c:0;

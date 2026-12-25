@@ -20,7 +20,7 @@ const types=[
   [1,'A3','Eine Gleichung oder ein System','Ein Paar ist eine Lösung, wenn die Gleichung nach dem Einsetzen stimmt.','Eine einzelne Gleichung hat viele Lösungen. Das System verlangt, dass beide stimmen.'],
   [2,'B1','Grafisch lösen','Wähle für den zweiten Punkt eine Stelle, an der $y$ eine ganze Zahl ist.','Bei negativer Steigung geht es nach rechts und nach unten. Eine Gleichung wie $x=2$ ergibt eine senkrechte Gerade.'],
   [2,'B2','Gleichungen am Graphen ablesen','Suche auf jeder Geraden zwei Punkte, die genau auf dem Gitter liegen.','Verwechsle Steigung und y-Achsenabschnitt nicht.'],
-  [2,'B3','Anzahl der Lösungen begründen','Stehen beide Gleichungen in der Form $y=mx+n$? Forme sonst zuerst um.','Dass man im Bild keinen Schnittpunkt sieht, heißt nicht, dass es keinen gibt.'],
+  [2,'B3','Anzahl der Lösungen begründen','Stehen beide Gleichungen in der Form $y=mx+n$? Forme sonst zuerst um.','Verschiedene y-Achsenabschnitte bedeuten nicht „keine Lösung“. Bei verschiedenen Steigungen schneiden sich die Geraden trotzdem.'],
   [3,'C1','Gleichsetzungsverfahren','Auf den linken Seiten steht dasselbe. Also sind auch die rechten Seiten gleich.','Eine Zahl allein ist noch keine Lösung. Die Lösung ist ein Paar $(x|y)$.'],
   [3,'C2','Einsetzungsverfahren','Suche die Gleichung, in der eine Variable allein steht oder leicht allein zu stellen ist.','Steht vor der Klammer ein Minus, ändern sich beim Auflösen alle Vorzeichen in der Klammer.'],
   [3,'C3','Additionsverfahren','Schreibe die Gleichungen so untereinander, dass $x$ unter $x$ und $y$ unter $y$ steht.','Beim Vervielfachen musst du auch die rechte Seite malnehmen.'],

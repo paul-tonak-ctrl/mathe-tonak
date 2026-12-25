@@ -265,7 +265,8 @@ function check(t,d){
       if(z.startsWith('$=')){assert.ok(links,'Rechenkette ohne Anfang: '+z);return '$'+links+z.slice(1)}
       const l=z.match(/^\$(m|f'\([^x)]+\))=/)?.[1];if(l){assert.notEqual(l,vor,'linke Seite wiederholt: '+z);links=l}vor=l||'';return z})};
   }
-  if(t.typ==='D63')assert.ok(/^\$y=f\(/.test(t.sol[0])&&/^\$m=f'\(/.test(t.sol[2]),'y= und m= vorne');
+  if(t.typ==='D63')assert.ok(t.sol[0]==='Idee: $t(x)=mx+n$'&&/^\$y=f\(/.test(t.sol[1])&&/^\$m=f'\(/.test(t.sol[3]),'zuerst die Idee, dann y= und m=');
+  t={...t,sol:t.sol.filter(z=>!z.startsWith('Idee: '))};
   const F={},{giv}=t;let n=giv.n;
   for(const z of formeln(t.q)){const m=z.match(/^([fg])\(x\)=(.*)$/);if(m&&!F[m[1]])F[m[1]]=x=>wert(m[2],x,n)}
   if(t.typ==='D35'&&d===2){                                 // n aus der Bedingung selbst suchen

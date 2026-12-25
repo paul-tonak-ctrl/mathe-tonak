@@ -457,7 +457,7 @@ function check(t,quad){
     case 'C09':return table.xs.forEach((x,i)=>eq(v[0]*v[1]**x,table.ys[i]));
     case 'C10':return eq(v,[m**giv.x,giv.x**m]);
     case 'C11':return eq(v,table.ys.every((y,i)=>y*table.xs[i]===table.ys[0]));
-    case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':return [-1,0,1].forEach(x=>eq(v[0]*v[1]**x+v[2],({D06:c*n*b**x,D07:n*b**x+c,D08:n*(b>1?2:b)**(x+Math.sign(c)*j),D09:n*m**(-x),D10:n*b**((j+1)*x)})[typ]));
+    case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':return [-1,0,1].forEach(x=>eq(v[0]*v[1]**x+v[2],({D06:(c===1?2:c)*n*b**x,D07:n*b**x+c,D08:n*(b>1?2:b)**(x+Math.sign(c)*j),D09:n*m**(-x),D10:n*b**((j+1)*x)})[typ]));
     case 'D12':return eq(v,F(j+k+1)/F(1));
     case 'E03':return eq(a*v**j,F(j));
     case 'E05':return eq(v,c>0);
@@ -466,7 +466,7 @@ function check(t,quad){
     case 'F06':return eq(m**v,l===1||l===2&&c<0?u/m**j:u*m**j);
     case 'F07':return eq((m*m)**(v+c),u*u);
     case 'F09':case 'F10':return typ==='F10'&&c<0?eq(v,null):eq(n*m**v,n*u);
-    case 'F11':return [0,1].forEach(x=>eq(v[0]*x+v[1],x+c+(l===1||l===2&&c<0?-1:1)*(x+j)));
+    case 'F11':return [0,1].forEach(x=>eq(v[0]*x+v[1],x+(c===j&&l===1?-c:c)+(l===1||l===2&&c<0?-1:1)*(x+j)));
     case 'F12':return eq(m**(v+j)+m**v,(m**j+1)*u);
     case 'F13':{eq(l,2);const w=l===2&&c<0?-1:1;eq(v.length,w>0?2:1);return v.forEach(x=>eq(m**(2*x)-(u+w)*m**x+u*w,0))}
     case 'F14':case 'G10':{const t=typ==='G10'?v[0]:v,B=l===2?1.5:2;eq(n*(2*B)**t,n*2**z*B**t);if(typ==='G10')eq(v[1],n*(2*B)**t);return}

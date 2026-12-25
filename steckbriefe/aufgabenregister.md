@@ -50,7 +50,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | C05 | Definitions- und Wertebereich bestimmen | Umgesetzt | Eigenschaften → Definitions- und Wertebereich |
 | C06 | Größten oder kleinsten Funktionswert bestimmen | Umgesetzt | Eigenschaften → Extremwert |
 | C07 | Extremwerte auf einem Intervall prüfen | Umgesetzt · B | Eigenschaften → Extrema im Intervall |
-| C08 | y-Achsenschnittpunkt berechnen | Umgesetzt | Eigenschaften → Schnitt mit der y-Achse |
+| C08 | y-Achsenschnittpunkt berechnen | Umgesetzt | Eigenschaften → Schnittpunkt mit der y-Achse |
 | C09 | Stellen zu einem vorgegebenen Wert finden | Umgesetzt | Nullstellen → Stellen zu einem Funktionswert |
 | C10 | Eigenschaften zu einem Steckbrief verbinden | Umgesetzt | Eigenschaften → Eigenschaften verbinden |
 | D01 | Koeffizienten der allgemeinen Form bestimmen | Umgesetzt · B | Gleichung aufstellen → Koeffizienten bestimmen |
@@ -168,7 +168,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | D01 | Monotonie aus a und b bestimmen | Umgesetzt | Eigenschaften → Monotonie |
 | D02 | Definitions- und Wertemenge angeben | Umgesetzt | Eigenschaften → Definitions- und Wertemenge |
 | D03 | Asymptote und Grenzverhalten beschreiben | Umgesetzt | Eigenschaften → Asymptote und Grenzverhalten |
-| D04 | Schnittpunkt mit der y-Achse | Umgesetzt | Eigenschaften → Schnitt mit der y-Achse |
+| D04 | Schnittpunkt mit der y-Achse | Umgesetzt | Eigenschaften → Schnittpunkt mit der y-Achse |
 | D05 | Existenz einer Nullstelle begründen | Umgesetzt | Eigenschaften → Existiert eine Nullstelle? |
 | D06 | Graph in y-Richtung strecken oder spiegeln | Umgesetzt · B | Eigenschaften → In y-Richtung strecken oder spiegeln |
 | D07 | Graph in y-Richtung verschieben | Umgesetzt · B | Eigenschaften → Nach oben oder unten verschieben |
@@ -201,10 +201,10 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | F14 | Unterschiedliche Basen mit variablen Exponenten | Umgesetzt · B | Gleichungen lösen → Verschiedene Basen |
 | G01 | Verdopplungs- oder Halbwertszeit ablesen | Umgesetzt | Ziel durch Probieren → Verdopplungszeit und Halbwertszeit ablesen |
 | G02 | Mit ganzen Verdopplungen oder Halbierungen rechnen | Umgesetzt | Ziel durch Probieren → Mehrmals verdoppeln oder halbieren |
-| G03 | Modell aus einer Verdopplungs- oder Halbwertszeit | Umgesetzt · B | Bestände und Raten → Modell aus der Periodendauer |
+| G03 | Modell aus einer Verdopplungs- oder Halbwertszeit | Umgesetzt · B | Bestände und Raten → Funktion aus der Verdopplungszeit |
 | G04 | Verdopplungszeit aus der Rate | Umgesetzt · B | Logarithmus → Verdopplungszeit berechnen |
 | G05 | Halbwertszeit aus der Verlustrate | Umgesetzt · B | Logarithmus → Halbwertszeit berechnen |
-| G06 | Rate aus Verdopplungs- oder Halbwertszeit | Umgesetzt · B | Bestände und Raten → Rate aus der Periodendauer |
+| G06 | Rate aus Verdopplungs- oder Halbwertszeit | Umgesetzt · B | Bestände und Raten → Änderung pro Stunde berechnen |
 | G07 | Zeit bis zu einem Zielbestand bestimmen | Umgesetzt | Gleichungen lösen → Zeit bis zum Ziel |
 | G08 | Alter aus einem Restanteil erschließen | Umgesetzt · B | Logarithmus → Alter aus Restanteil |
 | G09 | Ersten ganzen Schritt über oder unter einer Schwelle finden | Umgesetzt | Ziel durch Probieren → Ziel zum ersten Mal erreicht |
@@ -221,7 +221,7 @@ Für alte Aufgaben die vollständige Nummer mit #8 oder #6 eingeben. Sechs Stell
 | I01 | Messwerte mit ungleichen Zeitabständen prüfen | Umgesetzt · B | Tabellen und Graphen → Ungleiche Zeitabstände |
 | I02 | Bestand und Zuwachsfolge unterscheiden | Umgesetzt · B | Bestände und Raten → Bestand und Zuwachs |
 | I03 | Näherungsweise exponentielle Messreihe erkennen | Umgesetzt · B | Tabellen und Graphen → Messreihe beurteilen |
-| I04 | Prognose mit unabhängigen Messwerten prüfen | Umgesetzt · B | Bestände und Raten → Prognose überprüfen |
+| I04 | Prognose mit unabhängigen Messwerten prüfen | Umgesetzt · B | Bestände und Raten → Vorhersage und Messwert vergleichen |
 | I05 | Grenzen einer Prognose beurteilen | Umgesetzt · B | Bestände und Raten → Grenzen einer Prognose |
 | I06 | Mehrphasige Entwicklung verketten | Umgesetzt · B | Bestände und Raten → Mehrphasige Entwicklung |
 | I07 | Einmalige Zugabe oder Entnahme einbauen | Teilweise | I06 verknüpft zwei prozentuale Phasen. Ein fester Betrag am Übergang fehlt. |

@@ -27,7 +27,8 @@ const geaendert=(t,y,d)=>{const e=daten[key(t,y,d)];return !!(e?.urteil&&e.spur!
 const stand=(t,y,d)=>daten[key(t,y,d)]?.urteil||'offen';
 /* Zwei Bereiche (Paul, 22.12.2026): „neu“ = noch nie angesehen, „alt“ = schon bewertet, auch wenn bisher nur eine Notiz da ist.
    Zuerst kommen nur die neuen. Geänderte Aufgaben sieht Paul erst danach unter „Schon bewertet“ wieder. */
-let fach='zuerst';
+/* fach: 'hin' = Genau ansehen (vorpruefung.js), 'zuerst' = Zuerst prüfen, 'neu' = Noch offen, 'alt' = Schon bewertet */
+let fach='hin';
 /* „Zuerst prüfen“ (Paul, 23.12.2026): je Thema fünf verschiedene Typen. Ihr Feedback wird danach auf die übrigen übertragen. */
 const zuerst=(t,y)=>daten[key(t,y,'alle')]?.zuerst??t.zuerst.includes(y.id);
 const GELTUNG=[['aufgabe','Nur diese Aufgabe'],['thema','Ähnliche im Thema'],['alle','Alle Themen']],gewaehlt={};
@@ -69,26 +70,28 @@ const F=['fThema','fBereich','fStand','fKern'];
 function treffer(t,y){
   const s=fach==='alt'?$('fStand').value:'',k=$('fKern').value,b=$('fBereich').value;
   if(b&&y.bereich!==b||k&&!!+k!==!!y.kern||s==='notiz'&&!notizZu(t,y)||fach==='zuerst'&&!zuerst(t,y))return [];
+  if(fach==='hin')return stufen(y).filter(d=>hinsehen(t,y,d));
   return stufen(y).filter(d=>(fach==='zuerst'||gesehen(t,y,d)===(fach==='alt'))&&(!s||s==='notiz'||(s==='neu'?nochmal(t,y,d):stand(t,y,d)===s)));
 }
 /* Unter „Zuerst prüfen“ kommen die geänderten Stufen, sobald dort alles einmal angesehen ist */
 const offene=t=>{
   const l=t.typen.flatMap(y=>treffer(t,y).map(d=>({typ:y,d}))),neu=l.filter(x=>!gesehen(t,x.typ,x.d));
-  return fach==='neu'||fach==='zuerst'&&neu.length?neu:l.filter(x=>nochmal(t,x.typ,x.d));
+  return fach==='neu'||fach==='zuerst'&&neu.length?neu:fach==='hin'?l.filter(x=>unfertig(t,x.typ,x.d)):l.filter(x=>nochmal(t,x.typ,x.d));
 };
 function liste(){
   const t=lage.thema,alle=t.typen.flatMap(y=>stufen(y).map(d=>[y,d])),n=alle.filter(([y,d])=>gesehen(t,y,d)).length,wieder=alle.filter(([y,d])=>nochmal(t,y,d)).length;
   if(bereit)$('stand').textContent=`${n} von ${alle.length} Stufen einmal bewertet`;
   $('balken').style.width=100*n/alle.length+'%';
   const vorn=alle.filter(([y,d])=>zuerst(t,y)&&!gesehen(t,y,d)).length;
-  $('fach').innerHTML=[['zuerst','Zuerst prüfen',vorn],['neu','Noch offen',alle.length-n],['alt','Schon bewertet',n]].map(([f,s,z])=>`<button type="button" data-f="${f}" aria-pressed="${f===fach}">${s}${bereit?` (${z})`:''}</button>`).join('');
+  const hin=alle.filter(([y,d])=>hinsehen(t,y,d)&&unfertig(t,y,d)).length;
+  $('fach').innerHTML=[['hin','Genau ansehen',hin],['zuerst','Zuerst prüfen',vorn],['neu','Noch offen',alle.length-n],['alt','Schon bewertet',n]].map(([f,s,z])=>`<button type="button" data-f="${f}" aria-pressed="${f===fach}">${s}${bereit?` (${z})`:''}</button>`).join('');
   $('lStand').hidden=fach!=='alt';
-  $('los').disabled=!bereit;$('los').textContent=fach==='neu'||fach==='zuerst'&&vorn?'Nächste neue Aufgabe':`Geänderte noch einmal ansehen${bereit?` (${fach==='alt'?wieder:offene(t).length})`:''}`;
+  $('los').disabled=!bereit;$('los').textContent=fach==='hin'?`Genau ansehen${bereit?` (${hin})`:''}`:fach==='neu'||fach==='zuerst'&&vorn?'Nächste neue Aufgabe':`Geänderte noch einmal ansehen${bereit?` (${fach==='alt'?wieder:offene(t).length})`:''}`;
   let h='',b='';
   for(const y of t.typen){
     const ds=treffer(t,y);if(!ds.length)continue;
     if(y.bereich!==b)h+=`<h3>${esc(b=y.bereich)}</h3>`;
-    h+=`<button type="button" class="z" data-id="${esc(y.id)}" aria-current="${y===lage.typ}"><span>${esc(y.name)}<small>${esc(y.id)}${art(y)}${notizZu(t,y)?' · mit Notiz':''}</small></span><span class="st">${ds.map(d=>{
+    h+=`<button type="button" class="z" data-id="${esc(y.id)}" aria-current="${y===lage.typ}"><span>${esc(y.name)}<small>${esc(y.id)}${art(y)}${notizZu(t,y)?' · mit Notiz':''}${stufen(y).some(d=>hinsehen(t,y,d))?' · <b>genau ansehen</b>':''}</small></span><span class="st">${ds.map(d=>{
       const s=stand(t,y,d),neu=nochmal(t,y,d),w=`${STUFEN[d]}: ${WORT[s]||(neu?'nur Notiz':s)}${geaendert(t,y,d)?', seitdem geändert':''}`;
       return `<i class="${s}${neu?' neu':''}" role="img" aria-label="${w}" title="${w}">${s==='gut'?'✓':s==='ueber'?'!':STUFEN[d][0]}</i>`}).join('')}</span></button>`;
   }
@@ -102,6 +105,12 @@ function beispiel(){
   $('aufgabe').innerHTML=x.aufgabe;$('loesung').innerHTML=x.loesung;
   $('dSkizze').hidden=!x.skizze;$('skizze').innerHTML=x.skizze;
   $('kasten').innerHTML=x.kasten.map(s=>`<li>${s}</li>`).join('');$('tipp').innerHTML=x.tipp;$('achtung').innerHTML=x.achtung;
+}
+/* Ergebnis der Vorprüfung über der Aufgabe */
+function hinweis(){
+  const {thema:t,typ:y,d}=lage,h=hinsehen(t,y,d),i=stufen(y).find(i=>hinsehen(t,y,i));
+  $('hin').className='hin'+(h?' ja':'');
+  $('hin').innerHTML=h?`<b>Hier genau hinsehen:</b> ${esc(h)}`:'Vorgeprüft, '+STUFEN[d]+' ist unauffällig.'+(i===undefined?'':` Genau hinsehen bei ${STUFEN[i]}.`);
 }
 function urteilZeigen(){
   const {thema:t,typ:y,d,alle}=lage,e=daten[hier()],a=daten[key(t,y,'alle')]?.notiz,u=alle?(stufen(y).every(i=>stand(t,y,i)===stand(t,y,stufen(y)[0]))?stand(t,y,stufen(y)[0]):''):stand(t,y,d);
@@ -127,7 +136,7 @@ function zeige(neu){
   const y=lage.typ;
   $('name').textContent=y.name;$('wo').textContent=`${y.id} · ${y.bereich}${art(y)}`;
   $('tr').setAttribute('aria-pressed',lage.tr);$('tr').hidden=!!lage.thema.ohneTr;
-  beispiel();urteilZeigen();liste();
+  beispiel();hinweis();urteilZeigen();liste();
 }
 /* Adresse einer Aufgabe: im ersten Thema wie bisher #a02, sonst mit Thema davor, #exponential-a02 */
 const adresse=(t,y)=>'#'+(t===THEMEN_PRUEFEN[0]?'':t.slug+'-')+y.id.toLowerCase();
@@ -144,7 +153,7 @@ function zurListe(){notizFertig();document.body.classList.remove('zeigt-typ');if
 /* Reihenfolge: alle Stufen eines Typs, dann der nächste Typ der gefilterten Liste */
 function reihe(){const t=lage.thema;return t.typen.flatMap(y=>{const m=treffer(t,y);return stufen(y).filter(d=>m.includes(d)||y===lage.typ&&d===lage.d||fach!=='zuerst'&&geradeBewertet.has(key(t,y,d))).map(d=>({typ:y,d}))})}
 const gefiltert=()=>$('fBereich').value||$('fKern').value||fach==='alt'&&$('fStand').value;
-const schluss=()=>fach==='zuerst'&&!gefiltert()?'Geschafft. Sag Claude jetzt „Arbeite die Liste ab“, damit dein Feedback in die übrigen Aufgaben kommt.':gefiltert()?'In dieser Auswahl ist nichts mehr offen.':fach==='neu'?'Geschafft, du hast alle Aufgaben einmal bewertet. Geänderte findest du unter „Schon bewertet“.':'Es gibt keine geänderten Aufgaben mehr.';
+const schluss=()=>fach==='hin'&&!gefiltert()?'Geschafft. Alle markierten Aufgaben sind angesehen.':fach==='zuerst'&&!gefiltert()?'Geschafft. Sag Claude jetzt „Arbeite die Liste ab“, damit dein Feedback in die übrigen Aufgaben kommt.':gefiltert()?'In dieser Auswahl ist nichts mehr offen.':fach==='neu'?'Geschafft, du hast alle Aufgaben einmal bewertet. Geänderte findest du unter „Schon bewertet“.':'Es gibt keine geänderten Aufgaben mehr.';
 /* Ist ein Thema durch und kein Filter gesetzt, geht es im nächsten Thema weiter */
 function naechstesThema(){
   if(gefiltert()||fach==='zuerst')return false;
@@ -154,7 +163,7 @@ function naechstesThema(){
 }
 function schritt(r,offen){
   if(offen){   // erst die übrigen Stufen desselben Typs, auch wenn sie schon einmal bewertet und seitdem geändert sind
-    const s=stufen(lage.typ),d=[...s.filter(i=>i>lage.d),...s.filter(i=>i<lage.d)].find(i=>unfertig(lage.thema,lage.typ,i));
+    const s=stufen(lage.typ),d=[...s.filter(i=>i>lage.d),...s.filter(i=>i<lage.d)].find(i=>unfertig(lage.thema,lage.typ,i)&&(fach!=='hin'||hinsehen(lage.thema,lage.typ,i)));
     if(d!==undefined){oeffne({typ:lage.typ,d});return true}
   }
   const l=reihe(),i=l.findIndex(x=>x.typ===lage.typ&&x.d===lage.d);
@@ -207,7 +216,7 @@ $('fach').onclick=e=>{const b=e.target.closest('button');if(!b)return;notizFerti
 $('frisch').onclick=()=>{lage.zufall=zufall();beispiel()};
 $('tr').onclick=()=>zeige({tr:!lage.tr,zufall:lage.zufall});
 $('stufen').onclick=e=>{const b=e.target.closest('button');if(b)zeige({d:+b.dataset.d})};
-$('liste').onclick=e=>{const b=e.target.closest('.z');if(b){$('meld').textContent='';const y=lage.thema.typen.find(y=>y.id===b.dataset.id);const m=treffer(lage.thema,y);oeffne({typ:y,d:(fach==='zuerst'?m.find(d=>unfertig(lage.thema,y,d)):undefined)??m[0]??0})}};
+$('liste').onclick=e=>{const b=e.target.closest('.z');if(b){$('meld').textContent='';const y=lage.thema.typen.find(y=>y.id===b.dataset.id);const m=treffer(lage.thema,y);oeffne({typ:y,d:(fach==='zuerst'||fach==='hin'?m.find(d=>unfertig(lage.thema,y,d)):undefined)??m[0]??0})}};
 $('zurListe').onclick=zurListe;
 function bereiche(){$('fBereich').innerHTML='<option value="">Alle</option>'+[...new Set(lage.thema.typen.map(y=>y.bereich))].map(b=>`<option>${esc(b)}</option>`).join('');$('lKern').hidden=lage.thema.typen.every(y=>y.kern===undefined)}
 $('fThema').innerHTML=THEMEN_PRUEFEN.map((t,i)=>`<option value="${i}">${esc(t.titel)}</option>`).join('');
@@ -219,7 +228,7 @@ function geladen(neu){
   const erst=!bereit,alt=daten;daten=neu;bereit=true;$('notiz').disabled=false;
   for(const [k,e] of Object.entries(entwuerfe()))if(!daten[k]||e.am>daten[k].am){daten[k]=e;if(erst||!laeuft[k])sichere(k)}else entwurf(k);
   for(const k in alt)if(laeuft[k])daten[k]=alt[k];
-  if(erst&&!offene(lage.thema).length)fach='neu';
+  for(const f of ['zuerst','neu'])if(erst&&!offene(lage.thema).length)fach=f;
   const p=erst&&!document.body.classList.contains('zeigt-typ')&&offene(lage.thema)[0];
   if(p)zeige(p);else{liste();urteilZeigen()}
 }

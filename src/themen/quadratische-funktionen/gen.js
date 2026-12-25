@@ -29,12 +29,12 @@ add(3,'A09','Punktprobe','Welche Koordinate des Punktes gehört zu $x$?','Vergle
 add(1,'A10','Wertetabelle einer Parabel','Welche Stellen liegen gleich weit vom Scheitelpunkt entfernt?','Berechne die Werte auf einer Seite und nutze die Spiegelung.','Die Mitte der Wertetabelle ist nicht immer $x=0$. Sie hängt vom Scheitelpunkt ab.');
 add(2,'B01','Nach oben oder unten','Vergleiche die Zahlen außerhalb des Quadrats.','Ziehe die alte Höhe von der neuen ab.','Auch zwei negative Höhen können einen positiven Unterschied haben.');
 add(2,'B02','Nach links oder rechts','Wo liegt der neue Scheitelpunkt?','Setze die Klammer gleich null. Die Lösung ist der $x$-Wert des Scheitelpunkts.','$(x-3)^2$ ist etwas anderes als $x^2-3$.');
-add(2,'B03','Öffnung und Breite','Vergleiche zuerst die Beträge der Faktoren.','Der größere Betrag macht die Parabel schmaler. Dann prüfe die Vorzeichen.','$-3$ ist kleiner als $1$. Trotzdem ist die Parabel mit $a=-3$ schmaler als die mit $a=1$.');
-add(2,'B05','Veränderungen beschreiben','Beginne bei der Normalparabel.','Betrachte zuerst den Faktor und dann die beiden Verschiebungen.','Eine spätere Spiegelung ändert auch die Höhe.');
-add(2,'B06','Vom Text zur Funktionsgleichung','Wo liegt der neue Scheitelpunkt?','Setze den Faktor und die Verschiebung in $a(x-d)^2+e$ ein.','Bei abschließender Spiegelung wechselt auch das Vorzeichen von $e$.');
+add(2,'B03','Öffnung und Breite','Welche Zahl steht bei jeder Funktion vor dem Quadrat?','Der größere Betrag macht die Parabel schmaler. Dann prüfe die Vorzeichen.','$-3$ ist kleiner als $1$. Trotzdem ist die Parabel mit $a=-3$ schmaler als die mit $a=1$.');
+add(2,'B05','Veränderungen beschreiben','Beginne bei der Normalparabel.','Betrachte zuerst den Faktor und dann die beiden Verschiebungen.','Ein Minus vor der Klammer verschiebt nichts nach unten. Es dreht die Öffnung um.');
+add(2,'B06','Vom Text zur Funktionsgleichung','Wo liegt der neue Scheitelpunkt?','Setze den Faktor und die Verschiebung in $a(x-d)^2+e$ ein.','Auch hinter der Klammer zählt das Vorzeichen: $3$ nach unten heißt $-3$.');
 add(3,'B07','Scheitelpunkt und Symmetrieachse','Setze den Inhalt der Klammer null.','Lies die Höhe ab und schreibe $S(d|e)$ und $x=d$ auf.','Die Zahl hinter der Klammer behält ihr Vorzeichen.');
 add(1,'B09','Mit Wertetabelle zeichnen','An welcher Stelle wird die Klammer null?','Wähle Stellen links und rechts davon, setze ein und zeichne die Punkte.','Die Stellen liegen um den Scheitelpunkt herum, nicht immer um $x=0$.');
-add(1,'C01','Kennpunkte ablesen','Prüfe die Skala beider Achsen.','Lies den Scheitelpunkt und die Schnitte mit den Achsen ab.','Ein Punkt kann mehrere Rollen haben.');
+add(1,'C01','Kennpunkte ablesen','Wie viele Kästchen sind auf jeder Achse eine Einheit?','Lies den Scheitelpunkt und die Schnitte mit den Achsen ab.','Liegt der Scheitelpunkt auf einer Achse, zählt er doppelt: Er ist dann auch der Schnittpunkt mit dieser Achse.');
 add(3,'C02','Spiegelpunkt','Wie weit liegt der Punkt von der Symmetrieachse entfernt?','Gehe genauso weit auf die andere Seite. Die Höhe bleibt gleich.','Ein Punkt auf der Symmetrieachse bleibt fest.');
 add(3,'C03','Symmetrieachse aus zwei Punkten','Was haben die beiden Punkte gemeinsam?','Bilde den Mittelwert der beiden verschiedenen x-Koordinaten.','Die Höhe des Scheitelpunkts ist dadurch noch nicht festgelegt.');
 add(5,'F01','Normalbreite ablesen','An welchem Punkt wechselt die Parabel die Richtung?','Prüfe die Öffnung und setze $a=1$ oder $a=-1$ ein.','Achte auf halbe Einheiten.');
@@ -42,20 +42,20 @@ add(5,'F06','Gleichung aus dem Graphen','Suche den Scheitelpunkt und einen zweit
 add(3,'C04','Monotonie','Ist die Parabel nach oben oder nach unten geöffnet?','Lies die Parabel von links nach rechts und beschränke die Intervalle auf $D$.','Gib die Bereiche mit $x$-Werten an, nicht mit $y$-Werten.');
 add(3,'C05','Definitions- und Wertebereich','Gibt es einen höchsten oder einen tiefsten Punkt?','Bestimme die erreichbaren Höhen am Scheitelpunkt und an den Rändern.','Ein offener Randpunkt gehört nicht zum Intervall.');
 add(3,'C06','Extremwert','Ist die Parabel nach oben oder nach unten geöffnet?','Das Vorzeichen vor dem Quadrat entscheidet über Maximum oder Minimum.','Eine Parabel hat entweder ein Minimum oder ein Maximum, nie beides.');
-add(3,'C08','Schnitt mit der y-Achse','Welche x-Koordinate hat jeder Punkt auf der y-Achse?','Prüfe, ob null erlaubt ist. Berechne dann $f(0)$.','Der Schnitt mit der y-Achse ist im Allgemeinen keine Nullstelle.');
-add(4,'C09','Stellen zu einem Funktionswert','Stellen sind $x$-Werte. Setze den gegebenen Wert für $f(x)$ ein und löse nach $x$ auf.','Forme zur normierten Gleichung um und verwende die pq-Formel.','Oft gibt es zwei Stellen. Gib dann beide an.');
+add(3,'C08','Schnittpunkt mit der y-Achse','Welche x-Koordinate hat jeder Punkt auf der y-Achse?','Prüfe, ob null erlaubt ist. Berechne dann $f(0)$.','Verwechsle ihn nicht mit einer Nullstelle: Dort ist $y=0$ und nicht $x=0$.');
+add(4,'C09','Stellen zu einem Funktionswert','Stellen sind $x$-Werte. Welchen Wert soll $f(x)$ dort haben?','Forme zur normierten Gleichung um und verwende die pq-Formel.','Oft gibt es zwei Stellen. Gib dann beide an.');
 add(3,'C10','Eigenschaften verbinden','Was kannst du ablesen, ohne zu rechnen?','Gib den Scheitelpunkt, die Symmetrieachse und die Öffnung an. Berechne dann die Schnittpunkte mit den Achsen, soweit verlangt.','Schreibe bei der Symmetrieachse $x=3$ und nicht nur $3$.');
 add(5,'D02','Ausmultiplizieren','Welche binomische Formel passt zur Klammer?','Verteile den Vorfaktor auf alle Glieder und fasse zusammen.','Vergiss das gemischte Glied nicht.');
 add(4,'E01','Anzahl der Nullstellen','Wie oft trifft die Parabel die x-Achse?','Prüfe dann, ob die Parabel nach oben oder nach unten geöffnet ist.','Berührt die Parabel die x-Achse nur, ist das eine Nullstelle.');
 add(4,'E02','Nullstellen prüfen','Welchen Wert hat die Funktion an einer Nullstelle?','Vergleiche das Ergebnis mit null und kontrolliere gegebenenfalls die zweite Stelle.','Gerundete Zahlen können einen kleinen Rest lassen.');
-add(4,'E07','pq-Formel','Bringe alles auf eine Seite.','Teile durch den Faktor vor $x^2$ und setze $p$ und $q$ mit Vorzeichen ein.','Bei $-\\frac p2$ dreht sich das Vorzeichen um: Zu $p=-6$ gehört $-\\frac p2=3$.');
+add(4,'E07','pq-Formel','Steht vor $x^2$ eine andere Zahl als $1$?','Teile durch den Faktor vor $x^2$ und setze $p$ und $q$ mit Vorzeichen ein.','Bei $-\\frac p2$ dreht sich das Vorzeichen um: Zu $p=-6$ gehört $-\\frac p2=3$.');
 add(4,'E13','Grafisch lösen','Auf welcher Achse findest du die gesuchte Höhe?','Lies die Stellen unter den Schnittpunkten ab.','Gesucht sind die x-Koordinaten.');
-add(5,'F02','Faktor aus einem Punkt','Welcher Buchstabe ist unbekannt?','Teile die Höhe durch das Quadrat der Stelle, sofern diese nicht null ist.','Bei $x=0$ musst du die Bedingung gesondert prüfen.');
+add(5,'F02','Faktor aus einem Punkt','Welcher Buchstabe ist unbekannt?','Teile die Höhe durch das Quadrat der Stelle, sofern diese nicht null ist.','Quadriere nur die eingesetzte Zahl, nicht $a$: $a\\cdot 3^2=9a$.');
 add(5,'F05','Scheitelpunkt und Punkt','Welcher der beiden Punkte ist der Scheitelpunkt?','Setze dann den weiteren Punkt ein und löse nach $a$ auf.','Ziehe zuerst die Höhe des Scheitelpunkts ab.');
-add(6,'G01','Schnitte ablesen','Welche Steigung und welchen y-Achsenabschnitt hat die Gerade?','Lies an jedem Schnittpunkt $x$ und $y$ ab.','Berücksichtige die Skalierung.');
+add(6,'G01','Schnitte ablesen','Welche Steigung und welchen y-Achsenabschnitt hat die Gerade?','Lies an jedem Schnittpunkt $x$ und $y$ ab.','Ein Kästchen ist nicht immer eine Einheit. Schau auf die Zahlen an den Achsen.');
 add(6,'G02','Gemeinsamer Punkt','Was muss für einen gemeinsamen Punkt gelten?','Vergleiche beide Ergebnisse mit der angegebenen Höhe.','Es reicht nicht, dass beide Ergebnisse gleich sind. Sie müssen auch der $y$-Wert von $P$ sein.');
-add(6,'G03','Gerade und Parabel','Was haben beide Graphen an einem Schnittpunkt gemeinsam?','Löse die Gleichung und setze die Lösungen in die Gerade ein.','Berechne die Höhe vor dem Runden.');
-add(6,'G04','Lage der Geraden','Welche Gleichung liefert dir die gemeinsamen Punkte?','Setze beide Terme gleich und löse die Gleichung. Am Bild kannst du die Punkte zählen.','Ein Bild zeigt nur einen Ausschnitt. Manchmal gibt es zwei gemeinsame Punkte, obwohl du nur einen siehst: Der zweite liegt außerhalb des Bildes oder ganz dicht am ersten. Sicher bist du erst, wenn du rechnest.');
+add(6,'G03','Gerade und Parabel','Was haben beide Graphen an einem Schnittpunkt gemeinsam?','Löse die Gleichung und setze die Lösungen in die Gerade ein.','Die $x$-Werte allein sind noch keine Schnittpunkte. Gib immer Punkte mit $x$ und $y$ an.');
+add(6,'G04','Lage der Geraden','Welche Gleichung liefert dir die gemeinsamen Punkte?','Setze beide Terme gleich und löse die Gleichung. Am Bild kannst du die Punkte zählen.','Verwechsle die Namen nicht: Die Sekante schneidet, die Tangente berührt, die Passante geht vorbei.');
 add(5,'H03','Brückenbogen aufstellen','Markiere Mitte und beide Enden.','Setze den Scheitelpunkt und einen Endpunkt in die Scheitelpunktform ein.','Prüfe am Ende, ob das Vorzeichen von $a$ zur Öffnung passt.');
 add(3,'H05','Höhe am Bogen','Wo ist der Ursprung?','Rechne den Abstand in eine x-Koordinate um und setze sie ein.','Die Entfernung vom Rand ist nicht der Abstand zur Mitte.');
 add(3,'H08','Höchster Punkt','Welcher Punkt einer nach unten geöffneten Parabel liegt am höchsten?','Bestimme Zeitpunkt und Höhe. Für den Höhengewinn ziehst du die Anfangshöhe ab.','Verwechsle Sekunden und Meter nicht.');
@@ -72,9 +72,9 @@ add(1,"B11","Graphen und Gleichungen zuordnen","Vergleiche die Öffnung.","Besti
 add(2,'B12','Parabel verschieben','Welche Zahlen in der Gleichung gehören zum Scheitelpunkt?','Setze seine neuen Koordinaten in die Scheitelpunktform ein.','Eine Verschiebung nach links macht $d$ kleiner, eine nach rechts größer.',0);
 add(2,'B13','Achsenspiegelung','Welche Koordinate wechselt das Vorzeichen?','An der x-Achse wechselt der Funktionswert das Vorzeichen, an der y-Achse die Stelle.','Das Vorzeichen in der Klammer ist nicht das Vorzeichen von $d$.',0);
 add(3,'C07','Extrema im Intervall','Wo hat die Parabel ihren Scheitelpunkt?','Vergleiche die Randwerte und gegebenenfalls den Wert am Scheitelpunkt.','Nenne auch die zugehörigen Stellen. Das sind die $x$-Werte.');
-add(5,'D01','Koeffizienten bestimmen','Ordne nach fallenden Potenzen.','Lies in $ax^2+bx+c$ die Faktoren mit Vorzeichen ab.','Schreibe nur die Zahl auf, nicht das $x$ dahinter.');
+add(5,'D01','Koeffizienten bestimmen','In welcher Reihenfolge stehen die Glieder?','Lies in $ax^2+bx+c$ die Faktoren mit Vorzeichen ab.','Schreibe nur die Zahl auf, nicht das $x$ dahinter.');
 add(5,'D03','Quadratische Ergänzung','Welche Zahl steht vor $x^2$?','Halbiere den Faktor vor $x$ in der Klammer. Addiere und subtrahiere sein Quadrat.','Klammerst du eine negative Zahl aus, ändert sich auch das Vorzeichen vor $x$.',3);
-add(3,'D04','Scheitelpunkt aus Koeffizienten','Welche Zahlen sind $a$, $b$ und $c$?','Berechne $d=-b/(2a)$ und setze d in den Term ein.','Der konstante Summand ist der y-Achsenabschnitt.',3);
+add(3,'D04','Scheitelpunkt aus Koeffizienten','Welche Zahlen sind $a$, $b$ und $c$?','Berechne $d=-b/(2a)$ und setze d in den Term ein.','Ist $b$ negativ, wird $-b$ positiv: Aus $b=-6$ wird $+6$.',3);
 add(2,"D05","Einfluss von b und c","Welche Zahlen sind bei $f$ und $g$ gleich, welche sind verschieden?","Vergleiche die Schnittpunkte mit der y-Achse und die Symmetrieachsen $x=\\frac{-b}{2a}$.","Haben beide Funktionen das gleiche $a$, hängt die Lage der Symmetrieachse nur von $b$ ab. Die Zahl $c$ ändert daran nichts.");
 add(5,"D06","Gleichwertige Terme","Bringe alle Terme in dieselbe Form.","Löse die Klammern auf und vergleiche alle drei Koeffizienten.","Ein übereinstimmender Punkt reicht nicht.");
 add(5,'D07','Umformungsfehler finden','Prüfe das Quadrat der Klammer.','Vergleiche die konstante Zahl vor und nach dem Umformen.','Steht ein Minus vor der Klammer, dreht sich auch das Vorzeichen der ergänzten Zahl um.',3);
@@ -86,7 +86,7 @@ add(4,"E06","Satz vom Nullprodukt","Ist das Produkt gleich null?","Setze jeden F
 add(4,'E09','Nullstellen durch Ergänzen','Normiere die Gleichung.','Ergänze auf beiden Seiten das Quadrat des halben linearen Koeffizienten.','Erst halbieren, dann quadrieren, nicht umgekehrt.',3);
 add(4,'E10','Anzahl per pq-Formel','Welche Zahl steht vor $x^2$?','Prüfe das Vorzeichen von $(p/2)^2-q$ in der pq-Formel.','Ist $q$ negativ, wird aus $-q$ ein Plus.');
 add(4,"E12","Lösungsweg auswählen","Sieh dir den Term an, bevor du Klammern auflöst.","Suche ein Produkt, ein einzelnes Quadrat oder einen gemeinsamen Faktor. Sonst hilft die pq-Formel.","Begründe den kürzesten Weg.");
-add(4,"E14","Nullstelle eingrenzen","Beginne mit zwei benachbarten ganzen Zahlen.","Teste feinere Schritte und suche einen Vorzeichenwechsel.","Beide Grenzen müssen auf derselben Seite der Symmetrieachse liegen.");
+add(4,"E14","Nullstelle eingrenzen","Beginne mit zwei benachbarten ganzen Zahlen.","Teste feinere Schritte und suche einen Vorzeichenwechsel.","Vergleiche immer die Quadrate mit der Zahl: $6$ liegt nicht zwischen $5$ und $6$, aber $30$ liegt zwischen $5^2$ und $6^2$.");
 add(4,'E15','Linearfaktorform','Welche Klammer wird an der Nullstelle null?','Bilde zu jeder Nullstelle r die Klammer $(x-r)$.','Zur Nullstelle $-2$ gehört $(x+2)$ und nicht $(x-2)$.',5);
 add(5,'F03','Vertikale Verschiebung','Welcher Buchstabe ist unbekannt?','Ziehe den Wert des quadratischen Teils vom gegebenen Funktionswert ab.','Setze die Stelle mit Vorzeichen ein.');
 add(5,'F04','Horizontale Verschiebung','Welcher Buchstabe ist unbekannt?','Isoliere das Quadrat und löse nach d auf.','In der Klammer steht ein Minus vor $d$. Achte darauf beim Umstellen.');
@@ -436,7 +436,7 @@ function task(R,typ,l,tr,k=0,v1=false){
     case 'C08': {
       if(base)a=sign();
       const exclude=advanced&&k%2===1;
-      q=eq(base?expanded():advanced?coef(a)+'(x'+addN(-d)+')(x'+addN(-d)+')'+addN(e):term())+(exclude?', '+M('D=(0;\\infty)'):'')+'\nBestimme den Schnitt mit der y-Achse.';
+      q=eq(base?expanded():advanced?coef(a)+'(x'+addN(-d)+')(x'+addN(-d)+')'+addN(e):term())+(exclude?', '+M('D=(0;\\infty)'):'')+'\nBestimme den '+(v1?'Schnitt':'Schnittpunkt')+' mit der y-Achse.';
       sol=exclude?[M('0\\notin D'),'Kein Schnittpunkt.']:[M(value(0)),M(pt(0,f(0),Y))];
       extra={exclude};ans={y:exclude?null:f(0)};break;
     }
@@ -445,7 +445,7 @@ function task(R,typ,l,tr,k=0,v1=false){
       const h=Math.sqrt(-e/a),xs=[d-h,d+h];
       q=(base?v1?'Lies ab. ':'Lies am Graphen ab. ':eq(advanced?expanded():term())+'\n')+(v1?'Gib S, Achse und Öffnung an.'+(base?'':' Ergänze Achsenschnitte und Wertebereich.'):'Gib den Scheitelpunkt '+M('S')+', die Symmetrieachse und die Öffnung an.'+(base?'':' Berechne den Schnittpunkt mit der y-Achse und die Nullstellen. Gib den Wertebereich an.'));
       if(base)pic([[d,e]]);
-      if(advanced)sol.push(M('d=-\\frac{'+N(-2*a*d)+'}{2\\cdot '+par(a)+'}='+N(d)),M('f('+N(d)+')='+N(e)));
+      if(advanced)sol.push(M('d=-\\frac{'+N(-2*a*d)+'}{2\\cdot '+par(a)+'}='+N(d)),v1?M('f('+N(d)+')='+N(e)):'Setze die Stelle ein: '+M('f('+N(d)+')='+(a<0?'-':'')+par(d)+'^2'+(d?(-a*d<0?'-':'+')+'2\\cdot '+par(d):'')+addN(f(0))+'='+N(e)));
       sol.push(...v1?[M(S()+',\\quad x='+N(d)),form(a)]:['Scheitelpunkt: '+M(S()),'Symmetrieachse: '+M('x='+N(d)),'Öffnung: '+form(a)]);ans={d,e,a};
       if(!base){
         const W=M('W='+(a>0?'['+N(e)+';\\infty)':'(-\\infty;'+N(e)+']'));
@@ -651,11 +651,11 @@ function task(R,typ,l,tr,k=0,v1=false){
     }
     default:throw Error('Aufgabentyp '+typ);
   }
-  return {typ,l,q,sol,giv:{a,d,e,...extra},ans,graph,table,show};
+  return {typ,l,q,sol,giv:{a,d,e,...extra},ans,graph,table,show,...!v1&&advanced&&typ==='B09'?{tip:'Lies $a$, $b$ und $c$ mit ihren Vorzeichen ab. Welche beiden brauchst du für die Stelle des Scheitelpunkts?'}:{}};
 }
 
 // Überschriften auf Blättern der Version 1
-const NAME1={A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mit Tabelle zeichnen',B06:'Vom Text zum Term',B07:'Scheitelpunkt und Achse',C03:'Achse aus zwei Punkten'};
+const NAME1={C08:'Schnitt mit der y-Achse',A04:'Tabelle der Normalparabel',A10:'Tabelle einer Parabel',B09:'Mit Tabelle zeichnen',B06:'Vom Text zum Term',B07:'Scheitelpunkt und Achse',C03:'Achse aus zwei Punkten'};
 // Aus der Auswahl genommen (Paul, 22.12.2026). Generator und Blattnummern bleiben gültig, deshalb hier nicht löschen.
 for(const id of ['A07'])byId[id].aus=true;
 const allTypes=types;

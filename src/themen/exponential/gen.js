@@ -17,11 +17,11 @@ add(1,'A01','Absolute und relative Änderung','Welche Zahl war zuerst da?','Zieh
 add(1,'A02','Von Prozent zum Wachstumsfaktor','Zu Beginn sind es $100\\,\\%$. Wie viel Prozent sind es nach der Änderung?','Addiere die Zunahme oder ziehe den Verlust ab. Teile durch 100.','Bei $30\\,\\%$ weniger ist $b=0{,}7$ und nicht $0{,}3$. Der Wachstumsfaktor sagt, wie viel danach noch da ist.');
 add(1,'A03','Vom Wachstumsfaktor zur Rate','Vergleiche den Wachstumsfaktor mit 1.','Ziehe 1 ab und multipliziere mit 100.','Unter 1 sagt der Wachstumsfaktor, wie viel bleibt. Er sagt nicht, wie viel verschwindet.');
 add(1,'A04','„Um“ oder „auf“?','Probiere es mit 100 Einheiten.','Bei „um“ berechnest du die Änderung. Bei „auf“ kennst du den Zielanteil.','Achte auf die Bezugsgröße.');
-add(1,'A05','Wachstum im Text erkennen','Was bleibt von Schritt zu Schritt gleich?','Ein fester Betrag führt zu einer Geraden. Ein fester Anteil des aktuellen Wertes führt zu einer Exponentialfunktion.','Prozent vom Anfangswert können einen festen Betrag bedeuten.');
+add(1,'A05','Wachstum im Text erkennen','Was bleibt von Schritt zu Schritt gleich?','Ein fester Betrag führt zu einer Geraden. Ein fester Anteil des aktuellen Wertes führt zu einer Exponentialfunktion.','Ein Prozentzeichen im Text heißt noch nicht, dass es exponentiell ist.');
 add(1,'A06','Tabellen untersuchen','Um wie viel ändert sich der $y$-Wert von Stelle zu Stelle?','Prüfe bei gleichen Schritten die Differenzen und Quotienten.','Werden die Zahlen größer, ist das noch kein Beweis für exponentielles Wachstum.');
 add(1,'A07','Wachstumsfaktor nachweisen','Welcher Wert ist der Startwert?','Berechne jeden Wert mit einer Potenz. Vergleiche dann mit den Angaben.','Runde erst für den Vergleich.');
-add(1,'A08','Vom Folgeschritt zum Term','Markiere den Startindex.','Jeder Schritt multipliziert den letzten Wert mit b. Zähle die Schritte ab dem Start.','Der Start selbst ist noch kein Schritt.');
-add(1,'A09','Gesamte Änderung','Mit welcher Zahl multiplizierst du den Bestand jedes Jahr?','Bilde die Potenz und vergleiche den gesamten Wachstumsfaktor mit 1.','Runde den Wachstumsfaktor nicht schon nach dem ersten Jahr.');
+add(1,'A08','Vom Folgeschritt zum Term','Bei welcher Runde beginnt die Zählung?','Jeder Schritt multipliziert den letzten Wert mit b. Zähle die Schritte ab dem Start.','Der Start selbst ist noch kein Schritt.');
+add(1,'A09','Gesamte Änderung','Mit welcher Zahl multiplizierst du den Bestand jedes Jahr?','Bilde die Potenz und vergleiche den gesamten Wachstumsfaktor mit 1.','Addiere die Prozentsätze nicht: Zweimal $10\\,\\%$ mehr sind zusammen $21\\,\\%$ und nicht $20\\,\\%$.');
 add(1,'A10','Fehler finden','Prüfe die Zeilen der Reihe nach.','Berechne den zweiten Zuwachs aus dem neuen Bestand.','Markiere nur den ersten Fehler.');
 add(2,'B01','Tabellenlücken','Suche zwei bekannte Werte.','Vorwärts mit b multiplizieren, rückwärts durch b teilen.','Beachte die Anzahl der Schritte.');
 add(2,'B02','Wachstumsmodell aufstellen','Zu welchem Jahr gehört $x=0$?','Ermittle Startwert und Faktor. Bilde den Term und gib die Zeiteinheit an.','Setze für $x$ nie die Jahreszahl ein, sondern die Zeit, die seit dem Anfang vergangen ist.');
@@ -36,7 +36,7 @@ add(2,'B10','Zeiteinheit wechseln','Welcher der beiden Zeiträume ist länger?',
 add(3,'C03','Einzelne Punkte zeichnen','Welche Zeitpunkte sind möglich?','Trage die Wertepaare der Tabelle einzeln ein.','Vergiss den Startwert nicht. Er gehört zu $x=0$.');
 add(3,'C04','Wertefolge prüfen','Welcher Wert gehört zu $x=0$?','Prüfe danach am zweiten Schritt, ob der Faktor gleich bleibt.','Zwei übereinstimmende Punkte reichen hier nicht.');
 add(3,'C05','Zeit und Bestand ablesen','Ist in der Aufgabe ein $x$-Wert oder ein $y$-Wert gegeben?','Gehe zum Punkt und von dort zur anderen Achse.','Ein Kästchen steht an der y-Achse oft für mehr als $1$. Sieh dir zuerst die Zahlen an der Achse an.');
-add(3,'E01','Term aus der Tabelle','Um welchen Wachstumsfaktor ändern sich die Werte von Stelle zu Stelle?','Bestimme b durch Division und rechne zu x gleich null zurück.','Auch bei fallenden Werten rechnest du $y_2$ durch $y_1$. Dann liegt $b$ unter $1$.');
+add(3,'E01','Term aus der Tabelle','Um welchen Wachstumsfaktor ändern sich die Werte von Stelle zu Stelle?','Bestimme b durch Division und rechne zu x gleich null zurück.','Liegen zwei $x$-Werte um $2$ auseinander, ist der Quotient $b^2$ und nicht $b$.');
 add(3,'E02','Term aus dem Graphen','Welche Koordinaten haben die beiden markierten Punkte?','Bestimme den Faktor pro Schritt und den Wert an der y-Achse.','Ein Kästchen steht an der y-Achse oft für mehr als $1$. Sieh dir zuerst die Zahlen an der Achse an.');
 add(4,'F01','Den richtigen Ansatz finden','Welche Größe ist unbekannt?','Schreibe zuerst das Modell, dann eine Gleichung oder Ungleichung.','Zeit steht im Exponenten.');
 add(4,'F02','Ein Ziel eingrenzen','Erstelle eine kurze Wertetabelle.','Suche die beiden Nachbarwerte, zwischen denen das Ziel liegt.','Die Lösung selbst ist meistens keine ganze Zahl. Gesucht sind nur die beiden ganzen Zahlen links und rechts davon.');
@@ -50,34 +50,34 @@ add(5,'C08','Graph zeichnen','Welcher Punkt liegt auf der y-Achse?','Trage die P
 add(5,'D01','Monotonie','Welche Zahl ist $b$? Steht vor der Potenz ein Minus?','Bei negativem a kehrt sich die Richtung der Grundfunktion um.','Bei $b=0{,}5$ fällt $b^x$, obwohl $0{,}5$ positiv ist. Vergleiche $b$ mit $1$ und nicht mit $0$.');
 add(5,'D02','Definitions- und Wertemenge','Welche x sind erlaubt?','Prüfe das Vorzeichen von a und die Höhe der Asymptote.','Eine nur angenäherte Grenze bleibt offen.');
 add(5,'D03','Asymptote und Grenzverhalten','Wann wird $b^x$ fast null: wenn du für $x$ sehr große oder sehr kleine Zahlen einsetzt?','Die Verschiebung legt die Höhe fest. Das Vorzeichen von a bestimmt die Seite.','Die Asymptote ist eine Gerade. Schreibe deshalb $y=3$ und nicht nur $3$.');
-add(5,'D04','Schnitt mit der y-Achse','Welchen $x$-Wert hat jeder Punkt auf der y-Achse?','Jede positive Basis hoch null ergibt 1. Addiere anschließend die Verschiebung.','Ein Schnittpunkt hat zwei Koordinaten. Gib nicht nur den $y$-Wert an.');
+add(5,'D04','Schnittpunkt mit der y-Achse','Welchen $x$-Wert hat jeder Punkt auf der y-Achse?','Jede positive Basis hoch null ergibt 1. Addiere anschließend die Verschiebung.','Ein Schnittpunkt hat zwei Koordinaten. Gib nicht nur den $y$-Wert an.');
 add(5,'D05','Existiert eine Nullstelle?','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz. Sie kann nur positive Werte annehmen.','Null selbst ist kein möglicher Potenzwert.');
 add(5,'E04','Term aus zwei Punkten','Welcher der beiden Punkte liegt weiter links?','Der Vorfaktor fällt weg. Bestimme b über den Abstand der Stellen und setze einen Punkt ein.','Teile immer den $y$-Wert des rechten Punktes durch den des linken Punktes und nicht umgekehrt.');
 add(7,'F03','Potenz und Logarithmus','Markiere Basis, Exponent und Ergebnis.','Der Logarithmus fragt nach dem Exponenten.','In der Klammer des Logarithmus steht das Ergebnis der Potenz und nicht der Exponent.');
 add(7,'F04','Logarithmen im Kopf','Schreibe die Zahl in der Klammer als Potenz der Basis.','Lies den Exponenten ab und prüfe durch Potenzieren.','Der Logarithmus ist keine Division: $\\log_2(8)=3$ und nicht $8:2=4$.');
 add(7,'F05','Basiswechsel','Teile zwei Logarithmen derselben Basis.','Der Logarithmus des Arguments steht im Zähler, der der Basis unten.','Runde erst nach der Division.');
-add(8,'F08','Exponent bestimmen','Isoliere die Potenz durch Division.','Logarithmiere beide Seiten und löse dann nach x auf.','Bei einer Basis unter 1 ist ihr Logarithmus negativ.');
+add(8,'F08','Exponent bestimmen','Welche Zahl steht vor der Potenz? Wie bekommst du sie auf die andere Seite?','Logarithmiere beide Seiten und löse dann nach x auf.','Teile nicht durch die Basis: Aus $2^x=8$ wird nicht $x=4$.');
 add(8,'G07','Zeit bis zum Ziel','Kann der Bestand den Zielwert erreichen?','Ziehe die Verschiebung ab, teile durch a und logarithmiere.','Ein negativer Zeitpunkt liegt vor dem Start.');
 
 
 const alt=types.slice();
-add(2,"B11","Zinseszins und Ertrag","Wie groß ist der jährliche Faktor?","Potenziere den Faktor und multipliziere mit dem Startkapital.","Ziehe für den Ertrag das Startkapital wieder ab.",8);
+add(2,"B11","Zinseszins und Ertrag","Wie groß ist der jährliche Faktor?","Potenziere den Faktor und multipliziere mit dem Startkapital.","Multipliziere die Zinsen nicht mit der Zahl der Jahre. Auch auf die Zinsen gibt es im nächsten Jahr Zinsen.",8);
 add(2,"B12","Tabellenkalkulation","Welche Zelle enthält den letzten Bestand?","Multipliziere ihn mit dem Faktor. Fixiere dessen Zelladresse mit Dollarzeichen und kopiere die Formel nach unten.","Nur der Bezug zum Bestand soll mitwandern.");
 add(3,"C01","Exponentialterme erkennen","Wo steht die Variable?","Bei einer Exponentialfunktion steht x im Exponenten einer festen positiven Basis ungleich eins.","Ein fester Exponent über x gehört zur Potenzfunktion.");
-add(3,"C09","Term, Tabelle und Graph","Vergleiche die Startwerte.","Bestimme den Faktor aus zwei aufeinanderfolgenden Werten und prüfe den Verlauf.","Beachte die Skalierung der Achsen.");
+add(3,"C09","Term, Tabelle und Graph","Vergleiche die Startwerte.","Bestimme den Faktor aus zwei aufeinanderfolgenden Werten und prüfe den Verlauf.","Beide Graphen schneiden die y-Achse im selben Punkt. Daran kannst du sie nicht unterscheiden.");
 add(3,"C10","Potenz oder Exponentialfunktion?","Achte auf Basis und Exponent.","Berechne für beide Funktionen Werte an denselben Stellen und vergleiche.","Die Reihenfolge kann sich ändern.");
 add(3,"C11","Zwei Arten der Abnahme","Vergleiche Quotienten und Produkte.","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Fallende Werte allein entscheiden nichts.");
 add(5,"D06","In y-Richtung strecken oder spiegeln","Vergleiche Werte an derselben Stelle.","Bestimme den Faktor als Quotienten der Funktionswerte.","Ein negatives Vorzeichen spiegelt an der x-Achse.",2);
 add(5,"D07","Nach oben oder unten verschieben","Was wird zu jedem Funktionswert addiert?","Verschiebe die waagerechte Asymptote um denselben Betrag.","Die Basis bleibt gleich.",2);
 add(5,"D08","Verschiebung als Faktor","Zerlege den Exponenten.","Nutze $b^{x+h}=b^h\\cdot b^x$.","Bei einer Verschiebung nach rechts ist h negativ.",2);
 add(5,"D09","Spiegelung an der y-Achse","Ersetze x durch sein Gegenteil.","Schreibe $b^{-x}$ als Potenz mit dem Kehrwert der Basis.","Der Startwert ändert sich nicht.",2);
-add(5,"D10","Streckung in x-Richtung","Was steht vor x im Exponenten?","Schreibe $b^{kx}=(b^k)^x$.","Die horizontale Streckung hat den Faktor $1/k$.");
+add(5,"D10","Streckung in x-Richtung","Was steht vor x im Exponenten?","Schreibe $b^{kx}=(b^k)^x$.","Bei $2x$ wird der Graph schmaler und nicht breiter.");
 add(5,"D12","Faktor für mehrere Schritte","Vergleiche zwei Werte im Abstand h.","Teile den späteren durch den früheren Wert und kürze gemeinsame Faktoren.","Der Faktor pro Schritt wird potenziert.");
 add(2,"E03","Basis aus einem Punkt","Setze den Punkt ein.","Teile durch den Startwert und ziehe die passende Wurzel.","Die Basis muss positiv sein.");
 add(3,"E05","Dritten Punkt prüfen","Bestimme zuerst die Funktion aus zwei Punkten.","Berechne mit ihr den Wert an der dritten Stelle.","Vergleiche vor dem Runden.");
 add(5,"E06","Asymptote und zwei Punkte","Lies die Verschiebung an der Asymptote ab.","Ziehe sie von beiden Funktionswerten ab und berechne erst dann den Faktor.","Addiere die Verschiebung im fertigen Term wieder.");
 add(5,"E07","Vorfaktor und Verschiebung","Setze beide Punkte ein.","Subtrahiere die Gleichungen, um die Verschiebung zu eliminieren.","Der Wert an der Stelle null ist die Summe aus Vorfaktor und Verschiebung.");
-add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor?","Setze den bisherigen Zeitpunkt ein und nutze den Wert als neuen Anfangswert.","Der Faktor pro Zeiteinheit bleibt gleich.");
+add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor?","Setze den bisherigen Zeitpunkt ein und nutze den Wert als neuen Anfangswert.","Zähle die vergangene Zeit nicht doppelt. Im neuen Exponenten steht nur $x$.");
 add(7,"F06","Logarithmengesetze","Vergleiche zuerst die Basen.","Bei gleicher Basis wird eine Summe von Logarithmen zum Logarithmus eines Produkts, eine Differenz zum Logarithmus eines Quotienten.","Die Argumente müssen positiv sein.",3);
 add(8,'F07','Basen angleichen','Vergleiche die beiden Basen. Welche Zahl steckt in beiden?','Vergleiche dann die Exponenten und löse die lineare Gleichung.','Der ganze Exponent gehört in Klammern: $4^{x+1}=2^{2(x+1)}$ und nicht $2^{2x+1}$.');
 add(8,'F09','Nullstelle berechnen','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz und bestimme den Exponenten.','Teile zuerst durch den Vorfaktor. Du darfst ihn nicht mit der Basis multiplizieren: $4\\cdot 3^x$ ist nicht $12^x$.',3);
@@ -86,29 +86,31 @@ add(8,"F11","Potenzprodukte und Quotienten","Bringe alles auf dieselbe Basis.","
 add(8,"F12","Exponentialpotenz ausklammern","Suche die gemeinsame Potenz.","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Teile erst danach durch den Klammerwert.");
 add(8,"F13","Substitution","Entdecke das Quadrat einer Potenz.","Ersetze die Potenz durch u und nutze die pq-Formel. Löse danach für jeden positiven Wert von u nach x auf.","Negative Werte für u entfallen.",3);
 add(8,"F14","Verschiedene Basen","Teile durch eine der Potenzen.","Fasse den Quotienten als eine Potenz zusammen und bestimme den Exponenten.","Teile auch die Vorfaktoren.",6);
-add(2,"G03","Modell aus der Periodendauer","Wie viele Perioden sind vergangen?","Teile die Zeit durch die Dauer einer Periode. Nutze das Ergebnis als Exponenten von zwei oder einem Halb.","Zeit und Periodendauer brauchen dieselbe Einheit.",4);
+add(2,"G03","Funktion aus der Verdopplungszeit","Wie oft passt die Verdopplungszeit oder Halbwertszeit in die gefragte Zeit?","Teile die Zeit durch die Dauer einer Periode. Nutze das Ergebnis als Exponenten von zwei oder einem Halb.","Setze die Zeit nicht direkt als Exponenten ein. In $14$ Stunden wird nicht $14$-mal verdoppelt.",4);
 add(7,'G04','Verdopplungszeit berechnen','Mit welcher Zahl wird der Bestand in dem angegebenen Zeitraum multipliziert?','Setze die Potenz gleich zwei und bestimme die Zeit mit dem Logarithmus.','Bei $50\\,\\%$ Zunahme pro Stunde dauert es keine $2$ Stunden bis zum Doppelten, denn auch der Zuwachs wird jede Stunde größer.',4);
 add(7,'G05','Halbwertszeit berechnen','Welcher Anteil ist nach dem angegebenen Zeitraum noch übrig?','Setze die Potenz gleich einem Halb und löse mit dem Logarithmus.','Bei $10\\,\\%$ Abnahme pro Stunde dauert es mehr als $5$ Stunden bis zur Hälfte, denn die $10\\,\\%$ beziehen sich immer auf den neuen, kleineren Wert.',4);
-add(2,"G06","Rate aus der Periodendauer","Welcher Faktor gilt für eine ganze Periode?","Ziehe die Wurzel mit der Periodendauer als Wurzelexponenten. Ziehe dann eins ab.","Gib die relative Änderung in Prozent an.",4);
+add(2,"G06","Änderung pro Stunde berechnen","Mit welcher Zahl wird der Bestand in der ganzen Zeit multipliziert?","Ziehe die Wurzel mit der Periodendauer als Wurzelexponenten. Ziehe dann eins ab.","Teile nicht einfach die Prozente durch die Stunden. Bei $2$ h Verdopplungszeit sind es pro Stunde nicht $50\\,\\%$, sondern rund $41\\,\\%$.",4);
 add(7,"G08","Alter aus Restanteil","Wandle den Prozentwert in einen Anteil um.","Bestimme die Anzahl der Halbwertszeiten und multipliziere mit der Dauer einer Periode.","Nutze den Restanteil und nicht den verlorenen Anteil.",4);
 add(8,"G10","Zwei Wachstumsmodelle","Wann sind beide Bestände gleich?","Setze die Terme gleich und teile die Potenzen. Bestimme Zeit und gemeinsamen Bestand.","Prüfe das Ergebnis in beiden Modellen.",6);
 add(3,'G11','Linear und exponentiell vergleichen','Welche Kultur wächst linear, welche exponentiell?','Stelle beide Terme auf und vergleiche ihre Werte zum selben Zeitpunkt.','$50\\,\\%$ Zunahme bedeuten den Wachstumsfaktor $1{,}5$ und nicht $0{,}5$.',5);
-add(3,"G12","Schnitt mit einer Geraden","Suche alle Kreuzungen im Bild.","Lies jeweils beide Koordinaten ab und prüfe sie mit den Termen.","Beachte den dargestellten Ausschnitt.",5);
-add(7,"H01","Umkehrfunktion bestimmen","Vertausche Eingabe und Ausgabe.","Isoliere die Potenz und nutze den Logarithmus zur Basis der Funktion.","Das Argument des Logarithmus muss positiv sein.",7);
+add(3,"G12","Schnitt mit einer Geraden","Suche alle Kreuzungen im Bild.","Lies jeweils beide Koordinaten ab und prüfe sie mit den Termen.","Es gibt zwei Schnittpunkte. Einer liegt auf der y-Achse und wird leicht übersehen.",5);
+add(7,"H01","Umkehrfunktion bestimmen","Was kommt bei $f$ heraus, wenn du $0$ einsetzt? Die Umkehrfunktion macht das rückgängig.","Isoliere die Potenz und nutze den Logarithmus zur Basis der Funktion.","Die Umkehrfunktion $f^{-1}(x)$ ist nicht $\\frac{1}{f(x)}$.",7);
 add(7,"H02","Umkehrgraph zeichnen","Markiere die Gerade mit Steigung eins durch den Ursprung.","Vertausche bei jedem Punkt die beiden Koordinaten und verbinde die Bildpunkte zu einer Kurve.","Aus der waagerechten Asymptote wird eine senkrechte.",7);
 add(7,"H03","Eigenschaften der Umkehrfunktion","Welche Werte nimmt die ursprüngliche Funktion an?","Vertausche Definitionsmenge und Wertemenge. Die Monotonierichtung bleibt erhalten.","Die Grenze des Wertebereichs gehört nicht dazu.",7);
 add(7,"H04","Logarithmusgleichung lösen","Was ist die Basis?","Schreibe die Gleichung als Potenzgleichung und löse nach x auf.","Prüfe, ob das Argument positiv ist.",7);
 add(3,"I01","Ungleiche Zeitabstände","Bestimme die Dauer jedes Abschnitts.","Berechne aus jedem Quotienten mit der passenden Wurzel den Faktor pro Zeiteinheit.","Vergleiche nur Faktoren für gleich lange Zeiträume.");
 add(2,"I02","Bestand und Zuwachs","Bilde die Differenz benachbarter Bestände.","Vergleiche die Zuwächse durch Division.","Ein konstanter Faktor bedeutet veränderliche Zuwächse.",8);
 add(3,"I03","Messreihe beurteilen","Sind die Zeitabstände gleich?","Berechne die Quotienten und vergleiche sie mit dem erlaubten Bereich.","Messwerte müssen nicht exakt passen.");
-add(2,"I04","Prognose überprüfen","Berechne die Vorhersage.","Vergleiche die absolute Abweichung mit der Toleranz.","Der Prüfwert dient nicht zur Bestimmung des Modells.");
+add(2,"I04","Vorhersage und Messwert vergleichen","Berechne die Vorhersage.","Vergleiche die absolute Abweichung mit der Toleranz.","Der Prüfwert dient nicht zur Bestimmung des Modells.");
 add(2,"I05","Grenzen einer Prognose","Welche natürliche Grenze gibt es?","Vergleiche die Vorhersage mit der verfügbaren Menge und begründe die Grenze des Modells.","Ein rechnerisch richtiger Wert kann unrealistisch sein.");
 add(2,"I06","Mehrphasige Entwicklung","Wann wechselt der Faktor?","Nutze den Endbestand der ersten Phase als Startwert der zweiten.","Addiere die Prozentsätze nicht.");
 
 // Bereich „Prozent und Wachstum“: ab Version 2 heißt es immer „Wachstumsfaktor“ (Paul, 22.12.2026). Blätter der Version 1 behalten ihren Text.
 const wort=x=>x.replace('die Gesamtfaktoren','die gesamten Wachstumsfaktoren').replace(/(^|[ („])Faktor(en)?(?![a-zäöü])/g,'$1Wachstumsfaktor$2');
 /* x ist die Zeit in Stunden, Tagen oder Jahren, nie „Schritte“ (Paul, 23.12.2026). Nur für die aktuelle Version, Blätter der Version 1 bleiben gleich. */
+const bruchA=z=>z.replace(/a=([^=/]+)\/([^=]+)=/,'a=\\frac{$1}{$2}=');
 const ZEIT={
+  C08:({table,giv:{a,b,c}})=>({q:'Zeichne den Graphen der Funktion '+M(term(a,b,c))+' mithilfe der Wertetabelle.',sol:[...table.xs.map(x=>powLine(a,b,x,c)),'Trage die Punkte ein und verbinde sie. Die Kurve bleibt oberhalb von '+M('y='+c)+'.']}),
   /* Experte: beide Arten mit demselben Prozentsatz nebeneinander, sonst wäre die Hälfte der Aufgaben wie in Standard */
   A05({l,ans,giv:{a,b}}){
     if(l<2)return {};
@@ -118,8 +120,8 @@ const ZEIT={
         `Archiv ${u}: `+calc(a+'+2'+mul+N(d),E[0])+' MB',`Archiv ${v}: `+calc(a+mul+exp(b,2),E[1])+' MB']};
   },
   /* Wozu die Tabelle gehört, steht immer dabei (Paul, 23.12.2026) */
-  E01:()=>({q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Bestimme die Funktionsgleichung und prüfe sie mit einem weiteren Wert aus der Tabelle.'}),
-  B01:()=>({q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Ergänze die fehlenden Werte.'}),
+  E01:({sol})=>({sol:sol.map((z,i)=>bruchA(z)+(i===sol.length-1?', das steht auch in der Wertetabelle.':'')),q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Bestimme die Funktionsgleichung und prüfe sie mit einem weiteren Wert aus der Tabelle.'}),
+  B01:({sol})=>({sol:sol.map(bruchA),q:'Die Wertetabelle gehört zu einer Exponentialfunktion der Form '+M('f(x)=a'+mul+'b^x')+'. Ergänze die fehlenden Werte.'}),
   C03:({q})=>({q:q.replace('Ergänze die Tabelle. ','Ergänze die Wertetabelle zu dieser Funktion. ')}),
   C04:({q})=>({q:q.replace(/Prüfe die Werte für (.*?) und berichtige sie, falls nötig\./,'Gehören die folgenden Werte für $1 zu dieser Funktion? Berichtige sie, falls nötig.')}),
   I02:({q})=>({q:'Die Tabelle zeigt einen Bestand, der exponentiell wächst. '+q}),
@@ -228,11 +230,13 @@ const mit=(z,s)=>z.replace(/\$([^$]*)$/,(_,r)=>s+'$'+r);   // Strich ans Ende de
 const mitWurzel=({sol,giv:{b}})=>({sol:sol.map(z=>/^\$b\^2=/.test(z)?mit(z,wurzel(2)):z)});
 /* 0 = A·Bˣ + C bis zur allein stehenden Potenz */
 const nullZeilen=(A,B,C,lös)=>A===1?[...C?[M('0='+exp(B,'x')+sign(C)+weg(C))]:[],M(N(-C||0)+'='+exp(B,'x')+(lös?lg(B):''))]:[M('0='+lead(A)+exp(B,'x')+sign(C)+(C?weg(C):durch(A))),...C?[M(N(-C)+'='+lead(A)+exp(B,'x')+durch(A))]:[],M(N(-C/A||0)+'='+exp(B,'x')+(lös?lg(B):''))];
+/* Quotient als Dezimalzahl, wenn sie nach zwei Stellen abbricht, sonst als gekürzter Bruch */
+const quot=(z,n)=>{const v=z/n,g=(a,b)=>b?g(b,a%b):a,t=g(Math.abs(z),Math.abs(n));return Math.abs(v*100-Math.round(v*100))<1e-9?N(v||0):(v<0?'-':'')+'\\frac{'+Math.abs(z)/t+'}{'+Math.abs(n)/t+'}'};
 const WEG={
   F08:({sol,ans,giv:{a,b,c,target}})=>({sol:[...c?[M(a+mul+exp(b,'x')+sign(c)+'='+N(target)+weg(c))]:[],mit(sol[0],durch(a)),ans===null?sol[1]:mit(sol[1],lg(b)),...sol.slice(2)]}),
   F07:({sol,giv:{c,z}})=>({sol:[sol[0],mit(sol[1],durch(2)),M('x'+sign(c)+'='+z+weg(c)),sol[2]]}),
   F09:({sol,ans,giv:{n,m,k,c,z},typ})=>({sol:[...nullZeilen(n,m,-n*(typ==='F10'&&c<0?(k%2?0:-(m**z)):m**z),ans!==null),sol[2]]}),
-  D05:({sol,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c),sol.at(-1)]}),
+  D05:({ans,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c).slice(0,-1),M(quot(-c,a)+'='+exp(b,'x')),'Eine Potenz mit positiver Basis ist immer positiv. '+(ans?'Es gibt also genau eine Nullstelle.':'Es gibt also keine Nullstelle.')]}),
   B09:({sol,giv:{a,n}})=>({sol:[mit(sol[0],durch(a)),mit(sol[1],wurzel(n)),...sol.slice(2)]}),
   B01:mitWurzel,
   F12:({sol,l,giv:{m}})=>({sol:[mit(sol[0],durch(m**(l+1)+1)),mit(sol[1],lg(m)),sol[2]]}),

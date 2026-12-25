@@ -186,6 +186,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] **Prüfbereich für alle Generatoren** (Paul, 21.12.2026): private Claude-Seite, am Handy und am PC nutzbar, gebaut für Quadratische Funktionen (Klasse 9). Nutzung steht in `AGENTS.md`
 - [x] Prüfbereich: Exponentialfunktionen angeschlossen (22.12.2026)
+- [x] Alle sieben Themen im Prüfbereich vorgeprüft, Kästen „So gehst du vor“ gekürzt und genauer gemacht, Stellen für Paul markiert (25.12.2026)
+- [ ] **(P)** Prüfbereich: „Genau ansehen“ durchgehen, Thema für Thema
+- [ ] Seitenaufteilung (`shared/funktionen-balance.js`): Steht vorne eine Aufgabe mit Graph und langer Lösung, ragt sie mit dem Kasten über Seite 1 hinaus, zum Beispiel #6b-068573 (12 Aufgaben). Selten, schon vor dem 25.12.2026 so
 - [x] Notizen aus dem Prüfbereich (23.12.2026, abends): Umformungsschritt neben jeder Gleichung, Schnittpunkte beginnen mit f(x) = g(x), Gleichheitszeichen untereinander (Quadratische Funktionen und Exponentialfunktionen), Potenzregel mit „verringere den Exponenten um 1“ (Ableitungen)
 - [ ] Rechenwege mit `MTC.solHTML` auch bei Lineare Funktionen (Klasse 8), Ableitungen und den älteren Themen ausrichten
 - [ ] Prüfbereich: die übrigen Themen anschließen
