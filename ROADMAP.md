@@ -203,3 +203,11 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [ ] **Datenschutzhinweis und Impressum** als eigene kleine Seite **(P)** Angaben; Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
 - [ ] Barrierefreiheit prüfen: Bedienung mit Tastatur, Kontraste in Hell und Dunkel, Bildschirmleser
+
+## Mein Bereich (Arbeitsblatt einscannen)
+
+- [x] Reiter „Mein Bereich“ mit Texterkennung auf dem Gerät, Auswahl aus der Liste und eigener Übungsliste (25.12.2026)
+- [ ] Pauls Durchsicht
+- [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren
+- [ ] Fotoerkennung auf der Website: KI-Anbieter, Server und Datenschutz klären
+- [ ] Gemeinsames Übungsblatt auch für die übrigen Themen und über mehrere Themen hinweg

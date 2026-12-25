@@ -38,6 +38,8 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/uebersicht.js` | „Meine Übersicht“ und „Mein Übungsblatt“ (Quadratische Funktionen Klasse 9, Exponentialfunktionen). Die Seite liefert die Bereiche (`ueBereiche`) und, falls vorhanden, den kurzen Test (`ueTest`, sonst `null`); Kernliste und Auswahl stehen in `gen.js` (`REIHENFOLGE`, `UEBERSICHT`) |
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
 | `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Die `anim.js` von Klasse 8 Lineare Funktionen bindet nur die aus `funktionen/` ein; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
+| `src/mein-bereich/` | Reiter „Mein Bereich“: `index.html`, `seite.js` (Ablauf), `worte.js` (Stichwörter je Aufgabentyp), `verzeichnis.js` (alle Aufgabentypen, entsteht beim Bauen aus den Generatoren) |
+| `src/shared/scannen.js` | Baustein Erkennung (`MTX`): zerlegt den Text eines Arbeitsblatts, ordnet Aufgabentypen zu, prüft die Antwort der KI, macht Blattnummern; geprüft von `test/shared/scannen.js` mit fremden Aufgaben aus `test/daten/` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
 | `src/vorschau/pruefen/` | Prüfbereich für Paul (`index.html`, `seite.js`, je Thema ein Anschluss `<slug>.js`), siehe „Prüfbereich“ |
 | `build.js` | Baut `docs/index.html` und `docs/<klasse>/<slug>/index.html` für jedes fertige Thema; setzt `/*@include …*/`, `/*GEN*/`, `%BASE%`, `%PDF%` ein |
@@ -219,6 +221,15 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - „Verstehen“ (`verstehen.js`, `MTV`) beginnt dort mit „Was ist gesucht, was ist der erste Schritt?“ zum Ausprobieren und allen Animationen. Je Aufgabentyp: Kasten, Achtung, Animation, Beispiel in Schritten. Neue Zeilen in Lösungen brauchen einen Satz in `R` oder `ALLE`, der Test meldet fehlende. Die Oberfläche steht in `wege.js`. Die Skizze gibt es beim Üben, im Test nicht.
 - `?weg=…&typ=E07` oder `&bereich=4` öffnet dort gleich die passenden Aufgaben.
 - `?weg=verstehen`, `?weg=bildschirm` und `?weg=testen` öffnen gleich diesen Bereich, `&verfahren=N`, `U`, `A`, `P` oder `S` wählt dazu das Verfahren.
+
+## Mein Bereich: Arbeitsblatt einscannen (25.12.2026, Paul prüft noch)
+
+- Eigener Reiter neben „Übungsblätter“ (`docs/mein-bereich/`), nicht in den einzelnen Themen: Ein Blatt mischt oft Themen, und wer es einscannt, kennt das Thema vielleicht nicht.
+- Ablauf: einscannen → „Stimmt das?“ (Schüler bestätigen immer selbst, Unsicheres ist nicht angekreuzt) → „Das übst du noch“ mit passenden Blättern. Es ist dieselbe Merkliste wie auf den Themenseiten. Themen ohne Merkliste nutzen schon den Namen, den sie später bekommen.
+- Die Website erkennt nur Text, auf dem Gerät und ohne Anfrage nach außen. Fotos direkt erkennen ist dort „in Arbeit“, weil dafür ein Server und ein KI-Anbieter nötig wären.
+- Private Fassung mit Fotoerkennung zum Ausprobieren: `docs/vorschau/mein-bereich/`, wird als private Claude-Seite hochgeladen, nie freigeben. Beim Veröffentlichen eines Themas dessen Kennung in `FERN` (`build.js`) ergänzen.
+- Neue Themen erscheinen von allein. Stichwörter in `worte.js` verbessern die Erkennung, Themen ohne Übungsblätter stehen in `FEHLT` (`scannen.js`) und werden dort gestrichen, sobald es sie gibt.
+- Ein gemeinsames Blatt aus mehreren Aufgabentypen gibt es nur bei #6, #8 und #9, sonst ein Blatt je Aufgabentyp.
 
 ## Skizzen zu Sachaufgaben (alle Themen, Paul 19.12.2026)
 

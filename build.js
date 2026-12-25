@@ -2,6 +2,8 @@
 //   src/start/index.html                      ->  docs/index.html                     (Startseite)
 //   src/themen/<slug>/app.html + gen.js       ->  docs/<klasse>/<slug>/index.html     (jedes fertige Thema)
 //   src/themen/<vorlage>/app.html + <slug>/gen.js  (Thema mit vorlage in themen.js: nutzt die Seite eines anderen Themas mit)
+//   src/mein-bereich/index.html               ->  docs/mein-bereich/index.html        (Arbeitsblatt einscannen, eigene Liste)
+//                                             ->  docs/vorschau/mein-bereich/         (nur lokal: Fassung mit Fotoerkennung, wird als private Claude-Seite hochgeladen)
 //   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden, sonst die der vorlage: Animationen, lädt die Seite erst auf Klick nach)
 //   src/vorschau/pruefen/index.html           ->  docs/vorschau/pruefen/              (nur lokal: Prüfbereich, wird als private Claude-Seite hochgeladen)
@@ -27,13 +29,14 @@ function auszug(text) {
     return q.slice(a, b).replace(/\/\*@include $/, '').trimEnd();   // Ende darf der Name einer eingebundenen Datei sein
   });
 }
-function page(template, out, base, gen, t) {
+function page(template, out, base, gen, t, mehr = {}) {
   let html = includes(auszug(includes(fs.readFileSync(template, 'utf8'))));
   if (gen) html = html.replace('/*GEN*/', () => includes(fs.readFileSync(gen, 'utf8')));
   if (t) html = html.split('%ID%').join(t.id).split('%TITEL%').join(t.titel).split('%KLASSE%').join(t.klasse);
   if (t && t.vorlage) html = html.replace(/(<meta name="claude:search" content=")[^"]*/, (_, a) => `${a}Übungsblatt-Generator für Mathematik Klasse ${t.klasse} zum Thema ${t.titel}: ${t.text}. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.`);
+  for (const k in mehr) html = html.split(k).join(mehr[k]);
   html = html.split('%BASE%').join(base).split('%PDF%').join('true');
-  const left = html.match(/%(BASE|PDF|ID|TITEL|KLASSE)%|\/\*(GEN|@include)[^*]*\*\//);
+  const left = html.match(/%(BASE|PDF|ID|TITEL|KLASSE|KI|START|FERN)%|\/\*(GEN|VERZEICHNIS|@include)[^*]*\*\//);
   if (left) throw new Error(`${path.relative(root, template)}: Platzhalter ${left[0]} nicht ersetzt`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
@@ -58,3 +61,11 @@ if (fs.existsSync(vs)) for (const f of fs.readdirSync(vs)) if (f.endsWith('.html
 const pr = path.join(docs, 'vorschau', 'pruefen');
 page(path.join(vs, 'pruefen', 'index.html'), path.join(pr, 'index.html'), '');
 fs.cpSync(path.join(docs, 'katex'), path.join(pr, 'katex'), { recursive: true });
+
+/* Mein Bereich: Das Verzeichnis der Aufgabentypen entsteht aus den Generatoren. Die Website erkennt nur Text, ganz ohne Anfragen nach außen.
+   Die private Fassung kann auch Fotos lesen. FERN: Themen, die schon auf GitHub Pages stehen, beim Veröffentlichen eines Themas ergänzen. */
+const V = require('./src/mein-bereich/verzeichnis.js').bauen({ beispiele: true }), alsText = v => JSON.stringify(v).replace(/</g, '\\u003c'), { beispiele, ...ohne } = V;
+const FERN = '1 2 3 5 6 7 8 9 10', mb = path.join(docs, 'vorschau', 'mein-bereich');
+page(path.join(src, 'mein-bereich', 'index.html'), path.join(docs, 'mein-bereich', 'index.html'), '../', null, null, { '/*VERZEICHNIS*/': alsText(ohne), '%KI%': 'nein', '%START%': '../', '%FERN%': '' });
+page(path.join(src, 'mein-bereich', 'index.html'), path.join(mb, 'index.html'), '', null, null, { '/*VERZEICHNIS*/': alsText(V), '%KI%': 'ja', '%START%': 'https://paul-tonak-ctrl.github.io/mathe-tonak/', '%FERN%': FERN });
+fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(mb, 'favicon.svg'));

@@ -83,6 +83,12 @@ button,input{font:inherit;color:inherit}
 .top .sub a{color:var(--ak);font-weight:600}
 .top .sub a:hover{text-decoration:underline}
 .top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
+/* Reiter oben auf Startseite und „Mein Bereich“ */
+.reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
+.reiter a{display:flex;align-items:center;min-height:46px;padding:4px 14px;margin-bottom:-1px;color:var(--mut);text-decoration:none;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
+.reiter a:hover{color:var(--ink)}
+.reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
+.reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
 /* Startseite: bewusst ohne KaTeX und ohne Bibliotheken, damit sie sofort da ist */
 .home{max-width:1080px;padding:8px max(4vw,16px) 48px}
 .home h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:10px 0 6px;letter-spacing:-.01em}
@@ -102,7 +108,9 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
 .tile.off{opacity:.72}
-.openbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:26px;max-width:460px}
+.paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px;max-width:940px}
+.openbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.openbox .btn{text-decoration:none}
 .openbox h2{margin:0 0 4px;font-size:18px}
 .openbox p{margin:0 0 6px;color:var(--mut);font-size:15px}
 .foot{color:var(--mut);font-size:14px;margin-top:30px}
@@ -113,6 +121,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <body>
 
 <header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<nav class="reiter" aria-label="Bereiche"><a href="./" aria-current="page">Übungsblätter</a><a href="mein-bereich/">Mein Bereich</a></nav>
 
 <main class="home">
   <h1>Übungsblätter mit Lösung</h1>
@@ -123,12 +132,19 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
   <div id="bereiche"></div>
 
+  <div class="paar">
+  <section class="openbox" aria-labelledby="sT">
+    <h2 id="sT">Arbeitsblatt einscannen</h2>
+    <p>Du hast ein Blatt aus dem Unterricht? Finde heraus, welche Aufgabentypen darauf vorkommen, und übe genau diese.</p>
+    <a class="btn o" href="mein-bereich/">Zu „Mein Bereich“</a>
+  </section>
   <section class="openbox" aria-labelledby="oT">
     <h2 id="oT">Blatt öffnen</h2>
     <p>Du hast eine Blattnummer, z. B. von einem ausgedruckten Blatt?</p>
     <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#1-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
     <div class="msg" id="mOpen" role="status"></div>
   </section>
+  </div>
 
   <p class="foot">Keine Anmeldung, kein Tracking: Es wird nichts gespeichert außer deinen Einstellungen und Markierungen auf diesem Gerät.</p>
 </main>
