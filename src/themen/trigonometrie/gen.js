@@ -86,7 +86,7 @@ const satzRolle=(e,x,r)=>{const o=rollen(e,x)[r],g=S(GRIECH[x]);return S(seite(e
 function seiteGesucht(R,e,x,w,fn,oben,v,kopf,o={}){
   const ro=rollen(e,x),[zr,nr]=BRUCH[fn],gr=GRIECH[x],ges=ro[oben?zr:nr],geg=ro[oben?nr:zr],z=seite(e,ro[zr]),n=seite(e,ro[nr]);
   const {erg,zeilen}=rechne({gr,w,fn,oben,v,zaehler:z,nenner:n});
-  if(erg<1||erg>200||!glatt(erg)&&Math.abs(erg*1000%10-5)<.05)return null;
+  if(erg<1||erg>100||!glatt(erg)&&Math.abs(erg*1000%10-5)<.05)return null;
   const klein=abc(e),vor=x=>klein?seite(e,x)+' = ':'',alpha=x===e[0]?w:90-w;
   const sg=S(seite(e,geg)),ss=S(seite(e,ges));
   return {q:kopf+'\n'+(o.text?o.text(sg,ss):`Im Dreieck ${S(klein?'ABC':e.slice().sort().join(''))} liegt der rechte Winkel bei ${S(e[1])}. `+(klein?`Es gilt ${S(sg.slice(1,-1)+'='+L(v))} und ${S(gr+'='+W(w))}. `:`Die Seite ${sg} ist ${S(Z(v))} cm lang. Der Winkel ${S(gr)} bei ${S(x)} ist ${S(W(w))} groß. `)+`Gesucht ist die Länge von ${ss}.`),
@@ -236,14 +236,14 @@ function b06(R,d,i){
   if(!d){
     const kurz=i%2,s=R.int(4,20),w=kurz?winkelZahl(R,25,70):30,h=s*TRIG.sin(w),ad=s*TRIG.cos(w);if(nah(h)||nah(2*ad))return null;
     const q=`Im Dreieck ${S('ABC')} sind ${S('AC')} und ${S('BC')} gleich lang, nämlich ${S(s)} cm. Der Winkel ${S('\\alpha')} ist ${S(W(w))} groß. Zeichne die Höhe auf ${S('AB')} ein. Sie endet im Punkt ${S('D')}. Berechne ${kurz?`die Länge von ${S('AB')}`:`ihre Länge ${S('CD')}`}. Runde auf zwei Nachkommastellen, wenn es nötig ist.`;
-    const T=(kurz?'\\cos ':'\\sin ')+W(w),wo=`Das Dreieck ${S('ADC')} hat bei ${S('D')} einen rechten Winkel. ${S('AC')} ist die Hypotenuse.`;
-    return {q,sol:kurz?['Das Dreieck ist gleichschenklig. Die Höhe halbiert die Seite '+S('AB')+'.',wo,S(T+'='+fr('AD',L(s))+STR+'\\cdot '+L(s)),S('AD='+L(s)+'\\cdot '+T),S('AB=2\\cdot AD'),S('AB=2\\cdot '+L(s)+'\\cdot '+T+gl(2*ad)+E(2*ad)),`Die Seite ${S('AB')} ist ${S(N(2*ad))} cm lang.`]
-        :[wo,S(T+'='+fr('CD',L(s))+STR+'\\cdot '+L(s)),S('CD='+L(s)+'\\cdot '+T+gl(h)+E(h)),`Die Höhe ${S('CD')} ist ${S(N(h))} cm lang.`],
+    const F=kurz?'\\cos ':'\\sin ',T=F+W(w),wo=`Das Dreieck ${S('ADC')} hat bei ${S('D')} einen rechten Winkel. ${S('AC')} ist die Hypotenuse.`;
+    return {q,sol:kurz?['Das Dreieck ist gleichschenklig. Die Höhe halbiert die Seite '+S('AB')+'.',wo,S(F+'\\alpha='+fr('AD','AC')),S(T+'='+fr('AD',L(s))+STR+'\\cdot '+L(s)),S('AD='+L(s)+'\\cdot '+T),S('AB=2\\cdot AD'),S('AB=2\\cdot '+L(s)+'\\cdot '+T+gl(2*ad)+E(2*ad)),`Die Seite ${S('AB')} ist ${S(N(2*ad))} cm lang.`]
+        :[wo,S(F+'\\alpha='+fr('CD','AC')),S(T+'='+fr('CD',L(s))+STR+'\\cdot '+L(s)),S('CD='+L(s)+'\\cdot '+T+gl(h)+E(h)),`Die Höhe ${S('CD')} ist ${S(N(h))} cm lang.`],
       bild:{abc:[w,w],hoehe:kurz?'':'h',s:{B:[s+' cm','geg'],A:[s+' cm','geg'],...(kurz?{C:['?','ges',klar(N(2*ad))+' cm']}:{})},h:kurz?null:['?','ges',klar(N(h))+' cm'],g:{A:['α = '+w+'°','geg']}},giv:{ges:kurz?'AB':'CD',erg:kurz?2*ad:h}};
   }
   const aussen=d===2,h=R.int(2,20),b=aussen?R.pick([25,30,35]):R.pick([30,35,40,50,55,60,65]),a=aussen?180-R.pick([55,60,65,70,75]):R.pick([45,45,30,40,50,60,70]),ai=aussen?180-a:a;
   const p=h/TRIG.tan(ai),q=h/TRIG.tan(b),erg=aussen?q-p:p+q;if(a===b||[p,q,erg].some(nah)||rund(aussen?rund(q)-rund(p):rund(p)+rund(q))!==rund(erg)||erg<1||a+b>147)return null;
-  const teil=(n,w,v)=>[S('\\tan '+W(w)+'='+fr(L(h),n)+STR+'\\cdot '+n),S(n+'\\cdot \\tan '+W(w)+'='+L(h)+TEIL+'\\tan '+W(w)),S(n+'='+fr(L(h),'\\tan '+W(w))+gl(v)+E(v))];
+  const teil=(n,w,v)=>[S('\\tan '+(n==='BD'?'\\beta':aussen?W(w):'\\alpha')+'='+fr('CD',n)),S('\\tan '+W(w)+'='+fr(L(h),n)+STR+'\\cdot '+n),S(n+'\\cdot \\tan '+W(w)+'='+L(h)+TEIL+'\\tan '+W(w)),S(n+'='+fr(L(h),'\\tan '+W(w))+gl(v)+E(v))];
   const [n1,n2]=aussen?['BD','AD']:['AD','BD'],[v1,v2]=aussen?[q,p]:[p,q],op=aussen?'-':'+';
   return {q:`Im Dreieck ${S('ABC')} gilt ${S('\\alpha='+W(a))} und ${S('\\beta='+W(b))}. Die Höhe von ${S('C')} auf die ${aussen?'Gerade':'Seite'} ${S('AB')} ist ${S(h)} cm lang. Sie ${aussen?'trifft die Gerade':'trifft die Seite'} im Punkt ${S('D')}.${aussen?' Zeichne die Höhe ein.':''} Berechne die Länge von ${S('AB')}. Runde auf zwei Nachkommastellen.`,
     sol:[...(aussen?[`${S('\\alpha')} ist größer als ${S(W(90))}. Deshalb liegt ${S('D')} außerhalb der Seite ${S('AB')}, neben ${S('A')}.`,`Im Dreieck ${S('ADC')} ist der Winkel bei ${S('A')} der Nebenwinkel von ${S('\\alpha')}:`,S(W(180)+'-'+W(a)+'='+W(ai))]:[`Die Höhe teilt das Dreieck in zwei rechtwinklige Dreiecke.`]),
@@ -372,7 +372,7 @@ function d01(R,d,i){
   const ganz={...l,[x]:v},W3=alleW(ganz);if(Math.min(...Object.values(W3))<12)return null;
   const winkel=d===2?` und ${gleichung(q,l[q])}. Der Nebenwinkel von ${S(g(x))} ist ${S(W(180-w))} groß`:`, ${gleichung(q,l[q])} und ${S(g(x)+'='+W(w))}`;
   return {q:`Berechne die gesuchte Länge. ${d?'Runde auf zwei Nachkommastellen.':`Benutze ${S('\\cos '+W(60)+'=0{,}5')}.`}\nIm Dreieck ${S('ABC')} gilt ${gleichung(p,l[p])}${winkel}. Gesucht ist die Länge von ${S(s(x))}.`,
-    sol:[...(d===2?nebenSatz(x,w):[]),z[0],CMSATZ,z[1],...(d?[]:[S(s(x)+'^2='+l[p]**2+'+'+l[q]**2+'-'+l[p]*l[q])]),...z.slice(2),`Die Seite ${S(s(x))} ist ${S(N(v))} cm lang.`],
+    sol:[...(d===2?nebenSatz(x,w):[]),z[0],CMSATZ,z[1],...(d?[]:[S(s(x)+'^2='+l[p]**2+'+'+l[q]**2+'-'+2*l[p]*l[q]+'\\cdot 0{,}5'),S(s(x)+'^2='+l[p]**2+'+'+l[q]**2+'-'+l[p]*l[q])]),...z.slice(2),`Die Seite ${S(s(x))} ist ${S(N(v))} cm lang.`],
     bild:bildC(d===2?[p,x,q]:[p,q,x],W3,{stumpf:d===1?x:0,s:{[p]:[ks(p,l[p]),'geg'],[q]:[ks(q,l[q]),'geg'],[x]:[s(x)+' = ?','ges',s(x)+' = '+klar(N(v))+' cm']},...(d===2?{g:{},aussen:[x,180-w+'°']}:{g:{[x]:[kg(x,w),'geg']}})}),giv:{ges:s(x),erg:v}};
 }
 /* ---- D02 · Winkel aus drei Seiten ---- */
@@ -469,7 +469,7 @@ function d05(R,d,i){
     const W3=alleW(l),[g1,g2,g3]=['A','B','C'].sort((u,v)=>l[v]-l[u]),e1=winkelWeg(g1,l),e2=winkelWeg(g2,l),r1=rund(W3[g1]),r2=rund(W3[g2]),r3=rund(180-r1-r2);
     if(!e1.ok||!e2.ok||W3[g3]<28||W3[g1]>115||Math.abs(W3[g1]-90)<3||nahe(W3[g3])||r3!==rund(W3[g3]))return null;
     return {q:kopf+`Im Dreieck ${S('ABC')} gilt ${drSeiten(l)}.`,
-      sol:[`${S(s(g1))} ist die längste Seite. Beginne mit ${S(g(g1))}. ${CMSATZ}`,...e1.z,`Genauso berechnest du ${S(g(g2))}:`,...e2.z.slice(1),'Der dritte Winkel folgt aus der Winkelsumme:',S(g(g3)+'\\approx '+W(180)+'-'+WE(r1)+'-'+WE(r2)+'='+WE(r3)),ende({},W3)],
+      sol:[`${S(s(g1))} ist die längste Seite. Beginne mit ${S(g(g1))}. ${CMSATZ}`,...e1.z,`Genauso berechnest du ${S(g(g2))}:`,...e2.z,'Der dritte Winkel folgt aus der Winkelsumme:',S(g(g3)+'\\approx '+W(180)+'-'+WE(r1)+'-'+WE(r2)+'='+WE(r3)),ende({},W3)],
       bild:bildC(['A','B','C'],W3,{vor:[58,61,61],s:seitenBild(l),g:wBild(W3)}),giv:{}};
   }
   const l={[p]:R.int(4,20),[q]:R.int(4,20)},w=R.int(40,140);if(l[p]===l[q]||w===90||w===60||w===120)return null;
@@ -562,7 +562,7 @@ function makeSheet(s){
     const items=[];lauf[b.id]??=6*R.int(0,9);
     for(let versuch=0;items.length<2;versuch++){
       const t=task(R,b.id,s.d,lauf[b.id]),key=t.q+(b.id==='A01'?JSON.stringify(t.bild):'');
-      if(seen.has(key)&&versuch<300)continue;
+      if((seen.has(key)||items.some(u=>u.q===t.q))&&versuch<300)continue;   // a) und b) nie mit demselben Text
       lauf[b.id]++;seen.add(key);items.push(t);
     }
     groups.push({typ:b.id,title:b.name,items});

@@ -309,6 +309,15 @@ module.exports=function(){
     for(const g of z){assert.deepEqual(g.items.map(t=>t.giv.satz).sort(),['kos','sin'],'nur ein Satz in '+s.code);assert.equal(g.items[0].q.split('\n')[0],g.items[1].q.split('\n')[0])}
     if(choice===99){assert.deepEqual([...new Set(s.groups.map(g=>g.typ))],['D04','D07']);assert.ok(z.length>=s.groups.length/2)}
   }
+  // Vorprüfung 25.12.2026: Verhältnis zuerst mit Namen, Kosinussatz vor jedem Einsetzen, Längen bis 100 cm, a) und b) nie mit demselben Text
+  for(let i=0;i<150;i++)for(let d=0;d<3;d++){
+    const z=MT.oneTask('B06',d,i*7+1).sol,k=z.map((s,j)=>/=\\dfrac\{(?:CD|AD|\d)/.test(s)&&/\\quad \|\\cdot/.test(s)?j:-1).filter(j=>j>=0);count++;
+    assert.equal(k.length,d?2:1);for(const j of k)assert.match(z[j-1],/=\\[dt]?frac\{(CD|AD)\}\{(AC|AD|BD)\}\$$/);
+    for(const s of MT.oneTask('D05',1,i*7+1).sol.join('\n').split(/Genauso|Beginne/).slice(1))assert.match(s.split('\n')[1],/^\$[abc]\^2=[abc]\^2\+[abc]\^2-/);
+    for(const id of ['B01','B02','B03'])assert.ok(MT.oneTask(id,d,i*7+1).giv.erg<=100);
+    assert.match(MT.oneTask('D01',0,i*7+1).sol.join(),/\\cdot 0\{,\}5\$/);
+  }
+  for(const t of MT.types)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(let seed=0;seed<829;seed+=83)for(const g of MT.makeSheet({choice:t.choice,d,c,seed}).groups){count++;assert.notEqual(g.items[0].q,g.items[1].q,t.id+' '+d)}
   // Blattnummer hin und zurück; Bereiche ohne Aufgaben haben keine Nummer, für die nächsten 18 Kerntypen ist Platz
   for(let n=0;n<1e6;n+=101){const s=String(n).padStart(6,'0'),k=MT.decode(s);if(k)assert.equal(MT.encode(k),s);count++}
   assert.equal(MT.decode(MT.encode({choice:5,d:0,c:0,seed:0})),null);assert.ok(MT.encode({choice:MT.blocks.length+38,d:2,c:3,seed:828}).length===6);
