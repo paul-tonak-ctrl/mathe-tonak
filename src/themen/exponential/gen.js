@@ -133,7 +133,7 @@ const ZEIT={
     return {q:q.replace('Die Größe einer Fläche in m² wird durch ','Die Funktion ').replace(' beschrieben. Ein Schritt dauert 1 Jahr.',' gibt die Größe einer Fläche in m² nach $x$ Jahren an.'),sol:[sol[0],sol[1].replace('pro Schritt','pro Jahr')]};
   },
   B02:({typ,q,sol,giv:{a,year,period}})=>({
-    q:(typ==='B02'?q.replace('Eine Fläche ist','Ein Algenteppich auf einem See ist').replace(' Sie wird',' Er wird'):q.replace('Eine Fläche ist','Ein Schneefeld in den Bergen ist').replace(' Sie wird',' Es wird')).replace('Ein Schritt ist ein Jahr.','Dabei ist $x$ die Zeit in Jahren.'),
+    q:(typ==='B02'?q.replace('Eine Fläche ist','Das Schilf am Ufer eines Sees bedeckt').replace(' groß. Sie wird','. Die Fläche wird'):q.replace('Eine Fläche ist','Ein Schneefeld in den Bergen ist').replace(' Sie wird',' Es wird')).replace('Ein Schritt ist ein Jahr.','Dabei ist $x$ die Zeit in Jahren.'),
     sol:[`Im Jahr ${year} ist $x=0$, der Anfangswert ist ${M('a='+a)}.`,period>1?`$x$ zählt Zeitabschnitte von je ${period} Jahren.`:'$x$ ist die Zeit in Jahren.',...sol.slice(2)]}),
   B09({giv:{a,b,n}}){
     const [eins,mehr,was]=b>1?[['Stunde','Stunden','Eine Bakterienkultur wiegt'],['Tag','Tage','Eine Algenmenge wiegt'],['Woche','Wochen','Eine Pilzkultur wiegt']][a/100%3]:[['Stunde','Stunden','Von einem Wirkstoff sind im Körper'],['Tag','Tage','Von einem radioaktiven Stoff sind in einer Probe'],['Minute','Minuten','Von einem Stoff sind in einer Lösung']][a/100%3];
