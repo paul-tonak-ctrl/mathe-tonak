@@ -4,13 +4,13 @@
 const MTX = require('../shared/scannen.js'), WORTE = require('./worte.js'), THEMEN = require('../themen.js');
 const fs = require('fs'), path = require('path');
 
-/* Ältere Themen ohne types: Typen und Einstellungen von Hand. Lineare und quadratische Funktionen (#3) wiederholen Klasse 8 und 9,
-   deshalb nur, was es dort nicht gibt. Sonst gäbe es zu jeder Aufgabe zwei gleiche Vorschläge. */
+/* Ältere Themen ohne types: Typen und Einstellungen von Hand. Lineare und quadratische Funktionen (#3) wiederholen Klasse 8 und 9:
+   Was es dort schon gibt, hat w: 1. Es steht in der eigenen Liste und in der Suche, die Erkennung schlägt es nicht vor, sonst gäbe es zu jeder Aufgabe zwei gleiche Vorschläge. */
 const ALT = {
   gleichungen: M => ['N', 'U', 'A', 'P', 'S', 'I'].map(v => ({ id: v, name: M.NAMES[v], s: { v: M.VERF.indexOf(v), tr: false, c: 0, fmt: 0, w: v === 'I' ? 2 : 0 } })),
   terme: M => M.TT.TYPES.map((t, i) => ({ id: t.id, name: t.name, s: { b: 0, c: 0, fmt: 0, tp: 0, ty: i + 1 } })),
   'trig-funktionen': M => M.TYPES.map((t, i) => ({ id: t.id, name: t.name, s: { sp: 0, c: 0, ty: i + 1 } })),
-  funktionen: M => M.TYPES.map((t, i) => ({ id: t.id, name: t.name, s: { art: 1, sp: 0, tr: false, c: 0, ty: i + 1 } })).filter(t => ['L9p', 'L9n', 'L10', 'L11'].includes(t.id))
+  funktionen: M => M.TYPES.map((t, i) => ({ id: t.id, name: t.name, w: !['L9p', 'L9n', 'L10', 'L11'].includes(t.id), gibt: d => M.gibt(t.id, d), s: { art: t.id[0] === 'Q' ? 2 : 1, sp: i < M.ALT ? 0 : 3, tr: false, c: t.id === 'L17' || t.id === 'L23' ? 2 : 0, ty: i + 1 } }))
 };
 /* Auftrag und Aufgabe eines Blatts als Text */
 function texte(sheet) {
@@ -34,8 +34,9 @@ function bauen({ beispiele } = {}) {
     }
     V.themen.push(th);
     for (const x of L) {
-      const n = [0, 1, 2].map(d => { if (x.x && d < 2) return null; try { return +M.encode({ ...x.s, d, seed: 0 }); } catch (e) { return null; } });
-      V.typen.push({ t: V.themen.length - 1, id: x.id, name: x.name, n, v: M.NVAR && x.s.ty > M.ALT ? M.NVAR : M.VAR, ...(x.z ? { z: 1 } : {}), k: M.REIHENFOLGE ? M.REIHENFOLGE.indexOf(x.id) : -1 });
+      const n = [0, 1, 2].map(d => { if (x.x && d < 2 || x.gibt && !x.gibt(d)) return null; try { return +M.encode({ ...x.s, d, seed: 0 }); } catch (e) { return null; } });
+      V.typen.push({ t: V.themen.length - 1, id: x.id, name: x.name, n, v: M.NVAR && x.s.ty > M.ALT ? M.NVAR : M.VAR, ...(x.z ? { z: 1 } : {}), ...(x.w ? { w: 1 } : {}), k: M.REIHENFOLGE ? M.REIHENFOLGE.indexOf(x.id) : -1 });
+      if (x.w) { P.push(null); B.push(''); continue; }
       const p = {}; let N = 0, bsp = '';
       n.forEach((c, d) => { if (c === null) return; for (let r = 0; r < RUNDEN; r++) {
         const T = texte(M.makeSheet(M.decode(String(c + r * 7).padStart(6, '0')))); if (d === Math.max(1, n.findIndex(c => c !== null)) && !r) bsp = MTX.glatt(T[0]).replace(/\s+/g, ' ').slice(0, 110);
@@ -49,9 +50,9 @@ function bauen({ beispiele } = {}) {
     }
   }
   /* Gewicht: wie oft das Merkmal beim Typ vorkommt, mal wie selten es insgesamt ist */
-  const df = {}; P.forEach(p => { for (const m in p) df[m] = (df[m] || 0) + Math.min(1, p[m] * 1.5); });
-  const idf = m => Math.log(P.length / df[m]), W = new Map();
-  P.forEach((p, i) => { const l = Object.keys(p).filter(m => p[m] >= .12).map(m => [m, Math.round(10 * Math.sqrt(p[m]) * idf(m) ** 1.2)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 30); V.typen[i].g = l.flatMap(([m, g]) => { if (!W.has(m)) W.set(m, W.size); return [W.get(m), g]; }); });
+  const df = {}; P.forEach(p => { for (const m in p || {}) df[m] = (df[m] || 0) + Math.min(1, p[m] * 1.5); });
+  const idf = m => Math.log(P.filter(Boolean).length / df[m]), W = new Map();
+  P.forEach((p, i) => { const l = Object.keys(p || {}).filter(m => p[m] >= .12).map(m => [m, Math.round(10 * Math.sqrt(p[m]) * idf(m) ** 1.2)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 30); V.typen[i].g = l.flatMap(([m, g]) => { if (!W.has(m)) W.set(m, W.size); return [W.get(m), g]; }); });
   V.w = [...W.keys()]; V.h = V.w.map(m => Math.round(10 * idf(m) ** 1.2));
   if (beispiele) V.beispiele = B;
   return V;

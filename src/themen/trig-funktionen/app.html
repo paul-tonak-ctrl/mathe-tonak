@@ -10,6 +10,8 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 .out p{overflow-x:auto;overflow-y:hidden}
 </style>
 <script>/*@include shared/theme-head.js*/</script>
@@ -44,19 +46,27 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Trigonometrische Funktionen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+/*@include shared/leiste-oben.html*/
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+/*@include shared/leiste-pan.html*/
+  <div data-m="p" class="anz">
   <h3>Schwerpunkt</h3><div class="seg" id="sSp"></div>
+  </div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><p class="msg" style="margin:0">Taschenrechner, auf RAD gestellt</p>
+  <div data-m="p" class="anz">
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#5-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
+  </div>
 </aside>
 
 <main>
+/*@include shared/leiste-teile.html*/
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -69,9 +79,10 @@
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
 <div class="ani" id="ani"><b class="t">Animationen</b><button type="button" data-a="form">Was machen a, b, c und d?</button><button type="button" data-a="gleich">Vom Einheitskreis zu den Lösungen</button></div>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -86,6 +97,7 @@
 /*@include shared/sheet.js*/
 /*@include shared/koord.js*/
 /*@include shared/hilfe.js*/
+/*@include shared/merken.js*/
 /*@include themen/trig-funktionen/bild.js*/
 </script>
 <script>
@@ -114,10 +126,10 @@ function controls(){
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;st.ty=0;regen()});
   seg('sC',(MT.isModel(st)?MT.CNTM:MT.CNT).map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl[+(st.d===2)];
+  $('anl').checked=anl[+(st.d===2)];wegCtl();
 }
 function save(){try{localStorage.setItem('mathe-tonak-tf',JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
-function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
+function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();wegZeig()}
 
 /* ---------- Lösungsweg als HTML ---------- */
 /* breit: breites Rechenfeld in zwei oder drei Spalten, jede Rechnung (durch \qquad getrennt) bekommt ihren eigenen Platz */
@@ -194,7 +206,7 @@ function build(){
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function headHTML(){
   const has=(...ids)=>sheet.groups.some(g=>g.items.some(t=>ids.includes(t.typ)));
@@ -367,6 +379,18 @@ function helpView(x){
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.flatMap(t=>t.parts?t.parts.map((p,i)=>({l:t.label+ABC[i],t,p})):[{l:t.label,t}])).concat(sheet.grund.map(g=>({l:g.l,g})))});
 
+/* Leiste, Merkliste und Übersicht (shared/leiste.js) */
+const LEI={key:'mathe-tonak-tf',typen:MT.TYPES.map(t=>({id:t.id,name:t.name,block:{S1:1,S2:1,S3:2,S4:2,S5:3}[t.id]})),bereiche:SP,uebersicht:['S1','S2','S3','S4','S5'],ohneBild:['S2'],
+  muster:(id,seed)=>{const t=MT.oneTask(id,st.d,seed);return t.parts?{t,p:t.parts[0]}:{t}},
+  hilfe:x=>{                                     // Sachaufgabe: alle Teilaufgaben zusammen, ein Schritt je Teilaufgabe
+    const v=helpView(x),P=x.t.parts,ab=(p,i)=>`<b>${ABC[i]})</b> ${KM(p.txt)}`;if(!P)return v;
+    return {...v,head:KM(x.t.q)+P.map((p,i)=>`<span style="display:block;margin-top:6px">${ab(p,i)}</span>`).join(''),n:P.length,shown:null,
+      step:(k,done)=>(skizzeS5(x.t)?MTH.figHTML(skizzeS5(x.t,done).svg):'')+P.slice(0,k).map((p,i)=>`<p>${ab(p,i)}</p>`+(p.ks?svg(p.ks.l):sol(fein(p.sol)))).join('')};
+  },
+  blatt:id=>{st.ty=MT.TIDX[id]+1;st.c=1;st.seed=Math.floor(Math.random()*MT.VAR)},
+  gruppen:()=>sheet.groups.flatMap(g=>g.kind==='model'?g.items:g.items.slice(0,1)).map(t=>({typ:t.typ,n:parseInt(t.label)}))};
+/*@include shared/leiste.js*/
+
 /* ---------- Ereignisse ---------- */
 $('ani').onclick=e=>{const b=e.target.closest('button');if(b)MTH.film({title:b.textContent,anim:el=>loadAnim().then(()=>{if(el.isConnected)MTA.mount(el,MTA.frei[b.dataset.a],KM)})})};
 $('neu').onclick=()=>{view='A';regen(true)};
@@ -388,6 +412,7 @@ MTC.themeCtl();controls();
 /* Link mit Blattnummer (z. B. aus der Startseite oder einem QR-Code): ?nr=5-482193 öffnet genau dieses Blatt */
 {const q=new URLSearchParams(location.search).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
+wegStart(AUF);
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
 /*@include shared/themenseite.js*/

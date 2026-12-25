@@ -10,6 +10,8 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -39,19 +41,27 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+/*@include shared/leiste-oben.html*/
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+/*@include shared/leiste-pan.html*/
+  <div data-m="p" class="anz">
   <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
+  </div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <div data-m="p" class="anz">
   <h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%-020193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
+  </div>
 </aside>
 
 <main>
+/*@include shared/leiste-teile.html*/
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -64,9 +74,10 @@
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> </p>
 <div class="ani" id="ani"><b class="t">Animationen</b><button>m und n verändern</button><button>Gerade zeichnen</button><button>Steigung aus zwei Punkten</button><button>Funktionswert und Nullstelle</button><button>Schnittpunkt zweier Geraden</button><button>Kerze</button></div>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -81,6 +92,7 @@
 /*@include shared/sheet.js*/
 /*@include shared/koord.js*/
 /*@include shared/hilfe.js*/
+/*@include shared/merken.js*/
 /*@include shared/terme.js*/
 
 </script>
@@ -122,12 +134,12 @@ function controls(){
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl[+(st.d===2)];
+  $('anl').checked=anl[+(st.d===2)];wegCtl();
 }
 function regen(){
   view='A';st.seed=random();
   try{const {choice,d,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,c,anl}))}catch(e){}
-  controls();build();
+  controls();wegZeig();
 }
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
@@ -193,7 +205,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   filmWahl(single()?null:FILME[block()],FILME[block()]||[0]);
@@ -224,7 +236,11 @@ function helpView(x){
     animT:films[i]?.textContent,anim:i<0?null:el=>mount(el,i)};
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
+/* Leiste, Merkliste und Übersicht: je Bereich die wichtigsten Aufgaben zum Einschätzen */
+const LEI={uebersicht:['LF12','LF15','LF18','LF20','LF25','LF29','LF37','LF31','LF39','LF41','LF45','LF47','LF55','LF57','LF59','LF63','LF64','LF74']};
+/*@include shared/leiste.js*/
 /*@include shared/blatt-oeffnen.js*/
+wegStart(AUF);
 /*@include shared/themenseite.js*/
 }
 </script>

@@ -41,7 +41,7 @@ const LISTE = {
     ['Lena legt 1000 € an. Was machen die Zinsen auf die Zinsen aus?', '6-B11', W, [[x => 1 + .3 * x, 'g'], [x => 1.3 ** x, 'b']], []]
   ]
 };
-const AUCH = { 7: 'Auch für Lineare und quadratische Funktionen in Klasse 10' };        // dieselben Animationen gibt es dort über dem Blatt
+const AUCH = { 7: { klasse: 10, titel: 'Lineare und quadratische Funktionen' } };        // dieselben Animationen gibt es dort über dem Blatt
 const FARBE = { b: '#2d69af', o: '#d9730d', g: '#a9b1bd' };
 function bild([a, b, c, d], K, P) {
   const X = x => +((x - a) / (b - a) * 104).toFixed(1), Y = y => +((d - y) / (d - c) * 84).toFixed(1);
@@ -57,11 +57,18 @@ function titel(slug) {
 function alle() {
   return THEMEN.alle().filter(t => t.fertig && LISTE[t.id]).flatMap(t => titel(t.slug).map((n, i) => { const x = LISTE[t.id][i]; return { t, i, titel: n, satz: x && x[0], typ: x && x[1], bild: x && bild(x[2], x[3], x[4]) }; }));
 }
+/* Erst die Klasse, dann die Themen zum Aufklappen, darin die Animationen (Paul, 25.12.2026). Welche Klasse zu sehen ist, regelt die Seite */
 function html(V, base) {
   const A = alle(), nr = new Map(V.typen.map((_, i) => [MTX.kennung(V, i), i])), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  return [...new Set(A.map(x => x.t))].map(t => `  <section class="ag" aria-labelledby="a${t.id}"><h2 id="a${t.id}">${t.titel}</h2><p>Klasse ${String(t.klasse).replace('-', '/')}${AUCH[t.id] ? '. ' + AUCH[t.id] : ''}</p><ul class="af">` + A.filter(x => x.t === t).map(x => {
-    const y = V.typen[nr.get(x.typ)], d = y.n[1] !== null ? 1 : 2, url = `${base}${t.klasse}/${t.slug}/`;
+  const karte = x => {
+    const t = x.t, y = V.typen[nr.get(x.typ)], d = y.n[1] !== null ? 1 : 2, url = `${base}${t.klasse}/${t.slug}/`;
     return `<li>${x.bild}<h3>${esc(x.titel)}</h3><p>${esc(x.satz)}</p><div class="w2"><a href="${url}?film=${x.i}" aria-label="${esc(x.titel)}: ansehen">Ansehen</a><a href="${url}" data-a="${url}?nr=${t.id}${t.version > 1 ? String.fromCharCode(96 + t.version) : ''}-" data-n="${y.n[d]} ${y.v}" aria-label="${esc(x.titel)}: dazu üben">Dazu üben</a></div></li>`;
-  }).join('') + '</ul></section>').join('\n');
+  };
+  return THEMEN.klassen.map(k => {
+    const T = [...new Set(A.map(x => x.t))].filter(t => String(t.klasse) === String(k.k)), W = Object.entries(AUCH).filter(([, a]) => String(a.klasse) === String(k.k));
+    const thema = t => { const L = A.filter(x => x.t === t); return `<details class="ag" name="a${k.k}" id="a${t.id}"><summary><b>${t.titel}</b><span>${L.length === 1 ? 'Eine Animation' : L.length + ' Animationen'}</span></summary><ul class="af">${L.map(karte).join('')}</ul></details>`; };
+    const auch = ([id, a]) => { const t = THEMEN.alle().find(t => t.id === +id), n = A.filter(x => x.t === t).length; return `<a class="ag" href="#a${id}" data-k="${t.klasse}"><b>${a.titel}</b><span>${n} Animationen, dieselben wie in Klasse ${t.klasse}</span></a>`; };
+    return `  <section class="ak" data-k="${k.k}" aria-label="${k.titel}">${T.map(thema).join('')}${W.map(auch).join('')}${T.length || W.length ? '' : `<p class="leer">Für ${k.titel} gibt es noch keine Animationen, sie sind in Arbeit.</p>`}</section>`;
+  }).join('\n');
 }
 module.exports = { LISTE, alle, html, titel };

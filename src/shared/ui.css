@@ -78,3 +78,6 @@ button,input{font:inherit;color:inherit}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss{display:none}}
+/* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
+.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}

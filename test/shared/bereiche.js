@@ -18,6 +18,22 @@ module.exports = () => {
   for (const q of ['', '  ', 'xyzzy', 'Mathe', '<b>', '((', '😀', 'a'.repeat(500)]) { const r = S.finde(q, V, T); ok(!r.typen.length && !r.themen.length, `Suche „${q.slice(0, 9)}“ sollte nichts finden`); }
   ok(S.abstand('nulstelle', 'nullstelle', 2) === 1 && S.abstand('stiegung', 'steigung', 2) === 1 && S.abstand('abc', 'abcdef', 2) > 2, 'Abstand zweier Wörter');
 
+  /* Suche nach Klassen: die eigene zuerst, dann nach Abstand. Wer in Klasse 7 „Funktion“ sucht, sieht die Oberstufe ganz zuletzt */
+  const KL = require('../../src/themen.js').klassen.map(k => k.k), je = (q, k) => S.gruppen(q, V, T, KL, k), kl = t => String(V.themen[t.t].klasse);
+  for (const k of KL) for (const q of ['Funktion', 'Nullstelle', 'Bruch', 'Prozent', 'Steigung', 'Winkel', 'Gleichung', 'x']) {
+    const G = je(q, k), ab = i => Math.abs(i - KL.indexOf(k)); let vor = -1;
+    G.forEach(g => { ok(g.weit === ab(KL.indexOf(g.k)) && g.weit >= vor, `Suche ${q} in ${k}: Reihenfolge`); vor = g.weit; ok(g.typen.length + g.themen.length > 0 && g.typen.length <= (g.weit ? 4 : 8), `Suche ${q} in ${k}: Anzahl`);
+      ok(g.typen.every(i => kl(V.typen[i]) === String(g.k) && !(V.typen[i].w && KL.indexOf(k) < KL.indexOf(g.k))) && g.themen.every(t => String(t.klasse) === String(g.k)), `Suche ${q} in ${k}: falsche Klasse`); });
+  }
+  ok(je('Funktion', 7)[0].k === 8 && je('Funktion', 7).at(-1).k === '11-12' && je('Funktion', '11-12')[0].k === '11-12' && je('Nullstellen', 9)[0].k === 9 && je('Prozent', 7)[0].k === 7 && !je('xyzzy', 7).length, 'Suche nach Klassen');
+
+  /* Favoriten */
+  { const mem = {}; global.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+    for (let i = 0; i < 12; i++) L.favorit('1-' + String(i).padStart(6, '0'), 'Übung', 'Basis', true);
+    ok(L.favoriten().length === 12 && L.istFavorit('1-000000') && !L.alle().length, 'Favoriten: mehr als acht'); L.favorit('1-000003', 'Übung', 'Basis', true); ok(L.favoriten().length === 12, 'Favorit nur einmal');
+    L.favorit('1-000003', 'Übung', 'Basis', false); ok(!L.istFavorit('1-000003') && L.alle()[0][0] === '1-000003', 'Stern weg: Blatt steht wieder unter den letzten'); L.leere(); ok(L.favoriten().length === 11, 'Löschen lässt Favoriten stehen');
+    mem[L.FAV] = '{kaputt'; ok(!L.favoriten().length, 'kaputte Favoriten'); delete global.localStorage; }
+
   /* Zuletzt geöffnete Blätter */
   let l = []; for (let i = 0; i < 12; i++) l = L.setze(l, '1-' + String(i).padStart(6, '0'), 'Übung', 'Basis', 1000 + i);
   ok(l.length === L.MAX && l[0][0] === '1-000011', 'höchstens acht, neuestes vorne'); l = L.setze(l, '1-000007', 'Übung', 'Basis', 5000); ok(l.length === L.MAX && l[0][0] === '1-000007' && l.filter(x => x[0] === '1-000007').length === 1, 'dasselbe Blatt nur einmal');
@@ -34,6 +50,8 @@ module.exports = () => {
   }
   D.forEach(x => { ok(x.satz && /[.?]$/.test(x.satz) && x.satz.length < 100, x.titel + ': Satz'); ok(nr.has(x.typ) && V.themen[V.typen[nr.get(x.typ)].t].id === x.t.id, `${x.titel}: ${x.typ}`); ok(/M[\d.]/.test(x.bild) && !/NaN|Infinity/.test(x.bild), x.titel + ': Bild'); });
   const H = A.html(V, '../'); ok(D.length >= 27 && (H.match(/\?film=/g) || []).length === D.length, 'Animationsseite');
+  ok(KL.every(k => H.includes(`data-k="${k}" aria-label`)) && (H.match(/class="leer"/g) || []).length === KL.filter(k => ![8, 9, 10].includes(k)).length, 'Animationsseite: jede Klasse hat Animationen oder einen Hinweis');
+  for (const m of H.matchAll(/href="#(a\d+)"/g)) ok(H.includes(`id="${m[1]}"`), 'Animationsseite: ' + m[1]);
   // jede Nummer hinter „Dazu üben“ öffnet genau den Typ
   for (const m of H.matchAll(/data-a="[^"]*\?nr=(\d+)[a-z]?-" data-n="(\d+) (\d+)"/g)) { const t = T.find(t => t.id === +m[1]), M = require('../../src/themen/' + t.slug + '/gen.js'); for (const n of [0, m[3] - 1]) ok(!!M.decode(String(+m[2] + n).padStart(6, '0')), `Dazu üben: ${m[1]}-${+m[2] + n}`); }
 
@@ -45,5 +63,13 @@ module.exports = () => {
     if (n) ok(h.indexOf('class="bald"') > h.lastIndexOf('class="kt"'), p + ': Platzhalter stehen unten'); ok(!/https?:\/\/(?!www\.w3\.org)/.test(h), p + ': Adresse nach außen');
   }
   for (const t of T.filter(t => t.fertig)) ok(lies(`themen/${t.vorlage || t.slug}/app.html`).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');
+
+  /* Jedes Thema hat dieselbe Leiste, eine Merkliste unter dem Namen, den „Mein Bereich“ liest, und eine Übersicht mit Typen, die es gibt */
+  for (const t of T.filter(t => t.fertig)) {
+    const d = path.join(src, 'themen', t.vorlage || t.slug), h = ['app.html', 'wege.js'].filter(f => fs.existsSync(path.join(d, f))).map(f => fs.readFileSync(path.join(d, f), 'utf8')).join('\n'), v = V.themen.find(x => x.id === t.id);
+    const teil = n => h.includes(`/*@include shared/${n}*/`); ok(teil('merken.js') && (teil('leiste.js') || teil('uebersicht.js')), t.titel + ': Leiste oder Merkliste fehlt'); ok(/wegStart\(AUF\)|'uebersicht'/.test(h), t.titel + ': ?weg=uebersicht');
+    const merk = /MERK=(?:LIN\?'[^']*':)?'([^']+)'/.exec(h), fest = /key:'([^']+)'/.exec(h), key = fest ? fest[1].replace(/-merkliste$/, '') : merk && merk[1]; ok(key && v.merk === key + '-merkliste' || v.merk === key, `${t.titel}: Merkliste ${key}, „Mein Bereich“ liest ${v.merk}`);
+    const u = /uebersicht:\[([^\]]*)\]/.exec(h); if (u) for (const id of u[1].match(/\w+/g)) ok(nr.has(t.id + '-' + id), `${t.titel}: ${id} aus der Übersicht gibt es nicht`);
+  }
   return { name: 'Klassenarbeit, Mein Bereich, Suche, Animationsseite', count, bad };
 };

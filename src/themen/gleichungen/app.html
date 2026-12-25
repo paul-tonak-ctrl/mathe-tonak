@@ -11,6 +11,7 @@
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
 /*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 /* Polynomdivision in der Hilfe (schmale Spalte: etwas kleiner, notfalls seitlich schieben) */
 .sol .pd{display:grid;justify-content:start;row-gap:.25em;margin:.3em 0 .6em;font-size:.85em;overflow-x:auto;max-width:100%}
 .sol .pd>span{text-align:right;padding-left:.3em;white-space:nowrap}
@@ -36,9 +37,11 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Gleichungen lösen · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
-<div class="weg"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
+<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+  <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst passende Übungsblätter.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
+  <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
   <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <div data-m="bt" hidden><h3>Verfahren</h3><div class="seg" id="sB"></div></div>
   <div data-m="p"><h3>Verfahren</h3><div class="seg" id="sV"></div>
@@ -55,6 +58,7 @@
 </aside>
 
 <main>
+<section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
 <section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
 <section class="ei" id="ei" data-m="b" aria-label="Aufgabe am Bildschirm" hidden></section>
 <section class="ei" id="te" data-m="t" aria-label="Test" hidden></section>
@@ -70,6 +74,7 @@
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
 </div>
 </main>
 <section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
@@ -86,6 +91,7 @@
 /*@include shared/core.js*/
 /*@include shared/sheet.js*/
 /*@include shared/hilfe.js*/
+/*@include shared/merken.js*/
 /*@include shared/terme.js*/
 </script>
 <script>
@@ -229,7 +235,7 @@ function build(){
   [[true,false],[false,true],[true,true]].forEach(o=>{if(o[0]&&grp.length<2)return;const n=lay(o[0],o[1]).length;if(n<bn){bn=n;best=o}});
   const pages=lay(best[0],best[1]);
   $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Gleichungen lösen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(it=>itemHTML(it,true)).join('')}</div></div>`).join('');
-  fill();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  fill();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function headHTML(){
   let h=`<h1>${sheet.recog.length&&!sheet.tasks.length?'Welches Verfahren passt?':sheet.recog.length?'Gleichungen lösen':st.v>0?'Übung: '+esc(DIV()?DNAME():NAMES[VERF[st.v]]):'Nullstellen und Gleichungen'}</h1>`;
@@ -357,7 +363,16 @@ MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(
 /* ---------- Wege: Üben (auf Papier, am Bildschirm) · Verstehen · Testen (Paul, 20.12.2026) ----------
    weg: v verstehen, p auf Papier, b am Bildschirm, t testen. data-m an einem Element nennt die Wege, in denen es zu sehen ist */
 let weg='p',uebWeg='p',testN=5,dv=0;      // dv: Verfahren am Bildschirm und im Test, 0 = gemischt (Reihenfolge wie VERF)
-const zufall=()=>Math.floor(Math.random()*1e6);
+/* Übersicht und Merkliste je Verfahren. Eine Aufgabe des Blatts mischt oft mehrere Verfahren, deshalb stehen die Knöpfe unter dem Blatt und nennen nicht, zu welcher Gleichung sie gehören */
+const UET=VERF.slice(1).map(v=>({id:v,name:NAMES[v],block:{N:1,U:1,A:1,P:2,S:2,I:3}[v]})),UETYP=new Map(UET.map(t=>[t.id,t]));
+function ueQuelle(){return {bereich:b=>['','Nullprodukt, Umstellen, Ausklammern','pq-Formel und Substitution','Indirektes Verfahren'][b],typ:id=>UETYP.get(id),liste:UET.map(t=>t.id),folge:UET.map(t=>t.id),max:0,
+  blatt:id=>{st.v=VERF.indexOf(id);st.fmt=0;st.w=id==='I'?st.w||1:0;st.seed=Math.floor(Math.random()*MT.VAR)},
+  aufgabe:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {bild:'',danach:o=>o.querySelectorAll('.sol').forEach(e=>{if(e.scrollWidth>e.clientWidth)e.style.fontSize=Math.max(.7,.98*e.clientWidth/e.scrollWidth)+'em'}),loesung:()=>'<div class="sol">'+solHTML(MT.solveTask(t,st.tr))+'</div>',
+    frage:(t.kind==='f'?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.')+`<span class="ff">${K(t.tex)}</span>`+(t.given!==undefined?'<span class="fz">Eine Lösung ist '+K('x_1 = '+t.given)+'.</span>':'')}}}}
+const ueBereiche=()=>[1,2,3],ueTest=null;
+MTM.init({key:'mathe-tonak-gl-merkliste',gueltig:typ=>UETYP.has(typ),name:typ=>NAMES[typ],unten:true,blatt:(typ,d)=>{st.d=d;blattZu(typ)},
+  gruppen:()=>UET.filter(t=>sheet.tasks.some(x=>x.verf===t.id&&x.kind!=='d')).map(t=>({typ:t.id,d:st.d,titel:t.name}))});
+/*@include shared/uebersicht.js*/
 const aufgabe=t=>{const f=t.kind==='f';return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,max:dv?MTA4.MAX[t.verf]:4,
   text:f?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.',
   hinweis:'Rechne auf Papier und tippe dein Ergebnis ein. Die Reihenfolge ist egal.'+(t.verf==='P'&&dv||!st.d?'':' Einen Bruch schreibst du so: 3/2.')+(st.d<2?'':st.tr?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':' Bleibt eine Wurzel stehen, schreibe sie mit dem Knopf √, zum Beispiel 4+√3.')}};
@@ -365,7 +380,7 @@ const teile={KM,pruefe:(a,n,ein)=>MTA4.pruefe(a.t,a.tr,n,ein),loesung:a=>solHTML
 const ei=MTI.start({...teile,box:$('ei'),neu:()=>aufgabe(MTA4.testAufgaben(VERF[dv],st.d,st.tr,1,zufall())[0])});
 const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${dv?LAB[VERF[dv]]:'Gleichungen lösen'}: ${testN} Aufgaben`,
   kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du.',
-  aufgaben:()=>MTA4.testAufgaben(VERF[dv],st.d,st.tr,testN,zufall()).map(aufgabe),thema:(a,f)=>(dv?'':LAB[a.t.verf]+': ')+MTA4.ueben(a.t.verf,f),laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  aufgaben:()=>MTA4.testAufgaben(VERF[dv],st.d,st.tr,testN,zufall()).map(aufgabe),thema:(a,f)=>(dv?'':LAB[a.t.verf]+': ')+MTA4.ueben(a.t.verf,f),ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.verf,x.a.t.d,+(x.stand==='ok')])),laeuft:ja=>{document.querySelector('.pan').inert=ja},
   danach:[['Erklärung ansehen',()=>{vG=dv;geh('v')}],['Weiter üben',()=>geh('b')]]});
 
 /* Verstehen: Verfahren finden (Ablaufplan) oder ein Verfahren mit Beispiel in Schritten */
@@ -416,19 +431,19 @@ $('ve').onclick=e=>{
   if(a==='blatt'){st.v=vG;st.fmt=0;if(VG[vG]==='I'&&!st.w)st.w=1;geh('p')}
 };
 
-function frisch(){if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
+function frisch(){if(weg==='u')uebersicht();else if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
 function geh(w){
   if(w===weg)return;
   if(weg==='p')MTH.close();
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
   wegCtl();controls();
-  if(w==='p')build();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
+  if(w==='p')build();else if(w==='u')uebersicht();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
   if(scrollY>200)scrollTo(0,0);
 }
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
-  seg('sWeg',['Üben','Verstehen','Testen'],()=>weg==='v'?1:weg==='t'?2:0,i=>geh([uebWeg,'v','t'][i]));
+  seg('sWeg',['Üben','Verstehen','Testen','Meine Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
   seg('sUeb',['Auf Papier','Am Bildschirm'],()=>weg==='b'?1:0,i=>geh('pb'[i]));
 }
 
@@ -454,7 +469,7 @@ const AUF=location.search;
 {const q=new URLSearchParams(AUF).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
 /* ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &verfahren=N, U, A, P oder S wählt das Verfahren */
-{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];const v=VERF.indexOf(q.get('verfahren')==='pq'?'P':q.get('verfahren'));if(v>0){vG=v;if(v<6)dv=v}if(w)geh(w)
+{const q=new URLSearchParams(AUF),w={verstehen:'v',bildschirm:'b',testen:'t'}[q.get('weg')||q.get('ueben')];const v=VERF.indexOf(q.get('verfahren')==='pq'?'P':q.get('verfahren'));if(v>0){vG=v;if(v<6)dv=v}if(w)geh(w);if(q.get('weg')==='uebersicht')ueStart()
  if(q.get('film')==='0'){history.replaceState(null,'',location.pathname);film()}}
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();

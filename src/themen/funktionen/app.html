@@ -10,6 +10,8 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 .out .schr{margin:8px 0;padding-left:22px}.out .schr li{margin:7px 0}.out .schr li:last-child{font-weight:600}.out .schr .sol{margin:2px 0}   /* Lösung in kleinen Schritten (L15), der neue Schritt ist fett */
 .seg[hidden],.ani[hidden]{display:none}.pan h3[hidden]+.seg[hidden]+h3{margin-top:0}                 /* Klasse 8: ohne Auswahl der Funktionsart */
 </style>
@@ -45,21 +47,29 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · %TITEL% · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+/*@include shared/leiste-oben.html*/
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+/*@include shared/leiste-pan.html*/
+  <div data-m="p" class="anz">
   <h3 id="hArt">Funktionsart</h3><div class="seg" id="sArt"></div>
   <h3>Schwerpunkt</h3><div class="seg" id="sSp"></div>
   <div id="bNeu" hidden><h3 style="margin-top:14px">Aufgabenart</h3><div class="seg" id="sN"></div></div>
+  </div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
   <h3>Hilfsmittel</h3><div class="seg" id="sT"></div>
+  <div data-m="p" class="anz">
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#%ID%-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
+  </div>
 </aside>
 
 <main>
+/*@include shared/leiste-teile.html*/
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -73,9 +83,10 @@
 <div class="ani" id="ani"><b class="t">Animationen</b><button>m und n verändern</button><button>Gerade zeichnen</button><button>Steigung aus zwei Punkten</button><button>Funktionswert und Nullstelle</button><button>Schnittpunkt zweier Geraden</button><button>Kerze</button></div>
 /*@include shared/y-oder-f.html*/
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -90,6 +101,7 @@
 /*@include shared/sheet.js*/
 /*@include shared/koord.js*/
 /*@include shared/hilfe.js*/
+/*@include shared/merken.js*/
 /*@include shared/terme.js*/
 /*@include themen/funktionen/bild.js*/
 </script>
@@ -110,15 +122,15 @@ const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>i%2?(/^ €/.test(a[i+1])?`<span
 const TY=id=>MT.TYPES[MT.TIDX[id]];
 const DIFF=['Basis','Standard','Experte'], SP=['Alles','Zeichnen und Ablesen','Rechnen','Verstehen und Anwenden'];
 const ALT=MT.ALT, NEU=['Gemischt','Werte berechnen','Steigung','Zeichnen','Eigenschaften','Sachaufgaben','Zuordnen','Ablesen','Einfluss von m und n','Lage zweier Geraden','Tabellen untersuchen','Angebote vergleichen','Fehler finden'];   // L13–L24 (Schwerpunkt 3, immer linear)
-const zufall=()=>Math.floor(Math.random()*MT.varCount(st));
+const zufallNr=()=>Math.floor(Math.random()*MT.varCount(st));
 const ART=['Gemischt','Linear','Quadratisch'], TITEL=['Lineare und quadratische Funktionen','Lineare Funktionen','Quadratische Funktionen'];
 const artOf=ty=>MT.TYPES[ty-1].id[0]==='Q'?2:1;                // Funktionsart eines einzelnen Aufgabentyps (1 = L1 …)
 const KURZ={L1:25,Q1:30,Q2:30};                             // Ableseaufgaben mit kurzer Antwort: höchstens so viele mm Rechenfeld
 const ABC='abcdefghijklmnop';
 
-let st={art:LIN?1:0,sp:0,d:1,tr:false,c:1,ty:0,seed:0};st.seed=zufall();
+let st={art:LIN?1:0,sp:0,d:1,tr:false,c:1,ty:0,seed:0};st.seed=zufallNr();
 let anl=MTC.kasten(), view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem(MERK)||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(LIN||st.sp===3)st.art=1;st.seed=zufall();anl=MTC.kasten(sv.anl)}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem(MERK)||'null');if(sv&&typeof sv.sp==='number'){st=Object.assign(st,sv,{art:[0,1,2].includes(sv.art)?sv.art:0,ty:0});if(LIN||st.sp===3)st.art=1;st.seed=zufallNr();anl=MTC.kasten(sv.anl)}}catch(e){}
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
@@ -130,10 +142,10 @@ function controls(){
   seg('sT',['ohne Taschenrechner','mit Taschenrechner'],()=>st.tr?1:0,i=>{st.tr=i===1;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl[+(st.d===2)];
+  $('anl').checked=anl[+(st.d===2)];wegCtl();
 }
 function save(){try{localStorage.setItem(MERK,JSON.stringify(Object.assign({},st,{anl,ty:0})))}catch(e){}}
-function regen(newSeed){if(newSeed)st.seed=zufall();st.seed%=MT.varCount(st);save();controls();build()}
+function regen(newSeed){if(newSeed)st.seed=zufallNr();st.seed%=MT.varCount(st);save();controls();wegZeig()}
 
 /* ---------- Lösungsweg als HTML ---------- */
 function solHTML(rows){
@@ -177,7 +189,7 @@ function build(){
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function headHTML(){
   const has=id=>sheet.groups.some(g=>g.typ===id);
@@ -418,7 +430,7 @@ function helpView(x){
     ex:e=>(e.v===undefined?`<p>${SA(KM(TY(id).txt))}</p>${e.q?'<p>'+qHTML(e)+'</p>':''}`:`<div>${kopf(e)}</div>`)+(draw?drawHTML(e,99,true):(e.kind==='read'?MTH.figHTML(MTK.draw(e.ks.a).svg):'')+skHTML(e,true)+`<div class="sol">${solHTML(e.sol)}</div>`+bildHTML(MTB.bild(e),e)+(e.tab?lueckHTML(e):'')),
     exShown:(e,el)=>{if(!draw)return bindBild(MTB.bild(e),el);
       const f=figOf(e,true),i=f.xs.findIndex((a,j)=>a>0&&f.ys[j]!==0&&MTH.inside(f,j));MTH.bind(el.querySelector('.fig'),f,i<0?null:{p:i},HINT(e))},
-    whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'||id==='L23'?2:1;st.seed=zufall();controls();build()},
+    whole:()=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'||id==='L23'?2:1;st.seed=zufallNr();controls();build()},
     animT:films[fi]?.textContent,anim:fi<0?null:el=>mount(el,fi)};
 }
 /* Klick auf dem Lösungsblatt in Wertetabelle, auf einen Punkt oder die Gerade: direkt dort zeigen (auf dem Handy zu klein, dort öffnet sich die Hilfe) */
@@ -430,10 +442,20 @@ function sheetClick(e,x){
 }
 MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 
+/* Leiste, Merkliste und Übersicht (shared/leiste.js) */
+const LEB={L1:1,L2:1,L3:1,L10:1,L11:1,L4:2,L5:2,L9p:2,L9n:2,L6:3,L7:3,L8:3,Q1:4,Q2:4,Q3:4,Q4:4,Q5:5,Q6:5,Q7:5,Q8:5,Q9:5,L12:7,L17:7,L23:7,Q10:7};
+const LEI={typen:MT.TYPES.map(t=>({id:t.id,name:t.name,block:LEB[t.id]||6})),uebersicht:['L1','L2','L3','L4','L5','L9p','L6','L7','L8','Q1','Q3','Q4','Q6','Q7','Q9'],ohneBild:['L2','Q3'],
+  bereiche:{1:'Geraden beschreiben und zeichnen',2:'Geradengleichungen aufstellen',3:'Nullstelle und Schnittpunkt',4:'Parabeln beschreiben und zeichnen',5:'Mit Parabeln rechnen',6:'Graphen und Tabellen verstehen',7:'Sachaufgaben'},
+  gibt:(id,d)=>MT.gibt(id,d),
+  muster:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);t.kind=t.kind||TY(id).kind;return {t}},
+  blatt:id=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'||id==='L23'?2:1;st.seed=zufallNr()}};
+/*@include shared/leiste.js*/
+
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl[+(st.d===2)]=e.target.checked;save();build()};
 /*@include shared/blatt-oeffnen.js*/
+wegStart(AUF);
 /*@include shared/themenseite.js*/
 }
 </script>

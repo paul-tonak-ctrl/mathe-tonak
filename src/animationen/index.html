@@ -5,14 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mathe-tonak · Animationen</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Alle Mathe-Animationen von mathe-tonak auf einer Seite: Geraden, Parabeln, Wachstum, Logarithmus und Sinus zum Ansehen und Ausprobieren.">
+<meta name="description" content="Die Mathe-Animationen von mathe-tonak nach Klassen: Geraden, Parabeln, Wachstum, Logarithmus und Sinus zum Ansehen und Ausprobieren.">
 <style>
 /*@include shared/ui.css*/
 /*@include shared/reiter.css*/
 /*@include mein-bereich/seite.css*/
-.ag{margin-top:28px}.ag h2{margin:0;font-size:21px;line-height:1.25}.ag>p{margin:2px 0 10px;color:var(--mut);font-size:15px}
+/* Thema zum Aufklappen, bei Wiederholungsthemen ein Link zur Klasse, in der die Animationen stehen */
+.mb h2.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px}.ak{margin-top:18px;max-width:1080px}
+.ag{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:10px;color:inherit;text-decoration:none}
+.ag summary,a.ag{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;min-height:56px;padding:10px 16px;box-sizing:border-box;cursor:pointer;border-radius:10px;list-style:none}.ag summary::-webkit-details-marker{display:none}
+.ag b{font-size:18px;line-height:1.3}.ag summary span,a.ag span{color:var(--mut);font-size:15px}
+.ag summary:after{content:"";width:9px;height:9px;margin-left:auto;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-3px) rotate(45deg)}.ag[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.ag summary:hover,a.ag:hover{background:var(--ak2)}.ag summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.ag .af{padding:4px 14px 14px}
 .af{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-.af li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;align-content:start}
+.af li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 14px;border:1px solid var(--line);border-radius:10px;padding:14px;align-content:start}
 .af svg{width:104px;height:84px;grid-row:1/4;border-radius:6px;background:#fff}
 .af h3{margin:0;font-size:17px;line-height:1.3}.af h3 a{color:inherit;text-decoration:none}.af p{margin:2px 0 4px;color:var(--mut);font-size:15px;line-height:1.4}
 .af .w2{display:flex;flex-wrap:wrap;gap:0 16px}.af .w2 a{color:light-dark(var(--ak),#a9c9f2);font-size:15px;padding:7px 0;text-underline-offset:2px}.af a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
@@ -26,13 +32,16 @@
 
 <main class="mb">
   <h1>Animationen</h1>
-  <p class="lead">Sieh dir in kurzen Schritten an, was hinter einem Thema steckt. Danach kannst du selbst an den Reglern drehen und ein Rätsel lösen.</p>
+  <p class="lead">Wähle deine Klasse und dann ein Thema. Jede Animation erklärt in kurzen Schritten, was dahintersteckt. Danach kannst du selbst an den Reglern drehen und ein Rätsel lösen.</p>
+  <h2 class="lbl" id="kLbl">Klasse</h2>
+  <div class="seg" id="sK" role="group" aria-labelledby="kLbl"></div>
 <!--ANIMATIONEN-->
 </main>
 
 <footer class="fuss" id="fuss"><a href="%START%">Alle Themen</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="%BASE%mein-bereich/">Mein Bereich</a><a href="%BASE%eltern/">Für Eltern</a></footer>
 
 <script>
+/*@include themen.js*/
 /*@include shared/core.js*/
 </script>
 <script>
@@ -40,7 +49,15 @@
 /* „Dazu üben“: jedes Mal ein anderes Blatt desselben Typs */
 const neu=a=>{const [n,v]=a.dataset.n.split(' ').map(Number);a.href=a.dataset.a+String(n+Math.floor(Math.random()*v)).padStart(6,'0')};
 document.querySelectorAll('[data-n]').forEach(a=>{neu(a);a.addEventListener('click',()=>setTimeout(neu,0,a))});
-MTC.themeCtl();
+/* Zu sehen ist nur die gewählte Klasse, dieselbe wie auf der Startseite */
+const KL=MT_THEMEN.klassen,S=[...document.querySelectorAll('.ak')],KEY='mathe-tonak-klasse';let ki=KL.findIndex(k=>k.k===10);
+try{const k=localStorage.getItem(KEY),i=KL.findIndex(x=>String(x.k)===k||k&&String(x.k).split('-').includes(k));if(i>=0)ki=i}catch(e){}
+function zeig(merken){
+  MTC.seg('sK',KL.map(k=>k.titel),()=>ki,i=>{ki=i;zeig(true)});S.forEach((s,i)=>s.hidden=i!==ki);
+  if(merken)try{localStorage.setItem(KEY,KL[ki].k)}catch(e){}
+}
+document.querySelectorAll('a.ag').forEach(a=>a.onclick=e=>{e.preventDefault();ki=KL.findIndex(k=>String(k.k)===a.dataset.k);zeig(false);const d=document.querySelector(a.getAttribute('href'));d.open=true;d.querySelector('summary').focus()});
+zeig(false);MTC.themeCtl();
 }
 </script>
 </body>

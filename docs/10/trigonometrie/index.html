@@ -88,6 +88,9 @@ button,input{font:inherit;color:inherit}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss{display:none}}
+/* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
+.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
 /* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
    #pages, .qs, .help und .out und kommen deshalb weder in das PDF noch in den Ausdruck.
    Breit (ab 1640px): Hilfe immer rechts neben dem Blatt. Laptop (über 900px): Hilfe unter dem Blatt, offen links
@@ -211,6 +214,100 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .mk .s1,.mk .s2,.mk .s3{animation:mkin .3s ease-out backwards}.mk .s2{animation-delay:.25s}.mk .s3{animation-delay:.5s}
 @keyframes mkin{from{opacity:0}}
 @media print{.film,.qs,.hint,.ani,.yf,.hopen .help{display:none!important}}
+/* mathe-tonak · Wege Verstehen, Üben, Testen und Antwort eintippen (gehört zu shared/eintippen.js) */
+.weg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px max(4vw,16px) 4px}
+.weg .haupt button{min-height:46px;padding:8px 18px;font-size:17px;font-weight:600}
+/* Leiste bleibt beim Scrollen oben, am Handy nur die erste Zeile */
+.weg.fest{position:sticky;top:0;z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
+@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:72px}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px);overflow:auto}.hopen .weg.fest~.wrap>.help{top:72px}}
+@media(min-width:1640px){.weg.fest~.wrap>.help{top:72px;max-height:calc(100vh - 84px)}}
+@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:0;z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
+.fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u]{scroll-margin-top:76px}
+[data-m][hidden]{display:none!important}
+.pan[inert]{opacity:.45}
+.pan #bW>h3,.pan .anz>h3{margin-top:14px}
+.ei{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px;max-width:780px}
+.ei-k{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-size:15px}
+.ei-t{margin:8px 0 0;font-size:18px}.ei-f{font-size:26px;margin:10px 0 18px;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.ei-e{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:14px;min-height:46px}
+.ei-e label{font-size:20px;white-space:nowrap}.ei-e label[hidden],.ei-e sub[hidden]{display:none}
+.ei-e label i{font-family:KaTeX_Math,serif;font-size:1.15em}.ei-e sub{font-size:.65em}
+.ei-e input{width:128px;min-height:46px;border:1px solid var(--mut);border-radius:8px;padding:6px 10px;font-size:20px;background:transparent}
+.ei-e input:disabled,.ei .seg button:disabled{opacity:1}.ei-e .btn:disabled{opacity:.4;cursor:default}
+.ei-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:20px;white-space:nowrap}.ei-g[hidden]{display:none}.ei-g span:empty{display:none}
+.ei-g input{width:92px}.ei-g input.lang{width:min(300px,62vw)}.ei-e:empty{display:none}.ei-e+.ei-a{margin-top:14px}
+.ei-t p{margin:6px 0}.ei-t .ff{font-size:24px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.ei-f:empty{display:none}.ei-f .fig,.te-f .fig{max-width:420px;font-size:16px}
+.ei-w{font-size:20px;min-width:46px}
+.ei-a{margin:0 0 6px;color:var(--mut);font-size:15px}
+.ei-h{color:var(--mut);font-size:15px;margin:10px 0 0}
+.ei-r{margin-top:14px;font-size:17px}.ei-r p{margin:3px 0}
+.ei-s{border-left:4px solid #c9822b;padding:2px 0 2px 12px}
+.ei-ok{border-left:4px solid #2f8f5b;padding:2px 0 2px 12px;font-weight:600}
+.ei-x{background:var(--ak2);border-radius:8px;padding:10px 14px;margin-top:10px}
+.ei-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ei .btn:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.ei .btn.o,.ei .btn.o:hover{color:light-dark(var(--ak),#a9c9f2)}
+@media(max-width:480px){.ei{padding:16px}.ei-f{font-size:22px}.ei .seg button{padding:6px 9px;font-size:14px}.ei-e label{flex:1 0 100%}.ei-p{flex:1}}
+/* Verstehen */
+.ei h2{margin:0 0 6px;font-size:24px}.ei h2:focus{outline:none}.ei h3{margin:26px 0 6px;font-size:19px}.ei h3.eng{margin-top:8px}.ei ol,.ei ul{margin:6px 0;padding-left:24px}.ei li{margin:4px 0}.ei p{margin:6px 0}
+.ve{max-width:860px}.ve .ei-x p{margin:3px 0}
+.ve .ve-p{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}.ve .ve-p li{margin:0}
+.ve-p button{display:grid;grid-template-columns:1.4em minmax(0,1.2fr) minmax(0,1fr) 8em;gap:4px 14px;align-items:center;width:100%;min-height:54px;padding:8px 14px;text-align:left;background:transparent;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ve-p button:hover{border-color:var(--ak);background:var(--ak2)}.ve-p button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.ve-p b{color:light-dark(var(--ak),#a9c9f2)}
+.ve .satz{background:var(--ak2);border-left:4px solid var(--ak);border-radius:0 8px 8px 0;padding:10px 14px;min-height:76px;font-size:17px}
+.ve .satz small{display:block;color:var(--mut);font-size:14px}
+.ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
+.ei .btn:disabled{opacity:.4;cursor:default}
+/* Testen */
+.te-u{padding:0!important;list-style:none}.te-u li{margin:10px 0!important}.te-u .btn{display:flex;margin-top:6px;background:var(--panel)}
+.te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+.te-n .erg{width:auto;padding:0 14px}
+.te-n .da{background:var(--ak2);border-color:var(--ak)}.te-n [aria-current]{background:var(--ak);border-color:var(--ak);color:#fff;font-weight:700}
+.te-n button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.te-a{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.te-k{display:flex;gap:12px;align-items:center}.te-k span{font-size:15px;font-weight:600;border-radius:6px;padding:2px 9px;background:#a4600f;color:#fff}
+.te-a.ok .te-k span{background:#237046}.te-a.leer .te-k span{background:#5b6475}
+.te-f{font-size:20px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
+.te-a details{margin-top:8px}.te-a summary{cursor:pointer;width:fit-content;padding:6px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2)}.te-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media(max-width:600px){.weg.fest .haupt{gap:4px}.weg.fest .haupt button{font-size:15px;padding:8px 3px}.ve-p button{grid-template-columns:1.2em minmax(0,1fr)}.ve-p button>:nth-child(n+3){grid-column:2}.weg .haupt{width:100%;flex-wrap:nowrap}.weg .haupt button{flex:1;padding:8px 6px}.weg.fest .haupt button{flex:auto;white-space:nowrap}.ve .satz{min-height:128px}.ei .out{font-size:14px!important;padding:10px}}
+/* Aufgaben mit mehreren Zeilen und Überblick mit zwei Spalten (Quadratische Funktionen) */
+.fz{display:block}.ei-g.zl{flex-basis:100%}.ff{display:block;font-size:24px;line-height:1.5;overflow-x:auto;overflow-y:hidden}
+.ve-p.q button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.ve-p.q b{font-weight:500}.ve-q{margin:10px 0 14px}
+@media(max-width:600px){.ve-p.q button{grid-template-columns:minmax(0,1fr)}.ve-p.q button>:nth-child(n){grid-column:1}.ff{font-size:20px}}
+.ei-f .fig .pg,.te-f .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ei-f .fig svg,.te-f .fig svg{display:block;width:100%!important;height:auto!important}.ei-f .fig table.wt,.te-f .fig table.wt{width:100%!important}
+.ei-f:has(.fig){overflow:visible;margin-top:14px}.ve #vS{margin-top:14px}
+/* Lösungsweg mit einem Satz zu jedem Schritt */
+.ei .sol .ls+.ls{margin-top:.75em}.ei .sol .ls p{margin:0 0 .15em;color:#4a5363;font-size:.94em;line-height:1.4}
+/* mathe-tonak · Merkliste „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“ (gehört zu shared/merken.js). Nur am Bildschirm, nie im PDF oder Ausdruck */
+.mk{position:absolute;inset:0;pointer-events:none}.mk[hidden],.mk-l[hidden]{display:none}
+.mk div{position:absolute;display:flex;gap:5px;pointer-events:auto;white-space:nowrap}
+.mk button{height:26px;padding:0 8px;border:1px solid #b9c6d8;border-radius:999px;background:#fff;color:#3f4b5e;font:600 12px system-ui;cursor:pointer}
+.mk button:hover{border-color:#2d69af;color:#2d69af}
+.mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#237046;border-color:#237046;color:#fff}
+.mk [aria-pressed=true][data-gut="0"],.mk-z [aria-pressed=true][data-gut="0"]{background:#a4600f;border-color:#a4600f;color:#fff}
+.mk [aria-pressed=true][data-gut="2"],.mk-z [aria-pressed=true][data-gut="2"]{background:#5b6475;border-color:#5b6475;color:#fff}
+.mk button:focus-visible,.mk-z button:focus-visible,.mk-b button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.mk-l{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}.mk-l h2{margin:0 0 8px;font-size:18px}
+.mk-z>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mk-z span{flex:1 0 100%;font-size:15px}
+.mk-z button{min-height:42px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:15px;font-weight:600;cursor:pointer}
+.mk-b{border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-bottom:14px;font-size:15px}.mk-b p{margin:3px 0 8px;color:var(--mut);font-size:14px}.mk-b[hidden]{display:none}
+.mk-b details{margin:8px 0}.mk-b summary{cursor:pointer;width:fit-content;padding:6px 0;color:light-dark(var(--ak),#a9c9f2)}.mk-b summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.mk-b h4{margin:6px 0 2px;font-size:13px;color:var(--mut)}.mk-b ul{list-style:none;margin:0;padding:0}.mk-b li+li{border-top:1px solid var(--line)}
+.mk-b .mk-t{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px;padding:5px 2px;text-align:left;border:0;background:none;font-size:15px;line-height:1.25;cursor:pointer}
+.mk-b .mk-t:after{content:"›";color:var(--mut);font-size:18px}.mk-b .mk-t:hover{color:light-dark(var(--ak),#a9c9f2)}.mk-b .mk-n{margin:0}
+/* Wer schon Themen markiert hat, kennt die Übersicht: dann reicht der Knopf */
+.pan:has(.mk-b:not([hidden])) .einst p{display:none}.pan:has(.mk-b:not([hidden])) .einst .btn{margin-top:8px}
+.mk-b .mk-k{display:block;min-height:36px;padding:4px 0;border:0;background:none;color:light-dark(var(--ak),#a9c9f2);font-size:14px;text-decoration:underline;cursor:pointer}
+/* Übersicht: alle Kernthemen zum Einschätzen */
+.ue-a{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.ue-a h4{margin:0 0 4px;font-size:17px}.ue-a .ei-t{margin:0}.ue-a .ei-t .ff{font-size:20px}.ue-a .fig{max-width:300px;font-size:16px;margin-top:8px}
+.ue-a .mk-z{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ue-a details{margin-top:8px}.ue-a summary{cursor:pointer;width:fit-content;padding:4px 0;font-size:15px;color:light-dark(var(--ak),#a9c9f2)}.ue-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.ue-a .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ue-a .fig svg{display:block;width:100%!important;height:auto!important}.ue-a .fig table.wt{width:100%!important}
+.ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:8px}.mk-b .mk-g+p{margin-top:6px}
+@media print{.mk,.mk-l{display:none!important}}
+/* „in Arbeit“ in der Leiste Testen, wie auf den Reitern */
+.ia{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);vertical-align:middle}
 /* mathe-tonak · Grundfertigkeiten zum Nachschlagen (gehört zu shared/grundwissen.js). Nur am Bildschirm, nie im PDF oder Ausdruck. */
 @media screen{
   #pages .gw,.help .gw,.hint .gwb{color:#2d69af;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.18em}
@@ -312,19 +409,31 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite"><img src="../../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 10</a> · Trigonometrie · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+<div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div></div>
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+  <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst passende Übungsblätter.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
+  <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
+  <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
+  <div data-m="p" class="anz">
   <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
+  </div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <div data-m="p" class="anz">
   <h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#4-020193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
+  </div>
 </aside>
 
 <main>
+<section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
+<section class="ei ve" id="ve" data-m="v" aria-label="Verstehen" hidden></section>
+<section class="ei" id="te" data-m="t" aria-label="Testen" hidden><h2 tabindex="-1">Testen <span class="ia">in Arbeit</span></h2><p>Hier rechnest du später gemischte Aufgaben ohne Hilfe und siehst danach, was du schon kannst.</p><p>Bis dahin hilft dir „Meine Übersicht“: Du schätzt selbst ein, welche Aufgaben du schon lösen kannst.</p><div class="ei-b"><button type="button" class="btn" id="teUeb">Meine Übersicht öffnen</button></div></section>
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -336,9 +445,10 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span><span id="gwHint" hidden> <span class="gwb">Unterstrichene Wörter</span> kannst du anklicken: Dort steht eine kurze Wiederholung.</span> </p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -1226,6 +1336,112 @@ function bind(el, f, start, hint) {
 
 return { init, film, reset, place, open, close, scale, grund, mark, unmark, hit, show, inside, places, figHTML, bind, num };
 })();
+/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
+   Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht], der neueste steht vorne.
+
+   MTM.init({ key,                           // Name im localStorage
+     gueltig(typ, d),                        // gibt es diesen Aufgabentyp noch?
+     name(typ),                              // Name in der Liste, die Schwierigkeit steht als Überschrift darüber
+     gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
+                                             // typ null = Überschrift ohne Aufgabentyp (keine Knöpfe)
+     unten: true,                            // freiwillig: Knöpfe immer unter dem Blatt, wenn eine Überschrift mehrere Aufgabentypen hat
+     blatt(typ, d),                          // Übungsblatt dazu öffnen
+     sammelbar(typ), sammel([typ, …], d)     // freiwillig: ein gemeinsames Blatt aus allen Themen einer Schwierigkeit
+     max,                                    // so viele Themen passen auf das gemeinsame Blatt
+     geleert() })                            // freiwillig: nach „Markierungen löschen“
+   Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
+   MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
+   MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort. */
+var MTM = (function () {
+'use strict';
+const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
+const STUFE = ['Basis', 'Standard', 'Experte'];
+function lese(text, gueltig) {
+  let l; try { l = JSON.parse(text); } catch (e) {}
+  const da = {};
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && [0, 1, 2].includes(x[1]) && [0, 1, 2].includes(x[2]) && gueltig(x[0], x[1]) &&
+    !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, 3));
+}
+const stand = (l, typ, d) => { const x = l.find(x => x[0] === typ && x[1] === d); return x ? x[2] : null; };
+/* gut = null nimmt die Markierung weg */
+const setze = (l, typ, d, gut) => (gut === null ? [] : [[typ, d, gut]]).concat(l.filter(x => x[0] !== typ || x[1] !== d));
+/* Testergebnis: Eine falsche Aufgabe reicht für „noch üben“, auch wenn eine andere desselben Typs richtig war.
+   „Hatten wir noch nicht“ bleibt stehen, wenn die Aufgabe falsch oder leer ist. */
+function eintragen(l, E) {
+  const alle = {}; E.forEach(([typ, d, gut]) => { const k = typ + '-' + d; alle[k] = [typ, d, alle[k] ? alle[k][2] & gut : gut]; });
+  return Object.values(alle).filter(x => x[2] || stand(l, x[0], x[1]) !== 2).reverse().reduce((m, x) => setze(m, ...x), l);
+}
+
+let o, layer, liste = [], auf = null, sicher = false;
+const $ = id => document.getElementById(id);
+const holen = () => { try { liste = lese(localStorage.getItem(o.key), o.gueltig); } catch (e) {} };
+const sichern = () => { try { if (liste.length) localStorage.setItem(o.key, JSON.stringify(liste)); else localStorage.removeItem(o.key); } catch (e) {} };
+const WORT = [['Kann ich', 1], ['Noch üben', 0], ['Hatten wir noch nicht', 2]];
+function knoepfe(box, g, danach) {
+  WORT.forEach(([text, gut]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = text; b.dataset.gut = gut; b.setAttribute('aria-pressed', stand(liste, g.typ, g.d) === gut); b.setAttribute('aria-label', (g.n ? 'Aufgabe ' + g.n : g.titel) + ': ' + text);
+    b.onclick = () => {
+      holen(); liste = setze(liste, g.typ, g.d, stand(liste, g.typ, g.d) === gut ? null : gut); sichern();
+      const eltern = box.parentNode, i = [...eltern.children].indexOf(box); zeig();
+      if (danach) { const s = stand(liste, g.typ, g.d); box.querySelectorAll('[data-gut]').forEach(k => k.setAttribute('aria-pressed', +k.dataset.gut === s)); danach(); }
+      else eltern.children[i].querySelector(`[data-gut="${gut}"]`).focus({ preventScroll: true });
+    };
+    box.append(b);
+  });
+}
+function zeig() {
+  const G = o.gruppen(), unten = $('mkBlatt');
+  layer.replaceChildren(...(o.unten ? [] : G).map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (g.typ) knoepfe(e, g); return e; }));
+  unten.innerHTML = '<h2>Wie lief es?</h2><div class="mk-z"></div>';
+  const E = G.filter((g, i) => g.typ && G.findIndex(x => x.typ === g.typ) === i);      // Blatt mit nur einem Aufgabentyp: eine Zeile reicht
+  unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (E.length < G.length || !g.n ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
+  kasten(); ort();
+}
+function kasten() {
+  const L = liste.filter(x => x[2] === 0), k = liste.filter(x => x[2] === 1).length, nie = liste.length - L.length - k, box = $('mkBox');
+  box.hidden = !liste.length; box.replaceChildren(); if (!liste.length) return;
+  const neu = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; if (tag === 'button') e.type = 'button'; box.append(e); return e; };
+  if (L.length) {
+    neu('b', 'Das übst du noch');
+    const S = STUFE.map((name, d) => ({ name, d, alle: L.filter(x => x[1] === d) })).filter(s => s.alle.length);
+    // zuerst ein Blatt aus allen Themen einer Schwierigkeit, die einzelnen Themen darunter, bei vielen zugeklappt
+    S.forEach(s => {
+      const l = o.sammel ? s.alle.map(x => x[0]).filter(o.sammelbar) : [];
+      if (l.length < 2) return;
+      neu('button', 'Mein Übungsblatt' + (S.length > 1 ? ' · ' + s.name : ''), 'btn mk-g').onclick = () => o.sammel(l, s.d);
+      if (l.length > o.max) neu('p', 'Mit ' + o.max + ' von ' + l.length + ' Themen. Die übrigen kommen dran, wenn du „Kann ich“ markierst.');
+    });
+    const e = neu('details', ''), kopf = document.createElement('summary');
+    kopf.textContent = L.length === 1 ? 'Einzelnes Thema' : 'Einzelne Themen (' + L.length + ')'; e.append(kopf);
+    e.open = auf === null ? L.length <= ZEIG : auf; kopf.onclick = () => { auf = !e.open; };
+    S.forEach(s => {
+      const h = document.createElement('h4'), u = document.createElement('ul'); h.textContent = s.name; e.append(h, u);
+      s.alle.forEach(x => { const z = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'mk-t'; b.textContent = o.name(x[0]); b.setAttribute('aria-label', 'Übungsblatt öffnen: ' + o.name(x[0]) + ', ' + s.name); b.onclick = () => o.blatt(x[0], x[1]); z.append(b); u.append(z); });
+    });
+  }
+  const T = n => n + (n === 1 ? ' Thema' : ' Themen');
+  if (k) neu('p', 'Das kannst du schon: ' + T(k) + '.');
+  if (nie) neu('p', 'Hattet ihr noch nicht: ' + T(nie) + '.');
+  neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');
+  neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
+}
+/* rechts in der Zeile mit „Aufgabe 1“. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
+function ort() {
+  const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
+  layer.hidden = false;
+  const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
+  const klein = o.unten || pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
+  layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button');
+  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; e.style.top = (r.top - z.top + r.height / 2 - 13) + 'px'; });
+}
+function init(opt) {
+  o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
+  const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
+}
+return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+})();
+if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Terme und Rechenregeln: Aufgabengeneratoren T1–T13 und „Fehler finden“ (MTT)
    Gemeinsamer Baustein: Das Thema Terme nutzt alles, die anderen Themen einzelne Typen für ihr Grundlagen-Training
    (MTT.grund). Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“.
@@ -3130,12 +3346,12 @@ function controls(){
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl[+(st.d===2)];
+  $('anl').checked=anl[+(st.d===2)];wegCtl();
 }
 function regen(){
   view='A';st.seed=random();
   try{const {choice,d,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,c,anl}))}catch(e){}
-  controls();build();
+  controls();wegZeig();
 }
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
@@ -3332,7 +3548,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse 10</span><span>Trigonometrie</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();$('gwHint').hidden=!$('pages').querySelector('.gw');applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  render();$('gwHint').hidden=!$('pages').querySelector('.gw');applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   MTH.unmark($('pages'));
@@ -3382,6 +3598,170 @@ function helpView(x){
 }
 MTH.init({fit,KM:s=>verweis(KM(s),hTyp),view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,KM,K,BASE,aufgabe:typ=>sheet.groups.flatMap(g=>g.items).filter(t=>t.typ===typ).map(t=>t.q).join('\n')});
+/* Leiste, Merkliste und Übersicht: je Bereich die wichtigsten Aufgaben zum Einschätzen */
+const LEI={uebersicht:['A01','A02','A03','B01','B03','B04','C02','C03','C04','D01','D02','D04']};
+/* mathe-tonak · Leiste Üben, Verstehen, Testen, Meine Übersicht und Merkliste für Themen ohne eigene wege.js.
+   „Verstehen“ entsteht aus dem, was die Hilfe schon weiß (helpView): Vorgehen, typischer Fehler, Beispiel in Schritten, Animation. „Testen“ ist noch in Arbeit.
+   Die Seite bindet leiste-oben.html, leiste-pan.html und leiste-teile.html ein und nennt in LEI, was zum Thema gehört:
+     uebersicht: ['A01', …]                  // Aufgaben zum Einschätzen, je Bereich die wichtigsten
+     typen, bereiche                         // freiwillig, sonst MT.types und MT.blocks: [{ id, name, block }], { Nummer: Name }
+     muster(id, seed)                        // freiwillig: Aufgabe, so wie helpView sie bekommt, sonst { t: MT.oneTask(…) }
+     hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
+     ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
+     blatt(id)                               // freiwillig: stellt st auf ein Blatt mit nur diesem Typ, sonst über choice
+     gruppen()                               // freiwillig: [{ typ, n }] in der Reihenfolge der Überschriften auf dem Blatt
+     ueBereiche()                            // freiwillig: Nummern der Bereiche für Übersicht und „Verstehen“
+     gibt(id, d), key, unten                 // freiwillig: Gibt es den Typ in dieser Stufe? Name im localStorage, Knöpfe unter dem Blatt (merken.js)
+   weg: p Übungsblatt, v Verstehen, t Testen, u Meine Übersicht. data-m an einem Element nennt die Bereiche, in denen es zu sehen ist. */
+let weg='p';
+const LT=(LEI.typen||MT.types).filter(t=>!t.aus),LTYP=new Map(LT.map(t=>[t.id,t])),LB=LEI.bereiche||MT.blocks;
+const leGibt=(id,d)=>LTYP.has(id)&&(d===2||!LTYP.get(id).nurExperte)&&(!LEI.gibt||LEI.gibt(id,d));
+const leAlle=[...new Set(LT.map(t=>t.block))].sort((a,b)=>a-b),leBereiche=LEI.ueBereiche||(()=>leAlle);
+const leHilfe=LEI.hilfe||helpView,leMuster=LEI.muster||((id,seed)=>({t:MT.oneTask(id,st.d,seed)}));
+/* breite Rechnungen etwas kleiner setzen statt seitlich scrollen */
+const lePasst=el=>el.querySelectorAll('.sol').forEach(e=>{if(e.clientWidth&&e.scrollWidth>e.clientWidth)e.style.fontSize=Math.max(.7,.98*e.clientWidth/e.scrollWidth)+'em'});
+/* nur das Bild, ohne Tipps und leere Rechnung */
+const leBild=html=>{const d=document.createElement('div');d.innerHTML=html;return [...d.querySelectorAll('.fig')].map(f=>f.outerHTML).join('')};
+if(!MT.UEBERSICHT)var ueQuelle=()=>({
+  bereich:b=>LB[b],typ:id=>LTYP.get(id),liste:LEI.uebersicht,folge:LT.map(t=>t.id),max:0,gibt:id=>leGibt(id,st.d),
+  blatt:id=>{if(LEI.blatt)LEI.blatt(id);else{st.choice=LTYP.get(id).choice;st.seed=random()}},
+  aufgabe:(id,seed)=>{const x=leMuster(id,seed),v=leHilfe(x);return {frage:v.head,bild:(LEI.ohneBild||[]).includes(id)?'':leBild(v.step(0,false)),
+    loesung:()=>v.step(v.n,true),danach:o=>{if(v.shown)v.shown(v.n,true,o);lePasst(o)}}}
+});
+const ueBereiche=LEI.ueBereiche||(()=>leAlle.filter(b=>LEI.uebersicht.some(id=>LTYP.get(id).block===b&&leGibt(id,st.d)))),ueTest=null;
+/* mathe-tonak · „Meine Übersicht“ und „Mein Übungsblatt“, dazu das Öffnen eines passenden Übungsblatts. Aussehen in shared/merken.css und eintippen.css.
+   Die Seite braucht #ue, #zurUeb, shared/merken.js, MT mit REIHENFOLGE, UEBERSICHT, MAXWAHL und st.wahl (Blatt aus eigener Auswahl), dazu
+     weg, geh(w)                        // gewählter Bereich der Seite: p Übungsblatt, u Übersicht
+     ueBereiche()                       // Nummern der Bereiche aus MT.blocks, je Bereich ein Schritt
+     ueTest                             // öffnet den kurzen Test, null = gibt es noch nicht
+     aufgabeHTML(t)                     // freiwillig: Aufgabentext als HTML, sonst frage(aufgabentext(t))
+     aufgabentext(t), skizzeZu(t, fertig), helpFig(t, fertig), bind(t, element), solHTML, KM, random, controls, build
+   Themen ohne diese Teile in MT benutzen shared/leiste.js: Dort liefert ueQuelle() alles, was hier UE heißt. Ohne UE.max gibt es kein gemeinsames Blatt, dann steht im Ergebnis je Thema ein eigener Knopf. */
+const zufall=()=>Math.floor(Math.random()*1e6);
+/* Zeilen, die nur aus einer Formel bestehen, stehen groß für sich */
+const frage=q=>q.split('\n').map(z=>/^\$[^$]*\$\.?$/.test(z)?`<span class="ff">${KM(z.replace(/\.$/,''))}</span>`:`<span class="fz">${KM(z)}</span>`).join('');
+const UE=typeof ueQuelle==='function'?ueQuelle():{
+  bereich:b=>MT.blocks[b],typ:id=>MT.byId[id],liste:MT.UEBERSICHT,folge:MT.REIHENFOLGE,max:MT.MAXWAHL,
+  /* eine Aufgabe zum Einschätzen: HTML der Aufgabe und des Bilds, Lösung, danach(element) */
+  aufgabe:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {frage:typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t)),bild:t.graph&&(t.graph.mode==='draw'||t.graph.blank)?'':helpFig(t,false),      // leeres Koordinatensystem zum Zeichnen: hier nicht nötig
+    loesung:()=>helpFig(t,true)+'<div class="sol">'+solHTML(t.sol)+'</div>',danach:o=>{if(!skizzeZu(t,true))bind(t,o)}}}
+};
+/* Übungsblatt nur mit diesem Aufgabentyp */
+const blattZu=id=>{if(UE.blatt)UE.blatt(id);else{delete st.previous;delete st.wahl;st.choice=MT.byId[id].choice;st.seed=random()}blattAuf()};
+/* Ein Blatt aus mehreren Kerntypen, das Grundlegende zuerst. Höchstens MAXWAHL Themen, sonst wird es zu lang */
+const blattAus=ids=>{
+  const l=UE.folge.filter(id=>ids.includes(id)).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
+  delete st.previous;st.choice=0;st.wahl=l;st.c=Math.max(0,MT.CNT.findLastIndex(n=>n<=2*l.length));st.seed=random();blattAuf();
+};
+/* Am Handy stehen die Einstellungen über dem Blatt: dann gleich zum Blatt springen */
+const schmal=()=>innerWidth<=900;
+const blattAuf=()=>{if(weg==='p'){controls();build()}else geh('p');if(schmal())document.querySelector('main .bar').scrollIntoView();else scrollTo(0,0)};
+/* Übersicht: je Bereich ein Schritt mit den wichtigsten Aufgaben zum Einschätzen, am Ende ein eigenes Übungsblatt. Antworten landen in der Merkliste */
+let ueSeed=zufall(),ueS=0;                                       // ueS: Schritt ab 0, ueN() = Ergebnis
+const ueN=()=>ueBereiche().length,ueGibt=id=>!UE.gibt||UE.gibt(id),ueTyp=i=>UE.liste.filter(id=>UE.typ(id).block===ueBereiche()[i]&&ueGibt(id)),ueW=id=>MTM.wert(id,st.d);      // UE.gibt(id): freiwillig, gibt es die Aufgabe in dieser Stufe?
+function ueNav(){
+  $('ue').querySelector('.te-n').innerHTML=ueBereiche().map((b,i)=>{const n=UE.bereich(b),da=ueTyp(i).every(id=>ueW(id)!==null);
+    return `<button type="button" data-s="${i}"${da?' class="da"':''}${i===ueS?' aria-current="step"':''} aria-label="${esc(n)}${da?', eingeschätzt':''}">${i+1}</button>`}).join('')+`<button type="button" class="erg" data-s="${ueN()}"${ueS===ueN()?' aria-current="step"':''}>Ergebnis</button>`;
+}
+function uebersicht(){
+  const box=$('ue'),T={};
+  if(ueS===ueN())box.innerHTML='<nav class="te-n" aria-label="Schritte der Übersicht"></nav><h2 tabindex="-1">Dein Ergebnis</h2><div class="ue-v"></div>';
+  else box.innerHTML='<nav class="te-n" aria-label="Schritte der Übersicht"></nav><div class="ei-k"><span>Schritt '+(ueS+1)+' von '+ueN()+' · '+DIFF[st.d]+'</span></div><h2 tabindex="-1">'+esc(UE.bereich(ueBereiche()[ueS]))+'</h2>'+(ueS?'':'<p>Könntest du diese Aufgaben lösen? Du musst nichts ausrechnen, nur einschätzen.</p>')+
+    ueTyp(ueS).map((id,k)=>{
+      const b=UE.typ(id),t=T[id]=UE.aufgabe(id,ueSeed+997*k);
+      return `<div class="ue-a" data-u="${id}"><h4>${KM(b.name)}</h4><div class="ei-t">${t.frage}</div>${t.bild}<div class="mk-z" role="group" aria-label="${esc(b.name)}"></div><details><summary>Lösung ansehen</summary><div class="out"></div></details></div>`;
+    }).join('')+'<div class="ei-b">'+(ueS?'<button type="button" class="btn o" data-s="'+(ueS-1)+'">Zurück</button>':'')+'<button type="button" class="btn" data-s="'+(ueS+1)+'">'+(ueS===ueN()-1?'Zum Ergebnis':'Weiter')+'</button></div>';
+  box.querySelectorAll('.ue-a').forEach(e=>{
+    const id=e.dataset.u;MTM.knoepfe(e.querySelector('.mk-z'),{typ:id,d:st.d,titel:UE.typ(id).name},ueNav);
+    e.querySelector('details').ontoggle=x=>{const o=x.target.querySelector('.out');if(!o.innerHTML){o.innerHTML=T[id].loesung();T[id].danach(o)}};
+  });
+  ueNav();if(ueS===ueN())ergebnis();
+}
+function ergebnis(){
+  const B=ueBereiche(),hier=id=>B.includes(UE.typ(id).block)&&ueGibt(id),L=UE.liste.filter(hier),mit=w=>UE.folge.filter(id=>hier(id)&&ueW(id)===w&&(L.includes(id)||w===0)),los=mit(0),da=L.filter(id=>ueW(id)!==null).length,M=UE.max;
+  const liste=(name,l)=>l.length?'<h3>'+name+'</h3><p>'+l.map(id=>esc(UE.typ(id).name)).join(' · ')+'</p>':'';
+  $('ue').querySelector('.ue-v').innerHTML='<p>Eingeschätzt: '+da+' von '+L.length+' Aufgaben, '+DIFF[st.d]+'</p>'+
+    (los.length?'<div class="ei-x"><b>'+(los.length===1?'Dieses Thema übst':'Diese Themen übst')+' du noch</b><ul'+(M?'':' class="te-u"')+'>'+los.map((id,i)=>'<li>'+esc(UE.typ(id).name)+(M?i>=M?' (nächstes Blatt)':'':'<button type="button" class="btn o" data-t="'+id+'" aria-label="Übungsblatt öffnen: '+esc(UE.typ(id).name)+'">Übungsblatt öffnen</button>')+'</li>').join('')+'</ul>'+
+      (M?'<div class="ei-b"><button type="button" class="btn" data-b="mein">Mein Übungsblatt erstellen</button></div>':'<p>Die Liste steht auch in <a href="'+BASE+'mein-bereich/">„Mein Bereich“</a>.</p>')+(M&&los.length>M?'<p>Auf das Blatt kommen die ersten '+M+' Themen. Markiere sie danach mit „Kann ich“, dann kommen beim nächsten Blatt die übrigen dran.</p>':'')+'</div>'
+     :'<p>'+(da===L.length?'Du hast nichts zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann '+(M?'entsteht hier dein eigenes Übungsblatt.':'steht hier zu jeder ein passendes Übungsblatt.'))+'</p>')+
+    liste('Das kannst du schon',mit(1))+liste('Das hattet ihr noch nicht',mit(2))+
+    (ueTest?'<h3>Stimmt deine Einschätzung?</h3><p>Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>':'');
+}
+const ueHin=()=>{if(schmal()&&ueS)$('ue').scrollIntoView();else scrollTo(0,0);$('ue').querySelector('h2').focus({preventScroll:true})};
+function ueStart(){if(weg!=='u'){ueS=0;ueSeed=zufall();geh('u')}ueHin()}
+$('zurUeb').onclick=ueStart;
+$('ue').onclick=e=>{
+  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]'),t=e.target.closest('button[data-t]');
+  if(s){ueS=+s.dataset.s;uebersicht();ueHin()}
+  else if(t)blattZu(t.dataset.t);
+  else if(b&&b.dataset.b==='test')ueTest();
+  else if(b)blattAus(UE.folge.filter(id=>ueBereiche().includes(UE.typ(id).block)&&ueW(id)===0))
+};
+
+/* Verstehen: Bereich und Aufgabentyp wählen, dann Vorgehen und ein Beispiel in Schritten */
+let leB=leAlle[0],leT=null,leV=null,leK=0;
+const leTypen=()=>LT.filter(t=>t.block===leB&&leGibt(t.id,st.d)&&!(LT.some(x=>x.kern)&&!t.kern));
+const leText=s=>s.split('\n').map(z=>KM(z)).join('<br>');
+const leNeu=()=>{leV=leHilfe(leMuster(leT,zufall()));leK=0};
+function verstehen(){if(!leBereiche().includes(leB))leB=leBereiche()[0];const L=leTypen();if(!L.some(t=>t.id===leT))leT=L[0].id;leNeu();leZeig()}
+function leZeig(){
+  const L=leTypen(),b=LTYP.get(leT),E=leV.expl;
+  $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
+    (E.e&&E.e!==b.name+'.'?`<h3>Worum geht es?</h3><p>${leText(E.e)}</p>`:'')+
+    `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
+    (leV.anim?`<h3>Animation</h3><p>${esc(leV.animT)}</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>`:'')+
+    `<h3>Beispiel in Schritten</h3><div class="ei-t">${leV.head}</div><div id="vS"></div>`+
+    `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button></div>`;
+  leSchritt();
+}
+/* Knöpfe über der Rechnung: So bleiben sie beim Weiterklicken an ihrem Platz */
+function leSchritt(){
+  const n=leV.n,ende=leK>=n,o=$('vS');
+  o.innerHTML=`<div class="satz" aria-live="polite">${leK?`<small>Schritt ${leK} von ${n}</small>${ende?'Fertig. Rechne jetzt selbst eine Aufgabe.':'Überlege zuerst selbst, was als Nächstes kommt.'}`:`<small>So fängst du an</small>${leText(leV.tip||leV.expl.s[0])}`}</div>`+
+    `<div class="ei-b"><button type="button" class="btn o" data-b="zur"${leK?'':' disabled'}>Zurück</button>${ende?'':'<button type="button" class="btn" data-b="vor">Nächster Schritt</button>'}<button type="button" class="btn${ende?'':' o'}" data-b="neu">Anderes Beispiel</button></div>`+
+    `<div class="out">${leV.step(leK,ende)}</div>`;
+  const out=o.querySelector('.out');out.hidden=!out.textContent.trim()&&!out.querySelector('svg');
+  lePasst(o);if(leV.shown)leV.shown(leK,ende,out);
+}
+$('ve').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const a=b.dataset.b,q=s=>$('ve').querySelector(s);
+  if(b.dataset.t){leT=b.dataset.t;leNeu();leZeig();q(`[data-t="${leT}"]`).focus({preventScroll:true})}
+  if(a==='film')MTH.film({title:leV.animT,anim:leV.anim});
+  if(a==='vor'||a==='zur'){leK+=a==='vor'?1:-1;leSchritt();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='neu'){leNeu();leZeig();(q('#vS [data-b=vor]')||q('#vS [data-b=neu]')).focus({preventScroll:true})}
+  if(a==='blatt')blattZu(leT);
+};
+$('teUeb').onclick=()=>ueStart();
+
+/* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */
+if(!MT.UEBERSICHT)MTM.init({key:(LEI.key||MERK)+'-merkliste',gueltig:(typ,d)=>leGibt(typ,d),name:typ=>LTYP.get(typ).name,unten:LEI.unten,
+  gruppen:()=>(LEI.gruppen?LEI.gruppen():sheet.groups.map((g,i)=>({typ:g.typ||g.items[0].typ,n:i+1}))).map(g=>({...g,typ:LTYP.has(g.typ)?g.typ:null,d:st.d,titel:LTYP.get(g.typ)?.name})),
+  blatt:(typ,d)=>{st.d=d;blattZu(typ)}});
+
+/* aufgerufen von controls() */
+function wegCtl(){
+  seg('sWeg',['Üben','Verstehen','Testen','Meine Übersicht'],()=>'pvtu'.indexOf(weg),i=>i===3?ueStart():geh('pvt'[i]));
+  if(weg==='v')seg('sG',leBereiche().map(b=>LB[b]),()=>leBereiche().indexOf(leB),i=>{leB=leBereiche()[i];controls();verstehen()});
+}
+/* nach einer neuen Einstellung */
+function wegZeig(){if(weg==='p')build();else if(weg==='u')uebersicht();else if(weg==='v')verstehen()}
+function geh(w){
+  if(w===weg)return;
+  if(weg==='p'){MTH.close();if(w==='v'){const g=leNur();if(g){leT=g;leB=LTYP.get(g).block}}}
+  weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
+  controls();wegZeig();
+  if(scrollY>200)scrollTo(0,0);
+}
+/* Ist das Blatt aus nur einem Aufgabentyp, zeigt „Verstehen“ gleich diesen */
+function leNur(){const T=new Set((LEI.gruppen?LEI.gruppen():sheet.groups.map(g=>({typ:g.typ||g.items[0].typ}))).map(g=>g.typ));const t=[...T][0];return T.size===1&&LTYP.has(t)?t:null}
+/* ?weg=uebersicht, verstehen oder testen öffnet gleich diesen Bereich, &typ=A01 oder &bereich=2 wählt bei „Verstehen“ die Aufgabe */
+function wegStart(suche){
+  const q=new URLSearchParams(suche),w={verstehen:'v',testen:'t',uebersicht:'u'}[q.get('weg')],t=q.get('typ'),b=+q.get('bereich');
+  if(!w)return;
+  if(w==='u')ueStart();else geh(w);
+  if(w==='v'&&(LTYP.has(t)||leBereiche().includes(b))){if(LTYP.has(t)){leT=t;leB=LTYP.get(t).block}else leB=b;controls();verstehen()}
+}
+const AUF=location.search;
 /* Blatt öffnen: "3-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);
@@ -3401,21 +3781,23 @@ MTC.themeCtl();controls();
 if(!sheet)build();
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
+wegStart(AUF);
 /* Steht am Ende jeder Themenseite. Braucht $, BASE, NR.
    1. Zuletzt geöffnete Blätter: Gemerkt wird ein Blatt, wenn es über seine Nummer geöffnet, als PDF geladen oder 30 Sekunden angesehen wurde. Beim Durchklicken der Einstellungen entsteht so kein Eintrag.
-   2. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
-   3. Fußzeile mit Mein Bereich und Für Eltern. */
-/* mathe-tonak · Zuletzt geöffnete Blätter (MTL). Nur im localStorage des Geräts, höchstens acht, das neueste vorne.
+   2. Der Stern neben „Neues Blatt“ macht das Blatt zum Favoriten, es steht dann in „Mein Bereich“.
+   3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
+   4. Fußzeile mit Mein Bereich und Für Eltern. */
+/* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
    Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
 var MTL = (function () {
 'use strict';
-const KEY = 'mathe-tonak-zuletzt', MAX = 8, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10})$/;
-function lese(text) {
+const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF = 100, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10})$/;
+function lese(text, max = MAX) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = new Set();
-  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].slice(0, 90), x[2].slice(0, 12), x[3]]).slice(0, MAX);
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].slice(0, 90), x[2].slice(0, 12), x[3]]).slice(0, max);
 }
-const setze = (l, nr, titel, stufe, zeit) => lese(JSON.stringify([[nr, titel, stufe, zeit]].concat(l.filter(x => x[0] !== nr))));
+const setze = (l, nr, titel, stufe, zeit, max) => lese(JSON.stringify([[nr, titel, stufe, zeit]].concat(l.filter(x => x[0] !== nr))), max);
 /* „heute“, „gestern“ oder „24.12.“ */
 function wann(zeit, jetzt) {
   const tag = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), z = new Date(zeit), n = Math.round((tag(new Date(jetzt)) - tag(z)) / 864e5);
@@ -3424,17 +3806,32 @@ function wann(zeit, jetzt) {
 const alle = () => { try { return lese(localStorage.getItem(KEY)); } catch (e) { return []; } };
 const merke = (nr, titel, stufe) => { try { localStorage.setItem(KEY, JSON.stringify(setze(alle(), nr, titel, stufe, Date.now()))); } catch (e) {} };
 const leere = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
-return { KEY, MAX, lese, setze, wann, alle, merke, leere };
+const favoriten = () => { try { return lese(localStorage.getItem(FAV), MAXF); } catch (e) { return []; } };
+const istFavorit = nr => favoriten().some(x => x[0] === nr);
+/* Stern an oder aus. Wer den Stern wegnimmt, verliert das Blatt nicht: Es steht dann wieder unter „Zuletzt geöffnet“ */
+function favorit(nr, titel, stufe, an) {
+  const l = favoriten();
+  try { localStorage.setItem(FAV, JSON.stringify(an ? setze(l, nr, titel, stufe, Date.now(), MAXF) : l.filter(x => x[0] !== nr))); } catch (e) {}
+  if (!an && !alle().some(x => x[0] === nr)) merke(nr, titel, stufe);
+}
+return { KEY, FAV, MAX, MAXF, lese, setze, wann, alle, merke, leere, favoriten, istFavorit, favorit };
 })();
 if (typeof module !== 'undefined') module.exports = MTL;
 {
 let uhr;
-const merkBlatt=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);if(h)MTL.merke(NR(),h.textContent.trim(),s?s[1].replace(/Hilfsmittel.*/,''):'')};
+const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);return h&&[NR(),h.textContent.trim(),s?s[1].replace(/Hilfsmittel.*/,''):'']};
+const merkBlatt=()=>{const d=daten();if(d)MTL.merke(...d)};
+const stern=document.createElement('button');stern.type='button';stern.className='btn o stern';
+stern.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg>Favorit';
+const zeigStern=()=>{const an=MTL.istFavorit(NR());stern.setAttribute('aria-pressed',an);stern.title=an?'Aus den Favoriten entfernen':'Dieses Blatt steht dann in „Mein Bereich“ unter Favoriten'};
+stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern()};
+$('neu').after(stern);zeigStern();
 const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
 if(/geöffnet/.test($('mOpen').textContent))merkBlatt();
 $('fOpen').addEventListener('submit',()=>{if(/geöffnet/.test($('mOpen').textContent))merkBlatt()});
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
-new MutationObserver(warte).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
+new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
+addEventListener('pageshow',zeigStern);
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}
 const fuss=document.createElement('footer');fuss.className='fuss';

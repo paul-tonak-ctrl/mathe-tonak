@@ -1905,6 +1905,9 @@ function available(art, sp, d, tr, k8) {
   return (k8 ? BY_8 : art === 2 ? BY_Q : BY_D)[d].filter(function (id) { return (sp === 0 || (sp === 1) === !!DRAW[id]) && (id !== 'L11' || tr); });
 }
 
+/* Gibt es den Aufgabentyp in dieser Stufe? Anwendungen nur in Experte, L13 bis L24 immer */
+function gibt(id, d) { return TIDX[id] >= ALT || (id === 'L12' || id === 'Q10' ? d === 2 : BY_D[d].concat(BY_Q[d]).indexOf(id) >= 0); }
+
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ----------
    art: 0 gemischt, 1 linear, 2 quadratisch · sp: Schwerpunkt · d · tr · c: Index in CNT
    ty: 0 = nach Einstellungen, 1 … 24 = nur ein Aufgabentyp (Hilfe: „Ganzes Arbeitsblatt“)
@@ -1989,7 +1992,7 @@ function klasse8() {
     decode: function (code) { var s = decode(code); return s && s.art === 1 && !(s.ty && OHNE8[TYPES[s.ty - 1].id]) ? s : null; } });
 }
 
-var API = { klasse8: klasse8, makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, available: available,
+var API = { klasse8: klasse8, makeSheet: makeSheet, encode: encode, decode: decode, oneTask: oneTask, available: available, gibt: gibt,
   TYPES: TYPES, TIDX: TIDX, CNT: CNT, VAR: VAR, NCFG: NCFG, ALT: ALT, NVAR: NVAR, varCount: varCount, VARS: VARS, SACH: SACH, sachaufgabe: sachaufgabe, ANG: ANG, angebot: angebot, F: F, makeRng: makeRng };
 return API;
 })();

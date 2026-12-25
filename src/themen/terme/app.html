@@ -10,6 +10,8 @@
 <style>
 /*@include shared/ui.css*/
 /*@include shared/hilfe.css*/
+/*@include shared/eintippen.css*/
+/*@include shared/merken.css*/
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 <style id="sheetcss">
@@ -35,20 +37,28 @@
 
 <header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Terme und Rechenregeln · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
+/*@include shared/leiste-oben.html*/
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
+/*@include shared/leiste-pan.html*/
+  <div data-m="p" class="anz">
   <h3>Bereich</h3><div class="seg" id="sB"></div>
   <h3>Aufgabenart</h3><div class="seg" id="sF"></div>
+  </div>
   <h3>Schwierigkeit</h3><div class="seg" id="sD"></div>
+  <div data-m="p" class="anz">
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <h3>Teilaufgaben je Aufgabe</h3><div class="seg" id="sT"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“ mit den Regeln</label>
   <h3>Blatt öffnen</h3>
   <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#2-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
+  </div>
 </aside>
 
 <main>
+/*@include shared/leiste-teile.html*/
+<div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
   <div class="view">
@@ -60,9 +70,10 @@
 <p class="note" id="dlNote"></p>
 <p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
-
+<section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
+</div>
 </main>
-<section class="help" id="hilfe" aria-labelledby="hT">
+<section class="help" data-m="p" id="hilfe" aria-labelledby="hT">
   <div class="hh"><h2 id="hT" tabindex="-1">Hilfe zu einer Aufgabe</h2><button type="button" class="btn o x" id="hX">Schließen</button></div>
   <p class="intro">Wähle die Aufgabe, bei der du nicht weiterkommst.</p>
   <div class="chips" id="chips"></div>
@@ -76,6 +87,7 @@
 /*@include shared/core.js*/
 /*@include shared/sheet.js*/
 /*@include shared/hilfe.js*/
+/*@include shared/merken.js*/
 /*@include shared/terme.js*/
 </script>
 <script>
@@ -106,10 +118,10 @@ function controls(){
   seg('sC',MT.CNT.map(String),()=>st.c,i=>{st.c=i;regen()});
   seg('sT',['2 (a, b)','4 (a – d)'],()=>st.tp,i=>{st.tp=i;regen()});
   seg('sA',['Aufgabenblatt','Lösungsblatt'],()=>view==='A'?0:1,i=>{view=i?'L':'A';controls();applyView()});
-  $('anl').checked=anl[+(st.d===2)];$('anl').disabled=!one&&st.b===0;
+  $('anl').checked=anl[+(st.d===2)];wegCtl();$('anl').disabled=!one&&st.b===0;
 }
 function save(){try{localStorage.setItem('mathe-tonak-te',JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
-function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
+function regen(newSeed){if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();wegZeig()}
 
 /* ---------- Blatt bauen ---------- */
 const PXMM=96/25.4, CAP=258, c5=x=>Math.ceil(x/5)*5;
@@ -145,7 +157,7 @@ function build(){
   let pages=pack(CAP);const P=pages.length,total=headH+blocks.reduce((s,b)=>s+b.h,0);
   for(let cap=Math.max(total/P,...blocks.map(b=>b.h));cap<CAP;cap+=2){const t=pack(cap);if(t.length<=P){pages=t;break}}
   $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Terme und Rechenregeln</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(blockHTML).join('')}</div></div>`).join('');
-  fill();applyView();fit();MTH.reset();MTS.nachSchriften(build);
+  fill();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function headHTML(B){
   const title=st.ty?'Übung: '+esc(TNAME(TT.TYPES[st.ty-1].id)):st.fmt===1?'Fehler finden':st.b?esc(BLAB[st.b]):'Terme und Rechenregeln';
@@ -238,6 +250,14 @@ function helpView(x){
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.tasks.map(g=>({l:g.l,g}))});
 
+/* Leiste, Merkliste und Übersicht (shared/leiste.js) */
+const LEI={key:'mathe-tonak-te',typen:TT.TYPES.map(t=>({id:t.id,name:t.name,block:t.b})),bereiche:BLAB,uebersicht:TT.TYPES.map(t=>t.id),
+  muster:(id,seed)=>{const g=TT.grund(TT.makeRng(seed),id,st.d,{noGap:true});return {g:{...g,items:g.items.slice(0,2)}}},
+  hilfe:x=>({...helpView(x),head:KM(x.g.title)+x.g.items.map((t,i)=>`<span style="display:block;margin-top:6px">${ABC[i]})&nbsp;${K(t.q)}</span>`).join('')}),
+  blatt:id=>{st.ty=TT.TIDX[id]+1;st.fmt=0;st.seed=Math.floor(Math.random()*MT.VAR)},
+  gruppen:()=>sheet.tasks.map(g=>({typ:g.fehler?null:g.type,n:g.l}))};
+/*@include shared/leiste.js*/
+
 /* ---------- Ereignisse ---------- */
 $('neu').onclick=()=>{view='A';regen(true)};
 $('anl').onchange=e=>{anl[+(st.d===2)]=e.target.checked;save();build()};
@@ -258,6 +278,7 @@ MTC.themeCtl();controls();
 /* Link mit Blattnummer (z. B. aus der Startseite oder einem QR-Code): ?nr=2-482193 öffnet genau dieses Blatt */
 {const q=new URLSearchParams(location.search).get('nr');if(q){$('mOpen').textContent=openNr(q);history.replaceState(null,'',location.pathname)}}
 if(!sheet)build();
+wegStart(AUF);
 (async()=>{try{if(window.claude&&claude.use){dl=await claude.use('downloads');}}catch(e){dl=null}
 })();
 /*@include shared/themenseite.js*/

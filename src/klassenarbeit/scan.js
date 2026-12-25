@@ -36,11 +36,11 @@ function auswahl(box, an, setze) {
   const zeig = () => {
     const q = f.value.trim().toLowerCase();
     if (!q) {
-      aus.innerHTML = TH.map(x => { const L = T.map((_, i) => i).filter(i => T[i].t === x.n), K = L.filter(i => !T[i].z), Z = L.filter(i => T[i].z);
+      aus.innerHTML = TH.map(x => { const L = T.map((_, i) => i).filter(i => T[i].t === x.n && !T[i].w), K = L.filter(i => !T[i].z), Z = L.filter(i => T[i].z);
         return `<details><summary>${esc(x.t.titel)} <small>${klTitel(x.t)}</small></summary><div class="in">${K.map(zeile).join('')}${Z.length && K.length ? '<p class="wt">Weitere Aufgaben</p>' : ''}${Z.map(zeile).join('')}</div></details>`; }).join('');
       return;
     }
-    const da = new Set(TH.map(x => x.n)), l = T.map((_, i) => i).filter(i => da.has(T[i].t) && q.split(/\s+/).every(w => (T[i].name + ' ' + H[T[i].t].titel).toLowerCase().includes(w))).slice(0, 24);
+    const da = new Set(TH.map(x => x.n)), l = T.map((_, i) => i).filter(i => da.has(T[i].t) && !T[i].w && q.split(/\s+/).every(w => (T[i].name + ' ' + H[T[i].t].titel).toLowerCase().includes(w))).slice(0, 24);
     MTX.treffer(q, V, klasse()).slice(0, 5).forEach(x => { if (l.length < 8 && !l.includes(x.i)) l.push(x.i); });
     aus.innerHTML = l.length ? l.map(zeile).join('') : '<p class="kl">Dazu gibt es noch keine Übungsblätter. Versuche ein anderes Wort.</p>';
   };

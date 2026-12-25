@@ -40,8 +40,8 @@ module.exports = () => {
     for (const [kl, t, soll] of F) { soll.split(' ').filter(Boolean).forEach(k => ok(nr.has(k), `${datei}: ${k} gibt es nicht`)); const l = X.erkenne('1. ' + t, V, kl)[0], u = l && l.typen[0], g = soll ? !!u && soll.split(' ').includes(K(u.typ)) : !u; if (g) gut++; else if (u && u.sicher) irre++; }
     ok(gut >= min, `${datei}: nur ${gut} von ${F.length} erkannt, mindestens ${min}`); ok(irre <= 1, `${datei}: ${irre} falsche Zuordnungen gelten als sicher`);
   }
-  /* Eigene Blätter mit anderen Zahlen als im Verzeichnis */
-  let g = 0, n = 0, f = 0; V.typen.forEach((t, i) => t.n.forEach(c => { if (c === null) return; const T = D.texte(M[t.t].makeSheet(M[t.t].decode(String(c + 101 % t.v).padStart(6, '0'))))[0], a = X.erkenne('1. ' + T, V, V.themen[t.t].klasse)[0], u = a && a.typen[0]; n++; if (u && u.typ === i) g++; else if (u && u.sicher) f++; }));
+  /* Eigene Blätter mit anderen Zahlen als im Verzeichnis. Wiederholung (w) gibt es schon in Klasse 8 oder 9, sie wird nie vorgeschlagen */
+  let g = 0, n = 0, f = 0; V.typen.forEach((t, i) => t.n.forEach(c => { if (c === null) return; const T = D.texte(M[t.t].makeSheet(M[t.t].decode(String(c + 101 % t.v).padStart(6, '0'))))[0], a = X.erkenne('1. ' + T, V, V.themen[t.t].klasse)[0], u = a && a.typen[0]; if (a) a.typen.forEach(x => [x.typ, ...x.auch].forEach(j => ok(!V.typen[j].w, K(j) + ' ist Wiederholung und wird vorgeschlagen'))); if (t.w) return; n++; if (u && u.typ === i) g++; else if (u && u.sicher) f++; }));
   ok(g / n > .9, `eigene Blätter: nur ${g} von ${n} erkannt`); ok(f / n < .04, `eigene Blätter: ${f} von ${n} falsch und trotzdem sicher`);
   for (const s of ['Untersuche die Funktion.', 'Löse die Gleichung.', 'Bestimme die Lösungsmenge.', 'Vereinfache.']) ok(!X.erkenne('1. ' + s, V, 10)[0].typen.length, `„${s}“ sagt nichts über den Aufgabentyp`);
   ok(X.erkenne('1. Berechne das Volumen des Zylinders.', V, 10)[0].fehlt, 'Volumen gibt es noch nicht'); ok(!X.erkenne('1. Leite ab: f(x) = x²', V, 9)[0].typen.some(u => V.themen[V.typen[u.typ].t].klasse === '11-12'), 'Klasse 9 bekommt nichts aus Klasse 11');

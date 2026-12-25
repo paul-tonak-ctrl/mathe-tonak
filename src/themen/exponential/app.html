@@ -49,6 +49,7 @@
 <aside class="pan" aria-label="Einstellungen">
   <div data-m="p" class="einst"><b>Du weißt nicht, was du üben sollst?</b><p>„Meine Übersicht“ zeigt dir die wichtigsten Aufgaben. Du schätzt ein, was du schon kannst, und bekommst dein eigenes Übungsblatt.</p><button type="button" class="btn" id="zurUeb">Meine Übersicht öffnen</button></div>
   <div data-m="p"><div class="mk-b" id="mkBox" hidden></div></div>
+  <div data-m="v" hidden><h3>Was möchtest du verstehen?</h3><div class="seg" id="sG"></div></div>
   <h3>Kennst du den Logarithmus schon?</h3><div class="seg" id="sU"></div>
   <div data-m="p" class="anz"><h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details></div>
@@ -62,7 +63,7 @@
 </aside>
 
 <main>
-<section class="ei" id="ue" data-m="u" aria-label="Meine Übersicht" hidden></section>
+/*@include shared/leiste-teile.html*/
 <div data-m="p">
 <div class="bar">
   <div class="nrw"><div class="nr" id="nr">#000000</div><button class="btn" id="neu"><span aria-hidden="true">↻</span> Neues Blatt</button></div>
@@ -150,7 +151,7 @@ function controls(){
 function regen(){
   view='A';delete st.previous;st.seed=random();
   try{const {choice,d,tr,c}=st;localStorage.setItem(MERK,JSON.stringify({choice,d,tr,c,anl,log}))}catch(e){}
-  controls();if(weg==='u')uebersicht();else build();
+  controls();wegZeig();
 }
 $('neu').onclick=regen;
 $('anl').onchange=e=>{
@@ -290,21 +291,11 @@ MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,tr:()=>st.tr,KM,K,BASE,aufgabe:typ=>sheet
 const merkTyp=g=>g.title&&g.items.map(t=>MT.byId[t.typ]).find(b=>b.kern&&!(log&&b.block===4))?.id||g.typ;
 MTM.init({key:MERK+'-merkliste',gueltig:(typ,d)=>!!MT.byId[typ]&&(d===2||!MT.byId[typ].nurExperte),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
   gruppen:()=>sheet.groups.map((g,i)=>({typ:merkTyp(g),d:st.d,n:i+1,titel:MT.byId[merkTyp(g)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)}});
-/* Bereiche der Seite: p Übungsblatt, u Meine Übersicht. data-m an einem Element nennt die Bereiche, in denen es zu sehen ist. Verstehen und Testen fehlen hier noch. */
-let weg='p';
-const ueBereiche=()=>log?[1,2,3,5,7,8]:[1,2,3,4,5],ueTest=null;
-/*@include shared/uebersicht.js*/
-function wegCtl(){seg('sWeg',['Üben','Meine Übersicht'],()=>+(weg==='u'),i=>i?ueStart():geh('p'))}
-function geh(w){
-  if(w===weg)return;
-  if(weg==='p')MTH.close();
-  weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
-  controls();if(w==='p')build();else uebersicht();
-  if(scrollY>200)scrollTo(0,0);
-}
-const AUF=location.search;
+/* Leiste mit Verstehen und Testen (shared/leiste.js); Übersicht und Merkliste hat das Thema selbst */
+const LEI={ueBereiche:()=>log?[1,2,3,5,7,8]:[1,2,3,4,5],muster:(id,seed)=>({t:MT.oneTask(id,st.d,st.tr,seed)})};
+/*@include shared/leiste.js*/
 /*@include shared/blatt-oeffnen.js*/
-if(new URLSearchParams(AUF).get('weg')==='uebersicht')ueStart();
+wegStart(AUF);
 /*@include shared/themenseite.js*/
 }
 </script>
