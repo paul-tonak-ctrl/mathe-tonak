@@ -17,7 +17,8 @@ const KASTEN={
     'Rechnest du zuletzt Mal, brauchst du die Produktregel. Beispiel: $x^2\\cdot \\cos(x)$. Vor dem Malzeichen steht $u(x)$, dahinter $v(x)$.',
     ...(d?['Rechnest du zuletzt Hoch, brauchst du die Kettenregel. Beispiel: $(6x+1)^3$. Innen steht $6x+1$, außen steht „hoch $3$“.']:[]),
     ...(d===2?['Sieh dir danach $u(x)$ und $v(x)$ einzeln an. Steht dort eine Klammer mit Exponent, brauchst du dafür die Kettenregel.']:[])],
-  D49:d=>[...(d===2?['Multipliziere die ersten beiden Faktoren aus. Das ist $u(x)$.']:[]),'Schreibe $u(x)$ und $v(x)$ auf. Leite beide einzeln ab.','Setze ein: $f\'(x)=u\'(x)\\cdot v(x)+u(x)\\cdot v\'(x)$.','Löse die Klammern auf und fasse zusammen.'],
+  D49:d=>['Schreibe $u(x)$ und $v(x)$ auf. Leite beide einzeln ab.'+(d===1?' Aus $\\sin(x)$ wird $\\cos(x)$, aus $\\cos(x)$ wird $-\\sin(x)$.':d===2?' Bei der Klammer mit Exponent brauchst du die Kettenregel.':''),'Setze ein: $f\'(x)=u\'(x)\\cdot v(x)+u(x)\\cdot v\'(x)$.',
+    d===1?'Steht beim zweiten Summanden ein Minus in der Klammer, schreibst du es vor den Summanden.':d===2?'In beiden Summanden steht dieselbe Klammer. Klammere sie mit dem kleineren Exponenten aus und fasse den Rest zusammen.':'Löse die Klammern auf und fasse zusammen.'],
   D51:d=>['Außen ableiten: Schreibe den Exponenten nach vorne und verringere ihn anschließend um 1. Die Klammer bleibt stehen.','Innen ableiten: Bestimme die Ableitung der Klammer.','Multipliziere beides und fasse die Zahlen zusammen.',...(d===2?['Setze die Stelle in $f\'(x)$ ein.']:[])],
   D35:d=>d===2?['Leite $x^n$ mit der Potenzregel ab. Der Exponent $n$ kommt als Faktor nach vorne.','Setze die Stelle ein. Vergleiche mit der vorgegebenen Steigung und lies $n$ ab.','Setze $n$ in die Ableitung ein.']:
     ['Schreibe den Exponenten als Faktor nach vorne. Verringere den Exponenten anschließend um 1.','Beispiel: Aus $x^4$ wird $4x^3$.',...(d?['$x$ ist $x^1$. Die Ableitung ist $1$.']:[])],

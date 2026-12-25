@@ -10,7 +10,7 @@ const GRUNDWISSEN={
   D38:[{wort:/Löse zuerst die Klammern? auf|Multipliziere zuerst aus|ausmultiplizierst/,karte:d=>['klammer','klammern','klammern2'][d]}],
   D39:[{wort:/Potenzgesetzen?|Potenz mit negativem Exponenten/,karte:d=>d===2?'teilen':'bruch'}],
   D41:[{wort:/gemeinsamen Nenner/,karte:()=>'nenner'},NEGATIV],
-  D49:[{wort:/Löse die Klammern auf|ausmultiplizierst|Multipliziere die ersten beiden Faktoren aus/,karte:d=>d===2?'klammern':'klammer'}],
+  D49:[{wort:/Löse die Klammern auf|Klammere/,karte:d=>['klammer',null,'ausklammern'][d]}],
   D56:[{wort:/Potenzgesetzen?/,karte:()=>'wurzel'}],
   D95:[{wort:/Potenzgesetzen?/,karte:()=>'wurzel'}],
   D63:[{wort:/Setze Punkt und Steigung/,karte:()=>'nberechnen'}],

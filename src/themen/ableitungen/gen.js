@@ -23,7 +23,7 @@ const types=[
   [4,'D65','Waagerechte Tangenten finden',['Stellen sind $x$-Werte. Der Graph ist eine Parabel. In welchem Punkt verläuft sie waagerecht?','Stellen sind $x$-Werte. Eine waagerechte Gerade hat eine Gleichung wie $y=3$, ohne $x$.',"Stellen sind $x$-Werte. Was haben die beiden Summanden von $f'(x)$ gemeinsam?"],"Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus. Die Höhe der Tangente liefert nur $f$."],
   [4,'D66','Stellen mit gegebener Steigung finden',['Stellen sind $x$-Werte. Welche Funktion gibt dir an jeder Stelle die Steigung an?','Stellen sind $x$-Werte. Ein Graph kann an mehreren Stellen dieselbe Steigung haben.','Stellen sind $x$-Werte. Untersuche die beiden Steigungen nacheinander.'],'Die gegebene Steigung ist kein y-Wert von $f$. Mit $f(x)=12$ findest du nicht die Stellen mit der Steigung $12$.'],
   [5,'D48','Ableitungsregel erkennen','Probiere es in Gedanken mit $x=2$: Schreibe auf, was du der Reihe nach rechnest. Womit hörst du auf?','Ein Malzeichen allein reicht nicht. In $x^3+4x$ steckt auch ein Mal, zuletzt wird aber addiert.'],
-  [5,'D49','Produktregel anwenden',['Welche Klammer nennst du $u(x)$, welche $v(x)$?','Welche Klammer nennst du $u(x)$, welche $v(x)$?','Hier stehen drei Faktoren. Wie viele braucht die Produktregel?'],"Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
+  [5,'D49','Produktregel anwenden',['Welche Klammer nennst du $u(x)$, welche $v(x)$?','Wo steht das Malzeichen? Was steht davor, was dahinter?','Für eine der beiden Ableitungen brauchst du noch eine zweite Regel. Welcher Faktor hat eine Klammer mit Exponent?'],"Es sind immer zwei Summanden. $u'(x)\\cdot v'(x)$ allein ist falsch."],
   [5,'D51','Kettenregel anwenden','Was ist innen, was ist außen?','Bei $(2x+1)^3$ ist $3\\cdot (2x+1)^2$ noch nicht die ganze Ableitung. Der Faktor $2$ fehlt.'],
   [2,'D95','Allgemeine Wurzeln ableiten','Welcher Exponent gehört zu dieser Wurzel?','Beim Abziehen von $1$ ändert sich nur der Zähler des Exponenten, der Nenner bleibt gleich.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:true}));
@@ -435,7 +435,7 @@ function d48(R,d){
       :'Entscheide für jede Funktion, ob du zuerst die Summenregel oder die Produktregel brauchst. Begründe. Gib bei der Produktregel auch $u$ und $v$ an.')+'\n'+S('f(x)='+f.t)+'\n'+S('g(x)='+g.t),
     sol:[f.w('$f$'),f.e('$f$'),g.w('$g$'),g.e('$g$')],giv:{}};
 }
-/* ---- D49 · Produktregel ---- */
+/* ---- D49 · Produktregel. Ab Standard erspart Ausmultiplizieren die Produktregel nicht (Paul, 25.12.2026) ---- */
 function d49(R,d){
   const teile=(u,u1,v,v1)=>[S('u(x)='+u)+' und '+S("u'(x)="+u1),S('v(x)='+v)+' und '+S("v'(x)="+v1),S(F+"u'(x)\\cdot v(x)+u(x)\\cdot v'(x)")],P=(...l)=>poly(l.map(([c,e])=>[[c,1],e]));
   if(!d){
@@ -443,15 +443,20 @@ function d49(R,d){
     return {q:"Bestimme $f'(x)$ mit der Produktregel.\n"+S(`f(x)=(${u})\\cdot (${v})`),
       sol:[...teile(u,a,v,1),S(F+a+`\\cdot (${v})+(${u})\\cdot 1`),S(F+P([a,1],[a*c,0],[a,1],[b,0])),S(F+P([2*a,1],[a*c+b,0]))],giv:{}};
   }
+  const k=t=>/[+-]/.test(t)?'('+t+')':t;
   if(d===1){
-    const c=nz(R,9),a=R.int(2,5),b=nz(R,9),u=quad(c),v=lin(a,b);
-    return {q:"Bestimme $f'(x)$ mit der Produktregel und fasse zusammen.\n"+S(`f(x)=(${u})\\cdot (${v})`),
-      sol:[...teile(u,'2x',v,a),S(F+`2x\\cdot (${v})+(${u})\\cdot `+a),S(F+P([2*a,2],[2*b,1],[a,2],[a*c,0])),S(F+P([3*a,2],[2*b,1],[a*c,0]))],giv:{}};
+    const art=R.int(0,2),a=R.int(2,5),n=R.int(2,5),sin=R.f()<.5,[u,u1]=art===0?[pot(n),P([n,n-1])]:art===1?[lin(a,nz(R,9)),String(a)]:[quad(nz(R,9)),'2x'];
+    const v=TRIG[sin?0:1],v1=sin?TRIG[1]:'-'+TRIG[0];
+    return {q:"Bestimme $f'(x)$ mit der Produktregel.\n"+S('f(x)='+k(u)+'\\cdot '+v),
+      sol:[...teile(u,u1,v,v1),S(F+u1+'\\cdot '+v+'+'+k(u)+'\\cdot '+k(v1)),...(sin?[]:[S(F+u1+'\\cdot '+v+'-'+k(u)+'\\cdot '+TRIG[0])])],giv:{}};
   }
-  const p=nz(R,6),q=nz(R,6),u=quad(0,p),v=lin(1,q),u1=lin(2,p),E=S(F+P([3,2],[2*(p+q),1],[p*q,0]));
-  if(p===q)return null;
-  return {q:"Fasse die ersten beiden Faktoren zu $u(x)$ zusammen. Bestimme dann $f'(x)$ mit der Produktregel. Prüfe dein Ergebnis, indem du $f(x)$ zuerst ganz ausmultiplizierst.\n"+S(`f(x)=x\\cdot (${lin(1,p)})\\cdot (${v})`),
-    sol:[...teile(u,u1,v,1),S(F+`(${u1})\\cdot (${v})+(${u})\\cdot 1`),S(F+P([2,2],[2*q,1],[p,1],[p*q,0],[1,2],[p,1])),E,'Prüfung:',S(`f(x)=(${u})\\cdot (${v})`),S('f(x)='+P([1,3],[q,2],[p,2],[p*q,1])),...(p+q?[S('f(x)='+P([1,3],[p+q,2],[p*q,1]))]:[S('f(x)='+P([1,3],[p*q,1]))]),E,'Beide Wege führen zum selben Ergebnis.'],giv:{}};
+  const m=R.int(1,3),n=R.int(4,6),a=R.int(2,4),b=nz(R,5);
+  if(b%a===0||a===4&&b%2===0)return null;                  // aus der Klammer lässt sich keine Zahl ausklammern
+  const t=lin(a,b),u=pot(m),u1=m===1?'1':P([m,m-1]),h=hoch(t,n-1),v1=n*a+'\\cdot '+h,aus=x=>S(F+h+'\\cdot ('+x+')');
+  // u′·v + u·v′ = Klammer^(n−1) · (u′·Klammer + u·n·a)
+  return {q:"Bestimme $f'(x)$ mit der Produktregel. Klammere am Ende "+S(h)+' aus und fasse zusammen.\n'+S('f(x)='+u+'\\cdot '+hoch(t,n)),
+    sol:[S('u(x)='+u)+' und '+S("u'(x)="+u1),S('v(x)='+hoch(t,n))+' und '+S("v'(x)="+n+'\\cdot '+h+'\\cdot '+a+'='+v1),S(F+"u'(x)\\cdot v(x)+u(x)\\cdot v'(x)"),
+      S(F+u1+'\\cdot '+hoch(t,n)+'+'+u+'\\cdot '+v1),aus((m===1?t:u1+'\\cdot ('+t+')')+'+'+P([n*a,m])),...(m===1?[]:[aus(P([m*a,m],[m*b,m-1],[n*a,m]))]),aus(P([m*a+n*a,m],[m*b,m-1]))],giv:{}};
 }
 /* ---- D51 · Kettenregel ---- */
 function d51(R,d){

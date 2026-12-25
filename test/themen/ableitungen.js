@@ -19,21 +19,22 @@ function js(t){
     else if(m=s.slice(i).match(/^\\sqrt\[(\d)\]/)){const [a,j]=gruppe(i+m[0].length);o+='(('+js(a)+')**(1/'+m[1]+'))';i=j}
     else if(s.startsWith('\\sqrt',i)){const [a,j]=gruppe(i+5);o+='Q('+js(a)+')';i=j}
     else if(s.startsWith('f(',i)){o+='F(';i+=2}
+    else if(m=s.slice(i).match(/^\\(sin|cos)/)){o+=m[1]==='sin'?'Z':'C';i+=4}
     else if(s.startsWith('\\cdot',i)){o+='*';i+=5}
     else if(s[i]==='^'){const [a,j]=gruppe(i+1);o+='**('+js(a)+')';i=j}
     else o+=s[i++];
   }
-  return o.replace(/\s/g,'').replace(/([0-9)]|[a-z])(?=[a-z(QF])/g,'$1*');
+  return o.replace(/\s/g,'').replace(/([0-9)]|[a-z])(?=[a-z(QFZC])/g,'$1*');
 }
 /* Jeder Term wird nur einmal übersetzt, das spart den größten Teil der Laufzeit */
 const terme=new Map();
 function uebersetzt(t){
   if(terme.has(t))return terme.get(t);
   const e=js(t).replace(/(^|[(*\/+-])-(\d+|[a-z])\*\*/g,'$1-1*$2**').replace(/(^|[(*\/+-])-\(/g,'$1-1*(');
-  assert.match(e,/^[0-9xnhabQF().+*\/-]+$/,t+' → '+e);
-  const f=Function('x','n','h','a','b','Q','F','return '+e);terme.set(t,f);return f;
+  assert.match(e,/^[0-9xnhabQFZC().+*\/-]+$/,t+' → '+e);
+  const f=Function('x','n','h','a','b','Q','F','Z','C','return '+e);terme.set(t,f);return f;
 }
-const wert=(t,x,n,v={},f)=>uebersetzt(String(t))(x,n,v.h,v.a,v.b,Math.sqrt,f);
+const wert=(t,x,n,v={},f)=>uebersetzt(String(t))(x,n,v.h,v.a,v.b,Math.sqrt,f,Math.sin,Math.cos);
 const formeln=s=>[...s.matchAll(/\$([^$]+)\$/g)].map(m=>m[1]);
 const dif=(f,x)=>{const h=1e-4*x;return (f(x-2*h)-8*f(x-h)+8*f(x+h)-f(x+2*h))/(12*h)};
 const zahl=t=>/^[-+0-9.{},]+$/.test(t);
@@ -233,19 +234,22 @@ function regeln(t,d,F){
     assert.equal(/sqrt/.test(t.q),/geq 0/.test(t.q));return;
   }
   const f=F.f,T={};let k=0,letzte='',vor='';
-  if(t.typ==='D49'){for(const z of t.sol)for(const u of formeln(z)){const m=u.match(/^([uv]'?)\(x\)=(.+)$/);if(m)T[m[1]]=m[2]}
+  if(t.typ==='D49'){for(const z of t.sol)for(const u of formeln(z)){const m=u.match(/^([uv]'?)\(x\)=(.+)$/);if(m){const l=m[2].split('=');T[m[1]]=l.at(-1);for(const x of STELLEN)for(const w of l)assert.ok(nah(wert(w,x),wert(l[0],x)),z)}}
+    // Ausmultiplizieren darf die Produktregel ab Standard nicht ersparen (Paul, 25.12.2026)
+    if(d===1)assert.ok(/^\\(sin|cos)\(x\)$/.test(T.v));if(d===2){const b=bau(T.v);assert.equal(b.art,'kette');assert.ok(+b.n>=4&&!/=.*[+-].*\)\\cdot/.test(formeln(t.q).at(-1)))}
     for(const x of STELLEN){assert.ok(nah(wert(T.u,x)*wert(T.v,x),f(x)));for(const n of 'uv')assert.ok(nah(dif(y=>wert(T[n],y),x),wert(T[n+"'"],x)),n+"'")}
     assert.ok(t.sol.includes("$f'(x)=u'(x)\\cdot v(x)+u(x)\\cdot v'(x)$"));
     // Zeile nach der Formel: genau u′, v, u, v′ eingesetzt
-    const kl=x=>/[+-]/.test(x)?'('+x+')':x;assert.equal(t.sol[3],"$f'(x)="+kl(T["u'"])+'\\cdot '+kl(T.v)+'+'+kl(T.u)+'\\cdot '+T["v'"]+'$')}
+    const kl=x=>/[+-]/.test(x.replace(/^\(.*\)\^\{\d\}$|\\cdot \(.*\)\^\{\d\}$/,''))?'('+x+')':x;assert.equal(t.sol[3],"$f'(x)="+kl(T["u'"])+'\\cdot '+kl(T.v)+'+'+kl(T.u)+'\\cdot '+kl(T["v'"])+'$')}
   for(const z of t.sol)for(const u of formeln(z)){
     let m;if(m=u.match(/^(f'?)\(x\)=(.+)$/)){k++;assert.notEqual(u,vor,'doppelt');vor=u;const a=m[2].replace(/[uv]'?\(x\)/g,n=>'('+T[n.slice(0,-3)]+')');for(const x of STELLEN)assert.ok(nah(m[1]==='f'?f(x):dif(f,x),wert(a,x)),z);if(m[1]!=='f')letzte=m[2]}
     else if(m=u.match(/^f'\((\d+)\)=(.+)$/)){k++;for(const w of m[2].split('='))assert.ok(nah(dif(f,+m[1]),wert(w)),z)}
   }
   if(t.typ==='D49'){
+    if(d===1){assert.ok(!/\+-|\(-/.test(letzte));assert.equal(t.sol.length,/cos/.test(T.v)?5:4);return}
+    if(d===2){const h=formeln(t.q).find(z=>/^\(/.test(z)),m=letzte.match(/^(.*?)\\cdot \((.*)\)$/);assert.equal(m[1],h);assert.equal(+h.at(-2),+T.v.at(-2)-1);assert.ok(!/cdot|\(/.test(m[2]));const g=m[2].split(/(?<=.)[+-]/).map(z=>z.match(/x(\^\{\d\})?/)?.[0]||'');assert.equal(g.length,2);assert.equal(new Set(g).size,2);assert.ok(k>=4);return}
     assert.ok(!/[(]/.test(letzte));const glieder=letzte.replace(/\{\d\}/g,'').split(/(?<=.)[+-]/),art=glieder.map(g=>g.replace(/\d/g,''));assert.equal(new Set(art).size,art.length,'nicht zusammengefasst');
-    assert.equal(/\{3\}/.test(s),d===2);assert.equal(s.split('Prüfung:').length,d===2?2:1);assert.ok(k>=(d===2?8:4));
-    if(d===2)assert.equal(s.split('Prüfung:').filter(x=>x.includes("$f'(x)="+letzte+'$')).length,2);return;
+    assert.ok(k>=4);return;
   }
   const b=bau(ft('f'));assert.equal(b.art,'kette');
   const a=s.match(/Außen: Aus „hoch \$(\d)\$“ wird \$(.+)\$\./),i=s.match(/Innen: Aus \$(.+)\$ wird \$(.+)\$\./);assert.equal(a[1],b.n);assert.equal(i[1],b.i);
