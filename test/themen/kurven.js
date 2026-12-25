@@ -206,9 +206,13 @@ const PRUEF={
   D04(t,d,F){
     const T=+t.q.match(/\[0;(\d+)\]/)[1],letzte=t.sol.at(-1),max=(g,l)=>l.reduce((a,x)=>g(x)>g(a)+1e-9?x:a),raster=[...Array(T*20+1)].map((_,i)=>i/20);
     assert.ok(T<=12&&!/undefined/.test(t.q));for(const x of raster)assert.ok((F.r||F.f)(x)>=0,'Bestand oder Rate negativ');
-    const EIN=/(Liter|Gäste|Kilowattstunden|Aufrufe|Zentimeter|Menschen|Litern|Prozentpunkte|Meter|Räder) pro (Minute|Stunde|Tag|Woche)/;assert.match(letzte,EIN);
+    const EIN=/(Waffeln|Bücher|Aufrufe|Zentimeter|Menschen|Kilogramm|Grad|Prozentpunkte|Meter|Räder) pro (Minute|Stunde|Tag|Woche)|\d\$ Kilowatt\./;assert.match(letzte,EIN);
+    // Größen, die es wirklich gibt: [kleinster, größter Wert der Funktion, größte Rate]
+    const W0=Object.entries({Waffeln:[14,60],Bücherei:[18,120],Windrad:[80,900],Apfelringe:[50,70,15],Silo:[200,3100,500],Tauchroboter:[10,220,60]}).find(([k])=>t.q.includes(k));
+    if(W0){const [u,o,q=1/0]=W0[1],m=Math.max(...raster.map(F.r||F.f));assert.ok(m>=u&&m<=o,W0[0]+' '+m);if(d)assert.ok(raster.every(x=>Math.abs(F["f'"](x))<=q+1e-9),W0[0]+' zu schnell')}
+    assert.doesNotMatch(t.q,/Freibad|Solaranlage|Regenwasser|Wassertank|ein Bach|Heißluftballon/);
     const zs=[...letzte.matchAll(/\$(-?[\d{},]+)\$/g)].map(m=>zahl(m[1]));
-    if(!d){const s=max(F.r,raster),e=t.q.match(/\$r\(x\)=(.*?)\(x-(\d+)\)\^2\+(.+?)\$/);assert.ok(t.sol.some(z=>z==='$r('+s+')='+(e[1]==='-'?'-':e[1]+'\\cdot ')+'('+s+'-'+e[2]+')^2+'+e[3]+'$'),'Einsetzen');assert.ok(/ist der Andrang am größten|am meisten|meisten Aufrufe/.test(letzte),letzte);gleichung(t.sol,x=>x-s);assert.ok(s>0&&s<T);assert.equal(t.sol.at(-2),'$'+s+'$ liegt im Intervall $[0;'+T+']$.');assert.deepEqual(zs,[s,F.r(s)].map(v=>+v.toFixed(6)));return}
+    if(!d){const s=max(F.r,raster),e=t.q.match(/\$r\(x\)=(.*?)\(x-(\d+)\)\^2\+(.+?)\$/);assert.ok(t.sol.some(z=>z==='$r('+s+')='+(e[1]==='-'?'-':e[1]+'\\cdot ')+'('+s+'-'+e[2]+')^2+'+e[3]+'$'),'Einsetzen');assert.ok(/Verkauf am besten|Leistung am größten|meisten (?:Aufrufe|Bücher)/.test(letzte),letzte);gleichung(t.sol,x=>x-s);assert.ok(s>0&&s<T);assert.equal(t.sol.at(-2),'$'+s+'$ liegt im Intervall $[0;'+T+']$.');assert.deepEqual(zs,[s,F.r(s)].map(v=>+v.toFixed(6)));return}
     const R=F["f'"],s=gleichung(t.sol,F["f''"])[0],b=x=>Math.abs(R(x)),M=max(b,raster),W=wenden(t,F);assert.equal(W.length,1);assert.ok(s>0&&s<T);proben(t,"f''",[s]);
     for(const x of [0,s,T])assert.ok(t.sol.some(z=>z.startsWith("$f'("+x+')=')),'Rate bei '+x);
     if(d===1){assert.equal(M,s);assert.deepEqual(zs,[s,b(s)]);const auf=/steigt|wächst/.test(letzte);for(const x of raster)assert.ok(auf?R(x)>=-1e-9:R(x)<=1e-9);assert.equal(auf,W[0][1]==='Links-Rechts');assert.ok(t.sol[0].includes(auf?'größte':'kleinste'));return}
