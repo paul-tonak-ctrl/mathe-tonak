@@ -227,7 +227,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Eigener Reiter neben „Übungsblätter“ (`docs/mein-bereich/`), nicht in den einzelnen Themen: Ein Blatt mischt oft Themen, und wer es einscannt, kennt das Thema vielleicht nicht.
 - Ablauf: einscannen → „Stimmt das?“ (Schüler bestätigen immer selbst, Unsicheres ist nicht angekreuzt) → „Das übst du noch“ mit passenden Blättern. Es ist dieselbe Merkliste wie auf den Themenseiten. Themen ohne Merkliste nutzen schon den Namen, den sie später bekommen.
 - Die Website erkennt nur Text, auf dem Gerät und ohne Anfrage nach außen. Fotos direkt erkennen ist dort „in Arbeit“, weil dafür ein Server und ein KI-Anbieter nötig wären.
-- Private Fassung mit Fotoerkennung zum Ausprobieren: `docs/vorschau/mein-bereich/`, wird als private Claude-Seite hochgeladen, nie freigeben. Beim Veröffentlichen eines Themas dessen Kennung in `FERN` (`build.js`) ergänzen.
+- Private Fassung mit Fotoerkennung zum Ausprobieren: `docs/vorschau/mein-bereich/`, private Claude-Seite https://claude.ai/artifact/Mgju3VqNP4kuELaHmFNUXT (slug `a7833774-d613-47ad-9d8d-74dc3b8058da`, Fähigkeit `sample` mit Bildern), nie freigeben. Beim Veröffentlichen eines Themas dessen Kennung in `FERN` (`build.js`) ergänzen.
 - Neue Themen erscheinen von allein. Stichwörter in `worte.js` verbessern die Erkennung, Themen ohne Übungsblätter stehen in `FEHLT` (`scannen.js`) und werden dort gestrichen, sobald es sie gibt.
 - Ein gemeinsames Blatt aus mehreren Aufgabentypen gibt es nur bei #6, #8 und #9, sonst ein Blatt je Aufgabentyp.
 
