@@ -63,7 +63,7 @@ function zeilen(t,F){
   let n=0;
   for(const z of t.sol.concat(t.q.split('\n')))assert.ok(!/NaN|undefined|null|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d},])0x|Hochzahl|Scheitelstelle|Hochachse|Wurzelstelle/.test(z),z);
   for(const z of t.sol)for(const u of formeln(z)){
-    const m=u.replace(/\\quad.*$/,'').match(/^([a-zA-Z]'*)\((.+?)\)=(.+)$/);if(!m||!F[m[1]])continue;n++;
+    const m=u.replace(/\\quad.*$/,'').match(/^([a-zA-Z]'*)\((.+?)\)=(.+)$/);if(!m||!F[m[1]]||z.startsWith('Bedingung: '))continue;n++;
     const g=F[m[1]],teile=m[3].split('=');
     if(m[2]==='x'||m[2]==='t'){for(const w of teile)for(const x of [-1.3,.4,2.2,3.1])assert.ok(nah(g(x),wert(w,x)),z);continue}
     const x=zahl(m[2]);for(const w of teile)assert.ok(nah(g(x),wert(w)),z+' soll '+g(x));
@@ -149,7 +149,7 @@ const PRUEF={
   C01(t,d,F){
     const D=F["f'"],nst=gleichung(t.sol,D),E=extremstellen(D);proben(t,"f'",nst);
     assert.deepEqual(wechselSaetze(t,D,"f'").sort((a,b)=>a-b),E.map(e=>e[0]));
-    for(const m of saetze(t,/wechselt bei \$(.+?)\$.*hat \$f\$ einen (Hochpunkt|Tiefpunkt)/))assert.equal(m[2],E.find(e=>nah(e[0],zahl(m[1])))[1]>0?'Hochpunkt':'Tiefpunkt');
+    for(const m of saetze(t,/wechselt bei \$(.+?)\$.*liegt ein (Hochpunkt|Tiefpunkt)/))assert.equal(m[2],E.find(e=>nah(e[0],zahl(m[1])))[1]>0?'Hochpunkt':'Tiefpunkt');
     assert.equal(intervalle(t.sol.at(-1),D,{steigt:1,'fällt':-1}),E.length+1);assert.equal(nst.length>E.length,d===2);assert.equal(/f'\(x\)=/.test(t.q),d!==1);
   },
   C03(t,d,F){
@@ -222,7 +222,7 @@ const PRUEF={
     assert.ok(E.some(x=>nah(x,w)));for(const z of t.sol.filter(z=>z.startsWith('$m=')))for(const u of formeln(z)[0].slice(2).split('='))if(!u.startsWith('f'))assert.ok(nah(wert(u),m),z);
     assert.ok(s.includes('Setze den Punkt $('+w+'|'+Math.round(F.f(w))+')$ ein.'));
     let k=0;for(const z of t.sol){const u=formeln(z)[0];if(!z.startsWith('$')||!/n/.test(u.replace(/\\[a-z]+/g,'')))continue;k++;const [l,r]=u.replace(/\\quad.*$/,'').split('=');if(/^t/.test(l))for(const x of [.4,3])assert.ok(nah(wert(r,x,m,n),m*x+n),z);else assert.ok(nah(wert(l,0,m,n),wert(r,0,m,n)),z);
-      const st=u.match(/\\quad \|(.+)$/);if(st)assert.ok(nah(zahl(st[1].replace(/^\+/,'')),-m*w),'Strich '+z)}assert.ok(k>=2);
+      const st=u.match(/\\quad \|(.+)$/);if(st)assert.ok(nah(zahl(st[1].replace(/^\+/,'')),-m*w),'Strich '+z)}assert.ok(k>=2);const ein=t.sol[t.sol.findIndex(z=>z.startsWith('Setze den Punkt'))+1];assert.ok(ein.includes(w<0?'('+w+')':w?String(w):'\\cdot 0')||m===1&&ein.includes('='+w+'+n'),'Einsetzen fehlt: '+ein);
     const T=[...s.matchAll(/\$t(?:_\d)?\(x\)=([^$n]+)\$/g)].map(q=>q[1]);assert.ok(T.length);for(const x of [-1.5,0,2])assert.ok(nah(wert(T[0],x),m*x+n),T[0]);
     if(d){const a=t.sol.findIndex(z=>z.startsWith("$f''(x)=")),e=t.sol.findIndex(z=>/wechselt/.test(z));gleichung(t.sol.slice(a,e),F["f''"]);proben(t,"f''",E);assert.equal(wenden(t,F).length,d)}
     if(!d){assert.ok(t.q.includes('$W('+w+'|'+Math.round(F.f(w))+')$'));assert.equal(t.sol.at(-1),'$t(x)='+T[0]+'$')}
@@ -250,6 +250,9 @@ function check(t,d){
   const q=n=>formeln(t.q).find(z=>z.startsWith(n+'(x)='))?.slice(n.length+4),ft=q('f'),f1=q("f'"),f2=q("f''"),rt=q('r');
   const P=u=>polynom(x=>wert(u,x)),F=ft?funktionen(P(ft)):f1?{"f'":P(f1),"f''":ab(P(f1))}:f2?{"f''":P(f2),"f'''":ab(P(f2))}:rt?{r:P(rt)}:{};
   if(ft||f1||f2||rt)zeilen(t,F);
+  // Vor jeder Gleichung 0=… steht, welche Ableitung 0 werden soll
+  t.sol.forEach((z,i)=>{const m=z.match(/^Bedingung: \$(f'+)\([xt]\)=0\$$/);if(z.startsWith('Bedingung'))assert.ok(m&&t.sol[i+1].startsWith('$0='),z);if(m){const r=formeln(t.sol[i+1])[0].replace(/\\quad.*$/,'').slice(2);for(const x of [-1.7,.6,2.9])assert.ok(nah(F[m[1]](x),wert(r,x)),t.sol[i+1])}});
+  if(!(t.typ==='C04'&&d!==1)&&!(t.typ==='D03'&&d!==1)&&!(t.typ==='D04'&&!d)&&!(t.typ==='D05'&&!d))assert.ok(t.sol.some(z=>z.startsWith('Bedingung: ')),'Bedingung fehlt');
   saetzePruefen(t,F);PRUEF[t.typ](t,d,F);
 }
 /* Sätze mit Zahlen, die in den einzelnen Prüfungen oben nicht vorkommen. Jeder muss zur Aufgabe passen */
@@ -261,12 +264,13 @@ function saetzePruefen(t,F){
     if(z.startsWith('Das Quadrat'))assert.match(z,/^Das Quadrat ist nie negativ\. (Am kleinsten ist es, wenn die Klammer \$0\$ ist\.|Davor steht ein Minus\. Am größten ist \$r\(x\)\$ also, wenn die Klammer \$0\$ ist\.)$/);
     soll(/^Der Graph (steigt|fällt) also bis \$(.+?)\$ und (steigt|fällt) danach/,(a,x,b)=>{const w={steigt:1,'fällt':-1};return nah(D(zahl(x)),0)&&wechsel(D,zahl(x)).join()===[w[a],w[b]].join()});
     soll(/^Die Stelle \$(.+?)\$ liegt (nicht )?im Intervall/,(x,n)=>nah(D(zahl(x)),0)&&(I[0].a<zahl(x)&&zahl(x)<I[0].b)===!n);
-    soll(/^(?:Der )?Rand \$(.+?)\$,?(?: er)? gehört (nicht )?zum/,(x,n)=>rand(zahl(x),!n));
+    soll(/^Der Rand \$(.+?)\$ gehört (nicht )?zum/,(x,n)=>rand(zahl(x),!n));
     soll(/dem Wert \$f\((.+?)\)=/,x=>rand(zahl(x),false));
     soll(/^Der Wert \$(.+?)\$ kommt trotzdem vor, denn es ist auch \$f\((.+?)\)=/,(y,x)=>nah(F.f(zahl(x)),zahl(y))&&(rand(zahl(x),true)||I[0].a<zahl(x)&&zahl(x)<I[0].b));
     soll(/^Der Wert \$(.+?)\$ wird nicht erreicht/,y=>[I[0].a,I[0].b].some(x=>rand(x,false)&&nah(F.f(x),zahl(y))));
-    soll(/^Die Parabel ist nach (oben|unten) geöffnet\. \$(.+?)\$ ist also der (kleinste|größte) Wert/,(a,y,b)=>(F.f(99)>0)===(a==='oben')&&(a==='oben')===(b==='kleinste')&&nah(F.f(nullstellen(D)[0]),zahl(y)));
+    soll(/^Der Scheitelpunkt ist .*\. Die Parabel ist nach (oben|unten) geöffnet\. \$(.+?)\$ ist also der (kleinste|größte) Wert/,(a,y,b)=>(F.f(99)>0)===(a==='oben')&&(a==='oben')===(b==='kleinste')&&nah(F.f(nullstellen(D)[0]),zahl(y)));
     soll(/^Einen (kleinsten|größten) Wert gibt es nicht\. Alle (kleineren|größeren) Zahlen/,(a,b)=>a.slice(0,2)===b.slice(0,2)&&(F.f(99)<0)===(a==='kleinsten'));
+    soll(/^Der Scheitelpunkt ist \$S\((.+?)\|(.+?)\)\$/,(x,y)=>nah(D(zahl(x)),0)&&nah(F.f(zahl(x)),zahl(y)));
     soll(/^Das ist der (kleinste|größte) Wert/,a=>(F.f(99)>0)===(a==='kleinste'));
     soll(/^Das ergibt .* Die Stelle \$(.+?)\$ gehört nicht dazu, deshalb steht bei \$(.+?)\$/,(x,y)=>rand(zahl(x),false)&&nah(F.f(zahl(x)),zahl(y)));
     soll(/^Zwischen .* auch nicht \$(.+?)\$/,y=>I.some(i=>rand(i.a,false)&&nah(F.f(i.a),zahl(y))));

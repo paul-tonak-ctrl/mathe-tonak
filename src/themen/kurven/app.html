@@ -159,7 +159,7 @@ function headHTML(){
     (anl[+(st.d===2)]?kastenHTML():'');
 }
 function itemHTML(it){
-  const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm"><div class="ls">${content}</div></div>`;
+  const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm${it.eng<1?';--ls:'+it.eng:''}"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?verweis(KM(a),it.g.typ):esc(it.g.title)}</div>`;
     return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${field(80,t.html)}</div>`).join('')}</div>`;
@@ -173,14 +173,19 @@ function build(){
   $('nr').innerHTML=`#${NR()}<span>${esc(title())} · ${DIFF[st.d]}</span>`;
   $('iCode').value='';$('mOpen').textContent='';$('dlNote').textContent='';
   let an=1;
+  $('mC').innerHTML='<div class="it">'+headHTML()+'</div>';const kopf=$('mC').firstChild.offsetHeight/PXMM;$('mC').innerHTML='';
   const items=sheet.groups.map(g=>{
     const n=an++;
     g.items.forEach((t,i)=>{
       t.label=n+ABC[i];
       t.html=solHTML(t.sol);
     });
-    const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
-    return {k:'row',g,n,first:true,need,fh:Math.max(35,need)};
+    /* Sehr lange Lösungen etwas kleiner setzen, damit Aufgabe und Rechenfeld auf eine Seite passen */
+    const it={k:'row',g,n,first:true,fh:0},hoch=()=>c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
+    $('mC').innerHTML='<div class="it">'+itemHTML(it)+'</div>';const platz=CAP-(n===1?kopf:0)-$('mC').firstChild.offsetHeight/PXMM-2;$('mC').innerHTML='';
+    let need=hoch(),eng=1;while(need>platz&&eng>.8){eng=+(eng-.04).toFixed(2);$('mF').style.setProperty('--ls',eng);need=hoch()}
+    $('mF').style.removeProperty('--ls');
+    return {...it,need,eng,fh:Math.max(35,need)};
   });
   for(const g of sheet.grund.concat(sheet.mehr))g.min=20;
   /*@include shared/funktionen-aufteilen.js*/
