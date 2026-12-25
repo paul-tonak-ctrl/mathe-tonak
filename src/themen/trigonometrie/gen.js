@@ -315,8 +315,9 @@ function c03(R,d,i){
   const q=b*SW(w)/a;if(q>.97||q<.2)return null;
   const b1=Math.asin(q)/RAD,erg=d===2?180-b1:b1,rest=180-w-erg;if(nahe(b1)||rest<8||b1<12||d<2&&b1>85||d===2&&b1<54)return null;
   const [u,v]=[x,y].sort(),len={[x]:a,[y]:b};
-  return {q:`Berechne den gesuchten Winkel. Prüfe, ob er passt. Runde auf zwei Nachkommastellen.\nIm Dreieck ${S('ABC')} gilt ${S(s(u)+'='+L(len[u]))}, ${S(s(v)+'='+L(len[v]))} und ${S(g(x)+'='+W(w))}. ${d===2?`Der Winkel ${S(g(y))} ist stumpf. `:''}Gesucht ist ${S(g(y))}.`,
-    sol:[...sinusZeilen(x,y,a,b,w),...kandidaten(y,a,b,w,b1),...(d===2?[NURSPITZ,`${S(g(y))} ist stumpf, also gilt der zweite Wert.`]:[`Passt ${S(g(y)+'_2')} zu ${S(g(x))}?`,summe(w,b1,1),`Das ist mehr als ${S(W(180))}. Also gilt nur der erste Wert.`]),`Der Winkel ${S(g(y))} ist ${S(WE(erg))} groß.`],
+  return {q:`Berechne den gesuchten Winkel. ${d===1?'Begründe, warum nur ein Winkel passt.':'Prüfe, ob er passt.'} Runde auf zwei Nachkommastellen.\nIm Dreieck ${S('ABC')} gilt ${S(s(u)+'='+L(len[u]))}, ${S(s(v)+'='+L(len[v]))} und ${S(g(x)+'='+W(w))}. ${d===2?`Der Winkel ${S(g(y))} ist stumpf. `:''}Gesucht ist ${S(g(y))}.`,
+    sol:[...sinusZeilen(x,y,a,b,w),...kandidaten(y,a,b,w,b1),...(d===2?[NURSPITZ,`${S(g(y))} ist stumpf, also gilt der zweite Wert.`]:[`Passt ${S(g(y)+'_2')} zu ${S(g(x))}?`,summe(w,b1,1),...(d?[`Begründung: Alle drei Winkel im Dreieck ergeben zusammen ${S(W(180))}. Diese zwei sind zusammen schon größer. Also passt nur ${S(g(y)+'_1')}.`,
+      `Du kannst es auch an den Seiten sehen: ${S(s(y))} ist kürzer als ${S(s(x))}, also muss ${S(g(y))} kleiner als ${S(g(x))} sein. Das gilt nur für ${S(g(y)+'_1')}.`]:[`Das ist mehr als ${S(W(180))}. Also gilt nur der erste Wert.`])]),`Der Winkel ${S(g(y))} ist ${S(WE(erg))} groß.`],
     bild:bildC([x,y,z],{[x]:w,[y]:erg,[z]:rest},{stumpf:d===1?x:d===2?y:0,s:{[x]:[ks(x,a),'geg'],[y]:[ks(y,b),'geg']},g:{[x]:[kg(x,w),'geg'],[y]:[UNI[g(y)]+' = ?','ges',UNI[g(y)]+' = '+klar(N(erg))+'°']}}),giv:{ges:g(y),erg}};
 }
 /* ---- C04 · Kein, ein oder zwei Dreiecke? Auf dem Bild fehlt die Ecke y, damit es die Anzahl nicht verrät ---- */

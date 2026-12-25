@@ -194,7 +194,13 @@ const PRUEFE={
   },
   C03(t,d){
     const g=liesAllg(t.q),[x]=Object.keys(g.winkel),T=alleDreiecke(g.laengen,x,g.winkel[x]),y=GR[/Gesucht ist \$\\([a-z]+)\$/.exec(t.q)[1]],stumpf=/ist stumpf/.test(t.q);
-    assert.equal(d===1,g.winkel[x]>Math.PI/2);assert.equal(d===2,stumpf);const da=T.filter(V=>!stumpf||V['w'+y]>Math.PI/2);assert.equal(da.length,1,t.q);
+    assert.equal(d===1,g.winkel[x]>Math.PI/2);assert.equal(d===1,/Begründe, warum nur ein Winkel passt/.test(t.q));
+    if(d===1){
+      // Beide Gründe stimmen: Winkelsumme und Vergleich der Seiten (Paul, 25.12.2026)
+      const m=t.sol.join('\n').match(/: \$([abc])\$ ist kürzer als \$([abc])\$, also muss \$\\([a-z]+)\$ kleiner als \$\\([a-z]+)\$ sein\. Das gilt nur für \$\\([a-z]+)_1\$\./);
+      assert.ok(m&&g.laengen[m[1]]<g.laengen[m[2]]);assert.equal(GR[m[3]],m[1].toUpperCase());assert.equal(GR[m[4]],m[2].toUpperCase());assert.equal(m[5],m[3]);assert.equal(m[2].toUpperCase(),x);
+      assert.ok(/Begründung: Alle drei Winkel/.test(t.sol.join()));
+    }assert.equal(d===2,stumpf);const da=T.filter(V=>!stumpf||V['w'+y]>Math.PI/2);assert.equal(da.length,1,t.q);
     const V=da[0],s=Math.asin(Math.sin(V['w'+y]));V['w'+y+1]=s;V['w'+y+2]=Math.PI-s;alle(t.sol,V,t);assert.equal(winkelErgebnis(t,V),y);
   },
   C04(t,d){
