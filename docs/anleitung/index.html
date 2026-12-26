@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathe-tonak · Anleitung</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="So funktioniert mathe-tonak: Thema wählen, Übungsblatt einstellen, mit der Lösung vergleichen und genau das üben, was noch nicht klappt.">
+<style>
+/* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
+/* VOICE: ruhig, sachlich, wie ein gutes Schulheft – das Blatt ist der Star.
+   IDEA: ein Arbeitsblatt-Stapel auf dem Schreibtisch; links die Einstellungen wie ein Karteikarten-Reiter.
+   PICTURE: das echte A4-Blatt, live erzeugt, groß in der Mitte.
+   COLOUR and TYPE: Papierweiß, Tinte, ein Akzentblau (#2d69af) wie auf den Blättern; Lösungen Dunkelblau. Source Sans 3 für die Bedienung, KaTeX/Computer Modern auf dem Blatt.
+   LAYOUT: Einstellungen links (unter 900px oben), Blattvorschau rechts, Hilfe unter dem Blatt. */
+:root{color-scheme:dark;--bg:light-dark(#eef1f5,#14171d);--panel:light-dark(#ffffff,#1d2129);--ink:light-dark(#14171f,#e9ecf2);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#d8dde6,#323846);--ak:#2d69af;--ak2:light-dark(#e8f0fa,#1f2d42);--lsg:#14328c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px max(4vw,16px) 6px}
+.top .lg{font-weight:700;font-size:26px;letter-spacing:-.01em}.top .lg span{color:var(--ak)}
+.top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
+.top .sub{color:var(--mut);font-size:16px}
+.top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
+@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
+.top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
+@media(max-width:900px){.pan{position:static}}
+.btn.bgross{display:none}@media screen and (max-width:600px){.btn.bgross{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
+.pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.pan h3:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:6px 11px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff}      /* nicht fett: Der Knopf würde breiter, und die Knöpfe daneben rutschen */
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+/* Auswahl in Gruppen (gruppenWahl in auswahl.js): zwei feste Spalten */
+.grp h4{margin:12px 0 6px;font-size:15px;font-weight:600}
+.grp .seg{display:grid;grid-template-columns:1fr 1fr}
+.grp .seg button{padding:6px 8px;min-width:0}
+.grp .seg button.br{grid-column:1/-1}
+/* Auswahl: einzelner Aufgabentyp zum Aufklappen unter den Bereichen */
+.fein{margin-top:8px;border:1px solid var(--line);border-radius:8px}
+.fein summary{cursor:pointer;padding:9px 11px;font-size:15px;border-radius:8px}
+.fein summary span{display:block;color:var(--mut);font-size:14px}
+.fein summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fein .seg{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:4px 8px 8px;max-height:300px;overflow:auto}
+.fein .seg button{text-align:left;flex:none}
+.fein .fein{margin:0 8px 8px}
+/* Einstieg: Hinweis auf den kurzen Test */
+.einst{background:var(--ak2);border-radius:8px;padding:11px 12px 12px;margin-bottom:14px;font-size:15px}.einst p{margin:3px 0 9px}.einst .btn{width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ak);background:var(--ak);color:#fff;font-weight:600;cursor:pointer;font-size:15px}
+.btn.o{background:transparent;color:var(--ak)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.code{display:flex;gap:6px;margin-top:4px}
+.code input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:18px;letter-spacing:.08em;background:transparent}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px}.chk input{width:20px;height:20px;accent-color:var(--ak)}
+.msg{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.2em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar .nr{font-size:20px;font-weight:700}.bar .nr span{color:var(--mut);font-weight:400;font-size:15px;margin-left:6px}
+.view{display:flex;gap:6px;flex-wrap:wrap}
+.bar .nrw{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}.bar .nrw .btn span{font-size:18px;line-height:1}
+.pages{display:flex;flex-direction:column;align-items:center;gap:18px;transform-origin:0 0}
+.pages .pg{box-shadow:0 1px 3px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.08);flex:none}
+.pgwrap{width:100%;overflow:hidden;overflow:clip}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0}
+.help{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:22px}
+.help h2{margin:0 0 4px;font-size:22px}
+.help p{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:4px 10px;cursor:pointer;font-size:15px}
+.chips button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2)}
+.card{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.card .typ{display:inline-block;background:var(--ak2);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:14px;margin:4px 0 8px}
+.out{margin-top:12px;background:#fff;color:#111;border-radius:8px;padding:12px 14px;border:1px solid var(--line);overflow-x:auto}
+.out .sol{color:var(--lsg)}.out .sol>div{margin:4px 0}
+.out h4{margin:10px 0 4px;font-size:16px}.out h4:first-child{margin-top:0}
+.out ol{margin:4px 0;padding-left:22px}
+/* Kopfzeile: Logo führt zur Startseite, Brotkrume zum Thema */
+.top a{color:inherit;text-decoration:none}
+.top a.lg:hover span,.top a.lg:focus-visible span{text-decoration:underline}
+.top .sub a{color:var(--ak);font-weight:600}
+.top .sub a:hover{text-decoration:underline}
+.top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
+/* Fußzeile mit Wegen zu den anderen Bereichen */
+.fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
+.fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media print{.fuss{display:none}}
+/* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
+.fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
+/* Reiter oben auf Startseite und „Mein Bereich“ */
+.reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
+.reiter a{display:flex;align-items:center;min-height:46px;padding:4px 14px;margin-bottom:-1px;color:var(--mut);text-decoration:none;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
+.reiter a:hover{color:var(--ink)}
+.reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
+.reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
+@media(max-width:480px){.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
+/* „Das kommt noch“: Vorschau auf geplante Funktionen, steht immer unter dem, was schon geht */
+.bald{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.bald li{border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:10px;padding:12px 14px}
+.bald h3{margin:0;font-size:17px;line-height:1.3;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.bald h3 span{font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2)}
+.bald p{margin:4px 0 0;color:var(--mut);font-size:15px;line-height:1.45}
+/* Klassenarbeit, Mein Bereich, Animationen und Für Eltern. Ohne KaTeX und ohne Bibliotheken */
+.mb{max-width:1180px;padding:8px max(4vw,16px) 56px}
+.mb h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
+.mb .lead{color:var(--mut);max-width:62ch;margin:0 0 18px}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.kt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kt+.kt{margin-top:20px}
+.kt h2{margin:0 0 4px;font-size:21px;line-height:1.25}
+.kt h3.lbl{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.kt p{margin:4px 0 8px}.kl{color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+.weg-k{margin-top:16px}
+.kt ol.so{margin:6px 0 12px;padding-left:22px}.so li{margin:3px 0}
+.mb textarea,input[type=search]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:transparent;color:inherit;font:inherit}
+.mb textarea{min-height:190px;resize:vertical;line-height:1.45}input[type=search]{min-height:44px}
+.mb textarea:focus-visible,summary:focus-visible,.mb a:focus-visible,.lk:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.lk{border:0;background:none;padding:6px 0;min-height:36px;color:light-dark(var(--ak),#a9c9f2);font-size:15px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.mb .btn{text-decoration:none}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.o{color:light-dark(var(--ak),#a9c9f2)}
+/* Ergebnis: je Aufgabe ein Abschnitt */
+.a{border-top:1px solid var(--line);padding:14px 0}.a h3{margin:0;font-size:17px}
+.a .tx{color:var(--mut);font-size:15px;margin:2px 0 8px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.a sup{line-height:0}
+.w{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin-top:6px}
+.w:hover{border-color:var(--ak)}.w:has(:checked){background:var(--ak2);border-color:var(--ak)}.w:has(:focus-visible){outline:3px solid var(--ak);outline-offset:2px}
+.w input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ak);flex:none}
+.w span{line-height:1.35}.w small{display:block;color:var(--mut);font-size:14px}
+.frage{font-size:15px;font-weight:600;margin:8px 0 2px!important}
+/* Liste aller Aufgabentypen */
+.li details{border-top:1px solid var(--line)}.li summary{cursor:pointer;padding:11px 2px;font-weight:600}.li summary small{font-weight:400;color:var(--mut);font-size:14px}
+.li .in{padding:0 0 12px}.mit{position:sticky;bottom:0;padding:10px 0;background:var(--panel);border-top:1px solid var(--line)}.li>div{margin-top:12px}.li .wt{margin:10px 0 0;color:var(--mut);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px;width:min(560px,calc(100vw - 24px));max-height:86vh}
+dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-bottom:12px}dialog h2{margin:0 0 10px;font-size:20px}
+/* Eigene Liste */
+.th{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.th h3{margin:0;font-size:17px;line-height:1.3}.th h3 small{font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
+.th .btn{width:100%;margin-top:8px}
+.th ul{list-style:none;margin:6px 0 0;padding:0}.th li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0}.th li+li{border-top:1px solid var(--line)}
+.th li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px;line-height:1.3;padding:4px 0}.th li small{display:block;color:var(--mut);font-size:14px}
+.kann{min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.kann:hover{border-color:var(--ak)}.kann:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fertig summary{cursor:pointer;padding:12px 0 6px;width:fit-content;color:light-dark(var(--ak),#a9c9f2)}.fertig{border-top:1px solid var(--line);margin-top:14px}
+.leer a{color:light-dark(var(--ak),#a9c9f2)}
+.leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
+.neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
+/* Foto mit Rahmen */
+.foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
+.rahmen{position:absolute;outline:2000px solid rgba(8,12,20,.8);border:2px solid #6ea8ee}
+.ecke{position:absolute;width:44px;height:44px;border:0;background:none;padding:0;touch-action:none;cursor:grab}.ecke:after{content:"";position:absolute;inset:12px;border-radius:50%;background:#2d69af;border:3px solid #fff}
+.ecke:focus-visible{outline:none}.ecke:focus-visible:after{box-shadow:0 0 0 4px #ffd257}
+.fragen{background:var(--ak2);border-radius:8px;padding:11px 12px;margin-top:12px}.fragen p{margin:0}
+.foot{color:var(--mut);font-size:14px;margin-top:26px}
+@media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
+.heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+.schmal{max-width:780px}
+.kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
+@media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
+.zl{list-style:none;margin:6px 0 0;padding:0}.zl li{padding:9px 0;display:flex;gap:8px;align-items:center}.zl li>div{flex:1;min-width:0}.zl .stern{border:0;background:none;color:var(--mut);width:44px;height:44px;justify-content:center;flex:none;cursor:pointer;border-radius:8px}.zl .stern:hover{background:var(--ak2)}.zl .stern:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.zl+.lbl{margin-top:18px!important}.zl li+li{border-top:1px solid var(--line)}
+.zl a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px;line-height:1.3;display:inline-block;padding:4px 0}.zl small{display:block;color:var(--mut);font-size:14px}
+.los{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Anleitung: kleine Nachbauten der Knöpfe zeigen, wo etwas steht. Sie sind nur Bild (aria-hidden), nichts davon ist anklickbar */
+.an p,.an li{line-height:1.5}.an h2{font-size:23px;line-height:1.25;margin:36px 0 4px;scroll-margin-top:12px}.an h2+.duo{margin-top:12px}.an h2+p{color:var(--mut);max-width:68ch;margin:0 0 12px}
+.an h3{margin:0;font-size:18px;line-height:1.3}.an a:not(.btn){color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}.an .kt{margin:0}.an .kt p:last-child{margin-bottom:0}
+.vier{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.vier li{border-top:3px solid var(--ak);padding-top:10px}.vier p{margin:4px 0 0}
+.zahl{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--ak);color:#fff;font-size:15px;font-weight:700}
+.vier .zahl{margin-right:8px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.bild-k{display:flex;flex-wrap:wrap;gap:5px;font-size:13.5px;line-height:1.2}.bild-k span{border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--mut)}.bild-k .an1{background:var(--ak);border-color:var(--ak);color:#fff}
+.duo .bild-k{margin-bottom:14px}.wer{font-size:17px;margin:2px 0 6px!important}
+.einst2{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+.nach{display:grid;gap:14px}.nach>div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 10px;align-items:center}.nach b{font-size:14px;color:var(--mut);font-weight:600}.nach .bild-k{grid-column:2}
+.lst{list-style:none;margin:0;padding:0;display:grid;gap:14px}.lst li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 12px}.lst p{margin:2px 0 0}
+.weg-n{margin-top:18px!important;background:var(--ak2)!important}.weg-n ol{margin:6px 0 0;padding-left:22px}.weg-n li{margin:4px 0}
+.zei{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px}.zei dt,.zei dd{margin:0;padding:10px 0;border-top:1px solid var(--line);display:flex;align-items:center}.zei :is(dt,dd):nth-of-type(1){border-top:0}
+.zei svg{width:30px;height:30px;padding:3px;border-radius:50%;background:#e3edf9;fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-right:10px;flex:none}
+.pille{border-radius:999px;padding:4px 12px;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+@media(max-width:860px){.vier{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.einst2{gap:18px}}
+@media(max-width:700px){.duo,.einst2{grid-template-columns:minmax(0,1fr)}.an h2{margin-top:30px}}
+@media(max-width:480px){.vier{grid-template-columns:minmax(0,1fr)}.duo .bild-k{gap:4px;font-size:12.5px}.duo .bild-k span{padding:5px 6px}.zei{grid-template-columns:minmax(0,1fr)}.zei dd{border-top:0!important;padding:0 0 12px}.zei dt{padding-bottom:4px}}
+</style>
+<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
+var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="../" aria-label="mathe-tonak Startseite"><img src="../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="./" aria-current="page">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<nav class="reiter" aria-label="Bereiche"><a href="../">Übungsblätter</a><a href="../klassenarbeit/">Klassenarbeit</a><a href="../mein-bereich/">Mein Bereich</a></nav>
+
+<main class="mb an">
+  <h1>So funktioniert mathe-tonak</h1>
+  <p class="lead">Du bekommst Übungsblätter mit Lösung und siehst, was du schon kannst und was du noch üben solltest.</p>
+
+  <section aria-labelledby="a1">
+    <h2 id="a1">In vier Schritten zum Üben</h2>
+    <p>Mehr brauchst du für den Anfang nicht.</p>
+    <ol class="vier">
+      <li><h3><span class="zahl" aria-hidden="true">1</span>Thema wählen</h3><p>Wähle unter <a href="../">Übungsblätter</a> deine Klasse und ein Thema. Du kannst dort auch nach einem Wort suchen.</p></li>
+      <li><h3><span class="zahl" aria-hidden="true">2</span>Rechnen</h3><p>Drucke das Aufgabenblatt aus. Oder lies die Aufgaben am Bildschirm und rechne in deinem Heft.</p></li>
+      <li><h3><span class="zahl" aria-hidden="true">3</span>Vergleichen</h3><p>Zu jedem Blatt gehört ein Lösungsblatt. Dort steht der ganze Rechenweg.</p></li>
+      <li><h3><span class="zahl" aria-hidden="true">4</span>Markieren</h3><p>Klicke bei jeder Aufgabe auf „Kann ich“ oder „Noch üben“. So entsteht deine eigene Liste.</p></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="thema">
+    <h2 id="thema">Das findest du in jedem Thema</h2>
+    <p>Hast du ein Thema geöffnet, stehen oben vier Knöpfe. Welchen du brauchst, hängt davon ab, was du gerade möchtest.</p>
+    <div class="duo">
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span class="an1">Üben</span><span>Verstehen</span><span>Testen</span><span>Meine Übersicht</span></div>
+        <h3>Üben</h3><p class="wer">„Ich möchte Aufgaben rechnen.“</p>
+        <p>Hier steht dein Übungsblatt. Du stellst ein, was darauf vorkommt, und speicherst es als PDF. Bei einigen Themen kannst du auch „Am Bildschirm“ üben: Du tippst dein Ergebnis ein und erfährst gleich, ob es stimmt.</p>
+        <p><a href="../9/quadratische-funktionen/">Beispiel ansehen: Üben</a></p></section>
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span>Üben</span><span class="an1">Verstehen</span><span>Testen</span><span>Meine Übersicht</span></div>
+        <h3>Verstehen</h3><p class="wer">„Ich weiß nicht, wie das geht.“</p>
+        <p>Hier wird erklärt, wie du vorgehst und welcher Fehler oft passiert. Danach klickst du dich Schritt für Schritt durch ein Beispiel. Zu vielen Aufgaben gibt es auch eine Animation.</p>
+        <p><a href="../9/quadratische-funktionen/?weg=verstehen">Beispiel ansehen: Verstehen</a></p></section>
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span>Üben</span><span>Verstehen</span><span class="an1">Testen</span><span>Meine Übersicht</span></div>
+        <h3>Testen</h3><p class="wer">„Ich möchte wissen, ob ich es kann.“</p>
+        <p>Hier löst du gemischte Aufgaben ohne Hilfe. Am Ende siehst du, was richtig war und was du noch üben solltest. Eine Note gibt es nicht. Den Test gibt es bisher erst bei einigen Themen.</p>
+        <p><a href="../9/quadratische-funktionen/?weg=testen">Beispiel ansehen: Testen</a></p></section>
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span>Üben</span><span>Verstehen</span><span>Testen</span><span class="an1">Meine Übersicht</span></div>
+        <h3>Meine Übersicht</h3><p class="wer">„Ich weiß nicht, was ich üben soll.“</p>
+        <p>Hier siehst du die wichtigsten Aufgaben des Themas. Du rechnest nichts aus, sondern schätzt nur ein, ob du sie lösen könntest. Daraus entstehen passende Übungsblätter.</p>
+        <p><a href="../9/quadratische-funktionen/?weg=uebersicht">Beispiel ansehen: Meine Übersicht</a></p></section>
+    </div>
+  </section>
+
+  <section aria-labelledby="blatt">
+    <h2 id="blatt">So stellst du dein Übungsblatt ein</h2>
+    <p>Die Einstellungen stehen links neben dem Blatt, am Handy darüber.</p>
+    <div class="einst2">
+      <div class="kt nach" aria-hidden="true">
+        <div><span class="zahl">1</span><b>Was möchtest du üben?</b><div class="bild-k"><span>Gemischt</span><span class="an1">Nullstellen</span><span>Schnittpunkte</span></div></div>
+        <div><span class="zahl">2</span><b>Schwierigkeit</b><div class="bild-k"><span class="an1">Basis</span><span>Standard</span><span>Experte</span></div></div>
+        <div><span class="zahl">3</span><b>Anzahl Aufgaben</b><div class="bild-k"><span class="an1">4</span><span>6</span><span>8</span><span>12</span></div></div>
+        <div><span class="zahl">4</span><b>Über dem Blatt</b><div class="bild-k"><span class="an1">Neues Blatt</span></div></div>
+      </div>
+      <ol class="lst">
+        <li><span class="zahl" aria-hidden="true">1</span><div><h3>Bereich wählen</h3><p>„Gemischt“ nimmt Aufgaben aus dem ganzen Thema. Möchtest du nur einen Teil üben, wähle zum Beispiel „Nullstellen“. In vielen Themen findest du unter „Genauer auswählen“ auch einzelne Aufgabentypen.</p></div></li>
+        <li><span class="zahl" aria-hidden="true">2</span><div><h3>Schwierigkeit wählen</h3><p>Beginne mit „Basis“. Klappt das gut, nimm „Standard“. „Experte“ ist zum Knobeln.</p></div></li>
+        <li><span class="zahl" aria-hidden="true">3</span><div><h3>Anzahl wählen</h3><p>Vier Aufgaben reichen für den Anfang.</p></div></li>
+        <li><span class="zahl" aria-hidden="true">4</span><div><h3>Neue Zahlen holen</h3><p>„Neues Blatt“ behält deine Einstellungen und erzeugt neue Aufgaben. So kannst du dasselbe beliebig oft üben.</p></div></li>
+      </ol>
+    </div>
+    <div class="kt weg-n">
+      <h3>Nur das üben, was noch nicht klappt</h3>
+      <ol>
+        <li>Öffne im Thema „Meine Übersicht“.</li>
+        <li>Klicke bei jeder Aufgabe auf „Kann ich“, „Noch üben“ oder „Hatten wir noch nicht“.</li>
+        <li>Unter „Ergebnis“ bekommst du Übungsblätter zu allem, was du mit „Noch üben“ markiert hast.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="zeichen">
+    <h2 id="zeichen">Das bedeuten die Zeichen neben den Aufgaben</h2>
+    <p>Du siehst sie nur am Bildschirm, nicht auf dem ausgedruckten Blatt.</p>
+    <dl class="kt zei">
+      <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg>Fragezeichen</dt><dd>Öffnet die Hilfe: erklären lassen, Lösung in Schritten oder ein zweites Beispiel.</dd>
+      <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 14.5 4.5 18 8 7.5 18.5H4zM12 7l3.5 3.5M11.5 20.5q2.5-3 4.5-.8t4.5-.7"/></svg>Stift</dt><dd>Zeigt eine Skizze zur Aufgabe. Den Stift gibt es nur, wenn eine Skizze hilft.</dd>
+      <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Auge</dt><dd>Zeigt die Lösung nur zu dieser Aufgabe und blendet sie wieder aus.</dd>
+      <dt><span class="pille" style="background:#237046">Kann ich</span></dt><dd>Die Aufgabe kommt nach einer Woche zur Wiederholung noch einmal dran.</dd>
+      <dt><span class="pille" style="background:#a4600f">Noch üben</span></dt><dd>Die Aufgabe steht dann in deiner Liste in „Mein Bereich“.</dd>
+      <dt><span class="pille" style="background:#5b6475">Hatten wir noch nicht</span></dt><dd>Die Aufgabe wird dir nicht zum Üben vorgeschlagen.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="reiter">
+    <h2 id="reiter">Klassenarbeit und Mein Bereich</h2>
+    <p>Diese beiden Reiter stehen auf der Startseite neben „Übungsblätter“. Sie gelten für alle Themen zusammen.</p>
+    <div class="duo">
+      <section class="kt"><h3>Klassenarbeit</h3><p class="wer">„Ich schreibe bald eine Arbeit.“</p>
+        <p>Füge den Text von einem Arbeitsblatt oder einer Themenliste ein. Du siehst, welche Aufgabentypen darin vorkommen, und wählst aus, was du üben möchtest. Das steht dann in deiner Liste.</p>
+        <p><a href="../klassenarbeit/">Zu Klassenarbeit</a></p></section>
+      <section class="kt"><h3>Mein Bereich</h3><p class="wer">„Was übe ich als Nächstes?“</p>
+        <p>„Heute üben, 10 Minuten“ gibt dir drei Aufgaben aus deiner Liste. Unter „Das übst du noch“ steht die ganze Liste. Bei „Deine Blätter“ findest du deine letzten Blätter und deine Favoriten wieder.</p>
+        <p><a href="../mein-bereich/">Zu Mein Bereich</a></p></section>
+    </div>
+  </section>
+
+  <section aria-labelledby="wissen">
+    <h2 id="wissen">Gut zu wissen</h2>
+    <div class="duo">
+      <section class="kt"><h3>Ein Blatt wiederfinden</h3><p>Auf jedem Blatt steht oben rechts eine Nummer, zum Beispiel <span style="white-space:nowrap">#1-482193</span>. Gib sie auf der <a href="../">Startseite</a> bei „Blatt öffnen“ ein. Dann bekommst du genau dieses Blatt mit seiner Lösung.</p></section>
+      <section class="kt"><h3>Deine Liste gehört zu diesem Gerät</h3><p>Es gibt kein Konto und kein Passwort. Deine Markierungen bleiben auf diesem Gerät. Öffnest du mathe-tonak auf einem anderen, ist die Liste dort leer.</p></section>
+    </div>
+  </section>
+
+  <div class="los" style="margin-top:28px"><a class="btn" href="../">Thema auswählen</a></div>
+</main>
+
+<footer class="fuss"><a href="../">Alle Themen</a><a href="../animationen/">Animationen</a><a href="../eltern/">Für Eltern</a></footer>
+
+<script>
+/* mathe-tonak · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
+var MTC = (function () {
+'use strict';
+const $ = id => document.getElementById(id);
+// Ab #9b müssen auch auf anderen Themenseiten Buchstaben eingegeben werden können.
+if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Rechenweg als HTML, eine Zeile je Eintrag. Umformungen mit Strich stehen ausgerichtet untereinander: = unter =, | unter | (Paul, 23.12.2026).
+   Eine Gruppe reicht von der Zeile vor dem ersten Strich bis zur Zeile nach dem letzten. text und K kommen von der Themenseite. */
+function solHTML(lines, text, K) {
+  const teile = l => {
+    const m = /^\$([^$]+)\$([^:]*)$/.exec(l.replace(/^\$\{(.*)\}\$ \$(\\quad \|[^$]*)\$$/, '$$$1$2$$')); if (!m || /\{:\}\\quad/.test(m[1])) return null;
+    const [, g, s] = /^(.*?)(?:\\quad *(\|.*))?$/.exec(m[1]);
+    for (let i = 0, k = 0; i < g.length; i++) { if (g[i] === '{') k++; else if (g[i] === '}') k--; else if (g[i] === '=' && !k) return { l: g.slice(0, i), r: g.slice(i), s, rest: m[2] }; }
+    return null;
+  };
+  // Nach x_{1;2} = … beginnt die nächste Zeile nur mit =. Die linke Seite bleibt als Lücke stehen, damit = unter = steht (Paul, 24.12.2026)
+  let links = ''; lines = lines.map(l => { const m = /^\$([^={]*_\{\d;\d\})=/.exec(l); if (m) links = m[1]; else if (!l.startsWith('$=')) links = ''; return links && !m ? '$\\phantom{' + links + '}' + l.slice(1) : l; });
+  const T = lines.map(teile), out = [], einfach = i => '<div>' + text(lines[i]) + '</div>';
+  for (let i = 0; i < lines.length;) {
+    let e = i; while (e < lines.length && T[e]) e++;
+    const st = []; for (let j = i; j < e; j++) if (T[j].s) st.push(j);
+    if (!st.length) { do out.push(einfach(i++)); while (i < e); continue; }
+    const a = Math.max(i, st[0] - 1); let b = Math.min(e, st[st.length - 1] + 2);
+    while (b < e && /^[xt]_\d/.test(T[b].l)) b++;   // x₁ und x₂ zusammen
+    for (; i < a; i++) out.push(einfach(i));
+    if (b - a < 2) { out.push(einfach(i++)); continue; }
+    let h = '';
+    for (; i < b; i++) { const t = T[i]; h += '<span class="gl">' + K(t.l) + '</span>' + (t.s ? '<span>' + K('{}' + t.r) + '</span><span class="gs">' + K(t.s) + '</span>' : '<span class="ge">' + K('{}' + t.r) + text(t.rest) + '</span>'); }
+    out.push('<div class="gz" data-z="' + (b - a) + '">' + h + '</div>');
+  }
+  return out.join('');
+}
+
+/* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
+function seg(id, opts, get, set, dis) {
+  const el = $(id), fokus = el.contains(document.activeElement) ? document.activeElement.dataset.i : null;      // Knöpfe entstehen neu, mit der Tastatur bleibt man trotzdem auf seinem Knopf
+  el.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${get() === i}" ${dis && dis(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  if (fokus && el.children[fokus]) el.children[fokus].focus({ preventScroll: true });
+  el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; set(+b.dataset.i); };
+}
+
+/* Hell/Dunkel: ohne gespeicherte Wahl gilt die Einstellung des Geräts */
+function themeNow() { return document.documentElement.dataset.theme || 'dark'; }   // Standard Dunkel, unabhängig vom Gerät
+function themeCtl() {
+  if (!$('sTheme')) return;
+  seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
+    const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('mathe-tonak-thema', t); } catch (e) {}
+    themeCtl();
+  });
+}
+
+/* Blattnummer mit Themen-Kennung: "1-482193" = Thema 1, Blatt 482193 (Generator-Version 1).
+   Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
+   Version 1 hat keinen Buchstaben, damit schon gedruckte Nummern gültig bleiben.
+   Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema).
+   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (Quadratische Funktionen Klasse 9, Exponentialfunktionen). */
+const verChar = v => v > 1 ? String.fromCharCode(96 + v) : '';
+function fmtNr(themaId, code, ver) { return themaId + verChar(ver || 1) + '-' + code; }
+function parseNr(s) {
+  s = String(s || '').trim().replace(/^#/, '');
+  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{10}|\d{6})$/i.exec(s);
+  if (m && (m[2] || /[-–]/.test(s))) return { id: +m[1], ver: m[2] ? Math.max(1, m[2].toLowerCase().charCodeAt(0) - 96) : 1, code: m[3] };
+  if (/[a-z]/i.test(s)) return null;
+  const d = s.replace(/\D/g, '');
+  if (d.length === 6) return { id: null, ver: 1, code: d };
+  if (d.length === 10) return { id: null, ver: 1, code: d };
+  if (d.length === 7 || d.length === 8) return { id: +d.slice(0, d.length - 6), ver: 1, code: d.slice(-6) };
+  return null;
+}
+/* Thema zu einer Kennung aus dem Themenverzeichnis */
+function thema(id) {
+  return MT_THEMEN.alle().find(t => t.id === id) || null;
+}
+function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (nr ? '?nr=' + encodeURIComponent(nr) : ''); }
+
+/* Kasten „So gehst du vor“: [Basis und Standard, Experte]. Bei Experte ist er am Anfang aus (Paul, 23.12.2026).
+   Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
+function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
+
+/* Am Handy stehen die Einstellungen über dem Blatt und über der Aufgabe: dann gleich dorthin springen (Paul, 25.12.2026) */
+const schmal = () => innerWidth <= 900;
+/* Nach „Nächster Schritt“: Liegt die neue Zeile unter dem Rand, rutscht das Beispiel einmal nach oben. Danach bleiben die Knöpfe an ihrem Platz */
+function insBild(el) {
+  if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+})();
+if (typeof module !== 'undefined') module.exports = MTC;
+</script>
+<script>MTC.themeCtl();</script>
+</body>
+</html>

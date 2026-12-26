@@ -4,7 +4,7 @@
 //   src/themen/<vorlage>/app.html + <slug>/gen.js  (Thema mit vorlage in themen.js: nutzt die Seite eines anderen Themas mit)
 //   src/klassenarbeit/index.html              ->  docs/klassenarbeit/index.html       (Arbeitsblatt einscannen)
 //                                             ->  docs/vorschau/mein-bereich/         (nur lokal: Fassung mit Fotoerkennung, wird als private Claude-Seite hochgeladen)
-//   src/{mein-bereich,animationen,eltern}/    ->  docs/<name>/index.html
+//   src/{mein-bereich,animationen,eltern,anleitung}/ ->  docs/<name>/index.html
 //   src/shared/suche.js + Verzeichnis         ->  docs/suche.js                       (Startseite, lädt erst beim Suchen)
 //   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden, sonst die der vorlage: Animationen, lädt die Seite erst auf Klick nach)
@@ -75,6 +75,7 @@ seite('klassenarbeit', { '/*VERZEICHNIS*/': alsText(ohne) });
 seite('mein-bereich', { '/*VERZEICHNIS*/': alsText(klein) });
 seite('animationen', { '<!--ANIMATIONEN-->': require('./src/animationen/liste.js').html(V, '../') });
 seite('eltern');
+seite('anleitung');
 const suche = includes('/*@include shared/scannen.js*/\n/*@include shared/suche.js*/') + '\nconst VERZ=' + alsText(ohne) + ';\n';
 fs.writeFileSync(path.join(docs, 'suche.js'), suche); console.log(`docs/suche.js gebaut (${Math.round(Buffer.byteLength(suche) / 1024)} KB, erst beim Suchen)`);
 page(path.join(src, 'klassenarbeit', 'index.html'), path.join(mb, 'index.html'), '', null, null, { '/*VERZEICHNIS*/': alsText(V), '%KI%': 'ja', '%START%': 'https://paul-tonak-ctrl.github.io/mathe-tonak/', '%MB%': '#liste', '%FERN%': FERN });

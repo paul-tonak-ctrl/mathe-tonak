@@ -42,6 +42,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/klassenarbeit/` | Reiter „Klassenarbeit“: `index.html`, `scan.js` (einscannen, „Stimmt das?“, übernehmen) |
 | `src/mein-bereich/` | Reiter „Mein Bereich“: `index.html`, `seite.js` (zuletzt geöffnete Blätter), `liste.js` („Das übst du noch“), `gemeinsam.js` und `seite.css` (auch für Klassenarbeit), `worte.js` (Stichwörter je Aufgabentyp), `verzeichnis.js` (alle Aufgabentypen, entsteht beim Bauen aus den Generatoren) |
 | `src/animationen/`, `src/eltern/` | Seite „Animationen“ (`liste.js`: je Animation ein Satz, ein kleines Bild und der Aufgabentyp für „Dazu üben“) und Seite „Für Eltern“ |
+| `src/anleitung/` | Anleitung für Schülerinnen und Schüler, Knopf „Anleitung“ oben auf jeder Seite (auf Themenseiten in neuem Tab, damit das Blatt stehen bleibt) |
 | `src/shared/heute.js`, `heute-aufgabe.js` | „Heute üben, 10 Minuten“ (`MTHT`): Auswahl der Runde und ihre Adresse, dazu die Ansicht einer einzelnen Aufgabe auf der Themenseite (`?heute=…`); geprüft von `test/shared/heute.js` |
 | `src/shared/suche.js` | Themensuche der Startseite (`MTSU`), auch mit Alltagswörtern (`ALLTAG`) und Tippfehlern; `docs/suche.js` lädt erst beim Klick ins Suchfeld |
 | `src/shared/themenseite.js`, `zuletzt.js` | Am Ende jeder Themenseite: merkt sich geöffnete Blätter und Favoriten (`MTL`), Stern neben „Neues Blatt“, öffnet Animationen über `?film=2`, Fußzeile |
@@ -277,6 +278,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Typen aus #3, die es schon in Klasse 8 oder 9 gibt, haben im Verzeichnis `w: 1`: Sie stehen in Liste und Suche, die Erkennung schlägt sie nie vor.
 - Jede neue Animation in `src/animationen/liste.js` eintragen, der Test meldet fehlende. Der Link `…/9/quadratische-funktionen/?film=4` öffnet eine Animation direkt, auch als QR-Code.
 - „Für Eltern“ steht unten auf jeder Seite und spricht Eltern mit „Sie“ an. `test/shared/bereiche.js` prüft Reiter, Platzhalter, Suche und Links.
+- **Anleitung (Paul, 26.12.2026):** erklärt Üben, Verstehen, Testen, Meine Übersicht, die Einstellungen und die Zeichen am Blatt. Wer Knöpfe umbenennt oder „Testen“ in weiteren Themen fertigstellt, passt sie mit an. Der Test meldet Knopfnamen, die es auf der Website nicht mehr gibt.
 
 ## Klassenarbeit: Arbeitsblatt einscannen (25.12.2026, Paul prüft noch)
 

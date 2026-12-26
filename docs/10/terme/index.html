@@ -24,6 +24,8 @@ button,input{font:inherit;color:inherit}
 .top .lg{font-weight:700;font-size:26px;letter-spacing:-.01em}.top .lg span{color:var(--ak)}
 .top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
 .top .sub{color:var(--mut);font-size:16px}
+.top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
+@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -389,7 +391,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 </head>
 <body>
 
-<header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite"><img src="../../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 10</a> · Terme und Rechenregeln · Übungsblätter mit Lösung</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite"><img src="../../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 10</a> · Terme und Rechenregeln · Übungsblätter mit Lösung</div><a class="anl" href="../../anleitung/#thema" target="_blank" rel="noopener" aria-label="Anleitung, öffnet in einem neuen Tab">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 
 <div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div></div>
 <div class="wrap">
@@ -2736,7 +2738,7 @@ addEventListener('pageshow',zeigStern);
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}
 const fuss=document.createElement('footer');fuss.className='fuss';
-fuss.innerHTML=`<a href="${BASE||'./'}">Alle Themen</a><a href="${BASE}klassenarbeit/">Klassenarbeit</a><a href="${BASE}mein-bereich/">Mein Bereich</a><a href="${BASE}eltern/">Für Eltern</a>`;
+fuss.innerHTML=`<a href="${BASE||'./'}">Alle Themen</a><a href="${BASE}klassenarbeit/">Klassenarbeit</a><a href="${BASE}mein-bereich/">Mein Bereich</a><a href="${BASE}anleitung/#thema">Anleitung</a><a href="${BASE}eltern/">Für Eltern</a>`;
 document.body.append(fuss);
 }
 }

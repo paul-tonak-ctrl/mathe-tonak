@@ -56,13 +56,19 @@ module.exports = () => {
   for (const m of H.matchAll(/data-a="[^"]*\?nr=(\d+)[a-z]?-" data-n="(\d+) (\d+)"/g)) { const t = T.find(t => t.id === +m[1]), M = require('../../src/themen/' + t.slug + '/gen.js'); for (const n of [0, m[3] - 1]) ok(!!M.decode(String(+m[2] + n).padStart(6, '0')), `Dazu üben: ${m[1]}-${+m[2] + n}`); }
 
   /* Reiter: überall dieselben drei, höchstens zwei Platzhalter je Reiter, und sie stehen unter dem, was schon geht */
-  for (const p of ['start', 'klassenarbeit', 'mein-bereich', 'animationen', 'eltern']) {
+  for (const p of ['start', 'klassenarbeit', 'mein-bereich', 'animationen', 'eltern', 'anleitung']) {
     const h = lies(p + '/index.html'), nav = /<nav class="reiter"[^>]*>(.*?)<\/nav>/.exec(h);
     ok(nav && [...nav[1].matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]).join('|') === 'Übungsblätter|Klassenarbeit|Mein Bereich', p + ': Reiter'); ok(p === 'eltern' || /eltern\/">Für Eltern/.test(h), p + ': Link „Für Eltern“');
     const n = (h.match(/<span>in Arbeit<\/span>/g) || []).length; ok(n === ({ klassenarbeit: 2, 'mein-bereich': 1 }[p] || 0), `${p}: ${n} Platzhalter`);
     if (n) ok(h.indexOf('class="bald"') > h.lastIndexOf('class="kt"'), p + ': Platzhalter stehen unten'); ok(!/https?:\/\/(?!www\.w3\.org)/.test(h), p + ': Adresse nach außen');
   }
   for (const t of T.filter(t => t.fertig)) ok(lies(`themen/${t.vorlage || t.slug}/app.html`).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');
+
+  /* Anleitung: von jeder Seite aus erreichbar, und jeder Knopf, den sie in „…“ nennt, heißt auf der Website wirklich so. Fragen und Sätze in „…“ zählen nicht */
+  { const alle = d => fs.readdirSync(path.join(src, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? alle(d + '/' + e.name) : /\.(html|js)$/.test(e.name) ? [d + '/' + e.name] : []);
+    const S = alle('.').filter(f => !/^\.\/(anleitung|vorschau)\//.test(f)).map(lies).join('\n'), an = lies('anleitung/index.html'), K = new Set([...an.matchAll(/„([^“]+)“/g)].map(m => m[1]).filter(k => !/[.?]$/.test(k)));
+    ok(K.size > 12, 'Anleitung nennt kaum Knöpfe'); for (const k of K) ok(S.includes('>' + k + '<') || S.includes("'" + k + "'") || S.includes('> ' + k + '<') || S.includes(' ' + k + '<'), `Anleitung: „${k}“ gibt es auf der Website nicht`);
+    for (const f of S.length ? alle('.').filter(f => !/vorschau/.test(f) && lies(f).includes('id="sTheme"')) : []) ok(/class="anl"/.test(lies(f)), f + ': Knopf „Anleitung“ fehlt'); for (const id of ['thema']) ok(an.includes(`id="${id}"`), 'Anleitung: #' + id); }
 
   /* Jedes Thema hat dieselbe Leiste, eine Merkliste unter dem Namen, den „Mein Bereich“ liest, und eine Übersicht mit Typen, die es gibt */
   for (const t of T.filter(t => t.fertig)) {

@@ -13,6 +13,7 @@
 .home{max-width:1080px;padding:8px max(4vw,16px) 48px}
 .home h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:10px 0 6px;letter-spacing:-.01em}
 .home .lead{color:var(--mut);max-width:62ch;margin:0 0 22px}
+.home .lead a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px}
 .home h2.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 8px}
 .ber{margin-top:26px}
 .ber h2{font-size:21px;margin:0;line-height:1.25}
@@ -44,12 +45,12 @@ a.tile .st{background:var(--ak);color:#fff}
 </head>
 <body>
 
-<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="%BASE%anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 <nav class="reiter" aria-label="Bereiche"><a href="./" aria-current="page">Übungsblätter</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="%BASE%mein-bereich/">Mein Bereich</a></nav>
 
 <main class="home">
   <h1>Übungsblätter mit Lösung</h1>
-  <p class="lead">Wähle deine Klasse und dann ein Thema. Jedes Blatt gibt es mit Lösungsblatt, als PDF zum Ausdrucken und mit einer Blattnummer, mit der du es jederzeit wieder öffnen kannst.</p>
+  <p class="lead">Wähle deine Klasse und dann ein Thema. Jedes Blatt gibt es mit Lösungsblatt, als PDF zum Ausdrucken und mit einer Blattnummer, mit der du es jederzeit wieder öffnen kannst. Neu hier? <a href="%BASE%anleitung/">So funktioniert <span style="white-space:nowrap">mathe-tonak</span></a></p>
 
   <h2 class="lbl" id="kLbl">Klasse</h2>
   <div class="seg" id="sK" role="group" aria-labelledby="kLbl"></div>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathe-tonak · Anleitung</title>
+<link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
+<meta name="description" content="So funktioniert mathe-tonak: Thema wählen, Übungsblatt einstellen, mit der Lösung vergleichen und genau das üben, was noch nicht klappt.">
+<style>
+/*@include shared/ui.css*/
+/*@include shared/reiter.css*/
+/*@include mein-bereich/seite.css*/
+/* Anleitung: kleine Nachbauten der Knöpfe zeigen, wo etwas steht. Sie sind nur Bild (aria-hidden), nichts davon ist anklickbar */
+.an p,.an li{line-height:1.5}.an h2{font-size:23px;line-height:1.25;margin:36px 0 4px;scroll-margin-top:12px}.an h2+.duo{margin-top:12px}.an h2+p{color:var(--mut);max-width:68ch;margin:0 0 12px}
+.an h3{margin:0;font-size:18px;line-height:1.3}.an a:not(.btn){color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}.an .kt{margin:0}.an .kt p:last-child{margin-bottom:0}
+.vier{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.vier li{border-top:3px solid var(--ak);padding-top:10px}.vier p{margin:4px 0 0}
+.zahl{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--ak);color:#fff;font-size:15px;font-weight:700}
+.vier .zahl{margin-right:8px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.bild-k{display:flex;flex-wrap:wrap;gap:5px;font-size:13.5px;line-height:1.2}.bild-k span{border:1px solid var(--line);border-radius:6px;padding:5px 8px;color:var(--mut)}.bild-k .an1{background:var(--ak);border-color:var(--ak);color:#fff}
+.duo .bild-k{margin-bottom:14px}.wer{font-size:17px;margin:2px 0 6px!important}
+.einst2{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:28px;align-items:start}
+.nach{display:grid;gap:14px}.nach>div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 10px;align-items:center}.nach b{font-size:14px;color:var(--mut);font-weight:600}.nach .bild-k{grid-column:2}
+.lst{list-style:none;margin:0;padding:0;display:grid;gap:14px}.lst li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 12px}.lst p{margin:2px 0 0}
+.weg-n{margin-top:18px!important;background:var(--ak2)!important}.weg-n ol{margin:6px 0 0;padding-left:22px}.weg-n li{margin:4px 0}
+.zei{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px}.zei dt,.zei dd{margin:0;padding:10px 0;border-top:1px solid var(--line);display:flex;align-items:center}.zei :is(dt,dd):nth-of-type(1){border-top:0}
+.zei svg{width:30px;height:30px;padding:3px;border-radius:50%;background:#e3edf9;fill:none;stroke:#2d69af;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-right:10px;flex:none}
+.pille{border-radius:999px;padding:4px 12px;color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
+@media(max-width:860px){.vier{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.einst2{gap:18px}}
+@media(max-width:700px){.duo,.einst2{grid-template-columns:minmax(0,1fr)}.an h2{margin-top:30px}}
+@media(max-width:480px){.vier{grid-template-columns:minmax(0,1fr)}.duo .bild-k{gap:4px;font-size:12.5px}.duo .bild-k span{padding:5px 6px}.zei{grid-template-columns:minmax(0,1fr)}.zei dd{border-top:0!important;padding:0 0 12px}.zei dt{padding-bottom:4px}}
+</style>
+<script>/*@include shared/theme-head.js*/</script>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="%START%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="./" aria-current="page">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<nav class="reiter" aria-label="Bereiche"><a href="%START%">Übungsblätter</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="%MB%">Mein Bereich</a></nav>
+
+<main class="mb an">
+  <h1>So funktioniert mathe-tonak</h1>
+  <p class="lead">Du bekommst Übungsblätter mit Lösung und siehst, was du schon kannst und was du noch üben solltest.</p>
+
+  <section aria-labelledby="a1">
+    <h2 id="a1">In vier Schritten zum Üben</h2>
+    <p>Mehr brauchst du für den Anfang nicht.</p>
+    <ol class="vier">
+      <li><h3><span class="zahl" aria-hidden="true">1</span>Thema wählen</h3><p>Wähle unter <a href="%START%">Übungsblätter</a> deine Klasse und ein Thema. Du kannst dort auch nach einem Wort suchen.</p></li>
+      <li><h3><span class="zahl" aria-hidden="true">2</span>Rechnen</h3><p>Drucke das Aufgabenblatt aus. Oder lies die Aufgaben am Bildschirm und rechne in deinem Heft.</p></li>
+      <li><h3><span class="zahl" aria-hidden="true">3</span>Vergleichen</h3><p>Zu jedem Blatt gehört ein Lösungsblatt. Dort steht der ganze Rechenweg.</p></li>
+      <li><h3><span class="zahl" aria-hidden="true">4</span>Markieren</h3><p>Klicke bei jeder Aufgabe auf „Kann ich“ oder „Noch üben“. So entsteht deine eigene Liste.</p></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="thema">
+    <h2 id="thema">Das findest du in jedem Thema</h2>
+    <p>Hast du ein Thema geöffnet, stehen oben vier Knöpfe. Welchen du brauchst, hängt davon ab, was du gerade möchtest.</p>
+    <div class="duo">
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span class="an1">Üben</span><span>Verstehen</span><span>Testen</span><span>Meine Übersicht</span></div>
+        <h3>Üben</h3><p class="wer">„Ich möchte Aufgaben rechnen.“</p>
+        <p>Hier steht dein Übungsblatt. Du stellst ein, was darauf vorkommt, und speicherst es als PDF. Bei einigen Themen kannst du auch „Am Bildschirm“ üben: Du tippst dein Ergebnis ein und erfährst gleich, ob es stimmt.</p>
+        <p><a href="%BASE%9/quadratische-funktionen/">Beispiel ansehen: Üben</a></p></section>
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span>Üben</span><span class="an1">Verstehen</span><span>Testen</span><span>Meine Übersicht</span></div>
+        <h3>Verstehen</h3><p class="wer">„Ich weiß nicht, wie das geht.“</p>
+        <p>Hier wird erklärt, wie du vorgehst und welcher Fehler oft passiert. Danach klickst du dich Schritt für Schritt durch ein Beispiel. Zu vielen Aufgaben gibt es auch eine Animation.</p>
+        <p><a href="%BASE%9/quadratische-funktionen/?weg=verstehen">Beispiel ansehen: Verstehen</a></p></section>
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span>Üben</span><span>Verstehen</span><span class="an1">Testen</span><span>Meine Übersicht</span></div>
+        <h3>Testen</h3><p class="wer">„Ich möchte wissen, ob ich es kann.“</p>
+        <p>Hier löst du gemischte Aufgaben ohne Hilfe. Am Ende siehst du, was richtig war und was du noch üben solltest. Eine Note gibt es nicht. Den Test gibt es bisher erst bei einigen Themen.</p>
+        <p><a href="%BASE%9/quadratische-funktionen/?weg=testen">Beispiel ansehen: Testen</a></p></section>
+      <section class="kt"><div class="bild-k" aria-hidden="true"><span>Üben</span><span>Verstehen</span><span>Testen</span><span class="an1">Meine Übersicht</span></div>
+        <h3>Meine Übersicht</h3><p class="wer">„Ich weiß nicht, was ich üben soll.“</p>
+        <p>Hier siehst du die wichtigsten Aufgaben des Themas. Du rechnest nichts aus, sondern schätzt nur ein, ob du sie lösen könntest. Daraus entstehen passende Übungsblätter.</p>
+        <p><a href="%BASE%9/quadratische-funktionen/?weg=uebersicht">Beispiel ansehen: Meine Übersicht</a></p></section>
+    </div>
+  </section>
+
+  <section aria-labelledby="blatt">
+    <h2 id="blatt">So stellst du dein Übungsblatt ein</h2>
+    <p>Die Einstellungen stehen links neben dem Blatt, am Handy darüber.</p>
+    <div class="einst2">
+      <div class="kt nach" aria-hidden="true">
+        <div><span class="zahl">1</span><b>Was möchtest du üben?</b><div class="bild-k"><span>Gemischt</span><span class="an1">Nullstellen</span><span>Schnittpunkte</span></div></div>
+        <div><span class="zahl">2</span><b>Schwierigkeit</b><div class="bild-k"><span class="an1">Basis</span><span>Standard</span><span>Experte</span></div></div>
+        <div><span class="zahl">3</span><b>Anzahl Aufgaben</b><div class="bild-k"><span class="an1">4</span><span>6</span><span>8</span><span>12</span></div></div>
+        <div><span class="zahl">4</span><b>Über dem Blatt</b><div class="bild-k"><span class="an1">Neues Blatt</span></div></div>
+      </div>
+      <ol class="lst">
+        <li><span class="zahl" aria-hidden="true">1</span><div><h3>Bereich wählen</h3><p>„Gemischt“ nimmt Aufgaben aus dem ganzen Thema. Möchtest du nur einen Teil üben, wähle zum Beispiel „Nullstellen“. In vielen Themen findest du unter „Genauer auswählen“ auch einzelne Aufgabentypen.</p></div></li>
+        <li><span class="zahl" aria-hidden="true">2</span><div><h3>Schwierigkeit wählen</h3><p>Beginne mit „Basis“. Klappt das gut, nimm „Standard“. „Experte“ ist zum Knobeln.</p></div></li>
+        <li><span class="zahl" aria-hidden="true">3</span><div><h3>Anzahl wählen</h3><p>Vier Aufgaben reichen für den Anfang.</p></div></li>
+        <li><span class="zahl" aria-hidden="true">4</span><div><h3>Neue Zahlen holen</h3><p>„Neues Blatt“ behält deine Einstellungen und erzeugt neue Aufgaben. So kannst du dasselbe beliebig oft üben.</p></div></li>
+      </ol>
+    </div>
+    <div class="kt weg-n">
+      <h3>Nur das üben, was noch nicht klappt</h3>
+      <ol>
+        <li>Öffne im Thema „Meine Übersicht“.</li>
+        <li>Klicke bei jeder Aufgabe auf „Kann ich“, „Noch üben“ oder „Hatten wir noch nicht“.</li>
+        <li>Unter „Ergebnis“ bekommst du Übungsblätter zu allem, was du mit „Noch üben“ markiert hast.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="zeichen">
+    <h2 id="zeichen">Das bedeuten die Zeichen neben den Aufgaben</h2>
+    <p>Du siehst sie nur am Bildschirm, nicht auf dem ausgedruckten Blatt.</p>
+    <dl class="kt zei">
+      <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg>Fragezeichen</dt><dd>Öffnet die Hilfe: erklären lassen, Lösung in Schritten oder ein zweites Beispiel.</dd>
+      <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 14.5 4.5 18 8 7.5 18.5H4zM12 7l3.5 3.5M11.5 20.5q2.5-3 4.5-.8t4.5-.7"/></svg>Stift</dt><dd>Zeigt eine Skizze zur Aufgabe. Den Stift gibt es nur, wenn eine Skizze hilft.</dd>
+      <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Auge</dt><dd>Zeigt die Lösung nur zu dieser Aufgabe und blendet sie wieder aus.</dd>
+      <dt><span class="pille" style="background:#237046">Kann ich</span></dt><dd>Die Aufgabe kommt nach einer Woche zur Wiederholung noch einmal dran.</dd>
+      <dt><span class="pille" style="background:#a4600f">Noch üben</span></dt><dd>Die Aufgabe steht dann in deiner Liste in „Mein Bereich“.</dd>
+      <dt><span class="pille" style="background:#5b6475">Hatten wir noch nicht</span></dt><dd>Die Aufgabe wird dir nicht zum Üben vorgeschlagen.</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="reiter">
+    <h2 id="reiter">Klassenarbeit und Mein Bereich</h2>
+    <p>Diese beiden Reiter stehen auf der Startseite neben „Übungsblätter“. Sie gelten für alle Themen zusammen.</p>
+    <div class="duo">
+      <section class="kt"><h3>Klassenarbeit</h3><p class="wer">„Ich schreibe bald eine Arbeit.“</p>
+        <p>Füge den Text von einem Arbeitsblatt oder einer Themenliste ein. Du siehst, welche Aufgabentypen darin vorkommen, und wählst aus, was du üben möchtest. Das steht dann in deiner Liste.</p>
+        <p><a href="%BASE%klassenarbeit/">Zu Klassenarbeit</a></p></section>
+      <section class="kt"><h3>Mein Bereich</h3><p class="wer">„Was übe ich als Nächstes?“</p>
+        <p>„Heute üben, 10 Minuten“ gibt dir drei Aufgaben aus deiner Liste. Unter „Das übst du noch“ steht die ganze Liste. Bei „Deine Blätter“ findest du deine letzten Blätter und deine Favoriten wieder.</p>
+        <p><a href="%MB%">Zu Mein Bereich</a></p></section>
+    </div>
+  </section>
+
+  <section aria-labelledby="wissen">
+    <h2 id="wissen">Gut zu wissen</h2>
+    <div class="duo">
+      <section class="kt"><h3>Ein Blatt wiederfinden</h3><p>Auf jedem Blatt steht oben rechts eine Nummer, zum Beispiel <span style="white-space:nowrap">#1-482193</span>. Gib sie auf der <a href="%START%">Startseite</a> bei „Blatt öffnen“ ein. Dann bekommst du genau dieses Blatt mit seiner Lösung.</p></section>
+      <section class="kt"><h3>Deine Liste gehört zu diesem Gerät</h3><p>Es gibt kein Konto und kein Passwort. Deine Markierungen bleiben auf diesem Gerät. Öffnest du mathe-tonak auf einem anderen, ist die Liste dort leer.</p></section>
+    </div>
+  </section>
+
+  <div class="los" style="margin-top:28px"><a class="btn" href="%START%">Thema auswählen</a></div>
+</main>
+
+<footer class="fuss"><a href="%START%">Alle Themen</a><a href="%BASE%animationen/">Animationen</a><a href="%BASE%eltern/">Für Eltern</a></footer>
+
+<script>
+/*@include shared/core.js*/
+</script>
+<script>MTC.themeCtl();</script>
+</body>
+</html>
