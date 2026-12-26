@@ -243,7 +243,7 @@ MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,KM,K,BASE,aufgabe:typ=>sheet.groups.flatM
 /* Leiste, Merkliste und Übersicht: je Bereich die wichtigsten Aufgaben zum Einschätzen */
 const LEW='Diese beiden Sätze brauchst du in Dreiecken ohne rechten Winkel. Mit rechtem Winkel reichen Sinus, Kosinus und Tangens.\n',LES='Sinussatz: Du kennst eine Seite und den Winkel gegenüber, dazu noch eine Seite oder einen Winkel. Kennst du zwei Winkel, bekommst du den dritten mit der Winkelsumme.',LEK='Kosinussatz: Du kennst zwei Seiten und den Winkel dazwischen, oder du kennst alle drei Seiten.';
 /* D04 und D07 stehen wie beim Üben in einer eigenen Gruppe: Dort geht es um die Entscheidung zwischen beiden Sätzen */
-const LEI={uebersicht:['A01','A02','A03','B01','B03','B04','C02','C03','C04','D01','D02','D04'],
+const LEI={uebersicht:['A01','A02','A03','B01','B03','B04','C01','C02','C03','D01','D02','D04'],
   typen:MT.types.map(t=>MT.GRUPPE.typen.includes(t.id)?{...t,block:MT.GRUPPE.choice}:t),bereiche:{...MT.blocks,3:'Sinussatz',4:'Kosinussatz',[MT.GRUPPE.choice]:MT.GRUPPE.name},
   wann:{3:LES,4:LEK,[MT.GRUPPE.choice]:LEW+LES+'\n'+LEK}};
 /*@include shared/leiste.js*/

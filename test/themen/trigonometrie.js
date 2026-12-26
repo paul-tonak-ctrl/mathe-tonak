@@ -95,21 +95,18 @@ const PRUEFE={
     if(d===1)assert.match(t.sol.at(-2),V['w'+y]>Math.PI/2?/größer.*stumpf/:/kleiner.*spitz/);if(!d)assert.ok([60,120].includes(Math.round(inGrad(V['w'+y])*1e6)/1e6));
   },
   D03(t,d){
-    const g=liesAllg(t.q),vergleich=(f,V)=>{const [l,z,q]=f.split(/([<>=])/),x=wert(l,V)-wert(q,V);assert.ok(z==='='?Math.abs(x)<1e-9:z==='<'?x<-1e-6:x>1e-6,f)};
+    const g=liesAllg(t.q),text=t.sol.join('\n'),art=(V,x)=>{const w=inGrad(V['w'+x]);return Math.abs(w-90)<1e-6?'ein rechter Winkel':w>90?'stumpf':'spitz'};assert.ok(!/\\cos/.test(text),'D03 geht ohne Kosinussatz');
     if(d<2){
-      const V=ausSeiten(g.laengen),y=grossWinkel(V),w=inGrad(V['w'+y]),ist=Math.abs(w-90)<1e-6?0:w>90?1:-1;alle(t.sol,V,t);vergleich(formeln(t.sol[4])[0],V);
-      assert.equal(GR[/also ist \$\\([a-z]+)\$ der größte/i.exec(t.sol[0])[1]],y);
-      if(d){assert.ok(ist);assert.match(t.sol[5],ist>0?/addiert.*negativ/:/abgezogen.*positiv/);assert.match(t.sol[6],ist>0?/hat einen stumpfen/:/ist spitz.*keinen stumpfen/)}
-      else assert.match(t.sol.at(-1),ist?ist>0?/stumpfer/:/spitzer/:/rechter/);
-      assert.ok(t.sol.at(-1).includes('\\'+Object.keys(GR).find(k=>GR[k]===y)));return;
+      const V=ausSeiten(g.laengen),y=grossWinkel(V),v=formeln(t.sol.find(z=>/^\$[abc]\^2[<>=][abc]\^2\+[abc]\^2\$$/.test(z)))[0],[l,z,r]=v.split(/([<>=])/),x=wert(l,V)-wert(r,V);
+      assert.ok(z==='='?Math.abs(x)<1e-9:z==='<'?x<-1e-6:x>1e-6,v);alle(t.sol.filter(q=>!q.includes(v)),V,t);assert.equal(l[0].toUpperCase(),y);
+      assert.match(text,z==='='?/gilt nur im rechtwinkligen Dreieck/:z==='>'?/länger. Der Winkel ist also weiter geöffnet/:/kürzer. Der Winkel ist also weniger weit geöffnet/);
+      if(!d)assert.equal(GR[/Ihr gegenüber liegt \$\\([a-z]+)\$/.exec(t.q)[1]],y);else assert.ok(!/längste Seite/.test(t.q));
+      const e=/^Der Winkel \$\\([a-z]+)\$ ist (.*)\.$/.exec(t.sol.at(-1));assert.equal(GR[e[1]],y);assert.equal(e[2],art(V,y));(PRUEFE.D03.f??=new Set()).add(d+e[2]);return;
     }
-    // Bereich durch Ausprobieren: Welche Längen geben ein Dreieck mit passendem Winkel?
-    const x=/Längen von \$([abc])\$/.exec(t.q)[1],stumpf=/soll stumpf/.test(t.q),geht=v=>{try{const W=inGrad(ausSeiten({...g.laengen,[x]:v})['w'+x.toUpperCase()]);return stumpf?W>90:W<90}catch{return false}};
-    assert.equal(GR[/Der Winkel \$\\([a-z]+)\$ soll/.exec(t.q)[1]],x.toUpperCase());
-    const m=/mit \$([\d{},]+)\\,\\text\{cm\}<([abc])<([\d{},]+)/.exec(t.sol.at(-1));assert.equal(m[2],x);const [u,o]=[zahl(m[1]),zahl(m[3])];
-    assert.ok(geht(u+.001)&&!geht(u-.001)&&geht(o-.001)&&!geht(o+.001)&&geht((u+o)/2),t.q);
-    alle(t.sol.slice(0,3),{...g.laengen,[x]:Math.hypot(...Object.values(g.laengen)),['w'+x.toUpperCase()]:Math.PI/2},t);
-    assert.match(t.sol[3],stumpf?/größer\}?\$?, ist auch.*länger/:/kleiner.*kürzer/);for(const f of t.sol.slice(3).flatMap(formeln).filter(f=>/[<>].*[<>]|[<>]/.test(f)&&!/<.*</.test(f)))vergleich(f.replace(/\\quad.*/,''),{...g.laengen,[x]:(u+o)/2});
+    const x=/Wie lang ist \$([abc])\$/.exec(t.q)[1],F=[...t.sol.slice(4).join('\n').matchAll(new RegExp('\\$'+x+'=(\\d+)\\\\,.* (spitz|stumpf)\\.','g'))];
+    for(const m of t.q.split('Entscheide')[1].split('\n')[0].matchAll(/=(\d+)/g))assert.ok(F.some(f=>f[1]===m[1]));
+    delete g.laengen[x];assert.equal(F.length,2);alle(t.sol.slice(0,4),{...g.laengen,[x]:Math.hypot(...Object.values(g.laengen)),['w'+x.toUpperCase()]:Math.PI/2},t);
+    for(const f of F)assert.equal(art(ausSeiten({...g.laengen,[x]:+f[1]}),x.toUpperCase()),f[2]);assert.notEqual(F[0][2],F[1][2]);
   },
   D04(t,d){
     const g=liesAllg(t.q),L=Object.keys(g.laengen),W=Object.keys(g.winkel),text=t.sol.join(' ');
@@ -209,9 +206,11 @@ const PRUEFE={
       const T=alleDreiecke(g.laengen,x,g.winkel[x]);assert.equal(anzahl(t.sol.at(-1)),T.length,t.q);assert.deepEqual(t.giv.anz,[T.length]);if(!d)assert.ok(T.length<2);
       const y=andere(x).find(q=>q.toLowerCase() in g.laengen),V={...g.laengen,['w'+x]:g.winkel[x]},sw=g.laengen[y.toLowerCase()]*Math.sin(g.winkel[x])/g.laengen[x.toLowerCase()];
       if(d)assert.equal(GR[/Winkel \$\\([a-z]+)\$\. Wie/.exec(t.q)[1]],y);
-      if(!T.length){assert.ok(sw>1.05);for(const f of t.sol.flatMap(formeln).slice(2,3))assert.ok(Math.abs(wert(f.split('\\approx')[0].split('=')[1],V)-sw)<1e-9&&Math.abs(zahl(f.split(/\\approx |=/).at(-1))-sw)<.00501);return}
+      if(!T.length){assert.ok(sw>1.05);for(const f of t.sol.flatMap(formeln).slice(2,3))assert.ok(Math.abs(wert(f.split('\\approx')[0].split('=')[1],V)-sw)<1e-9&&Math.abs(zahl(f.split(/\\approx |=/).at(-1))-sw)<.00501);assert.match(t.sol.join(),/nie größer als \$1\$.*zu kurz/);return}
       V['w'+y]=T[0]['w'+y];V['w'+y+1]=Math.asin(sw);V['w'+y+2]=Math.PI-Math.asin(sw);alle(t.sol,V,t);
-      if(T.length===2){const z=T.map(q=>q['w'+y]).sort((p,q)=>p-q);assert.ok(Math.abs(z[0]-V['w'+y+1])<1e-6&&Math.abs(z[1]-V['w'+y+2])<1e-6);assert.match(t.sol.join(' '),/Taschenrechner zeigt davon immer nur einen/)}
+      if(T.length===2){const z=T.map(q=>q['w'+y]).sort((p,q)=>p-q);assert.ok(Math.abs(z[0]-V['w'+y+1])<1e-6&&Math.abs(z[1]-V['w'+y+2])<1e-6);}
+      // Zusatz mit Erklärung (Paul, 26.12.2026): warum zwei Winkel, wann der zweite nicht geht
+      const text=t.sol.join('\n');assert.match(text,/Taschenrechner zeigt nur den spitzen Winkel.*\n\$\\sin (\\[a-z]+)=\\sin\(180\^\{\\circ\}-\1\)\$/);assert.match(text,/ergeben zusammen \$180/);assert.match(text,T.length===2?/Beide Summen sind kleiner.*\nBeide Winkel sind möglich/:/zweite Summe ist schon größer.*_2\$ passt also in kein Dreieck/);
       return;
     }
     const a=x.toLowerCase(),faelle=[.../Fälle (.*?)\. Bestimme/.exec(t.q)[1].matchAll(/\$([abc])=([\d{},]+)/g)].map(m=>{assert.equal(m[1],a);return zahl(m[2])});assert.equal(faelle.length,2);
@@ -255,15 +254,23 @@ const PRUEFE={
     }
   },
   A06(t,d){
-    const g=lies(t.q),zeilen=t.q.split('\n').filter(z=>/^\(\d\)/.test(z)).map(z=>formeln(z)[0]);rollenSaetze(t.sol,g);
+    const g=lies(t.q.split('\n(1)')[0]),zeilen=t.q.split('\n').filter(z=>/^\(\d\)/.test(z)).map(z=>formeln(z)[0]);rollenSaetze(t.sol,g);
     if(!d){
       const [l]=Object.keys(g.laengen).filter(x=>x!=='c'),x=GR[/\\(alpha|beta)=/.exec(zeilen[0])[1]],p=g.laengen[l]/g.laengen.c;assert.ok(p<1);
       const w=rolle(g.n,g.recht,x,vollName(l))==='Gegenkathete'?Math.asin(p):Math.acos(p),V=dreieck(g.n,g.recht,x,w,l,g.laengen[l]);
       assert.ok(!stimmt(zeilen[0],V)&&wert(zeilen[0].split('=')[1],V)>1);alle(t.sol,V,t);assert.match(t.sol[0],/Zeile \(1\) ist falsch/);return;
     }
+    if(d===2){                                                // echte Rechnung: genau eine Zeile bringt den Fehler, danach geht es folgerichtig weiter
+      assert.ok(!/RAD|DEG/.test(t.q+t.sol.join()));const L=Object.entries(g.laengen),ges=/berechnet \$\\?([a-z]+)\$:/.exec(t.q)[1],y=Object.keys(g.winkel)[0]||GR[ges],r=Object.fromEntries(L.map(([n,l])=>[rolle(g.n,g.recht,y,vollName(n)),l]));
+      const V=dreieck(g.n,g.recht,y,g.winkel[y]??(r.Hypotenuse?r.Gegenkathete?Math.asin(r.Gegenkathete/r.Hypotenuse):Math.acos(r.Ankathete/r.Hypotenuse):Math.atan(r.Gegenkathete/r.Ankathete)),L[0][0],L[0][1]);
+      const erste=zeilen.findIndex(z=>!stimmt(z,V))+1,sagt=/Schon Zeile \((\d)\) ist falsch|erste Fehler steht in Zeile \((\d)\)/.exec(t.sol[0]);assert.equal(+(sagt[1]||sagt[2]),erste,t.q);alle(t.sol,V,t);
+      if(L.length===2){assert.equal(winkelErgebnis(t,V),y);assert.equal(erste,3);assert.equal(zahl(/([\d{},]+)\^/.exec(zeilen[2])[1]),zahl(/[\d{},]+$/.exec(zeilen[1])[0]))}
+      else{ergebnis(t,V);assert.ok(stimmt(zeilen.at(-1).replace(/^[abc]/,zeilen.at(-2).split('=')[1]),V));
+        if(erste===1){const [p,q]=zeilen[0].split('='),k=wert(p,V)/wert(q.replace(new RegExp('(?<![a-z])'+ges+'(?![a-z])'),'1'),V),x=/^.dfrac\{[abc]\}/.test(q)?k:1/k;for(const z of zeilen.slice(1))assert.ok(stimmt(z,{...V,[ges]:x}),z)}else assert.equal(erste,3)}
+      (PRUEFE.A06.f??=new Set()).add(L.length+''+erste);return;
+    }
     const x=Object.keys(g.winkel)[0],[l]=Object.keys(g.laengen),V=dreieck(g.n,g.recht,x,g.winkel[x],l,g.laengen[l]);alle(t.sol,V,t);
-    if(d===1){assert.ok(stimmt(zeilen[0],V)&&!stimmt(zeilen[1],V)&&!stimmt(zeilen[2],V));assert.ok(stimmt(zeilen[2].replace(/^[abc]/,zeilen[1].split('=')[1]),V));ergebnis(t,V);return}
-    const f=/schreibt \$([^$]+)\$/.exec(t.q)[1],an=zahl(/ungefähr \$([^$]+)\$/.exec(t.q)[1]);assert.ok(stimmt(f,V));assert.ok(Math.abs(Function('V','D','return '+js(f.split('=')[1]))(V,1)-an)<.00501&&an<0);ergebnis(t,V);
+    assert.ok(stimmt(zeilen[0],V)&&!stimmt(zeilen[1],V)&&!stimmt(zeilen[2],V));assert.ok(stimmt(zeilen[2].replace(/^[abc]/,zeilen[1].split('=')[1]),V));ergebnis(t,V);
   },
   B06(t,d){
     const {winkel}=lies(t.q);let a=winkel.A,b=winkel.B??a,h;
@@ -291,11 +298,28 @@ function ergebnis(t,V){
   assert.ok(Math.abs(zahl(m[2])-V[m[1]])<.00501,t.q+' → '+m[2]+' statt '+V[m[1]]);if(!/approx/.test(t.sol.join('')))assert.ok(Math.abs(zahl(m[2])-V[m[1]])<1e-9);
 }
 const zahlen=s=>s.replace(/\{,\}/g,',').match(/\d+(,\d+)?/g)||[],texte=s=>[...s.matchAll(/<text[^>]*>([^<]*)</g)].map(m=>m[1]);
+/* Die Skizze passt ungefähr zu den Angaben (Paul, 26.12.2026): Jeder gegebene Winkel ist höchstens 10° daneben, spitz bleibt spitz und stumpf stumpf.
+   Gemessen wird in der fertigen Zeichnung, der wahre Winkel kommt aus dem Aufgabentext. */
+function skizzeWinkel(t,d){
+  let W;if(t.typ==='A03'){const m=/\\alpha=(\d+)/.exec(t.q);W=m?{'':m[1]*D}:{}}else W=liesAllg(t.q.split('\n(1)')[0]).winkel;
+  if(!Object.keys(W).length)return 0;
+  const [b]=BILD.bilderT(t,false),{P}=MTDR.layout([b],320,200).teile[0];let k=0;
+  for(const [x,w] of Object.entries(W)){
+    const i=x?(t.bild.allg||t.bild.e||['A','B','C']).indexOf(x):0;assert.ok(i>=0,t.q);const [p,q]=[0,1,2].filter(j=>j!==i).map(j=>[P[j][0]-P[i][0],P[j][1]-P[i][1]]);
+    const da=Math.acos((p[0]*q[0]+p[1]*q[1])/Math.hypot(...p)/Math.hypot(...q))/D,soll=w/D;k++;
+    assert.ok(Math.abs(da-soll)<=10.01&&(da-90)*(soll-90)>=0,`${t.typ} ${d}: Winkel bei ${x} ist ${soll}°, gezeichnet ${da.toFixed(1)}°`);
+    if(!t.bild.allg&&!t.bild.abc)assert.ok(Math.abs(da-soll)>=1,'taugt zum Nachmessen: '+t.q);
+  }
+  return k;
+}
+/* Fragt die Aufgabe, ob ein Winkel spitz oder stumpf ist, zeigt die Skizze es nicht */
+const neutral=(t,d)=>{if(t.typ==='D03'||t.typ==='D02'&&d===1)assert.equal(Math.round(Math.max(...BILD.bilderT(t,false)[0].w)),80,t.typ)};
 module.exports=function(){
-  let count=0;const gesehen={};
+  let count=0,winkel=0;const gesehen={};
   for(const b of MT.types)for(let d=0;d<3;d++)for(let i=0;i<400;i++){
     const t=MT.oneTask(b.id,d,i*31+d);count++;assert.ok(!/NaN|undefined|Infinity|--/.test(t.q+t.sol.join('')),t.q);
     PRUEFE[b.id](t,d);(gesehen[b.id+d]??=new Set()).add(t.q+JSON.stringify(t.bild));
+    winkel+=skizzeWinkel(t,d);neutral(t,d);
     if(i<60){
       const vor=BILD.skizzeT(t,false),da=BILD.skizzeT(t,true),q=new Set(zahlen(t.q));assert.ok(!/NaN|undefined/.test(vor.svg+da.svg+vor.text+da.text));
       for(const n of texte(vor.svg).flatMap(zahlen))assert.ok(q.has(n),t.typ+' Skizze verrät '+n+': '+t.q);
@@ -307,6 +331,10 @@ module.exports=function(){
   }
   for(const k in gesehen)assert.ok(gesehen[k].size>=12,k+' hat zu wenig Varianten: '+gesehen[k].size);
   assert.deepEqual([...PRUEFE.D07.f].sort(),['0SSSfalse','0SSWfalse','0SWStrue','0Wtrue','1SSSfalse','1SSWfalse','1SWStrue','1Wtrue','2SSWtrue','2SWSfalse']);
+  assert.ok(winkel>12000,'Skizzen geprüft: '+winkel);assert.deepEqual([...PRUEFE.A06.f].sort(),['11','13','23']);assert.equal(PRUEFE.D03.f.size,6);
+  // Zusatz (Paul, 26.12.2026): nur einzeln wählbar, nicht in „Gemischt“, auf Bereichsblättern oder in der Übersicht
+  assert.deepEqual(MT.types.filter(t=>!t.kern).map(t=>t.id),['C04','D03']);assert.equal(MT.KERN.length,17);
+  {const l=/uebersicht:\[([^\]]+)\]/.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'../../src/themen/trigonometrie/app.html'),'utf8'))[1].match(/\w\d\d/g);assert.equal(l.length,12);assert.ok(l.every(id=>MT.byId[id].kern))}
   // Knopf „Sinussatz oder Kosinussatz?“: feste Nummer 99, 98 ist noch frei; nichts auf dem Blatt verrät den Satz von D07
   assert.equal(MT.GRUPPE.choice,99);assert.equal(MT.byId.D07.choice,25);assert.equal(MT.decode(MT.encode({choice:98,d:0,c:0,seed:0})),null);
   const KA=require('../../src/themen/trigonometrie/kasten.js');for(let d=0;d<3;d++){const z=[MT.byId.D07.name,MT.tipp('D07',d),MT.byId.D07.trap,...BILD.skizzeT(MT.oneTask('D07',d,5),false).text];assert.ok(!/inussatz/.test(z.join('')));for(const s of KA.D07(d))assert.equal(/Sinussatz/.test(s),/Kosinussatz/.test(s))}
@@ -331,7 +359,7 @@ module.exports=function(){
   for(const choice of wahl)for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,411,828]){
     const s=MT.makeSheet({choice,d,c,seed}),q=s.groups.flatMap(g=>g.items);count++;assert.equal(q.length,MT.CNT[c]);
     assert.equal(new Set(q.map(t=>t.q+(t.typ==='A01'?JSON.stringify(t.bild):''))).size,q.length,'doppelte Aufgabe in '+s.code);
-    if(choice&&choice<MT.blocks.length)assert.ok(s.groups.every(g=>MT.byId[g.typ].block===choice&&g.typ!=='D07'));
+    if(choice<MT.blocks.length||choice===99)assert.ok(q.every(t=>MT.byId[t.typ].kern));if(choice&&choice<MT.blocks.length)assert.ok(s.groups.every(g=>MT.byId[g.typ].block===choice&&g.typ!=='D07'));
     if(!choice&&c)assert.ok(new Set(s.groups.map(g=>MT.byId[g.typ].block)).size>1);
     assert.deepEqual(MT.makeSheet(MT.decode(s.code)),s);
   }

@@ -44,6 +44,9 @@ module.exports = function () {
   for (const w of [[40, 60], [33, 33], [55, 42]]) pruefe('Höhe', { ecken, w: [...w, 180 - w[0] - w[1]], seiten: { 2: { t: '? cm', art: 'ges', mass: 1 } }, winkel: { 0: { t: 'α = 40°', art: 'geg' }, 1: { t: 'β = 60°', art: 'geg' } }, hoehe: { von: 2, fuss: 'D', t: 'h', art: 'geg', teile: [{ t: 'x' }, { t: 'y' }] } });
   for (const w of [[118, 26], [130, 20], [105, 33]]) pruefe('Höhe außen', { ecken, w: [...w, 180 - w[0] - w[1]], seiten: { 2: { t: '?', art: 'ges', mass: 1 } }, winkel: { 0: { t: '118°', art: 'geg' }, 1: { t: '30°', art: 'geg' } }, hoehe: { von: 2, fuss: 'D', t: '8 cm', art: 'geg' } });
   for (const bei of [0, 2]) for (const g of [33, 42, 55]) pruefe('Außenwinkel', { ecken: ['A', 'C', 'B'], w: [g, 90, 90 - g], recht: 1, seiten: { 0: s[0], 2: s[2] }, aussen: { bei, von: 1, t: '145°', art: 'geg' } });
+  // Verzerrte Form: nie genau, höchstens 10° daneben, Reihenfolge und spitz oder stumpf bleiben
+  for (let w = 12; w < 79; w++) { count++; const f = MTDR.form(w), e = Math.abs(f - w); if (e < 1 && w !== 22 && w !== 68 || e > 10 || (f - 45) * (w - 45) < 0) { bad++; console.log('FALSCH Dreieck form', w, f); } }
+  for (let a = 20; a < 140; a += 3) for (let b = 20; a + b < 160; b += 3) { const t = [a, b, 180 - a - b]; if (t.some(w => Math.abs(w - 90) < 3)) continue; count++; const v = MTDR.grob(t); if (Math.abs(v[0] + v[1] + v[2] - 180) > 1e-9 || t.some((w, i) => Math.abs(v[i] - w) > 6 || (v[i] - 90) * (w - 90) < 0)) { bad++; console.log('FALSCH Dreieck grob', t, v); } }
   // Maßstab: Zwei Dreiecke nebeneinander behalten ihr Größenverhältnis
   const T = MTDR.layout([1, 1.6].map(laenge => ({ w: [35, 90, 55], recht: 1, laenge, ecken: ['', '', ''], seiten: { 0: { t: '4 cm' }, 1: { t: '7 cm' } } }))).teile, gr = t => len(minus(t.P[0], t.P[1]));
   count++; if (Math.abs(gr(T[1]) / gr(T[0]) - 1.6) > 1e-6) { bad++; console.log('FALSCH Dreieck Maßstab'); }

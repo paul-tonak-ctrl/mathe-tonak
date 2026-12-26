@@ -243,7 +243,7 @@ function check(t,d){
   assert.ok(!/(?<!y-)Achsenabschnitt/.test(t.q+out));
   if(t.v&&t.typ!=='A3')untereinander(t.sol,t.v);
   if(/^C/.test(t.typ))assert.equal(t.sol.filter(z=>z.startsWith('Probe')).length,1);
-  if(/^C5/.test(t.typ)){rechenweg(t.sol,t.v);return drei(t)}
+  if(/^C5/.test(t.typ)){rechenweg(t.sol,t.v);return drei(t,d)}
   const s=/^D3$/.test(t.typ)&&d===2?null:systemAus(t.q);
   PR[t.typ](t,d,s,out);
   if(/^C/.test(t.typ)){
@@ -259,10 +259,16 @@ function check(t,d){
   if(t.typ==='A2')for(const z of t.sol)for(const f of formeln(z))if(/^[-\d(\\][^xy|]*=/.test(f)){const [a,b]=f.split('\\neq '),k=a.split('=').map(w=>value(w,[]));assert.ok(k.every(w=>gleich(w,k[0]))&&(!b||!gleich(k[0],value(b,[]))),z)}
 }
 // Drei Variablen: Einsetzen und Determinante
-function drei(t){
+function drei(t,stufe){
   const {v,rows}=t,[[a,b,c],[d,e,f],[g,h,i]]=rows;
   assert.ok(a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g));
-  const q=t.q.split('\n').slice(1);assert.equal(q.length,3);
+  const q=t.q.split('\n').slice(1),start=stufe<2?q.pop():'';assert.equal(q.length,3);
+  // Basis und Standard nennen genau den ersten Schritt der Lösung, und danach ist z weg (Paul, 26.12.2026)
+  if(stufe<2){
+    const s=/^Beginne mit \$([^$]+)\$ und \$([^$]+)\$\.$/.exec(start),erst=t.sol.find(z=>z.includes('\nII ')).split('\n').slice(1).map(z=>/\\quad\|\\,(.+)\$$/.exec(z)[1]);assert.deepEqual([s[1],s[2]],erst);
+    s.slice(1).forEach((f,j)=>{const m=/^(?:(\d+)\\cdot )?\\text\{I\}([+-])(?:(\d+)\\cdot )?\\text\{(I+)\}$/.exec(f);assert.equal(m[4],['II','III'][j]);assert.equal((+m[1]||1)*c+(m[2]==='-'?-1:1)*(+m[3]||1)*[rows[1][2],i][j],0,start)});
+    if(t.typ!=='C5a')assert.ok(!start.includes(t.typ==='C5b'?'-':'+'));
+  }else assert.ok(!/Beginne/.test(t.q));
   q.forEach((s,j)=>{const [l,r]=formeln(s)[0].split('=');for(let k=0;k<=3;k++){const p=v.map((_,m)=>+(k===m));assert.equal(value(l,p)-value(r,p)+0,(k<3?rows[j][k]:0)-rows[j][3])}});
   assert.equal(t.sol.at(-2),'Lösung: $('+v.join('|')+')$');
   const p=t.sol.at(-1).split('\n');assert.equal(p.length,7);

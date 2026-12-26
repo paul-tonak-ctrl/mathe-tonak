@@ -26,7 +26,7 @@ const types=[
   [4,'LF32','Steigung aus zwei Punkten','Welche Zahlen der Punkte sind x-Werte, welche sind y-Werte?','Minus und minus ergibt plus: $2-(-4)=2+4=6$.'],
   [4,'LF45','Gleichung aus Steigung und Punkt',['In $f(x)=mx+n$ kennst du die Steigung schon. Welche Zahl fehlt noch?','In $f(x)=mx+n$ kennst du die Steigung schon. Welche Zahl fehlt noch?','Wie weit nach rechts und wie weit nach oben oder unten? Welche Zahl gehört in den Nenner?'],'Der y-Wert des Punktes ist nicht $n$, außer der Punkt liegt auf der y-Achse.'],
   [4,'LF47','Gleichung aus zwei Punkten','Für $n$ brauchst du $m$. Wie bekommst du $m$ aus zwei Punkten?','Ziehe oben und unten in derselben Reihenfolge ab: beide Male zweiter Punkt minus erster Punkt.'],
-  [5,'LF55','Lage zweier Geraden',['Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Die ganze Klammer vor $x$ ist die Steigung von $f$.'],'Gleiches $n$ heißt nicht parallel. Dann schneiden sich die Geraden auf der y-Achse.'],
+  [5,'LF55','Lage zweier Geraden',['Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Welche Zahl in der Gleichung bestimmt die Richtung der Geraden?','Schreibe beide Geraden in derselben Form auf. Was kannst du dann vergleichen?'],'Gleiches $n$ heißt nicht parallel. Dann schneiden sich die Geraden auf der y-Achse.'],
   [5,'LF57','Schnittpunkt zeichnerisch bestimmen',['Was haben beide Geraden im Schnittpunkt gemeinsam?','Was haben beide Geraden im Schnittpunkt gemeinsam?','Je ähnlicher die Steigungen sind, desto weiter weg liegt der Schnittpunkt.'],'Zeichne mit dem Lineal und lang genug. Schon eine leicht schiefe Gerade verschiebt den Schnittpunkt.'],
   [5,'LF59','Schnittpunkt berechnen','Der Schnittpunkt liegt auf beiden Geraden. Was gilt dort für die beiden y-Werte?','Mit $x$ bist du noch nicht fertig. Zum Schnittpunkt gehört auch der y-Wert.'],
   [6,'LF63','m und n im Alltag deuten',['Welche der beiden Zahlen wird mit der Zeit multipliziert?','Welche der beiden Zahlen wird mit der Zeit multipliziert?','Was ist zur neuen Startzeit schon da? Regnet, fährt oder lädt es danach schneller oder gleich schnell weiter?'],'$n$ und $m$ haben verschiedene Einheiten, zum Beispiel „cm“ und „cm pro Stunde“.'],
@@ -72,16 +72,17 @@ const wert=(m,n,x,F=Z,name='f')=>{
   const a=S(name+'('+F(x)+')='+ein(m,n,x,F)),y=rund(m*x+n),p=rund(m*x);
   return [a,...(n&&Math.abs(m)!==1||n&&m===-1&&x<0?[S(name+'('+F(x)+')='+F(p)+pm(n,F))]:[]),S(name+'('+F(x)+')='+F(y))].filter((s,i,l)=>s!==l[i-1]);
 };
-/* Steigung aus zwei Punkten */
+/* Steigung aus zwei Punkten. Zuerst steht immer die Formel da, dann die Zahlen (Paul, 26.12.2026) */
+const FORMEL=S('m=\\dfrac{y_2-y_1}{x_2-x_1}');
 function steigung(x1,y1,x2,y2,F=Z){
   const o=rund(y2-y1),u=rund(x2-x1),m=rund(o/u);
   const fertig=F===B&&ganz(o)&&ganz(u)&&o>0&&u>1&&ggt(o,u)===1;   // der Bruch ist schon das Ergebnis
-  return [S('m='+fr(F(y2)+'-'+kl(y1,F),F(x2)+'-'+kl(x1,F))),...(u!==1?[S('m='+fr(F(o),F(u)))]:[]),...(fertig?[]:[S('m='+F(m))])];
+  return [FORMEL,S('m='+fr(F(y2)+'-'+kl(y1,F),F(x2)+'-'+kl(x1,F))),...(u!==1?[S('m='+fr(F(o),F(u)))]:[]),...(fertig?[]:[S('m='+F(m))])];
 }
 /* n aus Punkt und Steigung */
-function nAus(name,m,x,y,F=Z){
+function nAus(name,m,x,y,F=Z,f='f'){
   const p=rund(m*x),n=rund(y-p);
-  return [`Setze ${P(name,x,y,F)} in ${S('f(x)='+mx(m,F)+'+n')} ein.`,...(m===1||m===-1&&x>0?[]:[S(F(y)+'='+(m===-1?'-'+kl(x,F):F(m)+'\\cdot '+kl(x,F))+'+n')]),S(F(y)+'='+F(p)+'+n'+STR+pm(-p,F)),S('n='+F(n))];
+  return [`Setze ${P(name,x,y,F)} in ${S(f+'(x)='+mx(m,F)+'+n')} ein.`,...(m===1||m===-1&&x>0?[]:[S(F(y)+'='+(m===-1?'-'+kl(x,F):F(m)+'\\cdot '+kl(x,F))+'+n')]),S(F(y)+'='+F(p)+'+n'+STR+pm(-p,F)),S('n='+F(n))];
 }
 const teile=(l,x)=>l.map((y,i)=>S(fr(Z(y),Z(x[i]))+'='+Z(y/x[i])));
 const achse=(min,max,z={})=>({min,max,...z}),K5={x:achse(-5,5),y:achse(-5,5)};
@@ -110,13 +111,13 @@ function d12(R,d,i){
   if(!d){
     const a=R.int(0,3),m=nz(R,6),s=R.int(-5,12),e=ja?0:R.pick([-2,-1,1,2]),D=[m,m,m];if(!ja)D[R.int(0,2)]+=e;
     const y=[s];D.forEach(v=>y.push(y.at(-1)+v));if(D.includes(0))return null;
-    return {q:kopf,tab:{n:['x','y'],x:[0,1,2,3].map(v=>v+a),y},sol:['$x$ wächst immer um $1$.',...D.map((v,k)=>S(y[k+1]+'-'+kl(y[k])+'='+v)),ja?`$y$ ändert sich immer um ${S(m)}.`:'$y$ ändert sich nicht immer gleich.',ja?`Ja, die Wertetabelle gehört zu einer linearen Funktion. Die Steigung ist ${S('m='+m)}.`:'Nein, die Wertetabelle gehört nicht zu einer linearen Funktion.']};
+    return {q:kopf,tab:{n:['x','y'],x:[0,1,2,3].map(v=>v+a),y},sol:['$x$ wächst immer um $1$. Berechne jedes Mal die Änderung $y_2-y_1$.',...D.map((v,k)=>S(y[k+1]+'-'+kl(y[k])+'='+v)),ja?`$y$ ändert sich immer um ${S(m)}.`:'$y$ ändert sich nicht immer gleich.',ja?`Ja, die Wertetabelle gehört zu einer linearen Funktion. Die Steigung ist ${S('m='+m)}.`:'Nein, die Wertetabelle gehört nicht zu einer linearen Funktion.']};
   }
   if(d===1){
     const D=R.shuffle([1,2,3,4]).slice(0,3),x=[R.int(-4,0)];D.forEach(v=>x.push(x.at(-1)+v));
     const m=nz(R,4),M=[m,m,m];if(!ja)M[R.int(0,2)]+=R.sign();if(M.includes(0))return null;
     const y=[R.int(-6,9)];D.forEach((v,k)=>y.push(y.at(-1)+v*M[k]));
-    return {q:kopf+' Achte auf die Abstände der $x$-Werte.',tab:{n:['x','y'],x,y},sol:['Die $x$-Werte haben verschiedene Abstände. Berechne deshalb jedes Mal die Steigung.',...D.map((v,k)=>S(fr(y[k+1]+'-'+kl(y[k]),x[k+1]+'-'+kl(x[k]))+'='+M[k])),ja?`Ja, die Wertetabelle gehört zu einer linearen Funktion. Die Steigung ist überall ${S('m='+m)}.`:'Nein, die Steigungen sind nicht alle gleich. Die Wertetabelle gehört nicht zu einer linearen Funktion.']};
+    return {q:kopf+' Achte auf die Abstände der $x$-Werte.',tab:{n:['x','y'],x,y},sol:['Die $x$-Werte haben verschiedene Abstände. Berechne deshalb jedes Mal die Steigung:',FORMEL,...D.map((v,k)=>S(fr(y[k+1]+'-'+kl(y[k]),x[k+1]+'-'+kl(x[k]))+'='+M[k])),ja?`Ja, die Wertetabelle gehört zu einer linearen Funktion. Die Steigung ist überall ${S('m='+m)}.`:'Nein, die Steigungen sind nicht alle gleich. Die Wertetabelle gehört nicht zu einer linearen Funktion.']};
   }
   const L=R.pick([['Wasser läuft gleichmäßig in eine Wanne.','abgelesen','Minuten','Liter'],['Ein Förderband schüttet gleichmäßig Sand auf einen Haufen.','gewogen','Minuten','kg'],['Eine Pumpe füllt gleichmäßig ein Becken.','abgelesen','Minuten','Liter']]);
   const q=R.pick([3,3,6]),p=R.int(q===3?4:7,q===3?29:41),x=R.pick([[1,2,3,4],[2,4,6,8],[2,3,5,6]]);if(p%3===0||q===6&&p%2===0)return null;
@@ -245,7 +246,7 @@ function d31(R,d){
     const u=R.int(1,3),h=nz(R,3),k=R.int(2,3),n=h>0?R.int(0,2):R.int(7,10),x=[0,u,u+k*u],y=[n,n+h,n+h+k*h],a=h/u,m=B(a),st=(p,q)=>fr(y[q]+'-'+y[p],x[q]+'-'+x[p]);
     if(y[2]<0||y[2]>11||x[2]>9||u===1)return null;
     return {q:`Auf der Geraden liegen die Punkte ${P('A',x[0],y[0])}, ${P('B',x[1],y[1])} und ${P('C',x[2],y[2])}. Berechne die Steigung mit dem Steigungsdreieck von $A$ nach $B$ und mit dem Steigungsdreieck von $B$ nach $C$. Erkläre, warum beide Ergebnisse gleich sind.`,
-      sol:['Von $A$ nach $B$: '+S('m='+st(0,1)+'='+m),'Von $B$ nach $C$: '+S('m='+st(1,2)+'='+m),`Das zweite Dreieck ist ${S(k)}-mal so breit und ${S(k)}-mal so hoch. Der Faktor ${S(k)} kürzt sich weg.`,`Beide Dreiecke ergeben ${S('m='+m)}. Die Größe des Steigungsdreiecks ändert die Steigung nicht.`],
+      sol:[FORMEL,'Von $A$ nach $B$: '+S('m='+st(0,1)+'='+m),'Von $B$ nach $C$: '+S('m='+st(1,2)+'='+m),`Das zweite Dreieck ist ${S(k)}-mal so breit und ${S(k)}-mal so hoch. Der Faktor ${S(k)} kürzt sich weg.`,`Beide Dreiecke ergeben ${S('m='+m)}. Die Größe des Steigungsdreiecks ändert die Steigung nicht.`],
       graph:{x:achse(0,Math.max(6,x[2]+1)),y:achse(0,Math.max(...y)+1),g:[[a,n]],p:x.map((v,j)=>[v,y[j],'ABC'[j]]),dr:[[0,1],[1,2]],vor:'bild'}};
   }
   if(!d){
@@ -290,7 +291,6 @@ function d42(R,d){
   const m=nz(R,5),x=[R.int(1,4)];x.push(x[0]+R.int(2,4));x.push(x[1]+R.int(1,4));const y=x.map(v=>m*v+n);if(Math.abs(m)===1)return null;
   return {q:kopf+' Prüfe sie mit dem letzten Wert.',tab:{n:['x','f(x)'],x,y},sol:[`Der Wert zu ${S('x=0')} fehlt. Berechne zuerst $m$.`,...steigung(x[0],y[0],x[1],y[1]),...nAus('',m,x[0],y[0]),f1(m,n),S('f('+x[2]+')='+ein(m,n,x[2])+'='+y[2]),'Der letzte Wert passt.']};
 }
-const FORMEL=S('m=\\dfrac{y_2-y_1}{x_2-x_1}');
 function d32(R,d){
   if(d===2){
     const a=nz(R,5),y=nz(R,5),b=y+nz(R,6),m=nz(R,4),s=R.int(2,4),c=a+s,yc=y+m*s;if(Math.abs(yc)>12||yc===b)return null;
@@ -300,7 +300,7 @@ function d32(R,d){
   const e=m=>`Die Steigung ist ${S('m='+B(m))}.`;
   if(!d){const m=nz(R,6),x=R.int(2,6);return {q:`Berechne die Steigung der Geraden durch die beiden Punkte.\n${S('O(0|0)')} und ${P('P',x,m*x)}`,sol:[FORMEL,S('m='+fr(m*x+'-0',x+'-0')),S('m='+fr(m*x,x)),e(m)]}}
   const a=-R.int(1,6),b=a+R.int(3,9),y=nz(R,8),Y=nz(R,8),m=(Y-y)/(b-a);if(Y===y||!b||zn(m)[1]>6||y>0&&Y>0)return null;
-  return {q:`Berechne die Steigung der Geraden durch die beiden Punkte.\n${P('A',a,y)} und ${P('B',b,Y)}`,sol:[FORMEL,...steigung(a,y,b,Y,Z).slice(0,2),...(ggt(Y-y,b-a)>1||Y<y?[S('m='+B(m))]:[]),e(m)]};
+  return {q:`Berechne die Steigung der Geraden durch die beiden Punkte.\n${P('A',a,y)} und ${P('B',b,Y)}`,sol:[...steigung(a,y,b,Y,Z).slice(0,3),...(ggt(Y-y,b-a)>1||Y<y?[S('m='+B(m))]:[]),e(m)]};
 }
 function d45(R,d){
   const kopf='Bestimme die Funktionsgleichung der Geraden.';
@@ -323,10 +323,16 @@ function d47(R,d){
 /* ---------------- Zwei Geraden ---------------- */
 function d55(R,d,i){
   if(d===2){
-    const p=R.int(1,3),q=nz(R,6),a=nz(R,6),s=p*a+q,n=nz(R,9),k=nz(R,9);if(!s||n===k||Math.abs(s)===1)return null;
-    const t=(p===1?'':p)+'a'+pm(q);
-    return {q:`Bestimme die Zahl $a$ so, dass die Geraden $f$ und $g$ parallel sind. Begründe dann, ob die Geraden für irgendein $a$ gleich sein können.\n${S('f(x)=('+t+')x'+pm(n))}\n${f1(s,k,Z,'g')}`,
-      sol:['Parallele Geraden haben dieselbe Steigung.',...loese(p,q,s,Z,'a'),`Für ${S('a='+a)} sind die Geraden parallel.`,`Für gleiche Geraden müsste auch $n$ gleich sein. Es ist aber ${S(n+'\\ne '+k)}. Gleich können die Geraden also nie sein.`]};
+    /* g steht nicht als g(x) = mx + n da: a) als Gleichung mit y, b) durch zwei Punkte oder umgekehrt (Paul, 26.12.2026: ohne Parameter) */
+    const m=nz(R,5),n=nz(R,9),art=R.pick(['par','gleich','schn']),M=art==='schn'?R.pick([-m,m+1,m-1]):m,N=art==='gleich'?n:nz(R,9);if(Math.abs(m)===1||!M||Math.abs(M)===1||art==='par'&&N===n)return null;
+    const kopf='Entscheide, ob die Geraden parallel sind, gleich sind oder sich in einem Punkt schneiden. Begründe mit $m$ und $n$.\n'+f1(m,n)+'\n';
+    const ende=art==='schn'?[`Die Steigungen ${S(m)} und ${S(M)} sind verschieden.`,'Die Geraden schneiden sich in einem Punkt.']:[`Beide Geraden haben die Steigung ${S(m)}.`,...(art==='par'?[`Die y-Achsenabschnitte ${S(n)} und ${S(N)} sind verschieden.`,'Die Geraden sind parallel. Sie haben keinen gemeinsamen Punkt.']:[`Auch der y-Achsenabschnitt ${S(n)} ist gleich.`,'$f$ und $g$ sind dieselbe Gerade.'])];
+    if(i%2){
+      const c=R.int(2,4),k=-c*M;
+      return {q:kopf+`Für die Gerade $g$ gilt ${S(c+'y'+pm(k)+'x='+c*N)}.`,sol:['Löse die Gleichung von $g$ nach $y$ auf.',S(c+'y'+pm(k)+'x='+c*N+STR+pm(-k)+'x'),S(c+'y='+term(-k,c*N)+STR+'{:}\\,'+c),S('y='+term(M,N)),...ende]};
+    }
+    const a=R.int(-3,3),b=a+R.int(1,4),y=M*a+N,Y=M*b+N;if(!a||!b||Math.abs(y)>12||Math.abs(Y)>12)return null;
+    return {q:kopf+`Die Gerade $g$ geht durch ${P('A',a,y)} und ${P('B',b,Y)}.`,sol:['Berechne zuerst die Steigung von $g$.',...steigung(a,y,b,Y),...(art==='schn'?[]:nAus('A',M,a,y,Z,'g')),...ende]};
   }
   const m=nz(R,6),n=nz(R,9);if(Math.abs(m)===1)return null;
   if(!d){

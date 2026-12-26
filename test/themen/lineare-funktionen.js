@@ -75,7 +75,10 @@ const PRUEF={
   LF32(t,d){const P=punkte(t.q),m=durch(P[0],P.at(-1))[0];if(d===2)assert.equal(P[0].x,P[1].x);assert(nah(wert(t.sol.at(-1).match(/m=([^$]+)/)[1]),m))},
   LF45(t,d){const p=punkte(t.q)[0],g=letzteG(t);let m;if(d<2)m=wert(t.q.match(/m=([^$]+)/)[1]);else {const [b,h]=zahlen(t.q);m=(/steigt/.test(t.q)?1:-1)*h/b}gleichG(g,[m,p.y-m*p.x])},
   LF47(t,d){const [a,b]=punkte(t.q);gleichG(letzteG(t),durch(a,b));assert.equal(a.x===0,d===0)},
-  LF55(t,d,g){if(d===2){const k=t.q.match(/f\(x\)=\(([^)]+)\)x([+-]\d+)/),a=+t.sol.find(l=>/^\$a=/.test(l)).match(/a=(-?\d+)/)[1];assert.equal(wert(k[1],{a}),g.g[0]);assert.notEqual(+k[2],g.g[1]);return}
+  LF55(t,d,g){if(d===2){                                      // g als Gleichung mit y oder durch zwei Punkte, ohne Parameter
+      const P=punkte(t.q),gl=t.q.match(/gilt \$(\d)y([+-]\d+)x=(-?\d+)\$/),h=gl?[-gl[2]/gl[1],gl[3]/gl[1]]:durch(P[0],P[1]);assert.doesNotMatch(t.q,/\$a\$|a[+-]/);
+      const art=!nah(h[0],g.f[0])?'schn':nah(h[1],g.f[1])?'gleich':'par';assert.equal(t.sol.at(-1),{schn:'Die Geraden schneiden sich in einem Punkt.',gleich:'$f$ und $g$ sind dieselbe Gerade.',par:'Die Geraden sind parallel. Sie haben keinen gemeinsamen Punkt.'}[art]);(PRUEF.LF55.f??=new Set()).add(art+!!gl);
+      if(gl)gleichG([wert(t.sol[3].match(/^\$y=(.+)\$$/)[1],{x:1})-h[1],wert(t.sol[3].match(/^\$y=(.+)\$$/)[1],{x:0})],h);return}
     const lage=x=>!nah(x[0],g.f[0])?'schn':nah(x[1],g.f[1])?'gleich':'par';if(!d){assert.equal(lage(g.g),/parallel/.test(t.sol.at(-1))?'par':'schn');return}
     for(const n of 'ghk')assert(t.sol.includes({schn:`$${n}$ schneidet $f$ in einem Punkt.`,gleich:`$${n}$ ist dieselbe Gerade wie $f$.`,par:`$${n}$ ist parallel zu $f$.`}[lage(g[n])]))},
   LF57(t,d,g){const s=punkte(t.sol.at(-1))[0];for(const n of 'fg')assert(nah(g[n][0]*s.x+g[n][1],s.y));gleichG(t.graph.g[0],g.f);gleichG(t.graph.g[1],g.g);assert(Number.isInteger(s.x)&&Number.isInteger(s.y)&&s.x<t.graph.x.max&&s.y<t.graph.y.max)},
@@ -97,7 +100,7 @@ const PRUEF={
 /* Buchstaben mit Wert, damit auch Gleichungszeilen nachgerechnet werden: der letzte Wert „x = …“ (m, n, a, y) der Lösung */
 function belegung(sol){const e={};for(const l of sol)for(const f of rechnung(l)){const m=f.match(/^([xmnay])=(-?[^=a-z]*(?:\\d?frac\{-?\d+\}\{-?\d+\})?)$/);if(m)try{e[m[1]]=wert(m[2])}catch(_){}}return e}
 module.exports=function(){
-  let count=0,bad=0,zeilen=0;const seite=path.join(__dirname,'../../docs/8/lineare-funktionen/index.html');
+  let count=0,bad=0,zeilen=0;const formel=new Set();const seite=path.join(__dirname,'../../docs/8/lineare-funktionen/index.html');
   const versuch=(wo,f)=>{count++;try{f()}catch(e){bad++;if(bad<15)console.log('FEHLER Lineare Funktionen',wo,e.message.split('\n')[0])}};
   const PLURAL=/\$1\$ (Stunden|Minuten|Wochen|Tagen|Seiten|Einheiten|Fotos)|undefined|NaN|null|Äste|Hochzahl|\.\.|  /;
   for(const b of MT.types)for(let d=0;d<3;d++){
@@ -106,6 +109,8 @@ module.exports=function(){
       const t=MT.oneTask(b.id,d,i*6007+17);t.sol=voll(t.sol);const wo=b.id+' '+d+' '+i+' '+t.q;viele.add(t.q+JSON.stringify([t.tab,t.graph]));
       versuch(wo,()=>{
         const g=b.id==='LF24'?{f:t.graph.g[0]}:geraden(t.q);PRUEF[b.id](t,d,g);
+        /* Wird m aus zwei Punkten berechnet, steht vorher die Formel da (Paul, 26.12.2026) */
+        const e=t.sol.findIndex(l=>/frac\{-?[\d{},]+-[^}]*\}\{-?[\d{},]+-/.test(l));if(e>=0){formel.add(b.id+d);assert(t.sol.slice(0,e).some(l=>l.includes('\\dfrac{y_2-y_1}{x_2-x_1}')),'Formel für m fehlt vor den Zahlen')}
         const alles=[t.q,...t.sol].join('\n');assert.doesNotMatch(alles,PLURAL);assert.doesNotMatch(alles,/Schritt|Graph (ist|von \$.\$ ist) konstant|[^e]Tabelle/);assert.doesNotMatch(t.q,/^\$/,'beginnt mit der nackten Gleichung');
         if(/LF(21|29)/.test(b.id)&&(d<2||b.id==='LF29'))assert.match(t.sol[0],/^\$f\(x\)=/);if(b.id==='LF59')assert.equal(t.sol[0],'$f(x)=g(x)$');for(const [k,l] of t.sol.entries())assert.notEqual(l.split('\\quad')[0].replace('$',''),(t.sol[k-1]||'').split('\\quad')[0].replace('$',''),'Zeile doppelt');assert.equal((alles.match(/\$/g).length)%2,0);assert.doesNotMatch(alles,/[+-]-|\\cdot -|\d\.\d/);
         const env=belegung(t.sol);if(b.id==='LF18')delete env.m;if(b.id==='LF74'||/LF5[79]/.test(b.id))delete env.y;
@@ -132,6 +137,8 @@ module.exports=function(){
   });
   for(const nr of ['999999','12345','abcdef',String(N*12*MT.VAR)])versuch('Nummer '+nr,()=>assert.equal(MT.decode(nr),null));
   if(fs.existsSync(seite))versuch('Seite',()=>{const h=fs.readFileSync(seite,'utf8');for(const x of ['<title>Lineare Funktionen · Klasse 8 · mathe-tonak</title>','<span>Mathematik Klasse 8</span>','const THEMA=7,'])assert(h.includes(x),x);assert.doesNotMatch(h,/Klasse 11 und 12<|Ableitung \$/)});
+  versuch('Formel für m',()=>assert.deepEqual([...formel].sort(),['LF121','LF312','LF320','LF321','LF322','LF412','LF421','LF422','LF470','LF471','LF472','LF552']));
+  versuch('LF55 Experte',()=>assert.equal(PRUEF.LF55.f.size,6));
   versuch('Rechenzeilen',()=>assert(zeilen>20000,'nur '+zeilen));
   count+=require('../doppelt.js')(MT.types,Function(require('fs').readFileSync(require('path').join(__dirname,'../../src/themen/lineare-funktionen/kasten.js'),'utf8')+';return KASTEN')());
   return {name:'Lineare Funktionen (Klasse 8), '+zeilen+' Rechenzeilen',count,bad};

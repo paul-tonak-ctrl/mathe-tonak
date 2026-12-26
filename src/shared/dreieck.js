@@ -1,7 +1,7 @@
 /* mathe-tonak · Baustein Dreiecksskizzen (MTDR), passend zu shared/skizze.js. Regeln: AGENTS.md, „Skizzen zu Sachaufgaben“.
    Für beliebige Dreiecke, nicht nur rechtwinklige. Ein Bild beschreibt ein Dreieck mit den Ecken 0, 1, 2 (Seite 0–1 liegt vor dem Drehen waagerecht, Ecke 2 darüber):
      { ecken: ['A','B','C'],            Namen, '' = ohne
-       w: [60, 50, 70],                 gezeichnete Winkel in Grad (nicht die der Aufgabe, siehe form)
+       w: [60, 50, 70],                 gezeichnete Winkel in Grad (vor der Lösung leicht verzerrt, siehe form und grob)
        recht: 1,                        Ecke mit rechtem Winkel (freiwillig, bekommt den Viertelkreis mit Punkt)
        seiten: { 0: {t, art, …} },      Schlüssel = gegenüberliegende Ecke; mass: Maßpfeil neben der Seite, laengs: Text an der Seite entlang
        winkel: { 0: {t, art} },
@@ -13,14 +13,23 @@
        zweite: 'B₂'                     zweite mögliche Lage der Ecke 1 auf derselben Geraden, gleich weit von Ecke 2 entfernt
    art: 'geg' = gegeben (grün), 'ges' = gesucht (orange), 'dick' = hervorgehoben, sonst neutral.
    layout rechnet alles aus und sucht freie Plätze für die Texte, svg zeichnet. blatt: true = schwarz auf dem Arbeitsblatt, Ergebnisse dunkelblau.
-   form(w) wählt einen gezeichneten Winkel, der nicht zum Nachmessen taugt. Geprüft von test/shared/dreieck.js. */
+   form(w) und grob([a, b, c]) verzerren die wahren Winkel leicht: Die Skizze passt zu den Angaben (höchstens 10° daneben), taugt aber nicht zum Nachmessen (Paul, 26.12.2026). Geprüft von test/shared/dreieck.js. */
 var MTDR = (function () {
 'use strict';
 const C = { gruen: '#14685b', rot: '#b03c08', grau: '#4a5768', schwarz: '#14171f', blau: '#2d69af', loesung: '#0f2a78' };
 const RAD = Math.PI / 180, G = 17, r = v => +v.toFixed(1);
 const plus = (a, b, k = 1) => [a[0] + k * b[0], a[1] + k * b[1]], minus = (a, b) => [a[0] - b[0], a[1] - b[1]], len = a => Math.hypot(a[0], a[1]);
 const eins = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; }, mal = (a, b) => a[0] * b[0] + a[1] * b[1], mitte = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-const form = w => w < 40 ? 33 : w <= 50 ? 42 : 55;
+/* Spitzer Winkel im rechtwinkligen Dreieck: 4° daneben, die kürzere Kathete bleibt die kürzere */
+const form = w => Math.max(22, Math.min(68, w + (w < 45 === Math.abs(w - 45) < 10 ? -4 : 4)));
+/* Beliebiges Dreieck: 3° oder 6° daneben. Reihenfolge der Winkel, gleich große Winkel und spitz oder stumpf bleiben erhalten */
+const grob = t => {
+  for (const k of [0, 1, 2]) for (const s of [3, -3]) {
+    const v = t.map((w, i) => w + (i === k ? -2 * s : s));
+    if (v.every((x, i) => x >= 21 && (t[i] === 90 || (t[i] - 90) * (x - 90) > 0) && t.every((w, j) => Math.sign(w - t[i]) === Math.sign(v[j] - x)))) return v;
+  }
+  return t.slice();
+};
 /* Textkasten: b und h ganz, dreh in Grad. weit = halbe Ausdehnung in Richtung n */
 const kasten = (s, g = G) => ({ s, g, b: s.length * g * .56 + 2, h: g * .8, dreh: 0 });
 const weit = (k, n) => { const w = k.dreh * RAD, u = [Math.cos(w), Math.sin(w)]; return Math.abs(mal(n, u)) * k.b / 2 + Math.abs(-n[0] * u[1] + n[1] * u[0]) * k.h / 2; };
@@ -164,6 +173,6 @@ function text(gegeben, gesucht, dann, hinweis) {
   const p = (c, w, s) => `<p style="margin:6px 0"><b style="color:${c}">${w}</b> ${s}</p>`;
   return (gegeben ? p(C.gruen, 'Gegeben (grün):', gegeben) : '') + p(C.rot, 'Gesucht (orange):', gesucht) + (dann ? p('inherit', 'Überlege dann:', dann) : '') + `<p style="margin:6px 0;font-size:14px">${hinweis || 'Die Skizze ist nicht maßstabsgetreu.'}</p>`;
 }
-return { C, form, layout, svg, text, ecken, stossen };
+return { C, form, grob, layout, svg, text, ecken, stossen };
 })();
 if (typeof module !== 'undefined') module.exports = MTDR;

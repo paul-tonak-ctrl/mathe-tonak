@@ -1,8 +1,9 @@
 /* Skizzen zu Trigonometrie (#4), gezeichnet vom Baustein MTDR. Beschreibung von t.bild: Kopf von gen.js.
    bilderT(t, fertig): Dreiecke für MTDR. blattT: Bild auf dem Arbeitsblatt (null, wenn das Skizzieren zur Aufgabe gehört). skizzeT: farbig mit Text für die Hilfe.
-   Vor der Lösung ist die Form fest und taugt nicht zum Nachmessen, danach stimmen die Winkel (sehr spitze werden etwas geöffnet). */
+   Vor der Lösung stimmen die Winkel nur ungefähr (höchstens 10° daneben) und taugen nicht zum Nachmessen, danach genau (sehr spitze werden etwas geöffnet).
+   Ist die Winkelart selbst gefragt, steht in bild.vor eine neutrale Form. */
 function bilderT(t,fertig){
-  const b=t.bild,offen=w=>Math.max(22,Math.min(68,w)),wie=x=>x&&{t:fertig&&x[2]!==undefined?x[2]:x[0],art:x[1],...(fertig&&x[3]?{laengs:1}:{})},form=w=>fertig&&!b.aussen?offen(w):b.fest?37:b.aussen&&w>50?47:MTDR.form(w);
+  const b=t.bild,offen=w=>Math.max(22,Math.min(68,w)),wie=x=>x&&{t:fertig&&x[2]!==undefined?x[2]:x[0],art:x[1],...(fertig&&x[3]?{laengs:1}:{})},form=w=>fertig?Math.min(offen(w),b.aussen?62:68):MTDR.form(w);
   if(b.paar){
     const ort={sin:[0,1],cos:[2,1],tan:[0,2]}[b.fn],cm=v=>(Number.isInteger(v)?v:v.toFixed(2).replace('.',','))+' cm';
     const winkel=([z,n])=>(b.fn==='sin'?Math.asin(z/n):b.fn==='cos'?Math.acos(z/n):Math.atan2(z,n))*180/Math.PI;
@@ -14,14 +15,14 @@ function bilderT(t,fertig){
   if(b.allg){                                               // beliebiges Dreieck
     if(b.faelle&&fertig)return b.faelle.map(q=>{
 const [x,y,z]=q.w.map(v=>v*Math.PI/180);return {ecken:q.offen?[q.allg[0],'',q.allg[2]]:q.zweite?[q.allg[0],q.allg[1]+'₁',q.allg[2]]:q.allg,w:q.w,...(q.zweite?{zweite:q.allg[1]+'₂'}:{}),...(Math.abs(q.w[1]-90)<1e-9?{recht:1}:{}),offen:q.offen,laenge:q.offen?1:Math.sin(z)/Math.sin(y),seiten:{0:wie(q.s[q.allg[0]]),1:wie(q.s[q.allg[1]])},winkel:{0:wie(q.g[q.allg[0]]),1:q.offen?undefined:wie(q.g[q.allg[1]])}}});
-    let w=fertig?b.w.slice():b.vor;const eng=w.map(v=>Math.max(24,v)),zu=eng.reduce((x,y)=>x+y)-180;     // sehr spitze Winkel etwas öffnen
+    let w=fertig?b.w.slice():b.vor||MTDR.grob(b.w);const eng=w.map(v=>Math.max(24,v)),zu=eng.reduce((x,y)=>x+y)-180;     // sehr spitze Winkel etwas öffnen
     if(zu>0){const m=eng.indexOf(Math.max(...eng));eng[m]-=zu}
     const alle=o=>Object.fromEntries(b.allg.map((x,i)=>[i,wie(o[x])]).filter(([,v])=>v&&(v.t||v.art==='ges'&&!fertig&&v.t!=='')));
     const recht=fertig?eng.findIndex(v=>Math.abs(v-90)<1e-9):-1;
     return [{ecken:b.offen?[b.allg[0],'',b.allg[2]]:b.allg,w:eng,offen:b.offen,...(recht>=0?{recht}:{}),seiten:alle(b.s),winkel:alle(b.g),...(b.aussen?{aussen:{bei:b.allg.indexOf(b.aussen[0]),von:0,t:b.aussen[1],art:'geg'}}:{})}];
   }
   if(b.abc){
-    const [a,c]=b.abc;let x=a>90?(fertig?a:118):form(a),y=a>90?(fertig?Math.max(24,c):30):form(c);if(!fertig&&x===y&&a!==c){if(a>c)x+=9;else y+=9}
+    const [a,c]=b.abc,[x,y]=fertig?[a>90?a:offen(a),a>90?Math.max(24,c):offen(c)]:MTDR.grob([a,c,180-a-c]);
     const h=fertig||b.hoehe,s=x=>b.s[x]&&{...wie(b.s[x]),...(x==='C'&&h?{mass:1}:{})};
     return [{ecken:['A','B','C'],w:[x,y,180-x-y],seiten:{0:s('A'),1:s('B'),2:s('C')},winkel:{0:wie(b.g.A),1:wie(b.g.B)},
       ...(h?{hoehe:{von:2,fuss:'D',...(b.h?wie(b.h):{}),teile:fertig&&a<90&&a+c<110&&Math.max(a,c)<58&&b.teile?b.teile.map(t=>({t})):[]}}:{})}];
@@ -32,7 +33,7 @@ const [x,y,z]=q.w.map(v=>v*Math.PI/180);return {ecken:q.offen?[q.allg[0],'',q.al
 }
 const SAGT={A01:'Dreieck mit rechtem Winkel und einem markierten spitzen Winkel',A02:'Rechtwinkliges Dreieck mit markiertem Winkel',A03:'Zwei rechtwinklige Dreiecke mit gleichem Winkel',A06:'Rechtwinkliges Dreieck mit den Angaben aus der Aufgabe',C04:'Winkel und zwei Seiten, die Lage der dritten Ecke ist offen',B06:'Dreieck ABC mit den Angaben aus der Aufgabe'};
 /* mm: Höhe des Bilds auf dem Blatt, wächst mit dem freien Platz (BILD_MM bis 60), Mindesthöhe je Typ: darunter stoßen Texte aneinander */
-const BILD_MM=(typ,d)=>({A01:[30,40,30],A03:[40,30,30],B03:[30,30,45],B06:[35,45,45],C02:[30,40,30],C03:[30,30,45],D05:[40,40,40]})[typ]?.[d]||30;
+const BILD_MM=(typ,d)=>({A01:[30,40,30],A03:[40,30,30],B03:[30,30,45],B06:[35,45,45],C02:[30,40,30],C03:[30,40,45],D05:[40,40,40]})[typ]?.[d]||30;
 function blattT(t,fertig,mm){
   return t.bild.hilfe?null:MTDR.svg(bilderT(t,fertig),{blatt:true,fertig,hoehe:4*(mm||45),sagen:SAGT[t.typ]||(t.bild.allg?'Dreieck':'Rechtwinkliges Dreieck')+' mit den Angaben aus der Aufgabe'});
 }
@@ -66,7 +67,7 @@ function skizzeT(t,fertig){
   if(t.typ==='C02'&&b.aussen)d='Wie groß ist der Winkel im Dreieck direkt neben dem Nebenwinkel?';
   if((t.typ==='D01'||t.typ==='D05')&&b.aussen)[g,d]=['zwei Seiten und ein Nebenwinkel.','Wie groß ist der Winkel im Dreieck direkt daneben?'];
   if(t.typ==='D02'&&!t.giv.erg)[s,d]=['der größte Winkel.','Welche Seite ist die längste? Achte auf die Einheiten.'];
-  if(t.typ==='D03'&&b.s[b.allg[2]][1]==='ges')[g,s,d]=['zwei Seiten und die Art des Winkels dazwischen.','die möglichen Längen der dritten Seite.','Wie ändert sich diese Seite, wenn du den Winkel öffnest?'];
+  if(t.typ==='D03'&&b.s[b.allg[2]][1]==='ges')[g,s,d]=['zwei Seiten.','die dritte Seite bei einem rechten Winkel.','Wie ändert sich diese Seite, wenn du den Winkel weiter öffnest?'];
   if(t.typ==='C01'&&b.aussen)[g,s,d]=['zwei Seiten, ein Winkel und ein Nebenwinkel.','die Gleichung mit diesen vier Größen.','Welchen Winkel im Dreieck ersetzt der Nebenwinkel?'];
   if(t.typ==='A01'&&b.e&&!t.bild.s[b.e[1]])[g,s]=['der rechte Winkel und die beiden spitzen Winkel.','die Rolle der Seite mit dem Fragezeichen.'];
   const hinweis=fertig?(t.typ==='C04'?(t.giv.anz.length>1?'Links steht der erste Fall, rechts der zweite. ':'')+(t.giv.anz.includes(0)?'Wo kein Dreieck entsteht, reicht die gestrichelte Seite nicht bis zur Geraden. ':'')+(t.giv.anz[0]===2?`Dieselbe Seite trifft die untere Gerade an zwei Stellen. Es gibt also das Dreieck mit der Ecke ${b.allg[1]}₁ und das mit der Ecke ${b.allg[1]}₂.`:''):t.typ==='A03'&&b.hilfe?'Die Winkel α und β sind verschieden groß. Deshalb ändert sich das Verhältnis.':'Hier sind die Ergebnisse eingetragen.'):t.typ==='C04'?'Die Skizze ist nicht maßstabsgetreu. Die gestrichelte Seite ist mit Absicht nicht zu Ende gezeichnet.':'';

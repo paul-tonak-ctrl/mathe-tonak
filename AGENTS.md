@@ -133,9 +133,11 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **x ist die Zeit** in Stunden, Tagen oder Jahren, nie „Schritte“ oder „Einheiten“ (Paul, 23.12.2026, Exponentialfunktionen). Ausnahme: In Experte darf x bei B02, B03 und B04 Zeitabschnitte von mehreren Jahren zählen. Die Lösung endet mit einem ganzen Satz: „Die Masse nimmt pro Stunde um 20 % ab.“
 - **Kästen konkret und mathematisch sauber:** Formel statt Umschreibung (b = y₂/y₁ statt „rechter durch linken“), nie „halber Exponent“, sondern Dezimalzahl als Bruch und dann als Wurzel schreiben (Paul, 23.12.2026).
 - Exponentialfunktionen, Bereich „Prozent und Wachstum“: immer **„Wachstumsfaktor“**, nie nur „Faktor“, auch bei Abnahme (Paul, 22.12.2026).
+- Exponentialfunktionen: Hat eine Gleichung keine Lösung, lautet die Begründung „Es gilt 4ˣ > 0 für jedes x“. In Lösungen steht keine Rechnung mit Pfeilen, jede Umformung hat eine eigene Zeile. H01 bis H03 (Umkehrfunktion) sind Zusatz (Paul, 26.12.2026).
 - Immer **„Scheitelpunkt“**, nie „Scheitel“, „Scheitelstelle“ oder „Scheitelhöhe“. Beim ersten Auftreten „Scheitelpunkt S“, nie nur „S“ (Paul, 23.12.2026, alle Themen).
 - Immer **„Symmetrieachse“**, nie nur „Achse“, und „Schnittpunkt mit der y-Achse“ und „Nullstellen“ statt „Achsenschnitte“ (Paul, 23.12.2026, alle Themen).
 - **Abstand** immer als x₂ − x₁ berechnen („Berechne den Abstand der beiden Stellen: x₂ − x₁“), nie „größere Zahl minus kleinere Zahl“. Bei Zeiten t₂ − t₁ (Paul, 23.12.2026, alle Themen).
+- **m = (y₂ − y₁)/(x₂ − x₁) steht immer vor den Zahlen** (Paul, 26.12.2026, alle Themen), sobald m aus zwei Punkten berechnet wird.
 - **Nach einer Formel eine neue Zeile** (Paul, 23.12.2026, alle Themen): Endet im Kasten „So gehst du vor“ ein Satz mit einer Formel wie f(x) = …, beginnt der nächste Satz in einer neuen Zeile. Das macht `umbruch` in `shared/kasten.js` von selbst, kurze Angaben wie x = 0 bleiben im Satz. Themen ohne diesen Baustein setzen `<br>`.
 - **„Gegeben ist f(x) = …“** (Paul, 23.12.2026, alle Themen): Eine Aufgabe beginnt nie mit der nackten Gleichung. Der Auftrag steht darunter in einer neuen Zeile. `MTT.gegeben` macht das in den Generatoren. Bei einer Wertetabelle steht immer dabei, zu welcher Art von Funktion sie gehört, außer genau das ist gefragt.
 - **Stellen sind x-Werte** (Paul, 23.12.2026, alle Themen): Fragt eine Aufgabe nach „Stellen“, sagt der Tipp dazu, dass damit x-Werte gemeint sind.
@@ -150,7 +152,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Nur x ausklammern** (Paul, 26.12.2026, alle Themen): bei x³ − 12x also x·(x² − 12), nie 4x·(…). Steht vor der höchsten Potenz eine Zahl, wird zuerst durch sie geteilt.
 - **Vergleich in der Rechnung statt in Worten** (Paul, 26.12.2026, alle Themen): „f″(2) = 6 > 0“, nie „6, also positiv“.
 - **Umformungen eines Funktionsterms behalten ihre linke Seite** (Paul, 26.12.2026, alle Themen): f(x) = … oder y = … steht in jeder Zeile. Sind Zahlen eingesetzt, beginnt die nächste Zeile weiter nur mit =.
-- **Skizzen passen grob zu den Zahlen** (Paul, 26.12.2026, alle Themen): Ein Winkel von 30° sieht spitz aus, einer von 120° stumpf. Zum Nachmessen taugen sie trotzdem nicht.
+- **Skizzen passen grob zu den Zahlen** (Paul, 26.12.2026, alle Themen): Gegebene Winkel weichen höchstens 10° ab. Ist die Winkelart selbst gefragt, bleibt das Dreieck neutral. Zum Nachmessen taugen Skizzen trotzdem nicht.
 - **„Ausmultiplizieren“ erklären** (Paul, 23.12.2026, Quadratische Funktionen): „Löse die Klammer auf“ schreiben oder das Wort so erklären.
 - **Kasten, Tipp und Achtung sagen nie dasselbe** (Paul, 23.12.2026, alle Themen): „Achtung“ nennt einen typischen Fehler, der weder im Kasten „So gehst du vor“ noch im Tipp steht. Der Tipp gibt einen Anstoß und wiederholt nicht den ersten Schritt. `test/doppelt.js` prüft das bei Exponentialfunktionen, Quadratischen Funktionen (Klasse 9), Linearen Funktionen (Klasse 8), Ableitungen und Trigonometrie, `test/themen/lgs.js` bei Gleichungssystemen. Neue Themen dort anschließen.
 - **Kasten kurz und genau** (Paul, 25.12.2026, alle Themen): höchstens drei bis vier kurze Schritte, je Schritt eine Handlung, mit den Zahlen oder Formeln, die auch in der Lösung stehen. Der erste Schritt muss allein verständlich sein, weil gemischte Blätter nur ihn zeigen.
@@ -341,6 +343,7 @@ Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Cl
 - **Gleichungen eng zusammen** (Paul, 24.12.2026): = steht unter =, aber zwischen den Gliedern einer Gleichung ist nie eine Lücke wie in einer Tabelle. Nur im System selbst (I und II direkt untereinander) steht x unter x und y unter y.
 - **Ohne Namen, sobald nur noch eine Variable übrig ist** (Paul, 24.12.2026): I, II, I′ und II′ stehen nur vor Gleichungen des Systems. Nach dem Verrechnen, Gleichsetzen oder Einsetzen geht es ohne Namen weiter, auch bei 0 = 4. II″ und II‴ gibt es nicht mehr.
 - Aufbau: Die Generatoren schreiben Zeilen wie `II' $…$` und `---` (Kopf von `gen.js`), `loesung.js` und `loesung.css` richten sie aus. Blätter der Version 1 behalten ihren alten Lösungsweg.
+- **Drei Variablen (C5a, C5b, C5c):** Basis und Standard nennen den ersten Schritt („Beginne mit I + II und I − III.“), Experte nicht (Paul, 26.12.2026).
 - `test/themen/lgs.js` rechnet jede Umformung hinter dem Strich nach und prüft, dass Probe und Einsetzen untereinander stehen.
 
 ## Didaktische Regeln (Ableitungen, Klasse 11/12)
@@ -374,7 +377,7 @@ Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claud
 
 ## Didaktische Regeln (Trigonometrie, Klasse 10, #4)
 
-- 19 Kerntypen, alle Stufen von Paul freigegeben am 24.12.2026: A01, A02, A03, A06 (Sinus, Kosinus, Tangens), B01, B02, B03, B04, B06 (Rechtwinklige Dreiecke), C01 bis C04 (Sinussatz), D01 bis D05 (Kosinussatz und Lösungsweg) und D07. Die Bereiche Flächeninhalt sowie Messen und Anwenden stehen schon in `blocks`, haben aber noch keine Typen und erscheinen deshalb nicht.
+- 19 Typen, alle Stufen von Paul freigegeben am 24.12.2026, davon 17 Kern. C04 und D03 sind seit dem 26.12.2026 Zusatz (Paul) und stehen nicht in „Meine Übersicht“: A01, A02, A03, A06 (Sinus, Kosinus, Tangens), B01, B02, B03, B04, B06 (Rechtwinklige Dreiecke), C01 bis C04 (Sinussatz), D01 bis D05 (Kosinussatz und Lösungsweg) und D07. Die Bereiche Flächeninhalt sowie Messen und Anwenden stehen schon in `blocks`, haben aber noch keine Typen und erscheinen deshalb nicht.
 - **Neue Typen immer hinten an `types` anhängen, `blocks` nie ändern.** Beides steckt in der Blattnummer.
 - Keine Einstellung zum Taschenrechner. `mitTr` entscheidet je Typ und Stufe, auf dem Blatt steht dann „Taschenrechner (auf DEG stellen)“.
 - Ergebnisse genau oder auf zwei Nachkommastellen, mit Einheit. Gerechnet wird mit ungerundeten Werten. Es werden nur Zahlen gezogen, bei denen Weiterrechnen mit gerundeten Werten dasselbe Ergebnis gibt.
