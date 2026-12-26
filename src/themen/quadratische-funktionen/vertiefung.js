@@ -1,5 +1,5 @@
 // Wird in gen.js eingebunden. Nutzt dessen Term- und Zahlenformatierung.
-function neueAufgaben({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq}){
+function neueAufgaben({N,M,eq,nf,sp,lin,pt,coef,addN,par,horiz,vert,range,pq,klammer}){
 // Variante B. Die Parameter werden aus gut prüfbaren Punkten und Nullstellen konstruiert.
 function vertiefung(R,typ,l,tr,teil=0){
   const {int,pick,sign}=R, n=int(2,9+l), k=int(1,5+l), h=sign()*int(1,4+l);
@@ -176,7 +176,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(l===1)return out(wird(normal,horiz(U)+' und '+vert(V),'Gib die neue Funktionsgleichung an.'),[a,d+U,e+V],vertex,M(pt(d+U,e+V,'S_{neu}')),eq(sp(a,d+U,e+V)));
       const w=pick([-2,-1,2,3]),x=pick([-3,-2,-1,1,2,3].filter(x=>x+U)),D=x+U,E=e+V;Object.assign(giv,{a:w,d:x});
       return {...out(wird(eq(sp(w,x,e)),horiz(U)+' und '+vert(V),'Gib die neue Funktionsgleichung ohne Klammern an.'),[w,D,E],M(pt(x,e,'S')),M(pt(D,E,'S_{neu}')),eq(sp(w,D,E)),
-        M('f(x)='+coef(w)+'('+nf(1,-2*D,D*D)+')'+addN(E)),M('='+nf(w,-2*w*D,w*D*D)+addN(E)),eq(nf(w,-2*w*D,w*D*D+E))),tip:'Verschiebe zuerst den Scheitelpunkt. Löse erst am Ende die Klammer auf.'};
+        ...klammer(w,D,E).map(s=>eq(s)))};
     }
     case 'B13':{
       // Basis: allgemeine Form an der x-Achse. Standard: beide Achsen getrennt. Experte: an einer anderen Geraden.
@@ -216,10 +216,10 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(l===0){const C=c||n;return out(frage(nf(a,b,C)),[a,b,C],'Vor '+M('x^2')+' steht keine Zahl, das heißt '+M('a=1')+'.',schluss(a,b,C))}
       if(l===1){
         const A=nz(4),B=teil&&pos?0:nz(7),C=teil&&!pos?0:nz(9),q=[A,'x^2'],x=[B,'x'],z=[C,''];
-        return {...out(frage(summe(teil?[z,x,q]:pick([[x,z,q],[z,q,x],[z,x,q],[x,q,z]]))),[A,B,C],'Sortiert:',eq(nf(A,B,C)),...teil?['Es gibt '+(pos?'kein Glied mit '+M('x')+', also '+M('b=0'):'keine Zahl ohne '+M('x')+', also '+M('c=0'))+'.']:[],schluss(A,B,C)),tip:'Ordne zuerst: $x^2$, dann $x$, dann die Zahl.'};
+        return {...out(frage(summe(teil?[z,x,q]:pick([[x,z,q],[z,q,x],[z,x,q],[x,q,z]]))),[A,B,C],'Sortiert:',eq(nf(A,B,C)),...teil?['Es gibt '+(pos?'kein Glied mit '+M('x')+', also '+M('b=0'):'keine Zahl ohne '+M('x')+', also '+M('c=0'))+'.']:[],schluss(A,B,C))};
       }
-      const tip='Löse zuerst die Klammer auf.';
-      if(!teil)return {...out(frage(sp(a,d,e)),[a,b,c],M('f(x)='+coef(a)+'('+nf(1,-2*d,d*d)+')'+addN(e)),M('='+nf(a,b,a*d*d)+addN(e)),eq(nf(a,b,c)),schluss(a,b,c)),tip};
+      const tip='Wie sieht der Term ohne Klammern aus?';
+      if(!teil)return {...out(frage(sp(a,d,e)),[a,b,c],...klammer(a,d,e).map(s=>eq(s)),schluss(a,b,c)),tip};
       const p=sign()*int(2,4),u=nz(5),A=pick([1,-1,2,-2,3].filter(v=>v+p)),B=nz(6),C=nz(9);
       return {...out(frage(coef(p)+'x(x'+addN(u)+')'+(A>0?'+':'')+coef(A)+'x^2'+(B>0?'+':'')+coef(B)+'x'+addN(C)),[p+A,p*u+B,C],
         M('f(x)='+nf(p,p*u,0)+(A>0?'+':'')+coef(A)+'x^2'+(B>0?'+':'')+coef(B)+'x'+addN(C)),'Gleichartige Glieder zusammenfassen:',eq(nf(p+A,p*u+B,C)),schluss(p+A,p*u+B,C)),tip};
@@ -227,8 +227,8 @@ function vertiefung(R,typ,l,tr,teil=0){
     case 'D03':{
       // Basis: a = 1, b gerade. Standard: a ausklammern. Experte: a negativ, Scheitelpunkt mit Komma.
       const A=l?pick(l===1?[2,3,-2]:[-1,-2]):1,x=l===2?sign()*pick([.5,1.5,2.5]):ganz(l?4:6),C=ganz(9),q=x*x;setze(A,x,C);
-      return {...out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+eq(nf(A,-2*A*x,C)),[A,x,C-A*q],...(l?[M('='+coef(A)+'('+nf(1,-2*x,0)+')'+addN(C))]:[]),
-        M('='+(l?coef(A)+'('+nf(1,-2*x,q)+'-'+N(q)+')':nf(1,-2*x,q)+'-'+N(q))+addN(C)),M('='+sp(A,x,0)+ausgleich(A,x)+addN(C)),eq(sp(A,x,C-A*q)),M(pt(x,C-A*q,'S'))),tip:l?'Klammere zuerst die Zahl vor $x^2$ aus.':'Halbiere die Zahl vor $x$ und quadriere sie.'};
+      return {...out('Ergänze quadratisch und gib den Scheitelpunkt an.\n'+eq(nf(A,-2*A*x,C)),[A,x,C-A*q],...(l?[eq(coef(A)+'('+nf(1,-2*x,0)+')'+addN(C))]:[]),
+        eq((l?coef(A)+'('+nf(1,-2*x,q)+'-'+N(q)+')':nf(1,-2*x,q)+'-'+N(q))+addN(C)),eq(sp(A,x,0)+ausgleich(A,x)+addN(C)),eq(sp(A,x,C-A*q)),M(pt(x,C-A*q,'S'))),...l?{}:{tip:'Welche binomische Formel beginnt mit denselben beiden Gliedern?'}};
     }
     case 'D04':{
       // Basis: a = 1, b gerade. Standard: a negativ oder Stelle mit Komma. Experte: Brüche und Probe.
@@ -239,7 +239,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       const A=pick([3,-3,6]),p=sign()*pick([1,2,4]),C=ganz(6),B=-2*A*p/3,z=9*C-A*p*p,X=bruch(p,3),Y=bruch(z,9),klammer=p<0?'\\left('+X+'\\right)':X,plus=s=>s[0]==='-'?s:'+'+s;setze(A,p/3,C);
       return {...out('Berechne den Scheitelpunkt mit '+M('d=\\frac{-b}{2a}')+'. Rechne mit Brüchen. Prüfe dein Ergebnis, indem du in der Scheitelpunktform die Klammer auflöst.\n'+eq(nf(A,B,C)),[p/3,z/9],
         M('d=\\frac{'+N(-B)+'}{2\\cdot '+par(A)+'}='+X),M('f\\left('+X+'\\right)='+N(A)+'\\cdot\\left('+X+'\\right)^2'+(B<0?'-':'+')+N(Math.abs(B))+'\\cdot '+klammer+addN(C)),M('='+bruch(A*p*p,9)+plus(bruch(B*p,3))+addN(C)+'='+Y),M('S\\left('+X+'\\middle|'+Y+'\\right)'),
-        'Probe:',M(N(A)+'\\left(x'+plus(bruch(-p,3))+'\\right)^2'+plus(Y)),M('='+nf(A,B,0)+plus(bruch(A*p*p,9))+plus(Y)),M('='+nf(A,B,C))),tip:'Kürze zuerst den Bruch für $d$.'};
+        'Probe:',eq(N(A)+'\\left(x'+plus(bruch(-p,3))+'\\right)^2'+plus(Y)),eq(nf(A,B,0)+plus(bruch(A*p*p,9))+plus(Y)),eq(nf(A,B,C))),tip:'Kürze zuerst den Bruch für $d$.'};
     }
     case 'D05':{
       // Basis: nur c ändert sich. Standard: nur b. Experte: b beliebig.
@@ -260,26 +260,25 @@ function vertiefung(R,typ,l,tr,teil=0){
     case 'D06':{
       // Basis: zwei Terme. Standard: drei ähnliche. Experte: p und q so, dass beide Terme gleich sind.
       const A=l?pick([1,-1,2]):1,x=ganz(l?4:6),E=ganz(9),C=A*x*x+E,B=-2*A*x;setze(A,x,C);
-      const auf=M('='+(A===1?nf(1,B,x*x):coef(A)+'('+nf(1,-2*x,x*x)+')')+addN(E)),mal=A===1?[]:[M('='+nf(A,B,A*x*x)+addN(E))];
-      if(l===2)return {...out('Welche Zahlen musst du für '+M('p')+' und '+M('q')+' einsetzen, damit beide Terme für jedes '+M('x')+' gleich sind?\n'+M(coef(A)+'(x-p)^2+q')+' und '+M(nf(A,B,C)),[x,E],
-        'Klammer auflösen:',M(coef(A)+'(x-p)^2+q'),...(A===1?[]:[M('='+coef(A)+'(x^2-2px+p^2)+q')]),M('='+coef(A)+'x^2'+(A>0?'-':'+')+2*Math.abs(A)+'px'+(A>0?'+':'')+coef(A)+'p^2+q'),'Die Zahlen vor '+M('x')+' müssen gleich sein:',M(N(-2*A)+'p='+N(B)+'\\quad | :'+par(-2*A)),M('p='+N(x)),
-        'Die Zahlen ohne '+M('x')+' müssen gleich sein:',M(coef(A)+'p^2+q='+N(C)),M(N(A*x*x)+'+q='+N(C)+'\\quad | '+(A>0?'-':'+')+N(Math.abs(A*x*x))),M('q='+N(E))),tip:'Löse die Klammer mit $p$ auf und vergleiche.'};
+      if(l===2)return {...out('Welche Zahlen musst du für '+M('p')+' und '+M('q')+' einsetzen, damit '+M('f(x)')+' und '+M('g(x)')+' für jedes '+M('x')+' gleich sind?\n'+eq(coef(A)+'(x-p)^2+q')+'\n'+eq(nf(A,B,C),'g'),[x,E],
+        'Klammer auflösen:',eq(coef(A)+'(x-p)^2+q'),...(A===1?[]:[eq(coef(A)+'(x^2-2px+p^2)+q')]),eq(coef(A)+'x^2'+(A>0?'-':'+')+2*Math.abs(A)+'px'+(A>0?'+':'')+coef(A)+'p^2+q'),'Die Zahlen vor '+M('x')+' müssen gleich sein:',M(N(-2*A)+'p='+N(B)+'\\quad | :'+par(-2*A)),M('p='+N(x)),
+        'Die Zahlen ohne '+M('x')+' müssen gleich sein:',M(coef(A)+'p^2+q='+N(C)),M(N(A*x*x)+'+q='+N(C)+'\\quad | '+(A>0?'-':'+')+N(Math.abs(A*x*x))),M('q='+N(E))),tip:'Welche Zahl steht vor $x$, wenn du die Klammer aufgelöst hast?'};
       const T=R.shuffle(l?[[B,C],[-B,C],[B,A*x*x-E]]:[[B,C],[-B,C]]),nr=T.findIndex(([u,v])=>u===B&&v===C);giv.pos=nr;
-      return out('Welcher Term ist gleichwertig zu '+M(sp(A,x,E))+'? Rechne nach.\n'+T.map(([u,v])=>M(nf(A,u,v))).join('\n'),[A,B,C],M(sp(A,x,E)),auf,...mal,M('='+nf(A,B,C)),'Der '+['erste','zweite','dritte'][nr]+' Term ist gleichwertig.');
+      return out(eq(sp(A,x,E))+'\nWelcher Term gehört zur selben Funktion? Rechne nach.\n'+T.map(([u,v])=>M(nf(A,u,v))).join('\n'),[A,B,C],eq(sp(A,x,E)),...klammer(A,x,E).map(s=>eq(s)),'Der '+['erste','zweite','dritte'][nr]+' Term gehört zu '+M('f(x)')+'.');
     }
     case 'D07':{
       // Basis: Mittelglied fehlt. Standard: falsch ausgeglichen. Experte: Die erste falsche von fünf Zeilen finden.
       if(!l){
         const x=ganz(9),E=teil?ganz(9):0,q=x*x;setze(1,x,q+E);
-        return out('Finde den Fehler und rechne richtig.\n'+eq(sp(1,x,E))+'\n'+M('='+nf(1,0,q)+addN(E)),[1,-2*x,q+E],'Das mittlere Glied fehlt. Zur binomischen Formel gehört auch '+M('2\\cdot x\\cdot '+Math.abs(x)+'='+2*Math.abs(x)+'x')+'.',...(E?[M('='+nf(1,-2*x,q)+addN(E))]:[]),eq(nf(1,-2*x,q+E)));
+        return out('Finde den Fehler und rechne richtig.\n'+eq(sp(1,x,E))+'\n'+eq(nf(1,0,q)+addN(E)),[1,-2*x,q+E],'Das mittlere Glied fehlt. Zur binomischen Formel gehört auch '+M('2\\cdot x\\cdot '+Math.abs(x)+'='+2*Math.abs(x)+'x')+'.',...(E?[eq(nf(1,-2*x,q)+addN(E))]:[]),eq(nf(1,-2*x,q+E)));
       }
       if(l===1){
         const A=pick([2,3,-2]),x=ganz(4),q=x*x,C=ganz(12);setze(A,x,C);const kl=coef(A)+'('+nf(1,-2*x,q)+')';
-        return out('Finde den Fehler und rechne richtig.\n'+eq(nf(A,-2*A*x,C))+'\n'+M('='+kl+'-'+q+addN(C))+'\n'+M('='+sp(A,x,C-q)),[A,x,C-A*q],'In der Klammer wurde '+M(q)+' ergänzt. Die Klammer wird aber mit '+M(A)+' multipliziert. Es kommen '+M(A+'\\cdot '+q+'='+A*q)+' dazu.','Das musst du ausgleichen:',M('='+kl+addN(-A*q)+addN(C)),eq(sp(A,x,C-A*q)));
+        return out('Finde den Fehler und rechne richtig.\n'+eq(nf(A,-2*A*x,C))+'\n'+eq(kl+'-'+q+addN(C))+'\n'+eq(sp(A,x,C-q)),[A,x,C-A*q],'In der Klammer wurde '+M(q)+' ergänzt. Die Klammer wird aber mit '+M(A)+' multipliziert. Es kommen '+M(A+'\\cdot '+q+'='+A*q)+' dazu.','Das musst du ausgleichen:',eq(kl+addN(-A*q)+addN(C)),eq(sp(A,x,C-A*q)));
       }
       const v=pick([2,3,4]),A=v===2?pick([2,-2]):pick([2,3,-2]),x=ganz(v===2?2:3),C=ganz(9),u=v===2?A*x:v===3?2*x:x,w=v===4?x*x:A*u*u;setze(A,x,C);
-      const z2=t=>M('='+coef(A)+'('+nf(1,-2*t,0)+')'+addN(C)),z3=t=>M('='+coef(A)+'('+sp(1,t,-t*t)+')'+addN(C)),z4=(t,m)=>M('='+sp(A,t,0)+addN(-m)+addN(C));
-      const falsch=[eq(nf(A,-2*A*x,C)),z2(v===2?u:x),z3(u),z4(u,w),M('='+sp(A,u,C-w))],richtig=[z2(x),z3(x),z4(x,A*x*x)].slice(v-2),m=Math.abs(2*x);
+      const z2=t=>eq(coef(A)+'('+nf(1,-2*t,0)+')'+addN(C)),z3=t=>eq(coef(A)+'('+sp(1,t,-t*t)+')'+addN(C)),z4=(t,m)=>eq(sp(A,t,0)+addN(-m)+addN(C));
+      const falsch=[eq(nf(A,-2*A*x,C)),z2(v===2?u:x),z3(u),z4(u,w),eq(sp(A,u,C-w))],richtig=[z2(x),z3(x),z4(x,A*x*x)].slice(v-2),m=Math.abs(2*x);
       return {...out('Eine Zeile ist falsch umgeformt. Danach wurde richtig weitergerechnet. Welche Zeile ist zuerst falsch? Rechne ab dort richtig.\n'+falsch.map((s,i)=>'('+(i+1)+') '+s).join('\n'),[v,x,C-A*x*x],'Zeile ('+v+') ist zuerst falsch.',
         v===2?'Beim Ausklammern von '+M(A)+' wird auch die Zahl vor '+M('x')+' geteilt: '+M(N(-2*A*x)+':'+par(A)+'='+N(-2*x))+'.':v===3?'Die Zahl vor '+M('x')+' muss halbiert werden: '+M(m+':2='+m/2)+'.':'Die '+M(-x*x)+' steht in der Klammer. Sie wird auch mit '+M(A)+' multipliziert: '+M(A+'\\cdot ('+(-x*x)+')='+(-A*x*x))+'.',
         'Richtig:',...richtig,eq(sp(A,x,C-A*x*x))),tip:'Vergleiche immer nur zwei Zeilen, die direkt untereinander stehen.'};
@@ -309,13 +308,14 @@ function vertiefung(R,typ,l,tr,teil=0){
     }
     case 'E05':{
       // Basis: x² + bx. Standard: Faktor vor x², zweite Lösung mit Komma. Experte: Glieder auf beiden Seiten.
-      if(!l){const w=ganz(9);setze(1,w/2,0);return out('Bestimme die Nullstellen.\n'+eq(nf(1,-w,0)),[0,w],'Klammere '+M('x')+' aus:',M('0=x(x'+addN(-w)+')'),satz,M('x_1=0')+' oder '+M('0=x'+addN(-w)),M('x_2='+N(w)))}
+      const sol=[];
+      if(!l){const w=ganz(9);setze(1,w/2,0);return out('Bestimme die Nullstellen.\n'+eq(nf(1,-w,0)),pq(1,-w,0,sol),...sol)}
       if(l===1){
-        const g=pick([1,2,3,-1,-2]),m=pick([2,2,4]),t=sign()*pick([1,3,5,7]),w=-t/m,G=coef(g)+'x';setze(g*m,w/2,0);
-        return out('Bestimme die Nullstellen.\n'+eq(nf(g*m,g*t,0)),[0,w],'Klammere '+M(G)+' aus:',M('0='+G+'('+m+'x'+addN(t)+')'),satz,M('x_1=0')+' oder '+M('0='+m+'x'+addN(t)+strich(weg(t))),M(N(-t)+'='+m+'x'+strich(':'+m)),M('x_2='+N(w)));
+        const g=pick([1,2,3,-1,-2]),m=pick([2,2,4]),t=sign()*pick([1,3,5,7]);setze(g*m,-t/m/2,0);
+        return out('Bestimme die Nullstellen.\n'+eq(nf(g*m,g*t,0)),pq(g*m,g*t,0,sol),...sol);
       }
-      const A=pick([1,1,2]),w=ganz(7),C=ganz(9);let E;do E=ganz(6);while(E===A*w);const B=E-A*w;setze(A,w/2,0);
-      return {...out('Löse die Gleichung.\n'+M(nf(A,B,C)+'='+lin(E,C)),[0,w],M(nf(A,B,C)+'='+lin(E,C)+strich(weg(C))),M(nf(A,B,0)+'='+coef(E)+'x'+strich((E>0?'-':'+')+coef(Math.abs(E))+'x')),M(nf(A,-A*w,0)+'=0'),'Klammere '+M(coef(A)+'x')+' aus:',M(coef(A)+'x(x'+addN(-w)+')=0'),satz,M('x_1=0,\\quad x_2='+N(w))),tip:'Bringe zuerst alles auf eine Seite.'};
+      const A=pick([1,1,2]),w=ganz(7),C=ganz(9);let E;do E=ganz(6);while(E===A*w);const B=E-A*w;setze(A,w/2,0);const xs=pq(A,-A*w,0,sol);
+      return {...out('Löse die Gleichung.\n'+M(nf(A,B,C)+'='+lin(E,C)),xs,M(nf(A,B,C)+'='+lin(E,C)+strich(weg(C))),M(nf(A,B,0)+'='+coef(E)+'x'+strich((E>0?'-':'+')+coef(Math.abs(E))+'x')),...sol),tip:'Steht $x$ in jedem Glied, wenn alles auf einer Seite steht?'};
     }
     case 'E06':{
       // Basis: (x − r)(x − s). Standard: ein Faktor wie 2x + 5. Experte: Das Produkt ist nicht null.
@@ -350,11 +350,11 @@ function vertiefung(R,typ,l,tr,teil=0){
     }
     case 'E12':{
       // Basis: zwei Verfahren. Standard: drei zuordnen. Experte: zwei Wege rechnen und vergleichen.
-      const F=['f','g','h'];
+      const F=['f','g','h'],aus=w=>{const L=[];pq(1,-w,0,L);return L};   // Rechenweg zu 0 = x² − wx
       if(!l){
         const w=int(2,9),A=ganz(9),T=R.shuffle([['W',nf(1,0,-w*w)],['A',nf(1,-A,0)]]);
         return out('Ausklammern oder Wurzelziehen? Entscheide für jede Funktion, begründe kurz und bestimme die Nullstellen.\n'+T.map(([,t],i)=>eq(t,F[i])).join('\n'),T.map(([v])=>v==='W'?[w,-w]:[0,A]),
-          ...T.flatMap(([v],i)=>v==='W'?['Für '+M(F[i])+': Wurzelziehen, denn '+M('x')+' kommt nur im Quadrat vor.',...freistellen(1,0,-w*w)]:['Für '+M(F[i])+': Ausklammern, denn in jedem Glied steht '+M('x')+'.',M('0=x(x'+addN(-A)+')'),M('x_1=0,\\quad x_2='+N(A))]));
+          ...T.flatMap(([v],i)=>v==='W'?['Für '+M(F[i])+': Wurzelziehen, denn '+M('x')+' kommt nur im Quadrat vor.',...freistellen(1,0,-w*w)]:['Für '+M(F[i])+': Ausklammern, denn in jedem Glied steht '+M('x')+'.',...aus(A)]));
       }
       if(l===1){
         const A=pick([1,2,-1,3]),B=ganz(9),C=pick([1,2,3]),w=int(1,5),T=R.shuffle([['A',nf(A,B,0)],['W',nf(C,0,-C*w*w)],['P',nf(1,2*ganz(5),-int(1,9))]]);
@@ -366,8 +366,8 @@ function vertiefung(R,typ,l,tr,teil=0){
         const x=ganz(5);let w=int(1,5);while(w===Math.abs(x))w=int(1,5);setze(1,x,x*x-w*w);const xs=pq(1,-2*x,x*x-w*w,sol);
         return out('Bestimme die Nullstellen auf zwei Wegen: durch Wurzelziehen und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(sp(1,x,-w*w)),xs,'Weg 1, Wurzelziehen:',...freistellen(1,x,-w*w),'Weg 2, pq-Formel. Löse zuerst die Klammer auf:',M('0='+nf(1,-2*x,x*x)+addN(-w*w)),...sol,'Beide Wege ergeben dieselben Nullstellen. Wurzelziehen ist kürzer, denn du musst keine Klammer auflösen.');
       }
-      const w=2*ganz(5);setze(1,w/2,0);const xs=pq(1,-w,0,sol);
-      return out('Bestimme die Nullstellen auf zwei Wegen: durch Ausklammern und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(nf(1,-w,0)),xs,'Weg 1, Ausklammern:',M('0=x(x'+addN(-w)+')'),M('x_1='+N(xs[0])+',\\quad x_2='+N(xs[1])),'Weg 2, pq-Formel:',...sol,'Beide Wege ergeben dieselben Nullstellen. Ausklammern ist kürzer, und du kannst dich weniger leicht verrechnen.');
+      const w=2*ganz(5);setze(1,w/2,0);const xs=pq(1,-w,0,sol,'x',0,false,true);
+      return out('Bestimme die Nullstellen auf zwei Wegen: durch Ausklammern und mit der pq-Formel. Vergleiche die beiden Wege.\n'+eq(nf(1,-w,0)),xs,'Weg 1, Ausklammern:',...aus(w),'Weg 2, pq-Formel:',...sol,'Beide Wege ergeben dieselben Nullstellen. Ausklammern ist kürzer, und du kannst dich weniger leicht verrechnen.');
     }
     case 'E14':{
       if(l===2&&teil){
@@ -408,16 +408,16 @@ function vertiefung(R,typ,l,tr,teil=0){
       const u=r||-1,v=s||1,fall=l===2?teil%2:1,x0=l===0?0:!fall?pick([u,v]):pos?v+l:u-l,x=l&&!x0?(v+1||u-1):x0,y=a*(x-u)*(x-v),p=(x-u)*(x-v),kl=w=>'(x'+addN(-w)+')';
       const q='Eine Parabel hat die Nullstellen '+M('x_1='+N(u))+' und '+M('x_2='+N(v))+' und geht durch '+M(pt(x,y,'P'))+'. '+(l===2?'Ist sie dadurch eindeutig bestimmt? Wenn ja, gib die allgemeine Form an.':'Gib die allgemeine Form an.');
       const start=[M('f(x)=a'+kl(u)+kl(v)),'Setze '+M('P')+' ein:',M(N(y)+'=a\\cdot '+par(x-u)+'\\cdot '+par(x-v))];
-      if(!fall)return {...out(q,false,...start,M('0=0'),'Das gilt für jedes '+M('a')+', denn '+M('P')+' ist selbst eine Nullstelle.','Nein. Jede Funktion '+M('f(x)=a'+kl(u)+kl(v))+' mit '+M('a\\neq 0')+' passt.'),tip:'Liegt $P$ auf der $x$-Achse?'};
-      return {...out(q,[a,u,v],...start,M(N(y)+'='+coef(p)+'a')+(p===1?'':' '+M(strich(':'+par(p)))),M('a='+N(a)),eq(prod(u,v,a)),eq(nf(a,-a*(u+v),a*u*v)),...l===2?['Ja, die Parabel ist eindeutig bestimmt.']:[]),tip:'Setze $P$ in $a(x-x_1)(x-x_2)$ ein.'};
+      if(!fall)return {...out(q,false,...start,M('0=0'),'Das gilt für jedes '+M('a')+', denn '+M('P')+' ist selbst eine Nullstelle.','Nein. Jede Funktion '+M('f(x)=a'+kl(u)+kl(v))+' mit '+M('a\\neq 0')+' passt.')};
+      return {...out(q,[a,u,v],...start,M(N(y)+'='+coef(p)+'a')+(p===1?'':' '+M(strich(':'+par(p)))),M('a='+N(a)),eq(prod(u,v,a)),...a===1?[]:[eq(coef(a)+'('+nf(1,-u-v,u*v)+')')],eq(nf(a,-a*(u+v),a*u*v)),...l===2?['Ja, die Parabel ist eindeutig bestimmt.']:[])};
     }
     case 'F12':{
       // Basis doppelte Nullstelle, Standard „berührt die x-Achse“, Experte berührt eine waagerechte Gerade
       const A=l?pick([.5,-.5,2,-2,3,-3]):a,w=l?pick([1,2,-1,-2]):1,K=l===2?sign()*int(1,6):0,x=d+w,y=A*w*w+K,kl='(x'+addN(-d)+')^2';
       const q=['Eine Parabel hat die doppelte Nullstelle '+M('x='+N(d)),'Eine Parabel berührt die '+M('x')+'-Achse bei '+M('x='+N(d)),'Eine Parabel berührt die Gerade '+M('y='+N(K))+' bei '+M('x='+N(d))][l]+' und geht durch '+M(pt(x,y,'P'))+'. Gib die Gleichung in Scheitelpunktform und in allgemeiner Form an.';
       const sol=[[ 'An der doppelten Nullstelle liegt der Scheitelpunkt:','Wo die Parabel die '+M('x')+'-Achse berührt, liegt der Scheitelpunkt:','Die Parabel berührt die waagerechte Gerade in ihrem Scheitelpunkt:'][l]+' '+M(pt(d,K,'S')),
-        M('f(x)=a'+kl+addN(K)),'Setze '+M('P')+' ein:',M(N(y)+'=a\\cdot '+par(w)+'^2'+addN(K))+(K?' '+M(strich(weg(K))):''),...w*w===1?[]:[M(N(y-K)+'='+N(w*w)+'a')+' '+M(strich(':'+N(w*w)))],M('a='+N(A)),eq(sp(A,d,K)),eq(nf(A,-2*A*d,A*d*d+K))];
-      return {...out(q,[A,d,K],...sol),tip:'Wo liegt der Scheitelpunkt?'};
+        M('f(x)=a'+kl+addN(K)),'Setze '+M('P')+' ein:',M(N(y)+'=a\\cdot '+par(w)+'^2'+addN(K))+(K?' '+M(strich(weg(K))):''),...w*w===1?[]:[M(N(y-K)+'='+N(w*w)+'a')+' '+M(strich(':'+N(w*w)))],M('a='+N(A)),eq(sp(A,d,K)),...klammer(A,d,K).map(s=>eq(s))];
+      return out(q,[A,d,K],...sol);
     }
     case 'F03':{
       // Basis x² + e, Standard mit Klammer und Zahl davor, Experte Punkt mit Komma
@@ -495,47 +495,30 @@ function vertiefung(R,typ,l,tr,teil=0){
         M('0='+vor(a)+par(d)+'^2'+addN(C)+'+b\\cdot '+par(d)),M('0='+N(Q)+'+b\\cdot '+par(d))+' '+M(strich(weg(Q))),M(N(-Q)+'=b\\cdot '+par(d))+' '+M(strich(':'+par(d))),M('b='+N(k)),...l===2?['Ja, '+M('b')+' lässt sich bestimmen, weil die Nullstelle nicht bei '+M('x=0')+' liegt.']:[]),tip:'Setze die Nullstelle für $x$ ein.'};
     }
     case 'F09':{
-      const w=pick([[1,-1,2],[1,-1,2,-2],[1,-1,2]][l]),X=pick([[[-1,0,1]],[[1,2,3],[2,3,4],[-3,-2,-1]],[[0,1,2],[1,2,3],[-2,-1,0]]][l]);
+      // Ein Punkt liegt immer auf der y-Achse, es bleiben zwei Gleichungen für a und b (Paul, 26.12.2026).
+      // Basis: Stellen −1, 0, 1. Standard: 0, 1, 2 oder −2, −1, 0. Experte: verschiedene Seiten und Kommazahlen.
+      const w=pick([[1,-1,2],[1,-1,2,-2],[1,-1,2,-2,.5,-.5]][l]),X=pick([[[-1,0,1]],[[0,1,2],[-2,-1,0]],[[-1,0,2],[-2,0,1]]][l]);
       let v,z;const g=x=>w*x*x+v*x+z;
       do{v=sign()*int(1,5);z=sign()*int(1,5)}while(X.some(x=>Math.abs(g(x))>16));
-      const Q=(x,y,i)=>M(pt(x,y,'ABC'[i]));
-      const zeile=(x,y)=>M(N(y)+'='+(x?coef(x*x)+'a'+(x<0?'':'+')+coef(x)+'b+':'')+'c'),start=M('f(x)=ax^2+bx+c'),fertig=eq(nf(w,v,z));
-      const liste=p=>p.slice(0,-1).map(([x,y],i)=>Q(x,y,i)).join(', ')+' und '+Q(...p[2],2);
-      // Standard: zweimal subtrahieren, dann rückwärts einsetzen.
-      const schritte=X=>{
-        const [p,q,r]=X,m1=g(q)-g(p),m2=g(r)-g(q);
-        return [start,...X.map(x=>zeile(x,g(x))),'Zweite minus erste Gleichung:',M(N(m1)+'='+coef(p+q)+'a+b'),'Dritte minus zweite Gleichung:',M(N(m2)+'='+coef(q+r)+'a+b'),
-          'Beides voneinander abziehen:',M(N(m2-m1)+'=2a,\\quad a='+N(w)),M(N(m1)+'='+N((p+q)*w)+'+b,\\quad b='+N(v)),M(N(g(p))+'='+N(w*p*p)+addN(v*p)+'+c,\\quad c='+N(z)),fertig];
-      };
-      const punkte=X=>X.map(x=>[x,g(x)]);
-      if(l<2){
-        const q='Eine Parabel geht durch '+liste(punkte(X))+'. Bestimme die allgemeine Form.';
-        if(l)return out(q,[w,v,z],...schritte(X));
-        return {...out(q,[w,v,z],start,'Punkt $B$ einsetzen: '+M('c='+N(z)),'Punkte $A$ und $C$ einsetzen:',M(N(g(-1))+'=a-b'+addN(z)+'\\quad | '+(z<0?'+':'-')+Math.abs(z)),M(N(g(1))+'=a+b'+addN(z)+'\\quad | '+(z<0?'+':'-')+Math.abs(z)),
-          M(N(w-v)+'=a-b'),M(N(w+v)+'=a+b'),'Beide Gleichungen addieren:',M(N(2*w)+'=2a,\\quad a='+N(w)),M(N(w+v)+'='+N(w)+'+b,\\quad b='+N(v)),fertig),tip:'Bei welchem Punkt fallen $a$ und $b$ beim Einsetzen weg?'};
-      }
-      // Experte: a) vielleicht auf einer Geraden, b) vielleicht zweimal derselbe x-Wert. Beides kann auch gut gehen.
-      const tip='Haben zwei Punkte denselben $x$-Wert? Liegen alle drei auf einer Geraden?',auftrag=p=>'Gibt es eine quadratische Funktion, deren Graph durch '+liste(p)+' geht? Wenn ja, gib die allgemeine Form an. Wenn nein, begründe.';
-      const fall=int(0,2)?1+teil%2:0;giv.fall=fall;
-      if(fall===2){
-        const x=sign()*int(1,3),y=int(-3,3),p=pick([[0,1,2],[0,2,1],[2,0,1]]).map(i=>[[x,y],[x,y+int(2,4)],[x+sign()*int(1,2),y+sign()*int(1,3)]][i]),[i,j]=[0,1,2].filter(i=>p[i][0]===x);
-        return {...out(auftrag(p),false,'$'+'ABC'[i]+'$ und $'+'ABC'[j]+'$ haben denselben $x$-Wert '+M(N(x))+', aber verschiedene $y$-Werte.','Eine Funktion hat zu jedem $x$-Wert nur einen $y$-Wert.','Nein, es gibt keine solche Funktion.'),tip};
-      }
-      const steig=([x1,y1],[x2,y2],n)=>M('m_{'+n+'}=\\frac{'+N(y2)+'-'+par(y1)+'}{'+N(x2)+'-'+par(x1)+'}='+N((y2-y1)/(x2-x1)));
-      const p=fall?pick([[0,1,3],[-1,1,2],[1,2,4],[-2,0,1],[-1,0,2]]).map(x=>[x,v*x+z]):punkte(X);
-      const kopf=['Steigung von Punkt zu Punkt:',steig(p[0],p[1],'AB'),steig(p[1],p[2],'BC')];
-      if(fall)return {...out(auftrag(p),false,...kopf,'Beide Steigungen sind gleich. Die drei Punkte liegen auf einer Geraden.','Nein. Eine Parabel trifft eine Gerade höchstens zweimal.'),tip};
-      return {...out(auftrag(p),[w,v,z],...kopf,'Die Steigungen sind verschieden, also liegen die Punkte nicht auf einer Geraden. Ja, es gibt eine Parabel.',...schritte(p.map(x=>x[0]))),tip};
+      const name=x=>M('ABC'[X.indexOf(x)]),liste=X.map((x,i)=>M(pt(x,g(x),'ABC'[i]))),glied=(x,t=1)=>(t*x*x===1?'':t*x*x)+'a'+(x<0?'-':'+')+(Math.abs(t*x)===1?'':Math.abs(t*x))+'b',m=x=>g(x)-z;
+      const punkt=x=>['Punkt '+name(x)+' einsetzen:',M(N(g(x))+'='+glied(x)+addN(z)+strich(weg(z)))];
+      const eins=X.find(x=>Math.abs(x)===1),zwei=X.find(x=>Math.abs(x)===2),plus=!l||eins*zwei<0,Q=l?m(zwei)+(plus?2:-2)*m(eins):m(-1)+m(1),n0=l?plus?6:2:2,u=l?eins:1;
+      return {...out('Eine Parabel geht durch '+liste[0]+', '+liste[1]+' und '+liste[2]+'. Bestimme die allgemeine Form.',[w,v,z],M('f(x)=ax^2+bx+c'),'Punkt '+name(0)+' einsetzen: '+M('c='+N(z)),
+        ...punkt(l?eins:-1),M(N(m(l?eins:-1))+'='+glied(l?eins:-1)+(l?strich('\\cdot 2'):'')),...l?[M(N(2*m(eins))+'='+glied(eins,2))]:[],
+        ...punkt(l?zwei:1),M(N(m(l?zwei:1))+'='+glied(l?zwei:1)),
+        plus?'Addiere beide Gleichungen, dann fällt '+M('b')+' weg:':'Zweite minus erste Gleichung, dann fällt '+M('b')+' weg:',M(N(Q)+'='+n0+'a'+strich(':'+n0)),M('a='+N(w)),
+        'Setze '+M('a')+' ein und berechne '+M('b')+':',M(N(m(u))+'='+N(w)+(u<0?'-':'+')+'b'+strich(weg(w))),...u<0?[M(N(-v)+'=-b'+strich('\\cdot(-1)'))]:[],M('b='+N(v)),eq(nf(w,v,z))),
+        tip:'Bei welchem Punkt fallen $a$ und $b$ beim Einsetzen weg?'};
     }
     case 'G01':{
-      // Nur Experte: Achsen selbst wählen, die Schnittpunkte liegen nicht auf dem Gitter. 1 Einheit sind 2 Kästchen.
+      // Nur Experte: Achsen sind vorgegeben (Paul, 26.12.2026), die Schnittpunkte liegen nicht auf dem Gitter. 1 Einheit sind 2 Kästchen.
       const A=sign(),x0=sign()*int(2,3),y0=-A*int(1,5),w=pick([1,3,4]),m=sign(),n0=y0+A*w-m*x0,W=Math.sqrt(.25+w),mitte=x0+m/(2*A),g=x=>m*x+n0;
       const pts=[mitte-W,mitte+W].map(x=>[x,g(x)]),fenster={x:{min:x0>0?-1:-6,max:x0>0?6:1,box:2},y:{min:A>0?y0-1:y0-8,max:A>0?y0+8:y0+1,box:2}},z=v=>N(+v.toFixed(1)+0);
       Object.assign(giv,{A,U:x0,V:y0,m,n:n0});
-      return {...grid(out('Zeichne beide Graphen in das Gitter. Lege dafür selbst passende Achsen fest. Lies dann die Schnittpunkte ab und gib an, wie genau du ablesen kannst.\n'+eq(sp(A,x0,y0))+'\n'+eq(lin(m,n0),'g'),{points:pts},
-        'Der Scheitelpunkt ist '+M(pt(x0,y0,'S'))+'. Die Achsen passen zum Beispiel so:','x-Achse von '+M(N(fenster.x.min))+' bis '+M(N(fenster.x.max))+', y-Achse von '+M(N(fenster.y.min))+' bis '+M(N(fenster.y.max))+'.',
-        'Schnittpunkte:',...pts.map(([x,y],i)=>M('S_'+(i+1)+'\\approx ('+z(x)+'|'+z(y)+')')),'Ein Kästchen entspricht '+M(N(.5))+'. Ablesen kannst du auf etwa '+M(N(.1))+' genau.'),[[A,x0,y0],['line',m,n0]],pts,{blank:true,noAxes:true,fenster}),
-        tip:'Wo liegt der Scheitelpunkt? Er und beide Schnittpunkte müssen ins Bild passen.'};
+      return {...grid(out('Zeichne beide Graphen in das Koordinatensystem. Lies dann die Schnittpunkte ab und gib an, wie genau du ablesen kannst.\n'+eq(sp(A,x0,y0))+'\n'+eq(lin(m,n0),'g'),{points:pts},
+        'Der Scheitelpunkt der Parabel ist '+M(pt(x0,y0,'S'))+'.','Die Gerade hat den y-Achsenabschnitt '+M(N(n0))+' und die Steigung '+M(N(m))+'.',
+        'Schnittpunkte:',...pts.map(([x,y],i)=>M('S_'+(i+1)+'\\approx ('+z(x)+'|'+z(y)+')')),'Ein Kästchen entspricht '+M(N(.5))+'. Ablesen kannst du auf etwa '+M(N(.1))+' genau.'),[[A,x0,y0],['line',m,n0]],pts,{blank:true,fenster}),
+        tip:'Mit welchem Punkt beginnst du bei der Parabel, mit welchem bei der Geraden?'};
     }
     case 'G05':{
       // Basis x², Standard anderer Faktor vor x², Experte auch keine oder unendlich viele gemeinsame Punkte
@@ -557,7 +540,7 @@ function vertiefung(R,typ,l,tr,teil=0){
       if(l===0){const t=int(1,4),A=sign(),C=sign()*int(1,8),E=C+2*A*t*t,y=A*t*t+C,Q=2*A;
         Object.assign(giv,{A});
         return {...out('Berechne die Schnittpunkte.\n'+eq(nf(A,0,C))+'\n'+eq(nf(-A,0,E),'g'),[[-t,y],[t,y]],'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,0,C)+'='+nf(-A,0,E))+' '+M(strich((A>0?'+':'-')+'x^2')),M(nf(Q,0,C)+'='+N(E))+' '+M(strich(weg(C))),
-          M(nf(Q,0,0)+'='+N(E-C))+' '+M(strich(':'+par(Q))),M('x^2='+N(t*t))+' '+M(strich(WZ)),M('x_1='+N(-t)+',\\quad x_2='+t),'Setze in '+M('f(x)')+' ein. Beide Stellen haben dasselbe Quadrat:',M('f('+N(-t)+')=f('+t+')='+(A<0?'-':'')+N(t*t)+addN(C)+'='+N(y)),M(pt(-t,y,'S_1')),M(pt(t,y,'S_2'))),tip:'Setze beide Terme gleich und stelle nach $x^2$ um.'};}
+          M(nf(Q,0,0)+'='+N(E-C))+' '+M(strich(':'+par(Q))),M('x^2='+N(t*t))+' '+M(strich(WZ)),M('x_1='+N(-t)+',\\quad x_2='+t),'Setze in '+M('f(x)')+' ein. Beide Stellen haben dasselbe Quadrat:',M('f('+N(-t)+')=f('+t+')='+(A<0?'-':'')+N(t*t)+addN(C)+'='+N(y)),M(pt(-t,y,'S_1')),M(pt(t,y,'S_2')))};}
       const fall=l===1?2:teil%2?pick([2,2,1]):int(0,1);let A,G,B,C,L,E,Q,u,p,xs;
       do{
         [A,G]=pick([[1,-1],[-1,1],[2,1],[1,2],[2,-1],[-1,-2]]);Q=A-G;B=int(-4,4);C=int(-6,6);
@@ -565,25 +548,24 @@ function vertiefung(R,typ,l,tr,teil=0){
         else{u=sign()*int(1,3);if(fall===0){xs=[];p=u*u+int(1,4)}else if(fall===1){xs=[u];p=u*u}else{const w=pick([.5,1.5,2.5]);xs=[u+w,u-w];p=u*u-w*w}}
         L=B+2*Q*u;E=C-Q*p;   // f − g = Q·(x² − 2u·x + p)
       }while(!u||B*G===L*A||!C||!E||Math.abs(L)>12||Math.abs(E)>24||xs.some(x=>Math.abs((A*x+B)*x+C)>20));
-      const h=x=>(A*x+B)*x+C,lines=[];pq(Q,B-L,C-E,lines);Object.assign(giv,{A,fall});
+      const h=x=>(A*x+B)*x+C,lines=[];xs=pq(Q,B-L,C-E,lines);Object.assign(giv,{A,fall});
       return {...out((l===1?'Berechne die Schnittpunkte.\n':'Untersuche die beiden Parabeln auf gemeinsame Punkte.\n')+eq(nf(A,B,C))+'\n'+eq(nf(G,L,E),'g'),xs.map(x=>[x,h(x)]),'Setze beide Terme gleich:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+nf(G,L,E))+' '+alles(nf(-G,-L,-E)),...lines,
         ...xs.length?['Setze in '+M('f(x)')+' ein:',...xs.map(x=>M('f('+N(x)+')='+wertBei(A,B,C,x)+'='+N(h(x)))),...xs.map((x,i)=>M(pt(x,h(x),xs.length>1?'S_'+(i+1):'S')))]:['Es gibt keinen gemeinsamen Punkt.'],
-        ...fall===1?['Es gibt nur einen gemeinsamen Punkt. Die Parabeln berühren sich dort.']:[]),tip:'Setze beide Terme gleich und bringe alles auf eine Seite.'};
+        ...fall===1?['Es gibt nur einen gemeinsamen Punkt. Die Parabeln berühren sich dort.']:[])};
     }
     case 'G09':{
-      // Basis am Bild, Standard Ungleichung mit Grenze, die dazugehört, Experte Vergleich mit einer schrägen Geraden
-      const menge=(u,v,aussen,mit)=>{const o=mit?'\\le ':'<',g=mit?'\\ge ':'>';return aussen?M('x'+o+N(u))+' oder '+M('x'+g+N(v)):M(N(u)+o+'x'+o+N(v))};
-      const ueber=!!int(0,1);
-      if(l===0){const A=sign(),x0=int(-3,3),w=int(1,3),u=x0-w,v=x0+w,aussen=(A>0)===ueber,achse=(m,b=1)=>({min:-m,max:m,step:b,box:1,every:2});
-        Object.assign(giv,{A,U:x0,V:-A*w*w,ueber});const lage=o=>o?'über':'unter';
-        return {...grid(out('Für welche '+M('x')+' liegt der Graph '+(ueber?'oberhalb':'unterhalb')+' der x-Achse? Lies am Bild ab.',[u,v,aussen],'Nullstellen ablesen:',M('x_1='+N(u)+',\\quad x_2='+N(v)),'Zwischen den Nullstellen liegt der Graph '+lage(A<0)+' der x-Achse, links und rechts davon '+lage(A>0)+' der x-Achse.','Gesucht: '+menge(u,v,aussen)),
-          [[A,x0,-A*w*w]],[[u,0],[v,0]],{fenster:{x:achse(7),y:achse(10)}}),tip:'Wo schneidet der Graph die x-Achse?'};}
-      if(l===1){const t=e+a*k*k,aussen=(a>0)===ueber;Object.assign(giv,{t,ueber});
-        return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'\\ge ':'\\le ')+N(t))+'?\n'+normal,[r,s,aussen],'Bestimme zuerst die Stellen mit '+M('f(x)='+N(t))+':',...rueckwaerts(a,d,e,t),'Die Parabel ist nach '+(a>0?'oben':'unten')+' geöffnet. Zwischen den beiden Stellen liegt sie '+(a>0?'unter':'über')+' '+M('y='+N(t))+'.',
-          'Die Grenzen gehören dazu, weil auch „gleich“ erlaubt ist:',menge(r,s,aussen,1)),tip:'Bestimme zuerst die Stellen, an denen $f(x)='+N(t)+'$ ist.'};}
-      const A=pick([1,-1,2,-2]),m=sign()*int(1,3),n0=sign()*int(1,5),u=d-Math.min(k,4),v=d+Math.min(k,4),B=m-2*A*d,C=n0+A*u*v,aussen=(A>0)===ueber,lines=[];pq(A,B-m,C-n0,lines);Object.assign(giv,{A,m,n:n0,ueber});
-      return {...out('Für welche '+M('x')+' gilt '+M('f(x)'+(ueber?'>':'<')+'g(x)')+'?\n'+eq(nf(A,B,C))+'\n'+eq(lin(m,n0),'g'),[u,v,aussen],'Bestimme zuerst die Schnittstellen:',M('f(x)=g(x)'),M(nf(A,B,C)+'='+lin(m,n0))+' '+alles(lin(-m,-n0)),...lines,
-        'Die Parabel ist nach '+(A>0?'oben':'unten')+' geöffnet. Zwischen den Schnittstellen liegt sie '+(A>0?'unter':'über')+' der Geraden, links und rechts davon '+(A>0?'über':'unter')+' der Geraden.','Gesucht: '+menge(u,v,aussen)),tip:'Wo schneiden sich die beiden Graphen?'};
+      // Überall dieselbe einfache Frage (Paul, 26.12.2026). Basis und Standard am Bild, Standard mit halben Einheiten. Experte: Nullstellen selbst berechnen.
+      const ueber=!!int(0,1),lage=o=>o?'über':'unter',achse=(m,b=1)=>({min:-m,max:m,step:b,box:1,every:2});let A,u,v;
+      do{
+        if(l===1){const x0=int(-3,3)/2,w=int(2,4)/2;A=pick([1,-1,2,-2,.5,-.5]);u=x0-w;v=x0+w}
+        else{const x0=int(-3,3),w=int(1,3);A=sign();u=x0-w;v=x0+w}
+      }while(l===1&&(Number.isInteger(u)&&Number.isInteger(v)||Math.max(-u,v)>3||Math.abs(A)*((v-u)/2)**2>4||Math.abs(A)*((v-u)/2)**2<1));
+      const x0=(u+v)/2,y0=-A*((v-u)/2)**2,aussen=(A>0)===ueber;Object.assign(giv,{A,U:x0,V:y0,ueber});
+      const frage='Für welche '+M('x')+' liegt der Graph '+(ueber?'oberhalb':'unterhalb')+' der x-Achse?',ende=['Zwischen den Nullstellen liegt der Graph '+lage(A<0)+' der x-Achse, links und rechts davon '+lage(A>0)+' der x-Achse.','Gesucht: '+(aussen?M('x<'+N(u))+' oder '+M('x>'+N(v)):M(N(u)+'<x<'+N(v)))];
+      if(l<2)return {...grid(out(frage+' Lies am Bild ab.',[u,v,aussen],'Nullstellen ablesen:',M('x_1='+N(u)+',\\quad x_2='+N(v)),...ende),
+        [[A,x0,y0]],[[u,0],[v,0]],{fenster:l?{x:{min:-3.5,max:3.5,box:2},y:{min:-4.5,max:4.5,box:2}}:{x:achse(7),y:achse(10)}}),tip:'Wo schneidet der Graph die x-Achse?'};
+      const sol=[];pq(A,-2*A*x0,A*u*v,sol);
+      return {...out(eq(nf(A,-2*A*x0,A*u*v))+'\n'+frage,[u,v,aussen],'Berechne zuerst die Nullstellen:',...x0||A<0?[]:[M('0='+nf(1,0,u*v)+strich(weg(u*v)))],...sol,'Die Parabel ist nach '+(A>0?'oben':'unten')+' geöffnet.',...ende),tip:'An welchen Stellen wechselt der Graph die Seite der x-Achse?'};
     }
     case 'H02':{
       // Bögen wie echte Brücken: höchstens so hoch wie breit. w ist die halbe Breite.
@@ -710,7 +692,7 @@ function vertiefung(R,typ,l,tr,teil=0){
           'Breite des Rahmens: '+M('x')+'. Er kommt an jeder Seite dazu, also zweimal je Richtung:',M('('+B+'+2x)('+H+'+2x)='+F),M(B*H+'+'+2*(B+H)+'x+4x^2='+F+'\\quad | -'+F),...lines,'Nur die positive Lösung passt. Der Rahmen ist '+x+' cm breit.'),tip:'Um wie viel wird das Bild mit dem Rahmen breiter?'};
       }
       pq(1,k,-n*(n+k),lines);
-      return out('Ein Rechteck hat einen Flächeninhalt von '+n*(n+k)+' cm². Eine Seite ist '+k+' cm länger als die andere. Wie lang sind die beiden Seiten?',[n,n+k],'Kürzere Seite '+M('x')+', längere Seite '+M('x+'+k)+':',M('x(x+'+k+')='+n*(n+k)),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
+      return out('Ein Rechteck hat einen Flächeninhalt von '+n*(n+k)+' cm². Eine Seite ist '+k+' cm länger als die andere. Wie lang sind die beiden Seiten?',[n,n+k],'Kürzere Seite '+M('x')+', längere Seite '+M('x+'+k)+':',M('x(x+'+k+')='+n*(n+k)),M('x^2+'+coef(k)+'x='+n*(n+k)+strich(weg(n*(n+k)))),...lines,'Nur positive Längen: '+n+' cm und '+(n+k)+' cm.');
     }
     case 'H12':{
       // Basis: Term der Fläche gegeben. Standard: selbst aufstellen. Experte: Trennzaun und nur ganze Meter.
@@ -724,7 +706,7 @@ function vertiefung(R,typ,l,tr,teil=0){
           'Drei Zäune sind '+M('x')+' lang, der vierte '+M(Z+'-3x')+':',M('A(x)=x\\cdot('+Z+'-3x)'),'Die Fläche ist null bei '+M('x=0')+' und bei '+M('x=\\frac{'+Z+'}{3}')+'. Der Scheitelpunkt liegt genau dazwischen:',M('x=\\frac{'+Z+'}{6}\\approx '+N(+(Z/6).toFixed(1))),'Vergleiche die ganzen Zahlen daneben:',A(u),A(u+1),
           'Vierter Zaun: '+M(Z+'-3\\cdot '+x+'='+(Z-3*x)),x+' m mal '+(Z-3*x)+' m, die Fläche ist '+F(x)+' m².'),tip:'Wie viele Zäune sind gleich lang?'};
       }
-      return out('Mit '+4*w+' m Zaun soll ein rechteckiges Beet an einer Mauer eingezäunt werden. An der Mauer ist kein Zaun nötig. Bei welchen Seitenlängen ist die Fläche am größten?',[w,2*w,2*w*w],'Zwei Seiten sind '+M('x')+' lang, die dritte '+M(4*w+'-2x')+'.',M('0<x<'+2*w),M('A(x)=x\\cdot('+4*w+'-2x)'),M('=-2x^2+'+4*w+'x'),M('=-2(x^2-'+2*w+'x)'),M('=-2((x-'+w+')^2-'+w*w+')'),M('='+sp(-2,w,2*w*w)),M(pt(w,2*w*w,'S')),'Dritte Seite: '+M(4*w+'-2\\cdot '+w+'='+2*w),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
+      return out('Mit '+4*w+' m Zaun soll ein rechteckiges Beet an einer Mauer eingezäunt werden. An der Mauer ist kein Zaun nötig. Bei welchen Seitenlängen ist die Fläche am größten?',[w,2*w,2*w*w],'Zwei Seiten sind '+M('x')+' lang, die dritte '+M(4*w+'-2x')+'.',M('0<x<'+2*w),M('A(x)=x\\cdot('+4*w+'-2x)'),...['-2x^2+'+4*w+'x','-2(x^2-'+2*w+'x)','-2((x-'+w+')^2-'+w*w+')',sp(-2,w,2*w*w)].map(s=>M('A(x)='+s)),M(pt(w,2*w*w,'S')),'Dritte Seite: '+M(4*w+'-2\\cdot '+w+'='+2*w),w+' m mal '+2*w+' m, maximal '+2*w*w+' m².');
     }
     case 'I04':{
       // Basis: am Bild. Standard: Gegenbeispiel auswählen und nachrechnen. Experte: allgemein zeigen.
@@ -755,7 +737,7 @@ function vertiefung(R,typ,l,tr,teil=0){
         'Fall 1: '+M('b\\ne r')+'. Dann kannst du durch '+M('b-r')+' teilen. Es gibt genau eine Lösung.','Fall 2: '+M('b=r')+'. Dann ist '+M('c\\ne s')+', weil die Parabeln verschieden sind. Links steht null, rechts nicht. Es gibt keine Lösung.','Also haben sie höchstens einen gemeinsamen Punkt.'),tip:'Was fällt beim Gleichsetzen weg?'};
       if(art===1){
         const e2=E*sign(),r=x=>N(a2)+'\\cdot '+x+'^2'+addN(e2);
-        return {...out('Für die Funktion gilt '+M('f(x)='+sp(a2,D,e2))+'. Zeige: An den Stellen '+M(D+'+t')+' und '+M(D+'-t')+' hat '+M('f')+' für jede Zahl '+M('t')+' denselben Funktionswert.',[a2,D,e2],'Setze beide Stellen ein:',M('f('+D+'+t)='+N(a2)+'('+D+'+t'+addN(-D)+')^2'+addN(e2)),M('='+N(a2)+'t^2'+addN(e2)),M('f('+D+'-t)='+N(a2)+'('+D+'-t'+addN(-D)+')^2'+addN(e2)),M('='+r('(-t)')),M('='+N(a2)+'t^2'+addN(e2)),
+        return {...out('Für die Funktion gilt '+M('f(x)='+sp(a2,D,e2))+'. Zeige: An den Stellen '+M(D+'+t')+' und '+M(D+'-t')+' hat '+M('f')+' für jede Zahl '+M('t')+' denselben Funktionswert.',[a2,D,e2],'Setze beide Stellen ein:',M('f('+D+'+t)='+N(a2)+'('+D+'+t'+addN(-D)+')^2'+addN(e2)),M('f('+D+'+t)='+N(a2)+'t^2'+addN(e2)),M('f('+D+'-t)='+N(a2)+'('+D+'-t'+addN(-D)+')^2'+addN(e2)),M('f('+D+'-t)='+r('(-t)')),M('f('+D+'-t)='+N(a2)+'t^2'+addN(e2)),
           'Beide Ergebnisse sind gleich, egal welche Zahl '+M('t')+' ist.','Der Graph ist also symmetrisch zur Geraden '+M('x='+D)+'.'),tip:'Was bleibt in der Klammer übrig?'};
       }
       if(art===2)return {...out('Für die Funktion gilt '+M('f(x)=x^2+px-'+E)+'. Zeige: '+M('f')+' hat für jede Zahl '+M('p')+' zwei Nullstellen.',[E],'Setze in die pq-Formel ein. Hier ist '+M('q=-'+E)+':',M('x_{1;2}=-\\frac{p}{2}\\pm\\sqrt{\\left(\\frac{p}{2}\\right)^2+'+E+'}'),

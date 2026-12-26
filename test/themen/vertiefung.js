@@ -213,10 +213,10 @@ function check(t,quad){
         const g1=term(q,'(?:f\\(x\\)|y)'),g2=term(q,'g\\(x\\)'),diff=g1&&g2&&(x=>g1(x)-g2(x)),nah=(x,y)=>Math.abs(x-y)<1e-9;
         const loes=g=>{const [A,B,C]=koeff(g);if(!nah(A,0))return nullst(g).sort((x,y)=>x-y);if(!nah(B,0))return [-C/B];return nah(C,0)?'alle':[]};
         // Rechenweg: Jede Gleichung mit x stimmt an allen gemeinsamen Stellen
-        const wegOk=X=>{let n=0;for(const s of sol){const m=s.match(/^\$\{?([^$]*x[^$]*?)\}?(?:\\quad \|[^$]*)?\$/),w=m&&m[1].split('=');if(!w||w.length!==2||/x_|\\pm|[fg]\(|^[pq]=|^y|S/.test(m[1])||w[0]==='x')continue;const [o,p]=w.map(wertvon);for(const x of X)assert(nah(o(x),p(x)),'Zeile stimmt nicht: '+s);n++}return n};
+        const wegOk=X=>{let n=0;for(const s of sol){const m=s.replace('\\sqrt{\\phantom{x}}','').match(/^\$\{?([^$]*x[^$]*?)\}?(?:\\quad \|[^$]*)?\$/),w=m&&m[1].split('=');if(!w||w.length!==2||/x_|\\pm|[fg]\(|^[pq]=|^y|S/.test(m[1])||w[0]==='x')continue;const [o,p]=w.map(wertvon);const k=X.filter(x=>nah(o(x),p(x))).length;assert(k===X.length||k&&nah(koeff(x=>o(x)-p(x))[0],0),'Zeile stimmt nicht: '+s);n++}return n};
         const punkte=X=>{eq(v.length,X.length);X.forEach((x,i)=>{eq(v[i][0],x);eq(v[i][1],g1(x));eq(g1(x),g2(x));assert(T.includes('('+ +x.toFixed(4)+'|'+ +g1(x).toFixed(4)+')$'),'Punkt fehlt '+x)})};
         if(typ==='G01'){
-          eq(l,2);assert(graph.blank&&graph.noAxes);const X=loes(diff),F=graph.fenster,P=[...T.matchAll(/\\approx \((-?[\d.]+)\|(-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]]),[A,B]=koeff(g1),x0=-B/2/A;
+          eq(l,2);assert(graph.blank&&!graph.noAxes&&!/Achsen fest|Achsen passen/.test(q+T));const X=loes(diff),F=graph.fenster,P=[...T.matchAll(/\\approx \((-?[\d.]+)\|(-?[\d.]+)\)/g)].map(m=>[+m[1],+m[2]]),[A,B]=koeff(g1),x0=-B/2/A;
           eq(X.length,2);eq(P.length,2);X.forEach((x,i)=>{assert(!istGanz(2*x));assert(Math.abs(P[i][0]-x)<=.0501&&Math.abs(P[i][1]-g1(x))<=.0501);eq(graph.points[i][0],x);eq(graph.points[i][1],g1(x))});
           for(const [x,y] of [...X.map(x=>[x,g1(x)]),[x0,g1(x0)],[0,0]])assert(x>=F.x.min&&x<=F.x.max&&y>=F.y.min&&y<=F.y.max,'außerhalb');
           eq(F.x.max-F.x.min,7);eq(F.y.max-F.y.min,9);
@@ -229,7 +229,7 @@ function check(t,quad){
           assert(wegOk(X)>=2);assert(T.includes('$x='+X[0]+'$'));return punkte(X);
         }
         if(typ==='G06'){
-          const X=loes(diff),[A,B]=koeff(g1),[A2,B2]=koeff(g2);assert(!nah(A,A2));assert(wegOk(X)>=2);punkte(l?[...X].reverse():X);   // S₁ gehört zu x₁ aus der pq-Formel
+          const X=loes(diff),[A,B]=koeff(g1),[A2,B2]=koeff(g2);assert(!nah(A,A2));assert(wegOk(X)>=2);punkte(!l?X:X.includes(0)?[0,...X.filter(x=>x)]:[...X].reverse());   // S₁ gehört zu x₁, beim Ausklammern ist das 0
           if(l===0)return assert(nah(B,0)&&nah(B2,0)&&X.length===2&&X.every(istGanz)&&T.includes('x_1='+X[0]+',\\quad x_2='+X[1]));
           assert(!nah(B/A,B2/A2),'dieselbe Achse');if(l===1)return assert(X.length===2&&X.every(istGanz));
           assert.equal(T.includes('berühren'),X.length===1);assert.equal(T.includes('keinen gemeinsamen'),!X.length);return assert(X.length<2||X.every(x=>!istGanz(x)));
@@ -237,10 +237,15 @@ function check(t,quad){
         // G09: Bereich aus der letzten Zeile lesen und an vielen Stellen mit der Ungleichung vergleichen
         const o=T.replace(/\\le /g,'≤').replace(/\\ge /g,'≥').split('\n').at(-1),b1=o.match(/\$x([<≤])(-?[\d.]+)\$ oder \$x([>≥])(-?[\d.]+)\$/),b2=o.match(/\$(-?[\d.]+)([<≤])x([<≤])(-?[\d.]+)\$/);assert(b1||b2,o);
         const [u,w]=b1?[+b1[2],+b1[4]]:[+b2[1],+b2[4]],mit=/[≤≥]/.test(o),drin=x=>mit&&(nah(x,u)||nah(x,w))||(b1?x<u||x>w:x>u&&x<w);let soll;
-        if(l===0){const [[A,x0,y0]]=graph.curves,F=graph.fenster,h=x=>A*(x-x0)**2+y0;soll=q.includes('oberhalb')?x=>h(x)>1e-9:x=>h(x)<-1e-9;assert(!graph.blank&&!q.includes('='));graph.points.forEach(([x,y])=>{eq(h(x),0);eq(y,0);assert(istGanz(x)&&x>F.x.min&&x<F.x.max)});eq(F.x.max-F.x.min,14);assert(Math.abs(y0)<F.y.max)}
-        else if(l===1){const m=Z.match(/f\(x\)\\(ge|le) (-?[\d.]+)\$/)||Z.match(/y\\(ge|le) (-?[\d.]+)\$/);assert(m,Z);soll=m[1]==='ge'?x=>g1(x)>=+m[2]-1e-9:x=>g1(x)<=+m[2]+1e-9;zeilen(sol,[u,w])}
-        else{assert(/f\(x\)[<>]g\(x\)/.test(q)&&!nah(koeff(g2)[1],0));soll=q.includes('f(x)>g(x)')?x=>diff(x)>1e-9:x=>diff(x)<-1e-9;assert(wegOk(loes(diff))>=2)}
-        assert.equal(mit,l===1);for(let x=-15;x<=15;x+=.25)assert.equal(drin(x),soll(x),o+' bei '+x);eq(v,[u,w,!!b1]);return;
+        // Überall dieselbe einfache Frage, nie eine Ungleichung in der Aufgabe
+        assert(/^Für welche \$x\$ liegt der Graph (ober|unter)halb der x-Achse\?( Lies am Bild ab\.)?$/.test(q.split('\n').at(-1))&&!/[<>]|\\[lg]e /.test(q));
+        const h=l<2?x=>graph.curves[0][0]*(x-graph.curves[0][1])**2+graph.curves[0][2]:g1;soll=q.includes('oberhalb')?x=>h(x)>1e-9:x=>h(x)<-1e-9;
+        if(l<2){
+          const F=graph.fenster,p=graph.points.map(p=>p[0]);assert(!graph.blank&&!q.includes('='));
+          graph.points.forEach(([x,y])=>{eq(h(x),0);eq(y,0);assert(istGanz(l?2*x:x)&&x>F.x.min&&x<F.x.max)});assert.equal(p.every(istGanz),!l);
+          eq(F.x.max-F.x.min,l?7:14);assert(Math.abs(graph.curves[0][2])<F.y.max);
+        }else{assert(!graph&&loes(g1).every(istGanz));eq(Math.abs(koeff(g1)[0]),1);assert(wegOk(loes(g1))>=1)}
+        assert(!mit);for(let x=-15;x<=15;x+=.25)assert.equal(drin(x),soll(x),o+' bei '+x);eq(v,[u,w,!!b1]);return;
       }
       case 'D03':case 'D04':case 'D05':case 'D06':case 'D07':case 'D08':{
         // Brüche in Zahlen umwandeln, dann jeden gedruckten Term auswerten.
@@ -262,8 +267,8 @@ function check(t,quad){
           assert(p[1]!==w[1]&&p[2]===w[2]);punkt('S_f',S(g));punkt('S_g',S(h));return eq(v,[...S(g),...S(h),p[2]]);
         }
         if(typ==='D06'){
-          if(l===2){const m=q.split('\n')[1].match(/^\$(-?\d*)\(x-p\)\^2\+q\$ und \$(.*)\$$/),A=m[1]===''?1:m[1]==='-'?-1:+m[1],g=wertvon(m[2]);assert(gleich(x=>A*(x-v[0])**2+v[1],g));return assert(text.includes('p='+v[0]+'$')&&text.includes('q='+v[1]+'$'))}
-          const g=wertvon(q.match(/gleichwertig zu \$(.*?)\$/)[1]),i=T.map(s=>gleich(wertvon(s),g));assert.equal(T.length,l+2);assert.equal(i.filter(Boolean).length,1);assert.equal(new Set(T).size,T.length);
+          if(l===2){const m=q.split('\n').slice(1).join().match(/^\$f\(x\)=(-?\d*)\(x-p\)\^2\+q\$,\$g\(x\)=(.*)\$$/),A=m[1]===''?1:m[1]==='-'?-1:+m[1],g=wertvon(m[2]);assert(gleich(x=>A*(x-v[0])**2+v[1],g));return assert(text.includes('p='+v[0]+'$')&&text.includes('q='+v[1]+'$'))}
+          const g=wertvon(q.match(/\$(?:f\(x\)|y)=(.*?)\$/)[1]),W=T.slice(1),i=W.map(s=>gleich(wertvon(s),g));assert.equal(W.length,l+2);assert.equal(i.filter(Boolean).length,1);assert.equal(new Set(W).size,W.length);
           assert(sol.at(-1).includes(['erste','zweite','dritte'][i.indexOf(true)]));L.forEach(x=>assert(gleich(wertvon(x),g),x));return eq(v,koeff(g));
         }
         if(typ==='D07'){
@@ -289,7 +294,7 @@ function check(t,quad){
         if(typ==='E05'||typ==='E06'){
           let g=G[0];if(l===2){const [u,w]=q.split('\n')[1].slice(1,-1).split('=').map(wertvon),r=koeff(w);g=x=>u(x)-w(x);assert(r[2]&&!!r[1]===(typ==='E05'))}
           const xs=nullst(g);assert.equal(xs.length,2);menge(v,xs);assert(gleichungen(sol,xs));
-          if(typ==='E05')eq(g(0),0);else assert(!/\(x\)/.test(q.replace('f(x)','')));assert.equal(xs.every(istGanz),l!==1);if(!l)eq(koeff(g)[0],1);return;
+          if(typ==='E05'){eq(g(0),0);assert(sol.includes('Klammere $x$ aus:'))}else assert(!/\(x\)/.test(q.replace('f(x)','')));assert.equal(xs.every(istGanz),l!==1);if(!l)eq(koeff(g)[0],1);return;
         }
         if(typ==='E09'){
           menge(v,W[0]);assert(gleichungen(sol,W[0])>=3);const p=K[0][1]/K[0][0];assert(K[0][2]);
@@ -320,13 +325,12 @@ function check(t,quad){
       case 'F09':{
         // Nur mit den gedruckten Punkten nachrechnen.
         const p=[...q.replace(/\{,\}/g,'.').matchAll(/[ABC]\(([^|]+)\|([^)]+)\)/g)].map(m=>[+m[1],+m[2]]),X=p.map(u=>u[0]),text=sol.join(' ');
-        assert.equal(p.length,3);assert(p.flat().every(Number.isInteger));
-        if(v)p.forEach(([x,y])=>eq(v[0]*x*x+v[1]*x+v[2],y));
-        if(l===0)return eq(X,[-1,0,1]);
-        if(l===1)return assert(v&&!X.includes(0));
-        const doppelt=new Set(X).size<3,gerade=(p[1][1]-p[0][1])*(X[2]-X[0])===(p[2][1]-p[0][1])*(X[1]-X[0]);
-        assert(q.startsWith('Gibt es'));assert.equal(!!v,!doppelt&&!gerade);assert(!v||v[0]);
-        return assert(text.includes(v?'Ja,':'Nein')&&text.includes('denselben')===doppelt&&text.includes('auf einer Geraden. Nein')===(gerade&&!doppelt),text);
+        // Ein Punkt liegt immer auf der y-Achse, übrig bleiben zwei Gleichungen für a und b.
+        assert.equal(p.length,3);assert(p.flat().every(x=>istGanz(l===2?2*x:x))&&v[0]);p.forEach(([x,y])=>eq(v[0]*x*x+v[1]*x+v[2],y));
+        assert([['-1,0,1'],['0,1,2','-2,-1,0'],['-1,0,2','-2,0,1']][l].includes(X.join()),X.join());
+        const G=sol.map(s=>(s.match(/^\$(-?[\d.{},]+=[^$x\\]*[ab][^$x\\]*)(?:\\quad[^$]*)?\$$/)||[])[1]).filter(Boolean);assert(G.length>=(l?7:6));
+        for(const s of G){const [u,w]=s.replace(/\{,\}/g,'.').split('=').map(e=>Function('a','b','return '+e.replace(/([\d.])(?=[ab])/g,'$1*').replace(/-(?=[ab])/g,'-1*'))(v[0],v[1]));eq(u,w)}
+        return;
       }
       case 'H02':{
         const [weit,hoch]=q.replace(/\{,\}/g,'.').match(/\$([\d.]+)\$ m breit und \$([\d.]+)\$ m hoch/).slice(1).map(Number);

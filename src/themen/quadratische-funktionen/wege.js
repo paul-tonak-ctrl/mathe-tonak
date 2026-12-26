@@ -7,7 +7,7 @@ const $v=s=>$('ve').querySelector(s);
 const ueBereiche=()=>MT.blocks.slice(1).map((_,i)=>i+1),ueTest=()=>kurzerTest();
 /*@include shared/uebersicht.js*/
 const aufgabe=(t,hilfe)=>{
-  const a=MTQ.aufgabe(t),D=MTQ.TYP[t.typ],s=hilfe&&skizzeZu(t),bild=s?MTH.figHTML(s.svg):t.graph?MTH.figHTML(figure(t,false).svg):t.table&&t.table.filled?MTH.figHTML('',null,tableHTML(t)):'';
+  const a=MTQ.aufgabe(t),D=MTQ.TYP[t.typ],s=hilfe&&skizzeZu(t),bild=s?MTH.figHTML(s.svg):t.graph&&!t.graph.blank?MTH.figHTML(figure(t,false).svg):t.table&&t.table.filled?MTH.figHTML('',null,tableHTML(t)):'';
   return {...a,t,tr:st.tr,d:MTV.stufe(t.typ,st.d),text:frage(a.q),formel:bild,kurz:frage(a.q)+bild,
     hinweis:(/^(C01|E13|G01|B0[12567]|C06|E01|F01)$/.test(t.typ)?'Trage deine Antwort ein.':'Rechne auf Papier und tippe dein Ergebnis ein.')+(a.hinweis?' '+KM(a.hinweis):'')+(st.tr&&st.d===2&&D.menge?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':'')+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
 };

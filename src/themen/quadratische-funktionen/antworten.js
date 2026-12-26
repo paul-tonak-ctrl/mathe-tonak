@@ -14,10 +14,11 @@ var anz = function (frage, wort) { return { frage: frage, namen: ['keine', 'eine
 var poly = function (a, d, e) { return [a, -2 * a * d, a * d * d + e]; };
 var f = function (g, x) { return g.a * Math.pow(x - g.d, 2) + g.e; };
 var betrag = Math.abs;
-/* pq-Formel mit typischen Fehlern: 0 = ax² + bx + c */
+/* Typische Fehler beim Lösen von 0 = ax² + bx + c. Ohne c wird ausgeklammert, ohne b die Wurzel gezogen, sonst hilft die pq-Formel */
 function pq(a, b, c) {
+  if (nah(c, 0) && !nah(b, 0)) return [['xvorz', [0, b / a]]].concat(nah(a, 1) ? [] : [['xteilen', [0, -b]]]);
   var p = b / a, q = c / a, paar = function (m, r) { return r > 1e-9 ? [m + Math.sqrt(r), m - Math.sqrt(r)] : null; }, D = p * p / 4 - q;
-  return [nah(a, 1) ? null : ['teilen', paar(-b / 2, b * b / 4 - c)], ['q', paar(-p / 2, p * p / 4 + q)], ['p', paar(p / 2, D)], D > 0 ? ['wurzel', [-p / 2 + D, -p / 2 - D]] : null, ['halb', paar(-p, D)]].filter(function (x) { return x && x[1]; });
+  return [nah(a, 1) ? null : ['teilen', paar(-b / 2, b * b / 4 - c)], ['q', paar(-p / 2, p * p / 4 + q)], ['p', paar(p / 2, D)], D > 0 ? [nah(b, 0) ? 'wurzelx' : 'wurzel', [-p / 2 + D, -p / 2 - D]] : null, ['halb', paar(-p, D)]].filter(function (x) { return x && x[1]; });
 }
 /* falsche Terme zu a(x − d)² + e */
 function terme(g) {
@@ -76,7 +77,7 @@ var TYP = {
     fehler: function (t) { var g = t.giv, r = -g.e / g.a; return { menge: g.target && r > 0 ? [['ziel', [g.d + Math.sqrt(r), g.d - Math.sqrt(r)]]] : [] }; } },
   E01: { block: 4, max: 1, felder: function () { return [W('Anzahl: ', ['keine', 'eine', 'zwei'], 'die Anzahl')]; }, q: function (t) { var l = t.q.split('\n'); return (l.length > 1 ? l[0] + '\n' : '') + 'Wie viele Nullstellen hat die Funktion?'; }, soll: function (t) { return [['keine', 'eine', 'zwei'][t.ans.count]]; } },
   H09: { block: 4, felder: function () { return [Z('Zeit: ', ' s', 'die Zeit')]; }, soll: function (t) { return [t.ans.t]; },
-    fehler: function (t) { var g = t.giv, k = poly(g.a, g.d, g.e - g.target), l = [['anderezeit', 0, 2 * g.d - t.ans.t], ['scheitel', 0, g.d]]; pq(k[0], k[1], k[2]).forEach(function (x) { l.push([x[0], 0, x[1][0]]); }); return { werte: l }; } },
+    fehler: function (t) { var g = t.giv, k = poly(g.a, g.d, g.e - g.target), l = [['anderezeit', 0, 2 * g.d - t.ans.t], ['scheitel', 0, g.d]]; pq(k[0], k[1], k[2]).forEach(function (x) { x[1].forEach(function (v) { l.push([x[0], 0, v]); }); }); return { werte: l }; } },
   F01: { block: 5, max: 1, felder: T, soll: T_, fehler: FT },
   F06: { block: 5, felder: T, soll: T_, fehler: FT },
   F05: { block: 5, felder: T, soll: T_, fehler: FT },
@@ -125,7 +126,10 @@ var HILFE = {
   bahn: ['Von wo aus sollst du die Höhe angeben?', 'Du hast die Höhe über dem Boden. Ziehe noch die Höhe der Fahrbahn ab.', 'Die Frage genau lesen: Höhe über der Fahrbahn'],
   cm: ['Schau auf die Einheit.', 'Deine Zahl ist in Metern. Gesucht sind Zentimeter. Ein Meter hat $100$ Zentimeter.', 'Meter in Zentimeter umrechnen'],
   unterschied: ['Gesucht ist, um wie viele Meter die größte Höhe über der Höhe beim Start liegt.', 'Berechne zuerst die Höhe beim Start, also für $t=0$. Ziehe sie dann von der größten Höhe ab.', 'Die Höhe beim Start berücksichtigen'],
-  teilen: ['Steht $x^2$ schon allein? Schau auf die Zahl davor.', 'Die pq-Formel gilt nur für $0=x^2+px+q$. Teile vorher alle Summanden durch die Zahl vor $x^2$.', 'pq-Formel: zuerst durch die Zahl vor $x^2$ teilen'],
+  teilen: ['Steht $x^2$ schon allein? Schau auf die Zahl davor.', 'Teile zuerst alle Summanden durch die Zahl vor $x^2$. Erst danach ziehst du die Wurzel oder benutzt die pq-Formel.', 'Zuerst durch die Zahl vor $x^2$ teilen'],
+  xvorz: ['Für welche Zahl wird die Klammer null?', 'Setze die Klammer gleich null und löse nach $x$ auf.\nBeispiel: Aus $0=x+17$ wird $x=-17$.', 'Ausklammern: die Klammer gleich null setzen'],
+  xteilen: ['Steht $x$ am Ende wirklich allein?', 'Teile im letzten Schritt durch die Zahl vor $x$.\nBeispiel: Aus $34=2x$ wird $x=17$.', 'Ausklammern: am Ende durch die Zahl vor $x$ teilen'],
+  wurzelx: ['Schau auf den letzten Schritt. Steht dort $x$ oder noch $x^2$?', 'Ziehe auf beiden Seiten die Wurzel.\nBeispiel: Aus $x^2=121$ wird $x_1=11$ und $x_2=-11$.', 'Am Ende die Wurzel ziehen'],
   q: ['Welches Vorzeichen hat $q$ unter der Wurzel?', 'Unter der Wurzel steht $\\left(\\frac p2\\right)^2-q$. Ist $q$ negativ, wird daraus plus.\nBeispiel: Für $q=-13$ rechnest du $-(-13)=+13$.', 'pq-Formel: Vorzeichen von $q$ unter der Wurzel'],
   p: ['Schau auf das Vorzeichen der Zahl vor der Wurzel. Dort steht $-\\frac p2$.', 'Vor der Wurzel steht minus $\\frac p2$.\nBeispiel: Für $p=-20$ steht dort $-\\frac{-20}{2}=10$.', 'pq-Formel: Vorzeichen vor der Wurzel'],
   wurzel: ['Schau auf den letzten Schritt. Hast du die Wurzel gezogen?', 'Rechne zuerst unter der Wurzel zusammen. Ziehe dann die Wurzel und rechne erst danach plus und minus.', 'pq-Formel: am Ende die Wurzel ziehen'],
@@ -143,8 +147,8 @@ var HILFE = {
   dquadrat: ['Schau auf das Quadrat der Zahl in der Klammer. Welches Vorzeichen hat es?', 'Das Quadrat einer Zahl ist nie negativ.\nBeispiel: $(x-7)^2=x^2-14x+49$', 'Binomische Formel: letzter Summand'],
   nurerster: ['Auf welche Summanden wirkt der Faktor vor der Klammer?', 'Der Faktor vor der Klammer wird mit jedem Summanden in der Klammer malgenommen.\nBeispiel: $2(x^2-14x+49)=2x^2-28x+98$', 'Faktor mit jedem Summanden malnehmen'],
   ealles: ['Steht die letzte Zahl in der Klammer oder dahinter?', 'Die Zahl hinter der Klammer wird nicht mit dem Faktor malgenommen. Sie kommt erst am Ende dazu.', 'Die Zahl hinter der Klammer erst am Ende addieren'],
-  anzahl: ['Prüfe zuerst, wie viele es sind.', 'Rechne aus, was unter der Wurzel steht.\nPositiv heißt zwei, $0$ heißt eine, negativ heißt keine.', 'An der Zahl unter der Wurzel erkennen, wie viele Lösungen es gibt'],
-  fehltm: ['Vor der Wurzel steht $\\pm$. Das sind zwei Rechnungen.', 'Rechne einmal mit plus und einmal mit minus. Das ergibt zwei Stellen.', 'Beide Lösungen angeben: plus und minus'],
+  anzahl: ['Prüfe zuerst, wie viele es sind.', 'Ziehst du eine Wurzel, schau auf die Zahl darunter: Positiv heißt zwei, $0$ heißt eine, negativ heißt keine.\nKlammerst du $x$ aus, liefert jeder der beiden Faktoren eine Lösung.', 'Erkennen, wie viele Lösungen es gibt'],
+  fehltm: ['Eine Lösung hast du. Aus welchem Rechenschritt kommt die zweite?', 'Wurzel: Rechne einmal mit plus und einmal mit minus.\nAusklammern: Setze jeden der beiden Faktoren gleich null.', 'Beide Lösungen angeben'],
   ywert: ['Die Stellen stimmen. Prüfe die zweite Koordinate.', 'Setze jede Stelle in die Gerade ein. So bekommst du den $y$-Wert des Schnittpunkts.', 'Die $y$-Werte der Schnittpunkte berechnen']
 };
 /* Beim Ablesen am Bild passen Rechentipps nicht */
@@ -169,8 +173,8 @@ var TIPP = {
   F02: function () { return ['Setze den $x$-Wert und den $y$-Wert von $P$ in die Gleichung ein.']; },
   G01: function () { return ['Suche die Punkte, die auf der Geraden und auf der Parabel liegen.']; },
   G02: function (t) { var x = M.N(t.giv.x), y = M.N(t.giv.y); return ['Haben $f$ und $g$ bei $x=' + x + '$ beide den $y$-Wert $' + y + '$?', 'Setze $' + x + '$ für $x$ ein, zuerst in $f(x)$ und dann in $g(x)$.\nKommt beide Male $' + y + '$ heraus, liegt $P$ auf beiden Graphen. Sonst nicht.']; },
-  G03: function () { return ['In einem Schnittpunkt haben $f$ und $g$ denselben $y$-Wert. Setze die beiden Terme gleich.']; },
-  G04: function (t) { return [t.graph ? 'Wie viele gemeinsame Punkte siehst du am Bild?' : 'Berechne die gemeinsamen Punkte. Setze dafür die beiden Terme gleich.']; }
+  G03: function () { return ['In einem Schnittpunkt haben $f$ und $g$ denselben $y$-Wert. Setze die beiden Funktionsgleichungen gleich.']; },
+  G04: function (t) { return [t.graph ? 'Wie viele gemeinsame Punkte siehst du am Bild?' : 'Berechne die gemeinsamen Punkte. Setze dafür die beiden Funktionsgleichungen gleich.']; }
 };
 function hilfe(art, t, d) {
   var h = amBild(t, art) || HILFE[art] || (TIPP[t.typ] || function () { return [M.byId[t.typ].tip]; })(t);

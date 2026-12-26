@@ -8,7 +8,7 @@ const katex=require('../../docs/katex/katex.min.js');
 const near=(x,y)=>assert(Math.abs(x-y)<1e-7,x+' ≠ '+y);
 const tex=s=>s.replaceAll('{,}','.');
 const sample=(s,x)=>{
-  const expr=tex(s).replace(/^-([xt(])/,"-1*$1").replace(/\^2/g,'**2').replace(/([0-9x)])(?=[x(t])/g,'$1*').replace(/\)\(/g,')*(');
+  const expr=tex(s).replace(/^-([xt(])/,"-1*$1").replace(/\^2/g,'**2').replace(/([0-9xt)])(?=[x(t])/g,'$1*').replace(/\)\(/g,')*(');
   if(!/^[\d.()+\-*xt]+$/.test(expr))throw Error('Unerwarteter Term '+expr);
   return Function('x','t','return '+expr)(x,x);
 };
@@ -24,7 +24,18 @@ function checkTex(line){
     }
   }
 }
+// Regeln für alle Typen (Paul, 26.12.2026)
+function regeln(t){
+  const zeilen=t.sol.flatMap(s=>s.split('\n')),b=MT.byId[t.typ],k=KASTEN[t.typ];
+  for(const s of zeilen.concat(t.q.split('\n')))assert(!/^(\(\d\) )?\$=.*[xt]/.test(s.replace(/\\[a-z]+/g,'')),'linke Seite fehlt: '+s);
+  assert(!/\d[xt]\(/.test(zeilen.filter(s=>/^\$0=|=0\$$/.test(s)).join()),'mehr als x ausgeklammert');
+  // Fehlt p oder q, braucht man keine pq-Formel. Nur E12 Experte verlangt sie zum Vergleich.
+  if(!(t.typ==='E12'&&t.l===2))for(const s of zeilen)assert(!/^\$p=.*q=/.test(s)||!/p=0,|q=0\$/.test(s),'pq-Formel unnötig: '+s);
+  zeilen.forEach((s,i)=>{if(/^Klammere \$[xt]\$ aus:$/.test(s))assert(/^\$0=[xt]\([^()]*\)\$$/.test(zeilen[i+1])&&zeilen[i+2]==='Ein Produkt ist null, wenn ein Faktor null ist.')});
+  if(!t.graph)for(const s of [t.tip||b.tip,b.trap,...typeof k==='function'?k(t.l):k])assert(!/\b(im|am) Bild\b/i.test(s),'Bild fehlt: '+t.typ+' '+s);
+}
 function check(t,tr){
+  regeln(t);
   if(t.extraTask)return require("./vertiefung.js")(t,true);
   // Beginnt die Aufgabe mit der Funktion, steht „Gegeben ist“ davor und der Auftrag in einer neuen Zeile. Zum Nachrechnen wieder nur die Gleichungen.
   assert(!/^\$(?:[fg]\(x\)|y)=[^$]*\$(?:\.|\n|, \$g)/.test(t.q),'„Gegeben ist“ fehlt: '+t.q);
@@ -48,7 +59,7 @@ function check(t,tr){
   assert(q&&sol.length);assert(!/\(\(-?[\d.]+\)|\\cdot\([\d.]+\)\^/.test(lines),'doppelte Klammern');[q,...sol].forEach(checkTex);
   if(!['A02','B01','F02','H03'].includes(typ)){
     for(const [,name,s] of (printed+'\n'+lines).matchAll(/\$([fgh])\([xt]\)=([^$]+)\$/g)){
-      if((typ==='G03'||typ==='G04')&&s==='g(x)')continue;
+      if((typ==='G03'||typ==='G04')&&s==='g(x)'||typ==='B06'&&s==='\\ldots')continue;
       if((typ==='C09'||typ==='E13'||typ==='H09')&&Number(s)===target)continue;
       // Ansatz mit unbekanntem a: den gesuchten Faktor einsetzen
       const expr=s.replace(/^a(?=[(x])/,number(a)+'*');
@@ -63,7 +74,12 @@ function check(t,tr){
     for(const j of holes)near(xs[j],(xs[j-1]+xs[j+1])/2);
     assert.deepEqual(z.ys,ys);
   }
-  if(t.graph){
+  if(t.graph?.mode==='skizze'){
+    // C02 und E01: Punkte liegen auf der Parabel und im Bild, vor der Lösung ist nur Gegebenes zu sehen.
+    const G=t.graph;G.points.forEach(([u,w])=>{near(f(u),w);assert(u>=G.x.min&&u<=G.x.max&&w>=G.y.min&&w<=G.y.max,'Punkt außerhalb des Bildes')});
+    if(typ==='C02'){assert.equal(G.vor,l===2?2:1);assert(G.points.slice(0,G.vor).every(([u])=>u!==z.v));near(G.weit,Math.abs(v.u-d))}
+    else{assert(G.blank&&!G.vor&&l>0);assert.deepEqual(G.hoehen,l===2?[e-1,e,e+1]:[]);assert(G.hoehen.every(k=>k>=G.y.min&&k<=G.y.max))}
+  }else if(t.graph){
     for(const [u,w] of [...t.graph.points,...t.graph.given||[]]){
       near(f(u),w);assert(t.graph.rand?Math.abs(u)<=7&&Math.abs(w)<=18:Math.abs(u)<=3.5*t.graph.scale&&Math.abs(w)<=4.5,'Punkt außerhalb des Bildes');
     }
@@ -86,7 +102,12 @@ function check(t,tr){
     if(p||a!==1){
       assert(norm.length);
       compare(norm[0][1],u=>f(u)-dm*u-dn);
-      compare(norm.at(-1)[1],u=>(f(u)-dm*u-dn)/a);
+      if(q)compare(norm.at(-1)[1],u=>(f(u)-dm*u-dn)/a);
+    }
+    // Ohne Zahl allein: x ausklammern und Nullprodukt.
+    if(p&&!q){
+      const s=[...lines.matchAll(/\$0=([xt]\([^$]*\))\$/g)];assert.equal(s.length,1,'Ausklammern fehlt');compare(s[0][1],u=>f(u)-dm*u-dn);
+      assert(/_1=0\$ oder \$0=/.test(lines)&&!lines.includes('\\pm'));return has('_2='+number(-p)+'$');
     }
     // Ohne linearen Summanden wird umgestellt, sonst mit der pq-Formel gerechnet.
     if(!p){if(!lines.includes('$'+number(-q)+'=x^2\\quad'))has('^2='+number(-q));assert(!lines.includes('p='))}
@@ -113,6 +134,8 @@ function check(t,tr){
       near(+val,op==='='?expected:+expected.toFixed(2));
     });
   };
+  // Klammer auflösen steht immer in einer eigenen Zeile.
+  const klammerZeile=()=>{const L=lines.split('\n'),i=L.findIndex(s=>/^\$-?[\d.]+=.*\(x[+-][\d.]+\)\^2/.test(s));assert(i>=0&&!L[i+1].includes(')^2')&&/=.*x\^2/.test(L[i+1]),'Klammer nicht aufgelöst')};
   switch(typ){
     case 'A02':
       if(l===2){near(z.parameter,v.b);has('k='+v.b);assert(v.c!==0)}
@@ -141,10 +164,10 @@ function check(t,tr){
     case 'B01':near(z.dy,f(0)-v.from);has(z.dy>0?'nach oben':'nach unten');break;
     case 'B02':case 'B07':near(z.d,-b/(2*a));has('x='+number(d));if(typ==='B07'){has('Scheitelpunkt: $S'+point(d,e));has('Symmetrieachse: $x='+number(d)+'$')}break;
     case 'B03':assert.equal(z.cmp,Math.sign(Math.abs(f(1))-Math.abs(v.b)));has(z.cmp===0?'Gleich breit':z.cmp>0?'f ist schmaler':'g ist schmaler');break;
-    case 'B05':near(z.dy,l===2?-e:e);has(d<0?'nach links':'nach rechts');has(e<0?'nach unten':'nach oben');break;
+    case 'B05':near(z.dy,e);assert(q.endsWith('aus der Normalparabel?'));has(d<0?'nach links':'nach rechts');has(e<0?'nach unten':'nach oben');break;
     case 'B06':near(z.a,a);has('S'+point(d,e));assert(printed.includes(d<0?'nach links':'nach rechts'));break;
     case 'C01':assert(t.graph.points.every(([x,y])=>Number.isInteger(2*x)&&Number.isInteger(2*y)));roots(z.xs,0,0);near(z.y,f(0));has('S_y'+point(0,f(0)));z.xs.forEach((x,i)=>has('x_'+(i+1)+'='+number(x)));has('S'+point(d,e));break;
-    case 'C02':near((v.u+z.v)/2,d);near(z.y,y);has(point(z.v,y));break;
+    case 'C02':near((v.u+z.v)/2,d);near(z.y,y);assert(/\$ Einheit(en)? (links|rechts) von der Symmetrieachse/.test(lines)&&/\$ Einheit(en)? (links|rechts) davon/.test(lines)&&!lines.includes('2\\cdot'));has(l===2?'x_2='+number(d):"P'"+point(z.v,y));has('='+number(z.v)+'$');break;
     case 'C03':near(z.d,(v.u+v.v)/2);has('x='+number(d));assert.equal(!!t.table,l===2);
       if(t.table){const {xs,ys}=t.table,i=ys.findIndex((y,i)=>ys.indexOf(y,i+1)>=0),j=ys.indexOf(ys[i],i+1);assert.equal(new Set(ys).size,3);near((xs[i]+xs[j])/2,z.d);assert(!xs.includes(z.d));has('P'+point(xs[i],ys[i]))}break;
     case 'C04':assert.equal(z.left,f(d-1)<f(d)?'steigend':'fallend');assert.notEqual(z.left,z.right);has(z.left);has(z.right);break;
@@ -159,10 +182,10 @@ function check(t,tr){
       if(x!==undefined){near(f(x),y);near(z.a,(y-e)/(x-d)**2);has('a='+number(a))}
       else has(f(d)<f(d+1)?'Minimum':'Maximum');break;
     case 'C08':if(v.exclude){assert.equal(z.y,null);has('Kein Schnittpunkt')}else{near(z.y,c);has('S_y'+point(0,c))}break;
-    case 'C10':has('S'+point(d,e));has('x='+d);assert(printed.includes('Scheitelpunkt $S$')&&printed.includes('Symmetrieachse')&&!/Gib S|Achsenschnitt/.test(printed));if(l){roots(z.xs,0,0);pq(0,0);has('S_y'+point(0,c));has('W=')}break;
+    case 'C10':has('S'+point(d,e));has('x='+d);assert(printed.includes('Scheitelpunkt $S$')&&printed.includes('Symmetrieachse')&&!/Gib S|Achsenschnitt/.test(printed));if(l){roots(z.xs,0,0);pq(0,0);has('S_y'+point(0,c));has('W=');if(l===1&&d)klammerZeile()}break;
     case 'D02':
       assert.deepEqual(z.coeff,[a,b,c]);
-      for(const s of sol.slice(0,2))compare(s.slice(1,-1).split('=').at(-1),f);break;
+      sol.forEach(s=>compare(tex(s).slice(1,-1).split('=').at(-1),f));assert(!sol.at(-1).includes('(x')||sol.at(-1).split('(x').length===2);break;
     case 'E01':
       if(l===2){near(z.e,e);near(z.a,a);has('k='+e)}
       else assert.equal(z.count,1+Math.sign(b*b-4*a*c));break;
@@ -179,7 +202,7 @@ function check(t,tr){
         if(l===1)assert(a!==1&&!Number.isInteger(d)&&z.xs.length===2);
         assert.equal(q.includes('genau'),l===2);
       }
-      roots(z.xs,0,target,u=>typ!=='C09'||l<2||u>=d);if(typ!=='E13')pq(0,target);break;
+      roots(z.xs,0,target,u=>typ!=='C09'||l<2||u>=d);if(typ!=='E13')pq(0,target);if(typ==='C09'&&l)klammerZeile();break;
     case 'F01':case 'F06':near(f(z.d),z.e);near(z.a,f(d+1)-f(d));has('S'+point(d,e));
       if(typ==='F01'){
         assert.equal(Math.abs(a),1);
@@ -199,7 +222,7 @@ function check(t,tr){
     case 'G01':case 'G03':
       roots(z.points.map(p=>p[0]),m,n);
       z.points.forEach(([u,w])=>{near(g(u),w);has(point(+u.toFixed(2),+w.toFixed(2)))});
-      if(typ==='G03'){assert(q.includes('Setze dafür die Funktionsgleichungen gleich.')&&sol[0]==='$f(x)=g(x)$');pq(m,n);assert.equal(lines.includes('p='),l>0)}else assert(!lines.includes('Höhen'));break;
+      if(typ==='G03'){assert(q.includes('Setze dafür die Funktionsgleichungen gleich.')&&sol[0]==='$f(x)=g(x)$');pq(m,n);if(!l)assert(!lines.includes('p='))}else assert(!lines.includes('Höhen'));break;
     case 'G02':
       assert.equal(z.ok,f(x)===y&&g(x)===y);has('='+number(f(x))+'$');has('='+number(g(x))+'$');
       // Stufen: kleine positive Zahlen, negative Stelle, gleiche Höhe an der Stelle, aber eine andere als behauptet.

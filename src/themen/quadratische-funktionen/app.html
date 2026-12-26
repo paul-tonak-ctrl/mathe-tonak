@@ -175,6 +175,7 @@ function tableHTML(t,show=false){
 function figure(t,solution){
   if(t.graph?.mode==="extra")return weitereFigur(t,solution);
   if(t.graph?.mode==='zeit')return zeitFigur(t,solution);
+  if(t.graph?.mode==='skizze')return skizzeFigur(t,solution);
   const {a,d,e}=t.giv,{mode,scale,m,n,hideLine,second,target,given,points}=t.graph;
   const f=x=>a*(x-d)**2+e, graphs=[], lines=[];
   const rand=t.graph.rand;   // A05 Experte: ein Kästchen ist 1 auf der x-Achse und 2 auf der y-Achse
@@ -199,6 +200,22 @@ function zeitFigur(t,solution){
   const x={min:0,max:Math.ceil(2*d),step:lang?2:1,box:2,name:'t'},y={min:0,max:Math.ceil(e/(st/2))*st/2,step:st,box:2,name:'h'};
   const svg=MTK.draw({x,y,graphs:[{f:x=>a*(x-d)**2+e,from:0,to:2*d}],lines:solution?[{x1:0,y1:ziel,x2:points[1][0],y2:ziel,dash:true},...points.map(([u])=>({x1:u,y1:0,x2:u,y2:ziel,dash:true}))]:[],lsg:solution,points:solution?points.map(([x,y])=>({x,y})):[]}).svg;
   return {svg,data:{x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u])=>`$t=${MT.N(u)}$`),say:i=>`Nach $${MT.N(points[i][0])}$ s ist die Höhe $${MT.N(ziel)}$ m.`}};
+}
+/* Skizze zur Lösung (C02, E01): Vorher sind nur die ersten vor Punkte und die Symmetrieachse zu sehen, danach Parabel, gleiche Abstände und waagerechte Geraden. */
+function skizzeFigur(t,solution){
+  const {curves:[[a,d,e]],points,namen,vor,achse,weit,hoehen=[],x,y}=t.graph,auf=a>0,h=points[1]?.[1],lines=[],texts=[];
+  if(achse){lines.push({x:d,dash:true});texts.push({x:d+(d<0?-.12:.12),y:auf===(vor<2)?y.max-.35:y.min+.1,t:'x = '+MT.N(d).replace('{,}',',').replace('-','−'),anchor:d<0?'end':'start'})}   // am freien Ende der Symmetrieachse
+  if(solution){
+    if(weit)for(const s of [-1,1]){lines.push({x1:d,y1:h,x2:d+s*weit,y2:h,col:'#c2560a',w:5});texts.push({x:d+s*weit/2,y:h+.14,t:String(weit),anchor:'middle',col:'#c2560a'})}
+    for(const k of hoehen){lines.push({y:k,dash:true});texts.push({x:d>0?x.min:x.max,y:k+.12,t:'k = '+MT.N(k).replace('-','−'),anchor:d>0?'start':'end'})}
+  }
+  const platz=([u,v])=>u===d&&v===e?auf?'ru':'ro':(u>d?'r':'l')+(v?auf?'u':'o':auf?'u':'o');
+  const pts=points.slice(0,solution?undefined:vor);
+  const zahlen=(v,i)=>auf&&!v&&i&&namen[i];   // unter der x-Achse stehen Zahlen, der Name rückt dazwischen
+  pts.forEach(([u,v],i)=>{if(zahlen(v,i))texts.push({x:u-.13,y:-.36,t:namen[i],anchor:'middle'})});
+  const svg=MTK.draw({x,y,graphs:solution?[{f:x=>a*(x-d)**2+e}]:[],lines,texts,lsg:solution,points:pts.map((p,i)=>({x:p[0],y:p[1],label:zahlen(p[1],i)?'':namen[i],pos:platz(p)}))}).svg;
+  return {svg,data:{x,y,xs:points.map(p=>p[0]),ys:points.map(p=>p[1]),names:points.map(([u,v],i)=>namen[i]==='S'?'Scheitelpunkt':`$(${MT.N(u)}|${MT.N(v)})$`),
+    say:i=>{const [u,v]=points[i];return `Bei $x=${MT.N(u)}$ ist $y=${MT.N(v)}$.`+(u===d&&v===e?' Das ist der Scheitelpunkt.':'')}}};
 }
 function graphHTML(t){
   if(!t.graph)return '';
