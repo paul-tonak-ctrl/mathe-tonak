@@ -6,7 +6,7 @@ var MT=(function(){
 const TT=typeof MTT!=='undefined'?MTT:require('../../shared/terme.js');
 const blocks=['Gemischt','Änderungsrate und Ableitung','Ableitungsregeln','Graphen von f und f′','Tangenten','Produkt- und Kettenregel'];
 const types=[
-  [2,'D35','Potenzregel','Welcher Exponent steht am $x$?','Nach vorne kommt der alte Exponent, nicht der neue: Aus $x^4$ wird $4x^3$, nicht $3x^3$.'],
+  [2,'D35','Potenzregel',['Welcher Exponent steht am $x$?','Welcher Exponent steht am $x$?','Schreibe $x^3$ in Gedanken als $x\\cdot x\\cdot x$. Wie oft steht $x$ in deiner Funktion insgesamt als Faktor da?'],'Nach vorne kommt der alte Exponent, nicht der neue: Aus $x^4$ wird $4x^3$, nicht $3x^3$.'],
   [2,'D37','Summen und Vorfaktoren ableiten','Aus wie vielen Summanden besteht die Funktion?','Addiere Vorfaktor und Exponent nicht: Aus $4x^2$ wird $8x$ und nicht $6x$.'],
   [2,'D38','Erst umformen, dann ableiten','Stehen hier schon einzelne Summanden oder noch ein Produkt?','Klammern darfst du nicht einzeln ableiten und dann multiplizieren.'],
   [2,'D39','Brüche mit x im Nenner ableiten','Wo steht das $x$, im Zähler oder im Nenner?','Rechne beim Exponenten in die richtige Richtung: $-4-1$ ist $-5$ und nicht $-3$.'],
@@ -70,12 +70,11 @@ const nz=(R,m)=>R.sign()*R.int(1,m);
 /* ---- D35 · Potenzregel ---- */
 function d35(R,d,i){
   const weg=(f,n)=>[S(f+"'(x)="+n+'\\cdot x^{'+n+'-1}'),S(f+"'(x)="+n+pot(n-1))];
-  if(d===2){
-    const n=R.int(3,20),minus=i%2,k=minus&&n%2===0?-n:n,s=minus?'(-1)':'1';
-    return {q:'Gegeben ist die Funktion $f(x)=x^n$. Dabei ist $n$ eine natürliche Zahl und mindestens $1$. Gib die Ableitung allgemein an. Bestimme dann $n$ so, dass die Bedingung gilt, und gib für dieses $n$ die Ableitung an.\nBedingung: '+S("f'("+(minus?-1:1)+')='+k),
-      sol:[S(F+'n\\cdot x^{n-1}'),...kette("f'("+(minus?-1:1)+')','n\\cdot '+s+'^{n-1}',...(minus?[]:['n'])),
-        ...(minus?[S('(-1)^{n-1}')+' ist '+S('1')+' oder '+S('-1')+'.','Also ist '+S('n='+n)+'.','Probe: '+S(n+'\\cdot (-1)^{'+(n-1)+'}='+k)]:['Also ist '+S('n='+n)+'.']),
-        S(F+n+pot(n-1))],giv:{n,k,x:minus?-1:1}};
+  if(d===2){                                               // erst mit einem Potenzgesetz zusammenfassen (Paul, 26.12.2026: „Bestimme n“ war zu schwer)
+    const [a,b,c,e]=[R.int(2,6),R.int(2,6),R.int(2,5),R.int(2,4)],n=a+b,m=c*e;
+    if(n===m)return null;
+    return {q:"Schreibe jede Funktion zuerst als eine einzige Potenz. Bestimme dann die Ableitungen $f'(x)$ und $g'(x)$.\n"+S('f(x)='+pot(a)+'\\cdot '+pot(b))+' und '+S('g(x)=('+pot(c)+')^{'+e+'}'),
+      sol:[S('f(x)=x^{'+a+'+'+b+'}'),S('f(x)='+pot(n)),...weg('f',n),S('g(x)=x^{'+c+'\\cdot '+e+'}'),S('g(x)='+pot(m)),...weg('g',m)],giv:{a:n,b:m}};
   }
   const a=d?R.int(5,12):R.int(2,6);let b=d?R.int(5,12):R.int(2,6);
   if(a===b)return null;
@@ -247,7 +246,7 @@ function d12(R,d){
 }
 /* ---- D16 · h-Methode ---- */
 function d16(R,d,i){
-  const kopf="Bestimme die Ableitung an der angegebenen Stelle mit der h-Methode.",gegen=(t,z)=>`Für $h\\to 0$ nähert sich ${t} der Zahl ${S(z)}.`,F0=a=>S('\\dfrac{f('+a+'+h)-f('+a+')}{h}'),g=z=>S('=\\dfrac{'+z+'}{h}');
+  const kopf="Bestimme die Ableitung an der angegebenen Stelle mit der h-Methode.",gegen=(t,z)=>`Für $h\\to 0$ nähert sich ${t} der Zahl ${S(z)}.`,F0=a=>S('\\dfrac{f('+a+'+h)-f('+a+')}{h}'),g=z=>S('=\\dfrac{'+z+'}{h}'+(z.includes('dfrac')?'\\rule[-2.7em]{0pt}{5.6em}':''));   // Doppelbrüche brauchen Abstand zur nächsten Zeile (Paul, 26.12.2026)
   if(!d){
     const a=R.int(1,9),c=i%2?R.int(1,5):0,C=c?'+'+c:'',q=a*a;
     return {q:kopf+'\n'+S('f(x)=x^{2}'+C)+', Stelle '+S('x='+a),
@@ -392,7 +391,7 @@ function d65(R,d){
   }
   const c=R.int(-6,6),k=[c,0,-2*q,0,1],u=an(k,p);
   return {q:'Bestimme alle Stellen mit waagerechter Tangente und die Gleichungen dieser Tangenten. Begründe, warum es weniger Tangenten als Stellen gibt.\n'+S('f(x)='+term(k)),
-    sol:[S(F+term([0,-4*q,0,4])),S(F+'0'),S(term([0,-4*q,0,4])+'=0'),S('4x\\cdot (x^2-'+q+')=0'),S('4x=0')+' oder '+S('x^2-'+q+'=0'),S('x=0')+' oder '+S('x^2='+q+WURZEL),S('x_1=0')+', '+S('x_2='+p)+', '+S('x_3='+-p),S('f(0)='+c),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+u),
+    sol:[S(F+term([0,-4*q,0,4])),S(F+'0'),S(term([0,-4*q,0,4])+'=0'+DURCH(4)),S(term([0,-q,0,1])+'=0'+STR+'\\,x\\text{ ausklammern}'),S('x\\cdot (x^2-'+q+')=0'),S('x=0')+' oder '+S('x^2-'+q+'=0'),S('x=0')+' oder '+S('x^2='+q+WURZEL),S('x_1=0')+', '+S('x_2='+p)+', '+S('x_3='+-p),S('f(0)='+c),S('f('+p+')='+setz(k,p)+'='+u),S('f('+-p+')='+setz(k,-p)+'='+u),
       `Es gibt nur zwei Tangenten: ${S('y='+c)} und ${S('y='+u)}. Die Gerade ${S('y='+u)} berührt den Graphen an zwei Stellen.`],giv:{},graph:{art:'tangente',k,s:[0,p,-p],t:[[c,0],[u,0]]}};
 }
 /* ---- D66 · Stellen mit gegebener Steigung ---- */

@@ -1,5 +1,6 @@
 /* Bilder zur Funktionsuntersuchung (SVG mit MTK).
    svg(g): Bild zur Lösung mit den Zahlen der Aufgabe (t.graph). Es erscheint erst am Ende des Rechenwegs.
+   aufgabe(g): Skizze, die schon auf dem Aufgabenblatt steht (g.blatt, bisher C01 Basis): Graph von f′ ohne Zahlen.
    skizze(typ): allgemeine Skizze, die nur die Begriffe zeigt. Sie hat nichts mit den Zahlen der Aufgabe zu tun. */
 const MTB=(()=>{
 const poly=k=>x=>k.reduce((s,c,e)=>s+c*x**e,0),GRUEN='#1d7a3a',ROT='#b8501a',farbe=v=>v>0?GRUEN:ROT;
@@ -79,7 +80,8 @@ const ALLG={
   D05:[()=>({...A,graphs:[{f:S3,from:-5,to:5}],lines:[{x1:-2.6,y1:3.9,x2:2.6,y2:-3.9}],points:[{x:0,y:0}],texts:[{x:.4,y:.5,t:'Wendepunkt'},{x:1.9,y:-3.6,t:'Tangente'}]}),
     'Die Wendetangente berührt den Graphen im Wendepunkt. Auf der einen Seite liegt sie über dem Graphen, auf der anderen darunter.']
 };
+const aufgabe=g=>{const [n,m]=g.k,z=2*Math.sign(-n/m)||0;return MTK.draw({x:{min:-5,max:5},y:{min:-3,max:3,name:'f′(x)'},skala:false,graphs:[{f:x=>Math.sign(m)*(x-z)}]}).svg};
 const allg=(typ,d)=>d===2&&ALLG[typ+'E']||ALLG[typ];
-return {text:g=>TEXT[g.art](g),svg:g=>MTK.draw({...zeichne(g),lsg:true}).svg,skizze:(typ,d)=>MTK.draw(allg(typ,d)[0]()).svg,skizzeText:(typ,d)=>'Diese Skizze gehört nicht zu den Zahlen der Aufgabe. '+allg(typ,d)[1]};
+return {aufgabe,text:g=>TEXT[g.art](g),svg:g=>MTK.draw({...zeichne(g),lsg:true}).svg,skizze:(typ,d)=>MTK.draw(allg(typ,d)[0]()).svg,skizzeText:(typ,d)=>'Diese Skizze gehört nicht zu den Zahlen der Aufgabe. '+allg(typ,d)[1]};
 })();
 if(typeof module!=='undefined')module.exports=MTB;

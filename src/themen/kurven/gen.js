@@ -10,7 +10,7 @@ const AB=20;
 const types=[
   [3,'C02','Extrempunkte berechnen',['An einem Extrempunkt ist die Tangente waagerecht. Welche Stellen kommen dann infrage?',"Ist $f$ eine Funktion 3. Grades, dann ist $f'$ eine Funktion 2. Grades. Wie viele Nullstellen kann $f'$ also höchstens haben?",'An einem Extrempunkt ist die Tangente waagerecht. Welche Stellen kommen dann infrage?'],"Den y-Wert berechnest du mit $f$. Setzt du die Stelle in $f'$ ein, kommt immer $0$ heraus."],
   [3,'C01','Monotonie untersuchen','Der Graph kann nur an einer Extremstelle zwischen Steigen und Fallen wechseln. Welche Extremstellen gibt es?','In den Intervallen stehen x-Werte und nicht die y-Werte der Hochpunkte und Tiefpunkte.'],
-  [3,'C03','Globale Extrema mit Rand',['Wo liegt der Scheitelpunkt der Parabel, im Intervall oder außerhalb?','Der größte Wert kann innen oder am Rand liegen. Wie viele Stellen kommen insgesamt infrage?','Eine Randstelle gehört nicht zum Intervall. Was bedeutet das für den Wert dort?'],'Der y-Wert eines Hochpunkts ist nicht automatisch der größte Wert im ganzen Intervall.'],
+  [3,'C03','Globale Extrema mit Rand',['Wo liegt der Scheitelpunkt der Parabel, im Intervall oder außerhalb?','Der größte Wert kann innen oder am Rand liegen. Wie viele Stellen kommen insgesamt infrage?','Manchmal kommt der größte oder kleinste Wert an zwei Stellen vor. Welche Stellen musst du vergleichen?'],'Der y-Wert eines Hochpunkts ist nicht automatisch der größte Wert im ganzen Intervall.'],
   [3,'C04','Wertemenge bestimmen','Wie tief und wie hoch kommt der Graph?','Der Definitionsbereich besteht aus x-Werten, die Wertemenge aus y-Werten. Verwechsle die beiden nicht.'],
   [4,'D02','Wendepunkte berechnen',['An welcher Stelle wird aus einer Linkskurve eine Rechtskurve oder umgekehrt?',"Ist $f$ eine Funktion 4. Grades, dann ist $f''$ eine Funktion 2. Grades. Wie viele Nullstellen kann $f''$ also höchstens haben?",'An welcher Stelle wird aus einer Linkskurve eine Rechtskurve oder umgekehrt?'],"Die Nullstellen von $f'$ sind mögliche Extremstellen. Für Wendepunkte brauchst du sie nicht."],
   [4,'D03','Sattelpunkte','Ein Sattelpunkt hat zwei besondere Eigenschaften. Welche sind das?','Waagerecht ist die Tangente auch am Hochpunkt und am Tiefpunkt. Das allein beweist noch keinen Sattelpunkt.'],
@@ -53,9 +53,10 @@ const nz=(R,m)=>R.sign()*R.int(1,m);
 /* Rechenkette (Paul, 23.12.2026): Die linke Seite steht nur in der ersten Zeile, danach beginnt jede Zeile mit = */
 const kette=(links,...z)=>z.filter((s,i)=>s!==z[i-1]).map((s,i)=>S((i?'':links)+'='+s));
 const wert=(n,k,x)=>x===0?[S(n+'(0)='+zt(k[0]||0))]:kette(n+'('+zt(x)+')',setz(k,x),zt(an(k,x)));
-/* Wert mit Folgerung dahinter: in einer Zeile, wenn der Platz reicht, sonst als Rechenkette */
-function eine(n,k,x,danach){
-  const v=komma(an(k,x)),l=n+'('+komma(x)+')=';
+/* Wert mit Folgerung dahinter: in einer Zeile, wenn der Platz reicht, sonst als Rechenkette. mit = Vergleich mit 0, z. B. „>0“ (Paul, 26.12.2026) */
+const gg0=v=>v>0?'>0':'<0';
+function eine(n,k,x,danach,mit=''){
+  const v=komma(an(k,x))+mit,l=n+'('+komma(x)+')=';
   if(x===0||k.length===1)return [S(l+v)+danach];
   const t=l+setz(k,x);return em(t+'='+v)<=19?[S(t+'='+v)+danach]:[S(t),S('='+v)+danach];
 }
@@ -95,11 +96,11 @@ function loese(k){
 }
 /* Die Bedingung steht zuerst da, dann wird gelöst. Bei Extrempunkten und Wendepunkten heißt sie notwendig, danach folgt die hinreichende */
 const bed=(n,nw)=>(nw?'Notwendige Bedingung: ':'Bedingung: ')+S(n+'(x)=0'), null0=(n,k,nw)=>[bed(n,nw),...loese(k).z];
-const HIN=n=>`Hinreichende Bedingung: $${n}$ wechselt an der Stelle das Vorzeichen.`, HIN2="Hinreichende Bedingung: $f'(x)=0$ und $f''(x)\\neq 0$";
+const HIN=n=>`Hinreichende Bedingung: $${n}$ wechselt an der Stelle das Vorzeichen.`, HIN2="Hinreichende Bedingung: $f'(x)=0$ und $f''(x)\\neq 0$", HIN3="Hinreichende Bedingung: $f''(x)=0$ und $f'''(x)\\neq 0$";
 /* Probestellen: links, zwischen und rechts der Stellen, möglichst ganze Zahlen */
 const mitte=(a,b)=>b-a>1?Math.min(Math.max(0,a+1),b-1):(a+b)/2;
 const proben=xs=>[xs[0]-1,...xs.slice(1).map((x,i)=>mitte(xs[i],x)),xs.at(-1)+1];
-const zeichen=(n,k,x)=>eine(n,k,x,', also '+vz(an(k,x))+'.');
+const zeichen=(n,k,x)=>eine(n,k,x,'',gg0(an(k,x)));
 
 /* ---- C02 · Extrempunkte ---- */
 const art=v=>v<0?'Hochpunkt':'Tiefpunkt', punktSatz=l=>'Der Graph hat '+und(l.map(([x,y,v])=>'den '+art(v)+' '+pkt(v<0?'H':'T',x,y)))+'.';
@@ -124,13 +125,13 @@ function c02(R,d,i){
   if(d===1){
     const [p,q]=zweiStellen(R,i),a=R.sign()*R.pick([3,3,6]),k=kubisch(a,p,q,R.int(-5,5)),l=abl(k),m=abl(l),P=[p,q].map(x=>[x,an(k,x),an(m,x)]);
     if(P.some(z=>Math.abs(z[1])>60)||Math.abs(k[1])>45||P.some(z=>z[1]%1))return null;
-    return {q:kopf+gl('f',k),sol:[gl("f'",l),...null0("f'",l,1),HIN2,gl("f''",m),...P.flatMap(([x,,v])=>eine("f''",m,x,` ist ${vz(v)}. Bei ${S(x)} liegt ein ${art(v)}.`)),...P.flatMap(([x])=>wert('f',k,x)),punktSatz(P)],graph:extrem(k,P)};
+    return {q:kopf+gl('f',k),sol:[gl("f'",l),...null0("f'",l,1),HIN2,gl("f''",m),...P.flatMap(([x,,v])=>eine("f''",m,x,`. Bei ${S(x)} liegt ein ${art(v)}.`,gg0(v))),...P.flatMap(([x])=>wert('f',k,x)),punktSatz(P)],graph:extrem(k,P)};
   }
   const s=R.sign(),c=R.int(-6,6),f=i%3,p=f===1?2:nz(R,2);
   const k=(f===0?[0,0,0,-4*p,3]:f===1?[0,0,0,-20,0,3]:[0,0,6*p*p,-8*p,3]).map(v=>v*s||0);k[0]=c;
   const l=abl(k),m=abl(l),g=loese(l),xs=g.x,offen=xs.filter(x=>!an(m,x)),P=xs.filter(x=>an(m,x)).map(x=>[x,an(k,x),an(m,x)]),pr=proben(xs);
   return {q:"Untersuche den Graphen von $f$ auf Extrempunkte. An einer Stelle ist auch die zweite Ableitung $0$. Erkläre, wie du dort vorgehst.\n"+gl('f',k),
-    sol:[gl("f'",l),bed("f'",1),...g.z,HIN2,gl("f''",m),...P.flatMap(([x,,v])=>eine("f''",m,x,` ist ${vz(v)}. Bei ${S(x)} liegt ein ${art(v)}.`)),
+    sol:[gl("f'",l),bed("f'",1),...g.z,HIN2,gl("f''",m),...P.flatMap(([x,,v])=>eine("f''",m,x,`. Bei ${S(x)} liegt ein ${art(v)}.`,gg0(v))),
       ...offen.flatMap(x=>{const j=xs.indexOf(x);return [...eine("f''",m,x,` entscheidet nichts. Prüfe deshalb, ob $f'$ bei ${S(x)} das Vorzeichen wechselt.`),...[pr[j],pr[j+1]].flatMap(u=>zeichen("f'",l,u)),`$f'$ bleibt ${vz(an(l,pr[j]))}. Bei ${S(x)} liegt kein Extrempunkt.`]}),
       ...P.flatMap(([x])=>wert('f',k,x)),punktSatz(P)],graph:{...extrem(k,P),flach:offen}};
 }
@@ -144,8 +145,8 @@ function c01(R,d,i){
   const wechsel=(x,v)=>`$f'$ wechselt bei ${S(x)} ${von(v)}. Dort liegt ein ${art(-v)}.`;
   if(!d){
     const m=R.sign()*R.int(2,6),s=i%2?nz(R,5):R.int(-4,4),l=[-m*s,m],b=bereiche([s],-m);
-    return {q:nur+'In welchem Intervall steigt der Graph von $f$ und in welchem fällt er?\n'+gl("f'",l),
-      sol:[...null0("f'",l),...[s-1,s+1].flatMap(x=>zeichen("f'",l,x)),wechsel(s,-m),`Der Graph ${tut(-m)} also bis ${S(s)} und ${tut(m)} danach.`,monoSatz(b)],graph:{art:'vorzeichen',n:"f'",k:l,b,w:[s]}};
+    return {q:nur+'Die Skizze zeigt den Graphen von $f\'$ ohne Zahlen. In welchem Intervall steigt der Graph von $f$ und in welchem fällt er?\n'+gl("f'",l),
+      sol:[...null0("f'",l),...[s-1,s+1].flatMap(x=>zeichen("f'",l,x)),wechsel(s,-m),`Der Graph ${tut(-m)} also bis ${S(s)} und ${tut(m)} danach.`,monoSatz(b)],graph:{art:'vorzeichen',n:"f'",k:l,b,w:[s],blatt:1}};
   }
   if(d===1){
     const [p,q]=zweiStellen(R,i+1),a=R.sign()*R.pick([3,3,6]),k=kubisch(a,p,q,R.int(-5,5)),l=abl(k),b=bereiche([p,q],a);
@@ -157,7 +158,7 @@ function c01(R,d,i){
   const l=(x2?[0,p*p,-2*p,1]:[0,0,-p,1]).map(v=>v*a||0),fak=x=>x2?A+(A&&A!=='-'?'\\cdot ':'')+kl(x)+'\\cdot '+kl(x-p)+'^2':A+(A&&A!=='-'?'\\cdot ':'')+kl(x)+'^2\\cdot '+kl(x-p);
   const [n0,ein]=x2?[p,0]:[0,p],xs=[0,p].sort((u,v)=>u-v),b=bereiche([ein],-a),pr=proben(xs),j=xs.indexOf(n0);
   return {q:nur+'Gib die Intervalle an, in denen der Graph von $f$ steigt oder fällt. Begründe, ob du bei jeder Nullstelle von $f\'$ ein neues Intervall beginnen musst.\n'+S("f'(x)="+A+(x2?'x\\cdot '+K+'^2':'x^{2}\\cdot '+K)),
-    sol:[bed("f'"),S('0='+A+(x2?'x\\cdot '+K+'^2':'x^{2}\\cdot '+K)),NULLP,...(x2?[S('x_1=0'),S('0='+K+'^2'+WURZEL)]:[S('0=x^{2}'+WURZEL),S('x_1=0')]),S('0=x'+plus(-p)+STR+plus(p)),S('x_2='+p),...pr.map(x=>S("f'("+komma(x)+')='+fak(x)+'='+komma(an(l,x)))+', also '+vz(an(l,x))+'.'),
+    sol:[bed("f'"),S('0='+A+(x2?'x\\cdot '+K+'^2':'x^{2}\\cdot '+K)),NULLP,...(x2?[S('x_1=0'),S('0='+K+'^2'+WURZEL)]:[S('0=x^{2}'+WURZEL),S('x_1=0')]),S('0=x'+plus(-p)+STR+plus(p)),S('x_2='+p),...pr.map(x=>S("f'("+komma(x)+')='+fak(x)+'='+komma(an(l,x))+gg0(an(l,x)))),
       `Bei ${S(n0)} bleibt $f'$ ${vz(an(l,pr[j]))}. Dort liegt ein Sattelpunkt und es beginnt kein neues Intervall, der Graph ${tut(an(l,pr[j]))} einfach weiter.`,wechsel(ein,-a),monoSatz(b)],graph:{art:'vorzeichen',n:"f'",k:l,b,w:[ein],flach:n0}};
 }
 /* ---- C03 · Globale Extrema mit Rand ---- */
@@ -181,7 +182,15 @@ function c03(R,d,i){
       sol:[gl("f'",l),...null0("f'",l),'Beide Stellen liegen im Intervall. Vergleiche ihre Werte mit den Werten am Rand.',...xs.flatMap(x=>wert('f',k,x)),wertSatz('kleinste',mi,bei(mi)),wertSatz('größte',ma,bei(ma))],
       graph:{art:'intervall',k,von:u,bis:v,p:xs.map((x,j)=>[x,y[j]])}};
   }
-  const a=R.pick([1,1,-1,-1,2,-2]),s=R.int(-3,3),e=R.int(-5,5),k=[a*s*s+e,-2*a*s,a],l=abl(k),kurz=R.int(1,2),lang=kurz+R.int(1,2),offenWeit=i%3<2,rechts=R.f()<.5;
+  if(i%3){                                                                     // f = ±x⁴ ∓ 2p²x² + c: drei Stellen mit f′ = 0, mindestens eine liegt außerhalb
+    const a=R.sign(),p=R.int(1,2),k=[R.int(-6,6),0,-2*a*p*p,0,a],l=abl(k),u=R.int(-3,1),v=R.int(u+2,3),alle=[-p,0,p],in_=alle.filter(x=>x>u&&x<v),aus=alle.filter(x=>x<u||x>v);
+    if(!in_.length||!aus.length||in_.length+aus.length<3)return null;
+    const xs=[u,...in_,v],y=xs.map(x=>an(k,x)),mi=Math.min(...y),ma=Math.max(...y),bei=z=>xs.filter((x,j)=>y[j]===z),liegt=l=>l.length>1?'liegen':'liegt';
+    return {q:kopf+gl('f',k)+', Intervall '+S('['+u+';'+v+']'),
+      sol:[gl("f'",l),...null0("f'",l),`Im Intervall ${liegt(in_)} ${und(in_.map(x=>S(x)))}. Nicht im Intervall ${liegt(aus)} ${und(aus.map(x=>S(x)))}.`,'Vergleiche die Werte innen mit den Werten am Rand.',...xs.flatMap(x=>wert('f',k,x)),wertSatz('kleinste',mi,bei(mi)),wertSatz('größte',ma,bei(ma))],
+      graph:{art:'intervall',k,von:u,bis:v,p:xs.map((x,j)=>[x,y[j]])}};
+  }
+  const a=R.pick([1,1,-1,-1,2,-2]),s=R.int(-3,3),e=R.int(-5,5),k=[a*s*s+e,-2*a*s,a],l=abl(k),kurz=R.int(1,2),lang=kurz+R.int(1,2),offenWeit=i%2===0,rechts=R.f()<.5;
   // offen ist entweder die weit entfernte Stelle (dann fehlt ein Wert) oder die nahe (dann gibt es beide)
   const O=s+(rechts?1:-1)*(offenWeit?lang:kurz),Z=s-(rechts?1:-1)*(offenWeit?kurz:lang),[u,v]=[Math.min(O,Z),Math.max(O,Z)],yO=an(k,O),yZ=an(k,Z),aussen=a>0?'größte':'kleinste',innen=a>0?'kleinste':'größte';
   if(Math.abs(O)>5||Math.abs(Z)>5||Math.max(Math.abs(yO),Math.abs(yZ))>40)return null;
@@ -199,32 +208,28 @@ function c04(R,d,i){
       sol:['Das Quadrat ist nie negativ. Am kleinsten ist es, wenn die Klammer $0$ ist.',S('0=x'+plus(-s)+STR+plus(s)),S('x='+s),...kette('f('+s+')',(A&&A!=='-'?A+'\\cdot ':A)+(s<0?'('+s+'+'+-s+')':'('+s+'-'+s+')')+'^2'+plus(e),e),
         `Der Scheitelpunkt ist ${pkt('S',s,e)}. Die Parabel ist nach ${a>0?'oben':'unten'} geöffnet. ${S(e)} ist also der ${a>0?'kleinste':'größte'} Wert.`,`Einen ${a>0?'größten':'kleinsten'} Wert gibt es nicht. Alle ${a>0?'größeren':'kleineren'} Zahlen kommen vor.`,menge(W)],graph:{art:'menge',k:[a*s*s+e,-2*a*s,a],teile:[[-Infinity,Infinity]],w:[[a>0?e:-Infinity,a>0?Infinity:e]],p:[[s,e]]}};
   }
-  if(d===1){
-    const a=R.pick([1,1,-1,-1,2,-2]),s=R.int(-2,2),e=R.int(-5,5),k=[a*s*s+e,-2*a*s,a],l=abl(k),f=i%3,r=R.int(1,3),t=f===0?r:f===1?r+1:r-1,se=R.sign(),O=s+se*r,Z=s-se*t;   // f = 2: Der offene Rand liegt weiter weg
-    if(!t||Math.abs(O)>5||Math.abs(Z)>5||Math.abs(k[0])>20)return null;
-    const [u,v]=[Math.min(O,Z),Math.max(O,Z)],yO=an(k,O),yZ=an(k,Z),D=iv(u,v,u===O?'(':'[',v===O?')':']'),fern=f===2?yO:yZ,W=a>0?iv(e,fern,'[',f===2?')':']'):iv(fern,e,f===2?'(':'[',']'),Sp=2*s-O;
-    return {q:kopf+' Begründe die Klammern, die du verwendest.\n'+gl('f',k)+' für '+S('x\\in '+D),
-      sol:[gl("f'",l),...null0("f'",l),...wert('f',k,s),`Die Parabel ist nach ${a>0?'oben':'unten'} geöffnet. Das ist also der ${a>0?'kleinste':'größte'} Wert. Er gehört dazu.`,`Der Rand ${S(Z)} gehört zum Definitionsbereich.`,...wert('f',k,Z),`Der Rand ${S(O)} gehört nicht zum Definitionsbereich.`,...wert('f',k,O),
-        f===2?`Der Wert ${S(yO)} wird nicht erreicht. Deshalb steht dort eine runde Klammer.`:`Der Wert ${S(yO)} kommt trotzdem vor, denn es ist auch ${S('f('+Sp+')='+yO)}. ${f?'':'Deshalb steht dort eine eckige Klammer.'}`.trim(),menge(W)],
-      graph:{art:'menge',k,teile:[[u,v]],offen:[[O,yO]],w:[a>0?[e,fern]:[fern,e]],p:[[s,e],[Z,yZ]]}};
-  }
-  const drei=i%2===0,a=R.pick(drei?[1,1,-1,2,-2]:[1,-1,2,-2]),c=R.int(-4,4),k=drei?[c,0,0,a]:[c,0,a],l=abl(k),g=drei?2:3,u1=-R.int(2,g),u2=R.int(u1+1,-1),v1=R.int(1,g-1),v2=R.int(v1+1,g);
-  if(!drei&&-u1===v1&&-u2===v2)return null;
-  // Teile: [u1;u2] und (v1;v2]
-  const T=[[u1,u2,1,1],[v1,v2,0,1]].map(([p,q,x,y])=>{const A=an(k,p),B=an(k,q);return A<B?{lo:A,hi:B,l:x,h:y,auf:1}:{lo:B,hi:A,l:y,h:x,auf:0}}),w=t=>iv(t.lo,t.hi,t.l?'[':'(',t.h?']':')');
-  const [A,B]=[...T].sort((p,q)=>p.lo-q.lo||q.l-p.l),luecke=B.lo>A.hi||B.lo===A.hi&&!B.l&&!A.h,ganz={lo:A.lo,l:A.l,hi:Math.max(A.hi,B.hi),h:A.hi>B.hi?A.h:B.hi>A.hi?B.h:A.h||B.h},dl=drei?a:-a;
-  if(B.lo===A.hi&&luecke)return null;
-  return {q:kopf+' Der Definitionsbereich besteht aus zwei Teilen, das Zeichen $\\cup$ verbindet sie. Erkläre, ob es bei den Werten eine Lücke gibt.\n'+gl('f',k)+' für '+S('x\\in ['+u1+';'+u2+']\\cup ('+v1+';'+v2+']'),
-    sol:[gl("f'",l),drei?`$x^2$ ist in beiden Teilen positiv. $f'$ ist dort also ${vz(a)}, der Graph ${tut(a)}.`:`Für negative $x$ ist $f'$ ${vz(-a)}, der Graph ${tut(-a)}. Für positive $x$ ist $f'$ ${vz(a)}, der Graph ${tut(a)}.`,
-      'Linker Teil:',...wert('f',k,u1),...wert('f',k,u2),`Das ergibt die Werte ${S(w(T[0]))}.`,'Rechter Teil:',...wert('f',k,v1),...wert('f',k,v2),`Das ergibt die Werte ${S(w(T[1]))}. Die Stelle ${S(v1)} gehört nicht dazu, deshalb steht bei ${S(an(k,v1))} eine runde Klammer.`,
-      luecke?menge(w(A)+'\\cup '+w(B)):menge(w(ganz)),luecke?`Zwischen ${S(A.hi)} und ${S(B.lo)} ist eine Lücke. Diese Werte nimmt $f$ nicht an, auch nicht ${S(an(k,v1))}.`:'Beide Bereiche zusammen ergeben ein einziges Intervall. Es gibt keine Lücke.'],
-    graph:{art:'menge',k,teile:[[u1,u2],[v1,v2]],offen:[[v1,an(k,v1)]],w:luecke?[[A.lo,A.hi],[B.lo,B.hi]]:[[ganz.lo,ganz.hi]],p:[u1,u2,v2].map(x=>[x,an(k,x)])}};
+  const a=R.pick([1,1,-1,-1,2,-2]),s=R.int(-2,2),e=R.int(-5,5),k=[a*s*s+e,-2*a*s,a],l=abl(k),f=i%3,r=R.int(1,3),t=f===0&&d===2?r:f===2?r-1:r+1,se=R.sign(),O=s+se*r,Z=s-se*t;   // Experte: O ist der offene Rand, bei f = 2 liegt er weiter weg
+  if(!t||Math.abs(O)>5||Math.abs(Z)>5||Math.abs(k[0])>20)return null;
+  const [u,v]=[Math.min(O,Z),Math.max(O,Z)],yO=an(k,O),yZ=an(k,Z),fern=r>t?yO:yZ,wort=a>0?'kleinste':'größte',gegen=a>0?'größte':'kleinste';
+  const kopfZeilen=[gl("f'",l),...null0("f'",l),`Die Stelle ${S(s)} liegt im Definitionsbereich.`,...wert('f',k,s),`Die Parabel ist nach ${a>0?'oben':'unten'} geöffnet. Das ist also der ${wort} Wert.`];
+  if(d===1)return {q:kopf+'\n'+gl('f',k)+' für '+S('x\\in ['+u+';'+v+']'),
+    sol:[...kopfZeilen,'Berechne die Werte an den beiden Rändern:',...wert('f',k,u),...wert('f',k,v),`Der ${gegen} Wert ist ${S(fern)}. Alle Zahlen dazwischen kommen auch vor.`,menge(iv(Math.min(e,fern),Math.max(e,fern)))],
+    graph:{art:'menge',k,teile:[[u,v]],w:[[Math.min(e,fern),Math.max(e,fern)]],p:[[s,e],[u,an(k,u)],[v,an(k,v)]]}};
+  const D=iv(u,v,u===O?'(':'[',v===O?')':']'),W=a>0?iv(e,fern,'[',f===2?')':']'):iv(fern,e,f===2?'(':'[',']'),Sp=2*s-O;
+  return {q:kopf+' Ein Rand gehört nicht zum Definitionsbereich. Begründe die Klammern, die du verwendest.\n'+gl('f',k)+' für '+S('x\\in '+D),
+    sol:[...kopfZeilen,`${S(e)} kommt vor. Deshalb steht dort eine eckige Klammer.`,`Der Rand ${S(Z)} gehört zum Definitionsbereich.`,...wert('f',k,Z),`Der Rand ${S(O)} gehört nicht zum Definitionsbereich. Rechne den Wert dort trotzdem aus:`,...wert('f',k,O),
+      f===2?`Weiter weg vom Scheitelpunkt liegt ${S(O)}. ${S('f(x)')} kommt beliebig nah an ${S(yO)} heran, erreicht diese Zahl aber nie. Deshalb steht dort eine runde Klammer.`:
+      f?`Weiter weg vom Scheitelpunkt liegt ${S(Z)}. Der ${gegen} Wert ist also ${S(yZ)}. Er kommt vor, deshalb steht dort eine eckige Klammer.`:
+        `Beide Ränder sind gleich weit vom Scheitelpunkt entfernt. Der Wert ${S(yO)} kommt trotzdem vor, denn es ist auch ${S('f('+Sp+')='+yO)}. Deshalb steht dort eine eckige Klammer.`,menge(W)],
+    graph:{art:'menge',k,teile:[[u,v]],offen:[[O,yO]],w:[a>0?[e,fern]:[fern,e]],p:[[s,e],[Z,yZ]]}};
 }
 /* ---- Wendepunkte und Krümmung. v = Vorzeichen von f″ links der Stelle: positiv heißt Links-Rechts ---- */
 const wArt=v=>v>0?'Links-Rechts-Wendepunkt':'Rechts-Links-Wendepunkt', gekr=v=>v>0?'linksgekrümmt':'rechtsgekrümmt';
 const F2="f''", F3="f'''";
 const wSatz=(x,v)=>`$f''$ wechselt bei ${S(zt(x))} ${von(v)}. Dort liegt ein ${wArt(v)}.`;
-const kontrolle=(l3,x,v)=>eine(F3,l3,x,` ist nicht $0$, also liegt dort ein Wendepunkt. Der Wert ist ${vz(-v)}. Das passt zu ${v>0?'Links-Rechts':'Rechts-Links'}.`);
+/* Dritte Ableitung (Paul, 26.12.2026): f‴ < 0 heißt Links-Rechts, f‴ > 0 heißt Rechts-Links. Ist die Art nicht gefragt, genügt ≠ 0 */
+const mitArt=(l3,x)=>{const v=an(l3,x);return eine(F3,l3,x,`. Bei ${S(zt(x))} liegt ein ${wArt(-v)}.`,gg0(v))};
+const ohneArt=(l3,x)=>eine(F3,l3,x,`. Bei ${S(zt(x))} liegt ein Wendepunkt.`,'\\neq 0');
 const wPunkte=l=>'Der Graph hat '+und(l.map(([x,y,v],i)=>`den ${wArt(v)} ${pkt(l.length>1?'W_'+(i+1):'W',x,y)}`))+'.';
 const alleAbl=k=>{const a=abl(k),b=abl(a);return [a,b,abl(b)]};
 /* Grad 4 mit f″ = 12a(x−p)(x−q), p+q gerade */
@@ -232,21 +237,21 @@ const grad4=(a,p,q,c,d)=>[d,c,6*p*q,-2*(p+q),1].map((v,i)=>i<2?v:a*v||0);
 /* ---- D02 · Wendepunkte ---- */
 function d02(R,d,i){
   if(!d){
-    const a=R.pick([1,1,-1,-1,2,-2]),w=i%4?nz(R,2):0,c=R.int(-5,5),e=R.int(-6,6),k=[e,c,-3*a*w||0,a],[l,m]=alleAbl(k),y=an(k,w);
+    const a=R.pick([1,1,-1,-1,2,-2]),w=i%4?nz(R,2):0,c=R.int(-5,5),e=R.int(-6,6),k=[e,c,-3*a*w||0,a],[l,m,n]=alleAbl(k),y=an(k,w);
     return {q:'Berechne den Wendepunkt des Graphen von $f$ und gib seine Art an. Beim Links-Rechts-Wendepunkt geht eine Linkskurve in eine Rechtskurve über, beim Rechts-Links-Wendepunkt ist es umgekehrt.\n'+gl('f',k),
-      sol:[gl("f'",l),gl(F2,m),...null0(F2,m,1),HIN(F2),...[w-1,w+1].flatMap(x=>zeichen(F2,m,x)),`Links von ${S(w)} ist es eine ${a>0?'Rechtskurve':'Linkskurve'}, rechts davon eine ${a>0?'Linkskurve':'Rechtskurve'}.`,wSatz(w,-a),...wert('f',k,w),wPunkte([[w,y,-a]])],graph:{art:'punkte',k,p:[[w,y,'W']]}};
+      sol:[gl("f'",l),gl(F2,m),gl(F3,n),...null0(F2,m,1),HIN3,...mitArt(n,w),`Links von ${S(w)} ist es eine ${a>0?'Rechtskurve':'Linkskurve'}, rechts davon eine ${a>0?'Linkskurve':'Rechtskurve'}.`,...wert('f',k,w),wPunkte([[w,y,-a]])],graph:{art:'punkte',k,p:[[w,y,'W']]}};
   }
   if(d===1){
     const [p,q]=zweiStellen(R,i),a=R.sign(),k=grad4(a,p,q,...(R.f()<.5?[R.int(-6,6),0]:[0,R.int(-6,6)])),[l,m,n]=alleAbl(k),P=[[p,an(k,p),a],[q,an(k,q),-a]];
     if(P.some(z=>Math.abs(z[1])>90))return null;
     return {q:'Berechne die Wendepunkte des Graphen von $f$ und gib jeweils die Art an.\n'+gl('f',k),
-      sol:[gl("f'",l),gl(F2,m),...null0(F2,m,1),HIN(F2),...proben([p,q]).flatMap(x=>zeichen(F2,m,x)),...P.map(([x,,v])=>wSatz(x,v)),'Probe mit der dritten Ableitung:',gl(F3,n),...P.flatMap(([x,,v])=>kontrolle(n,x,v)),...P.flatMap(([x])=>wert('f',k,x)),wPunkte(P)],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W'])}};
+      sol:[gl("f'",l),gl(F2,m),gl(F3,n),...null0(F2,m,1),HIN3,...P.flatMap(([x])=>mitArt(n,x)),...P.flatMap(([x])=>wert('f',k,x)),wPunkte(P)],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W'])}};
   }
   const s=R.sign(),p=i%3===2?nz(R,2):R.sign()*R.pick([1,1,2]),c=R.f()<.5?0:R.int(-6,6),e=R.int(-6,6),k=(i%3===2?[0,0,6*p*p,-4*p,1]:[0,0,0,0,-5*p,3]).map(v=>v*s||0);k[0]=e;k[1]=c;
-  const [l,m]=alleAbl(k),g=loese(m),xs=g.x,pr=proben(xs),L=xs.map((x,j)=>[x,an(m,pr[j]),an(m,pr[j+1])]),P=L.filter(([,u,v])=>u*v<0).map(([x,u])=>[x,an(k,x),Math.sign(u)]),flach=L.filter(([,u,v])=>u*v>0).map(z=>z[0]);
+  const [l,m,o]=alleAbl(k),g=loese(m),xs=g.x,pr=proben(xs),L=xs.map((x,j)=>[x,an(m,pr[j]),an(m,pr[j+1])]),P=L.filter(([,u,v])=>u*v<0).map(([x,u])=>[x,an(k,x),Math.sign(u)]),flach=L.filter(([,u,v])=>u*v>0).map(z=>z[0]);
   if(P.some(z=>Math.abs(z[1])>90))return null;
   return {q:"Untersuche den Graphen von $f$ auf Wendepunkte. Begründe bei jeder Lösung von $f''(x)=0$, ob dort ein Wendepunkt liegt.\n"+gl('f',k),
-    sol:[gl("f'",l),gl(F2,m),bed(F2,1),...g.z,HIN(F2),...pr.flatMap(x=>zeichen(F2,m,x)),...L.map(([x,u,v])=>u*v<0?wSatz(x,u):`$f''$ bleibt ${vz(u)}. Bei ${S(x)} liegt kein Wendepunkt.`),...P.flatMap(([x])=>wert('f',k,x)),
+    sol:[gl("f'",l),gl(F2,m),gl(F3,o),bed(F2,1),...g.z,HIN3,...L.flatMap(([x,u,v],j)=>u*v<0?mitArt(o,x):[...eine(F3,o,x,`. Das entscheidet nichts. Prüfe deshalb, ob $f''$ bei ${S(x)} das Vorzeichen wechselt.`),...[pr[j],pr[j+1]].flatMap(z=>zeichen(F2,m,z)),`$f''$ bleibt ${vz(u)}. Bei ${S(x)} liegt kein Wendepunkt.`]),...P.flatMap(([x])=>wert('f',k,x)),
       P.length?wPunkte(P):`Der Graph hat keinen Wendepunkt. Er ist überall ${gekr(s)}.`],graph:{art:'punkte',k,p:P.map(([x,y])=>[x,y,'W']),flach}};
 }
 /* ---- D03 · Sattelpunkte ---- */
@@ -255,15 +260,15 @@ function d03(R,d,i){
   if(!d){
     // mal Sattelpunkt, mal Wendepunkt mit Steigung g, mal Extrempunkt mit f″(s) = 2b (Paul, 25.12.2026)
     const a=R.pick([1,1,-1,-1,2,-2]),s=i%4?nz(R,2):0,e=R.int(-9,9),fall=R.pick(['ja','ja','ja','steigung','steigung','extrem','extrem']),g=fall==='steigung'?nz(R,4):0,b=fall==='extrem'?nz(R,3):0;
-    const k=hoch3(a,s,g,e).map((v,j)=>v+[b*s*s,-2*b*s,b,0][j]||0),[l,m]=alleAbl(k),nein=`Der Graph hat an der Stelle ${S('x='+s)} keinen Sattelpunkt.`;
+    const k=hoch3(a,s,g,e).map((v,j)=>v+[b*s*s,-2*b*s,b,0][j]||0),[l,m,n]=alleAbl(k),nein=`Der Graph hat an der Stelle ${S('x='+s)} keinen Sattelpunkt.`;
     return {q:`Prüfe, ob der Graph von $f$ an der Stelle ${S('x='+s)} einen Sattelpunkt hat. Ein Sattelpunkt ist ein Wendepunkt mit waagerechter Tangente.\n`+gl('f',k),
       sol:g?[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist nicht waagerecht.'),nein]:b?[gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,'. Das ist nicht $0$, also liegt dort kein Wendepunkt.'),nein]:
-      [gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,''),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Der Graph hat den Sattelpunkt ${pkt('W',s,e)}. Er ist zugleich ein ${wArt(-a)}.`],graph:{art:'punkte',k,p:[[s,e,b?b<0?'H':'T':'W']],t:[[e-g*s,g]]}};
+      [gl("f'",l),...eine("f'",l,s,'. Die Tangente ist waagerecht.'),gl(F2,m),...eine(F2,m,s,''),gl(F3,n),...mitArt(n,s),...wert('f',k,s),`Der Graph hat den Sattelpunkt ${pkt('W',s,e)}. Er ist zugleich ein ${wArt(-a)}.`],graph:{art:'punkte',k,p:[[s,e,b?b<0?'H':'T':'W']],t:[[e-g*s,g]]}};
   }
   if(d===1){
-    const a=R.pick([1,1,-1,-1,2,-2]),s=nz(R,2),g=i%2?0:nz(R,4),e=R.int(-9,9),k=hoch3(a,s,g,e),[l,m]=alleAbl(k);
+    const a=R.pick([1,1,-1,-1,2,-2]),s=nz(R,2),g=i%2?0:nz(R,4),e=R.int(-9,9),k=hoch3(a,s,g,e),[l,m,n]=alleAbl(k);
     return {q:'Berechne den Wendepunkt des Graphen von $f$. Entscheide, ob er ein Sattelpunkt ist.\n'+gl('f',k),
-      sol:[gl("f'",l),gl(F2,m),...null0(F2,m,1),HIN(F2),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),...wert('f',k,s),`Steigung im Wendepunkt ${pkt('W',s,e)}:`,...kette("f'("+s+')',setz(l,s),g),
+      sol:[gl("f'",l),gl(F2,m),gl(F3,n),...null0(F2,m,1),HIN3,...ohneArt(n,s),...wert('f',k,s),`Steigung im Wendepunkt ${pkt('W',s,e)}:`,...kette("f'("+s+')',setz(l,s),g),
         g?`Die Steigung ist nicht $0$. ${pkt('W',s,e)} ist kein Sattelpunkt.`:`Die Tangente ist waagerecht. ${pkt('W',s,e)} ist ein Sattelpunkt.`],graph:{art:'punkte',k,p:[[s,e,'W']],t:[[e-g*s,g]]}};
   }
   const n=[5,4,7,6][i%4],a=R.sign()*R.int(1,3),e=R.int(-9,9),k=[e,...Array(n-1).fill(0),a],[l,m,o]=alleAbl(k),ja=n%2===1;
@@ -321,9 +326,9 @@ function d04(R,d,i){
   }
   if(d===1){
     const c=BESTAND[i%5],A=R.pick(c.A),s=R.pick(c.s),T=2*s,g=R.pick(c.g),rest=c.r[0]+c.r[2]*R.int(0,Math.floor((c.r[1]-c.r[0])/c.r[2])),ganz=4*A*s**3+g*T;
-    const start=c.auf>0?rest:rest+ganz,k=[start,c.auf*g||0,3*A*s*c.auf,-A*c.auf],[l,m]=alleAbl(k),v=an(l,s);
+    const start=c.auf>0?rest:rest+ganz,k=[start,c.auf*g||0,3*A*s*c.auf,-A*c.auf],[l,m,n]=alleAbl(k),v=an(l,s);
     if(c.ny==='Prozent'&&start>100||c.ny==='cm'&&start+(c.auf>0?ganz:0)>200)return null;
-    const sol=[`$f'$ gibt an, wie schnell sich der Wert ändert. Gesucht ist der ${c.auf>0?'größte':'kleinste'} Wert von $f'$.`,gl("f'",l),gl(F2,m),...null0(F2,m,1),HIN(F2),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,c.auf),
+    const sol=[`$f'$ gibt an, wie schnell sich der Wert ändert. Gesucht ist der ${c.auf>0?'größte':'kleinste'} Wert von $f'$.`,gl("f'",l),gl(F2,m),gl(F3,n),...null0(F2,m,1),HIN3,...ohneArt(n,s),
       ...wert("f'",l,s),'Zum Vergleich die beiden Ränder:',...wert("f'",l,0),...wert("f'",l,T),...(c.auf<0?['Das Minus bedeutet: Der Wert nimmt ab.']:[])];
     return {q:`${c.t} ${c.f}\n${zeit(gl('f',k))} für ${S('t\\in [0;'+T+']')}`,sol:[...sol.map(zeit),c.a(S(s),S(Math.abs(v)))],graph:{art:'sach',k,T,p:[[s,an(k,s)]],nx:c.nx,ny:c.ny}};
   }
@@ -332,7 +337,7 @@ function d04(R,d,i){
   let tief=0,hoch=0;for(let t=0;t<=T;t+=.05){tief=Math.min(tief,an(k,t));hoch=Math.max(hoch,an(k,t))}
   k[0]=Math.ceil(-tief/10)*10+10*R.int(1,4);if(hoch-tief<8||hoch-tief>160)return null;
   const wann=j=>j===0?'ganz am Anfang':j===1?`nach ${S(s)} ${s===1?c.ez:c.z}`:`am Ende, also nach ${S(T)} ${c.z}`,sagt=R.f()<.5?sieg:R.pick([0,1,2].filter(j=>j!==sieg)),n=R.pick(NAMEN);
-  const sol=["$f'$ gibt an, wie schnell sich der Wert ändert.",gl("f'",l),gl(F2,m),...null0(F2,m,1),HIN(F2),...[s-1,s+1].flatMap(x=>zeichen(F2,m,x)),wSatz(s,-a),'Vergleiche die Änderungsrate dort mit den beiden Rändern:',...wert("f'",l,0),...wert("f'",l,s),...wert("f'",l,T)];
+  const sol=["$f'$ gibt an, wie schnell sich der Wert ändert.",gl("f'",l),gl(F2,m),gl(F3,abl(m)),...null0(F2,m,1),HIN3,...ohneArt(abl(m),s),'Vergleiche die Änderungsrate dort mit den beiden Rändern:',...wert("f'",l,0),...wert("f'",l,s),...wert("f'",l,T)];
   return {q:`${c.t} ${n} behauptet: „Am schnellsten ändert sich ${c.w} ${wann(sagt)}.“ Beurteile die Behauptung. Zunahme und Abnahme zählen dabei gleich.\n${zeit(gl('f',k))} für ${S('t\\in [0;'+T+']')}`,
     sol:[...sol.map(zeit),`Vergleiche die Beträge, also die Zahlen ohne Vorzeichen: ${S(B[0])}, ${S(B[1])} und ${S(B[2])}. Am größten ist ${S(M)}.`,`Die Behauptung stimmt ${sagt===sieg?'':'nicht'}.`.replace(' .','.'),
       `Am schnellsten ändert sich ${c.w} ${wann(sieg)}. Die Änderungsrate ist dort ${S(r[sieg])} ${c.e}, der Wert nimmt also ${r[sieg]>0?'zu':'ab'}.`],graph:{art:'sach',k,T,p:O.map(t=>[t,an(k,t)]),nx:c.nx,ny:c.ny}};
@@ -345,16 +350,16 @@ const gerade=(w,y,m)=>{
 };
 function d05(R,d,i){
   if(d<2){
-    const a=R.pick([1,1,-1,-1,2,-2]),w=d||i%3?nz(R,2):0,g=nz(R,6),e=R.int(-8,8),k=hoch3(a,w,g,e),[l,m]=alleAbl(k),n=e-g*w;
+    const a=R.pick([1,1,-1,-1,2,-2]),w=d||i%3?nz(R,2):0,g=nz(R,6),e=R.int(-8,8),k=hoch3(a,w,g,e),[l,m,o]=alleAbl(k),n=e-g*w;
     if(Math.abs(k[1])>30||Math.abs(k[0])>30)return null;
     const tang=['Idee: '+S('t(x)=mx+n'),...kette("m=f'("+w+')',w?setz(l,w):g,g),...gerade(w,e,g)],graph={art:'punkte',k,p:[[w,e,'W']],t:[[n,g]]};
     if(!d)return {q:`Der Graph von $f$ hat den Wendepunkt ${pkt('W',w,e)}. Berechne die Gleichung der Tangente $t$ in diesem Punkt.\n`+gl('f',k),sol:[gl("f'",l),...tang],graph};
-    return {q:'Berechne den Wendepunkt des Graphen von $f$ und gib seine Art an. Stelle dann die Gleichung der Wendetangente $t$ auf. Das ist die Tangente im Wendepunkt.\n'+gl('f',k),
-      sol:[gl("f'",l),gl(F2,m),...null0(F2,m,1),HIN(F2),...[w-1,w+1].flatMap(x=>zeichen(F2,m,x)),wSatz(w,-a),...wert('f',k,w),`Wendepunkt: ${pkt('W',w,e)}`,...tang],graph};
+    return {q:'Berechne den Wendepunkt des Graphen von $f$. Stelle dann die Gleichung der Wendetangente $t$ auf. Das ist die Tangente im Wendepunkt.\n'+gl('f',k),
+      sol:[gl("f'",l),gl(F2,m),gl(F3,o),...null0(F2,m,1),HIN3,...ohneArt(o,w),...wert('f',k,w),`Wendepunkt: ${pkt('W',w,e)}`,...tang],graph};
   }
-  const p=i%4===3?2:1,a=R.sign()*(p===2?.25:R.pick([1,2,.5])),z=R.pick(p===2?[.5,1,2]:[.5,1,2,3]),h=8*a*p**3*z,c=h-3*a*p**4,k=[c,0,-6*a*p*p,0,a],[l,m]=alleAbl(k),y=an(k,p),g=8*a*p**3,F=z*Math.abs(h);
+  const p=i%4===3?2:1,a=R.sign()*(p===2?.25:R.pick([1,2,.5])),z=R.pick(p===2?[.5,1,2]:[.5,1,2,3]),h=8*a*p**3*z,c=h-3*a*p**4,k=[c,0,-6*a*p*p,0,a],[l,m,o]=alleAbl(k),y=an(k,p),g=8*a*p**3,F=z*Math.abs(h);
   return {q:'Berechne die Gleichungen der beiden Wendetangenten. Zusammen mit der x-Achse begrenzen sie ein Dreieck. Berechne seinen Flächeninhalt.\n'+gl('f',k),
-    sol:[gl("f'",l),gl(F2,m),...null0(F2,m,1),HIN(F2),...[-p-1,0,p+1].flatMap(x=>zeichen(F2,m,x)),wSatz(-p,a),wSatz(p,-a),...wert('f',k,-p),'Idee: '+S('t(x)=mx+n'),...kette("m=f'("+-p+')',setz(l,-p),zt(g)),...gerade(-p,y,g).map(s=>s.replace('t(x)','t_1(x)')),
+    sol:[gl("f'",l),gl(F2,m),gl(F3,o),...null0(F2,m,1),HIN3,...ohneArt(o,-p),...ohneArt(o,p),...wert('f',k,-p),'Idee: '+S('t(x)=mx+n'),...kette("m=f'("+-p+')',setz(l,-p),zt(g)),...gerade(-p,y,g).map(s=>s.replace('t(x)','t_1(x)')),'Andere Möglichkeit: Setze gleich alles in eine Formel ein. Dann musst du $n$ nicht extra berechnen.',S("t_1(x)=f'("+-p+')\\cdot (x-('+-p+'))+f('+-p+')'),S('t_1(x)='+zt(g)+'\\cdot (x+'+p+')'+(y?plus(y):'')),S('t_1(x)='+term([h,g])),
       'In $f(x)$ kommen nur gerade Exponenten vor. Der Graph ist also symmetrisch zur y-Achse, die zweite Tangente auch.',S('t_2(x)='+term([h,-g])),'Schnittpunkte mit der x-Achse:',...loese([h,g]).z.map(s=>s.replace('x=','x_1=')),`Wegen der Symmetrie ist ${S('x_2='+zt(z))}.`,
       'Grundseite: '+S(zt(z)+'-('+zt(-z)+')='+zt(2*z))+' Längeneinheiten',`Beide Tangenten schneiden die y-Achse bei ${S(zt(h))}. Die Höhe ist ${S(zt(Math.abs(h)))}.`,...kette('A','\\frac{1}{2}\\cdot '+zt(2*z)+'\\cdot '+zt(Math.abs(h)),zt(F)),`Der Flächeninhalt beträgt ${S(zt(F))} Flächeneinheiten.`],
     graph:{art:'punkte',k,p:[[-p,y,'W'],[p,y,'W']],t:[[h,g],[h,-g]],ex:[[0,h],[z,0],[-z,0]]}};

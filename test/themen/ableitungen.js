@@ -11,7 +11,7 @@ const MTB={...BILD,svg(g,fertig){const k=fertig+JSON.stringify(g);if(!fertigeBil
 const STELLEN=[.7,1.3,2.1], nah=(a,b)=>Math.abs(a-b)<=1e-5*Math.max(1,Math.abs(a),Math.abs(b));
 /* TeX → JavaScript: Brüche, Wurzeln und Hochstellungen mit passenden Klammern. v = Werte der Buchstaben, f = Funktion */
 function js(t){
-  let s=t.replace(/\{,\}/g,'.').replace(/\\quad.*$/,''),o='';
+  let s=t.replace(/\\rule\[.*?\]\{.*?\}\{.*?\}/g,'').replace(/\{,\}/g,'.').replace(/\\quad.*$/,''),o='';
   const gruppe=i=>{if(s[i]!=='{')return [s[i],i+1];let n=0,j=i;do{if(s[j]==='{')n++;if(s[j]==='}')n--;j++}while(n);return [s.slice(i+1,j-1),j]};
   for(let i=0;i<s.length;){
     let m;
@@ -91,6 +91,7 @@ function rate(t,d,f){
     if(u.startsWith('\\dfrac{f(')||u.startsWith('=')){n++;for(const h of [.37,-.21])assert.ok(nah(wert(u.replace(/^=/,''),0,0,{h},f),(f(A+h)-f(A))/h),z)}
     else if(/^\(.*=/.test(u))for(const h of [.37,-.21])assert.ok(nah(...u.split('=').map(w=>wert(w,0,0,{h}))),z);
   }
+  for(const z of t.sol)assert.equal(/dfrac\{\\dfrac/.test(z),z.includes('\\rule'),'Abstand bei Doppelbrüchen');
   assert.ok(n>=5);const e=satz.match(/^\$f'\((-?\d+)\)=(.+)\$$/);assert.equal(+e[1],A);assert.ok(nah(wert(e[2]),abl));
   const gegen=zahlen(t.sol.at(-2)).at(-1);assert.ok(nah(gegen,d===2?A*A:abl));
 }
@@ -194,11 +195,12 @@ function tangenten(t,d){
   for(const z of t.sol){const m=z.match(/^Steigung \$(-?\d+)\$:$/);if(m)i=+m[1];if(gl.includes(z))gleich(z,x=>fs(x)-i)}
   assert.ok(gl.length>=[2,2,2][d]);
   if(t.typ==='D65'||d<2)assert.equal(t.sol[1],"$f'(x)="+ziel[0]+'$','Bedingung zuerst');
+  assert.ok(!/\dx\\cdot \(/.test(t.sol.join('\n')),'nur x ausklammern, nie mit einer Zahl davor');
   if(t.typ==='D65'&&d===2)for(const x of suche(0))assert.ok(x===0||t.sol.some(z=>z.startsWith('$x=0$ oder $x^2='+x*x+'\\quad')));
   if(t.typ==='D66'&&d===2)assert.ok(t.sol.includes('An den Stellen $'+Math.max(...suche(ziel[0]))+'$ und $'+Math.min(...suche(ziel[0]))+'$ hat der Graph die Steigung $'+ziel[0]+'$.'));
   const orte=suche(ziel[0]);assert.deepEqual([...new Set(stellen)].sort((a,b)=>a-b),orte);assert.equal(orte.length,t.typ==='D65'?d+1:d?2:1);
   for(const x of orte)assert.ok(nah3(fs(x),ziel[0]));
-  for(const z of gl){const u=formeln(z)[0],m=u.match(/\|(.+)$/);if(!m||/sqrt/.test(m[1]))continue;const [l,r]=u.replace(/\\quad.*/,'').split('='),j=t.sol.indexOf(z),v=formeln(t.sol[j+1])[0].replace(/\\quad.*/,'').split('=');
+  for(const z of gl){const u=formeln(z)[0],m=u.match(/\|(.+)$/);if(!m||/sqrt|ausklammern/.test(m[1]))continue;const [l,r]=u.replace(/\\quad.*/,'').split('='),j=t.sol.indexOf(z),v=formeln(t.sol[j+1])[0].replace(/\\quad.*/,'').split('=');
     const teil=m[1].startsWith('{:}'),c=wert(m[1].replace('{:}\\,',''));for(const x of [.7,2.2]){if(/^x=/.test(v.join('='))&&!teil)break;assert.ok(nah3(teil?wert(l,x)/c:wert(l,x)+c,wert(v[0],x))&&nah3(teil?wert(r)/c:wert(r)+c,wert(v[1],x)),'Strich '+z)}}
   if(t.typ==='D65'){
     const y=[...satz.matchAll(/\$y=(-?\d+)\$/g)].map(m=>+m[1]),soll=orte.map(f).map(Math.round);
@@ -269,11 +271,6 @@ function check(t,d){
   t={...t,sol:t.sol.filter(z=>!z.startsWith('Idee: '))};
   const F={},{giv}=t;let n=giv.n;
   for(const z of formeln(t.q)){const m=z.match(/^([fg])\(x\)=(.*)$/);if(m&&!F[m[1]])F[m[1]]=x=>wert(m[2],x,n)}
-  if(t.typ==='D35'&&d===2){                                 // n aus der Bedingung selbst suchen
-    const [,x,k]=t.q.match(/\$f'\((-?1)\)=(-?\d+)\$/).map(Number),alle=[];
-    for(let i=1;i<=60;i++)if(i*x**(i-1)===k)alle.push(i);
-    assert.deepEqual(alle,[n]);
-  }
   if(MT.byId[t.typ].block===3)return graphen(t,d);
   if(MT.byId[t.typ].block===4)return tangenten(t,d);
   if(MT.byId[t.typ].block===5)return regeln(t,d,F);
@@ -305,7 +302,7 @@ function check(t,d){
   const e=letzte.f,s=t.sol.join('\n');
   // Merkmale der freigegebenen Stufen
   const PR={
-    D35(){if(d<2){assert.ok(letzte.g);const g=formeln(t.q).at(-1);if(!d)assert.ok(giv.a<=6&&giv.b<=6);else assert.ok(giv.a>=5&&(g==='g(x)=x'||giv.b>=5))}},
+    D35(){assert.ok(letzte.g);if(d===2){for(const k of 'fg')assert.ok(formeln(t.sol.join('\n')).some(u=>RegExp('^'+k+'\\(x\\)=x\\^\\{?\\d+\\}?$').test(u)),'erst eine Potenz');assert.match(t.q,/x\^\{?\d\}?\\cdot x.*\(x\^\{?\d\}?\)\^/)}else{const g=formeln(t.q).at(-1);if(!d)assert.ok(giv.a<=6&&giv.b<=6);else assert.ok(giv.a>=5&&(g==='g(x)=x'||giv.b>=5))}},
     D41(){const x=wert(t.q.match(/Stelle \$x=(.+)\$/)[1]),z=t.sol.filter(l=>/f'\(/.test(l)&&!/\(x\)/.test(l)).at(-1).match(/=(.+)\$/)[1];
       assert.ok(nah(wert(z),x>0?dif(F.f,x):dif(u=>F.f(u+x-1),1)));assert.equal(/mithilfe der Ableitung/.test(t.q),d===0);assert.ok(d===1?x<0:x>0);assert.equal(/frac/.test(z),d===2);
       if(d<2)assert.ok(t.sol.at(-1).endsWith('ist $'+z+'$.'))},

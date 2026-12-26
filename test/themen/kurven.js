@@ -64,10 +64,10 @@ function zeilen(t,F){
   for(const z of t.sol.concat(t.q.split('\n')))assert.ok(!/NaN|undefined|null|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d},])0x|Hochzahl|Scheitelstelle|Hochachse|Wurzelstelle/.test(z),z);
   for(const z of t.sol)for(const u of formeln(z)){
     const m=u.replace(/\\quad.*$/,'').match(/^([a-zA-Z]'*)\((.+?)\)=(.+)$/);if(!m||!F[m[1]]||z.includes('edingung: '))continue;n++;
-    const g=F[m[1]],teile=m[3].split('=');
+    const g=F[m[1]],vgl=m[3].match(/(<0|>0|\\neq 0)$/)?.[1],teile=m[3].replace(/(<0|>0|\\neq 0)$/,'').split('=');
     if(m[2]==='x'||m[2]==='t'){for(const w of teile)for(const x of [-1.3,.4,2.2,3.1])assert.ok(nah(g(x),wert(w,x)),z);continue}
     const x=zahl(m[2]);for(const w of teile)assert.ok(nah(g(x),wert(w)),z+' soll '+g(x));
-    const v=z.match(/(?:\$ ist|, also) (positiv|negativ)/);if(v&&z.indexOf(u)<v.index)assert.equal(vorz(g,x),WORT[v[1]],z);
+    if(vgl)assert.ok(vgl==='>0'?vorz(g,x)>0:vgl==='<0'?vorz(g,x)<0:vorz(g,x),z);assert.doesNotMatch(z,/(\$ ist|, also) (positiv|negativ)/);
   }
   assert.ok(n,'keine Rechnung');
 }
@@ -112,7 +112,7 @@ function wechselSaetze(t,g,n){
 }
 /* Probestellen: links und rechts jeder genannten Stelle, in jedem Bereich eine */
 function proben(t,n,xs){
-  const p=t.sol.map(z=>z.match(RegExp("^\\$"+n+"\\(([^x)]+)\\)=.*, also"))).filter(Boolean).map(m=>zahl(m[1])).sort((a,b)=>a-b);
+  const p=t.sol.map(z=>z.match(RegExp("^\\$"+n+"\\(([^x)]+)\\)=.*[<>]0\\$$"))).filter(Boolean).map(m=>zahl(m[1])).sort((a,b)=>a-b);
   assert.equal(p.length,xs.length+1,'Probestellen');p.forEach((x,i)=>assert.ok((i===0||x>xs[i-1])&&(i===xs.length||x<xs[i]),'Probestelle '+x));
 }
 const extremstellen=g=>nullstellen(g).map(x=>[x,wechsel(g,x)]).filter(([,[a,b]])=>a*b<0).map(([x,[a]])=>[x,a]);
@@ -141,9 +141,9 @@ const PRUEF={
     const l=[...t.sol.at(-1).matchAll(/den (Hochpunkt|Tiefpunkt) \$([HT])\((.+?)\|(.+?)\)\$/g)];
     assert.deepEqual(l.map(m=>[zahl(m[3]),m[1],m[2]]),E.map(([x,v])=>[x,...(v>0?['Hochpunkt','H']:['Tiefpunkt','T'])]));for(const m of l)assert.ok(nah(F.f(zahl(m[3])),zahl(m[4])),'y-Wert');
     if(!d)proben(t,"f'",nst);
-    for(const m of saetze(t,/^\$f''\((.+?)\)=.*\$ ist (positiv|negativ)\. Bei \$(.+?)\$ liegt ein (Hochpunkt|Tiefpunkt)\.$/)){assert.equal(m[1],m[3]);assert.equal(m[4],E.find(e=>nah(e[0],zahl(m[1])))[1]>0?'Hochpunkt':'Tiefpunkt')}
+    for(const m of saetze(t,/^\$f''\((.+?)\)=.*([<>])0\$\. Bei \$(.+?)\$ liegt ein (Hochpunkt|Tiefpunkt)\.$/)){assert.equal(m[1],m[3]);assert.equal(m[4],E.find(e=>nah(e[0],zahl(m[1])))[1]>0?'Hochpunkt':'Tiefpunkt')}
     if(d)assert.equal((s.match(/liegt ein (Hoch|Tief)punkt/g)||[]).length,E.length);
-    if(d===2)for(const x of nst.filter(x=>!E.some(e=>e[0]===x))){assert.ok(nah(F["f''"](x),0)&&s.includes('Bei $'+x+'$ liegt kein Extrempunkt.'));const [u,v]=saetze(t,/^\$f'\((.+?)\)=.*, also/).map(m=>zahl(m[1]));assert.ok(u<x&&v>x&&!nst.some(y=>y>u&&y<v&&y!==x),'Probestellen')}
+    if(d===2)for(const x of nst.filter(x=>!E.some(e=>e[0]===x))){assert.ok(nah(F["f''"](x),0)&&s.includes('Bei $'+x+'$ liegt kein Extrempunkt.'));const [u,v]=saetze(t,/^\$f'\((.+?)\)=.*[<>]0\$$/).map(m=>zahl(m[1]));assert.ok(u<x&&v>x&&!nst.some(y=>y>u&&y<v&&y!==x),'Probestellen')}
     wechselSaetze(t,D,"f'");
   },
   C01(t,d,F){
@@ -154,7 +154,7 @@ const PRUEF={
   },
   C03(t,d,F){
     const i=lies(t.q.match(/Intervall \$([[(])(.+?);(.+?)([\])])\$/)),nst=gleichung(t.sol,F["f'"]),s=t.sol.join('\n'),W=werte(F.f,i),innen=nst.filter(x=>x>i.a&&x<i.b);
-    assert.equal(innen.length,[0,2,1][d]);assert.equal(i.l+i.r==='[]',d<2);
+    const offen=i.l+i.r!=='[]';if(d===2){assert.equal(innen.length<nst.length,!offen,'Experte: eine Stelle liegt außerhalb');assert.ok(innen.length);c03[+offen]++}else{assert.equal(innen.length,[0,2][d]);assert.ok(!offen)}
     for(const [n,w] of [['kleinste',W.min],['größte',W.max]]){
       const m=s.match(RegExp('Der '+n+' Wert ist \\$(.+?)\\$ an (der Stelle|den Stellen) (.+)\\.'));
       if(!w.an){assert.ok(!m&&s.includes('Einen '+n+'n Wert gibt es nicht')&&s.includes('nah an $'+w.y+'$'),s);continue}
@@ -165,31 +165,30 @@ const PRUEF={
   C04(t,d,F){
     const letzte=t.sol.map(z=>z.match(/^Die Wertemenge ist \$(.+)\$\.$/)).find(Boolean)[1],teil=/([[(])(-\\infty|-?[\d{},]+);(\\infty|-?[\d{},]+)([\])])/g;
     const ist=[...letzte.replace(/\{,\}/g,'.').matchAll(teil)].map(lies),ber=t.q.match(/x\\in (.+?)\$/),D=ber?[...ber[1].matchAll(teil)].map(lies):[{l:'(',r:')',a:-60,b:60}];
-    assert.equal(D.length,d===2?2:1);
+    assert.equal(D.length,1);if(d)assert.equal(D[0].l+D[0].r==='[]',d===1,'offener Rand nur in Experte');
     /* Jeder Wert auf einem Raster: genau dann in der Menge, wenn ihn f annimmt */
     const W=D.map(i=>werte(F.f,i)),drin=y=>W.some(w=>(y>w.min.y+1e-9||w.min.an&&nah(y,w.min.y))&&(y<w.max.y-1e-9||w.max.an&&nah(y,w.max.y)));
     const steht=y=>ist.some(i=>(y>i.a+1e-9||i.l==='['&&nah(y,i.a))&&(y<i.b-1e-9||i.r===']'&&nah(y,i.b)));
     for(let y=-300;y<=300;y++)assert.equal(steht(y/4),drin(y/4),letzte+' bei '+y/4);
     for(const i of ist)for(const y of [i.a,i.b])if(isFinite(y))for(const e of [-1e-4,0,1e-4])assert.equal(steht(y+e),drin(y+e),letzte+' bei '+y);
-    if(d)gleichung(d===2?[]:t.sol,d===2?()=>1:F["f'"]);else gleichung(t.sol,x=>x-nullstellen(F["f'"])[0]);
-    if(d===2){assert.equal(ist.length===2,t.sol.at(-1).includes('ist eine Lücke'));for(const m of saetze(t,/^Das ergibt die Werte \$(.+?)\$/))assert.ok(letzte.includes(m[1])||ist.length===1);
-      for(const [j,w] of W.entries()){const m=[...saetze(t,/^Das ergibt die Werte \$(.+?)\$/)[j][1].matchAll(teil)].map(lies)[0];assert.ok(nah(m.a,w.min.y)&&nah(m.b,w.max.y));assert.equal(m.l==='[',w.min.an);assert.equal(m.r===']',w.max.an)}}
+    assert.equal(ist.length,1);if(d)gleichung(t.sol,F["f'"]);else gleichung(t.sol,x=>x-nullstellen(F["f'"])[0]);
   },
   D02(t,d,F){
-    const D=F["f''"],nst=gleichung(t.sol,D),E=wenden(t,F);proben(t,"f''",nst);
+    const D=F["f''"],nst=gleichung(t.sol,D),E=wenden(t,F),leer=nst.filter(x=>nah(F["f'''"](x),0));
+    for(const x of nst)assert.ok(t.sol.some(z=>z.startsWith("$f'''("+x+')=')),'dritte Ableitung fehlt bei '+x);assert.equal(leer.length>0,d===2);
+    if(d<2)assert.ok(!t.sol.some(z=>/^\$f''\([^x]/.test(z)),'keine Probestellen nötig');else for(const x of leer){const [u,v]=saetze(t,/^\$f''\((.+?)\)=.*[<>]0\$$/).map(m=>zahl(m[1]));assert.ok(u<x&&v>x&&!nst.some(y=>y>u&&y<v&&y!==x),'Probestellen')}
     assert.equal(nst.length,[1,2,nst.length][d]);if(d<2)assert.equal(E.length,nst.length);else assert.ok(E.length<nst.length);
     const l=[...t.sol.at(-1).matchAll(/den (Links-Rechts|Rechts-Links)-Wendepunkt \$W(?:_(\d))?\((.+?)\|(.+?)\)\$/g)];
     assert.deepEqual(l.map(m=>[zahl(m[3]),m[1]]),E);l.forEach((m,i)=>{assert.ok(nah(F.f(zahl(m[3])),zahl(m[4])));assert.equal(m[2],l.length>1?String(i+1):undefined)});
     if(!l.length)assert.equal(t.sol.at(-1),'Der Graph hat keinen Wendepunkt. Er ist überall '+(D(9)>0?'links':'rechts')+'gekrümmt.');
     if(!d){const m=t.sol.join('\n').match(/Links von \$(.+?)\$ ist es eine (Rechts|Links)kurve, rechts davon eine (Rechts|Links)kurve/);assert.equal(m[2]+'-'+m[3],E[0][1]);assert.equal(zahl(m[1]),E[0][0])}
-    if(d===1){assert.equal(saetze(t,/Das passt zu/).length,2);for(const x of nst)assert.ok(!nah(F["f'''"](x),0));}
   },
   D03(t,d,F){
     const D=F["f''"],s=t.sol.join('\n'),E=wenden(t,F),x=d===1?gleichung(t.sol,D)[0]:+t.q.match(/Stelle \$x=(-?\d+)\$/)[1],ja=E.some(e=>nah(e[0],x))&&nah(F["f'"](x),0),Y=Math.round(F.f(x));
     const kurz=!d&&!ja;                                     // Basis ohne Sattelpunkt: Lösung endet, sobald eine Bedingung nicht erfüllt ist
-    if(!kurz)proben(t,"f''",[x]);assert.ok(s.includes("$f'("+x+')='));
+    if(d===2)proben(t,"f''",[x]);else if(!kurz)assert.ok(s.includes("$f'''("+x+')='));assert.ok(s.includes("$f'("+x+')='));
     if(d===1){assert.equal(E.length,1);assert.ok(t.sol.at(-1).endsWith('$W('+x+'|'+Y+')$ ist '+(ja?'ein':'kein')+' Sattelpunkt.'))}
-    else if(ja)assert.ok(/Dort liegt ein/.test(s)),assert.equal(t.sol.at(-1),'Der Graph hat den Sattelpunkt $W('+x+'|'+Y+')$. Er ist zugleich ein '+E[0][1]+'-Wendepunkt.');
+    else if(ja)assert.ok(/(Dort|Bei \S+) liegt ein /.test(s)),assert.equal(t.sol.at(-1),'Der Graph hat den Sattelpunkt $W('+x+'|'+Y+')$. Er ist zugleich ein '+E[0][1]+'-Wendepunkt.');
     else if(!d){
       assert.equal(t.sol.at(-1),'Der Graph hat an der Stelle $x='+x+'$ keinen Sattelpunkt.');const w=nah(F["f'"](x),0);
       assert.equal(s.includes('Die Tangente ist waagerecht.'),w);assert.equal(s.includes('Die Tangente ist nicht waagerecht.'),!w);assert.equal(s.includes('Das ist nicht $0$, also liegt dort kein Wendepunkt.'),w);assert.equal(s.includes("$f''("+x+')='),w);if(w)assert.ok(!nah(D(x),0));
@@ -218,9 +217,9 @@ const PRUEF={
     assert.doesNotMatch(t.q,/Freibad|Solaranlage|Regenwasser|Wassertank|ein Bach|Heißluftballon/);
     const zs=[...letzte.matchAll(/\$(-?[\d{},]+)\$/g)].map(m=>zahl(m[1]));
     if(!d){const s=max(F.r,raster),e=t.q.match(/\$r\(x\)=(.*?)\(x-(\d+)\)\^2\+(.+?)\$/);assert.ok(t.sol.some(z=>z==='$r('+s+')='+(e[1]==='-'?'-':e[1]+'\\cdot ')+'('+s+'-'+e[2]+')^2+'+e[3]+'$'),'Einsetzen');assert.ok(/Verkauf am besten|Leistung am größten|meisten (?:Aufrufe|Bücher)/.test(letzte),letzte);gleichung(t.sol,x=>x-s);assert.ok(s>0&&s<T);assert.equal(t.sol.at(-2),'$'+s+'$ liegt im Intervall $[0;'+T+']$.');assert.deepEqual(zs,[s,F.r(s)].map(v=>+v.toFixed(6)));return}
-    const R=F["f'"],s=gleichung(t.sol,F["f''"])[0],b=x=>Math.abs(R(x)),M=max(b,raster),W=wenden(t,F);assert.equal(W.length,1);assert.ok(s>0&&s<T);proben(t,"f''",[s]);
+    const R=F["f'"],s=gleichung(t.sol,F["f''"])[0],b=x=>Math.abs(R(x)),M=max(b,raster),W=wenden(t,F);assert.equal(W.length,1);assert.ok(s>0&&s<T);assert.doesNotMatch(t.sol.join('\n'),/Links-Rechts|Rechts-Links/,'Art ist hier nicht gefragt');
     for(const x of [0,s,T])assert.ok(t.sol.some(z=>z.startsWith("$f'("+x+')=')),'Rate bei '+x);
-    if(d===1){assert.equal(M,s);assert.deepEqual(zs,[s,b(s)]);const auf=/steigt|wächst/.test(letzte);for(const x of raster)assert.ok(auf?R(x)>=-1e-9:R(x)<=1e-9);assert.equal(auf,W[0][1]==='Links-Rechts');assert.ok(t.sol[0].includes(auf?'größte':'kleinste'));return}
+    if(d===1){assert.equal(M,s);assert.deepEqual(zs,[s,b(s)]);const auf=/steigt|wächst/.test(letzte);for(const x of raster)assert.ok(auf?R(x)>=-1e-9:R(x)<=1e-9);assert.ok(t.sol[0].includes(auf?'größte':'kleinste'));return}
     const wann=z=>/ganz am Anfang/.test(z)?0:/am Ende, also nach \$(\d+)\$/.test(z)?T:+z.match(/nach \$(\d+)\$/)[1],sagt=wann(t.q.match(/„(.+?)“/)[1]);
     assert.ok([0,s,T].includes(sagt));assert.equal(t.sol.at(-2),'Die Behauptung stimmt'+(sagt===M?'.':' nicht.'));assert.equal(wann(letzte),M);assert.equal(zs.at(-1),R(M));assert.equal(/nimmt also zu/.test(letzte),R(M)>0);
     assert.ok([0,s,T].filter(x=>nah(b(x),b(M))).length===1);
@@ -232,22 +231,23 @@ const PRUEF={
     assert.ok(s.includes('Setze den Punkt $('+w+'|'+Math.round(F.f(w))+')$ ein.'));
     let k=0;for(const z of t.sol){const u=formeln(z)[0];if(!z.startsWith('$')||!/n/.test(u.replace(/\\[a-z]+/g,'')))continue;k++;const [l,r]=u.replace(/\\quad.*$/,'').split('=');if(/^t/.test(l))for(const x of [.4,3])assert.ok(nah(wert(r,x,m,n),m*x+n),z);else assert.ok(nah(wert(l,0,m,n),wert(r,0,m,n)),z);
       const st=u.match(/\\quad \|(.+)$/);if(st)assert.ok(nah(zahl(st[1].replace(/^\+/,'')),-m*w),'Strich '+z)}assert.ok(k>=2);const ein=t.sol[t.sol.findIndex(z=>z.startsWith('Setze den Punkt'))+1];assert.ok(ein.includes(w<0?'('+w+')':w?String(w):'\\cdot 0')||m===1&&ein.includes('='+w+'+n'),'Einsetzen fehlt: '+ein);
-    const T=[...s.matchAll(/\$t(?:_\d)?\(x\)=([^$n]+)\$/g)].map(q=>q[1]);assert.ok(T.length);for(const x of [-1.5,0,2])assert.ok(nah(wert(T[0],x),m*x+n),T[0]);
-    if(d){const a=t.sol.findIndex(z=>z.startsWith("$f''(x)=")),e=t.sol.findIndex(z=>/wechselt/.test(z));gleichung(t.sol.slice(a,e),F["f''"]);proben(t,"f''",E);assert.equal(wenden(t,F).length,d)}
+    const T=[...s.matchAll(/\$t(?:_\d)?\(x\)=([^$n]+)\$/g)].map(q=>q[1]).filter(q=>!q.includes("f'"));assert.equal(T.length,d===2?4:1);for(const u of T.slice(0,3))for(const x of [-1.5,0,2])assert.ok(nah(wert(u,x),m*x+n),u);if(d===2)assert.ok(s.includes("$t_1(x)=f'("+w+')\\cdot (x-('+w+'))+f('+w+')$'));
+    if(d){const a=t.sol.findIndex(z=>z.startsWith("$f''(x)=")),e=t.sol.findIndex(z=>/liegt ein Wendepunkt/.test(z));gleichung(t.sol.slice(a,e),F["f''"]);assert.equal(wenden(t,F).length,d);assert.doesNotMatch(t.sol.join('\n'),/Links-Rechts|Rechts-Links/)}
     if(!d){assert.ok(t.q.includes('$W('+w+'|'+Math.round(F.f(w))+')$'));assert.equal(t.sol.at(-1),'$t(x)='+T[0]+'$')}
-    if(d===2){const v=E.find(x=>!nah(x,w)),z=-n/m,g=2*Math.abs(z),A=g*Math.abs(n)/2;for(const x of [-1.5,0,2])assert.ok(nah(wert(T[1],x),R(v)*(x-v)+F.f(v)),T[1]);
+    if(d===2){const v=E.find(x=>!nah(x,w)),z=-n/m,g=2*Math.abs(z),A=g*Math.abs(n)/2;for(const x of [-1.5,0,2])assert.ok(nah(wert(T[3],x),R(v)*(x-v)+F.f(v)),T[3]);
       gleichung(t.sol.slice(t.sol.indexOf('Schnittpunkte mit der x-Achse:')).filter(q=>!/^\$A=/.test(q)),x=>m*x+n);assert.ok(nah(zahl(s.match(/ist \$x_2=(.+?)\$/)[1]),-z));
       const c=s.match(/Grundseite: \$(.+?)\$/)[1].split('=').map(zahl);assert.ok(c.every(q=>nah(q,g)));const h=s.match(/bei \$(.+?)\$\. Die Höhe ist \$(.+?)\$/);assert.ok(nah(zahl(h[1]),n)&&nah(zahl(h[2]),Math.abs(n)));
       for(const q of t.sol.filter(q=>q.startsWith('$A=')))assert.ok(nah(zahl(q.slice(3,-1)),A),q);assert.ok(nah(zahl(t.sol.at(-1).match(/\$(.+?)\$/)[1]),A))}
   },
 };
 /* Stellen mit Vorzeichenwechsel von f″ und ihre Art. Jeder Satz dazu muss stimmen */
-const d03=new Set();                                       // welche Fälle in D03 Basis vorkommen
+const c03=[0,0],d03=new Set();                                       // welche Fälle in D03 Basis vorkommen
 function wenden(t,F){
   const D=F["f''"],E=extremstellen(D).map(([x,v])=>[x,v>0?'Links-Rechts':'Rechts-Links']);
-  const l=t.sol.map(z=>z.match(/^\$f''\$ wechselt bei \$(.+?)\$ (von \S+ zu \S+)\. Dort liegt ein (\S+)-Wendepunkt\.$/)).filter(Boolean).map(m=>[zahl(m[1]),m[3]]);
+  // Dritte Ableitung: < 0 heißt Links-Rechts, > 0 heißt Rechts-Links, ≠ 0 genügt, wenn die Art nicht gefragt ist
+  const l3=saetze(t,/^\$f'''\((.+?)\)=.*?(<0|>0|\\neq 0)\$\. Bei \$(.+?)\$ liegt ein (?:(Links-Rechts|Rechts-Links)-)?Wendepunkt\.$/).map(m=>{assert.equal(m[1],m[3]);const e=E.find(e=>nah(e[0],zahl(m[1])));assert.ok(e,m[0]);if(m[4])assert.equal(m[4],m[2]==='<0'?'Links-Rechts':'Rechts-Links');else assert.equal(m[2],'\\neq 0');return [zahl(m[1]),m[4]||e[1]]});
+  const l=t.sol.map(z=>z.match(/^\$f''\$ wechselt bei \$(.+?)\$ (von \S+ zu \S+)\. Dort liegt ein (\S+)-Wendepunkt\.$/)).filter(Boolean).map(m=>[zahl(m[1]),m[3]]).concat(l3);
   wechselSaetze(t,D,"f''");if(!['D03','D05'].includes(t.typ)||l.length)assert.deepEqual(l.sort((a,b)=>a[0]-b[0]),E);
-  for(const m of saetze(t,/^\$f'''\((.+?)\)=.*\$ ist nicht \$0\$, also liegt dort ein Wendepunkt\. Der Wert ist (positiv|negativ)\. Das passt zu (Links-Rechts|Rechts-Links)/)){assert.equal(m[2]==='negativ',m[3]==='Links-Rechts');assert.equal(m[3],E.find(e=>nah(e[0],zahl(m[1])))[1])}
   return E;
 }
 const funktionen=f=>{const a=ab(f),b=ab(a);return {f,"f'":a,"f''":b,"f'''":ab(b)}};
@@ -280,14 +280,15 @@ function saetzePruefen(t,F){
     soll(/^Der Rand \$(.+?)\$ gehört (nicht )?zum/,(x,n)=>rand(zahl(x),!n));
     soll(/^Nähert sich \$x\$ diesem Rand, nähert sich \$f\(x\)\$ der Zahl \$(.+?)\$/,y=>[I[0].a,I[0].b].some(x=>rand(x,false)&&nah(F.f(x),zahl(y))));
     soll(/^Die Zahl \$(.+?)\$ am offenen Rand ändert daran nichts, denn sie liegt zwischen \$(.+?)\$ und \$(.+?)\$/,(y,a,b)=>zahl(a)<zahl(y)&&zahl(y)<zahl(b)&&[a,b].every(w=>s.includes('Wert ist $'+w+'$')));
-    soll(/^Der Wert \$(.+?)\$ kommt trotzdem vor, denn es ist auch \$f\((.+?)\)=/,(y,x)=>nah(F.f(zahl(x)),zahl(y))&&(rand(zahl(x),true)||I[0].a<zahl(x)&&zahl(x)<I[0].b));
-    soll(/^Der Wert \$(.+?)\$ wird nicht erreicht/,y=>[I[0].a,I[0].b].some(x=>rand(x,false)&&nah(F.f(x),zahl(y))));
+    soll(/Der Wert \$(.+?)\$ kommt trotzdem vor, denn es ist auch \$f\((.+?)\)=/,(y,x)=>nah(F.f(zahl(x)),zahl(y))&&(rand(zahl(x),true)||I[0].a<zahl(x)&&zahl(x)<I[0].b));
+    soll(/^Beide Ränder sind gleich weit/,()=>nah(F.f(I[0].a),F.f(I[0].b)));
+    soll(/^Weiter weg vom Scheitelpunkt liegt \$(.+?)\$\. (.+)$/,(x,rest)=>{const o=I[0].a===zahl(x)?I[0].b:I[0].a,h=nullstellen(D)[0],y=formeln(rest).find(u=>u!=='f(x)');return Math.abs(zahl(x)-h)>Math.abs(o-h)&&nah(F.f(zahl(x)),zahl(y))&&rand(zahl(x),!/runde/.test(rest))});
+    soll(/^Im Intervall lieg(?:t|en) (.+)\. Nicht im Intervall lieg(?:t|en) (.+)\.$/,(a,b)=>{const n=nullstellen(D),l=w=>formeln(w).map(zahl),in_=n.filter(x=>x>I[0].a&&x<I[0].b);return l(a).join()===in_.join()&&l(b).join()===n.filter(x=>x<I[0].a||x>I[0].b).join()&&l(a).length+l(b).length===n.length});
+    soll(/^Der (größte|kleinste) Wert ist \$(.+?)\$\. Alle Zahlen dazwischen/,(a,y)=>{const w=[I[0].a,I[0].b].map(F.f);return nah(zahl(y),Math[a==='größte'?'max':'min'](...w))});
     soll(/^Der Scheitelpunkt ist .*\. Die Parabel ist nach (oben|unten) geöffnet\. \$(.+?)\$ ist also der (kleinste|größte) Wert/,(a,y,b)=>(F.f(99)>0)===(a==='oben')&&(a==='oben')===(b==='kleinste')&&nah(F.f(nullstellen(D)[0]),zahl(y)));
     soll(/^Einen (kleinsten|größten) Wert gibt es nicht\. Alle (kleineren|größeren) Zahlen/,(a,b)=>a.slice(0,2)===b.slice(0,2)&&(F.f(99)<0)===(a==='kleinsten'));
     soll(/^Der Scheitelpunkt ist \$S\((.+?)\|(.+?)\)\$/,(x,y)=>nah(D(zahl(x)),0)&&nah(F.f(zahl(x)),zahl(y)));
-    soll(/^Das ist der (kleinste|größte) Wert/,a=>(F.f(99)>0)===(a==='kleinste'));
-    soll(/^Das ergibt .* Die Stelle \$(.+?)\$ gehört nicht dazu, deshalb steht bei \$(.+?)\$/,(x,y)=>rand(zahl(x),false)&&nah(F.f(zahl(x)),zahl(y)));
-    soll(/^Zwischen .* auch nicht \$(.+?)\$/,y=>I.some(i=>rand(i.a,false)&&nah(F.f(i.a),zahl(y))));
+    soll(/Das ist also der (kleinste|größte) Wert\.$/,a=>(F.f(99)>0)===(a==='kleinste'));
     soll(/^\$x\^2\$ ist in beiden Teilen (.+?)\. \$f'\$ ist dort also (.+?), der Graph (.+?)\./,(a,b,c)=>a==='positiv'&&vorz(D,1.5)===WORT[b]&&(b==='positiv')===(c==='steigt'));
     soll(/^Für negative \$x\$ ist \$f'\$ (.+?), der Graph (.+?)\. Für positive \$x\$ ist \$f'\$ (.+?), der Graph (.+?)\./,(a,b,c,e)=>vorz(D,-1.5)===WORT[a]&&vorz(D,1.5)===WORT[c]&&(a==='positiv')===(b==='steigt')&&(c==='positiv')===(e==='steigt'));
     soll(/^Steigung im Wendepunkt \$W\((.+?)\|(.+?)\)/,(x,y)=>nah(F.f(zahl(x)),zahl(y))&&nah(F["f''"](zahl(x)),0));
@@ -315,6 +316,9 @@ module.exports=function(){
     assert.ok(seen.size>=25,b.id+' Stufe '+d+': nur '+seen.size+' verschiedene Aufgaben');
   }
   assert.deepEqual([...d03].sort(),['extrem','ja','steigung'],'D03 Basis: Fälle mit und ohne Sattelpunkt');
+  assert.ok(c03[1]>50&&c03[0]>1.5*c03[1],'C03 Experte: offene Intervalle sind der Sonderfall');
+  // Skizze auf dem Blatt: nur C01 Basis, ohne Zahlen
+  for(const b of MT.types)for(let d=0;d<3;d++){const g=MT.oneTask(b.id,d,7).graph;assert.equal(!!g.blatt,b.id==='C01'&&!d);if(g.blatt)assert.ok(zahlen(MTB.aufgabe(g)).every(z=>!/\d/.test(z)))}
   // Die allgemeine Skizze enthält keine Zahlen
   for(const b of MT.types)for(let d=0;d<3;d++)assert.ok(zahlen(MTB.skizze(b.id,d)).every(z=>!/\d/.test(z))&&/gehört nicht zu den Zahlen/.test(MTB.skizzeText(b.id,d)));
   const da=[...new Set(MT.types.map(t=>t.block))];

@@ -170,11 +170,12 @@ function headHTML(){
   return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ohne Taschenrechner</span></div>`+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
+const blattBild=t=>t.graph.blatt?'<div style="margin-bottom:2mm">'+MTB.aufgabe(t.graph)+'</div>':'';
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm${it.eng<1?';--ls:'+it.eng:''}"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?verweis(KM(a),it.g.typ):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${field(80,t.html)}</div>`).join('')}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${blattBild(t)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -221,12 +222,12 @@ function helpView(x){
 
   const t=x.t,b=MT.byId[t.typ];
   const bild=u=>MTH.figHTML(MTB.svg(u.graph))+'<p>'+KM(MTB.text(u.graph))+'</p>',schon=u=>u.q,loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
-  return {head:verweis(text(t.q),t.typ),typ:b.name+' · '+DIFF[st.d],
+  return {head:verweis(text(t.q),t.typ)+(t.graph.blatt?MTH.figHTML(MTB.aufgabe(t.graph)):''),typ:b.name+' · '+DIFF[st.d],
     skizze:()=>MTH.figHTML(MTB.skizze(t.typ,st.d))+'<p>'+KM(MTB.skizzeText(t.typ,st.d))+'</p>',
     expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:MT.tipp(t.typ,st.d),
     n:t.sol.length,step:(k,done)=>'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>'+(done?bild(t):''),
     fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(schon(u)===schon(t));return u},
-    ex:u=>text(u.q)+loes(u)+bild(u),
+    ex:u=>text(u.q)+(u.graph.blatt?MTH.figHTML(MTB.aufgabe(u.graph)):'')+loes(u)+bild(u),
     whole:()=>{st.choice=b.choice;regen()}};
 }
 MTH.init({fit,KM:s=>verweis(KM(s),hTyp),view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});

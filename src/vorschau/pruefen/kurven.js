@@ -13,8 +13,8 @@ return {
   beispiel(id,d,tr,zufall){
     st={d};
     const t=MT.oneTask(id,d,zufall),b=MT.byId[id];
-    return {aufgabe:text(t.q),loesung:MTB.svg(t.graph)+solHTML(t.sol),
-      skizze:`<div class="skz">${MTB.skizze(id)}</div>${KM(MTB.skizzeText(id))}`,
+    return {aufgabe:text(t.q)+(t.graph.blatt?MTB.aufgabe(t.graph):''),loesung:MTB.svg(t.graph)+solHTML(t.sol),
+      skizze:`<div class="skz">${MTB.skizze(id,d)}</div>${KM(MTB.skizzeText(id,d))}`,
       kasten:schritte(t).map(zeilenKM),tipp:KM(MT.tipp(id,d)),achtung:KM(b.trap)};
   },
   spur(id,d){
