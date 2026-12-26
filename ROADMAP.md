@@ -215,6 +215,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Leiste Üben, Verstehen, Testen, Meine Übersicht und Merkliste in allen elf Themen (Paul, 25.12.2026). **(P)** Ausprobieren, Aufgaben der Übersicht bei #3, #4, #7, #10 und #11 prüfen
 - [x] Probelauf mit KI-Schülern aus Klasse 9 und 10, Hinweise eingearbeitet: Sprung zum Blatt am Handy, Blatt vergrößern, „Wann brauchst du das?“, „Das übst du noch“ im Test (26.12.2026). **(P)** Ausprobieren
 - [x] Probelauf mit KI-Schülern aus Klasse 11 und 12, Hinweise eingearbeitet: notwendige und hinreichende Bedingung (#11), a) und b) nie mit derselben Gleichung (#11), Wurzeln nie an der Stelle 1 (#10), Skizze zur Nullstelle ohne Vorzeichenwechsel, am Handy steht die Rechnung vor dem Bild (26.12.2026). **(P)** Ausprobieren
+- [ ] Prüfseite „Aufgaben prüfen“ neu hochladen, sobald der Zweig `simulation-10` in main ist (Änderungen vom 26.12.2026 an #10 und #11 fehlen dort noch)
 - [ ] Vollständige Funktionsuntersuchung als eigener Aufgabentyp (#11), Wunsch aus dem Probelauf. **(P)** Stufen festlegen
 - [ ] „Testen“ bei #2, #3, #4, #5, #6, #7, #10 und #11 bauen (steht als „in Arbeit“ auf den Seiten)
 - [ ] Lernplan bis zum Termin (Klassenarbeit, steht als „in Arbeit“ auf der Seite)
