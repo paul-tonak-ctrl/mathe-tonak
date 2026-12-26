@@ -51,7 +51,7 @@ add(5,'D01','Monotonie','Welche Zahl ist $b$? Steht vor der Potenz ein Minus?','
 add(5,'D02','Definitions- und Wertemenge','Welche x sind erlaubt?','Prüfe das Vorzeichen von a und die Höhe der Asymptote.','Eine nur angenäherte Grenze bleibt offen.');
 add(5,'D03','Asymptote und Grenzverhalten','Wann wird $b^x$ fast null: wenn du für $x$ sehr große oder sehr kleine Zahlen einsetzt?','Die Verschiebung legt die Höhe fest. Das Vorzeichen von a bestimmt die Seite.','Die Asymptote ist eine Gerade. Schreibe deshalb $y=3$ und nicht nur $3$.');
 add(5,'D04','Schnittpunkt mit der y-Achse','Welchen $x$-Wert hat jeder Punkt auf der y-Achse?','Jede positive Basis hoch null ergibt 1. Addiere anschließend die Verschiebung.','Ein Schnittpunkt hat zwei Koordinaten. Gib nicht nur den $y$-Wert an.');
-add(5,'D05','Existiert eine Nullstelle?','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz. Sie kann nur positive Werte annehmen.','Null selbst ist kein möglicher Potenzwert.');
+add(5,'D05','Existiert eine Nullstelle?','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz. Sie kann nur positive Werte annehmen.','Auch $0$ kommt bei einer Potenz nie heraus: $2^{-10}$ ist sehr klein, aber größer als $0$.');
 add(5,'E04','Term aus zwei Punkten','Welcher der beiden Punkte liegt weiter links?','Der Vorfaktor fällt weg. Bestimme b über den Abstand der Stellen und setze einen Punkt ein.','Teile immer den $y$-Wert des rechten Punktes durch den des linken Punktes und nicht umgekehrt.');
 add(7,'F03','Potenz und Logarithmus','Markiere Basis, Exponent und Ergebnis.','Der Logarithmus fragt nach dem Exponenten.','In der Klammer des Logarithmus steht das Ergebnis der Potenz und nicht der Exponent.');
 add(7,'F04','Logarithmen im Kopf','Schreibe die Zahl in der Klammer als Potenz der Basis.','Lies den Exponenten ab und prüfe durch Potenzieren.','Der Logarithmus ist keine Division: $\\log_2(8)=3$ und nicht $8:2=4$.');
@@ -66,7 +66,7 @@ add(2,"B12","Tabellenkalkulation","Welche Zelle enthält den letzten Bestand?","
 add(3,"C01","Exponentialterme erkennen","Wo steht die Variable?","Bei einer Exponentialfunktion steht x im Exponenten einer festen positiven Basis ungleich eins.","Ein fester Exponent über x gehört zur Potenzfunktion.");
 add(3,"C09","Term, Tabelle und Graph","Vergleiche die Startwerte.","Bestimme den Faktor aus zwei aufeinanderfolgenden Werten und prüfe den Verlauf.","Beide Graphen schneiden die y-Achse im selben Punkt. Daran kannst du sie nicht unterscheiden.");
 add(3,"C10","Potenz oder Exponentialfunktion?","Achte auf Basis und Exponent.","Berechne für beide Funktionen Werte an denselben Stellen und vergleiche.","Die Reihenfolge kann sich ändern.");
-add(3,"C11","Zwei Arten der Abnahme","Vergleiche Quotienten und Produkte.","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Fallende Werte allein entscheiden nichts.");
+add(3,"C11","Zwei Arten der Abnahme","Wie kommst du vom ersten $y$-Wert zum zweiten? Klappt das auch beim nächsten?","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Prüfe die ganze Wertetabelle. An den ersten beiden Werten kannst du die Art der Abnahme noch nicht erkennen.");
 add(5,"D06","In y-Richtung strecken oder spiegeln","Vergleiche Werte an derselben Stelle.","Bestimme den Faktor als Quotienten der Funktionswerte.","Ein negatives Vorzeichen spiegelt an der x-Achse.",2);
 add(5,"D07","Nach oben oder unten verschieben","Was wird zu jedem Funktionswert addiert?","Verschiebe die waagerechte Asymptote um denselben Betrag.","Die Basis bleibt gleich.",2);
 add(5,"D08","Verschiebung als Faktor","Zerlege den Exponenten.","Nutze $b^{x+h}=b^h\\cdot b^x$.","Bei einer Verschiebung nach rechts ist h negativ.",2);
@@ -81,9 +81,9 @@ add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor
 add(7,"F06","Logarithmengesetze","Vergleiche zuerst die Basen.","Bei gleicher Basis wird eine Summe von Logarithmen zum Logarithmus eines Produkts, eine Differenz zum Logarithmus eines Quotienten.","Die Argumente müssen positiv sein.",3);
 add(8,'F07','Basen angleichen','Vergleiche die beiden Basen. Welche Zahl steckt in beiden?','Vergleiche dann die Exponenten und löse die lineare Gleichung.','Der ganze Exponent gehört in Klammern: $4^{x+1}=2^{2(x+1)}$ und nicht $2^{2x+1}$.');
 add(8,'F09','Nullstelle berechnen','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz und bestimme den Exponenten.','Teile zuerst durch den Vorfaktor. Du darfst ihn nicht mit der Basis multiplizieren: $4\\cdot 3^x$ ist nicht $12^x$.',3);
-add(8,"F10","Lösbarkeit prüfen","Isoliere die Potenz.","Prüfe, ob die rechte Seite positiv ist.","Auch null ist als Potenzwert ausgeschlossen.");
+add(8,"F10","Lösbarkeit prüfen","Welche Zahlen können bei $4^x$ herauskommen? Setze zum Beispiel $2$, $0$ und $-2$ ein.","Isoliere die Potenz. Es gilt $b^x>0$ für jedes $x$.","Ein negativer Exponent macht das Ergebnis nicht negativ: $4^{-1}=\\frac14$.");
 add(8,"F11","Potenzprodukte und Quotienten","Bringe alles auf dieselbe Basis.","Addiere beim Multiplizieren die Exponenten, beim Dividieren subtrahiere sie.","Bei einer Differenz gehören Klammern um den zweiten Exponenten.");
-add(8,"F12","Exponentialpotenz ausklammern","Suche die gemeinsame Potenz.","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Teile erst danach durch den Klammerwert.");
+add(8,"F12","Exponentialpotenz ausklammern","Wie kannst du eine Potenz noch schreiben, wenn im Exponenten eine Summe steht?","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Nimm nicht von jedem Summanden einzeln den Logarithmus. Das geht erst, wenn nur noch eine Potenz dasteht.");
 add(8,"F13","Substitution","Entdecke das Quadrat einer Potenz.","Ersetze die Potenz durch u und nutze die pq-Formel. Löse danach für jeden positiven Wert von u nach x auf.","Negative Werte für u entfallen.",3);
 add(8,"F14","Verschiedene Basen","Teile durch eine der Potenzen.","Fasse den Quotienten als eine Potenz zusammen und bestimme den Exponenten.","Teile auch die Vorfaktoren.",6);
 add(2,"G03","Funktion aus der Verdopplungszeit","Wie oft passt die Verdopplungszeit oder Halbwertszeit in die gefragte Zeit?","Teile die Zeit durch die Dauer einer Periode. Nutze das Ergebnis als Exponenten von zwei oder einem Halb.","Setze die Zeit nicht direkt als Exponenten ein. In $14$ Stunden wird nicht $14$-mal verdoppelt.",4);
@@ -158,10 +158,9 @@ const ZEIT={
     return {q:(b>1?`Eine Bakterienkultur wiegt zu Beginn ${a} mg. Ihre Masse`:`Von einem radioaktiven Stoff sind in einer Probe zu Beginn ${a} mg. Die Masse`)+` nimmt jeden Tag um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}. Wie viel Milligramm sind es nach ${nach}?`,
       sol:[sol[0],sol[1],sol[2].replace(/ ml$/,' mg'),`Nach ${nach} sind es ${Math.abs(v-ans)>1e-9?'rund ':''}${num(v)} mg.`]};
   },
-  B08({q,sol,giv:{a,b,n}}){
-    const y=N(round(a*b**n)),p=N(round(b**n));
-    return {q:q.replace('Die Wassermenge in einem Becken',b>1?'Die Algenmenge in einem Teich':'Die Menge eines Schadstoffs in einem Teich').replace('Liter.','Kilogramm.').replace('Liter waren','Kilogramm waren'),
-      sol:[sol[0],M(y+'=a'+mul+exp(b,n)),...n>1?[M(y+'=a'+mul+p+durch(b**n))]:[mit(M(y+'=a'+mul+p),durch(b))],M(a+'=a'),`Zu Beginn waren es ${num(a)} kg.`].filter((z,i,l)=>i!==1||n>1)};
+  B10({l,q,sol,giv:{b,n}}){
+    const v=l?b:b**n;
+    return {sol:[sol[0],M(N(v)+'-1='+N(v-1)),`In ${/für (\d+) h/.exec(q)[1]} h nimmt der Bestand um ${pct(Math.abs(100*(v-1)))} ${v>1?'zu':'ab'}.`]};
   },
   C05({l,q,graph,giv:{n},ans}){
     const y=num(ans[1]),auf=graph.points[1][1]>graph.points[0][1],[was,E,ein,mehr]=auf?['wie viele Gramm Algen in einem Aquarium sind','g','Tag','Tagen']:['wie viele Milligramm eines Wirkstoffs im Körper sind','mg','Stunde','Stunden'],W=auf?'Gramm':'Milligramm',sind=ans[1]===1?'ist':'sind';
@@ -227,23 +226,23 @@ ZEIT.B03=ZEIT.B02;ZEIT.G04=ZEIT.G05;
 /* Umformungsschritt rechts neben jeder Gleichung (Paul, 23.12.2026), je Zeile eine Umformung */
 const strich=s=>'\\quad | '+s,weg=v=>strich((v>0?'-':'+')+N(Math.abs(v))),wurzel=n=>strich('\\sqrt'+(n===2?'':'['+n+']')+'{\\phantom{x}}'),lg=b=>strich('\\log_{'+N(b)+'}'),durch=v=>strich(':'+(v<0?'('+N(v)+')':N(v)));
 const mit=(z,s)=>z.replace(/\$([^$]*)$/,(_,r)=>s+'$'+r);   // Strich ans Ende der letzten Formel
+/* Eine Begründung für alle Typen (Paul, 26.12.2026): 4^x > 0 für jedes x */
+const groesser=b=>'Es gilt '+M(exp(b,'x')+'>0')+' für jedes $x$.';
 const mitWurzel=({sol,giv:{b}})=>({sol:sol.map(z=>/^\$b\^2=/.test(z)?mit(z,wurzel(2)):z)});
 /* 0 = A·Bˣ + C bis zur allein stehenden Potenz */
 const nullZeilen=(A,B,C,lös)=>A===1?[...C?[M('0='+exp(B,'x')+sign(C)+weg(C))]:[],M(N(-C||0)+'='+exp(B,'x')+(lös?lg(B):''))]:[M('0='+lead(A)+exp(B,'x')+sign(C)+(C?weg(C):durch(A))),...C?[M(N(-C)+'='+lead(A)+exp(B,'x')+durch(A))]:[],M(N(-C/A||0)+'='+exp(B,'x')+(lös?lg(B):''))];
 /* Quotient als Dezimalzahl, wenn sie nach zwei Stellen abbricht, sonst als gekürzter Bruch */
 const quot=(z,n)=>{const v=z/n,g=(a,b)=>b?g(b,a%b):a,t=g(Math.abs(z),Math.abs(n));return Math.abs(v*100-Math.round(v*100))<1e-9?N(v||0):(v<0?'-':'')+'\\frac{'+Math.abs(z)/t+'}{'+Math.abs(n)/t+'}'};
 const WEG={
-  F08:({sol,ans,giv:{a,b,c,target}})=>({sol:[...c?[M(a+mul+exp(b,'x')+sign(c)+'='+N(target)+weg(c))]:[],mit(sol[0],durch(a)),ans===null?sol[1]:mit(sol[1],lg(b)),...sol.slice(2)]}),
+  F08:({sol,ans,giv:{a,b,c,target}})=>({sol:[...c?[M(a+mul+exp(b,'x')+sign(c)+'='+N(target)+weg(c))]:[],mit(sol[0],durch(a)),ans===null?sol[1]:mit(sol[1],lg(b)),...ans===null?[groesser(b)+' Das Ziel wird also nie erreicht.']:sol.slice(2)]}),
   F07:({sol,giv:{c,z}})=>({sol:[sol[0],mit(sol[1],durch(2)),M('x'+sign(c)+'='+z+weg(c)),sol[2]]}),
-  F09:({sol,ans,giv:{n,m,k,c,z},typ})=>({sol:[...nullZeilen(n,m,-n*(typ==='F10'&&c<0?(k%2?0:-(m**z)):m**z),ans!==null),sol[2]]}),
-  D05:({ans,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c).slice(0,-1),M(quot(-c,a)+'='+exp(b,'x')),'Eine Potenz mit positiver Basis ist immer positiv. '+(ans?'Es gibt also genau eine Nullstelle.':'Es gibt also keine Nullstelle.')]}),
+  F09:({sol,ans,giv:{n,m,k,c,z},typ})=>({sol:[...nullZeilen(n,m,-n*(typ==='F10'&&c<0?(k%2?0:-(m**z)):m**z),ans!==null),...sol.slice(2)]}),
+  D05:({ans,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c).slice(0,-1),M(quot(-c,a)+'='+exp(b,'x')),groesser(b)+(ans?' Auch '+M(quot(-c,a))+' ist größer als $0$. Es gibt also genau eine Nullstelle.':' Es gibt also keine Nullstelle.')]}),
   B09:({sol,giv:{a,n}})=>({sol:[mit(sol[0],durch(a)),mit(sol[1],wurzel(n)),...sol.slice(2)]}),
   B01:mitWurzel,
-  F12:({sol,l,giv:{m}})=>({sol:[mit(sol[0],durch(m**(l+1)+1)),mit(sol[1],lg(m)),sol[2]]}),
   H04:({sol,giv:{c}})=>({sol:[sol[0],mit(sol[0],weg(c)),...sol.slice(1)].slice(1)})
 };
 WEG.G07=WEG.F08;WEG.F10=WEG.F09;
-WEG.F14=({sol})=>({sol:[sol[0],mit(sol[1],lg(2)),...sol.slice(2)]});WEG.G10=WEG.F14;
 WEG.G04=({sol,l,tr,typ,giv:{k,n}})=>{
   const i=sol.findIndex(z=>z.startsWith('Bestimme den Exponenten')),B=/^\$(.+?)\^/.exec(sol[i-1])[1],d=/je (\d+) h/.exec(sol.join())[1];
   return {sol:sol.map((z,j)=>j===i-1?mit(z,strich('\\log_{'+B+'}')):j===i+1&&d!=='1'?mit(z,strich('\\cdot '+d)):z)};
@@ -267,7 +266,19 @@ const vorwaerts=l=>R=>{
     sol:[`So oft wird ${b>1?'verdoppelt':'halbiert'}: ${M('x='+T*n+':'+T+'='+n)}`,M(term(a,b)),powLine(a,b,n)+' mg',`Nach ${T*n} Stunden ${b>1?'wiegt die Kultur '+num(E)+' mg':'sind noch '+num(E)+' mg übrig'}.`]};
 };
 const MONO=b=>(b>1?M('b='+N(b))+' ist größer als $1$':M('b='+N(b))+' liegt zwischen $0$ und $1$')+', deshalb '+(b>1?'steigt ':'fällt ')+M(exp(b,'x'))+'.';
+/* Startwert zurückrechnen (Paul, 26.12.2026): Die Stufen unterscheiden sich nur in den Zahlen. [b, n, Schrittweite von a], erst Zunahme, dann Abnahme */
+const ZURUECK=[
+  ()=>[[[2,1,10],[1.5,1,10]],[[.5,1,10],[.8,1,10],[.9,1,10]]],
+  tr=>tr?[[[1.1,2,100],[1.2,2,100],[1.5,2,100]],[[.9,2,100],[.8,2,100],[.5,2,100]]]:[[[2,2,10],[2,3,10]],[[.5,2,20],[.5,3,40]]],
+  tr=>tr?[[1.04,1.07,1.08,1.12,1.15],[.96,.94,.93,.88,.85]].map(l=>l.flatMap(b=>[4,5,6].map(n=>[b,n,0]))):[[[1.5,2,4],[1.2,2,25],[1.1,2,100],[1.5,3,8]],[[.8,2,25],[.9,2,100],[.5,4,16]]]
+];
+const zurueck=l=>(R,tr,k)=>{
+  const [b,n,s]=R.pick(ZURUECK[l](tr)[k]),a=s?s*R.int(2,9):R.int(100,900),y=Math.round(a*b**n*10)/10,Y=N(y),p=exp(b,n);
+  return {q:`${b>1?'Die Algenmenge':'Die Menge eines Schadstoffs'} in einem Teich nimmt jeden Tag um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}. Nach ${n} ${n===1?'Tag':'Tagen'} sind es ${num(y)} Kilogramm. Wie viele Kilogramm waren es zu Beginn?${s?'':' Runde auf ganze Kilogramm.'}`,ans:a,giv:{a,b,c:0,n},
+    sol:[M('b=1'+sign(b-1)+'='+N(b)),...n>1?[M(Y+'=a'+mul+p+(s?'':strich(':'+p)))]:[],...s?[M(Y+'=a'+mul+N(b**n)+durch(b**n)),M(a+'=a')]:[calc('a=\\frac{'+Y+'}{'+p+'}',y/b**n)],`Zu Beginn waren es ${s?'':'rund '}${num(a)} kg.`]};
+};
 const NEU={
+  B08:[0,1,2].map(zurueck),
   F07:[
     R=>{const b=R.int(2,7),k=R.pick([1,1,2,3]),c=nz(R,5),x=R.int(k>1?1:-3,6),z=k*x+c,K=k===1?'x':k+'x';if(z<2||z>9)return null;
       return {q:'Löse die Gleichung.\n'+M(exp(b,K+sign(c))+'='+exp(b,z)),ans:x,giv:{a:1,b,c,n:x},
@@ -283,7 +294,7 @@ const NEU={
     (R,tr)=>{const {b,u,n}=tr?krumm(R):glatt(R);if(tr&&seltsam({b,u}))return null;const x=Math.log(u)/Math.log(b);
       return {q:M(term(n,b,-n*u))+'. Berechne die Nullstelle.'+(tr?' Runde auf zwei Nachkommastellen.':''),ans:tr?x:Math.round(x),giv:{a:n,b,c:-n*u,n:x},sol:[...nullZeilen(n,b,-n*u,true),...nachB(R,b,u,tr)]}},
     (R,tr)=>{const w=tr?krumm(R):R.f()<.5?glatt(R):(()=>{const b=R.int(2,5),z=R.int(1,b===2?5:b<4?4:2);return {b,u:b**z,n:R.int(2,6)}})(),{b,u,n}=w;if(tr&&seltsam(w))return null;
-      const x=Math.log(u)/Math.log(b),c=-n*u,d=n*R.int(1,5),ja=[`Für ${M('c='+N(c))}:`,...nullZeilen(n,b,c,true),...nachB(R,b,u,tr)],nein=[`Für ${M('c='+d)}:`,...nullZeilen(n,b,d,false),'Eine Potenz mit positiver Basis ist immer positiv. Für '+M('c='+d)+' gibt es also keine Nullstelle.'],zu=R.f()<.5,X=tr?x:Math.round(x);
+      const x=Math.log(u)/Math.log(b),c=-n*u,d=n*R.int(1,5),ja=[`Für ${M('c='+N(c))}:`,...nullZeilen(n,b,c,true),...nachB(R,b,u,tr)],nein=[`Für ${M('c='+d)}:`,...nullZeilen(n,b,d,false),groesser(b)+' Für '+M('c='+d)+' gibt es also keine Nullstelle.'],zu=R.f()<.5,X=tr?x:Math.round(x);
       return {q:M('f(x)='+N(n)+mul+exp(b,'x')+'+c')+'. Untersuche für '+M('c='+N(zu?c:d))+' und für '+M('c='+N(zu?d:c))+', ob die Funktion eine Nullstelle hat. Berechne sie, falls es sie gibt.'+(tr?' Runde auf zwei Nachkommastellen.':''),
         ans:zu?[X,null]:[null,X],giv:{a:n,b,c,d,n:x},sol:zu?[...ja,...nein]:[...nein,...ja]}}],
   D01:[
@@ -385,7 +396,7 @@ const series=(a,b,xs,c=0)=>xs.map(x=>round(a*b**x+c));
 const lead=a=>a===1?'':a===-1?'-':N(a)+mul;
 const powLine=(a,b,x,c=0)=>calc('f('+N(x)+')='+lead(a)+exp(b,N(x))+sign(c),a*b**x+c);
 /*@include themen/exponential/vertiefung.js*/
-const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({M,N,num,term,sign,lead,exp,point,calc,pct,mul});
+const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({M,N,num,term,sign,lead,exp,point,calc,pct,mul,strich,durch,weg,lg,groesser});
 function task(R,typ,l,tr,k){
   if(!erlaubt(byId[typ],l))throw RangeError("Substitution nur in Experte");
   if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
@@ -792,7 +803,7 @@ function makeSheet(s){
     }
     groups.push({typ,items});
   }
-  if(story)groups.push(...context(R,s.d,s.tr,s.choice===6).map(g=>s.previous?g:{...g,items:g.items.map(t=>t.typ==='G07'?{...t,...WEG.G07(t)}:t)}));
+  if(story)groups.push(...context(R,s.d,s.tr,s.choice===6).map(g=>s.previous?g:{...g,items:g.items.map(t=>t.typ==='G07'?{...t,...WEG.G07(t)}:t.typ==='B05'&&t.giv.b<1?{...t,sol:[t.sol[0],'Nein. '+groesser(t.giv.b)]}:t)}));
   TT.wechsel(groups,s.seed%2,['F02','F08']);
   const ids=R.shuffle(['T9','T10','T11','T12']);
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));

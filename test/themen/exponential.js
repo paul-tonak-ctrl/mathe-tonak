@@ -91,7 +91,6 @@ function check(t,render){
     case 'B05':eq(ans,f(t.context?4:n));break;
     case 'B06':eq(ans,t.context?giv.m===f(2):strict?f(n)>limit+1e-8:f(n)>=limit-1e-8);break;
     case 'B07':eq(ans,f(n)-f(giv.j));break;
-    case 'B08':eq(ans,+plain(q).match(/es \$([\d.]+)/)[1]/Math.pow(b,n));break;
     case 'B09':eq(ans,100*((+plain(q).match(/sind es \$([\d.]+)/)[1]/plain(q).match(/Beginn (\d+) mg/)[1])**(1/n)-1));break;
     case 'B10':{
       const m=plain(q).match(/In (\d+) h.*?\$([\d.]+)\$.*?für (\d+) h/);eq(ans,(+m[2])**(+m[3]/+m[1]));break;
@@ -129,6 +128,11 @@ function neu(t,render){
     if(render)for(const m of z.matchAll(/\$([^$]+)\$/g))katex.renderToString(m[1],{throwOnError:true,strict:'error'});
   }
   const fn=z=>{const m=/f\(x\)=(-?)(?:([\d.]+)\\cdot )?([\d.]+)\^\{x\}([+-][\d.]+)?/.exec(z);return {a:(m[1]?-1:1)*Number(m[2]||1),b:+m[3],c:Number(m[4]||0)}};
+  if(typ==='B08'){
+    const [,p,wie]=/um \$([\d.]+)\\,\\%\$ (zu|ab)\./.exec(q),n=+/Nach (\d) Tag/.exec(q)[1],y=+/sind es \$([\d.]+)\$ Kilogramm/.exec(q)[1],x=y/(1+(wie==='zu'?1:-1)*p/100)**n,rund=/Runde auf ganze Kilogramm\.$/.test(q);
+    if(rund){assert(l===2&&Math.abs(x-ans)<.35);eq(+/approx ([\d.]+)\$/.exec(s)[1],money(x))}else{eq(x,ans);assert(Number.isInteger(y));eq(+/=a\\cdot ([\d.]+)\\quad/.exec(s)[1],y/ans)}
+    assert.equal(n>1,l>0);return assert.equal(ende,'Zu Beginn waren es '+(rund?'rund ':'')+'$'+ans+'$ kg.');
+  }
   if(typ==='F07'){
     const [L,E]=q.split('\n').at(-1).slice(1,-1).split('=');striche(t);
     assert(Math.abs(rechne(L,ans)-rechne(E,ans))<1e-7*Math.max(1,rechne(E,ans)),q);assert(S.at(-1)==='$x='+ans+'$'||S.at(-1)==='$'+ans+'=x$');
@@ -194,18 +198,17 @@ function striche({typ,sol,ans}){
   assert(typ==='D05'||n>=(ans===null||typ==='F07'?1:2),typ+': Umformungsschritt fehlt');
 }
 /* Vorprüfung vom 24.12.2026: ganze Sätze, das Einsetzen und das Ergebnis stehen da. Nur aus dem gedruckten Text gelesen. */
-const SATZ={A03:/Der Bestand nimmt um .* (zu|ab)\.$/,A06:/Die Werte ändern sich (linear|exponentiell|weder linear noch exponentiell)\.$/,A09:/(zu|ab)genommen\.$/,B05:/^Nach .* sind es .* mg\.$/,B08:/^Zu Beginn waren es .* kg\.$/,
+const SATZ={A03:/Der Bestand nimmt um .* (zu|ab)\.$/,A06:/Die Werte ändern sich (linear|exponentiell|weder linear noch exponentiell)\.$/,A09:/(zu|ab)genommen\.$/,B05:/^Nach .* sind es .* mg\.$/,
   C05:/^(Nach|Zu Beginn).* (sind|ist) es .* m?g\.$/,G01:/^Die (Halbwerts|Verdopplungs)zeit beträgt .* Stunden?\.$/,G02:/^Nach .*(Stunden|Minuten) .*(übrig|mg)\.$/,G09:/^(Nach|Schon zu Beginn)/,G11:/^Nach \d Tagen wiegt Kultur [AB] mehr\.$/,D01:/^Die Funktion ist streng (steigend|fallend)\.$/,D04:/^Der Schnittpunkt mit der y-Achse ist \$S_y\(0\|/};
 function saetze(MT){
   let n=0;const sieger=new Set();
-  for(const id of [...Object.keys(SATZ),'A02','B02','B03','E02','E04','F02','G04','G05'])for(let l=0;l<3;l++)for(let i=0;i<120;i++){
+  for(const id of [...Object.keys(SATZ),'A02','B08','B02','B03','E02','E04','F02','G04','G05'])for(let l=0;l<3;l++)for(let i=0;i<120;i++){
     const t=MT.oneTask(id,l,i%4>1,i*31+7),S=t.sol.map(plain),s=S.join('\n'),q=plain(t.q);n++;
-    assert(!/Runde|Schritt/.test(q+s),id+': '+q+s);
+    assert(!/Runde (?!auf)|Schritt/.test(q+s),id+': '+q+s);
     if(t.neu)continue;                                      // eigene Prüfung in neu()
     if(SATZ[id])assert.match(S.at(-1),SATZ[id],id);
     if(id==='A06')assert.equal(/ (linear|exponentiell|weder)/.exec(S.at(-1))[1],['linear','exponentiell','weder'][t.ans]);
     if(id==='A09'){const p=+/([\d.]+)\\,/.exec(S.at(-1))[1];assert(Math.abs(p-Math.abs(t.ans))<=.0050001);assert(S[2].includes('-1='))}
-    if(id==='B08'){const [,y,p]=/\$([\d.]+)=a\\cdot ([\d.]+)\\quad/.exec(s);eq(y/p,t.ans);eq(+/es \$([\d.]+)/.exec(S.at(-1))[1],t.ans)}
     if(id==='B05')assert(S.at(-1).includes('$'+money(t.ans)+'$ mg'));
     if(id==='C05'){const [x,y]=t.ans;assert(S[0].includes('('+x+'|'+y+')')&&S[1].includes('$'+y+'$')&&(x===0?S[1].startsWith('Zu Beginn'):S[1].startsWith('Nach '+x+' ')))}
     if(id==='G01'){eq(+/\$(\d+)\$ Stunden?\.$/.exec(S.at(-1))[1],t.ans);const [u,v]=[/Bestand \$([\d.]+)/,/davon ist \$([\d.]+)/].map(r=>+r.exec(s)[1]);eq(v/u,S[1].startsWith('Die Hälfte')?.5:2)}
@@ -221,8 +224,34 @@ function saetze(MT){
   assert.equal(sieger.size,6,'G11: beide Kulturen müssen in jeder Stufe gewinnen können');
   return n;
 }
+/* Pauls Hinweise vom 26.12.2026: Standard und Experte unterscheiden sich in den Zahlen, jede Umformung steht da, 4^x > 0 als einzige Begründung, keine Pfeile */
+function hinweise(MT){
+  let n=0;
+  for(const tr of [false,true]){
+    const [st,ex]=[1,2].map(l=>new Set(Array.from({length:200},(_,i)=>{const {b,n}=MT.oneTask('B08',l,tr,i).giv;return b+'^'+n})));
+    assert([...st].every(p=>!ex.has(p)),'B08: Standard und Experte mit denselben Zahlen');n++;
+  }
+  const L=b=>z=>Math.log(z)/Math.log(b),wert=(w,x,y)=>Function('x','y','L','return '+w.replace(/\\left|\\right/g,'').replace(/\^\{([^{}]*)\}/g,'**($1)').replace(/\\log_\{([\d.]+)\}/g,'L($1)').replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'(($1)/($2))').replace(/\\cdot /g,'*'))(x,y,L);
+  for(const typ of ['F12','F14','G10','H01'])for(let l=0;l<3;l++)for(let i=0;i<60;i++){
+    const t=MT.oneTask(typ,l,!!(i%2),i*7919+1),{a,b,c}=t.giv;let x=typ==='H01'?1.3:[].concat(t.ans)[0],y=typ==='H01'?a*b**x+(l?c:0):0,striche=0;n++;
+    for(const z of t.sol.map(plain)){
+      if(/^Vertausche/.test(z))[x,y]=[y,x];if(/\\quad \|/.test(z))striche++;
+      for(const [,f] of z.matchAll(/\$([^$]+)\$/g)){const g=f.replace(/\\quad.*/,'').replace(/^f\^\{-1\}\(x\)/,'y');if(!/=/.test(g)||/[fg]\(/.test(g))continue;const v=g.split('=').map(w=>wert(w,x,y));assert(v.every(u=>Math.abs(u-v[0])<1e-6*Math.max(1,Math.abs(v[0]))),typ+': '+z)}
+    }
+    assert(striche>=(typ==='H01'&&l?3:2),typ+': Umformungsschritt fehlt');
+    if(typ==='F12')for(const w of ['Zerlege','Setze das ein','in beiden Summanden','Klammere'])assert(t.sol.some(z=>z.includes(w)),w);
+  }
+  for(const t of MT.types)for(let l=t.nurExperte?2:0;l<3;l++)for(let i=0;i<40;i++){
+    const x=MT.oneTask(t.id,l,!!(i%2),i*31+7),s=x.sol.join('\n');n++;
+    assert(!/→|⇒|Rightarrow|immer positiv|nie null/.test(s),t.id+': '+s);
+    if(['D05','F08','F10','G07'].includes(t.id)&&(x.ans===null||x.ans===false))assert(/\^\{x\}>0\$ für jedes \$x\$\./.test(x.sol.at(-1)),t.id);
+    if(t.id==='G06'&&x.giv.tr)assert.match(x.sol.at(-1),/^Die M(enge|asse) nimmt pro Stunde um rund .* (zu|ab)\.$/);
+  }
+  for(const id of ['H01','H02','H03'])assert(!MT.byId[id].kern&&!MT.UEBERSICHT.includes(id),id+' ist Zusatz');
+  return n;
+}
 module.exports=function(){
-  let count=saetze(MT),bad=0;
+  let count=saetze(MT)+hinweise(MT),bad=0;
   for(const typ of ['F07','F08','F09','F10','G07','D05'])for(let l=0;l<3;l++)for(let i=0;i<150;i++){
     const t=MT.oneTask(typ,l,!!(i%2),i*7919+1);if(t.neu)continue;count++;try{striche(t)}catch(e){if(++bad<=4)console.error(t.sol,t.ans,e.message)}
   }

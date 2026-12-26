@@ -1,5 +1,5 @@
 // Exakte Potenzen bei Blättern ohne Rechner. Bei Messwerten erst am Schluss runden.
-function neueAufgaben({M,N,num,term,sign,lead,exp,point,calc,pct,mul}){
+function neueAufgaben({M,N,num,term,sign,lead,exp,point,calc,pct,mul,strich,durch,weg,lg,groesser}){
 return function vertiefung(R,typ,l,tr){
   const {int,pick}=R, n=int(2,15+l), k=int(1,3+l);
   const a=8*n,b=pick([[2,.5],[1.5,2,.5],[.5,1.25,1.5,2]][l]), c=R.sign()*k;
@@ -42,10 +42,13 @@ return function vertiefung(R,typ,l,tr){
         'f exponentiell, g Potenzfunktion.',M('f('+x+')='+v),M('g('+x+')='+y),M('f('+x+')'+(v===y?'=':v>y?'>':'<')+'g('+x+')'));
     }
     case 'C11':{
-      const anti=c>0,X=[1,2,3,4],u=24*n*j,Y=X.map(x=>anti?u/x:u*2**(1-x));
-      return table(out('Nehmen die Werte in der Tabelle exponentiell oder antiproportional ab? Begründe.',anti,
-        anti?'Produkte aus x und y:':'Quotienten aufeinanderfolgender Werte:',anti?X.map((x,i)=>x+' · '+Y[i]+' = '+u).join('\n'):'Alle drei Quotienten sind 0,5.',
-        anti?'Antiproportional.':'Exponentiell.'),X,Y);
+      /* Basis: linear oder exponentiell, „antiproportional“ erst ab Standard (Paul, 26.12.2026). ans: true, wenn die Abnahme nicht exponentiell ist */
+      const nicht=c>0,X=l?[1,2,3,4]:[0,1,2,3],u=l?24*n*j:8*n,Y=X.map((x,i)=>!nicht?u/2**i:l?u/x:2*n*(4+k-x));
+      const Q=Y.slice(1).map((y,i)=>calc(ratio(y,Y[i]),y/Y[i])),und=a=>a.slice(0,-1).join(', ')+' und '+a.at(-1),D='Differenzen: '+und(Y.slice(1).map((y,i)=>num(y-Y[i])));
+      return table(out('Nehmen die $y$-Werte in der Wertetabelle '+(l?'exponentiell oder antiproportional':'linear oder exponentiell')+' ab? Begründe.',nicht,
+        ...l?[]:[D+(nicht?'':'. Sie sind verschieden.')],...nicht&&!l?[]:['Quotienten:',...Q],
+        ...nicht&&l?['Die Quotienten sind verschieden. Berechne $x\\cdot y$:',...X.map((x,i)=>M(x+mul+Y[i]+'='+u))]:[],
+        !nicht?'Die Quotienten sind gleich. Die Werte nehmen exponentiell ab.':l?'Die Produkte sind gleich. Die Werte nehmen antiproportional ab.':'Die Differenzen sind gleich. Die Werte nehmen linear ab.'),X,Y);
     }
     case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':{
       const B=typ==='D09'?m:typ==='D08'&&b>1?2:b, original=M(term(n,B)), shift=typ==='D08'?Math.sign(c)*j:0;
@@ -73,29 +76,36 @@ return function vertiefung(R,typ,l,tr){
     case 'F07':return out('Löse durch Basisangleichung.\n'+M(power(m*m,'x'+sign(c))+'='+power(m,2*z)),z-c,M(power(m,'2(x'+sign(c)+')')+'='+power(m,2*z)),M('2(x'+sign(c)+')='+2*z),M('x='+N(z-c)));
     case 'F09':case 'F10':{
       const target=typ==='F10'&&c<0?(k%2?0:-u):u;
-      return out((typ==='F10'?'Prüfe, ob eine Nullstelle existiert.':'Berechne die Nullstelle.')+'\n'+M(term(n,m,-n*target)),target>0?z:null,M('0='+lead(n)+power(m,'x')+sign(-n*target)),M(power(m,'x')+'='+N(target)),target>0?M('x='+log(m,u)+'='+z):'Keine, die Potenz ist immer positiv.');
+      return out(M(term(n,m,-n*target))+'. '+(typ==='F10'?'Prüfe, ob die Funktion eine Nullstelle hat. Berechne sie, falls es sie gibt.':'Berechne die Nullstelle.'),target>0?z:null,M('0='+lead(n)+power(m,'x')+sign(-n*target)),M(power(m,'x')+'='+N(target)),...target>0?[M('x='+log(m,u)+'='+z),...typ==='F10'?['Es gibt genau eine Nullstelle.']:[]]:[groesser(m)+' Es gibt also keine Nullstelle.']);
     }
     case 'F11':{
       const div=l===1||l===2&&c<0;
       const s=div&&c===j?-c:c;   // gleiche Exponenten ergäben nur die Zahl 1
       return out('Vereinfache zu einer Potenz.\n'+M(power(m,'x'+sign(s))+(div?' : ':mul)+power(m,'x+'+j)),div?[0,s-j]:[2,s+j],M('x'+sign(s)+(div?'-':'+')+'(x+'+j+')='+ (div?N(s-j):'2x'+sign(s+j))),M(power(m,div?s-j:'2x'+sign(s+j))));
     }
-    case 'F12':return out('Löse durch Ausklammern.\n'+M(power(m,'x+'+j)+'+'+power(m,'x')+'='+(w+1)*u),z,M(power(m,'x')+'('+w+'+1)='+(w+1)*u),M(power(m,'x')+'='+u),M('x='+z));
+    case 'F12':return out('Löse durch Ausklammern.\n'+M(power(m,'x+'+j)+'+'+power(m,'x')+'='+(w+1)*u),z,
+      'Zerlege die größere Potenz:\n'+M(power(m,'x+'+j)+'='+power(m,'x')+mul+power(m,j)+'='+power(m,'x')+mul+w),
+      'Setze das ein:\n'+M(power(m,'x')+mul+w+'+'+power(m,'x')+'='+(w+1)*u),
+      'Jetzt steckt '+M(power(m,'x'))+' in beiden Summanden:\n'+M(power(m,'x')+mul+w+'+'+power(m,'x')+mul+'1='+(w+1)*u),
+      'Klammere '+M(power(m,'x'))+' aus:\n'+M(power(m,'x')+mul+'('+w+'+1)='+(w+1)*u),
+      M(power(m,'x')+mul+(w+1)+'='+(w+1)*u+durch(w+1)),M(power(m,'x')+'='+u+lg(m)),M('x='+log(m,u)+'='+z)+', denn '+M(p+'='+u)+'.');
     case 'F13':{
       const v=l===2&&c<0?-1:1,mid=(u+v)/2;
-      return out('Löse durch Substitution.\n'+M('0='+power(m,'2x')+sign(-u-v)+mul+power(m,'x')+sign(u*v)),v>0?[z,0]:[z],M('u='+power(m,'x')+'>0'),M('0=u^2'+sign(-u-v).replace(/^-1$/,'-')+'u'+sign(u*v)),...[['+',u],['-',v]].map(([o,w],i)=>M('u_'+(i+1)+'='+N(mid)+o+'\\sqrt{'+N(mid*mid-u*v)+'}='+w)),M(power(m,'x')+'='+u+'\\Rightarrow x_1='+z),v>0?M(power(m,'x')+'=1\\Rightarrow x_2=0'):'Der negative Wert entfällt.');
+      return out('Löse durch Substitution.\n'+M('0='+power(m,'2x')+sign(-u-v)+mul+power(m,'x')+sign(u*v)),v>0?[z,0]:[z],M('u='+power(m,'x')),M('0=u^2'+sign(-u-v).replace(/^-1$/,'-')+'u'+sign(u*v)),...[['+',u],['-',v]].map(([o,w],i)=>M('u_'+(i+1)+'='+N(mid)+o+'\\sqrt{'+N(mid*mid-u*v)+'}='+w)),'Setze für $u$ wieder '+M(power(m,'x'))+' ein:',M(power(m,'x')+'='+u+lg(m)),M('x_1='+z),...v>0?[M(power(m,'x')+'=1'+lg(m)),M('x_2=0')]:[groesser(m)+' Deshalb hat '+M(power(m,'x')+'=-1')+' keine Lösung.']);
     }
     case 'F14':case 'G10':{
       const t=typ==='G10',B=l===2?1.5:2,D=B*2,T=n*2**z;
-      return out(t?'Zwei Bestände werden nach '+M('x')+' Tagen durch diese Funktionen beschrieben:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'.\nNach wie vielen Tagen sind sie gleich groß? Wie groß sind sie dann?':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,M('('+ratio(D,B)+')^x='+ratio(T,n)),M('2^x='+2**z),M('x='+log(2,2**z)+'='+z),...t?[M('f('+z+')='+n+mul+power(D,z)+'='+N(n*D**z)),'Nach '+z+(z===1?' Tag':' Tagen')+' sind beide Bestände gleich groß.']:[]);
+      return out(t?'Zwei Bestände werden nach '+M('x')+' Tagen durch diese Funktionen beschrieben:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'.\nNach wie vielen Tagen sind sie gleich groß? Wie groß sind sie dann?':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,
+        ...t?[M('f(x)=g(x)')]:[],M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x')+durch(n)),M(power(D,'x')+'='+2**z+mul+power(B,'x')+strich(':'+power(B,'x'))),M('\\frac{'+power(D,'x')+'}{'+power(B,'x')+'}='+2**z),M('\\left('+ratio(D,B)+'\\right)^{x}='+2**z),M(power(2,'x')+'='+2**z+lg(2)),M('x='+log(2,2**z)+'='+z),...t?[M('f('+z+')='+n+mul+power(D,z)+'='+N(n*D**z)),'Nach '+z+(z===1?' Tag':' Tagen')+' sind beide Bestände gleich groß.']:[]);
     }
     case 'G03':case 'G06':{
       const B=c>0?2:.5,T=typ==='G06'?period:n,rate=100*(B**(1/T)-1);
       const stoff=B<1,q=stoff?'Die Halbwertszeit eines Stoffs beträgt '+T+' h. ':'Die Verdopplungszeit einer Bakterienkultur beträgt '+T+' h. ';
       if(typ==='G03')return out(q+'Zu Beginn sind es '+A+' mg. Stelle die Funktionsgleichung für die Menge nach '+M('x')+' Stunden auf. Berechne dann die Menge nach '+j*T+' Stunden.',[A,T,B,A*B**j],M('f(x)='+A+mul+power(B,'x/'+T)),M('f('+j*T+')='+A+mul+power(B,j)+'='+N(A*B**j))+' mg');
       const w='\\sqrt'+(T===2?'':'['+T+']')+'{'+N(B)+'}',b1=B**(1/T),g=v=>N(Math.round(v*1e4)/1e4);
-      if(!tr)return out(q+'Mit welchem Wachstumsfaktor '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Schreibe ihn als Wurzel.',rate,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w));
-      return out(q+'Um wie viel Prozent '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Runde auf zwei Nachkommastellen.',rate,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w+'\\approx '+g(b1)),M(g(b1)+'-1='+g(b1-1)),(stoff?'Die Menge nimmt':'Die Kultur wächst')+' pro Stunde um rund '+pct(Math.round(Math.abs(rate)*100)/100)+(stoff?' ab.':'.'));
+      const vor=(stoff?'Nach '+T+' h ist noch die Hälfte da. ':'Nach '+T+' h ist doppelt so viel da. ')+'Der Wachstumsfaktor für '+T+' h ist also '+num(B)+':';
+      if(!tr)return out(q+'Mit welchem Wachstumsfaktor '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Schreibe ihn als Wurzel.',rate,vor,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w),'Das ist der Wachstumsfaktor für eine Stunde.');
+      return out(q+'Um wie viel Prozent '+(stoff?'nimmt die Menge pro Stunde ab':'nimmt ihre Masse pro Stunde zu')+'? Runde auf zwei Nachkommastellen.',rate,vor,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w+'\\approx '+g(b1)),M(g(b1)+'-1='+g(b1-1)),(stoff?'Die Menge':'Die Masse')+' nimmt pro Stunde um rund '+pct(Math.round(Math.abs(rate)*100)/100)+(stoff?' ab.':' zu.'));
     }
     case 'G04':case 'G05':{
       const up=typ==='G04',target=up?2:.5,dauer=tr?k:n;
@@ -132,13 +142,16 @@ return function vertiefung(R,typ,l,tr){
       return grid(out('Lies alle Schnittpunkte ab und prüfe sie.\n'+M(term(1,B,C))+'\n'+M('g(x)='+(t<0?'-':'')+(x===1?'':ratio(2**x-1,x))+'x'+sign(1+C)),[[0,1+C],[t,2**x+C]],M('f(0)=g(0)='+(1+C)),M('f('+t+')=g('+t+')='+(2**x+C)),point(0,1+C,'S_1')+', '+point(t,2**x+C,'S_2')),[['exp',1,B,C],['line',slope,1+C]],[[0,1+C],[t,2**x+C]],{maxY:14});
     }
     case 'H01':case 'H03':{
+      const L=(v,C)=>'\\log_{'+N(b)+'}\\left(\\frac{'+v+sign(-C)+'}{'+a+'}\\right)';
+      const umkehr=(a,b,C)=>['Schreibe $y$ statt $f(x)$ und löse nach $x$ auf:',M('y='+lead(a)+power(b,'x')+sign(C)+(C?weg(C):durch(a))),...C?[M('y'+sign(-C)+'='+lead(a)+power(b,'x')+durch(a))]:[],
+        M('\\frac{y'+sign(-C)+'}{'+a+'}='+power(b,'x')+lg(b)),M(L('y',C)+'=x'),'Vertausche $x$ und $y$:',M('y='+L('x',C)),'Die Umkehrfunktion ist '+M('f^{-1}(x)='+L('x',C))+'.','Die Klammer des Logarithmus muss positiv sein: '+M('\\frac{x'+sign(-C)+'}{'+a+'}>0')+'. Der Definitionsbereich ist also '+M('x>'+C)+'.'];
       const C=l?c:0;
-      if(typ==='H03')return out('Nenne Definitionsmenge, Wertemenge und Monotonie der Umkehrfunktion.\n'+M(term(a,b,C)),[C,b>1],'Ursprüngliche Werte: alle Zahlen größer als '+num(C)+'.',M('D=('+C+';\\infty),\\ W=\\mathbb R'),b>1?'Streng steigend.':'Streng fallend.');
-      return out('Bestimme die Umkehrfunktion und ihren Definitionsbereich.\n'+M(term(a,b,C)),[a,b,C],M('x='+lead(a)+power(b,'y')+sign(C)),M(power(b,'y')+'=\\frac{x'+sign(-C)+'}{'+a+'}'),M('f^{-1}(x)=\\log_{'+N(b)+'}(\\frac{x'+sign(-C)+'}{'+a+'})'),M('x>'+C));
+      if(typ==='H03')return out('Nenne Definitionsmenge, Wertemenge und Monotonie der Umkehrfunktion.\n'+M(term(a,b,C)),[C,b>1],M('f')+' hat als Funktionswerte alle Zahlen größer als '+num(C)+'. Sie sind die Definitionsmenge der Umkehrfunktion: '+M('D=('+C+';\\infty)'),'In '+M('f')+' darfst du alle reellen Zahlen einsetzen. Sie sind die Wertemenge der Umkehrfunktion: '+M('W=\\mathbb R'),M('f')+' ist streng '+(b>1?'steigend':'fallend')+', also ist auch die Umkehrfunktion streng '+(b>1?'steigend.':'fallend.'));
+      return out('Bestimme die Umkehrfunktion und ihren Definitionsbereich.\n'+M(term(a,b,C)),[a,b,C],...umkehr(a,b,C));
     }
     case 'H02':{
       const B=c>0?2:.5,C=int(-2,1),A=pick(l===2?[.5,.75,1,1.25]:[.5,1,1.25]),pts=[-1,0,1].map(x=>[A*B**x+C,x]);
-      return grid(out('Zeichne den Umkehrgraphen zu '+M(term(A,B,C))+'.',pts,'Vertausche die Koordinaten:',...pts.map(([y,x])=>point(x,y)+' → '+point(y,x)),'Asymptote '+M('x='+C)),[['exp',A,B,C],['log',A,B,C]],pts,{inverse:true});
+      return grid(out('Zeichne den Umkehrgraphen zu '+M(term(A,B,C))+'.',pts,'Vertausche bei jedem Punkt die Koordinaten:',...pts.map(([y,x])=>'Aus '+point(x,y)+' wird '+point(y,x)+'.'),'Die Asymptote ist jetzt senkrecht: '+M('x='+C)),[['exp',A,B,C],['log',A,B,C]],pts,{inverse:true});
     }
     case 'H04':return out('Löse '+M('\\log_{'+m+'}(x'+sign(c)+')='+z)+'.',u-c,M('x'+sign(c)+'='+p),M('x='+N(u-c)),'Probe: Argument '+M(u+'>0')+'.');
     case 'I01':{

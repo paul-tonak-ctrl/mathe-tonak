@@ -456,7 +456,11 @@ function check(t,quad){
     case 'C01':return eq(v,b);
     case 'C09':return table.xs.forEach((x,i)=>eq(v[0]*v[1]**x,table.ys[i]));
     case 'C10':return eq(v,[m**giv.x,giv.x**m]);
-    case 'C11':return eq(v,table.ys.every((y,i)=>y*table.xs[i]===table.ys[0]));
+    case 'C11':{   // Basis: linear oder exponentiell, erst ab Standard antiproportional (Paul, 26.12.2026)
+      const y=table.ys,gleich=f=>y.slice(1).every((w,i)=>Math.abs(f(w,y[i])-f(y[1],y[0]))<1e-9),e=gleich((p,r)=>p/r);assert(y.every((w,i)=>w>0&&(!i||w<y[i-1])));
+      assert.equal(/antiproportional/.test(q),l>0);assert.equal(l?y.every((w,i)=>w*table.xs[i]===y[0]):gleich((p,r)=>p-r),!e);
+      assert(sol.at(-1).endsWith((e?'exponentiell':l?'antiproportional':'linear')+' ab.'));return eq(v,!e);
+    }
     case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':return [-1,0,1].forEach(x=>eq(v[0]*v[1]**x+v[2],({D06:(c===1?2:c)*n*b**x,D07:n*b**x+c,D08:n*(b>1?2:b)**(x+Math.sign(c)*j),D09:n*m**(-x),D10:n*b**((j+1)*x)})[typ]));
     case 'D12':return eq(v,F(j+k+1)/F(1));
     case 'E03':return eq(a*v**j,F(j));
