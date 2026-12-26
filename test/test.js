@@ -1,5 +1,6 @@
 // Prüft alle Themen (test/themen/<slug>.js), das Themenverzeichnis und die Blattnummern mit Themen-Kennung.
-// Aufruf: node test/test.js   (muss 0 Fehler melden, bevor gepusht wird)
+// Aufruf: node test/test.js                      alles, vier Teile gleichzeitig (muss 0 Fehler melden, bevor gepusht wird)
+//         node test/test.js kurven shared/bild   nur diese Teile: <slug>, shared/<datei> oder verzeichnis
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
@@ -10,6 +11,30 @@ const MTC = require('../src/shared/core.js');
 
 let bad = 0, count = 0;
 const fail = msg => { console.log('FEHLER', msg); bad++; };
+
+const TEILE = ['verzeichnis', ...fs.readdirSync(path.join(__dirname, 'shared')).map(f => 'shared/' + f.replace(/\.js$/, '')), ...THEMEN.alle().filter(t => t.fertig).map(t => t.slug)];
+const nur = process.argv.slice(2), dran = teil => nur.includes(teil);
+for (const teil of nur) if (!TEILE.includes(teil)) { console.log(`Teil „${teil}“ gibt es nicht. Möglich: ${TEILE.join(', ')}`); process.exit(1); }
+
+/* Ohne Angabe: jeder Teil als eigener Prozess, die langen zuerst */
+if (!nur.length) {
+  const LANG = ['exponential', 'shared/eintippen', 'funktionen', 'quadratische-funktionen', 'shared/quadratische-antworten', 'shared/lgs-antworten'];
+  const offen = [...TEILE].sort((a, b) => (LANG.indexOf(a) + 1 || 99) - (LANG.indexOf(b) + 1 || 99));
+  const los = () => new Promise(fertig => {
+    const teil = offen.shift(); if (!teil) return fertig();
+    const start = Date.now();
+    require('child_process').execFile(process.execPath, [__filename, teil], { maxBuffer: 1e8 }, (err, out, stderr) => {
+      const m = /Gesamt: (\d+) Prüfungen, (\d+) Fehler/.exec(out);
+      console.log(out.replace(/^Gesamt:.*\n?/m, '').trim() + ` (${Math.round((Date.now() - start) / 1000)} s)`);
+      if (m) { count += +m[1]; bad += +m[2]; } else fail(`Teil „${teil}“ ist abgebrochen\n${stderr}`);
+      los().then(fertig);
+    });
+  });
+  Promise.all([1, 2, 3, 4].map(los)).then(() => { console.log(`Gesamt: ${count} Prüfungen, ${bad} Fehler`); process.exit(bad ? 1 : 0); });
+  return;
+}
+
+if (dran('verzeichnis')) {
 
 /* Themenverzeichnis: Kennungen eindeutig, fertige Themen haben Seite, Generator und Test */
 const ids = new Set(), slugs = new Set();
@@ -42,9 +67,12 @@ for (const s of ['', '12345', '123-45', 'abc', '123456789', 'b482193', '1bb-4821
 if (MTC.fmtNr(1, '000123') !== '1-000123' || MTC.fmtNr(1, '000123', 1) !== '1-000123' || MTC.fmtNr(1, '000123', 2) !== '1b-000123') fail('fmtNr');
 for (const v of [1, 2, 3, 26]) { count++; const p = MTC.parseNr(MTC.fmtNr(7, '123456', v)); if (!p || p.ver !== v) fail(`Version ${v} hin und zurück`); }
 if (MTC.themaUrl('../../', MTC.thema(1), '1-000123') !== '../../10/gleichungen/?nr=1-000123') fail('themaUrl');
+console.log('Themenverzeichnis und Blattnummern geprüft');
+}
 
 /* Gemeinsame Bausteine */
 for (const f of fs.readdirSync(path.join(__dirname, 'shared'))) {
+  if (!dran('shared/' + f.replace(/\.js$/, ''))) continue;
   const r = require(`./shared/${f}`)();
   console.log(`${r.name}: ${r.count} Prüfungen, ${r.bad} Fehler`);
   count += r.count; bad += r.bad;
@@ -52,7 +80,7 @@ for (const f of fs.readdirSync(path.join(__dirname, 'shared'))) {
 
 /* Jedes fertige Thema mit seinem eigenen Test */
 for (const t of THEMEN.alle()) {
-  if (!t.fertig) continue;
+  if (!t.fertig || !dran(t.slug)) continue;
   const r = require(`./themen/${t.slug}.js`)();
   console.log(`${r.name}: ${r.count} Aufgaben geprüft, ${r.bad} Fehler`);
   count += r.count; bad += r.bad;
@@ -62,7 +90,7 @@ for (const t of THEMEN.alle()) {
    Stichprobe: jede 997. Nummer, Fingerabdruck des ganzen Blatts (Aufgaben, Lösungen, Grundlagen). */
 const snapDir = path.join(__dirname, 'snapshots');
 for (const t of THEMEN.alle()) {
-  if (!t.fertig) continue;
+  if (!t.fertig || !dran(t.slug)) continue;
   const MT = require(`../src/themen/${t.slug}/gen.js`);
   const print = code => crypto.createHash('sha1').update(JSON.stringify(MT.makeSheet(MT.decode(code)))).digest('hex').slice(0, 12);
   const now = {};
