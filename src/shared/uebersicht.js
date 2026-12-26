@@ -12,8 +12,8 @@ const zufall=()=>Math.floor(Math.random()*1e6);
 const frage=q=>q.split('\n').map(z=>/^\$[^$]*\$\.?$/.test(z)?`<span class="ff">${KM(z.replace(/\.$/,''))}</span>`:`<span class="fz">${KM(z)}</span>`).join('');
 const UE=typeof ueQuelle==='function'?ueQuelle():{
   bereich:b=>MT.blocks[b],typ:id=>MT.byId[id],liste:MT.UEBERSICHT,folge:MT.REIHENFOLGE,max:MT.MAXWAHL,
-  /* eine Aufgabe zum Einschätzen: HTML der Aufgabe und des Bilds, Lösung, danach(element) */
-  aufgabe:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {frage:typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t)),bild:t.graph&&(t.graph.mode==='draw'||t.graph.blank)?'':helpFig(t,false),      // leeres Koordinatensystem zum Zeichnen: hier nicht nötig
+  /* eine Aufgabe zum Einschätzen: HTML der Aufgabe und des Bilds, Lösung, danach(element). alles: auch leere Koordinatensysteme zeigen („Heute üben“) */
+  aufgabe:(id,seed,alles)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {frage:typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t)),bild:!alles&&t.graph&&(t.graph.mode==='draw'||t.graph.blank)?'':helpFig(t,false),      // leeres Koordinatensystem zum Zeichnen: hier nicht nötig
     loesung:()=>helpFig(t,true)+'<div class="sol">'+solHTML(t.sol)+'</div>',danach:o=>{if(!skizzeZu(t,true))bind(t,o)}}}
 };
 /* Übungsblatt nur mit diesem Aufgabentyp */

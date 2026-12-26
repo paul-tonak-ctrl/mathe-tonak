@@ -447,6 +447,7 @@ const LEB={L1:1,L2:1,L3:1,L10:1,L11:1,L4:2,L5:2,L9p:2,L9n:2,L6:3,L7:3,L8:3,Q1:4,
 const LEI={typen:MT.TYPES.map(t=>({id:t.id,name:t.name,block:LEB[t.id]||6})),uebersicht:['L1','L2','L3','L4','L5','L9p','L6','L7','L8','Q1','Q3','Q4','Q6','Q7','Q9'],ohneBild:['L2','Q3'],
   bereiche:{1:'Geraden beschreiben und zeichnen',2:'Geradengleichungen aufstellen',3:'Nullstelle und Schnittpunkt',4:'Parabeln beschreiben und zeichnen',5:'Mit Parabeln rechnen',6:'Graphen und Tabellen verstehen',7:'Sachaufgaben'},
   gibt:(id,d)=>MT.gibt(id,d),
+  hilfe:x=>{const v=helpView(x);return {...v,head:v.head.replace(/<b>[a-d]\)<\/b> /,'')}},      // Sachaufgaben stehen hier mit nur einer Teilaufgabe da
   muster:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);t.kind=t.kind||TY(id).kind;return {t}},
   blatt:id=>{st.ty=MT.TIDX[id]+1;st.art=artOf(st.ty);st.sp=st.ty>ALT?3:st.sp===3?0:st.sp;st.c=id==='L17'||id==='L23'?2:1;st.seed=zufallNr()}};
 /*@include shared/leiste.js*/

@@ -237,7 +237,7 @@ function helpView(x){
 }
 MTH.init({fit,KM,view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 /* Leiste, Merkliste und Übersicht: je Bereich die wichtigsten Aufgaben zum Einschätzen */
-const LEI={uebersicht:['LF12','LF15','LF18','LF20','LF25','LF29','LF37','LF31','LF39','LF41','LF45','LF47','LF55','LF57','LF59','LF63','LF64','LF74']};
+const LEI={uebersicht:['LF12','LF15','LF18','LF20','LF25','LF29','LF37','LF31','LF39','LF41','LF45','LF47','LF55','LF57','LF59','LF63','LF64','LF74'],leer:({t})=>t.tab||t.graph?MTH.figHTML(picture(t,false)):''};
 /*@include shared/leiste.js*/
 /*@include shared/blatt-oeffnen.js*/
 wegStart(AUF);

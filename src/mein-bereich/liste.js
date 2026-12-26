@@ -2,7 +2,7 @@
 let neu = 0, sicher = false;
 const verweis = (typen, st, text, cls) => `<a ${cls ? `class="${cls}"` : ''} href="${adresse(H[T[typen[0]].t], MTX.nummer(V, typen, st, Math.random()))}" data-n="${typen.join(' ')}" data-d="${st}"${online ? '' : ' target="_blank" rel="noopener"'}>${text}</a>`;
 function zeigListe() {
-  const A = H.map((th, n) => ({ th, n, l: lesen(th).map(x => ({ i: nrVon.get(n + ' ' + x[0]), d: x[1], w: x[2] })).filter(x => x.i !== undefined && T[x.i].n[x.d] !== null) }));
+  const A = H.map((th, n) => ({ th, n, l: gemerkt(th, n) }));
   const ueben = A.map(a => ({ ...a, l: a.l.filter(x => x.w === 0) })).filter(a => a.l.length), kann = A.flatMap(a => a.l.filter(x => x.w === 1)), nie = A.flatMap(a => a.l.filter(x => x.w === 2)).length, n = ueben.reduce((s, a) => s + a.l.length, 0);
   let h = neu ? `<p class="neuda" role="status">${neu === 1 ? 'Ein Aufgabentyp ist' : neu + ' Aufgabentypen sind'} dazugekommen.</p>` : '';
   if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="%BASE%klassenarbeit/">Scanne ein Arbeitsblatt ein</a>' : 'Scanne ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;

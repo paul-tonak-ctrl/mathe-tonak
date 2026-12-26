@@ -23,6 +23,8 @@
 .ue-a .mk-z{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ue-a details{margin-top:8px}.ue-a summary{cursor:pointer;width:fit-content;padding:4px 0;font-size:15px;color:light-dark(var(--ak),#a9c9f2)}.ue-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .ue-a .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ue-a .fig svg{display:block;width:100%!important;height:auto!important}.ue-a .fig table.wt{width:100%!important}
 .ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:8px}.mk-b .mk-g+p{margin-top:6px}
+/* „Heute üben“: nur die eine Aufgabe (shared/heute-aufgabe.js) */
+.heute .weg.fest,.heute .wrap{display:none}.he{margin:8px auto 40px;width:calc(100% - 2*max(4vw,16px))}.he .ue-a{border:0;margin:0;padding:0}.he .ue-a .fig{max-width:440px}.he h3:focus{outline:none}.he-x{margin-top:22px!important}.he-x a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 @media print{.mk,.mk-l{display:none!important}}
 /* „in Arbeit“ in der Leiste Testen, wie auf den Reitern */
 .ia{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);vertical-align:middle}

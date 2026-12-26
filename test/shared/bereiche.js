@@ -59,7 +59,7 @@ module.exports = () => {
   for (const p of ['start', 'klassenarbeit', 'mein-bereich', 'animationen', 'eltern']) {
     const h = lies(p + '/index.html'), nav = /<nav class="reiter"[^>]*>(.*?)<\/nav>/.exec(h);
     ok(nav && [...nav[1].matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]).join('|') === 'Übungsblätter|Klassenarbeit|Mein Bereich', p + ': Reiter'); ok(p === 'eltern' || /eltern\/">Für Eltern/.test(h), p + ': Link „Für Eltern“');
-    const n = (h.match(/<span>in Arbeit<\/span>/g) || []).length; ok(n === (p === 'klassenarbeit' || p === 'mein-bereich' ? 2 : 0), `${p}: ${n} Platzhalter`);
+    const n = (h.match(/<span>in Arbeit<\/span>/g) || []).length; ok(n === ({ klassenarbeit: 2, 'mein-bereich': 1 }[p] || 0), `${p}: ${n} Platzhalter`);
     if (n) ok(h.indexOf('class="bald"') > h.lastIndexOf('class="kt"'), p + ': Platzhalter stehen unten'); ok(!/https?:\/\/(?!www\.w3\.org)/.test(h), p + ': Adresse nach außen');
   }
   for (const t of T.filter(t => t.fertig)) ok(lies(`themen/${t.vorlage || t.slug}/app.html`).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');

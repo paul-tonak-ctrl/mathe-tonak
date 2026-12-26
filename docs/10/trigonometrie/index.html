@@ -311,6 +311,8 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ue-a .mk-z{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ue-a details{margin-top:8px}.ue-a summary{cursor:pointer;width:fit-content;padding:4px 0;font-size:15px;color:light-dark(var(--ak),#a9c9f2)}.ue-a summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .ue-a .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ue-a .fig svg{display:block;width:100%!important;height:auto!important}.ue-a .fig table.wt{width:100%!important}
 .ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:8px}.mk-b .mk-g+p{margin-top:6px}
+/* „Heute üben“: nur die eine Aufgabe (shared/heute-aufgabe.js) */
+.heute .weg.fest,.heute .wrap{display:none}.he{margin:8px auto 40px;width:calc(100% - 2*max(4vw,16px))}.he .ue-a{border:0;margin:0;padding:0}.he .ue-a .fig{max-width:440px}.he h3:focus{outline:none}.he-x{margin-top:22px!important}.he-x a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 @media print{.mk,.mk-l{display:none!important}}
 /* „in Arbeit“ in der Leiste Testen, wie auf den Reitern */
 .ia{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);vertical-align:middle}
@@ -3661,6 +3663,7 @@ const LEI={uebersicht:['A01','A02','A03','B01','B03','B04','C01','C02','C03','D0
      hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
      wann: { 3: 'Text' }                     // freiwillig: je Bereich ein Absatz „Wann brauchst du das?“ für „Verstehen“
      ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
+     leer(x)                                 // freiwillig: Bild wie auf dem Blatt, auch mit leeren Achsen, für „Heute üben“
      blatt(id)                               // freiwillig: stellt st auf ein Blatt mit nur diesem Typ, sonst über choice
      gruppen()                               // freiwillig: [{ typ, n }] in der Reihenfolge der Überschriften auf dem Blatt
      ueBereiche()                            // freiwillig: Nummern der Bereiche für Übersicht und „Verstehen“
@@ -3673,12 +3676,12 @@ const leAlle=[...new Set(LT.map(t=>t.block))].sort((a,b)=>a-b),leBereiche=LEI.ue
 const leHilfe=LEI.hilfe||helpView,leMuster=LEI.muster||((id,seed)=>({t:MT.oneTask(id,st.d,seed)}));
 /* breite Rechnungen etwas kleiner setzen statt seitlich scrollen */
 const lePasst=el=>el.querySelectorAll('.sol').forEach(e=>{if(e.clientWidth&&e.scrollWidth>e.clientWidth)e.style.fontSize=Math.max(.7,.98*e.clientWidth/e.scrollWidth)+'em'});
-/* nur das Bild, ohne Tipps und leere Rechnung */
-const leBild=html=>{const d=document.createElement('div');d.innerHTML=html;return [...d.querySelectorAll('.fig')].map(f=>f.outerHTML).join('')};
+/* nur Bild und Wertetabelle, ohne Tipps und leere Rechnung */
+const leBild=html=>{const d=document.createElement('div');d.innerHTML=html;return [...d.querySelectorAll('.fig,table')].filter(f=>!f.parentNode.closest('.fig')).map(f=>f.outerHTML).join('')};
 if(!MT.UEBERSICHT)var ueQuelle=()=>({
   bereich:b=>LB[b],typ:id=>LTYP.get(id),liste:LEI.uebersicht,folge:LT.map(t=>t.id),max:0,gibt:id=>leGibt(id,st.d),
   blatt:id=>{if(LEI.blatt)LEI.blatt(id);else{st.choice=LTYP.get(id).choice;st.seed=random()}},
-  aufgabe:(id,seed)=>{const x=leMuster(id,seed),v=leHilfe(x);return {frage:v.head,bild:(LEI.ohneBild||[]).includes(id)?'':leBild(v.step(0,false)),
+  aufgabe:(id,seed,alles)=>{const x=leMuster(id,seed),v=leHilfe(x);return {frage:v.head,bild:alles&&LEI.leer?LEI.leer(x):!alles&&(LEI.ohneBild||[]).includes(id)?'':leBild(v.step(0,false)),
     loesung:()=>v.step(v.n,true),danach:o=>{if(v.shown)v.shown(v.n,true,o);lePasst(o)}}}
 });
 const ueBereiche=LEI.ueBereiche||(()=>leAlle.filter(b=>LEI.uebersicht.some(id=>LTYP.get(id).block===b&&leGibt(id,st.d)))),ueTest=null;
@@ -3696,8 +3699,8 @@ const zufall=()=>Math.floor(Math.random()*1e6);
 const frage=q=>q.split('\n').map(z=>/^\$[^$]*\$\.?$/.test(z)?`<span class="ff">${KM(z.replace(/\.$/,''))}</span>`:`<span class="fz">${KM(z)}</span>`).join('');
 const UE=typeof ueQuelle==='function'?ueQuelle():{
   bereich:b=>MT.blocks[b],typ:id=>MT.byId[id],liste:MT.UEBERSICHT,folge:MT.REIHENFOLGE,max:MT.MAXWAHL,
-  /* eine Aufgabe zum Einschätzen: HTML der Aufgabe und des Bilds, Lösung, danach(element) */
-  aufgabe:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {frage:typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t)),bild:t.graph&&(t.graph.mode==='draw'||t.graph.blank)?'':helpFig(t,false),      // leeres Koordinatensystem zum Zeichnen: hier nicht nötig
+  /* eine Aufgabe zum Einschätzen: HTML der Aufgabe und des Bilds, Lösung, danach(element). alles: auch leere Koordinatensysteme zeigen („Heute üben“) */
+  aufgabe:(id,seed,alles)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {frage:typeof aufgabeHTML==='function'?aufgabeHTML(t):frage(aufgabentext(t)),bild:!alles&&t.graph&&(t.graph.mode==='draw'||t.graph.blank)?'':helpFig(t,false),      // leeres Koordinatensystem zum Zeichnen: hier nicht nötig
     loesung:()=>helpFig(t,true)+'<div class="sol">'+solHTML(t.sol)+'</div>',danach:o=>{if(!skizzeZu(t,true))bind(t,o)}}}
 };
 /* Übungsblatt nur mit diesem Aufgabentyp */
@@ -3841,7 +3844,8 @@ wegStart(AUF);
    1. Zuletzt geöffnete Blätter: Gemerkt wird ein Blatt, wenn es über seine Nummer geöffnet, als PDF geladen oder 30 Sekunden angesehen wurde oder wenn jemand darauf Hilfe, Skizze oder Lösung öffnet. Beim Durchklicken der Einstellungen entsteht so kein Eintrag.
    2. Der Stern neben „Neues Blatt“ macht das Blatt zum Favoriten, es steht dann in „Mein Bereich“.
    3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
-   4. Fußzeile mit Mein Bereich und Für Eltern. */
+   4. ?heute=… zeigt eine Aufgabe der täglichen Runde (shared/heute.js), das Blatt dahinter zählt dann nicht als geöffnet.
+   5. Fußzeile mit Mein Bereich und Für Eltern. */
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
    Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
 var MTL = (function () {
@@ -3872,10 +3876,63 @@ function favorit(nr, titel, stufe, an) {
 return { KEY, FAV, MAX, MAXF, lese, setze, wann, alle, merke, leere, favoriten, istFavorit, favorit };
 })();
 if (typeof module !== 'undefined') module.exports = MTL;
+/* mathe-tonak · „Heute üben, 10 Minuten“ (MTHT): drei Aufgaben aus der Merkliste, auch aus verschiedenen Themen.
+   „Mein Bereich“ stellt die Runde zusammen, jede Aufgabe steht auf der Seite ihres Themas (shared/themenseite.js), am Ende geht es zurück zu „Mein Bereich“.
+   Die Runde steht nur in der Adresse, gespeichert wird nichts außer den Antworten in der Merkliste:
+     ?heute=8.E07.1.4711-6.F03.0.22-…&e=10     // Thema.Aufgabentyp.Stufe.Zufallszahl; e = Antworten bisher (1 Kann ich, 0 Noch üben), ihre Anzahl sagt, welche Aufgabe dran ist
+   Mit der Zufallszahl bleibt es dieselbe Aufgabe, wenn das Handy die Seite neu lädt, während jemand auf Papier rechnet. */
+var MTHT = (function () {
+'use strict';
+const ANZ = 3, key = x => x.t + '.' + x.typ + '.' + x.d;
+/* A: je Thema die Einträge [{ t, typ, d, w }], der neueste vorne. Zuerst eine Aufgabe zum Wiederholen (w 1), dann zwei zum Üben (w 0).
+   Am längsten nicht markiert kommt zuerst dran: Jede Antwort schiebt den Eintrag nach vorne, so wechseln sich alle ab. ohne: die letzte Runde, sie kommt nur noch einmal dran, wenn sonst nichts da ist */
+function waehle(A, ohne = [], zufall = Math.random) {
+  const O = new Set(ohne.map(key)), alt = x => O.has(key(x));
+  const reihe = w => A.flatMap(l => l.filter(x => x.w === w).reverse().map((x, i) => ({ x, i, r: zufall() }))).sort((a, b) => alt(a.x) - alt(b.x) || a.i - b.i || a.r - b.r).map(a => a.x);
+  const U = reihe(0), K = reihe(1), P = [...K.filter(x => !alt(x)).slice(0, 1), ...U.slice(0, ANZ - 1)];
+  P.push(...[...U, ...K].filter(x => !P.includes(x)).slice(0, ANZ - P.length));
+  for (let i = 0; P.length && P.length < ANZ; i++) P.push(P[i]);                       // kurze Liste: derselbe Aufgabentyp mit neuen Zahlen
+  return P.map(({ t, typ, d }) => ({ t, typ, d, z: Math.floor(zufall() * 1e6) }));
+}
+/* { P, e } oder null, wenn die Adresse keine Runde enthält */
+function lese(suche) {
+  const q = new URLSearchParams(suche), e = q.get('e') || '', P = (q.get('heute') || '').split('-').map(s => /^(\d{1,2})\.(\w{1,8})\.([012])\.(\d{1,6})$/.exec(s));
+  return P.every(Boolean) && P.length <= ANZ && /^[01]*$/.test(e) && e.length <= P.length ? { P: P.map(m => ({ t: +m[1], typ: m[2], d: +m[3], z: +m[4] })), e } : null;
+}
+const adresse = (base, P, e) => (e.length < P.length ? MTC.themaUrl(base, MTC.thema(P[e.length].t)) : base + 'mein-bereich/') + '?heute=' + P.map(x => key(x) + '.' + x.z).join('-') + '&e=' + e;
+return { ANZ, waehle, lese, adresse };
+})();
+if (typeof module !== 'undefined') module.exports = MTHT;
 {
+/* „Heute üben“ auf der Themenseite: eine Aufgabe, dann die Lösung, dann „Kann ich“ oder „Noch üben“. Alles andere auf der Seite ist solange ausgeblendet.
+   Braucht UE (shared/uebersicht.js), MTM, MTHT, THEMA, BASE, DIFF und st. Aussehen in shared/merken.css */
+const heute=MTHT.lese(location.search);
+if(heute){
+  const {P,e}=heute,x=P[e.length],b=x&&x.t===THEMA&&UE.typ(x.typ);
+  if(!b)location.replace(BASE+'mein-bereich/');
+  else{
+    const vorher=st.d;st.d=x.d;                                            // die eigene Einstellung bleibt, wie sie war
+    const A=UE.aufgabe(x.typ,x.z,true),loesung=A.loesung();st.d=vorher;
+    const mittel=MT.mitTr?MT.mitTr(x.typ,x.d)?'Taschenrechner (auf DEG stellen)':'ohne Taschenrechner':THEMA===5?'Taschenrechner (auf RAD stellen)':(st.tr?'mit':'ohne')+' Taschenrechner';
+    const m=document.createElement('main');m.className='ei he';
+    m.innerHTML=`<div class="ei-k"><span>Heute üben · Aufgabe ${e.length+1} von ${P.length}</span><span>${DIFF[x.d]}</span></div><h2 tabindex="-1">${KM(b.name)}</h2><p class="ei-a">${esc(MTC.thema(THEMA).titel)} · ${mittel}</p>`+
+      `<div class="ue-a"><div class="ei-t">${A.frage}</div>${A.bild}</div>`+
+      '<div id="heV"><p class="ei-h">Löse die Aufgabe auf Papier. Vergleiche danach mit der Lösung.</p><div class="ei-b"><button type="button" class="btn">Lösung ansehen</button></div></div>'+
+      '<div id="heL" hidden><h3 tabindex="-1">Lösung</h3><div class="ue-a"><div class="out"></div></div><h3>Hat es geklappt?</h3><div class="ei-b"><button type="button" class="btn" data-w="1">Kann ich</button><button type="button" class="btn o" data-w="0">Noch üben</button></div></div>'+
+      `<p class="he-x"><a href="${BASE}mein-bereich/">Runde beenden</a></p>`;
+    document.body.classList.add('heute');document.querySelector('.wrap').after(m);scrollTo(0,0);m.querySelector('h2').focus({preventScroll:true});
+    $('heV').querySelector('button').onclick=()=>{
+      const o=$('heL').querySelector('.out');$('heV').hidden=true;$('heL').hidden=false;o.innerHTML=loesung;A.danach(o);$('heL').querySelector('h3').focus();
+    };
+    $('heL').addEventListener('click',k=>{
+      const w=k.target.closest('[data-w]');if(!w)return;
+      MTM.ergebnis([[x.typ,x.d,+w.dataset.w]]);location.href=MTHT.adresse(BASE,P,e+w.dataset.w);
+    });
+  }
+}
 let uhr;
 const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);let t=h&&h.textContent.trim();if(t==='Mein Übungsblatt'&&st.wahl)t+=': '+st.wahl.map(id=>MT.byId[id].name).join(', ');return h&&[NR(),t,s?s[1].replace(/Hilfsmittel.*/,''):'']};
-const merkBlatt=()=>{const d=daten();if(d)MTL.merke(...d)};
+const merkBlatt=()=>{const d=!heute&&daten();if(d)MTL.merke(...d)};
 const stern=document.createElement('button');stern.type='button';stern.className='btn o stern';
 stern.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg>Favorit';
 const zeigStern=()=>{const an=MTL.istFavorit(NR());stern.setAttribute('aria-pressed',an);stern.title=an?'Aus den Favoriten entfernen':'Dieses Blatt steht dann in „Mein Bereich“ unter Favoriten'};

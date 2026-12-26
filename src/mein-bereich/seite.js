@@ -1,5 +1,17 @@
 /* „Mein Bereich“: eigene Liste (liste.js) sowie Favoriten und zuletzt geöffnete Blätter (shared/zuletzt.js). Nach „Zum Üben übernehmen“ kommt ?neu=3 von der Seite „Klassenarbeit“ */
 let leeren = false;
+/* „Heute üben“: drei Aufgaben aus der Liste. Nach der dritten kommt ?heute=…&e=101 von der Themenseite zurück, dann steht hier das Ergebnis */
+let runde = MTHT.lese(location.search); if (runde && runde.e.length < runde.P.length) runde = null;
+if (/[?&]heute=/.test(location.search)) history.replaceState(null, '', location.pathname);
+function zeigHeute() {
+  const A = H.map((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w }))), n = A.flat().filter(x => x.w < 2).length;
+  const ergebnis = () => '<ul>' + runde.P.map((x, k) => { const t = H.findIndex(th => th.id === x.t), i = nrVon.get(t + ' ' + x.typ); if (i === undefined) return ''; return `<li><span>${esc(T[i].name)}<small>${esc(H[t].titel)}, ${MTX.NAMEN[x.d]}</small></span>${runde.e[k] === '1' ? '<b>Kann ich</b>' : verweis([i], x.d, 'Übungsblatt öffnen')}</li>`; }).join('') + '</ul>';
+  $('hH').textContent = runde ? 'Geschafft für heute' : 'Heute üben, 10 Minuten';
+  $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was noch nicht geklappt hat, kommt in einer der nächsten Runden wieder dran.</p>'
+    : n ? `<p>Drei Aufgaben aus deiner Liste, eine nach der anderen. Du löst sie auf Papier und vergleichst danach mit der Lösung.${A.flat().some(x => x.w === 1) ? ' Was du schon kannst, kommt ab und zu zur Wiederholung dran.' : ''}</p>`
+    : '<p class="leer">Sobald in deiner Liste etwas steht, bekommst du hier jeden Tag drei passende Aufgaben.</p>') + (n ? `<button type="button" class="btn${runde ? ' o' : ''}">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>` : '');
+  const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('%BASE%', MTHT.waehle(A, runde ? runde.P : []), ''); };
+}
 function zeigZuletzt() {
   const mit = l => l.map(x => ({ x, t: MTC.thema(parseInt(x[0])) })).filter(e => e.t && e.t.fertig), F = mit(MTL.favoriten()), L = mit(MTL.alle()).filter(e => !F.some(f => f.x[0] === e.x[0]));
   const liste = (l, an) => '<ul class="zl">' + l.map(({ x, t }) => `<li><div><a href="${esc(MTC.themaUrl('%BASE%', t, x[0]))}">${esc(x[1])}</a><small>${esc([x[1] === t.titel ? '' : t.titel, klTitel(t), x[2], an ? '' : wann(x[3])].filter(Boolean).join(' · '))}</small><small>#${esc(x[0])}</small></div>` +
@@ -16,5 +28,6 @@ function zeigZuletzt() {
 }
 const wann = z => MTL.wann(z, Date.now());
 { const n = parseInt(new URLSearchParams(location.search).get('neu')); if (n > 0 && n < 400) { neu = n; history.replaceState(null, '', location.pathname); } }
-zeigListe(); zeigZuletzt(); if (neu) $('hListe').focus();
-addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben
+zeigListe(); zeigHeute(); zeigZuletzt(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
+$('listeA').addEventListener('click', zeigHeute); addEventListener('storage', zeigHeute);
+addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigHeute(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben

@@ -155,6 +155,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .fragen{background:var(--ak2);border-radius:8px;padding:11px 12px;margin-top:12px}.fragen p{margin:0}
 .foot{color:var(--mut);font-size:14px;margin-top:26px}
 @media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
+.heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 .schmal{max-width:780px}
 .kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
 @media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
@@ -174,6 +175,8 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
   <h1>Mein Bereich</h1>
   <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast.</p>
 
+  <section class="kt heu" id="heute" aria-labelledby="hH"><h2 id="hH" tabindex="-1"></h2><div id="heuteA"></div></section>
+
   <div class="zwei">
     <section class="kt" id="liste" aria-labelledby="hListe"><h2 id="hListe" tabindex="-1">Das übst du noch</h2><div id="listeA"></div></section>
     <section class="kt" aria-labelledby="hZ" style="margin-top:0"><h2 id="hZ" tabindex="-1">Deine Blätter</h2><div id="zuA"></div></section>
@@ -182,7 +185,6 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
   <section class="kommt" aria-labelledby="hK">
     <h2 id="hK">Das kommt noch</h2>
     <ul class="bald">
-      <li><h3>Heute üben, 10 Minuten <span>in Arbeit</span></h3><p>Ein Klick, und du bekommst drei kurze Aufgaben aus deiner Liste. Was du schon kannst, kommt später noch einmal dran.</p></li>
       <li><h3>Fehlerheft <span>in Arbeit</span></h3><p>Du sammelst Aufgaben, die nicht geklappt haben, und rechnest sie später mit neuen Zahlen noch einmal.</p></li>
     </ul>
   </section>
@@ -561,6 +563,33 @@ function favorit(nr, titel, stufe, an) {
 return { KEY, FAV, MAX, MAXF, lese, setze, wann, alle, merke, leere, favoriten, istFavorit, favorit };
 })();
 if (typeof module !== 'undefined') module.exports = MTL;
+/* mathe-tonak · „Heute üben, 10 Minuten“ (MTHT): drei Aufgaben aus der Merkliste, auch aus verschiedenen Themen.
+   „Mein Bereich“ stellt die Runde zusammen, jede Aufgabe steht auf der Seite ihres Themas (shared/themenseite.js), am Ende geht es zurück zu „Mein Bereich“.
+   Die Runde steht nur in der Adresse, gespeichert wird nichts außer den Antworten in der Merkliste:
+     ?heute=8.E07.1.4711-6.F03.0.22-…&e=10     // Thema.Aufgabentyp.Stufe.Zufallszahl; e = Antworten bisher (1 Kann ich, 0 Noch üben), ihre Anzahl sagt, welche Aufgabe dran ist
+   Mit der Zufallszahl bleibt es dieselbe Aufgabe, wenn das Handy die Seite neu lädt, während jemand auf Papier rechnet. */
+var MTHT = (function () {
+'use strict';
+const ANZ = 3, key = x => x.t + '.' + x.typ + '.' + x.d;
+/* A: je Thema die Einträge [{ t, typ, d, w }], der neueste vorne. Zuerst eine Aufgabe zum Wiederholen (w 1), dann zwei zum Üben (w 0).
+   Am längsten nicht markiert kommt zuerst dran: Jede Antwort schiebt den Eintrag nach vorne, so wechseln sich alle ab. ohne: die letzte Runde, sie kommt nur noch einmal dran, wenn sonst nichts da ist */
+function waehle(A, ohne = [], zufall = Math.random) {
+  const O = new Set(ohne.map(key)), alt = x => O.has(key(x));
+  const reihe = w => A.flatMap(l => l.filter(x => x.w === w).reverse().map((x, i) => ({ x, i, r: zufall() }))).sort((a, b) => alt(a.x) - alt(b.x) || a.i - b.i || a.r - b.r).map(a => a.x);
+  const U = reihe(0), K = reihe(1), P = [...K.filter(x => !alt(x)).slice(0, 1), ...U.slice(0, ANZ - 1)];
+  P.push(...[...U, ...K].filter(x => !P.includes(x)).slice(0, ANZ - P.length));
+  for (let i = 0; P.length && P.length < ANZ; i++) P.push(P[i]);                       // kurze Liste: derselbe Aufgabentyp mit neuen Zahlen
+  return P.map(({ t, typ, d }) => ({ t, typ, d, z: Math.floor(zufall() * 1e6) }));
+}
+/* { P, e } oder null, wenn die Adresse keine Runde enthält */
+function lese(suche) {
+  const q = new URLSearchParams(suche), e = q.get('e') || '', P = (q.get('heute') || '').split('-').map(s => /^(\d{1,2})\.(\w{1,8})\.([012])\.(\d{1,6})$/.exec(s));
+  return P.every(Boolean) && P.length <= ANZ && /^[01]*$/.test(e) && e.length <= P.length ? { P: P.map(m => ({ t: +m[1], typ: m[2], d: +m[3], z: +m[4] })), e } : null;
+}
+const adresse = (base, P, e) => (e.length < P.length ? MTC.themaUrl(base, MTC.thema(P[e.length].t)) : base + 'mein-bereich/') + '?heute=' + P.map(x => key(x) + '.' + x.z).join('-') + '&e=' + e;
+return { ANZ, waehle, lese, adresse };
+})();
+if (typeof module !== 'undefined') module.exports = MTHT;
 /* mathe-tonak · Aufgabentypen auf einem Arbeitsblatt erkennen (MTX). Läuft ganz auf dem Gerät, nichts wird verschickt. Browser und Node.
 
    Ablauf: teile(text) zerlegt den Text eines Blatts in Aufgaben, merkmale(text) liest daraus Wörter und die Form der Terme,
@@ -829,6 +858,8 @@ const NACH = {};                                          // falls das Gerät ni
 const lesen = th => MTM.lese(th.merk in NACH ? NACH[th.merk] : holen(th.merk), () => true);
 const schreiben = (th, l) => { const s = JSON.stringify(l); try { if (l.length) localStorage.setItem(th.merk, s); else localStorage.removeItem(th.merk); delete NACH[th.merk]; } catch (e) { NACH[th.merk] = s; } };
 const nrVon = new Map(T.map((t, i) => [t.t + ' ' + t.id, i]));
+/* Einträge eines Themas (n = Stelle in H), die es noch gibt: i Aufgabentyp, d Stufe, w Antwort */
+const gemerkt = (th, n) => lesen(th).map(x => ({ i: nrVon.get(n + ' ' + x[0]), d: x[1], w: x[2] })).filter(x => x.i !== undefined && T[x.i].n[x.d] !== null);
 const stufeOk = (i, d) => T[i].n[d] !== null ? d : T[i].n.findIndex(n => n !== null);
 const klTitel = th => 'Klasse ' + String(th.klasse).replace('-', '/');
 /* In der privaten Fassung führen die Links zur Website, noch nicht veröffentlichte Themen zur Vorschau auf dem Rechner */
@@ -838,7 +869,7 @@ const adresse = (th, nr) => MTC.themaUrl(online ? '../' : FERN.includes(String(t
 let neu = 0, sicher = false;
 const verweis = (typen, st, text, cls) => `<a ${cls ? `class="${cls}"` : ''} href="${adresse(H[T[typen[0]].t], MTX.nummer(V, typen, st, Math.random()))}" data-n="${typen.join(' ')}" data-d="${st}"${online ? '' : ' target="_blank" rel="noopener"'}>${text}</a>`;
 function zeigListe() {
-  const A = H.map((th, n) => ({ th, n, l: lesen(th).map(x => ({ i: nrVon.get(n + ' ' + x[0]), d: x[1], w: x[2] })).filter(x => x.i !== undefined && T[x.i].n[x.d] !== null) }));
+  const A = H.map((th, n) => ({ th, n, l: gemerkt(th, n) }));
   const ueben = A.map(a => ({ ...a, l: a.l.filter(x => x.w === 0) })).filter(a => a.l.length), kann = A.flatMap(a => a.l.filter(x => x.w === 1)), nie = A.flatMap(a => a.l.filter(x => x.w === 2)).length, n = ueben.reduce((s, a) => s + a.l.length, 0);
   let h = neu ? `<p class="neuda" role="status">${neu === 1 ? 'Ein Aufgabentyp ist' : neu + ' Aufgabentypen sind'} dazugekommen.</p>` : '';
   if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="../klassenarbeit/">Scanne ein Arbeitsblatt ein</a>' : 'Scanne ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;
@@ -867,6 +898,18 @@ $('listeA').onclick = e => {
 addEventListener('storage', () => zeigListe()); addEventListener('pageshow', e => { if (e.persisted) zeigListe(); });
 /* „Mein Bereich“: eigene Liste (liste.js) sowie Favoriten und zuletzt geöffnete Blätter (shared/zuletzt.js). Nach „Zum Üben übernehmen“ kommt ?neu=3 von der Seite „Klassenarbeit“ */
 let leeren = false;
+/* „Heute üben“: drei Aufgaben aus der Liste. Nach der dritten kommt ?heute=…&e=101 von der Themenseite zurück, dann steht hier das Ergebnis */
+let runde = MTHT.lese(location.search); if (runde && runde.e.length < runde.P.length) runde = null;
+if (/[?&]heute=/.test(location.search)) history.replaceState(null, '', location.pathname);
+function zeigHeute() {
+  const A = H.map((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w }))), n = A.flat().filter(x => x.w < 2).length;
+  const ergebnis = () => '<ul>' + runde.P.map((x, k) => { const t = H.findIndex(th => th.id === x.t), i = nrVon.get(t + ' ' + x.typ); if (i === undefined) return ''; return `<li><span>${esc(T[i].name)}<small>${esc(H[t].titel)}, ${MTX.NAMEN[x.d]}</small></span>${runde.e[k] === '1' ? '<b>Kann ich</b>' : verweis([i], x.d, 'Übungsblatt öffnen')}</li>`; }).join('') + '</ul>';
+  $('hH').textContent = runde ? 'Geschafft für heute' : 'Heute üben, 10 Minuten';
+  $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was noch nicht geklappt hat, kommt in einer der nächsten Runden wieder dran.</p>'
+    : n ? `<p>Drei Aufgaben aus deiner Liste, eine nach der anderen. Du löst sie auf Papier und vergleichst danach mit der Lösung.${A.flat().some(x => x.w === 1) ? ' Was du schon kannst, kommt ab und zu zur Wiederholung dran.' : ''}</p>`
+    : '<p class="leer">Sobald in deiner Liste etwas steht, bekommst du hier jeden Tag drei passende Aufgaben.</p>') + (n ? `<button type="button" class="btn${runde ? ' o' : ''}">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>` : '');
+  const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('../', MTHT.waehle(A, runde ? runde.P : []), ''); };
+}
 function zeigZuletzt() {
   const mit = l => l.map(x => ({ x, t: MTC.thema(parseInt(x[0])) })).filter(e => e.t && e.t.fertig), F = mit(MTL.favoriten()), L = mit(MTL.alle()).filter(e => !F.some(f => f.x[0] === e.x[0]));
   const liste = (l, an) => '<ul class="zl">' + l.map(({ x, t }) => `<li><div><a href="${esc(MTC.themaUrl('../', t, x[0]))}">${esc(x[1])}</a><small>${esc([x[1] === t.titel ? '' : t.titel, klTitel(t), x[2], an ? '' : wann(x[3])].filter(Boolean).join(' · '))}</small><small>#${esc(x[0])}</small></div>` +
@@ -883,8 +926,9 @@ function zeigZuletzt() {
 }
 const wann = z => MTL.wann(z, Date.now());
 { const n = parseInt(new URLSearchParams(location.search).get('neu')); if (n > 0 && n < 400) { neu = n; history.replaceState(null, '', location.pathname); } }
-zeigListe(); zeigZuletzt(); if (neu) $('hListe').focus();
-addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben
+zeigListe(); zeigHeute(); zeigZuletzt(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
+$('listeA').addEventListener('click', zeigHeute); addEventListener('storage', zeigHeute);
+addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigHeute(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben
 MTC.themeCtl();
 }
 </script>

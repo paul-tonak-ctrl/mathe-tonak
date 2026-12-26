@@ -7,6 +7,7 @@
      hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
      wann: { 3: 'Text' }                     // freiwillig: je Bereich ein Absatz „Wann brauchst du das?“ für „Verstehen“
      ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
+     leer(x)                                 // freiwillig: Bild wie auf dem Blatt, auch mit leeren Achsen, für „Heute üben“
      blatt(id)                               // freiwillig: stellt st auf ein Blatt mit nur diesem Typ, sonst über choice
      gruppen()                               // freiwillig: [{ typ, n }] in der Reihenfolge der Überschriften auf dem Blatt
      ueBereiche()                            // freiwillig: Nummern der Bereiche für Übersicht und „Verstehen“
@@ -19,12 +20,12 @@ const leAlle=[...new Set(LT.map(t=>t.block))].sort((a,b)=>a-b),leBereiche=LEI.ue
 const leHilfe=LEI.hilfe||helpView,leMuster=LEI.muster||((id,seed)=>({t:MT.oneTask(id,st.d,seed)}));
 /* breite Rechnungen etwas kleiner setzen statt seitlich scrollen */
 const lePasst=el=>el.querySelectorAll('.sol').forEach(e=>{if(e.clientWidth&&e.scrollWidth>e.clientWidth)e.style.fontSize=Math.max(.7,.98*e.clientWidth/e.scrollWidth)+'em'});
-/* nur das Bild, ohne Tipps und leere Rechnung */
-const leBild=html=>{const d=document.createElement('div');d.innerHTML=html;return [...d.querySelectorAll('.fig')].map(f=>f.outerHTML).join('')};
+/* nur Bild und Wertetabelle, ohne Tipps und leere Rechnung */
+const leBild=html=>{const d=document.createElement('div');d.innerHTML=html;return [...d.querySelectorAll('.fig,table')].filter(f=>!f.parentNode.closest('.fig')).map(f=>f.outerHTML).join('')};
 if(!MT.UEBERSICHT)var ueQuelle=()=>({
   bereich:b=>LB[b],typ:id=>LTYP.get(id),liste:LEI.uebersicht,folge:LT.map(t=>t.id),max:0,gibt:id=>leGibt(id,st.d),
   blatt:id=>{if(LEI.blatt)LEI.blatt(id);else{st.choice=LTYP.get(id).choice;st.seed=random()}},
-  aufgabe:(id,seed)=>{const x=leMuster(id,seed),v=leHilfe(x);return {frage:v.head,bild:(LEI.ohneBild||[]).includes(id)?'':leBild(v.step(0,false)),
+  aufgabe:(id,seed,alles)=>{const x=leMuster(id,seed),v=leHilfe(x);return {frage:v.head,bild:alles&&LEI.leer?LEI.leer(x):!alles&&(LEI.ohneBild||[]).includes(id)?'':leBild(v.step(0,false)),
     loesung:()=>v.step(v.n,true),danach:o=>{if(v.shown)v.shown(v.n,true,o);lePasst(o)}}}
 });
 const ueBereiche=LEI.ueBereiche||(()=>leAlle.filter(b=>LEI.uebersicht.some(id=>LTYP.get(id).block===b&&leGibt(id,st.d)))),ueTest=null;

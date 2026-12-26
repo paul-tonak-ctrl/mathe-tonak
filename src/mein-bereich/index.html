@@ -22,6 +22,8 @@
   <h1>Mein Bereich</h1>
   <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast.</p>
 
+  <section class="kt heu" id="heute" aria-labelledby="hH"><h2 id="hH" tabindex="-1"></h2><div id="heuteA"></div></section>
+
   <div class="zwei">
     <section class="kt" id="liste" aria-labelledby="hListe"><h2 id="hListe" tabindex="-1">Das übst du noch</h2><div id="listeA"></div></section>
     <section class="kt" aria-labelledby="hZ" style="margin-top:0"><h2 id="hZ" tabindex="-1">Deine Blätter</h2><div id="zuA"></div></section>
@@ -30,7 +32,6 @@
   <section class="kommt" aria-labelledby="hK">
     <h2 id="hK">Das kommt noch</h2>
     <ul class="bald">
-      <li><h3>Heute üben, 10 Minuten <span>in Arbeit</span></h3><p>Ein Klick, und du bekommst drei kurze Aufgaben aus deiner Liste. Was du schon kannst, kommt später noch einmal dran.</p></li>
       <li><h3>Fehlerheft <span>in Arbeit</span></h3><p>Du sammelst Aufgaben, die nicht geklappt haben, und rechnest sie später mit neuen Zahlen noch einmal.</p></li>
     </ul>
   </section>
@@ -44,6 +45,7 @@
 /*@include shared/core.js*/
 /*@include shared/merken.js*/
 /*@include shared/zuletzt.js*/
+/*@include shared/heute.js*/
 /*@include shared/scannen.js*/
 const VERZ=/*VERZEICHNIS*/;
 </script>
