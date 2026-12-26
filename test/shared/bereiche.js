@@ -71,5 +71,9 @@ module.exports = () => {
     const merk = /MERK=(?:LIN\?'[^']*':)?'([^']+)'/.exec(h), fest = /key:'([^']+)'/.exec(h), key = fest ? fest[1].replace(/-merkliste$/, '') : merk && merk[1]; ok(key && v.merk === key + '-merkliste' || v.merk === key, `${t.titel}: Merkliste ${key}, „Mein Bereich“ liest ${v.merk}`);
     const u = /uebersicht:\[([^\]]*)\]/.exec(h); if (u) for (const id of u[1].match(/\w+/g)) ok(nr.has(t.id + '-' + id), `${t.titel}: ${id} aus der Übersicht gibt es nicht`);
   }
+  /* Was ui.css ausblendet, darf weder das Blatt noch eine Animation als Klasse benutzen: So verschwanden „Grundlagen-Training“ und die Griffe */
+  { const aus = u => [...u.matchAll(/([^{}]*)\{display:none/g)].flatMap(m => m[1].split(',')).map(x => /\.([\w-]+)$/.exec(x.trim())).filter(Boolean).map(m => m[1]), dort = lies('shared/sheet.css') + lies('shared/experiment.js').replace(/class="([^"]+)"/g, (_, k) => k.split(/\s+/).map(x => '.' + x).join(' '));
+    const doppelt = u => aus(u).filter(k => new RegExp('\\.' + k + '(?![\\w-])').test(dort));
+    ok(doppelt('.gr{display:none}').length === 1, 'Prüfung auf doppelte Klassen greift nicht'); ok(!doppelt(lies('shared/ui.css')).length, 'ui.css blendet eine Klasse des Blatts oder der Animationen aus: ' + doppelt(lies('shared/ui.css'))); }
   return { name: 'Klassenarbeit, Mein Bereich, Suche, Animationsseite', count, bad };
 };
