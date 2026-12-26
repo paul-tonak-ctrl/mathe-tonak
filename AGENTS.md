@@ -247,13 +247,18 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - pq-Formel beim Einsetzen: Vor der Wurzel steht −p/2, unter der Wurzel p/2, also −3 ± √(3² − 5).
 - **Notwendige und hinreichende Bedingung** (#11): Bei Extrempunkten und Wendepunkten steht erst „Notwendige Bedingung: f′(x) = 0“ und vor der Prüfung „Hinreichende Bedingung: …“. Bei Monotonie, Krümmung und globalen Extrema steht nur „Bedingung“. a) und b) führen nie auf dieselbe Gleichung.
 - **Keine Stelle, an der ein typischer Fehler dasselbe Ergebnis gibt:** Wurzeln ableiten (D56) nie an der Stelle 1, dort ist 4·√1 = 4/√1.
+- **„Hatten wir noch nicht“ führt weiter:** Im Ergebnis der Übersicht steht zu jedem solchen Thema „Erklärung ansehen“ (`erklaeren(id)`). Deshalb braucht jeder Aufgabentyp der Übersicht einen Eintrag unter „Verstehen“, der Test prüft das bei #8.
+- **Kasten bei gemischten Blättern:** Haben a) und b) verschiedene Typen, steht „Aufgabe 3a“ und „Aufgabe 3b“ da. Gleiche Schritte hintereinander stehen einmal da („Aufgabe 2 und 3“).
+- **Kacheln „in Arbeit“** können mit `schon` in `src/themen.js` auf fertige Blätter verweisen („Schon jetzt üben“). `test/test.js` prüft die Nummern.
+- **Tastatur:** Nach einem Klick bleibt der Fokus auf dem Knopf (`seg` in `core.js`), beim Eintippen steht er im ersten Feld.
+- **Test:** Halb ausgefüllte Aufgaben nennt er vor der Abgabe eigens, sie gelten nicht als leer.
 - **KI-Schüler:** Auf Pauls Wunsch probieren Subagenten in Rollen (Klasse, Gerät, Ziel) die Website im Browser aus, ohne den Code zu kennen, jeder unter eigener Adresse (`http://<name>.localhost:8080/`), damit ihre Speicher getrennt sind. Ihre Hinweise immer selbst nachstellen, bevor etwas geändert wird. Pauls Regeln gehen vor. Echte Schülerinnen und Schüler ersetzt das nicht.
 
 ## Drei Reiter (Paul, 25.12.2026)
 
 - Sortiert nach der Frage, mit der jemand kommt: **Übungsblätter** („Ich kenne mein Thema“), **Klassenarbeit** („Ich habe ein Blatt oder schreibe bald eine Arbeit“), **Mein Bereich** („Was übe ich als Nächstes?“). Alles, was jemand einscannt oder markiert, landet in „Mein Bereich“.
 - **Platzhalter „in Arbeit“:** höchstens zwei je Reiter, immer unter dem, was schon geht („Das kommt noch“), ein Satz, kein Datum. Bisher: Foto direkt erkennen, Lernplan bis zum Termin, Heute üben (10 Minuten), Fehlerheft.
-- „Zuletzt geöffnete Blätter“: höchstens acht. Ein Blatt zählt, wenn es über seine Nummer geöffnet, als PDF gespeichert oder 30 Sekunden angesehen wurde, nicht beim Durchklicken der Einstellungen.
+- „Zuletzt geöffnete Blätter“: höchstens acht. Ein Blatt zählt, wenn es über seine Nummer geöffnet, als PDF gespeichert oder 30 Sekunden angesehen wurde oder jemand darauf Hilfe, Skizze oder Lösung öffnet, nicht beim Durchklicken der Einstellungen.
 - **Favoriten (Paul, 25.12.2026):** Der Stern neben „Neues Blatt“ merkt genau dieses Blatt. In „Mein Bereich“ stehen Favoriten unter „Deine Blätter“ über den zuletzt geöffneten. Wer den Stern wegnimmt, findet das Blatt darunter wieder.
 - **Suche nach Klassen (Paul, 25.12.2026):** Die gewählte Klasse steht zuerst, dann die Klassen daneben, alles Weitere zugeklappt. Niemand soll in Klasse 7 nach „Funktion“ suchen und Oberstufe sehen (`gruppen` in `shared/suche.js`).
 - **Animationen nach Klassen (Paul, 25.12.2026):** erst die Klasse anklicken, dann das Thema aufklappen, dann die Animation öffnen. Nie alle auf einmal zeigen.

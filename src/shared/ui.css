@@ -19,7 +19,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
 @media(max-width:900px){.pan{position:static}}
-.gr{display:none}@media screen and (max-width:600px){.gr{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
+.btn.bgross{display:none}@media screen and (max-width:600px){.btn.bgross{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
 .pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -80,5 +80,5 @@ button,input{font:inherit;color:inherit}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss{display:none}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
-.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}

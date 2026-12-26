@@ -21,7 +21,7 @@ var MTI = (function () {
 function lies(text) {
   var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').trim();
   if (/\d\s+\d/.test(s)) return null;                      // „1 1/2“ nicht als 11/2 lesen
-  s = s.replace(/\s+/g, '').replace(/^x[₁₂12]?=/, '').replace(/wurzel|sqrt/g, '√').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  s = s.replace(/\s+/g, '').replace(/^[a-z][₁₂12]?=/, '').replace(/wurzel|sqrt/g, '√').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
   if (!s || /[^0-9.+\-*\/()√]/.test(s)) return null;
   var i = 0, kaputt = false;
   function zahl() {
@@ -118,7 +118,7 @@ function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { retur
 function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return f && f.lies ? !!f.lies(x) : !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
 function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
   if (!a.felder) return n || w.length ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
-  var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
+  var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join('').replace(/(nach)(?=[a-z])/, '$1 '); });
   if (a.anz && n === 0) T.push(a.anz.keine);
   return T.join(', ');
 }
@@ -158,7 +158,9 @@ function verbinde(a, form, vor, ab) {                          // vor: { n, w: [
   F.wahl(); return F;
 }
 var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
-var unlesbar = function (x, f) { return f && f.unlesbar ? f.unlesbar : f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
+/* erstes sichtbares Feld, sonst der erste Knopf zur Anzahl der Lösungen */
+var vorn = function (F, box, opt) { var f = F.fe.filter(function (f) { return f.offsetParent; })[0] || box.querySelector('form button'); if (f && feinzeiger()) f.focus(opt); };
+var unlesbar = function (x, f) { return f && f.unlesbar ? f.unlesbar : f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /^\s*[-−–]?\s*\d+\s+\d+\s*\/\s*\d+\s*$/.test(x) ? 'Schreibe eine gemischte Zahl als Bruch oder als Dezimalzahl, zum Beispiel 3/2 oder 1,5 statt 1 1/2.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
 var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
 
 var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
@@ -170,7 +172,7 @@ function start(opt) {
     box.innerHTML = '<div class="ei-k"><span>Aufgabe ' + nr + '</span><span class="ei-z"></span></div>' +
       '<p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' + felder(a, 'Prüfen') + '<div class="ei-r" aria-live="polite"></div><div class="ei-b"></div>';
     form = q('form'); F = verbinde(a, form, null, pruefen); zeig();
-    if (nr > 1 && feinzeiger()) F.fe[0].focus();
+    if (nr > 1) vorn(F, box);
   }
   function pruefen() {
     if (F.n === null) { status = 'Wähle zuerst aus, wie viele es gibt.'; zeig(); return; }
@@ -204,22 +206,22 @@ function start(opt) {
     var b = e.target.closest('[data-b]'); if (!b) return;
     if (b.dataset.b === 'neu') return neu();
     if (b.dataset.b === 'weg') stufe = 3; else { stufe++; if (stufe === 3) { fertig = true; status = ''; } }
-    zeig();
+    zeig(); if (!fertig) q('[data-b=hilfe]').focus({ preventScroll: true });
   };
   return { neu: neu, null: function () { nr = gut = 0; neu(); } };
 }
 
-/* Antwort im Test bewerten: ant = { n, w: [Text, Text] } -> { stand: 'leer' | 'ok' | 'fast' | 'falsch', d: Ergebnis von pruefe, w: Eingaben } */
+/* Antwort im Test bewerten: ant = { n, w: [Text, Text] } -> { stand: 'leer' | 'ok' | 'fast' | 'falsch', halb: ein Feld ist noch leer, d: Ergebnis von pruefe, w: Eingaben } */
 function werte(pruefe, a, ant) {
   if (a.felder) {
     var W = ant ? ant.w.slice(0, sichtbar(a, ant.n)).map(function (x) { return x || ''; }) : [];
     if (!ant || ((W.length || ant.n === null) && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
-    var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', d: D, w: W };
+    var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', halb: !D.ok && W.some(function (x) { return !x.trim(); }), d: D, w: W };
   }
   var w = ant ? ant.w.slice(0, ant.n).filter(function (x) { return x && x.trim(); }) : [];
   if (!ant || ant.n === null || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
   var d = pruefe(a, w.length, w);
-  return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', d: d, w: w };
+  return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', halb: !d.ok && w.length < ant.n, d: d, w: w };
 }
 /* Test: alle Aufgaben ohne Hilfe, Auswertung erst am Ende. opt wie bei start, dazu
      aufgaben()             alle Aufgaben des Tests
@@ -235,7 +237,7 @@ function test(opt) {
   var stand = function (k) { return werte(opt.pruefe, L[k], A[k]); };
   function anfang() { phase = 'start'; opt.laeuft(false); zeig(); }
   function los() { L = opt.aufgaben(); A = []; i = 0; phase = 'lauf'; meldung = ''; sicher = false; opt.laeuft(true); zeig(); hin(); }
-  function hin() { box.scrollIntoView({ block: 'nearest' }); if (feinzeiger()) F.fe[0].focus({ preventScroll: true }); }
+  function hin() { box.scrollIntoView({ block: 'nearest' }); vorn(F, box, { preventScroll: true }); }
   function merke() {                                        // false: eine Zahl ist nicht lesbar
     var un = F.werte().findIndex(function (x, k) { return x.trim() && !lesbar(L[i], k, x); });
     A[i] = { n: F.n, w: F.fe.map(function (f) { return f.value; }) };
@@ -246,9 +248,11 @@ function test(opt) {
   function weiter() { if (i < L.length - 1) geh(i + 1); else abgeben(); }
   function abgeben() {                                      // geht von jeder Aufgabe aus
     if (!merke()) return;
-    var o = L.map(function (a, k) { return k; }).filter(function (k) { return stand(k).stand === 'leer'; });
-    if (o.length && !sicher) {
-      sicher = true; meldung = (o.length === 1 ? 'Aufgabe ' + (o[0] + 1) + ' ist noch leer.' : 'Diese Aufgaben sind noch leer: ' + o.map(function (k) { return k + 1; }).join(', ') + '.') + ' Du kannst sie noch lösen oder den Test so abgeben.';
+    var nr = function (ja) { return L.map(function (a, k) { return k + 1; }).filter(function (k) { return ja(stand(k - 1)); }); };
+    var o = nr(function (s) { return s.stand === 'leer'; }), h = nr(function (s) { return s.halb; });
+    if ((o.length || h.length) && !sicher) {
+      sicher = true; meldung = (!o.length ? '' : o.length === 1 ? 'Aufgabe ' + o[0] + ' ist noch leer. ' : 'Diese Aufgaben sind noch leer: ' + o.join(', ') + '. ') +
+        (!h.length ? '' : h.length === 1 ? 'Bei Aufgabe ' + h[0] + ' fehlt noch ein Teil der Antwort. ' : 'Bei diesen Aufgaben fehlt noch ein Teil der Antwort: ' + h.join(', ') + '. ') + 'Du kannst sie noch lösen oder den Test so abgeben.';
       zeig(); return;
     }
     phase = 'aus'; opt.laeuft(false); if (opt.ergebnis) opt.ergebnis(L.map(function (a, k) { return { a: a, stand: stand(k).stand }; })); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
@@ -273,6 +277,7 @@ function test(opt) {
         var e = E[k];
         return '<section class="te-a ' + e.stand + '"><div class="te-k"><b>Aufgabe ' + (k + 1) + '</b><span>' + NAME[e.stand] + '</span></div><div class="te-f">' + (a.kurz || a.formel) + '</div>' +
           (e.stand === 'leer' ? '' : '<p>Deine Antwort: <b class="te-w" data-w="' + k + '"></b></p>') +
+          (e.halb ? '<p>Hier fehlt noch ein Teil der Antwort.</p>' : '') +
           (e.stand === 'fast' ? Z(e.d.hinweis) : e.stand === 'falsch' ? '<div class="ei-x"><b>Schau hier noch einmal hin</b>' + Z(e.d.erkl) + '</div>' : '') +
           '<details><summary>Lösungsweg</summary><div class="out"><div class="sol">' + opt.loesung(a) + '</div></div></details></section>';
       }).join('') +

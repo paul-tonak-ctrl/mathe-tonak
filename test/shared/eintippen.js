@@ -97,6 +97,8 @@ module.exports = function () {
   const pr = (t, n, e) => PQ.pruefe(t, false, n, e), st = (n, ...w) => I.werte(pr, x8, n === null ? undefined : { n, w }).stand;
   ok(st(null) === 'leer' && st(2, '', '') === 'leer' && st(2, ' ', '') === 'leer', 'Test leer'); ok(st(2, '4', '2') === 'ok', 'Test richtig'); ok(st(2, '3+1', '2') === 'fast', 'Test fast');
   ok(st(0, '4', '2') === 'falsch' && st(1, '4', '2') === 'falsch' && st(2, '4', '') === 'falsch' && st(2, '', '5') === 'falsch', 'Test falsch');
+  ok(I.lies('y=-3').v === -3 && I.lies('m = 1/2').v === .5 && I.lies('1 1/2') === null, 'y = … und gemischte Zahl');
+  const halb = (n, ...w) => I.werte(pr, x8, { n, w }).halb; ok(halb(2, '4', '') && !halb(2, '4', '5') && !halb(2, '4', '2') && !halb(2, '', ''), 'Test halb ausgefüllt');
   /* Verstehen: zu jeder Zeile jedes Lösungswegs ein Satz, am Ende ist alles zu sehen */
   const saetze = new Set();
   for (const v of ['N', 'U', 'A', 'P', 'S', 'I']) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (const w of v === 'I' ? [0, 1] : [0]) for (let s = 0; s < 400; s++) {

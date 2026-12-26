@@ -63,6 +63,7 @@ $('ve').onclick=e=>{
   if(a==='neu'){leNeu();leZeig();(q('#vS [data-b=vor]')||q('#vS [data-b=neu]')).focus({preventScroll:true})}
   if(a==='blatt')blattZu(leT);
 };
+const erklaeren=id=>{leT=id;leB=LTYP.get(id).block;geh('v')};
 $('teUeb').onclick=()=>ueStart();
 
 /* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */

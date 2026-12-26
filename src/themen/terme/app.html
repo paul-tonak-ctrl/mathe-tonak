@@ -163,7 +163,11 @@ function headHTML(B){
   const title=st.ty?'Übung: '+esc(TNAME(TT.TYPES[st.ty-1].id)):st.fmt===1?'Fehler finden':st.b?esc(BLAB[st.b]):'Terme und Rechenregeln';
   let h=`<h1>${title}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ohne Taschenrechner</span></div>`;
   if(hasDef())h+='<div class="info def">Alle Variablen sind so gewählt, dass die Terme definiert sind (unter Wurzeln positiv).</div>';
-  if(anl[+(st.d===2)]&&B&&TT.BOX[B])h+=`<div class="box"><b class="t">So gehst du vor</b><div><ul>${TT.BOX[B].map(s=>'<li>'+KM(s)+'</li>').join('')}</ul></div></div>`;
+  /* ein Aufgabentyp: seine Schritte wie in der Hilfe, sonst die Regeln des Bereichs zu den Typen, die auf dem Blatt stehen */
+  if(anl[+(st.d===2)]&&B&&TT.BOX[B]){
+    const da=sheet.tasks.map(g=>g.type),ff=sheet.tasks.some(g=>g.fehler),R=st.ty?TT.EXPL[TT.TYPES[st.ty-1].id].s:TT.BOX[B].filter((s,i)=>ff||da.includes(TT.BOXT[B][i]));
+    h+=`<div class="box"><b class="t">So gehst du vor</b><div><ul>${R.map(s=>'<li>'+s.split('\n').map(KM).join('<br>')+'</li>').join('')}</ul></div></div>`;
+  }
   return h;
 }
 function blockHTML(b){

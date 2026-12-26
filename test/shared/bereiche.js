@@ -8,7 +8,7 @@ module.exports = () => {
   /* Suche: Alltagswörter führen zu Typen, die es gibt. Links die Eingabe, rechts muss unter den ersten drei stehen (T: Thema) */
   S.ALLTAG.forEach(a => a.k.forEach(k => ok(nr.has(k), `Suche: ${k} gibt es nicht`)));
   for (const [q, soll] of [['Nullstellen', '7-LF29 8-E01 8-E02 6-F09 8-E09 8-F10'], ['nulstelen', '7-LF29 8-E04 6-F09'], ['pq-Formel', '8-E07 1-P'], ['Mitternachtsformel', '8-E07'], ['Handytarif', '7-LF74'], ['Zinsen', '6-B11'], ['Kettenregel', '10-D51'], ['Sinussatz', '4-C02 4-C03'],
-    ['Klammern auflösen', '2-T3'], ['Wendepunkt', '11-D02'], ['Hochpunkt', '11-C02'], ['logaritmus', '6-F03'], ['Steigung', '7-LF32 7-LF31'], ['Brüche', '2-T1'], ['Gerade durch zwei Punkte', '7-LF47'], ['Tangens', '4-B01 4-B02'], ['Punktprobe', '7-LF25 8-A09'],
+    ['Klammern auflösen', '2-T3'], ['Wendepunkt', '11-D02'], ['Randwerte', '11-C03'], ['Vorzeichenwechsel', '11-C02'], ['Hochpunkt', '11-C02'], ['logaritmus', '6-F03'], ['Steigung', '7-LF32 7-LF31'], ['Brüche', '2-T1'], ['Gerade durch zwei Punkte', '7-LF47'], ['Tangens', '4-B01 4-B02'], ['Punktprobe', '7-LF25 8-A09'],
     ['Gleichungssystem', 'T9'], ['Pythagoras', 'Tpythagoras'], ['Volumen', 'Tkugel Tquader Tprismen Tpyramiden'], ['Prozent', 'Tprozentrechnung'], ['Ableitungen', 'T10'], ['Parabel', 'T8'], ['Terme', 'T2']]) {
     const r = S.finde(q, V, T), da = r.typen.slice(0, 3).map(K).concat(r.themen.map(t => 'T' + (t.id || t.slug)));
     ok(soll.split(' ').some(k => da.includes(k)), `Suche „${q}“: ${da}`);

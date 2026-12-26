@@ -14,7 +14,7 @@ function fitPages(wrapId, pagesId) {
     else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }
   }
   /* Am Handy ist die Schrift auf dem ganzen Blatt sehr klein: „Blatt vergrößern“ zeigt es in voller Größe, eine Spalte passt ins Bild, zur anderen wischt man */
-  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o gr'; wrap.before(gr);
+  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o bgross'; wrap.before(gr);
   const name = () => { const an = wrap.classList.contains('gross'); gr.textContent = an ? 'Ganzes Blatt zeigen' : 'Blatt vergrößern'; gr.setAttribute('aria-pressed', an); };
   gr.onclick = () => { wrap.classList.toggle('gross'); name(); fit(); wrap.scrollLeft = wrap.classList.contains('gross') ? 34 : 0; }; name();
   const obs = new ResizeObserver(() => requestAnimationFrame(fit)); obs.observe(wrap); obs.observe(pg);

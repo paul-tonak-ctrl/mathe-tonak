@@ -27,7 +27,7 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .tx{color:var(--mut);font-size:15px;line-height:1.4;flex:1}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
-.tile.off{opacity:.72}
+.tile.off{opacity:.72}li:has(>.schon){display:flex;flex-direction:column}.schon{margin:0;padding:8px 4px 0;font-size:15px;color:var(--mut)}.schon a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:4px 12px 4px 0}
 .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px;max-width:1080px}
 .openbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .openbox .btn{text-decoration:none}
@@ -98,7 +98,7 @@ function render(){
   const kl=KL[ki];
   const tile=t=>t.fertig
     ?`<li><a class="tile" href="${MTC.themaUrl(BASE,Object.assign({klasse:kl.k},t))}"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">Übungsblätter</span></a></li>`
-    :`<li><div class="tile off"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">in Arbeit</span></div></li>`;
+    :`<li><div class="tile off"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">in Arbeit</span></div>${t.schon?`<p class="schon">Schon jetzt üben: ${t.schon.map(([nr,text])=>`<a href="${MTC.themaUrl(BASE,MTC.thema(MTC.parseNr(nr).id),nr)}">${esc(text)}</a>`).join('')}</p>`:''}</li>`;
   $('bereiche').innerHTML=kl.bereiche.map((b,i)=>`<section class="ber" aria-labelledby="b${i}"><h2 id="b${i}">${esc(b.titel)}</h2><p>${esc(b.text)}</p><ul class="tiles">${b.themen.map(tile).join('')}</ul></section>`).join('');
 }
 

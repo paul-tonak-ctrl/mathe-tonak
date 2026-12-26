@@ -10,7 +10,7 @@ const ALLTAG = [
   ['brücke bogen tunnel', '8-H03 8-H05 8-H07'], ['ball wurf werfen fußball rakete springbrunnen', '8-H08 8-H09'], ['zaun gehege beet', '8-H12'],
   ['straße gefälle rampe', '3-L10 3-L11'], ['riesenrad ebbe flut gezeiten wasserstand', '5-S5'], ['turm baum leiter schatten', '4-B03 4-B04'],
   ['mitternachtsformel abc', '8-E07 1-P'], ['textaufgabe sachaufgabe anwendungsaufgabe', '7-LF64 9-E4 8-H03 6-B02'], ['hochzahl', '2-T9 2-T10'], ['klammer', '2-T3 2-T4 2-T6'], ['bruch brüche', '2-T1 2-T8'],
-  ['unbekannte', '9-C3 9-C2 9-C1'], ['kurvendiskussion', '11-C02 11-D02 11-C01'], ['tierrätsel eintrittskarten', '9-E4 9-E1'], ['extremstelle extrempunkt hochpunkt tiefpunkt maximum minimum', '11-C02 8-C06 11-C03'], ['sinus kosinus tangens', '4-B01 4-B02 5-S1 5-S3']
+  ['unbekannte', '9-C3 9-C2 9-C1'], ['kurvendiskussion', '11-C02 11-D02 11-C01'], ['randwert randwerte randextrema', '11-C03'], ['vorzeichenwechsel', '11-C02 11-C01'], ['tierrätsel eintrittskarten', '9-E4 9-E1'], ['extremstelle extrempunkt hochpunkt tiefpunkt maximum minimum', '11-C02 8-C06 11-C03'], ['sinus kosinus tangens', '4-B01 4-B02 5-S1 5-S3']
 ].map(([w, k]) => ({ w: w.split(' '), k: k.split(' ') }));
 const FUELL = new Set('aufgabe aufgaben zu zum zur über der die das den dem ein eine einer und oder mit von in am im für wie man ich wir üben übung übungen blatt blätter übungsblatt übungsblätter arbeitsblatt rechnen berechnen berechne lösen klasse mathe'.split(' '));
 /* Zahl der Änderungen von a nach b, hört bei mehr als m auf */

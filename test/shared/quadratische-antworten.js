@@ -82,6 +82,7 @@ module.exports = function () {
   /* Verstehen: jede Zeile der Lösung hat einen Satz, das Ende ist erreichbar */
   for (let b = 1; b < 7; b++) for (const id of V.typen(b)) { ok(V.BLOCK(id) === b, id, 'Bereich'); for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let s = 0; s < 438; s++) {
     const t = V.eine(id, V.stufe(id, d), tr, s), L = V.schritte(t); ok(L.length && L[L.length - 1].bis === t.sol.length && L.every((x, i) => x.satz && (!i || x.bis > L[i - 1].bis)), id, 'Zeile ohne Satz', t.sol, L); L.forEach(x => tex(x.satz)); } }
+  { const M = require('../../src/themen/quadratische-funktionen/gen.js'); M.UEBERSICHT.forEach(id => ok(V.BLOCK(id) === M.byId[id].block, id, 'steht in „Meine Übersicht“, hat aber keine Erklärung unter „Verstehen“')); }
   V.PLAN.forEach(p => { [p.f, p.s, p.k, p.fund].forEach(tex); ok(V.BLOCK(p.typ), p.typ); });
   let z = 1; const rnd = () => (z = z * 48271 % 2147483647) / 2147483647, da = new Set();
   for (let i = 0; i < 600; i++) { const x = V.frage(i % 3, rnd); da.add(x.t.typ); tex(x.q); V.PLAN.forEach((p, g) => { const a = V.antwort(x, g); ok(a.ok === (g === x.r), 'Überblick'); tex(a.text); }); }

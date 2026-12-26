@@ -792,6 +792,9 @@ var BOX = {
   5: ['Negative Zahlen und Brüche beim Einsetzen in Klammern.', 'Reihenfolge: Klammern, Potenzen, Punkt vor Strich.', 'Oft geht es schneller, den Term zuerst zu vereinfachen.']
 };
 
+/* zu welchem Aufgabentyp die Zeile in BOX gehört */
+var BOXT = { 1: ['T2', 'T3', 'T4', 'T5'], 2: ['T6', 'T6', 'T6', 'T7'], 3: ['T1', 'T1', 'T8', 'T8'], 4: ['T9', 'T10', 'T11', 'T12'], 5: ['T13', 'T13', 'T13'] };
+
 /* ---------- Items erzeugen und prüfen ---------- */
 function D2tex(D) { return 'D = \\mathbb{R} \\setminus \\{' + D.slice().sort(function (a, b) { return a - b; }).join(';\\,') + '\\}'; }
 function envTex(env) { return Object.keys(env).map(function (k) { return k + ' = ' + tex(env[k]); }).join(',\\; '); }
@@ -901,6 +904,6 @@ function gegeben(q) {
 }
 
 return { gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
-  EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
+  EXPL: EXPL, BOX: BOX, BOXT: BOXT, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

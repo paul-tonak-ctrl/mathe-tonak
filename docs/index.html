@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
 @media(max-width:900px){.pan{position:static}}
-.gr{display:none}@media screen and (max-width:600px){.gr{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
+.btn.bgross{display:none}@media screen and (max-width:600px){.btn.bgross{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
 .pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -89,7 +89,7 @@ button,input{font:inherit;color:inherit}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss{display:none}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
-.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
 /* Reiter oben auf Startseite und „Mein Bereich“ */
 .reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
@@ -122,7 +122,7 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .tx{color:var(--mut);font-size:15px;line-height:1.4;flex:1}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
-.tile.off{opacity:.72}
+.tile.off{opacity:.72}li:has(>.schon){display:flex;flex-direction:column}.schon{margin:0;padding:8px 4px 0;font-size:15px;color:var(--mut)}.schon a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:4px 12px 4px 0}
 .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px;max-width:1080px}
 .openbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .openbox .btn{text-decoration:none}
@@ -188,6 +188,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
        vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
    version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
+   schon: freiwillig bei fertig: false, [[Blattnummer, Text], …]: Blätter der Stufe Basis aus einem anderen Thema, die schon passen (Link auf der Kachel).
    vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 8 die der Funktionen; gen.js und Test hat es selbst.
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
@@ -219,11 +220,11 @@ var MT_THEMEN = {
       ] }
     ] },
     { k: 7, titel: 'Klasse 7', bereiche: [
-      { titel: 'Themen der Klasse 7', text: 'Hier gibt es noch keine Übungsblätter, die Themen sind in Arbeit', themen: [
+      { titel: 'Themen der Klasse 7', text: 'Die meisten Themen sind noch in Arbeit. Zu Termen gibt es schon Übungsblätter', themen: [
         { slug: 'rationale-zahlen', titel: 'Rationale Zahlen', text: 'Negative Zahlen, Betrag, Gegenzahl, Zahlengerade, Grundrechenarten', fertig: false },
         { slug: 'antiproportional', titel: 'Antiproportionale Zuordnungen', text: 'Produktgleichheit, Dreisatz, Vergleich mit proportionalen Zuordnungen', fertig: false },
         { slug: 'prozentrechnung', titel: 'Prozent- und Zinsrechnung', text: 'Grundwert, Prozentwert, Prozentsatz, prozentuale Veränderung, Zinsen, Zinseszins', fertig: false },
-        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false },
+        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false, schon: [['2-558607', 'Terme zusammenfassen'], ['2-588007', 'Klammern auflösen']] },
         { slug: 'kreis', titel: 'Kreisberechnungen', text: 'Kreiszahl π, Radius, Durchmesser, Umfang, Flächeninhalt', fertig: false },
         { slug: 'prismen', titel: 'Prismen und Zylinder', text: 'Netze, Schrägbilder, Mantelfläche, Oberflächeninhalt, Volumen', fertig: false },
         { slug: 'statistik', titel: 'Statistik und Boxplots', text: 'Mittelwert, Median, Modalwert, Quartile, Boxplots, Stichproben', fertig: false }
@@ -240,7 +241,7 @@ var MT_THEMEN = {
         { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false },
         { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeitsrechnung', text: 'Ergebnismenge, Ereignisse, Laplace-Experimente, Gegenereignis', fertig: false },
         { slug: 'baumdiagramme', titel: 'Baumdiagramme und Pfadregeln', text: 'Mehrstufige Zufallsexperimente, Ziehen mit und ohne Zurücklegen', fertig: false },
-        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false },
+        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false, schon: [['2-617407', 'Klammer mal Klammer'], ['2-177632', 'Binomische Formeln']] },
         { slug: 'aehnlichkeit', titel: 'Maßstab und Ähnlichkeit', text: 'Vergrößern, Verkleinern, Ähnlichkeitssätze, Strahlensätze', fertig: false },
         { slug: 'pythagoras', titel: 'Satz des Pythagoras', text: 'Katheten, Hypotenuse, Seiten berechnen, Umkehrung, Diagonalen', fertig: false },
         { slug: 'pyramiden', titel: 'Pyramiden und Kegel', text: 'Netze, Schrägbilder, Mantellinie, Oberflächeninhalt, Volumen', fertig: false }
@@ -253,9 +254,9 @@ var MT_THEMEN = {
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false },
-        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false },
-        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false },
-        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false },
+        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false, schon: [['2-764407', 'Potenzgesetze'], ['2-793807', 'Negative Exponenten']] },
+        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false, schon: [['2-823207', 'Wurzelgesetze']] },
+        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false, schon: [['1-428335', 'Ausklammern'], ['1-571111', 'pq-Formel']] },
         { slug: 'dreiecksberechnungen', titel: 'Dreiecksberechnungen', text: 'Höhensatz, Kathetensatz, Flächeninhalt von Dreiecken', fertig: false },
         { slug: 'kreisteile', titel: 'Kreisbogen und Kreisausschnitt', text: 'Mittelpunktswinkel, Bogenlänge, Flächeninhalt, Kreisring', fertig: false },
         { slug: 'kugel', titel: 'Kugel und zusammengesetzte Körper', text: 'Oberflächeninhalt, Volumen, Hohlkugel, Körper zerlegen und ergänzen', fertig: false },
@@ -356,8 +357,9 @@ function solHTML(lines, text, K) {
 
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
 function seg(id, opts, get, set, dis) {
-  const el = $(id);
+  const el = $(id), fokus = el.contains(document.activeElement) ? document.activeElement.dataset.i : null;      // Knöpfe entstehen neu, mit der Tastatur bleibt man trotzdem auf seinem Knopf
   el.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${get() === i}" ${dis && dis(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  if (fokus && el.children[fokus]) el.children[fokus].focus({ preventScroll: true });
   el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; set(+b.dataset.i); };
 }
 
@@ -423,7 +425,7 @@ function render(){
   const kl=KL[ki];
   const tile=t=>t.fertig
     ?`<li><a class="tile" href="${MTC.themaUrl(BASE,Object.assign({klasse:kl.k},t))}"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">Übungsblätter</span></a></li>`
-    :`<li><div class="tile off"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">in Arbeit</span></div></li>`;
+    :`<li><div class="tile off"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">in Arbeit</span></div>${t.schon?`<p class="schon">Schon jetzt üben: ${t.schon.map(([nr,text])=>`<a href="${MTC.themaUrl(BASE,MTC.thema(MTC.parseNr(nr).id),nr)}">${esc(text)}</a>`).join('')}</p>`:''}</li>`;
   $('bereiche').innerHTML=kl.bereiche.map((b,i)=>`<section class="ber" aria-labelledby="b${i}"><h2 id="b${i}">${esc(b.titel)}</h2><p>${esc(b.text)}</p><ul class="tiles">${b.themen.map(tile).join('')}</ul></section>`).join('');
 }
 

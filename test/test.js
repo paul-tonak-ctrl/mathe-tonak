@@ -27,6 +27,12 @@ for (const t of THEMEN.alle()) {
     fail(`„${t.titel}“ ist fertig und braucht version (1 bis 26) und eingefroren (true/false)`);
 }
 
+/* Blätter zu Themen, die noch in Arbeit sind: fertiges Thema, Stufe Basis */
+for (const t of THEMEN.alle()) for (const [nr] of t.schon || []) {
+  count++; const p = MTC.parseNr(nr), z = MTC.thema(p.id), s = z && z.fertig && z.version === p.ver && require(`../src/themen/${z.slug}/gen.js`).decode(p.code);
+  if (t.fertig || !s || s.d !== 0) fail(`Blatt ${nr} bei „${t.titel}“ passt nicht`);
+}
+
 /* Blattnummer mit Themen-Kennung */
 const nr = [['1-482193', 1, 1, '482193'], ['#1-482193', 1, 1, '482193'], ['1482193', 1, 1, '482193'], ['12-000042', 12, 1, '000042'],
   ['12000042', 12, 1, '000042'], ['482193', null, 1, '482193'], [' 1 – 482193 ', 1, 1, '482193'],

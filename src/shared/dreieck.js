@@ -59,6 +59,8 @@ function einzeln(d, s) {                                    // ein Dreieck, s = 
       } else if (!innen) da.push(plus(S, m, e));
       if (!nur || neben) for (const g of [.5, 1, 1.5]) for (const x of neben ? [neben === 1 ? u : v] : Math.abs(n(u)[0]) > Math.abs(n(v)[0]) ? [u, v] : [v, u]) { const q = [-n(x)[0], -n(x)[1]]; da.push(plus(plus(S, x, Math.min(R, kurz / 2) * g), q, 6 + weit(k, q))); }   // zu eng: außen neben der Ecke
       da.push(...tief); if (!da.length) da.push(plus(S, m, e));
+      const nah = p => len(minus(p, S)) < Math.min(len(minus(p, A)), len(minus(p, B)));      // Plätze zuerst, die näher an der eigenen Ecke liegen als an einer anderen: Sonst liest man β bei A
+      if (rolle !== 'aussen') da.sort((p, q) => nah(q) - nah(p));
       text(k, da, art, rolle, 1);
     }
     boegen.push({ S, u, v, r: R, art });

@@ -21,7 +21,7 @@ function fehler(bilder, B, H) {
         const j = w ? +w[1] : d.aussen.bei, innen = P.every((p, x) => { const q = P[(x + 1) % 3], y = P[(x + 2) % 3], z = (a) => (q[0] - p[0]) * (a[1] - p[1]) - (q[1] - p[1]) * (a[0] - p[0]); return z(o) * z(y) > 0; });
         if (w ? !innen && d.w[j] > 92 : innen) out.push('Text im falschen Winkel ' + k.s);
       }
-      if (e && !nah(+e[1], 1) || w && !nah(+w[1], 2.1)) out.push('Text an der falschen Ecke ' + k.s);
+      if (e && !nah(+e[1], 1) || w && !nah(+w[1], 1)) out.push('Text an der falschen Ecke ' + k.s);
     }
     if (d.hoehe) { const [a, b] = [0, 1, 2].filter(x => x !== d.hoehe.von); if (Math.abs(mal(minus(t.F, P[d.hoehe.von]), minus(P[b], P[a]))) > .01) out.push('Höhe nicht senkrecht'); }
   });

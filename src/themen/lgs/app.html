@@ -283,7 +283,7 @@ MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.it
 const heute=typ=>MT.types.find(t=>t.choice===MT.byId[typ].choice).id;
 MTM.init({key:MERK+'-merkliste',gueltig:typ=>MT.types.some(t=>t.id===typ),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
   gruppen:()=>sheet.groups.map((g,i)=>({typ:heute(g.typ),d:st.d,n:i+1,titel:MT.byId[heute(g.typ)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),
-  sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
+  sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;if(weg==='b'&&MTLG.TYP[typ])amBildschirm(typ);else blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
 /*@include themen/lgs/wege.js*/
 const AUF=location.search;
 /*@include shared/blatt-oeffnen.js*/

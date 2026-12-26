@@ -14,7 +14,7 @@ const aufgabe=(t,hilfe)=>{
   return {...a,t,tr:st.tr,d:D.max===undefined?st.d:Math.min(st.d,D.max),text:q,formel:bild,kurz:q+bild,
     hinweis:(/^(B3|D1|E1)$/.test(t.typ)?'':(t.typ==='B1'?'Zeichne':'Rechne')+' auf Papier und tippe dein Ergebnis ein. ')+KM(a.hinweis)+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
 };
-const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)},wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'Das übst du noch':wb?MT.blocks[wb]:'Lineare Gleichungssysteme';
+const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)},wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'„Das übst du noch“':wb?MT.blocks[wb]:'Lineare Gleichungssysteme';
 /* Lösungsweg mit einem Satz zu jedem Schritt, dieselben Sätze wie bei „Verstehen“. Alles in einem Raster, damit = unter = steht */
 const wegHTML=t=>{let a=0;return solHTML(MTV.schritte(t).map(s=>{const z=t.sol.slice(a,s.bis).join('\n'),tr=z.startsWith('---\n');a=s.bis;return (tr?'---\n':'')+'§ '+s.satz+'\n'+(tr?z.slice(4):z)}))};
 const teile={KM:s=>KM(mitStrich(s)),pruefe:(a,n,ein)=>MTLG.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+wegHTML(a.t)};
@@ -87,6 +87,9 @@ function wegWahl(){
   });
 }
 function frisch(){if(weg==='u')uebersicht();else if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
+const erklaeren=id=>{vT=id;vMin=0;vB=MT.byId[id].block;geh('v')};
+/* Wer am Bildschirm übt und ein Thema aus „Das übst du noch“ anklickt, bleibt am Bildschirm */
+function amBildschirm(typ){wb=MT.byId[typ].block;wt=typ;controls();frisch();if(MTC.schmal())$('ei').scrollIntoView()}
 function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;

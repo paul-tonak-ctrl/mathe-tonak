@@ -6,7 +6,7 @@ const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF 
 function lese(text, max = MAX) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = new Set();
-  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].slice(0, 90), x[2].slice(0, 12), x[3]]).slice(0, max);
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].length > 90 ? x[1].slice(0, 89) + '…' : x[1], x[2].slice(0, 12), x[3]]).slice(0, max);
 }
 const setze = (l, nr, titel, stufe, zeit, max) => lese(JSON.stringify([[nr, titel, stufe, zeit]].concat(l.filter(x => x[0] !== nr))), max);
 /* „heute“, „gestern“ oder „24.12.“ */

@@ -158,7 +158,7 @@ function c01(R,d,i){
   const [n0,ein]=x2?[p,0]:[0,p],xs=[0,p].sort((u,v)=>u-v),b=bereiche([ein],-a),pr=proben(xs),j=xs.indexOf(n0);
   return {q:nur+'Gib die Intervalle an, in denen der Graph von $f$ steigt oder fällt. Begründe, ob du bei jeder Nullstelle von $f\'$ ein neues Intervall beginnen musst.\n'+S("f'(x)="+A+(x2?'x\\cdot '+K+'^2':'x^{2}\\cdot '+K)),
     sol:[bed("f'"),S('0='+A+(x2?'x\\cdot '+K+'^2':'x^{2}\\cdot '+K)),NULLP,...(x2?[S('x_1=0'),S('0='+K+'^2'+WURZEL)]:[S('0=x^{2}'+WURZEL),S('x_1=0')]),S('0=x'+plus(-p)+STR+plus(p)),S('x_2='+p),...pr.map(x=>S("f'("+komma(x)+')='+fak(x)+'='+komma(an(l,x)))+', also '+vz(an(l,x))+'.'),
-      `Bei ${S(n0)} bleibt $f'$ ${vz(an(l,pr[j]))}. Dort beginnt kein neues Intervall, der Graph ${tut(an(l,pr[j]))} einfach weiter.`,wechsel(ein,-a),monoSatz(b)],graph:{art:'vorzeichen',n:"f'",k:l,b,w:[ein],flach:n0}};
+      `Bei ${S(n0)} bleibt $f'$ ${vz(an(l,pr[j]))}. Dort liegt ein Sattelpunkt und es beginnt kein neues Intervall, der Graph ${tut(an(l,pr[j]))} einfach weiter.`,wechsel(ein,-a),monoSatz(b)],graph:{art:'vorzeichen',n:"f'",k:l,b,w:[ein],flach:n0}};
 }
 /* ---- C03 · Globale Extrema mit Rand ---- */
 const wertSatz=(wort,y,xs)=>`Der ${wort} Wert ist ${S(zt(y))} an ${xs.length>1?'den Stellen':'der Stelle'} ${und(xs.map(x=>S(zt(x))))}.`;
@@ -204,7 +204,7 @@ function c04(R,d,i){
     if(!t||Math.abs(O)>5||Math.abs(Z)>5||Math.abs(k[0])>20)return null;
     const [u,v]=[Math.min(O,Z),Math.max(O,Z)],yO=an(k,O),yZ=an(k,Z),D=iv(u,v,u===O?'(':'[',v===O?')':']'),fern=f===2?yO:yZ,W=a>0?iv(e,fern,'[',f===2?')':']'):iv(fern,e,f===2?'(':'[',']'),Sp=2*s-O;
     return {q:kopf+' Begründe die Klammern, die du verwendest.\n'+gl('f',k)+' für '+S('x\\in '+D),
-      sol:[gl("f'",l),...null0("f'",l),...wert('f',k,s),`Das ist der ${a>0?'kleinste':'größte'} Wert. Er gehört dazu.`,`Der Rand ${S(Z)} gehört zum Definitionsbereich.`,...wert('f',k,Z),`Der Rand ${S(O)} gehört nicht zum Definitionsbereich.`,...wert('f',k,O),
+      sol:[gl("f'",l),...null0("f'",l),...wert('f',k,s),`Die Parabel ist nach ${a>0?'oben':'unten'} geöffnet. Das ist also der ${a>0?'kleinste':'größte'} Wert. Er gehört dazu.`,`Der Rand ${S(Z)} gehört zum Definitionsbereich.`,...wert('f',k,Z),`Der Rand ${S(O)} gehört nicht zum Definitionsbereich.`,...wert('f',k,O),
         f===2?`Der Wert ${S(yO)} wird nicht erreicht. Deshalb steht dort eine runde Klammer.`:`Der Wert ${S(yO)} kommt trotzdem vor, denn es ist auch ${S('f('+Sp+')='+yO)}. ${f?'':'Deshalb steht dort eine eckige Klammer.'}`.trim(),menge(W)],
       graph:{art:'menge',k,teile:[[u,v]],offen:[[O,yO]],w:[a>0?[e,fern]:[fern,e]],p:[[s,e],[Z,yZ]]}};
   }

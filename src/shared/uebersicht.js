@@ -1,5 +1,6 @@
 /* mathe-tonak · „Meine Übersicht“ und „Mein Übungsblatt“, dazu das Öffnen eines passenden Übungsblatts. Aussehen in shared/merken.css und eintippen.css.
    Die Seite braucht #ue, #zurUeb, shared/merken.js, MT mit REIHENFOLGE, UEBERSICHT, MAXWAHL und st.wahl (Blatt aus eigener Auswahl), dazu
+     erklaeren(id)                      // öffnet „Verstehen“ bei diesem Aufgabentyp
      weg, geh(w)                        // gewählter Bereich der Seite: p Übungsblatt, u Übersicht
      ueBereiche()                       // Nummern der Bereiche aus MT.blocks, je Bereich ein Schritt
      ueTest                             // öffnet den kurzen Test, null = gibt es noch nicht
@@ -52,16 +53,17 @@ function ergebnis(){
     (los.length?'<div class="ei-x"><b>'+(los.length===1?'Dieses Thema übst':'Diese Themen übst')+' du noch</b><ul'+(M?'':' class="te-u"')+'>'+los.map((id,i)=>'<li>'+esc(UE.typ(id).name)+(M?i>=M?' (nächstes Blatt)':'':'<button type="button" class="btn o" data-t="'+id+'" aria-label="Übungsblatt öffnen: '+esc(UE.typ(id).name)+'">Übungsblatt öffnen</button>')+'</li>').join('')+'</ul>'+
       (M?'<div class="ei-b"><button type="button" class="btn" data-b="mein">Mein Übungsblatt erstellen</button></div>':'<p>Die Liste steht auch in <a href="'+BASE+'mein-bereich/">„Mein Bereich“</a>.</p>')+(M&&los.length>M?'<p>Auf das Blatt kommen die ersten '+M+' Themen. Markiere sie danach mit „Kann ich“, dann kommen beim nächsten Blatt die übrigen dran.</p>':'')+'</div>'
      :'<p>'+(da===L.length?'Du hast nichts zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann '+(M?'entsteht hier dein eigenes Übungsblatt.':'steht hier zu jeder ein passendes Übungsblatt.'))+'</p>')+
-    liste('Das kannst du schon',mit(1))+liste('Das hattet ihr noch nicht',mit(2))+
+    liste('Das kannst du schon',mit(1))+(mit(2).length?'<h3>Das hattet ihr noch nicht</h3><p>Du hast gefehlt oder willst schon einmal reinschauen? Hier wird es erklärt.</p><ul class="te-u">'+mit(2).map(id=>'<li>'+esc(UE.typ(id).name)+'<button type="button" class="btn o" data-v="'+id+'" aria-label="Erklärung ansehen: '+esc(UE.typ(id).name)+'">Erklärung ansehen</button></li>').join('')+'</ul>':'')+
     (ueTest?'<h3>Stimmt deine Einschätzung?</h3><p>Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>':'');
 }
 const ueHin=()=>{if(schmal()&&ueS)$('ue').scrollIntoView();else scrollTo(0,0);$('ue').querySelector('h2').focus({preventScroll:true})};
 function ueStart(){if(weg!=='u'){ueS=0;ueSeed=zufall();geh('u')}ueHin()}
 $('zurUeb').onclick=ueStart;
 $('ue').onclick=e=>{
-  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]'),t=e.target.closest('button[data-t]');
+  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]'),t=e.target.closest('button[data-t]'),v=e.target.closest('button[data-v]');
   if(s){ueS=+s.dataset.s;uebersicht();ueHin()}
   else if(t)blattZu(t.dataset.t);
+  else if(v){erklaeren(v.dataset.v);if(schmal())$('ve').scrollIntoView();const h=$('ve').querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}
   else if(b&&b.dataset.b==='test')ueTest();
   else if(b)blattAus(UE.folge.filter(id=>ueBereiche().includes(UE.typ(id).block)&&ueW(id)===0))
 };

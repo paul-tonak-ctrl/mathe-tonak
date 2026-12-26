@@ -47,6 +47,8 @@
 .ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
 .ei .btn:disabled{opacity:.4;cursor:default}
 /* Testen */
+/* Beispiel in Schritten am Laptop: Bild links, Rechnung daneben, sonst erscheint die neue Zeile unter dem Bildschirmrand */
+@media(min-width:901px){#vS .out{display:flow-root}#vS .out>.fig{float:left;width:300px;margin-right:18px}#vS .out>.sol{overflow:hidden}}
 .te-u{padding:0!important;list-style:none}.te-u li{margin:10px 0!important}.te-u .btn{display:flex;margin-top:6px;background:var(--panel)}
 .te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}

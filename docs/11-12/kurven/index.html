@@ -29,7 +29,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
 @media(max-width:900px){.pan{position:static}}
-.gr{display:none}@media screen and (max-width:600px){.gr{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
+.btn.bgross{display:none}@media screen and (max-width:600px){.btn.bgross{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
 .pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -90,7 +90,7 @@ button,input{font:inherit;color:inherit}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss{display:none}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
-.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
 /* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
    #pages, .qs, .help und .out und kommen deshalb weder in das PDF noch in den Ausdruck.
@@ -264,6 +264,8 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
 .ei .btn:disabled{opacity:.4;cursor:default}
 /* Testen */
+/* Beispiel in Schritten am Laptop: Bild links, Rechnung daneben, sonst erscheint die neue Zeile unter dem Bildschirmrand */
+@media(min-width:901px){#vS .out{display:flow-root}#vS .out>.fig{float:left;width:300px;margin-right:18px}#vS .out>.sol{overflow:hidden}}
 .te-u{padding:0!important;list-style:none}.te-u li{margin:10px 0!important}.te-u .btn{display:flex;margin-top:6px;background:var(--panel)}
 .te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
@@ -464,6 +466,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
        vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
    version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
+   schon: freiwillig bei fertig: false, [[Blattnummer, Text], …]: Blätter der Stufe Basis aus einem anderen Thema, die schon passen (Link auf der Kachel).
    vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 8 die der Funktionen; gen.js und Test hat es selbst.
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
@@ -495,11 +498,11 @@ var MT_THEMEN = {
       ] }
     ] },
     { k: 7, titel: 'Klasse 7', bereiche: [
-      { titel: 'Themen der Klasse 7', text: 'Hier gibt es noch keine Übungsblätter, die Themen sind in Arbeit', themen: [
+      { titel: 'Themen der Klasse 7', text: 'Die meisten Themen sind noch in Arbeit. Zu Termen gibt es schon Übungsblätter', themen: [
         { slug: 'rationale-zahlen', titel: 'Rationale Zahlen', text: 'Negative Zahlen, Betrag, Gegenzahl, Zahlengerade, Grundrechenarten', fertig: false },
         { slug: 'antiproportional', titel: 'Antiproportionale Zuordnungen', text: 'Produktgleichheit, Dreisatz, Vergleich mit proportionalen Zuordnungen', fertig: false },
         { slug: 'prozentrechnung', titel: 'Prozent- und Zinsrechnung', text: 'Grundwert, Prozentwert, Prozentsatz, prozentuale Veränderung, Zinsen, Zinseszins', fertig: false },
-        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false },
+        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false, schon: [['2-558607', 'Terme zusammenfassen'], ['2-588007', 'Klammern auflösen']] },
         { slug: 'kreis', titel: 'Kreisberechnungen', text: 'Kreiszahl π, Radius, Durchmesser, Umfang, Flächeninhalt', fertig: false },
         { slug: 'prismen', titel: 'Prismen und Zylinder', text: 'Netze, Schrägbilder, Mantelfläche, Oberflächeninhalt, Volumen', fertig: false },
         { slug: 'statistik', titel: 'Statistik und Boxplots', text: 'Mittelwert, Median, Modalwert, Quartile, Boxplots, Stichproben', fertig: false }
@@ -516,7 +519,7 @@ var MT_THEMEN = {
         { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false },
         { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeitsrechnung', text: 'Ergebnismenge, Ereignisse, Laplace-Experimente, Gegenereignis', fertig: false },
         { slug: 'baumdiagramme', titel: 'Baumdiagramme und Pfadregeln', text: 'Mehrstufige Zufallsexperimente, Ziehen mit und ohne Zurücklegen', fertig: false },
-        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false },
+        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false, schon: [['2-617407', 'Klammer mal Klammer'], ['2-177632', 'Binomische Formeln']] },
         { slug: 'aehnlichkeit', titel: 'Maßstab und Ähnlichkeit', text: 'Vergrößern, Verkleinern, Ähnlichkeitssätze, Strahlensätze', fertig: false },
         { slug: 'pythagoras', titel: 'Satz des Pythagoras', text: 'Katheten, Hypotenuse, Seiten berechnen, Umkehrung, Diagonalen', fertig: false },
         { slug: 'pyramiden', titel: 'Pyramiden und Kegel', text: 'Netze, Schrägbilder, Mantellinie, Oberflächeninhalt, Volumen', fertig: false }
@@ -529,9 +532,9 @@ var MT_THEMEN = {
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false },
-        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false },
-        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false },
-        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false },
+        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false, schon: [['2-764407', 'Potenzgesetze'], ['2-793807', 'Negative Exponenten']] },
+        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false, schon: [['2-823207', 'Wurzelgesetze']] },
+        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false, schon: [['1-428335', 'Ausklammern'], ['1-571111', 'pq-Formel']] },
         { slug: 'dreiecksberechnungen', titel: 'Dreiecksberechnungen', text: 'Höhensatz, Kathetensatz, Flächeninhalt von Dreiecken', fertig: false },
         { slug: 'kreisteile', titel: 'Kreisbogen und Kreisausschnitt', text: 'Mittelpunktswinkel, Bogenlänge, Flächeninhalt, Kreisring', fertig: false },
         { slug: 'kugel', titel: 'Kugel und zusammengesetzte Körper', text: 'Oberflächeninhalt, Volumen, Hohlkugel, Körper zerlegen und ergänzen', fertig: false },
@@ -632,8 +635,9 @@ function solHTML(lines, text, K) {
 
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
 function seg(id, opts, get, set, dis) {
-  const el = $(id);
+  const el = $(id), fokus = el.contains(document.activeElement) ? document.activeElement.dataset.i : null;      // Knöpfe entstehen neu, mit der Tastatur bleibt man trotzdem auf seinem Knopf
   el.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${get() === i}" ${dis && dis(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  if (fokus && el.children[fokus]) el.children[fokus].focus({ preventScroll: true });
   el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; set(+b.dataset.i); };
 }
 
@@ -702,7 +706,7 @@ function fitPages(wrapId, pagesId) {
     else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }
   }
   /* Am Handy ist die Schrift auf dem ganzen Blatt sehr klein: „Blatt vergrößern“ zeigt es in voller Größe, eine Spalte passt ins Bild, zur anderen wischt man */
-  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o gr'; wrap.before(gr);
+  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o bgross'; wrap.before(gr);
   const name = () => { const an = wrap.classList.contains('gross'); gr.textContent = an ? 'Ganzes Blatt zeigen' : 'Blatt vergrößern'; gr.setAttribute('aria-pressed', an); };
   gr.onclick = () => { wrap.classList.toggle('gross'); name(); fit(); wrap.scrollLeft = wrap.classList.contains('gross') ? 34 : 0; }; name();
   const obs = new ResizeObserver(() => requestAnimationFrame(fit)); obs.observe(wrap); obs.observe(pg);
@@ -2246,6 +2250,9 @@ var BOX = {
   5: ['Negative Zahlen und Brüche beim Einsetzen in Klammern.', 'Reihenfolge: Klammern, Potenzen, Punkt vor Strich.', 'Oft geht es schneller, den Term zuerst zu vereinfachen.']
 };
 
+/* zu welchem Aufgabentyp die Zeile in BOX gehört */
+var BOXT = { 1: ['T2', 'T3', 'T4', 'T5'], 2: ['T6', 'T6', 'T6', 'T7'], 3: ['T1', 'T1', 'T8', 'T8'], 4: ['T9', 'T10', 'T11', 'T12'], 5: ['T13', 'T13', 'T13'] };
+
 /* ---------- Items erzeugen und prüfen ---------- */
 function D2tex(D) { return 'D = \\mathbb{R} \\setminus \\{' + D.slice().sort(function (a, b) { return a - b; }).join(';\\,') + '\\}'; }
 function envTex(env) { return Object.keys(env).map(function (k) { return k + ' = ' + tex(env[k]); }).join(',\\; '); }
@@ -2355,7 +2362,7 @@ function gegeben(q) {
 }
 
 return { gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
-  EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
+  EXPL: EXPL, BOX: BOX, BOXT: BOXT, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
 /* mathe-tonak · Grundfertigkeiten zum Nachschlagen: unterstrichene Wörter in Aufgabe, Kasten und Hilfe öffnen ein kleines
@@ -2797,7 +2804,7 @@ function c01(R,d,i){
   const [n0,ein]=x2?[p,0]:[0,p],xs=[0,p].sort((u,v)=>u-v),b=bereiche([ein],-a),pr=proben(xs),j=xs.indexOf(n0);
   return {q:nur+'Gib die Intervalle an, in denen der Graph von $f$ steigt oder fällt. Begründe, ob du bei jeder Nullstelle von $f\'$ ein neues Intervall beginnen musst.\n'+S("f'(x)="+A+(x2?'x\\cdot '+K+'^2':'x^{2}\\cdot '+K)),
     sol:[bed("f'"),S('0='+A+(x2?'x\\cdot '+K+'^2':'x^{2}\\cdot '+K)),NULLP,...(x2?[S('x_1=0'),S('0='+K+'^2'+WURZEL)]:[S('0=x^{2}'+WURZEL),S('x_1=0')]),S('0=x'+plus(-p)+STR+plus(p)),S('x_2='+p),...pr.map(x=>S("f'("+komma(x)+')='+fak(x)+'='+komma(an(l,x)))+', also '+vz(an(l,x))+'.'),
-      `Bei ${S(n0)} bleibt $f'$ ${vz(an(l,pr[j]))}. Dort beginnt kein neues Intervall, der Graph ${tut(an(l,pr[j]))} einfach weiter.`,wechsel(ein,-a),monoSatz(b)],graph:{art:'vorzeichen',n:"f'",k:l,b,w:[ein],flach:n0}};
+      `Bei ${S(n0)} bleibt $f'$ ${vz(an(l,pr[j]))}. Dort liegt ein Sattelpunkt und es beginnt kein neues Intervall, der Graph ${tut(an(l,pr[j]))} einfach weiter.`,wechsel(ein,-a),monoSatz(b)],graph:{art:'vorzeichen',n:"f'",k:l,b,w:[ein],flach:n0}};
 }
 /* ---- C03 · Globale Extrema mit Rand ---- */
 const wertSatz=(wort,y,xs)=>`Der ${wort} Wert ist ${S(zt(y))} an ${xs.length>1?'den Stellen':'der Stelle'} ${und(xs.map(x=>S(zt(x))))}.`;
@@ -2843,7 +2850,7 @@ function c04(R,d,i){
     if(!t||Math.abs(O)>5||Math.abs(Z)>5||Math.abs(k[0])>20)return null;
     const [u,v]=[Math.min(O,Z),Math.max(O,Z)],yO=an(k,O),yZ=an(k,Z),D=iv(u,v,u===O?'(':'[',v===O?')':']'),fern=f===2?yO:yZ,W=a>0?iv(e,fern,'[',f===2?')':']'):iv(fern,e,f===2?'(':'[',']'),Sp=2*s-O;
     return {q:kopf+' Begründe die Klammern, die du verwendest.\n'+gl('f',k)+' für '+S('x\\in '+D),
-      sol:[gl("f'",l),...null0("f'",l),...wert('f',k,s),`Das ist der ${a>0?'kleinste':'größte'} Wert. Er gehört dazu.`,`Der Rand ${S(Z)} gehört zum Definitionsbereich.`,...wert('f',k,Z),`Der Rand ${S(O)} gehört nicht zum Definitionsbereich.`,...wert('f',k,O),
+      sol:[gl("f'",l),...null0("f'",l),...wert('f',k,s),`Die Parabel ist nach ${a>0?'oben':'unten'} geöffnet. Das ist also der ${a>0?'kleinste':'größte'} Wert. Er gehört dazu.`,`Der Rand ${S(Z)} gehört zum Definitionsbereich.`,...wert('f',k,Z),`Der Rand ${S(O)} gehört nicht zum Definitionsbereich.`,...wert('f',k,O),
         f===2?`Der Wert ${S(yO)} wird nicht erreicht. Deshalb steht dort eine runde Klammer.`:`Der Wert ${S(yO)} kommt trotzdem vor, denn es ist auch ${S('f('+Sp+')='+yO)}. ${f?'':'Deshalb steht dort eine eckige Klammer.'}`.trim(),menge(W)],
       graph:{art:'menge',k,teile:[[u,v]],offen:[[O,yO]],w:[a>0?[e,fern]:[fern,e]],p:[[s,e],[Z,yZ]]}};
   }
@@ -3152,7 +3159,7 @@ if(typeof module!=='undefined')module.exports=GRUNDWISSEN;
 /* Grundfertigkeiten im fertigen HTML anklickbar machen */
 function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ,st.d)}
 /* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
-   Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
+   Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile, bei verschiedenen Typen in a) und b) für jede Teilaufgabe.
    Hat die Seite verweis(html, typ), werden darin Grundfertigkeiten anklickbar (shared/grundwissen.js).
    Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
 /* Nach einer Formel beginnt der nächste Satz in einer neuen Zeile, sonst verschwimmen beide (Paul, 23.12.2026).
@@ -3166,7 +3173,8 @@ function schritte(t){
 function kastenHTML(){
   const gs=sheet.groups,typen=new Set(gs.flatMap(g=>g.items.map(t=>t.typ)));
   const kopf=g=>schritte(g.items.find(t=>t.typ===g.typ)||g.items[0]);
-  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0],g.typ]);
+  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.flatMap((g,i)=>g.items.length===2&&g.items[0].typ!==g.items[1].typ?g.items.map((t,k)=>['Aufgabe '+(i+1)+'ab'[k]+':',schritte(t)[0],t.typ]):[['Aufgabe '+(i+1)+':',kopf(g)[0],g.typ]]).reduce((l,z)=>{const a=l[l.length-1];      // gleicher Text direkt danach: „Aufgabe 2 und 3:“
+    if(a&&a[1]===z[1]&&!/ und /.test(a[0]))l[l.length-1]=[a[0].slice(0,-1)+' und '+z[0].slice(8),a[1],a[2]];else l.push(z);return l},[]);
   const mit=(s,typ)=>typeof verweis==='function'?verweis(zeilenKM(s),typ||[...typen][0]):zeilenKM(s);
   if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
   return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s,typ])=>`<div>${a?`<b>${a}</b> `:''}${mit(s,typ)}</div>`).join('')}</div>`;
@@ -3477,6 +3485,7 @@ if(!MT.UEBERSICHT)var ueQuelle=()=>({
 const ueBereiche=LEI.ueBereiche||(()=>leAlle.filter(b=>LEI.uebersicht.some(id=>LTYP.get(id).block===b&&leGibt(id,st.d)))),ueTest=null;
 /* mathe-tonak · „Meine Übersicht“ und „Mein Übungsblatt“, dazu das Öffnen eines passenden Übungsblatts. Aussehen in shared/merken.css und eintippen.css.
    Die Seite braucht #ue, #zurUeb, shared/merken.js, MT mit REIHENFOLGE, UEBERSICHT, MAXWAHL und st.wahl (Blatt aus eigener Auswahl), dazu
+     erklaeren(id)                      // öffnet „Verstehen“ bei diesem Aufgabentyp
      weg, geh(w)                        // gewählter Bereich der Seite: p Übungsblatt, u Übersicht
      ueBereiche()                       // Nummern der Bereiche aus MT.blocks, je Bereich ein Schritt
      ueTest                             // öffnet den kurzen Test, null = gibt es noch nicht
@@ -3529,16 +3538,17 @@ function ergebnis(){
     (los.length?'<div class="ei-x"><b>'+(los.length===1?'Dieses Thema übst':'Diese Themen übst')+' du noch</b><ul'+(M?'':' class="te-u"')+'>'+los.map((id,i)=>'<li>'+esc(UE.typ(id).name)+(M?i>=M?' (nächstes Blatt)':'':'<button type="button" class="btn o" data-t="'+id+'" aria-label="Übungsblatt öffnen: '+esc(UE.typ(id).name)+'">Übungsblatt öffnen</button>')+'</li>').join('')+'</ul>'+
       (M?'<div class="ei-b"><button type="button" class="btn" data-b="mein">Mein Übungsblatt erstellen</button></div>':'<p>Die Liste steht auch in <a href="'+BASE+'mein-bereich/">„Mein Bereich“</a>.</p>')+(M&&los.length>M?'<p>Auf das Blatt kommen die ersten '+M+' Themen. Markiere sie danach mit „Kann ich“, dann kommen beim nächsten Blatt die übrigen dran.</p>':'')+'</div>'
      :'<p>'+(da===L.length?'Du hast nichts zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann '+(M?'entsteht hier dein eigenes Übungsblatt.':'steht hier zu jeder ein passendes Übungsblatt.'))+'</p>')+
-    liste('Das kannst du schon',mit(1))+liste('Das hattet ihr noch nicht',mit(2))+
+    liste('Das kannst du schon',mit(1))+(mit(2).length?'<h3>Das hattet ihr noch nicht</h3><p>Du hast gefehlt oder willst schon einmal reinschauen? Hier wird es erklärt.</p><ul class="te-u">'+mit(2).map(id=>'<li>'+esc(UE.typ(id).name)+'<button type="button" class="btn o" data-v="'+id+'" aria-label="Erklärung ansehen: '+esc(UE.typ(id).name)+'">Erklärung ansehen</button></li>').join('')+'</ul>':'')+
     (ueTest?'<h3>Stimmt deine Einschätzung?</h3><p>Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>':'');
 }
 const ueHin=()=>{if(schmal()&&ueS)$('ue').scrollIntoView();else scrollTo(0,0);$('ue').querySelector('h2').focus({preventScroll:true})};
 function ueStart(){if(weg!=='u'){ueS=0;ueSeed=zufall();geh('u')}ueHin()}
 $('zurUeb').onclick=ueStart;
 $('ue').onclick=e=>{
-  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]'),t=e.target.closest('button[data-t]');
+  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]'),t=e.target.closest('button[data-t]'),v=e.target.closest('button[data-v]');
   if(s){ueS=+s.dataset.s;uebersicht();ueHin()}
   else if(t)blattZu(t.dataset.t);
+  else if(v){erklaeren(v.dataset.v);if(schmal())$('ve').scrollIntoView();const h=$('ve').querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}
   else if(b&&b.dataset.b==='test')ueTest();
   else if(b)blattAus(UE.folge.filter(id=>ueBereiche().includes(UE.typ(id).block)&&ueW(id)===0))
 };
@@ -3576,6 +3586,7 @@ $('ve').onclick=e=>{
   if(a==='neu'){leNeu();leZeig();(q('#vS [data-b=vor]')||q('#vS [data-b=neu]')).focus({preventScroll:true})}
   if(a==='blatt')blattZu(leT);
 };
+const erklaeren=id=>{leT=id;leB=LTYP.get(id).block;geh('v')};
 $('teUeb').onclick=()=>ueStart();
 
 /* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */
@@ -3628,7 +3639,7 @@ if(!sheet)build();
 })();
 wegStart(AUF);
 /* Steht am Ende jeder Themenseite. Braucht $, BASE, NR.
-   1. Zuletzt geöffnete Blätter: Gemerkt wird ein Blatt, wenn es über seine Nummer geöffnet, als PDF geladen oder 30 Sekunden angesehen wurde. Beim Durchklicken der Einstellungen entsteht so kein Eintrag.
+   1. Zuletzt geöffnete Blätter: Gemerkt wird ein Blatt, wenn es über seine Nummer geöffnet, als PDF geladen oder 30 Sekunden angesehen wurde oder wenn jemand darauf Hilfe, Skizze oder Lösung öffnet. Beim Durchklicken der Einstellungen entsteht so kein Eintrag.
    2. Der Stern neben „Neues Blatt“ macht das Blatt zum Favoriten, es steht dann in „Mein Bereich“.
    3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
    4. Fußzeile mit Mein Bereich und Für Eltern. */
@@ -3640,7 +3651,7 @@ const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF 
 function lese(text, max = MAX) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = new Set();
-  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].slice(0, 90), x[2].slice(0, 12), x[3]]).slice(0, max);
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].length > 90 ? x[1].slice(0, 89) + '…' : x[1], x[2].slice(0, 12), x[3]]).slice(0, max);
 }
 const setze = (l, nr, titel, stufe, zeit, max) => lese(JSON.stringify([[nr, titel, stufe, zeit]].concat(l.filter(x => x[0] !== nr))), max);
 /* „heute“, „gestern“ oder „24.12.“ */
@@ -3669,8 +3680,9 @@ const merkBlatt=()=>{const d=daten();if(d)MTL.merke(...d)};
 const stern=document.createElement('button');stern.type='button';stern.className='btn o stern';
 stern.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg>Favorit';
 const zeigStern=()=>{const an=MTL.istFavorit(NR());stern.setAttribute('aria-pressed',an);stern.title=an?'Aus den Favoriten entfernen':'Dieses Blatt steht dann in „Mein Bereich“ unter Favoriten'};
-stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern()};
-$('neu').after(stern);zeigStern();
+stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern();wo.innerHTML=MTL.istFavorit(NR())?`Gemerkt in <a href="${BASE}mein-bereich/">„Mein Bereich“</a>`:''};
+const wo=document.createElement('span');wo.className='msg fav';wo.setAttribute('role','status');
+$('neu').after(stern);stern.after(wo);zeigStern();
 const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
 /* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
 const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
@@ -3678,7 +3690,8 @@ auf();$('fOpen').addEventListener('submit',auf);
 /* „Üben“ noch einmal angetippt: zurück zu den Einstellungen ganz oben */
 $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=true]');if(b)scrollTo(0,0)},true);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
-new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
+$('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
+new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}

@@ -7,6 +7,7 @@
        vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
    version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
+   schon: freiwillig bei fertig: false, [[Blattnummer, Text], …]: Blätter der Stufe Basis aus einem anderen Thema, die schon passen (Link auf der Kachel).
    vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 8 die der Funktionen; gen.js und Test hat es selbst.
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
@@ -38,11 +39,11 @@ var MT_THEMEN = {
       ] }
     ] },
     { k: 7, titel: 'Klasse 7', bereiche: [
-      { titel: 'Themen der Klasse 7', text: 'Hier gibt es noch keine Übungsblätter, die Themen sind in Arbeit', themen: [
+      { titel: 'Themen der Klasse 7', text: 'Die meisten Themen sind noch in Arbeit. Zu Termen gibt es schon Übungsblätter', themen: [
         { slug: 'rationale-zahlen', titel: 'Rationale Zahlen', text: 'Negative Zahlen, Betrag, Gegenzahl, Zahlengerade, Grundrechenarten', fertig: false },
         { slug: 'antiproportional', titel: 'Antiproportionale Zuordnungen', text: 'Produktgleichheit, Dreisatz, Vergleich mit proportionalen Zuordnungen', fertig: false },
         { slug: 'prozentrechnung', titel: 'Prozent- und Zinsrechnung', text: 'Grundwert, Prozentwert, Prozentsatz, prozentuale Veränderung, Zinsen, Zinseszins', fertig: false },
-        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false },
+        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false, schon: [['2-558607', 'Terme zusammenfassen'], ['2-588007', 'Klammern auflösen']] },
         { slug: 'kreis', titel: 'Kreisberechnungen', text: 'Kreiszahl π, Radius, Durchmesser, Umfang, Flächeninhalt', fertig: false },
         { slug: 'prismen', titel: 'Prismen und Zylinder', text: 'Netze, Schrägbilder, Mantelfläche, Oberflächeninhalt, Volumen', fertig: false },
         { slug: 'statistik', titel: 'Statistik und Boxplots', text: 'Mittelwert, Median, Modalwert, Quartile, Boxplots, Stichproben', fertig: false }
@@ -59,7 +60,7 @@ var MT_THEMEN = {
         { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false },
         { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeitsrechnung', text: 'Ergebnismenge, Ereignisse, Laplace-Experimente, Gegenereignis', fertig: false },
         { slug: 'baumdiagramme', titel: 'Baumdiagramme und Pfadregeln', text: 'Mehrstufige Zufallsexperimente, Ziehen mit und ohne Zurücklegen', fertig: false },
-        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false },
+        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false, schon: [['2-617407', 'Klammer mal Klammer'], ['2-177632', 'Binomische Formeln']] },
         { slug: 'aehnlichkeit', titel: 'Maßstab und Ähnlichkeit', text: 'Vergrößern, Verkleinern, Ähnlichkeitssätze, Strahlensätze', fertig: false },
         { slug: 'pythagoras', titel: 'Satz des Pythagoras', text: 'Katheten, Hypotenuse, Seiten berechnen, Umkehrung, Diagonalen', fertig: false },
         { slug: 'pyramiden', titel: 'Pyramiden und Kegel', text: 'Netze, Schrägbilder, Mantellinie, Oberflächeninhalt, Volumen', fertig: false }
@@ -72,9 +73,9 @@ var MT_THEMEN = {
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false },
-        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false },
-        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false },
-        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false },
+        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false, schon: [['2-764407', 'Potenzgesetze'], ['2-793807', 'Negative Exponenten']] },
+        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false, schon: [['2-823207', 'Wurzelgesetze']] },
+        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false, schon: [['1-428335', 'Ausklammern'], ['1-571111', 'pq-Formel']] },
         { slug: 'dreiecksberechnungen', titel: 'Dreiecksberechnungen', text: 'Höhensatz, Kathetensatz, Flächeninhalt von Dreiecken', fertig: false },
         { slug: 'kreisteile', titel: 'Kreisbogen und Kreisausschnitt', text: 'Mittelpunktswinkel, Bogenlänge, Flächeninhalt, Kreisring', fertig: false },
         { slug: 'kugel', titel: 'Kugel und zusammengesetzte Körper', text: 'Oberflächeninhalt, Volumen, Hohlkugel, Körper zerlegen und ergänzen', fertig: false },

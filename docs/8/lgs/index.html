@@ -29,7 +29,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
 @media(max-width:900px){.pan{position:static}}
-.gr{display:none}@media screen and (max-width:600px){.gr{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
+.btn.bgross{display:none}@media screen and (max-width:600px){.btn.bgross{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
 .pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -90,7 +90,7 @@ button,input{font:inherit;color:inherit}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss{display:none}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
-.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
 /* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
    #pages, .qs, .help und .out und kommen deshalb weder in das PDF noch in den Ausdruck.
@@ -264,6 +264,8 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
 .ei .btn:disabled{opacity:.4;cursor:default}
 /* Testen */
+/* Beispiel in Schritten am Laptop: Bild links, Rechnung daneben, sonst erscheint die neue Zeile unter dem Bildschirmrand */
+@media(min-width:901px){#vS .out{display:flow-root}#vS .out>.fig{float:left;width:300px;margin-right:18px}#vS .out>.sol{overflow:hidden}}
 .te-u{padding:0!important;list-style:none}.te-u li{margin:10px 0!important}.te-u .btn{display:flex;margin-top:6px;background:var(--panel)}
 .te-n{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .te-n button{width:42px;height:42px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
@@ -468,6 +470,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
        vergeben, wenn die Arbeit am Thema beginnt (Platzhalter ohne id verbrauchen keine Kennung).
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
    version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
+   schon: freiwillig bei fertig: false, [[Blattnummer, Text], …]: Blätter der Stufe Basis aus einem anderen Thema, die schon passen (Link auf der Kachel).
    vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 8 die der Funktionen; gen.js und Test hat es selbst.
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
@@ -499,11 +502,11 @@ var MT_THEMEN = {
       ] }
     ] },
     { k: 7, titel: 'Klasse 7', bereiche: [
-      { titel: 'Themen der Klasse 7', text: 'Hier gibt es noch keine Übungsblätter, die Themen sind in Arbeit', themen: [
+      { titel: 'Themen der Klasse 7', text: 'Die meisten Themen sind noch in Arbeit. Zu Termen gibt es schon Übungsblätter', themen: [
         { slug: 'rationale-zahlen', titel: 'Rationale Zahlen', text: 'Negative Zahlen, Betrag, Gegenzahl, Zahlengerade, Grundrechenarten', fertig: false },
         { slug: 'antiproportional', titel: 'Antiproportionale Zuordnungen', text: 'Produktgleichheit, Dreisatz, Vergleich mit proportionalen Zuordnungen', fertig: false },
         { slug: 'prozentrechnung', titel: 'Prozent- und Zinsrechnung', text: 'Grundwert, Prozentwert, Prozentsatz, prozentuale Veränderung, Zinsen, Zinseszins', fertig: false },
-        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false },
+        { slug: 'lineare-gleichungen', titel: 'Terme und lineare Gleichungen', text: 'Termwerte, Zusammenfassen, Klammern, Äquivalenzumformungen, Probe', fertig: false, schon: [['2-558607', 'Terme zusammenfassen'], ['2-588007', 'Klammern auflösen']] },
         { slug: 'kreis', titel: 'Kreisberechnungen', text: 'Kreiszahl π, Radius, Durchmesser, Umfang, Flächeninhalt', fertig: false },
         { slug: 'prismen', titel: 'Prismen und Zylinder', text: 'Netze, Schrägbilder, Mantelfläche, Oberflächeninhalt, Volumen', fertig: false },
         { slug: 'statistik', titel: 'Statistik und Boxplots', text: 'Mittelwert, Median, Modalwert, Quartile, Boxplots, Stichproben', fertig: false }
@@ -520,7 +523,7 @@ var MT_THEMEN = {
         { id: 9, slug: 'lgs', titel: 'Lineare Gleichungssysteme', text: 'Grafisch und rechnerisch lösen, Sonderfälle, Sachaufgaben und drei Variablen', fertig: true, version: 2, eingefroren: false },
         { slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeitsrechnung', text: 'Ergebnismenge, Ereignisse, Laplace-Experimente, Gegenereignis', fertig: false },
         { slug: 'baumdiagramme', titel: 'Baumdiagramme und Pfadregeln', text: 'Mehrstufige Zufallsexperimente, Ziehen mit und ohne Zurücklegen', fertig: false },
-        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false },
+        { slug: 'binomische-formeln', titel: 'Binomische Formeln', text: 'Klammer mal Klammer, erste, zweite und dritte binomische Formel', fertig: false, schon: [['2-617407', 'Klammer mal Klammer'], ['2-177632', 'Binomische Formeln']] },
         { slug: 'aehnlichkeit', titel: 'Maßstab und Ähnlichkeit', text: 'Vergrößern, Verkleinern, Ähnlichkeitssätze, Strahlensätze', fertig: false },
         { slug: 'pythagoras', titel: 'Satz des Pythagoras', text: 'Katheten, Hypotenuse, Seiten berechnen, Umkehrung, Diagonalen', fertig: false },
         { slug: 'pyramiden', titel: 'Pyramiden und Kegel', text: 'Netze, Schrägbilder, Mantellinie, Oberflächeninhalt, Volumen', fertig: false }
@@ -533,9 +536,9 @@ var MT_THEMEN = {
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false },
-        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false },
-        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false },
-        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false },
+        { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false, schon: [['2-764407', 'Potenzgesetze'], ['2-793807', 'Negative Exponenten']] },
+        { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false, schon: [['2-823207', 'Wurzelgesetze']] },
+        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false, schon: [['1-428335', 'Ausklammern'], ['1-571111', 'pq-Formel']] },
         { slug: 'dreiecksberechnungen', titel: 'Dreiecksberechnungen', text: 'Höhensatz, Kathetensatz, Flächeninhalt von Dreiecken', fertig: false },
         { slug: 'kreisteile', titel: 'Kreisbogen und Kreisausschnitt', text: 'Mittelpunktswinkel, Bogenlänge, Flächeninhalt, Kreisring', fertig: false },
         { slug: 'kugel', titel: 'Kugel und zusammengesetzte Körper', text: 'Oberflächeninhalt, Volumen, Hohlkugel, Körper zerlegen und ergänzen', fertig: false },
@@ -636,8 +639,9 @@ function solHTML(lines, text, K) {
 
 /* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
 function seg(id, opts, get, set, dis) {
-  const el = $(id);
+  const el = $(id), fokus = el.contains(document.activeElement) ? document.activeElement.dataset.i : null;      // Knöpfe entstehen neu, mit der Tastatur bleibt man trotzdem auf seinem Knopf
   el.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${get() === i}" ${dis && dis(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  if (fokus && el.children[fokus]) el.children[fokus].focus({ preventScroll: true });
   el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; set(+b.dataset.i); };
 }
 
@@ -706,7 +710,7 @@ function fitPages(wrapId, pagesId) {
     else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }
   }
   /* Am Handy ist die Schrift auf dem ganzen Blatt sehr klein: „Blatt vergrößern“ zeigt es in voller Größe, eine Spalte passt ins Bild, zur anderen wischt man */
-  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o gr'; wrap.before(gr);
+  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o bgross'; wrap.before(gr);
   const name = () => { const an = wrap.classList.contains('gross'); gr.textContent = an ? 'Ganzes Blatt zeigen' : 'Blatt vergrößern'; gr.setAttribute('aria-pressed', an); };
   gr.onclick = () => { wrap.classList.toggle('gross'); name(); fit(); wrap.scrollLeft = wrap.classList.contains('gross') ? 34 : 0; }; name();
   const obs = new ResizeObserver(() => requestAnimationFrame(fit)); obs.observe(wrap); obs.observe(pg);
@@ -2144,6 +2148,9 @@ var BOX = {
   5: ['Negative Zahlen und Brüche beim Einsetzen in Klammern.', 'Reihenfolge: Klammern, Potenzen, Punkt vor Strich.', 'Oft geht es schneller, den Term zuerst zu vereinfachen.']
 };
 
+/* zu welchem Aufgabentyp die Zeile in BOX gehört */
+var BOXT = { 1: ['T2', 'T3', 'T4', 'T5'], 2: ['T6', 'T6', 'T6', 'T7'], 3: ['T1', 'T1', 'T8', 'T8'], 4: ['T9', 'T10', 'T11', 'T12'], 5: ['T13', 'T13', 'T13'] };
+
 /* ---------- Items erzeugen und prüfen ---------- */
 function D2tex(D) { return 'D = \\mathbb{R} \\setminus \\{' + D.slice().sort(function (a, b) { return a - b; }).join(';\\,') + '\\}'; }
 function envTex(env) { return Object.keys(env).map(function (k) { return k + ' = ' + tex(env[k]); }).join(',\\; '); }
@@ -2253,7 +2260,7 @@ function gegeben(q) {
 }
 
 return { gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
-  EXPL: EXPL, BOX: BOX, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
+  EXPL: EXPL, BOX: BOX, BOXT: BOXT, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;
 
@@ -3450,7 +3457,7 @@ var MTI = (function () {
 function lies(text) {
   var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').trim();
   if (/\d\s+\d/.test(s)) return null;                      // „1 1/2“ nicht als 11/2 lesen
-  s = s.replace(/\s+/g, '').replace(/^x[₁₂12]?=/, '').replace(/wurzel|sqrt/g, '√').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  s = s.replace(/\s+/g, '').replace(/^[a-z][₁₂12]?=/, '').replace(/wurzel|sqrt/g, '√').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
   if (!s || /[^0-9.+\-*\/()√]/.test(s)) return null;
   var i = 0, kaputt = false;
   function zahl() {
@@ -3547,7 +3554,7 @@ function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { retur
 function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return f && f.lies ? !!f.lies(x) : !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
 function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
   if (!a.felder) return n || w.length ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
-  var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
+  var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join('').replace(/(nach)(?=[a-z])/, '$1 '); });
   if (a.anz && n === 0) T.push(a.anz.keine);
   return T.join(', ');
 }
@@ -3587,7 +3594,9 @@ function verbinde(a, form, vor, ab) {                          // vor: { n, w: [
   F.wahl(); return F;
 }
 var feinzeiger = function () { return window.matchMedia('(pointer:fine)').matches; };
-var unlesbar = function (x, f) { return f && f.unlesbar ? f.unlesbar : f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
+/* erstes sichtbares Feld, sonst der erste Knopf zur Anzahl der Lösungen */
+var vorn = function (F, box, opt) { var f = F.fe.filter(function (f) { return f.offsetParent; })[0] || box.querySelector('form button'); if (f && feinzeiger()) f.focus(opt); };
+var unlesbar = function (x, f) { return f && f.unlesbar ? f.unlesbar : f && f.art === 'term' ? 'Das kann ich nicht lesen. Schreibe den Term zum Beispiel so: -2(x-3)^2+1. Statt ^2 kannst du auch den Knopf x² nehmen.' : /^\s*[-−–]?\s*\d+\s+\d+\s*\/\s*\d+\s*$/.test(x) ? 'Schreibe eine gemischte Zahl als Bruch oder als Dezimalzahl, zum Beispiel 3/2 oder 1,5 statt 1 1/2.' : /±|\+\/?-/.test(x) ? 'Schreibe jede Lösung einzeln in ein eigenes Feld, also einmal mit plus und einmal mit minus.' : 'Das kann ich nicht lesen. Schreibe nur die Zahl, zum Beispiel -4 oder 2,5 oder 3/2.'; };
 var zeilen = function (KM, t) { return t.split('\n').map(function (z) { return '<p>' + KM(z) + '</p>'; }).join(''); };
 
 var KNOPF = ['Tipp zeigen', 'Genauer erklären', 'Ganzen Lösungsweg zeigen'];
@@ -3599,7 +3608,7 @@ function start(opt) {
     box.innerHTML = '<div class="ei-k"><span>Aufgabe ' + nr + '</span><span class="ei-z"></span></div>' +
       '<p class="ei-t">' + a.text + '</p><div class="ei-f">' + a.formel + '</div>' + felder(a, 'Prüfen') + '<div class="ei-r" aria-live="polite"></div><div class="ei-b"></div>';
     form = q('form'); F = verbinde(a, form, null, pruefen); zeig();
-    if (nr > 1 && feinzeiger()) F.fe[0].focus();
+    if (nr > 1) vorn(F, box);
   }
   function pruefen() {
     if (F.n === null) { status = 'Wähle zuerst aus, wie viele es gibt.'; zeig(); return; }
@@ -3633,22 +3642,22 @@ function start(opt) {
     var b = e.target.closest('[data-b]'); if (!b) return;
     if (b.dataset.b === 'neu') return neu();
     if (b.dataset.b === 'weg') stufe = 3; else { stufe++; if (stufe === 3) { fertig = true; status = ''; } }
-    zeig();
+    zeig(); if (!fertig) q('[data-b=hilfe]').focus({ preventScroll: true });
   };
   return { neu: neu, null: function () { nr = gut = 0; neu(); } };
 }
 
-/* Antwort im Test bewerten: ant = { n, w: [Text, Text] } -> { stand: 'leer' | 'ok' | 'fast' | 'falsch', d: Ergebnis von pruefe, w: Eingaben } */
+/* Antwort im Test bewerten: ant = { n, w: [Text, Text] } -> { stand: 'leer' | 'ok' | 'fast' | 'falsch', halb: ein Feld ist noch leer, d: Ergebnis von pruefe, w: Eingaben } */
 function werte(pruefe, a, ant) {
   if (a.felder) {
     var W = ant ? ant.w.slice(0, sichtbar(a, ant.n)).map(function (x) { return x || ''; }) : [];
     if (!ant || ((W.length || ant.n === null) && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
-    var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', d: D, w: W };
+    var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', halb: !D.ok && W.some(function (x) { return !x.trim(); }), d: D, w: W };
   }
   var w = ant ? ant.w.slice(0, ant.n).filter(function (x) { return x && x.trim(); }) : [];
   if (!ant || ant.n === null || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
   var d = pruefe(a, w.length, w);
-  return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', d: d, w: w };
+  return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', halb: !d.ok && w.length < ant.n, d: d, w: w };
 }
 /* Test: alle Aufgaben ohne Hilfe, Auswertung erst am Ende. opt wie bei start, dazu
      aufgaben()             alle Aufgaben des Tests
@@ -3664,7 +3673,7 @@ function test(opt) {
   var stand = function (k) { return werte(opt.pruefe, L[k], A[k]); };
   function anfang() { phase = 'start'; opt.laeuft(false); zeig(); }
   function los() { L = opt.aufgaben(); A = []; i = 0; phase = 'lauf'; meldung = ''; sicher = false; opt.laeuft(true); zeig(); hin(); }
-  function hin() { box.scrollIntoView({ block: 'nearest' }); if (feinzeiger()) F.fe[0].focus({ preventScroll: true }); }
+  function hin() { box.scrollIntoView({ block: 'nearest' }); vorn(F, box, { preventScroll: true }); }
   function merke() {                                        // false: eine Zahl ist nicht lesbar
     var un = F.werte().findIndex(function (x, k) { return x.trim() && !lesbar(L[i], k, x); });
     A[i] = { n: F.n, w: F.fe.map(function (f) { return f.value; }) };
@@ -3675,9 +3684,11 @@ function test(opt) {
   function weiter() { if (i < L.length - 1) geh(i + 1); else abgeben(); }
   function abgeben() {                                      // geht von jeder Aufgabe aus
     if (!merke()) return;
-    var o = L.map(function (a, k) { return k; }).filter(function (k) { return stand(k).stand === 'leer'; });
-    if (o.length && !sicher) {
-      sicher = true; meldung = (o.length === 1 ? 'Aufgabe ' + (o[0] + 1) + ' ist noch leer.' : 'Diese Aufgaben sind noch leer: ' + o.map(function (k) { return k + 1; }).join(', ') + '.') + ' Du kannst sie noch lösen oder den Test so abgeben.';
+    var nr = function (ja) { return L.map(function (a, k) { return k + 1; }).filter(function (k) { return ja(stand(k - 1)); }); };
+    var o = nr(function (s) { return s.stand === 'leer'; }), h = nr(function (s) { return s.halb; });
+    if ((o.length || h.length) && !sicher) {
+      sicher = true; meldung = (!o.length ? '' : o.length === 1 ? 'Aufgabe ' + o[0] + ' ist noch leer. ' : 'Diese Aufgaben sind noch leer: ' + o.join(', ') + '. ') +
+        (!h.length ? '' : h.length === 1 ? 'Bei Aufgabe ' + h[0] + ' fehlt noch ein Teil der Antwort. ' : 'Bei diesen Aufgaben fehlt noch ein Teil der Antwort: ' + h.join(', ') + '. ') + 'Du kannst sie noch lösen oder den Test so abgeben.';
       zeig(); return;
     }
     phase = 'aus'; opt.laeuft(false); if (opt.ergebnis) opt.ergebnis(L.map(function (a, k) { return { a: a, stand: stand(k).stand }; })); zeig(); box.scrollIntoView({ block: 'start' }); q('h2').focus({ preventScroll: true });
@@ -3702,6 +3713,7 @@ function test(opt) {
         var e = E[k];
         return '<section class="te-a ' + e.stand + '"><div class="te-k"><b>Aufgabe ' + (k + 1) + '</b><span>' + NAME[e.stand] + '</span></div><div class="te-f">' + (a.kurz || a.formel) + '</div>' +
           (e.stand === 'leer' ? '' : '<p>Deine Antwort: <b class="te-w" data-w="' + k + '"></b></p>') +
+          (e.halb ? '<p>Hier fehlt noch ein Teil der Antwort.</p>' : '') +
           (e.stand === 'fast' ? Z(e.d.hinweis) : e.stand === 'falsch' ? '<div class="ei-x"><b>Schau hier noch einmal hin</b>' + Z(e.d.erkl) + '</div>' : '') +
           '<details><summary>Lösungsweg</summary><div class="out"><div class="sol">' + opt.loesung(a) + '</div></div></details></section>';
       }).join('') +
@@ -4039,7 +4051,7 @@ return { TYP: TYP, HILFE: HILFE, gleichung: gleichung, pruefe: pruefe, aufgabe: 
 })();
 if (typeof module !== 'undefined') module.exports = MTLG;
 /* Kasten „So gehst du vor“: passt immer zu den Aufgaben auf dem Blatt.
-   Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile.
+   Nur ein Aufgabentyp: alle Schritte, nummeriert. Sonst je Aufgabe die erste Zeile, bei verschiedenen Typen in a) und b) für jede Teilaufgabe.
    Hat die Seite verweis(html, typ), werden darin Grundfertigkeiten anklickbar (shared/grundwissen.js).
    Die Seite braucht KASTEN (kasten.js des Themas), sheet, st und KM. */
 /* Nach einer Formel beginnt der nächste Satz in einer neuen Zeile, sonst verschwimmen beide (Paul, 23.12.2026).
@@ -4053,7 +4065,8 @@ function schritte(t){
 function kastenHTML(){
   const gs=sheet.groups,typen=new Set(gs.flatMap(g=>g.items.map(t=>t.typ)));
   const kopf=g=>schritte(g.items.find(t=>t.typ===g.typ)||g.items[0]);
-  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.map((g,i)=>['Aufgabe '+(i+1)+':',kopf(g)[0],g.typ]);
+  const zeilen=typen.size===1?kopf(gs[0]).map((s,i,a)=>a.length>1?[i+1+'.',s]:['',s]):gs.flatMap((g,i)=>g.items.length===2&&g.items[0].typ!==g.items[1].typ?g.items.map((t,k)=>['Aufgabe '+(i+1)+'ab'[k]+':',schritte(t)[0],t.typ]):[['Aufgabe '+(i+1)+':',kopf(g)[0],g.typ]]).reduce((l,z)=>{const a=l[l.length-1];      // gleicher Text direkt danach: „Aufgabe 2 und 3:“
+    if(a&&a[1]===z[1]&&!/ und /.test(a[0]))l[l.length-1]=[a[0].slice(0,-1)+' und '+z[0].slice(8),a[1],a[2]];else l.push(z);return l},[]);
   const mit=(s,typ)=>typeof verweis==='function'?verweis(zeilenKM(s),typ||[...typen][0]):zeilenKM(s);
   if(gs.some(g=>g.items.some(t=>t.y)))zeilen.push(['Schreibweise:','$y=\\ldots$ und $f(x)=\\ldots$ bedeuten dasselbe.']);
   return `<div class="box"><b class="t">So gehst du vor</b>${zeilen.map(([a,s,typ])=>`<div>${a?`<b>${a}</b> `:''}${mit(s,typ)}</div>`).join('')}</div>`;
@@ -4578,7 +4591,7 @@ MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.it
 const heute=typ=>MT.types.find(t=>t.choice===MT.byId[typ].choice).id;
 MTM.init({key:MERK+'-merkliste',gueltig:typ=>MT.types.some(t=>t.id===typ),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
   gruppen:()=>sheet.groups.map((g,i)=>({typ:heute(g.typ),d:st.d,n:i+1,titel:MT.byId[heute(g.typ)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),
-  sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
+  sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;if(weg==='b'&&MTLG.TYP[typ])amBildschirm(typ);else blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
 /* Lineare Gleichungssysteme · Bereiche der Seite: p Übungsblatt, b am Bildschirm, v Verstehen, t Testen, u Meine Übersicht. data-m an einem Element nennt die Bereiche, in denen es zu sehen ist.
    Läuft in der Seite und nutzt deren st, system, skizzeL, helpGraph, solHTML, controls und build */
 let weg='p',uebWeg='p',testN=5,wb=0,wt=null;      // wb, wt: Bereich und Aufgabentyp am Bildschirm und im Test (null = alle Typen), wb 'm' = „Das übst du noch“
@@ -4589,6 +4602,7 @@ const aufgabentext=t=>t.q,aufgabeHTML=t=>system(t.q),skizzeZu=skizzeL,bind=bindG
 const helpFig=(t,fertig)=>{const s=skizzeL(t,fertig);return s?MTH.figHTML(s.svg):t.graph&&(fertig||t.graph.read)?helpGraph(t,fertig):''};
 /* mathe-tonak · „Meine Übersicht“ und „Mein Übungsblatt“, dazu das Öffnen eines passenden Übungsblatts. Aussehen in shared/merken.css und eintippen.css.
    Die Seite braucht #ue, #zurUeb, shared/merken.js, MT mit REIHENFOLGE, UEBERSICHT, MAXWAHL und st.wahl (Blatt aus eigener Auswahl), dazu
+     erklaeren(id)                      // öffnet „Verstehen“ bei diesem Aufgabentyp
      weg, geh(w)                        // gewählter Bereich der Seite: p Übungsblatt, u Übersicht
      ueBereiche()                       // Nummern der Bereiche aus MT.blocks, je Bereich ein Schritt
      ueTest                             // öffnet den kurzen Test, null = gibt es noch nicht
@@ -4641,16 +4655,17 @@ function ergebnis(){
     (los.length?'<div class="ei-x"><b>'+(los.length===1?'Dieses Thema übst':'Diese Themen übst')+' du noch</b><ul'+(M?'':' class="te-u"')+'>'+los.map((id,i)=>'<li>'+esc(UE.typ(id).name)+(M?i>=M?' (nächstes Blatt)':'':'<button type="button" class="btn o" data-t="'+id+'" aria-label="Übungsblatt öffnen: '+esc(UE.typ(id).name)+'">Übungsblatt öffnen</button>')+'</li>').join('')+'</ul>'+
       (M?'<div class="ei-b"><button type="button" class="btn" data-b="mein">Mein Übungsblatt erstellen</button></div>':'<p>Die Liste steht auch in <a href="'+BASE+'mein-bereich/">„Mein Bereich“</a>.</p>')+(M&&los.length>M?'<p>Auf das Blatt kommen die ersten '+M+' Themen. Markiere sie danach mit „Kann ich“, dann kommen beim nächsten Blatt die übrigen dran.</p>':'')+'</div>'
      :'<p>'+(da===L.length?'Du hast nichts zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann '+(M?'entsteht hier dein eigenes Übungsblatt.':'steht hier zu jeder ein passendes Übungsblatt.'))+'</p>')+
-    liste('Das kannst du schon',mit(1))+liste('Das hattet ihr noch nicht',mit(2))+
+    liste('Das kannst du schon',mit(1))+(mit(2).length?'<h3>Das hattet ihr noch nicht</h3><p>Du hast gefehlt oder willst schon einmal reinschauen? Hier wird es erklärt.</p><ul class="te-u">'+mit(2).map(id=>'<li>'+esc(UE.typ(id).name)+'<button type="button" class="btn o" data-v="'+id+'" aria-label="Erklärung ansehen: '+esc(UE.typ(id).name)+'">Erklärung ansehen</button></li>').join('')+'</ul>':'')+
     (ueTest?'<h3>Stimmt deine Einschätzung?</h3><p>Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>':'');
 }
 const ueHin=()=>{if(schmal()&&ueS)$('ue').scrollIntoView();else scrollTo(0,0);$('ue').querySelector('h2').focus({preventScroll:true})};
 function ueStart(){if(weg!=='u'){ueS=0;ueSeed=zufall();geh('u')}ueHin()}
 $('zurUeb').onclick=ueStart;
 $('ue').onclick=e=>{
-  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]'),t=e.target.closest('button[data-t]');
+  const s=e.target.closest('[data-s]'),b=e.target.closest('[data-b]'),t=e.target.closest('button[data-t]'),v=e.target.closest('button[data-v]');
   if(s){ueS=+s.dataset.s;uebersicht();ueHin()}
   else if(t)blattZu(t.dataset.t);
+  else if(v){erklaeren(v.dataset.v);if(schmal())$('ve').scrollIntoView();const h=$('ve').querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}
   else if(b&&b.dataset.b==='test')ueTest();
   else if(b)blattAus(UE.folge.filter(id=>ueBereiche().includes(UE.typ(id).block)&&ueW(id)===0))
 };
@@ -4661,7 +4676,7 @@ const aufgabe=(t,hilfe)=>{
   return {...a,t,tr:st.tr,d:D.max===undefined?st.d:Math.min(st.d,D.max),text:q,formel:bild,kurz:q+bild,
     hinweis:(/^(B3|D1|E1)$/.test(t.typ)?'':(t.typ==='B1'?'Zeichne':'Rechne')+' auf Papier und tippe dein Ergebnis ein. ')+KM(a.hinweis)+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
 };
-const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)},wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'Das übst du noch':wb?MT.blocks[wb]:'Lineare Gleichungssysteme';
+const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)},wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'„Das übst du noch“':wb?MT.blocks[wb]:'Lineare Gleichungssysteme';
 /* Lösungsweg mit einem Satz zu jedem Schritt, dieselben Sätze wie bei „Verstehen“. Alles in einem Raster, damit = unter = steht */
 const wegHTML=t=>{let a=0;return solHTML(MTV.schritte(t).map(s=>{const z=t.sol.slice(a,s.bis).join('\n'),tr=z.startsWith('---\n');a=s.bis;return (tr?'---\n':'')+'§ '+s.satz+'\n'+(tr?z.slice(4):z)}))};
 const teile={KM:s=>KM(mitStrich(s)),pruefe:(a,n,ein)=>MTLG.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+wegHTML(a.t)};
@@ -4734,6 +4749,9 @@ function wegWahl(){
   });
 }
 function frisch(){if(weg==='u')uebersicht();else if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
+const erklaeren=id=>{vT=id;vMin=0;vB=MT.byId[id].block;geh('v')};
+/* Wer am Bildschirm übt und ein Thema aus „Das übst du noch“ anklickt, bleibt am Bildschirm */
+function amBildschirm(typ){wb=MT.byId[typ].block;wt=typ;controls();frisch();if(MTC.schmal())$('ei').scrollIntoView()}
 function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
@@ -4781,7 +4799,7 @@ if(!sheet)build();
 })();
 wegStart(AUF);
 /* Steht am Ende jeder Themenseite. Braucht $, BASE, NR.
-   1. Zuletzt geöffnete Blätter: Gemerkt wird ein Blatt, wenn es über seine Nummer geöffnet, als PDF geladen oder 30 Sekunden angesehen wurde. Beim Durchklicken der Einstellungen entsteht so kein Eintrag.
+   1. Zuletzt geöffnete Blätter: Gemerkt wird ein Blatt, wenn es über seine Nummer geöffnet, als PDF geladen oder 30 Sekunden angesehen wurde oder wenn jemand darauf Hilfe, Skizze oder Lösung öffnet. Beim Durchklicken der Einstellungen entsteht so kein Eintrag.
    2. Der Stern neben „Neues Blatt“ macht das Blatt zum Favoriten, es steht dann in „Mein Bereich“.
    3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
    4. Fußzeile mit Mein Bereich und Für Eltern. */
@@ -4793,7 +4811,7 @@ const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF 
 function lese(text, max = MAX) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = new Set();
-  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].slice(0, 90), x[2].slice(0, 12), x[3]]).slice(0, max);
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].length > 90 ? x[1].slice(0, 89) + '…' : x[1], x[2].slice(0, 12), x[3]]).slice(0, max);
 }
 const setze = (l, nr, titel, stufe, zeit, max) => lese(JSON.stringify([[nr, titel, stufe, zeit]].concat(l.filter(x => x[0] !== nr))), max);
 /* „heute“, „gestern“ oder „24.12.“ */
@@ -4822,8 +4840,9 @@ const merkBlatt=()=>{const d=daten();if(d)MTL.merke(...d)};
 const stern=document.createElement('button');stern.type='button';stern.className='btn o stern';
 stern.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg>Favorit';
 const zeigStern=()=>{const an=MTL.istFavorit(NR());stern.setAttribute('aria-pressed',an);stern.title=an?'Aus den Favoriten entfernen':'Dieses Blatt steht dann in „Mein Bereich“ unter Favoriten'};
-stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern()};
-$('neu').after(stern);zeigStern();
+stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern();wo.innerHTML=MTL.istFavorit(NR())?`Gemerkt in <a href="${BASE}mein-bereich/">„Mein Bereich“</a>`:''};
+const wo=document.createElement('span');wo.className='msg fav';wo.setAttribute('role','status');
+$('neu').after(stern);stern.after(wo);zeigStern();
 const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
 /* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
 const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
@@ -4831,7 +4850,8 @@ auf();$('fOpen').addEventListener('submit',auf);
 /* „Üben“ noch einmal angetippt: zurück zu den Einstellungen ganz oben */
 $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=true]');if(b)scrollTo(0,0)},true);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
-new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
+$('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
+new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}

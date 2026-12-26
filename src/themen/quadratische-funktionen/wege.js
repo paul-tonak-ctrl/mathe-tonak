@@ -11,7 +11,7 @@ const aufgabe=(t,hilfe)=>{
   return {...a,t,tr:st.tr,d:MTV.stufe(t.typ,st.d),text:frage(a.q),formel:bild,kurz:frage(a.q)+bild,
     hinweis:(/^(C01|E13|G01|B0[12567]|C06|E01|F01)$/.test(t.typ)?'Trage deine Antwort ein.':'Rechne auf Papier und tippe dein Ergebnis ein.')+(a.hinweis?' '+KM(a.hinweis):'')+(st.tr&&st.d===2&&D.menge?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':'')+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
 };
-const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)}, wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'Das übst du noch':wb?MT.blocks[wb]:'Quadratische Funktionen';
+const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)}, wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'„Das übst du noch“':wb?MT.blocks[wb]:'Quadratische Funktionen';
 /* Lösungsweg mit einem Satz zu jedem Schritt, dieselben Sätze wie bei „Verstehen“ */
 const wegHTML=t=>{let a=0;return MTV.schritte(t).map(s=>{const z=t.sol.slice(a,s.bis);a=s.bis;return `<div class="ls"><p>${KM(s.satz)}</p>${solHTML(z)}</div>`}).join('')};
 const teile={KM,pruefe:(a,n,ein)=>MTQ.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+wegHTML(a.t)};
@@ -96,6 +96,9 @@ function wegCtl(){
   seg('sWeg',['Üben','Verstehen','Testen','Meine Übersicht'],()=>'pvtu'.indexOf(weg==='b'?'p':weg),i=>i===3?ueStart():geh([uebWeg,'v','t'][i]));
   seg('sUeb',['Auf Papier','Am Bildschirm'],()=>'pb'.indexOf(weg),i=>geh('pb'[i]));
 }
+const erklaeren=id=>{vT=id;vB=MTV.BLOCK(id);geh('v')};
+/* Wer am Bildschirm übt und ein Thema aus „Das übst du noch“ anklickt, bleibt am Bildschirm */
+function amBildschirm(typ){wb=MTQ.TYP[typ].block;wt=typ;controls();frisch();if(MTC.schmal())$('ei').scrollIntoView()}
 /* ?weg=uebersicht, ?weg=verstehen, ?weg=bildschirm oder ?weg=testen öffnet gleich diesen Bereich, &bereich=1 bis 6 oder &typ=E07 wählt die Aufgaben */
 function wegStart(suche){
   const q=new URLSearchParams(suche),w={verstehen:'v',bildschirm:'b',testen:'t',uebersicht:'u'}[q.get('weg')],b=+q.get('bereich'),t=q.get('typ');

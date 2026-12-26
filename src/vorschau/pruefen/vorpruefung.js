@@ -44,7 +44,7 @@ const HINSEHEN={
     D24:[[0,1,2],'Neu: Der Tipp sagt, welchen Grad die Ableitung hat. Die Regel steht jetzt auch bei Extrempunkten und Wendepunkten (Klasse 11/12).'],
     D35:[[2],'Von „Leite ab“ zu „Bestimme n“ ist es ein großer Sprung.'],
     D56:[[2],'Sekantensteigungen nahe 0 als Begründung. Lange Aufgabe mit viel Text.'],
-    D63:[[0,1,2],'Neu: Kasten und Lösung beginnen mit der Idee t(x) = mx + n.'],
+    D63:[[0,1,2],'Neu: Kasten und Lösung beginnen mit der Idee t(x) = mx + n. Der erste Schritt nennt jetzt auch, woher der y-Wert und m kommen.'],
     D65:[[0,1,2],'Neu: Auch hier steht zuerst die Idee, mit m = 0.']},
   'lineare-funktionen':{
     LF12:[[2],'Zwei Prüfungen in einer Aufgabe und gerundete Messwerte. Viel Text für Klasse 8.'],
@@ -67,10 +67,10 @@ const HINSEHEN={
     D05:[[0,1,2],'Lange Lösung. Passt der Umfang für ein Arbeitsblatt?'],
     D07:[[0,1,2],'Aufgabe und Kasten dürfen nicht verraten, welcher Satz passt. Merkst du irgendwo etwas?']},
   kurven:{
-    C01:[[2],'Die Nullstelle ohne Vorzeichenwechsel braucht kein neues Intervall. Neu ist die Skizze dazu.'],
+    C01:[[2],'Die Nullstelle ohne Vorzeichenwechsel braucht kein neues Intervall. Neu ist die Skizze dazu, und die Lösung nennt den Sattelpunkt.'],
     C02:[[0,1,2],'Neu: Lösung und Kasten nennen die notwendige und die hinreichende Bedingung. Schreibst du es im Unterricht auch so?'],
     C03:[[2],'Neu formuliert ist, was am offenen Rand passiert. Ist die Begründung verständlich und streng genug?'],
-    C04:[[2],'Definitionsbereich aus zwei Teilen mit dem Zeichen ∪. Kennen deine Klassen das?'],
+    C04:[[1,2],'Neu in Standard: Die Öffnung der Parabel begründet den kleinsten oder größten Wert. In Experte besteht der Definitionsbereich aus zwei Teilen mit dem Zeichen ∪. Kennen deine Klassen das?'],
     D02:[[0,1,2],'Neu: Lösung und Kasten nennen die notwendige und die hinreichende Bedingung. Die dritte Ableitung kommt nicht vor.'],
     D03:[[2],'Dritte Ableitung ist 0 und trotzdem Sattelpunkt. Hier zählt der Vorzeichenwechsel.'],
     D04:[[1,2],'Sachtexte zur stärksten Änderung. Klingen sie natürlich, und ist die Frage eindeutig?'],

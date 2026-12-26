@@ -292,7 +292,7 @@ function c02(R,d,i){
   const geg={[x]:1,[d===1?z:y]:1},angabe=d===2?`${S(s(x)+'='+L(v))} und ${S(g(y)+'='+W(b))}. Der Nebenwinkel von ${S(g(x))} ist ${S(W(180-a))} groß`:`${S(s(x)+'='+L(v))}, ${Object.keys(geg).sort().map(u=>S(g(u)+'='+W(w[u]))).join(' und ')}`;
   const stumpf=d<2&&a>90?x:d===1&&w[z]>90?z:0;
   return {q:`Berechne die gesuchte Länge. Runde auf zwei Nachkommastellen.\nIm Dreieck ${S('ABC')} gilt ${angabe}. Gesucht ist die Länge von ${S(s(y))}.`,
-    sol:[...(d===2?nebenSatz(x,a):[]),...(d===1?[`Gegenüber von ${S(s(y))} liegt ${S(g(y))}. Die Winkelsumme liefert:`,S(g(y)+'='+W(180)+'-'+W(a)+'-'+W(w[z])+'='+W(b))]:[]),
+    sol:[...(d===2?nebenSatz(x,a):[]),...(d===1?[`Gegenüber von ${S(s(y))} liegt ${S(g(y))}. Alle drei Winkel zusammen sind ${S(W(180))}:`,S(g(y)+'='+W(180)+'-'+W(a)+'-'+W(w[z])+'='+W(b))]:[]),
       S(fr(s(y),'\\sin '+g(y))+'='+fr(s(x),'\\sin '+g(x))),S(fr(s(y),SIN(b))+'='+fr(L(v),SIN(a))+STR+'\\cdot '+SIN(b)),S(s(y)+'='+fr(L(v)+'\\cdot '+SIN(b),SIN(a))+gl(erg)+E(erg)),`Die Seite ${S(s(y))} ist ${S(N(erg))} cm lang.`],
     bild:bildC(d===2?[z,x,y]:e,w,{stumpf,s:{[x]:[ks(x,v),'geg'],[y]:[s(y)+' = ?','ges',s(y)+' = '+klar(N(erg))+' cm']},
       g:{...(d===2?{[y]:[kg(y,b),'geg']}:{[x]:[kg(x,a),'geg'],...(d?{[z]:[kg(z,w[z]),'geg'],[y]:['','ges',kg(y,b)]}:{[y]:[kg(y,b),'geg']})})},...(d===2?{aussen:[x,180-a+'°']}:{})}),giv:{ges:s(y),erg}};
