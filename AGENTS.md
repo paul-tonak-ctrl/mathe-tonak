@@ -150,6 +150,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Gleichungen ausrichten** (Paul, 23.12.2026): = steht unter = und | unter |. Das macht `MTC.solHTML` (`shared/core.js`) von selbst, bisher bei Quadratische Funktionen (Klasse 9) und Exponentialfunktionen.
 - **Nie durch x teilen** (Paul, 23.12.2026, alle Themen): Als Grund steht immer dabei, dass x = 0 sein könnte und man durch 0 nicht teilen darf. Die Lösung x = 0 ginge dabei verloren.
 - **Nur x ausklammern** (Paul, 26.12.2026, alle Themen): bei x³ − 12x also x·(x² − 12), nie 4x·(…). Steht vor der höchsten Potenz eine Zahl, wird zuerst durch sie geteilt.
+- **pq-Formel nur, wenn nötig** (Paul, 26.12.2026, Quadratische Funktionen Klasse 9): Fehlt die Zahl ohne x, wird x ausgeklammert. Fehlt das x-Glied, wird die Wurzel gezogen. Eine Klammer aufzulösen ist eine eigene Zeile. Lineare und quadratische Funktionen (#3) bleibt bei der pq-Formel.
 - **Vergleich in der Rechnung statt in Worten** (Paul, 26.12.2026, alle Themen): „f″(2) = 6 > 0“, nie „6, also positiv“.
 - **Umformungen eines Funktionsterms behalten ihre linke Seite** (Paul, 26.12.2026, alle Themen): f(x) = … oder y = … steht in jeder Zeile. Sind Zahlen eingesetzt, beginnt die nächste Zeile weiter nur mit =.
 - **Skizzen passen grob zu den Zahlen** (Paul, 26.12.2026, alle Themen): Gegebene Winkel weichen höchstens 10° ab. Ist die Winkelart selbst gefragt, bleibt das Dreieck neutral. Zum Nachmessen taugen Skizzen trotzdem nicht.

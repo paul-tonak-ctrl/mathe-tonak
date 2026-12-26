@@ -16,11 +16,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] **Recherche-Ablage für alle Themen** (22.12.2026) · lokal in `material/recherchen/`, Anleitung dort in `README.md`: Masterprompt 1.3, Prüfung und Übernahme neuer Kataloge, Gesamtmatrix mit 405 Lernzielen aus fünf Themen, Grundlage für Sequenzen
 - [x] Quadratische Funktionen: Notizen zu den fünf Typen aus „Zuerst prüfen“ (C10, E07, F06, G04, H06) und zu D05 umgesetzt, auf ähnliche Aufgaben übertragen, F06 in zweiter Runde vereinfacht (23.12.2026)
-- [ ] **(P)** Quadratische Funktionen: geänderte Aufgaben noch einmal ansehen, dann die übrigen Kerntypen im Prüfbereich
 - [ ] **(P)** Beispielsequenz Quadratische Funktionen (18 Stunden, Entwurf) und Lernreihenfolge ansehen
 - [x] **Kernthemen für Exponentialfunktionen** (Paul, 22.12.2026): 31 Kerntypen, 57 Zusatz
 - [x] Exponentialfunktionen: Notizen aus „Zuerst prüfen“ umgesetzt (A05, E01, F08, G07), „Gegeben ist“ und Zeilenumbruch nach Formeln auf alle Themen übertragen (23.12.2026)
-- [ ] **(P)** Exponentialfunktionen auf der privaten Prüfseite durchsehen, danach „Arbeite die Liste ab“
 - [x] **(P)** Kernthemen für Ableitungen festlegen
 - [ ] Kataloge ergänzen, jeweils wenn das Thema dran ist: Voraussetzungen und Reihenfolge bei Exponentialfunktionen
 - [x] **Kern Ableitungen** (22.12.2026): 19 Kerntypen, 75 Zusatz, Reihenfolge und 57 Kernaufgaben ausgearbeitet und nachgerechnet. Die e-Funktion wird ein eigenes Thema der Oberstufe
@@ -31,13 +29,11 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Ableitungen: Bereich Tangenten (D63, D65, D66) (22.12.2026)
 - [x] Ableitungen: Bereich Produkt- und Kettenregel (D48, D49, D51), damit ist der Kern vollständig (22.12.2026)
 - [x] Ableitungen: Notizen zu D03, D24, D48 und D63 umgesetzt (23.12.2026): Rechenketten ohne wiederholtes m, Tipps je Stufe, Produkte mit sin und cos, y = und m = bei der Tangente
-- [ ] **(P)** Alle Bereiche der Ableitungen im Prüfbereich durchsehen
 - [x] Probe Grundfertigkeiten nachschlagen: „Ausmultiplizieren“ und „Potenzgesetze“ bei D38, D39 und D56 anklickbar (23.12.2026)
 - [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)
 - [x] Ableitungen: neuer Kerntyp D95 „Allgemeine Wurzeln ableiten“ in drei Stufen, Stufen von Paul freigegeben (23.12.2026)
 - [x] pq-Formel als Grundfertigkeit verlinkt, bei Extrempunkten, Monotonie und Wendepunkten (24.12.2026)
 - [~] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): neun Kerntypen in den Bereichen Extrempunkte und Monotonie (C01 bis C04) und Wendepunkte und Krümmung (D01 bis D05) gebaut (24.12.2026), noch nicht veröffentlicht
-  - [ ] **(P)** Alle 27 Stufen im Prüfbereich durchsehen
   - [ ] Im Browser prüfen: Blatt, Lösung, Hilfe, Bilder, 390 px, PDF, Konsole
   - [ ] Sachtexte von D04 im Web vergleichen, bevor Schüler das Thema nutzen
   - [ ] Übrige Bereiche des Katalogs: **(P)** Kern und Stufen festlegen, dann bauen. Ihre Plätze in der Blattnummer sind frei gehalten
@@ -51,7 +47,6 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **(P)** Grundfertigkeiten bei den Exponentialfunktionen ansehen, danach folgen Lineare und quadratische Funktionen, Trigonometrische Funktionen und Gleichungen lösen
 - [ ] Ableitungen: nach Pauls Durchsicht Zusatz auswählen, dazu Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen. D74 „Tangente nachweisen“ vorher neu überlegen
 - [x] **Lineare Funktionen, Kern gebaut** (22.12.2026) · Klasse 8, #7: 25 Kerntypen in je drei Stufen mit eigener Seite, Kasten, Hilfe, Animationen und Test, im Prüfbereich angeschlossen. 18 Experte mit vier Hilfen. Ältere Nummern #7 zeigen andere Blätter, das Thema ist nicht eingefroren.
-- [ ] **(P)** Lineare Funktionen Klasse 8 im Prüfbereich durchsehen (75 Stufen)
 - [ ] Lineare Funktionen Klasse 8, Zusatz: entscheiden, ob „Fehler finden“, Tabellen mit Lücken und Sachaufgaben in vier Teilen aus Klasse 10 zurückkommen. `klasse8()` und `LIN` in `themen/funktionen/` werden nicht mehr gebraucht und können dann weg
 - [x] **Recherche Trigonometrie, Klasse 10** (22.12.2026) · übernommen, 39 Lernziele, 27 davon als Kern vorgeschlagen, Zahlenwerte unabhängig nachgerechnet. Bereiche A bis D sind seit dem 24.12.2026 gebaut (siehe Trigonometrie, Kennung 4).
 - [ ] **Reihenfolge der nächsten Themen (Vorschlag, Paul prüft)**: Quadratische Funktionen abschließen → Exponentialfunktionen → Lineare Gleichungssysteme → Lineare Funktionen → Ableitungen, danach Trigonometrie. Je Thema: Kernliste, Stufen, Bauen, Durchsicht im Prüfbereich, Liste abarbeiten
@@ -63,7 +58,6 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **LGS nach dem Katalog** (22.12.2026) · Kern und Stufen von Paul freigegeben: 11 Kerntypen, dazu 7 im Zusatz. Alle Lernziele haben einen Generator, Rechteckaufgaben eine Skizze. Im Prüfbereich wählbar.
 - [x] LGS: Notizen zu den fünf Typen aus „Zuerst prüfen“ umgesetzt (23.12.2026), einheitliches Lösungsbild für alle Typen
 - [x] LGS: Auswahl in zwei Gruppen, die vier Rechenverfahren sind sofort wählbar (24.12.2026), Paul prüft noch
-- [ ] **(P)** LGS im Prüfbereich durchsehen
 - [x] LGS: Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen für die 11 Kerntypen (24.12.2026). **(P)** Ausprobieren
 
 - [ ] **Steckbriefe für Schülerinnen und Schüler** · Ältere Themenbeschreibungen schrittweise in `steckbriefe/` zusammenführen. Daraus je Thema kurze Lernhilfen mit Beispiel, typischem Fehler, Selbsttest und passenden Übungsblättern entwickeln. Ein erster Entwurf steht im [Steckbrief Exponentialfunktionen](steckbriefe/exponentialfunktionen.md#beispiel-für-eine-schülerfassung).
@@ -72,7 +66,6 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
 - [~] **Trigonometrie** (Kennung 4): 19 Kerntypen in den Bereichen A bis D gebaut (24.12.2026), noch nicht veröffentlicht
-  - [ ] **(P)** Alle 57 Stufen im Prüfbereich durchsehen
   - [ ] Bereiche Sinussatz und Kosinussatz im Browser prüfen: Blatt, Lösung, Hilfe, Skizzen, 390 px, PDF
   - [x] D07 „Seite oder Winkel berechnen“ und Knopf „Sinussatz oder Kosinussatz?“ (24.12.2026)
   - [ ] Bereiche Flächeninhalt sowie Messen und Anwenden: **(P)** Kern und Stufen festlegen, dann bauen
@@ -187,7 +180,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Prüfbereich für alle Generatoren** (Paul, 21.12.2026): private Claude-Seite, am Handy und am PC nutzbar, gebaut für Quadratische Funktionen (Klasse 9). Nutzung steht in `AGENTS.md`
 - [x] Prüfbereich: Exponentialfunktionen angeschlossen (22.12.2026)
 - [x] Alle sieben Themen im Prüfbereich vorgeprüft, Kästen „So gehst du vor“ gekürzt und genauer gemacht, Stellen für Paul markiert (25.12.2026)
-- [ ] **(P)** Prüfbereich: „Genau ansehen“ durchgehen, Thema für Thema
+- [x] **Bewertungen aller acht Themen eingearbeitet** (26.12.2026), dazu auf ähnliche Aufgaben übertragen. Ab jetzt prüft Claude die Aufgaben selbst, Paul entscheidet nur Grundsätzliches unter „Entscheiden“
+- [ ] Idee: Geraden mit Parameter a (parallel für welches a?) für Klasse 9 oder 10, in Klasse 8 war es zu schwer (Paul, 26.12.2026)
 - [ ] Seitenaufteilung (`shared/funktionen-balance.js`): Steht vorne eine Aufgabe mit Graph und langer Lösung, ragt sie mit dem Kasten über Seite 1 hinaus, zum Beispiel #6b-068573 (12 Aufgaben). Selten, schon vor dem 25.12.2026 so
 - [x] Notizen aus dem Prüfbereich (23.12.2026, abends): Umformungsschritt neben jeder Gleichung, Schnittpunkte beginnen mit f(x) = g(x), Gleichheitszeichen untereinander (Quadratische Funktionen und Exponentialfunktionen), Potenzregel mit „verringere den Exponenten um 1“ (Ableitungen)
 - [ ] Rechenwege mit `MTC.solHTML` auch bei Lineare Funktionen (Klasse 8), Ableitungen und den älteren Themen ausrichten
@@ -217,7 +211,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Probelauf mit KI-Schülern aus Klasse 11 und 12, Hinweise eingearbeitet: notwendige und hinreichende Bedingung (#11), a) und b) nie mit derselben Gleichung (#11), Wurzeln nie an der Stelle 1 (#10), Skizze zur Nullstelle ohne Vorzeichenwechsel, am Handy steht die Rechnung vor dem Bild (26.12.2026). **(P)** Ausprobieren
 - [x] Probelauf mit zehn KI-Schülern aus Klasse 7 bis 12, Hinweise eingearbeitet: „Erklärung ansehen“ bei „Hatten wir noch nicht“, fünf neue Erklärungen unter „Verstehen“ (#8), „Schon jetzt üben“ bei Kacheln in Arbeit, Kasten je Teilaufgabe, halb ausgefüllte Aufgaben im Test, Winkel an der richtigen Ecke (#4), Tastatur (26.12.2026). **(P)** Ausprobieren
 - [ ] Wünsche aus diesem Probelauf, noch nicht entschieden: Prozentrechnung (Klasse 7) zuerst bauen, Extremwertaufgaben, Funktionenscharen und Steckbriefaufgaben (Oberstufe), schwierigere Experte-Aufgaben im Test von #8. **(P)** Reihenfolge festlegen
-- [x] Prüfseite „Aufgaben prüfen“ neu hochgeladen (26.12.2026)
+- [x] Prüfseite „Aufgaben prüfen“ neu hochgeladen (26.12.2026, abends mit allen eingearbeiteten Notizen)
 - [ ] Vollständige Funktionsuntersuchung als eigener Aufgabentyp (#11), Wunsch aus dem Probelauf. **(P)** Stufen festlegen
 - [ ] „Testen“ bei #2, #3, #4, #5, #6, #7, #10 und #11 bauen (steht als „in Arbeit“ auf den Seiten)
 - [ ] Lernplan bis zum Termin (Klassenarbeit, steht als „in Arbeit“ auf der Seite)
