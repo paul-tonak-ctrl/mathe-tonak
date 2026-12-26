@@ -149,8 +149,8 @@ function d56(R,d,i){
     return {q:"Schreibe die Wurzel mithilfe der Potenzgesetze als Potenz. Bestimme dann die Ableitung $f'(x)$.\n"+S('f(x)='+vor(a)+W+'\\quad (x>0)'),
       sol:[S('f(x)='+hoch(a)),S(F+(a===1?'':a+'\\cdot ')+H+'\\cdot x^{'+H+'-1}'),S(F+(a===2?'':a%2?'\\frac{'+a+'}{2}\\cdot ':a/2+'\\cdot ')+'x^{-'+H+'}'),S(F+halb(a))],giv:{a,b:0}};
   }
-  if(d===1){
-    const w=R.int(1,4),k=R.int(1,4),a=2*w*k,b=nz(R,9),s=w*w,B=[Math.sign(b),Math.abs(b)],zeig=Math.abs(b)===1?'x':Math.abs(b)+'x',v=b<0?'-':'+';
+  if(d===1){                                                 // nie Stelle 1: Dort ist jede Wurzel 1, ein falscher Exponent fiele nicht auf
+    const w=2+i%3,k=R.int(1,4),a=2*w*k,b=nz(R,9),s=w*w,B=[Math.sign(b),Math.abs(b)],zeig=Math.abs(b)===1?'x':Math.abs(b)+'x',v=b<0?'-':'+';
     if(a>16)return null;
     return {q:"Leite die Funktion $f$ ab. Nutze dazu die Potenzgesetze. Berechne dann die Steigung an der angegebenen Stelle.\n"+S('f(x)='+a+W+v+zeig+'\\quad (x>0)')+'\nStelle '+S('x='+s),
       sol:[S('f(x)='+hoch(a)+v+zeig),S(F+a+'\\cdot '+H+'\\cdot x^{-'+H+'}'+v+B[1]),S(F+halb(a)+v+B[1]),...kette("f'("+s+')','\\dfrac{'+a/2+'}{\\sqrt{'+s+'}}'+v+B[1],k+v+B[1],k+b)],giv:{a,b,s}};
@@ -418,9 +418,9 @@ const lin=(a,b)=>poly([[[a,1],1],[[b,1],0]]), quad=(c,b=0)=>poly([[[1,1],2],[[b,
 const hoch=(t,n)=>'('+t+')^{'+n+'}', innen=(t,n)=>`Innen steht ${S(t)}, außen steht „hoch ${S(n)}“.`;
 /* ---- D48 · Regel erkennen. Produkte enthalten sin oder cos oder eine Klammer mit hohem Exponenten: Ausmultiplizieren erspart die Produktregel dann nicht (Paul, 23.12.2026) ---- */
 const TRIG=['\\sin(x)','\\cos(x)'];
-function d48(R,d){
+function d48(R,d,i){
   if(d===2){
-    const n=R.int(4,7),t=lin(R.int(2,5),nz(R,9)),u=R.f()<.5?R.pick(TRIG):pot(R.int(1,5)),v=hoch(t,n);
+    const n=4+(i>>1)%4,t=lin(R.int(2,5),nz(R,9)),u=i%2?R.pick(TRIG):pot(R.int(1,5)),v=hoch(t,n);
     return {q:'Hier brauchst du zwei Regeln. Welche Regel kommt zuerst, welche danach? Gib alle Teile an, die du dafür brauchst. Du musst nicht ableiten.\n'+S('f(x)='+u+'\\cdot '+v),
       sol:[`Zuletzt wird ${S(u)} mit ${S(v)} multipliziert. Deshalb kommt zuerst die Produktregel.`,S('u(x)='+u)+' und '+S('v(x)='+v),`In ${S(v)} steckt ${S(t)} in „hoch ${S(n)}“. Für die Ableitung von $v$ kommt danach die Kettenregel.`,innen(t,n)],giv:{}};
   }

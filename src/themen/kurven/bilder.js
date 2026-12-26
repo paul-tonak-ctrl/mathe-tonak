@@ -61,6 +61,9 @@ const ALLG={
     'Am Hochpunkt und am Tiefpunkt ist die Tangente waagerecht. Am Hochpunkt steigt der Graph zuerst und fällt danach, am Tiefpunkt ist es umgekehrt.'],
   C01:[()=>({...A,graphs:[[-5,-2,1],[-2,2,-1],[2,5,1]].map(([from,to,v])=>({f:S3,from,to,col:farbe(v),w:7})),points:[{x:-2,y:2},{x:2,y:-2}],texts:[{x:-3.9,y:.8,t:'steigt',anchor:'end',col:GRUEN},{x:.6,y:.5,t:'fällt',col:ROT},{x:3.9,y:.8,t:'steigt',col:GRUEN}]}),
     'Gehe von links nach rechts am Graphen entlang. Grün geht es nach oben, orange nach unten.'],
+  // Experte: f′ ist an einer Stelle 0, wechselt dort aber nicht das Vorzeichen
+  C01E:[()=>{const f=x=>(2*x*x+8*x-x**4/4-2*x**3/3-4)/5;return {...A,graphs:[[-5,2,1],[2,5,-1]].map(([from,to,v])=>({f,from,to,col:farbe(v),w:7})),lines:[waag(-2,f(-2)),waag(2,f(2))],points:[{x:-2,y:f(-2)},{x:2,y:f(2)}],texts:[{x:-2.2,y:-1.4,t:'steigt',anchor:'end',col:GRUEN},{x:-.7,y:.6,t:'steigt weiter',anchor:'end',col:GRUEN},{x:3.6,y:.8,t:'fällt',col:ROT}]}},
+    'An beiden markierten Punkten ist die Tangente waagerecht. Links steigt der Graph danach einfach weiter, rechts fällt er.'],
   C03:[()=>({...A,graphs:[{f:S3,from:-4,to:3}],lines:[-4,3].map(x=>({x1:x,y1:-4,x2:x,y2:4,dash:true})),points:[{x:-4,y:S3(-4)},{x:-2,y:2},{x:2,y:-2},{x:3,y:S3(3)}],texts:[{x:-4.1,y:-3.6,t:'Rand',anchor:'end'},{x:3.1,y:-3.6,t:'Rand'},{x:-2,y:2.6,t:'innen',anchor:'middle'},{x:2,y:-3.1,t:'innen',anchor:'middle'}]}),
     'Nur der Teil zwischen den gestrichelten Linien zählt. Infrage kommen die Extremstellen innen und die beiden Ränder.'],
   C04:[()=>({...A,graphs:[{f:x=>x*x/2-2,from:-1.5,to:3}],lines:[{x1:0,y1:-2,x2:0,y2:2.5,w:14,col:GRUEN},{x1:0,y1:2.5,x2:3,y2:2.5,dash:true}],points:[{x:-1.5,y:-.875},{x:0,y:-2},{x:3,y:2.5}],texts:[{x:-.4,y:1.2,t:'Wertemenge',anchor:'end',col:GRUEN}]}),
@@ -76,6 +79,7 @@ const ALLG={
   D05:[()=>({...A,graphs:[{f:S3,from:-5,to:5}],lines:[{x1:-2.6,y1:3.9,x2:2.6,y2:-3.9}],points:[{x:0,y:0}],texts:[{x:.4,y:.5,t:'Wendepunkt'},{x:1.9,y:-3.6,t:'Tangente'}]}),
     'Die Wendetangente berührt den Graphen im Wendepunkt. Auf der einen Seite liegt sie über dem Graphen, auf der anderen darunter.']
 };
-return {text:g=>TEXT[g.art](g),svg:g=>MTK.draw({...zeichne(g),lsg:true}).svg,skizze:typ=>MTK.draw(ALLG[typ][0]()).svg,skizzeText:typ=>'Diese Skizze gehört nicht zu den Zahlen der Aufgabe. '+ALLG[typ][1]};
+const allg=(typ,d)=>d===2&&ALLG[typ+'E']||ALLG[typ];
+return {text:g=>TEXT[g.art](g),svg:g=>MTK.draw({...zeichne(g),lsg:true}).svg,skizze:(typ,d)=>MTK.draw(allg(typ,d)[0]()).svg,skizzeText:(typ,d)=>'Diese Skizze gehört nicht zu den Zahlen der Aufgabe. '+allg(typ,d)[1]};
 })();
 if(typeof module!=='undefined')module.exports=MTB;

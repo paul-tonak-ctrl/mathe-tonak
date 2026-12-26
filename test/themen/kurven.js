@@ -63,7 +63,7 @@ function zeilen(t,F){
   let n=0;
   for(const z of t.sol.concat(t.q.split('\n')))assert.ok(!/NaN|undefined|null|--|\+-|\+\+|(^|[^\d{,}])1x|(^|[^\d},])0x|Hochzahl|Scheitelstelle|Hochachse|Wurzelstelle/.test(z),z);
   for(const z of t.sol)for(const u of formeln(z)){
-    const m=u.replace(/\\quad.*$/,'').match(/^([a-zA-Z]'*)\((.+?)\)=(.+)$/);if(!m||!F[m[1]]||z.startsWith('Bedingung: '))continue;n++;
+    const m=u.replace(/\\quad.*$/,'').match(/^([a-zA-Z]'*)\((.+?)\)=(.+)$/);if(!m||!F[m[1]]||z.includes('edingung: '))continue;n++;
     const g=F[m[1]],teile=m[3].split('=');
     if(m[2]==='x'||m[2]==='t'){for(const w of teile)for(const x of [-1.3,.4,2.2,3.1])assert.ok(nah(g(x),wert(w,x)),z);continue}
     const x=zahl(m[2]);for(const w of teile)assert.ok(nah(g(x),wert(w)),z+' soll '+g(x));
@@ -224,7 +224,7 @@ const PRUEF={
     const wann=z=>/ganz am Anfang/.test(z)?0:/am Ende, also nach \$(\d+)\$/.test(z)?T:+z.match(/nach \$(\d+)\$/)[1],sagt=wann(t.q.match(/„(.+?)“/)[1]);
     assert.ok([0,s,T].includes(sagt));assert.equal(t.sol.at(-2),'Die Behauptung stimmt'+(sagt===M?'.':' nicht.'));assert.equal(wann(letzte),M);assert.equal(zs.at(-1),R(M));assert.equal(/nimmt also zu/.test(letzte),R(M)>0);
     assert.ok([0,s,T].filter(x=>nah(b(x),b(M))).length===1);
-    const o=saetze(t,/^Ohne Vorzeichen sind das \$(\d+)\$, \$(\d+)\$ und \$(\d+)\$\. Am größten ist \$(\d+)\$/)[0].slice(1).map(Number);assert.deepEqual(o,[b(0),b(s),b(T),b(M)]);
+    const o=saetze(t,/^Vergleiche die Beträge, also die Zahlen ohne Vorzeichen: \$(\d+)\$, \$(\d+)\$ und \$(\d+)\$\. Am größten ist \$(\d+)\$/)[0].slice(1).map(Number);assert.deepEqual(o,[b(0),b(s),b(T),b(M)]);
   },
   D05(t,d,F){
     const s=t.sol.join('\n'),j=t.sol.findIndex(z=>z.startsWith('$m=')),R=F["f'"],w=zahl(t.sol[j].match(/^\$m=f'\((.+?)\)/)[1]),m=R(w),n=F.f(w)-m*w,E=nullstellen(F["f''"]);
@@ -261,8 +261,11 @@ function check(t,d){
   const P=u=>polynom(x=>wert(u,x)),F=ft?funktionen(P(ft)):f1?{"f'":P(f1),"f''":ab(P(f1))}:f2?{"f''":P(f2),"f'''":ab(P(f2))}:rt?{r:P(rt)}:{};
   if(ft||f1||f2||rt)zeilen(t,F);
   // Vor jeder Gleichung 0=… steht, welche Ableitung 0 werden soll
-  t.sol.forEach((z,i)=>{const m=z.match(/^Bedingung: \$(f'+)\([xt]\)=0\$$/);if(z.startsWith('Bedingung'))assert.ok(m&&t.sol[i+1].startsWith('$0='),z);if(m){const r=formeln(t.sol[i+1])[0].replace(/\\quad.*$/,'').slice(2);for(const x of [-1.7,.6,2.9])assert.ok(nah(F[m[1]](x),wert(r,x)),t.sol[i+1])}});
-  if(!(t.typ==='C04'&&d!==1)&&!(t.typ==='D03'&&d!==1)&&!(t.typ==='D04'&&!d)&&!(t.typ==='D05'&&!d))assert.ok(t.sol.some(z=>z.startsWith('Bedingung: ')),'Bedingung fehlt');
+  t.sol.forEach((z,i)=>{const m=z.match(/^(?:Notwendige )?[Bb]edingung: \$(f'+)\([xt]\)=0\$$/i);if(/^(Notwendige B|B)edingung/.test(z))assert.ok(m&&t.sol[i+1].startsWith('$0='),z);if(m){const r=formeln(t.sol[i+1])[0].replace(/\\quad.*$/,'').slice(2);for(const x of [-1.7,.6,2.9])assert.ok(nah(F[m[1]](x),wert(r,x)),t.sol[i+1])}});
+  if(!(t.typ==='C04'&&d!==1)&&!(t.typ==='D03'&&d!==1)&&!(t.typ==='D04'&&!d)&&!(t.typ==='D05'&&!d))assert.ok(t.sol.some(z=>/^(Notwendige B|B)edingung: /.test(z)),'Bedingung fehlt');
+  // Extrempunkte und Wendepunkte: erst die notwendige, dann die hinreichende Bedingung
+  const nw=t.sol.findIndex(z=>z.startsWith('Notwendige Bedingung')),hin=t.sol.findIndex(z=>z.startsWith('Hinreichende Bedingung'));
+  assert.equal(nw>=0&&hin>nw,['C02','D02'].includes(t.typ)||t.typ==='D03'&&d===1||['D04','D05'].includes(t.typ)&&d>0,'notwendig und hinreichend');assert.equal(nw<0,hin<0);
   saetzePruefen(t,F);PRUEF[t.typ](t,d,F);
 }
 /* Sätze mit Zahlen, die in den einzelnen Prüfungen oben nicht vorkommen. Jeder muss zur Aufgabe passen */
@@ -275,7 +278,8 @@ function saetzePruefen(t,F){
     soll(/^Der Graph (steigt|fällt) also bis \$(.+?)\$ und (steigt|fällt) danach/,(a,x,b)=>{const w={steigt:1,'fällt':-1};return nah(D(zahl(x)),0)&&wechsel(D,zahl(x)).join()===[w[a],w[b]].join()});
     soll(/^Die Stelle \$(.+?)\$ liegt (nicht )?im Intervall/,(x,n)=>nah(D(zahl(x)),0)&&(I[0].a<zahl(x)&&zahl(x)<I[0].b)===!n);
     soll(/^Der Rand \$(.+?)\$ gehört (nicht )?zum/,(x,n)=>rand(zahl(x),!n));
-    soll(/dem Wert \$f\((.+?)\)=/,x=>rand(zahl(x),false));
+    soll(/^Nähert sich \$x\$ diesem Rand, nähert sich \$f\(x\)\$ der Zahl \$(.+?)\$/,y=>[I[0].a,I[0].b].some(x=>rand(x,false)&&nah(F.f(x),zahl(y))));
+    soll(/^Die Zahl \$(.+?)\$ am offenen Rand ändert daran nichts, denn sie liegt zwischen \$(.+?)\$ und \$(.+?)\$/,(y,a,b)=>zahl(a)<zahl(y)&&zahl(y)<zahl(b)&&[a,b].every(w=>s.includes('Wert ist $'+w+'$')));
     soll(/^Der Wert \$(.+?)\$ kommt trotzdem vor, denn es ist auch \$f\((.+?)\)=/,(y,x)=>nah(F.f(zahl(x)),zahl(y))&&(rand(zahl(x),true)||I[0].a<zahl(x)&&zahl(x)<I[0].b));
     soll(/^Der Wert \$(.+?)\$ wird nicht erreicht/,y=>[I[0].a,I[0].b].some(x=>rand(x,false)&&nah(F.f(x),zahl(y))));
     soll(/^Der Scheitelpunkt ist .*\. Die Parabel ist nach (oben|unten) geöffnet\. \$(.+?)\$ ist also der (kleinste|größte) Wert/,(a,y,b)=>(F.f(99)>0)===(a==='oben')&&(a==='oben')===(b==='kleinste')&&nah(F.f(nullstellen(D)[0]),zahl(y)));
@@ -312,13 +316,15 @@ module.exports=function(){
   }
   assert.deepEqual([...d03].sort(),['extrem','ja','steigung'],'D03 Basis: Fälle mit und ohne Sattelpunkt');
   // Die allgemeine Skizze enthält keine Zahlen
-  for(const b of MT.types)assert.ok(zahlen(MTB.skizze(b.id)).every(z=>!/\d/.test(z))&&/gehört nicht zu den Zahlen/.test(MTB.skizzeText(b.id)));
+  for(const b of MT.types)for(let d=0;d<3;d++)assert.ok(zahlen(MTB.skizze(b.id,d)).every(z=>!/\d/.test(z))&&/gehört nicht zu den Zahlen/.test(MTB.skizzeText(b.id,d)));
   const da=[...new Set(MT.types.map(t=>t.block))];
   for(let c=0;c<100;c++)assert.equal(!!MT.decode(MT.encode({choice:c,d:0,c:0,seed:0})),c===0||da.includes(c)||MT.types.some(t=>t.choice===c),'Auswahl '+c);
   for(const choice of [0,...da,...MT.types.map(t=>t.choice)])for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,1,41,500,MT.VAR-1]){
     const s={choice,d,c,seed},code=MT.encode(s);
     assert.match(code,/^\d{6}$/);assert.deepEqual(MT.decode(code),s);
     const sheet=MT.makeSheet(s),seen=new Set();assert.equal(sheet.code,code);
+    // a) und b) führen nie auf dieselbe Gleichung
+    for(const g of sheet.groups){const [a,b]=g.items.map(t=>t.sol[t.sol.findIndex(z=>/edingung: /.test(z))+1]);if(g.items[0].sol.some(z=>/edingung: /.test(z)))assert.notEqual(a,b,'gleiche Rechnung in '+code)}
     for(const g of sheet.groups)for(const t of g.items){const b=MT.byId[t.typ];assert.ok(!choice||choice===b.block||choice===b.choice);assert.equal(t.typ,g.typ);seen.add(t.q);check(t,d);count++}
     assert.equal(seen.size,MT.CNT[c],'doppelte Aufgabe in '+code);
   }

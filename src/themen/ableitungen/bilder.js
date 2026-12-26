@@ -34,7 +34,9 @@ function zeichne(g,fertig){
   if(g.art==='wahl'){const box=g.x[1]-g.x[0]<=4?3:1;return {x:{min:g.x[0],max:g.x[1],box},y:{min:-5,max:5},graphs:namen(g.alle,g.x,[-5,5],box)}}
   if(g.art==='tangente'){                                  // Graph, in der Lösung mit Tangenten und Berührpunkten
     const f=g.k?poly(g.k):x=>x>.05?g.a*x+g.c/x:NaN,A=Math.min(...g.s),E=Math.max(...g.s),t=g.t[0],null0=g.k?E:-t[0]/t[1];
-    const x0=g.k?Math.min(-1,A-2):0,x1=Math.max(1,E+2,Math.ceil(null0)+1),w=g.s.map(f).concat(0,g.k?[]:[t[0]],g.t.length===1&&t[1]===0&&g.k?[f(A-2),f(E+2)]:[]);
+    const x0=g.k?Math.min(-1,A-2):0,x1=Math.max(1,E+2,Math.ceil(null0)+1),ex=[];
+    if(g.k)for(let x=x0+.01;x<x1;x+=.01)if((f(x)-f(x-.01))*(f(x+.01)-f(x))<0)ex.push(f(x));      // Hochpunkt und Tiefpunkt im Bild lassen
+    const w=g.s.map(f).concat(0,ex,g.k?[]:[t[0]],g.t.length===1&&t[1]===0&&g.k?[f(A-2),f(E+2)]:[]);
     const hoch=Math.max(...w),tief=Math.min(...w),sy=[1,2,5,10,20].find(s=>(hoch-tief)/s<=10);
     return {x:{min:x0,max:x1,box:x1-x0<=6?2:1},y:{min:Math.floor(tief/sy)*sy-sy,max:Math.ceil(hoch/sy)*sy+sy,step:sy,box:1},
       graphs:[{f},...(fertig?g.t.map(([n,m])=>({f:x=>m*x+n,w:6})):[])],points:fertig||g.punkt?g.s.map(x=>({x,y:f(x)})):[]};

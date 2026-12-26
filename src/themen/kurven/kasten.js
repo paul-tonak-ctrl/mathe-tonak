@@ -1,9 +1,9 @@
 // Schritte im Kasten „So gehst du vor“, je Aufgabentyp. (Stufe) => Text.
 const INTERVALL='Schreibe die Intervalle auf: eckige Klammern an den berechneten Stellen, runde bei $\\infty$.';
 const KASTEN={
-  C02:d=>[d?"Bestimme $f'(x)$ und berechne alle Stellen mit $f'(x)=0$.":"Bestimme $f'(x)$. Setze die Ableitung gleich $0$ und löse die Gleichung nach $x$ auf.",
+  C02:d=>[d?"Notwendige Bedingung: Bestimme $f'(x)$ und berechne alle Stellen mit $f'(x)=0$.":"Notwendige Bedingung: Bestimme $f'(x)$. Setze die Ableitung gleich $0$ und löse die Gleichung nach $x$ auf.",
     ...(d===1?['Löse durch Wurzelziehen, durch Ausklammern oder mit der pq-Formel.']:d?['Klammere aus und nutze den Satz vom Nullprodukt.']:[]),
-    d?"Setze jede Stelle in $f''(x)$ ein. Negativ: Hochpunkt. Positiv: Tiefpunkt."+(d===2?" Bei $0$ prüfst du, ob $f'$ dort das Vorzeichen wechselt.":''):"Setze links und rechts der Stelle je eine Zahl in $f'(x)$ ein. Von plus zu minus: Hochpunkt. Von minus zu plus: Tiefpunkt.",
+    d?"Hinreichende Bedingung: Setze jede Stelle in $f''(x)$ ein. Negativ: Hochpunkt. Positiv: Tiefpunkt."+(d===2?" Bei $0$ prüfst du, ob $f'$ dort das Vorzeichen wechselt.":''):"Hinreichende Bedingung: Setze links und rechts der Stelle je eine Zahl in $f'(x)$ ein. Von plus zu minus: Hochpunkt. Von minus zu plus: Tiefpunkt.",
     'Berechne den y-Wert: Setze die Stelle in $f(x)$ ein.'],
   C01:d=>[d===2?"Berechne die Stellen mit $f'(x)=0$. Nutze den Satz vom Nullprodukt.":d?"Bestimme $f'(x)$ und berechne die Stellen mit $f'(x)=0$. Hat jeder Summand ein $x$, kannst du ausklammern.":"Setze $f'(x)$ gleich $0$ und löse die Gleichung nach $x$ auf.",
     "Setze aus jedem Bereich eine Zahl in $f'(x)$ ein. Positiv: Der Graph steigt. Negativ: Er fällt.",
@@ -13,9 +13,9 @@ const KASTEN={
   C04:d=>d===2?['Prüfe mit $f\'(x)$, ob der Graph in jedem Teil steigt oder fällt.','Berechne für jeden Teil die y-Werte an den Rändern. Das ergibt je ein Intervall.','Überschneiden oder berühren sich beide Intervalle, wird daraus eines. Sonst verbindest du sie mit $\\cup$.']:
     d?["Berechne die Stelle mit $f'(x)=0$ und den y-Wert dort.",'Berechne auch die y-Werte an den Rändern. Setze negative Zahlen in Klammern.','Schreibe das Intervall vom kleinsten bis zum größten y-Wert auf. Kommt ein Wert wirklich vor, ist die Klammer eckig.']:
     ['Lies den Scheitelpunkt $S(d|e)$ an der Form $f(x)=a\\cdot (x-d)^2+e$ ab.','Ist $a$ positiv, ist $e$ der kleinste Wert. Ist $a$ negativ, ist $e$ der größte Wert.','Schreibe das Intervall auf: eckige Klammer bei $e$, runde Klammer bei $\\infty$.'],
-  D02:d=>[d?"Bestimme $f''(x)$ und berechne alle Stellen mit $f''(x)=0$.":"Bestimme $f''(x)$. Setze die zweite Ableitung gleich $0$ und löse die Gleichung nach $x$ auf.",
+  D02:d=>[d?"Notwendige Bedingung: Bestimme $f''(x)$ und berechne alle Stellen mit $f''(x)=0$.":"Notwendige Bedingung: Bestimme $f''(x)$. Setze die zweite Ableitung gleich $0$ und löse die Gleichung nach $x$ auf.",
     ...(d===1?['Löse durch Wurzelziehen, durch Ausklammern oder mit der pq-Formel.']:d?['Klammere aus und nutze den Satz vom Nullprodukt.']:[]),
-    "Setze aus jedem Bereich eine Zahl in $f''(x)$ ein. Von plus zu minus: Links-Rechts-Wendepunkt. Von minus zu plus: Rechts-Links-Wendepunkt."+(d===2?' Kein Wechsel: kein Wendepunkt.':''),
+    "Hinreichende Bedingung: Setze aus jedem Bereich eine Zahl in $f''(x)$ ein. Von plus zu minus: Links-Rechts-Wendepunkt. Von minus zu plus: Rechts-Links-Wendepunkt."+(d===2?' Kein Wechsel: kein Wendepunkt.':''),
     'Berechne den y-Wert: Setze die Wendestelle in $f(x)$ ein.'],
   D03:d=>d===1?["Setze $f''(x)$ gleich $0$ und löse die Gleichung nach $x$ auf.","Setze links und rechts der Stelle eine Zahl in $f''(x)$ ein. Wechselt das Vorzeichen, liegt dort ein Wendepunkt.","Setze die Wendestelle in $f'(x)$ ein. Nur bei $0$ ist es ein Sattelpunkt."]:
     d?["Setze die Stelle in $f'(x)$ ein. Kommt $0$ heraus, ist die Tangente dort waagerecht.","Setze links und rechts der Stelle eine Zahl in $f''(x)$ ein. Wechselt das Vorzeichen, liegt dort ein Sattelpunkt.","Wechselt es nicht, prüfe das Vorzeichen von $f'$. So erkennst du einen Hochpunkt oder Tiefpunkt."]:

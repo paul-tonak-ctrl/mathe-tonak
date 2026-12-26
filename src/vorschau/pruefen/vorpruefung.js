@@ -67,10 +67,11 @@ const HINSEHEN={
     D05:[[0,1,2],'Lange Lösung. Passt der Umfang für ein Arbeitsblatt?'],
     D07:[[0,1,2],'Aufgabe und Kasten dürfen nicht verraten, welcher Satz passt. Merkst du irgendwo etwas?']},
   kurven:{
-    C01:[[2],'Die Nullstelle ohne Vorzeichenwechsel braucht kein neues Intervall. Ist das gut begründet?'],
-    C02:[[1],'Neu: Der Tipp nennt den Grad der Ableitung. Hilft das beim Prüfen?'],
-    C03:[[2],'Der größte Wert fehlt, weil der Rand nicht dazugehört. Ist die Begründung streng genug?'],
+    C01:[[2],'Die Nullstelle ohne Vorzeichenwechsel braucht kein neues Intervall. Neu ist die Skizze dazu.'],
+    C02:[[0,1,2],'Neu: Lösung und Kasten nennen die notwendige und die hinreichende Bedingung. Schreibst du es im Unterricht auch so?'],
+    C03:[[2],'Neu formuliert ist, was am offenen Rand passiert. Ist die Begründung verständlich und streng genug?'],
     C04:[[2],'Definitionsbereich aus zwei Teilen mit dem Zeichen ∪. Kennen deine Klassen das?'],
+    D02:[[0,1,2],'Neu: Lösung und Kasten nennen die notwendige und die hinreichende Bedingung. Die dritte Ableitung kommt nicht vor.'],
     D03:[[2],'Dritte Ableitung ist 0 und trotzdem Sattelpunkt. Hier zählt der Vorzeichenwechsel.'],
     D04:[[1,2],'Sachtexte zur stärksten Änderung. Klingen sie natürlich, und ist die Frage eindeutig?'],
     D05:[[2],'Zwei Wendetangenten und dazu ein Dreieck: mit Abstand die längste Lösung. Behalten oder kürzen?']}

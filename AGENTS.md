@@ -245,6 +245,8 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Die Anzahl der Lösungen ist beim Eintippen nie vorausgewählt, das wirkt wie ein Hinweis.
 - „Verstehen“ beginnt bei Themen mit mehreren Verfahren mit „Wann brauchst du das?“ (`wann` in `LEI`, bisher Trigonometrie). Der erste Schritt im Kasten hilft schon beim Entscheiden.
 - pq-Formel beim Einsetzen: Vor der Wurzel steht −p/2, unter der Wurzel p/2, also −3 ± √(3² − 5).
+- **Notwendige und hinreichende Bedingung** (#11): Bei Extrempunkten und Wendepunkten steht erst „Notwendige Bedingung: f′(x) = 0“ und vor der Prüfung „Hinreichende Bedingung: …“. Bei Monotonie, Krümmung und globalen Extrema steht nur „Bedingung“. a) und b) führen nie auf dieselbe Gleichung.
+- **Keine Stelle, an der ein typischer Fehler dasselbe Ergebnis gibt:** Wurzeln ableiten (D56) nie an der Stelle 1, dort ist 4·√1 = 4/√1.
 - **KI-Schüler:** Auf Pauls Wunsch probieren Subagenten in Rollen (Klasse, Gerät, Ziel) die Website im Browser aus, ohne den Code zu kennen, jeder unter eigener Adresse (`http://<name>.localhost:8080/`), damit ihre Speicher getrennt sind. Ihre Hinweise immer selbst nachstellen, bevor etwas geändert wird. Pauls Regeln gehen vor. Echte Schülerinnen und Schüler ersetzt das nicht.
 
 ## Drei Reiter (Paul, 25.12.2026)

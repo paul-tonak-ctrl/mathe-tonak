@@ -83,6 +83,7 @@ function addEyes() {
     });
   });
   hintStufen.hidden = !eyes.querySelector('[data-stufen]');
+  hintStufen.textContent = (tasks().every(e => e.classList.contains('g4')) ? ' Dabei zeigt' : ' Im Grundlagen-Training zeigt') + ' der erste Klick nur den ersten Schritt, der zweite die ganze Lösung.';
 }
 
 /* ---------- „?“ neben jeder Aufgabe ---------- */
@@ -227,7 +228,7 @@ function init(opt) {
   hintPen = document.createElement('span'); hintPen.innerHTML = ' ' + PEN + ' Der Stift zeigt dir eine Skizze zur Aufgabe.'; hintPen.hidden = true;
   document.querySelector('.hint').append(hintPen);
   document.querySelector('.hint').insertAdjacentHTML('beforeend', ' ' + EYE + ' Mit dem Auge zeigst oder verbirgst du eine einzelne Lösung.');
-  hintStufen = document.createElement('span'); hintStufen.textContent = ' Steht ein Buchstabe dabei, zeigt der erste Klick nur den ersten Schritt, der zweite die ganze Lösung.'; hintStufen.hidden = true;
+  hintStufen = document.createElement('span'); hintStufen.hidden = true;
   document.querySelector('.hint').append(hintStufen);
   const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
   layer.onclick = go; $('chips').onclick = go;

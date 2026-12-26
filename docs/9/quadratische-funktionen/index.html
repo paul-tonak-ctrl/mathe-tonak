@@ -259,6 +259,8 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ve-p b{color:light-dark(var(--ak),#a9c9f2)}
 .ve .satz{background:var(--ak2);border-left:4px solid var(--ak);border-radius:0 8px 8px 0;padding:10px 14px;min-height:76px;font-size:17px}
 .ve .satz small{display:block;color:var(--mut);font-size:14px}
+/* Am Handy steht die Rechnung direkt unter den Knöpfen und das Bild darunter, sonst sieht man die neue Zeile nicht */
+@media(max-width:900px){#vS .out:not([hidden]):has(>.sol){display:flex;flex-direction:column}#vS .out>*{min-width:0}#vS .out>.fig,#vS .out>.fig+p{order:1}}
 .ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
 .ei .btn:disabled{opacity:.4;cursor:default}
 /* Testen */
@@ -1077,6 +1079,7 @@ function addEyes() {
     });
   });
   hintStufen.hidden = !eyes.querySelector('[data-stufen]');
+  hintStufen.textContent = (tasks().every(e => e.classList.contains('g4')) ? ' Dabei zeigt' : ' Im Grundlagen-Training zeigt') + ' der erste Klick nur den ersten Schritt, der zweite die ganze Lösung.';
 }
 
 /* ---------- „?“ neben jeder Aufgabe ---------- */
@@ -1221,7 +1224,7 @@ function init(opt) {
   hintPen = document.createElement('span'); hintPen.innerHTML = ' ' + PEN + ' Der Stift zeigt dir eine Skizze zur Aufgabe.'; hintPen.hidden = true;
   document.querySelector('.hint').append(hintPen);
   document.querySelector('.hint').insertAdjacentHTML('beforeend', ' ' + EYE + ' Mit dem Auge zeigst oder verbirgst du eine einzelne Lösung.');
-  hintStufen = document.createElement('span'); hintStufen.textContent = ' Steht ein Buchstabe dabei, zeigt der erste Klick nur den ersten Schritt, der zweite die ganze Lösung.'; hintStufen.hidden = true;
+  hintStufen = document.createElement('span'); hintStufen.hidden = true;
   document.querySelector('.hint').append(hintStufen);
   const go = e => { const b = e.target.closest('button'); if (b) open(b.dataset.l); };
   layer.onclick = go; $('chips').onclick = go;
@@ -5566,6 +5569,8 @@ const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():me
 /* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
 const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
 auf();$('fOpen').addEventListener('submit',auf);
+/* „Üben“ noch einmal angetippt: zurück zu den Einstellungen ganz oben */
+$('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=true]');if(b)scrollTo(0,0)},true);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);

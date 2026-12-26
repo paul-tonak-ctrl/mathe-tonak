@@ -42,6 +42,8 @@
 .ve-p b{color:light-dark(var(--ak),#a9c9f2)}
 .ve .satz{background:var(--ak2);border-left:4px solid var(--ak);border-radius:0 8px 8px 0;padding:10px 14px;min-height:76px;font-size:17px}
 .ve .satz small{display:block;color:var(--mut);font-size:14px}
+/* Am Handy steht die Rechnung direkt unter den Knöpfen und das Bild darunter, sonst sieht man die neue Zeile nicht */
+@media(max-width:900px){#vS .out:not([hidden]):has(>.sol){display:flex;flex-direction:column}#vS .out>*{min-width:0}#vS .out>.fig,#vS .out>.fig+p{order:1}}
 .ve .ei-b{margin-top:12px}.ve .out{margin-top:12px;font-size:17px;min-height:60px}
 .ei .btn:disabled{opacity:.4;cursor:default}
 /* Testen */

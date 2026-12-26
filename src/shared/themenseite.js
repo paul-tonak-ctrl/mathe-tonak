@@ -17,6 +17,8 @@ const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():me
 /* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
 const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
 auf();$('fOpen').addEventListener('submit',auf);
+/* „Üben“ noch einmal angetippt: zurück zu den Einstellungen ganz oben */
+$('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=true]');if(b)scrollTo(0,0)},true);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);

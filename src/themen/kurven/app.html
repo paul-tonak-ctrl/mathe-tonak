@@ -222,7 +222,7 @@ function helpView(x){
   const t=x.t,b=MT.byId[t.typ];
   const bild=u=>MTH.figHTML(MTB.svg(u.graph))+'<p>'+KM(MTB.text(u.graph))+'</p>',schon=u=>u.q,loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
   return {head:verweis(text(t.q),t.typ),typ:b.name+' · '+DIFF[st.d],
-    skizze:()=>MTH.figHTML(MTB.skizze(t.typ))+'<p>'+KM(MTB.skizzeText(t.typ))+'</p>',
+    skizze:()=>MTH.figHTML(MTB.skizze(t.typ,st.d))+'<p>'+KM(MTB.skizzeText(t.typ,st.d))+'</p>',
     expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:MT.tipp(t.typ,st.d),
     n:t.sol.length,step:(k,done)=>'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>'+(done?bild(t):''),
     fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(schon(u)===schon(t));return u},
