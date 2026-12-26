@@ -2603,7 +2603,7 @@ add(5,'D01','Monotonie','Welche Zahl ist $b$? Steht vor der Potenz ein Minus?','
 add(5,'D02','Definitions- und Wertemenge','Welche x sind erlaubt?','Prüfe das Vorzeichen von a und die Höhe der Asymptote.','Eine nur angenäherte Grenze bleibt offen.');
 add(5,'D03','Asymptote und Grenzverhalten','Wann wird $b^x$ fast null: wenn du für $x$ sehr große oder sehr kleine Zahlen einsetzt?','Die Verschiebung legt die Höhe fest. Das Vorzeichen von a bestimmt die Seite.','Die Asymptote ist eine Gerade. Schreibe deshalb $y=3$ und nicht nur $3$.');
 add(5,'D04','Schnittpunkt mit der y-Achse','Welchen $x$-Wert hat jeder Punkt auf der y-Achse?','Jede positive Basis hoch null ergibt 1. Addiere anschließend die Verschiebung.','Ein Schnittpunkt hat zwei Koordinaten. Gib nicht nur den $y$-Wert an.');
-add(5,'D05','Existiert eine Nullstelle?','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz. Sie kann nur positive Werte annehmen.','Null selbst ist kein möglicher Potenzwert.');
+add(5,'D05','Existiert eine Nullstelle?','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz. Sie kann nur positive Werte annehmen.','Auch $0$ kommt bei einer Potenz nie heraus: $2^{-10}$ ist sehr klein, aber größer als $0$.');
 add(5,'E04','Term aus zwei Punkten','Welcher der beiden Punkte liegt weiter links?','Der Vorfaktor fällt weg. Bestimme b über den Abstand der Stellen und setze einen Punkt ein.','Teile immer den $y$-Wert des rechten Punktes durch den des linken Punktes und nicht umgekehrt.');
 add(7,'F03','Potenz und Logarithmus','Markiere Basis, Exponent und Ergebnis.','Der Logarithmus fragt nach dem Exponenten.','In der Klammer des Logarithmus steht das Ergebnis der Potenz und nicht der Exponent.');
 add(7,'F04','Logarithmen im Kopf','Schreibe die Zahl in der Klammer als Potenz der Basis.','Lies den Exponenten ab und prüfe durch Potenzieren.','Der Logarithmus ist keine Division: $\\log_2(8)=3$ und nicht $8:2=4$.');
@@ -2618,7 +2618,7 @@ add(2,"B12","Tabellenkalkulation","Welche Zelle enthält den letzten Bestand?","
 add(3,"C01","Exponentialterme erkennen","Wo steht die Variable?","Bei einer Exponentialfunktion steht x im Exponenten einer festen positiven Basis ungleich eins.","Ein fester Exponent über x gehört zur Potenzfunktion.");
 add(3,"C09","Term, Tabelle und Graph","Vergleiche die Startwerte.","Bestimme den Faktor aus zwei aufeinanderfolgenden Werten und prüfe den Verlauf.","Beide Graphen schneiden die y-Achse im selben Punkt. Daran kannst du sie nicht unterscheiden.");
 add(3,"C10","Potenz oder Exponentialfunktion?","Achte auf Basis und Exponent.","Berechne für beide Funktionen Werte an denselben Stellen und vergleiche.","Die Reihenfolge kann sich ändern.");
-add(3,"C11","Zwei Arten der Abnahme","Vergleiche Quotienten und Produkte.","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Fallende Werte allein entscheiden nichts.");
+add(3,"C11","Zwei Arten der Abnahme","Wie kommst du vom ersten $y$-Wert zum zweiten? Klappt das auch beim nächsten?","Bei gleichen Schritten ist der Quotient exponentieller Werte konstant. Bei indirekter Proportionalität bleibt das Produkt aus x und y gleich.","Prüfe die ganze Wertetabelle. An den ersten beiden Werten kannst du die Art der Abnahme noch nicht erkennen.");
 add(5,"D06","In y-Richtung strecken oder spiegeln","Vergleiche Werte an derselben Stelle.","Bestimme den Faktor als Quotienten der Funktionswerte.","Ein negatives Vorzeichen spiegelt an der x-Achse.",2);
 add(5,"D07","Nach oben oder unten verschieben","Was wird zu jedem Funktionswert addiert?","Verschiebe die waagerechte Asymptote um denselben Betrag.","Die Basis bleibt gleich.",2);
 add(5,"D08","Verschiebung als Faktor","Zerlege den Exponenten.","Nutze $b^{x+h}=b^h\\cdot b^x$.","Bei einer Verschiebung nach rechts ist h negativ.",2);
@@ -2633,9 +2633,9 @@ add(2,"E08","Zeitnullpunkt wechseln","Welcher Bestand liegt beim neuen Start vor
 add(7,"F06","Logarithmengesetze","Vergleiche zuerst die Basen.","Bei gleicher Basis wird eine Summe von Logarithmen zum Logarithmus eines Produkts, eine Differenz zum Logarithmus eines Quotienten.","Die Argumente müssen positiv sein.",3);
 add(8,'F07','Basen angleichen','Vergleiche die beiden Basen. Welche Zahl steckt in beiden?','Vergleiche dann die Exponenten und löse die lineare Gleichung.','Der ganze Exponent gehört in Klammern: $4^{x+1}=2^{2(x+1)}$ und nicht $2^{2x+1}$.');
 add(8,'F09','Nullstelle berechnen','Welchen $y$-Wert hat eine Nullstelle?','Isoliere die Potenz und bestimme den Exponenten.','Teile zuerst durch den Vorfaktor. Du darfst ihn nicht mit der Basis multiplizieren: $4\\cdot 3^x$ ist nicht $12^x$.',3);
-add(8,"F10","Lösbarkeit prüfen","Isoliere die Potenz.","Prüfe, ob die rechte Seite positiv ist.","Auch null ist als Potenzwert ausgeschlossen.");
+add(8,"F10","Lösbarkeit prüfen","Welche Zahlen können bei $4^x$ herauskommen? Setze zum Beispiel $2$, $0$ und $-2$ ein.","Isoliere die Potenz. Es gilt $b^x>0$ für jedes $x$.","Ein negativer Exponent macht das Ergebnis nicht negativ: $4^{-1}=\\frac14$.");
 add(8,"F11","Potenzprodukte und Quotienten","Bringe alles auf dieselbe Basis.","Addiere beim Multiplizieren die Exponenten, beim Dividieren subtrahiere sie.","Bei einer Differenz gehören Klammern um den zweiten Exponenten.");
-add(8,"F12","Exponentialpotenz ausklammern","Suche die gemeinsame Potenz.","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Teile erst danach durch den Klammerwert.");
+add(8,"F12","Exponentialpotenz ausklammern","Wie kannst du eine Potenz noch schreiben, wenn im Exponenten eine Summe steht?","Zerlege die größere Potenz und klammere den gemeinsamen Faktor aus.","Nimm nicht von jedem Summanden einzeln den Logarithmus. Das geht erst, wenn nur noch eine Potenz dasteht.");
 add(8,"F13","Substitution","Entdecke das Quadrat einer Potenz.","Ersetze die Potenz durch u und nutze die pq-Formel. Löse danach für jeden positiven Wert von u nach x auf.","Negative Werte für u entfallen.",3);
 add(8,"F14","Verschiedene Basen","Teile durch eine der Potenzen.","Fasse den Quotienten als eine Potenz zusammen und bestimme den Exponenten.","Teile auch die Vorfaktoren.",6);
 add(2,"G03","Funktion aus der Verdopplungszeit","Wie oft passt die Verdopplungszeit oder Halbwertszeit in die gefragte Zeit?","Teile die Zeit durch die Dauer einer Periode. Nutze das Ergebnis als Exponenten von zwei oder einem Halb.","Setze die Zeit nicht direkt als Exponenten ein. In $14$ Stunden wird nicht $14$-mal verdoppelt.",4);
@@ -2710,10 +2710,9 @@ const ZEIT={
     return {q:(b>1?`Eine Bakterienkultur wiegt zu Beginn ${a} mg. Ihre Masse`:`Von einem radioaktiven Stoff sind in einer Probe zu Beginn ${a} mg. Die Masse`)+` nimmt jeden Tag um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}. Wie viel Milligramm sind es nach ${nach}?`,
       sol:[sol[0],sol[1],sol[2].replace(/ ml$/,' mg'),`Nach ${nach} sind es ${Math.abs(v-ans)>1e-9?'rund ':''}${num(v)} mg.`]};
   },
-  B08({q,sol,giv:{a,b,n}}){
-    const y=N(round(a*b**n)),p=N(round(b**n));
-    return {q:q.replace('Die Wassermenge in einem Becken',b>1?'Die Algenmenge in einem Teich':'Die Menge eines Schadstoffs in einem Teich').replace('Liter.','Kilogramm.').replace('Liter waren','Kilogramm waren'),
-      sol:[sol[0],M(y+'=a'+mul+exp(b,n)),...n>1?[M(y+'=a'+mul+p+durch(b**n))]:[mit(M(y+'=a'+mul+p),durch(b))],M(a+'=a'),`Zu Beginn waren es ${num(a)} kg.`].filter((z,i,l)=>i!==1||n>1)};
+  B10({l,q,sol,giv:{b,n}}){
+    const v=l?b:b**n;
+    return {sol:[sol[0],M(N(v)+'-1='+N(v-1)),`In ${/für (\d+) h/.exec(q)[1]} h nimmt der Bestand um ${pct(Math.abs(100*(v-1)))} ${v>1?'zu':'ab'}.`]};
   },
   C05({l,q,graph,giv:{n},ans}){
     const y=num(ans[1]),auf=graph.points[1][1]>graph.points[0][1],[was,E,ein,mehr]=auf?['wie viele Gramm Algen in einem Aquarium sind','g','Tag','Tagen']:['wie viele Milligramm eines Wirkstoffs im Körper sind','mg','Stunde','Stunden'],W=auf?'Gramm':'Milligramm',sind=ans[1]===1?'ist':'sind';
@@ -2779,23 +2778,23 @@ ZEIT.B03=ZEIT.B02;ZEIT.G04=ZEIT.G05;
 /* Umformungsschritt rechts neben jeder Gleichung (Paul, 23.12.2026), je Zeile eine Umformung */
 const strich=s=>'\\quad | '+s,weg=v=>strich((v>0?'-':'+')+N(Math.abs(v))),wurzel=n=>strich('\\sqrt'+(n===2?'':'['+n+']')+'{\\phantom{x}}'),lg=b=>strich('\\log_{'+N(b)+'}'),durch=v=>strich(':'+(v<0?'('+N(v)+')':N(v)));
 const mit=(z,s)=>z.replace(/\$([^$]*)$/,(_,r)=>s+'$'+r);   // Strich ans Ende der letzten Formel
+/* Eine Begründung für alle Typen (Paul, 26.12.2026): 4^x > 0 für jedes x */
+const groesser=b=>'Es gilt '+M(exp(b,'x')+'>0')+' für jedes $x$.';
 const mitWurzel=({sol,giv:{b}})=>({sol:sol.map(z=>/^\$b\^2=/.test(z)?mit(z,wurzel(2)):z)});
 /* 0 = A·Bˣ + C bis zur allein stehenden Potenz */
 const nullZeilen=(A,B,C,lös)=>A===1?[...C?[M('0='+exp(B,'x')+sign(C)+weg(C))]:[],M(N(-C||0)+'='+exp(B,'x')+(lös?lg(B):''))]:[M('0='+lead(A)+exp(B,'x')+sign(C)+(C?weg(C):durch(A))),...C?[M(N(-C)+'='+lead(A)+exp(B,'x')+durch(A))]:[],M(N(-C/A||0)+'='+exp(B,'x')+(lös?lg(B):''))];
 /* Quotient als Dezimalzahl, wenn sie nach zwei Stellen abbricht, sonst als gekürzter Bruch */
 const quot=(z,n)=>{const v=z/n,g=(a,b)=>b?g(b,a%b):a,t=g(Math.abs(z),Math.abs(n));return Math.abs(v*100-Math.round(v*100))<1e-9?N(v||0):(v<0?'-':'')+'\\frac{'+Math.abs(z)/t+'}{'+Math.abs(n)/t+'}'};
 const WEG={
-  F08:({sol,ans,giv:{a,b,c,target}})=>({sol:[...c?[M(a+mul+exp(b,'x')+sign(c)+'='+N(target)+weg(c))]:[],mit(sol[0],durch(a)),ans===null?sol[1]:mit(sol[1],lg(b)),...sol.slice(2)]}),
+  F08:({sol,ans,giv:{a,b,c,target}})=>({sol:[...c?[M(a+mul+exp(b,'x')+sign(c)+'='+N(target)+weg(c))]:[],mit(sol[0],durch(a)),ans===null?sol[1]:mit(sol[1],lg(b)),...ans===null?[groesser(b)+' Das Ziel wird also nie erreicht.']:sol.slice(2)]}),
   F07:({sol,giv:{c,z}})=>({sol:[sol[0],mit(sol[1],durch(2)),M('x'+sign(c)+'='+z+weg(c)),sol[2]]}),
-  F09:({sol,ans,giv:{n,m,k,c,z},typ})=>({sol:[...nullZeilen(n,m,-n*(typ==='F10'&&c<0?(k%2?0:-(m**z)):m**z),ans!==null),sol[2]]}),
-  D05:({ans,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c).slice(0,-1),M(quot(-c,a)+'='+exp(b,'x')),'Eine Potenz mit positiver Basis ist immer positiv. '+(ans?'Es gibt also genau eine Nullstelle.':'Es gibt also keine Nullstelle.')]}),
+  F09:({sol,ans,giv:{n,m,k,c,z},typ})=>({sol:[...nullZeilen(n,m,-n*(typ==='F10'&&c<0?(k%2?0:-(m**z)):m**z),ans!==null),...sol.slice(2)]}),
+  D05:({ans,giv:{a,b,c}})=>({sol:[...nullZeilen(a,b,c).slice(0,-1),M(quot(-c,a)+'='+exp(b,'x')),groesser(b)+(ans?' Auch '+M(quot(-c,a))+' ist größer als $0$. Es gibt also genau eine Nullstelle.':' Es gibt also keine Nullstelle.')]}),
   B09:({sol,giv:{a,n}})=>({sol:[mit(sol[0],durch(a)),mit(sol[1],wurzel(n)),...sol.slice(2)]}),
   B01:mitWurzel,
-  F12:({sol,l,giv:{m}})=>({sol:[mit(sol[0],durch(m**(l+1)+1)),mit(sol[1],lg(m)),sol[2]]}),
   H04:({sol,giv:{c}})=>({sol:[sol[0],mit(sol[0],weg(c)),...sol.slice(1)].slice(1)})
 };
 WEG.G07=WEG.F08;WEG.F10=WEG.F09;
-WEG.F14=({sol})=>({sol:[sol[0],mit(sol[1],lg(2)),...sol.slice(2)]});WEG.G10=WEG.F14;
 WEG.G04=({sol,l,tr,typ,giv:{k,n}})=>{
   const i=sol.findIndex(z=>z.startsWith('Bestimme den Exponenten')),B=/^\$(.+?)\^/.exec(sol[i-1])[1],d=/je (\d+) h/.exec(sol.join())[1];
   return {sol:sol.map((z,j)=>j===i-1?mit(z,strich('\\log_{'+B+'}')):j===i+1&&d!=='1'?mit(z,strich('\\cdot '+d)):z)};
@@ -2819,7 +2818,19 @@ const vorwaerts=l=>R=>{
     sol:[`So oft wird ${b>1?'verdoppelt':'halbiert'}: ${M('x='+T*n+':'+T+'='+n)}`,M(term(a,b)),powLine(a,b,n)+' mg',`Nach ${T*n} Stunden ${b>1?'wiegt die Kultur '+num(E)+' mg':'sind noch '+num(E)+' mg übrig'}.`]};
 };
 const MONO=b=>(b>1?M('b='+N(b))+' ist größer als $1$':M('b='+N(b))+' liegt zwischen $0$ und $1$')+', deshalb '+(b>1?'steigt ':'fällt ')+M(exp(b,'x'))+'.';
+/* Startwert zurückrechnen (Paul, 26.12.2026): Die Stufen unterscheiden sich nur in den Zahlen. [b, n, Schrittweite von a], erst Zunahme, dann Abnahme */
+const ZURUECK=[
+  ()=>[[[2,1,10],[1.5,1,10]],[[.5,1,10],[.8,1,10],[.9,1,10]]],
+  tr=>tr?[[[1.1,2,100],[1.2,2,100],[1.5,2,100]],[[.9,2,100],[.8,2,100],[.5,2,100]]]:[[[2,2,10],[2,3,10]],[[.5,2,20],[.5,3,40]]],
+  tr=>tr?[[1.04,1.07,1.08,1.12,1.15],[.96,.94,.93,.88,.85]].map(l=>l.flatMap(b=>[4,5,6].map(n=>[b,n,0]))):[[[1.5,2,4],[1.2,2,25],[1.1,2,100],[1.5,3,8]],[[.8,2,25],[.9,2,100],[.5,4,16]]]
+];
+const zurueck=l=>(R,tr,k)=>{
+  const [b,n,s]=R.pick(ZURUECK[l](tr)[k]),a=s?s*R.int(2,9):R.int(100,900),y=Math.round(a*b**n*10)/10,Y=N(y),p=exp(b,n);
+  return {q:`${b>1?'Die Algenmenge':'Die Menge eines Schadstoffs'} in einem Teich nimmt jeden Tag um ${pct(Math.abs(100*(b-1)))} ${b>1?'zu':'ab'}. Nach ${n} ${n===1?'Tag':'Tagen'} sind es ${num(y)} Kilogramm. Wie viele Kilogramm waren es zu Beginn?${s?'':' Runde auf ganze Kilogramm.'}`,ans:a,giv:{a,b,c:0,n},
+    sol:[M('b=1'+sign(b-1)+'='+N(b)),...n>1?[M(Y+'=a'+mul+p+(s?'':strich(':'+p)))]:[],...s?[M(Y+'=a'+mul+N(b**n)+durch(b**n)),M(a+'=a')]:[calc('a=\\frac{'+Y+'}{'+p+'}',y/b**n)],`Zu Beginn waren es ${s?'':'rund '}${num(a)} kg.`]};
+};
 const NEU={
+  B08:[0,1,2].map(zurueck),
   F07:[
     R=>{const b=R.int(2,7),k=R.pick([1,1,2,3]),c=nz(R,5),x=R.int(k>1?1:-3,6),z=k*x+c,K=k===1?'x':k+'x';if(z<2||z>9)return null;
       return {q:'Löse die Gleichung.\n'+M(exp(b,K+sign(c))+'='+exp(b,z)),ans:x,giv:{a:1,b,c,n:x},
@@ -2835,7 +2846,7 @@ const NEU={
     (R,tr)=>{const {b,u,n}=tr?krumm(R):glatt(R);if(tr&&seltsam({b,u}))return null;const x=Math.log(u)/Math.log(b);
       return {q:M(term(n,b,-n*u))+'. Berechne die Nullstelle.'+(tr?' Runde auf zwei Nachkommastellen.':''),ans:tr?x:Math.round(x),giv:{a:n,b,c:-n*u,n:x},sol:[...nullZeilen(n,b,-n*u,true),...nachB(R,b,u,tr)]}},
     (R,tr)=>{const w=tr?krumm(R):R.f()<.5?glatt(R):(()=>{const b=R.int(2,5),z=R.int(1,b===2?5:b<4?4:2);return {b,u:b**z,n:R.int(2,6)}})(),{b,u,n}=w;if(tr&&seltsam(w))return null;
-      const x=Math.log(u)/Math.log(b),c=-n*u,d=n*R.int(1,5),ja=[`Für ${M('c='+N(c))}:`,...nullZeilen(n,b,c,true),...nachB(R,b,u,tr)],nein=[`Für ${M('c='+d)}:`,...nullZeilen(n,b,d,false),'Eine Potenz mit positiver Basis ist immer positiv. Für '+M('c='+d)+' gibt es also keine Nullstelle.'],zu=R.f()<.5,X=tr?x:Math.round(x);
+      const x=Math.log(u)/Math.log(b),c=-n*u,d=n*R.int(1,5),ja=[`Für ${M('c='+N(c))}:`,...nullZeilen(n,b,c,true),...nachB(R,b,u,tr)],nein=[`Für ${M('c='+d)}:`,...nullZeilen(n,b,d,false),groesser(b)+' Für '+M('c='+d)+' gibt es also keine Nullstelle.'],zu=R.f()<.5,X=tr?x:Math.round(x);
       return {q:M('f(x)='+N(n)+mul+exp(b,'x')+'+c')+'. Untersuche für '+M('c='+N(zu?c:d))+' und für '+M('c='+N(zu?d:c))+', ob die Funktion eine Nullstelle hat. Berechne sie, falls es sie gibt.'+(tr?' Runde auf zwei Nachkommastellen.':''),
         ans:zu?[X,null]:[null,X],giv:{a:n,b,c,d,n:x},sol:zu?[...ja,...nein]:[...nein,...ja]}}],
   D01:[
@@ -2937,7 +2948,7 @@ const series=(a,b,xs,c=0)=>xs.map(x=>round(a*b**x+c));
 const lead=a=>a===1?'':a===-1?'-':N(a)+mul;
 const powLine=(a,b,x,c=0)=>calc('f('+N(x)+')='+lead(a)+exp(b,N(x))+sign(c),a*b**x+c);
 // Exakte Potenzen bei Blättern ohne Rechner. Bei Messwerten erst am Schluss runden.
-function neueAufgaben({M,N,num,term,sign,lead,exp,point,calc,pct,mul}){
+function neueAufgaben({M,N,num,term,sign,lead,exp,point,calc,pct,mul,strich,durch,weg,lg,groesser}){
 return function vertiefung(R,typ,l,tr){
   const {int,pick}=R, n=int(2,15+l), k=int(1,3+l);
   const a=8*n,b=pick([[2,.5],[1.5,2,.5],[.5,1.25,1.5,2]][l]), c=R.sign()*k;
@@ -2980,10 +2991,13 @@ return function vertiefung(R,typ,l,tr){
         'f exponentiell, g Potenzfunktion.',M('f('+x+')='+v),M('g('+x+')='+y),M('f('+x+')'+(v===y?'=':v>y?'>':'<')+'g('+x+')'));
     }
     case 'C11':{
-      const anti=c>0,X=[1,2,3,4],u=24*n*j,Y=X.map(x=>anti?u/x:u*2**(1-x));
-      return table(out('Nehmen die Werte in der Tabelle exponentiell oder antiproportional ab? Begründe.',anti,
-        anti?'Produkte aus x und y:':'Quotienten aufeinanderfolgender Werte:',anti?X.map((x,i)=>x+' · '+Y[i]+' = '+u).join('\n'):'Alle drei Quotienten sind 0,5.',
-        anti?'Antiproportional.':'Exponentiell.'),X,Y);
+      /* Basis: linear oder exponentiell, „antiproportional“ erst ab Standard (Paul, 26.12.2026). ans: true, wenn die Abnahme nicht exponentiell ist */
+      const nicht=c>0,X=l?[1,2,3,4]:[0,1,2,3],u=l?24*n*j:8*n,Y=X.map((x,i)=>!nicht?u/2**i:l?u/x:2*n*(4+k-x));
+      const Q=Y.slice(1).map((y,i)=>calc(ratio(y,Y[i]),y/Y[i])),und=a=>a.slice(0,-1).join(', ')+' und '+a.at(-1),D='Differenzen: '+und(Y.slice(1).map((y,i)=>num(y-Y[i])));
+      return table(out('Nehmen die $y$-Werte in der Wertetabelle '+(l?'exponentiell oder antiproportional':'linear oder exponentiell')+' ab? Begründe.',nicht,
+        ...l?[]:[D+(nicht?'':'. Sie sind verschieden.')],...nicht&&!l?[]:['Quotienten:',...Q],
+        ...nicht&&l?['Die Quotienten sind verschieden. Berechne $x\\cdot y$:',...X.map((x,i)=>M(x+mul+Y[i]+'='+u))]:[],
+        !nicht?'Die Quotienten sind gleich. Die Werte nehmen exponentiell ab.':l?'Die Produkte sind gleich. Die Werte nehmen antiproportional ab.':'Die Differenzen sind gleich. Die Werte nehmen linear ab.'),X,Y);
     }
     case 'D06':case 'D07':case 'D08':case 'D09':case 'D10':{
       const B=typ==='D09'?m:typ==='D08'&&b>1?2:b, original=M(term(n,B)), shift=typ==='D08'?Math.sign(c)*j:0;
@@ -3011,29 +3025,36 @@ return function vertiefung(R,typ,l,tr){
     case 'F07':return out('Löse durch Basisangleichung.\n'+M(power(m*m,'x'+sign(c))+'='+power(m,2*z)),z-c,M(power(m,'2(x'+sign(c)+')')+'='+power(m,2*z)),M('2(x'+sign(c)+')='+2*z),M('x='+N(z-c)));
     case 'F09':case 'F10':{
       const target=typ==='F10'&&c<0?(k%2?0:-u):u;
-      return out((typ==='F10'?'Prüfe, ob eine Nullstelle existiert.':'Berechne die Nullstelle.')+'\n'+M(term(n,m,-n*target)),target>0?z:null,M('0='+lead(n)+power(m,'x')+sign(-n*target)),M(power(m,'x')+'='+N(target)),target>0?M('x='+log(m,u)+'='+z):'Keine, die Potenz ist immer positiv.');
+      return out(M(term(n,m,-n*target))+'. '+(typ==='F10'?'Prüfe, ob die Funktion eine Nullstelle hat. Berechne sie, falls es sie gibt.':'Berechne die Nullstelle.'),target>0?z:null,M('0='+lead(n)+power(m,'x')+sign(-n*target)),M(power(m,'x')+'='+N(target)),...target>0?[M('x='+log(m,u)+'='+z),...typ==='F10'?['Es gibt genau eine Nullstelle.']:[]]:[groesser(m)+' Es gibt also keine Nullstelle.']);
     }
     case 'F11':{
       const div=l===1||l===2&&c<0;
       const s=div&&c===j?-c:c;   // gleiche Exponenten ergäben nur die Zahl 1
       return out('Vereinfache zu einer Potenz.\n'+M(power(m,'x'+sign(s))+(div?' : ':mul)+power(m,'x+'+j)),div?[0,s-j]:[2,s+j],M('x'+sign(s)+(div?'-':'+')+'(x+'+j+')='+ (div?N(s-j):'2x'+sign(s+j))),M(power(m,div?s-j:'2x'+sign(s+j))));
     }
-    case 'F12':return out('Löse durch Ausklammern.\n'+M(power(m,'x+'+j)+'+'+power(m,'x')+'='+(w+1)*u),z,M(power(m,'x')+'('+w+'+1)='+(w+1)*u),M(power(m,'x')+'='+u),M('x='+z));
+    case 'F12':return out('Löse durch Ausklammern.\n'+M(power(m,'x+'+j)+'+'+power(m,'x')+'='+(w+1)*u),z,
+      'Zerlege die größere Potenz:\n'+M(power(m,'x+'+j)+'='+power(m,'x')+mul+power(m,j)+'='+power(m,'x')+mul+w),
+      'Setze das ein:\n'+M(power(m,'x')+mul+w+'+'+power(m,'x')+'='+(w+1)*u),
+      'Jetzt steckt '+M(power(m,'x'))+' in beiden Summanden:\n'+M(power(m,'x')+mul+w+'+'+power(m,'x')+mul+'1='+(w+1)*u),
+      'Klammere '+M(power(m,'x'))+' aus:\n'+M(power(m,'x')+mul+'('+w+'+1)='+(w+1)*u),
+      M(power(m,'x')+mul+(w+1)+'='+(w+1)*u+durch(w+1)),M(power(m,'x')+'='+u+lg(m)),M('x='+log(m,u)+'='+z)+', denn '+M(p+'='+u)+'.');
     case 'F13':{
       const v=l===2&&c<0?-1:1,mid=(u+v)/2;
-      return out('Löse durch Substitution.\n'+M('0='+power(m,'2x')+sign(-u-v)+mul+power(m,'x')+sign(u*v)),v>0?[z,0]:[z],M('u='+power(m,'x')+'>0'),M('0=u^2'+sign(-u-v).replace(/^-1$/,'-')+'u'+sign(u*v)),...[['+',u],['-',v]].map(([o,w],i)=>M('u_'+(i+1)+'='+N(mid)+o+'\\sqrt{'+N(mid*mid-u*v)+'}='+w)),M(power(m,'x')+'='+u+'\\Rightarrow x_1='+z),v>0?M(power(m,'x')+'=1\\Rightarrow x_2=0'):'Der negative Wert entfällt.');
+      return out('Löse durch Substitution.\n'+M('0='+power(m,'2x')+sign(-u-v)+mul+power(m,'x')+sign(u*v)),v>0?[z,0]:[z],M('u='+power(m,'x')),M('0=u^2'+sign(-u-v).replace(/^-1$/,'-')+'u'+sign(u*v)),...[['+',u],['-',v]].map(([o,w],i)=>M('u_'+(i+1)+'='+N(mid)+o+'\\sqrt{'+N(mid*mid-u*v)+'}='+w)),'Setze für $u$ wieder '+M(power(m,'x'))+' ein:',M(power(m,'x')+'='+u+lg(m)),M('x_1='+z),...v>0?[M(power(m,'x')+'=1'+lg(m)),M('x_2=0')]:[groesser(m)+' Deshalb hat '+M(power(m,'x')+'=-1')+' keine Lösung.']);
     }
     case 'F14':case 'G10':{
       const t=typ==='G10',B=l===2?1.5:2,D=B*2,T=n*2**z;
-      return out(t?'Zwei Bestände werden nach '+M('x')+' Tagen durch diese Funktionen beschrieben:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'.\nNach wie vielen Tagen sind sie gleich groß? Wie groß sind sie dann?':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,M('('+ratio(D,B)+')^x='+ratio(T,n)),M('2^x='+2**z),M('x='+log(2,2**z)+'='+z),...t?[M('f('+z+')='+n+mul+power(D,z)+'='+N(n*D**z)),'Nach '+z+(z===1?' Tag':' Tagen')+' sind beide Bestände gleich groß.']:[]);
+      return out(t?'Zwei Bestände werden nach '+M('x')+' Tagen durch diese Funktionen beschrieben:\n'+M(term(n,D))+'\n'+M(term(T,B).replace('f(','g('))+'.\nNach wie vielen Tagen sind sie gleich groß? Wie groß sind sie dann?':'Löse '+M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x'))+'.',t?[z,n*D**z]:z,
+        ...t?[M('f(x)=g(x)')]:[],M(lead(n)+power(D,'x')+'='+lead(T)+power(B,'x')+durch(n)),M(power(D,'x')+'='+2**z+mul+power(B,'x')+strich(':'+power(B,'x'))),M('\\frac{'+power(D,'x')+'}{'+power(B,'x')+'}='+2**z),M('\\left('+ratio(D,B)+'\\right)^{x}='+2**z),M(power(2,'x')+'='+2**z+lg(2)),M('x='+log(2,2**z)+'='+z),...t?[M('f('+z+')='+n+mul+power(D,z)+'='+N(n*D**z)),'Nach '+z+(z===1?' Tag':' Tagen')+' sind beide Bestände gleich groß.']:[]);
     }
     case 'G03':case 'G06':{
       const B=c>0?2:.5,T=typ==='G06'?period:n,rate=100*(B**(1/T)-1);
       const stoff=B<1,q=stoff?'Die Halbwertszeit eines Stoffs beträgt '+T+' h. ':'Die Verdopplungszeit einer Bakterienkultur beträgt '+T+' h. ';
       if(typ==='G03')return out(q+'Zu Beginn sind es '+A+' mg. Stelle die Funktionsgleichung für die Menge nach '+M('x')+' Stunden auf. Berechne dann die Menge nach '+j*T+' Stunden.',[A,T,B,A*B**j],M('f(x)='+A+mul+power(B,'x/'+T)),M('f('+j*T+')='+A+mul+power(B,j)+'='+N(A*B**j))+' mg');
       const w='\\sqrt'+(T===2?'':'['+T+']')+'{'+N(B)+'}',b1=B**(1/T),g=v=>N(Math.round(v*1e4)/1e4);
-      if(!tr)return out(q+'Mit welchem Wachstumsfaktor '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Schreibe ihn als Wurzel.',rate,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w));
-      return out(q+'Um wie viel Prozent '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Runde auf zwei Nachkommastellen.',rate,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w+'\\approx '+g(b1)),M(g(b1)+'-1='+g(b1-1)),(stoff?'Die Menge nimmt':'Die Kultur wächst')+' pro Stunde um rund '+pct(Math.round(Math.abs(rate)*100)/100)+(stoff?' ab.':'.'));
+      const vor=(stoff?'Nach '+T+' h ist noch die Hälfte da. ':'Nach '+T+' h ist doppelt so viel da. ')+'Der Wachstumsfaktor für '+T+' h ist also '+num(B)+':';
+      if(!tr)return out(q+'Mit welchem Wachstumsfaktor '+(stoff?'nimmt die Menge pro Stunde ab':'wächst sie pro Stunde')+'? Schreibe ihn als Wurzel.',rate,vor,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w),'Das ist der Wachstumsfaktor für eine Stunde.');
+      return out(q+'Um wie viel Prozent '+(stoff?'nimmt die Menge pro Stunde ab':'nimmt ihre Masse pro Stunde zu')+'? Runde auf zwei Nachkommastellen.',rate,vor,M('b^{'+T+'}='+N(B)+'\\quad | \\sqrt'+(T===2?'':'['+T+']')+'{\\phantom{x}}'),M('b='+w+'\\approx '+g(b1)),M(g(b1)+'-1='+g(b1-1)),(stoff?'Die Menge':'Die Masse')+' nimmt pro Stunde um rund '+pct(Math.round(Math.abs(rate)*100)/100)+(stoff?' ab.':' zu.'));
     }
     case 'G04':case 'G05':{
       const up=typ==='G04',target=up?2:.5,dauer=tr?k:n;
@@ -3070,13 +3091,16 @@ return function vertiefung(R,typ,l,tr){
       return grid(out('Lies alle Schnittpunkte ab und prüfe sie.\n'+M(term(1,B,C))+'\n'+M('g(x)='+(t<0?'-':'')+(x===1?'':ratio(2**x-1,x))+'x'+sign(1+C)),[[0,1+C],[t,2**x+C]],M('f(0)=g(0)='+(1+C)),M('f('+t+')=g('+t+')='+(2**x+C)),point(0,1+C,'S_1')+', '+point(t,2**x+C,'S_2')),[['exp',1,B,C],['line',slope,1+C]],[[0,1+C],[t,2**x+C]],{maxY:14});
     }
     case 'H01':case 'H03':{
+      const L=(v,C)=>'\\log_{'+N(b)+'}\\left(\\frac{'+v+sign(-C)+'}{'+a+'}\\right)';
+      const umkehr=(a,b,C)=>['Schreibe $y$ statt $f(x)$ und löse nach $x$ auf:',M('y='+lead(a)+power(b,'x')+sign(C)+(C?weg(C):durch(a))),...C?[M('y'+sign(-C)+'='+lead(a)+power(b,'x')+durch(a))]:[],
+        M('\\frac{y'+sign(-C)+'}{'+a+'}='+power(b,'x')+lg(b)),M(L('y',C)+'=x'),'Vertausche $x$ und $y$:',M('y='+L('x',C)),'Die Umkehrfunktion ist '+M('f^{-1}(x)='+L('x',C))+'.','Die Klammer des Logarithmus muss positiv sein: '+M('\\frac{x'+sign(-C)+'}{'+a+'}>0')+'. Der Definitionsbereich ist also '+M('x>'+C)+'.'];
       const C=l?c:0;
-      if(typ==='H03')return out('Nenne Definitionsmenge, Wertemenge und Monotonie der Umkehrfunktion.\n'+M(term(a,b,C)),[C,b>1],'Ursprüngliche Werte: alle Zahlen größer als '+num(C)+'.',M('D=('+C+';\\infty),\\ W=\\mathbb R'),b>1?'Streng steigend.':'Streng fallend.');
-      return out('Bestimme die Umkehrfunktion und ihren Definitionsbereich.\n'+M(term(a,b,C)),[a,b,C],M('x='+lead(a)+power(b,'y')+sign(C)),M(power(b,'y')+'=\\frac{x'+sign(-C)+'}{'+a+'}'),M('f^{-1}(x)=\\log_{'+N(b)+'}(\\frac{x'+sign(-C)+'}{'+a+'})'),M('x>'+C));
+      if(typ==='H03')return out('Nenne Definitionsmenge, Wertemenge und Monotonie der Umkehrfunktion.\n'+M(term(a,b,C)),[C,b>1],M('f')+' hat als Funktionswerte alle Zahlen größer als '+num(C)+'. Sie sind die Definitionsmenge der Umkehrfunktion: '+M('D=('+C+';\\infty)'),'In '+M('f')+' darfst du alle reellen Zahlen einsetzen. Sie sind die Wertemenge der Umkehrfunktion: '+M('W=\\mathbb R'),M('f')+' ist streng '+(b>1?'steigend':'fallend')+', also ist auch die Umkehrfunktion streng '+(b>1?'steigend.':'fallend.'));
+      return out('Bestimme die Umkehrfunktion und ihren Definitionsbereich.\n'+M(term(a,b,C)),[a,b,C],...umkehr(a,b,C));
     }
     case 'H02':{
       const B=c>0?2:.5,C=int(-2,1),A=pick(l===2?[.5,.75,1,1.25]:[.5,1,1.25]),pts=[-1,0,1].map(x=>[A*B**x+C,x]);
-      return grid(out('Zeichne den Umkehrgraphen zu '+M(term(A,B,C))+'.',pts,'Vertausche die Koordinaten:',...pts.map(([y,x])=>point(x,y)+' → '+point(y,x)),'Asymptote '+M('x='+C)),[['exp',A,B,C],['log',A,B,C]],pts,{inverse:true});
+      return grid(out('Zeichne den Umkehrgraphen zu '+M(term(A,B,C))+'.',pts,'Vertausche bei jedem Punkt die Koordinaten:',...pts.map(([y,x])=>'Aus '+point(x,y)+' wird '+point(y,x)+'.'),'Die Asymptote ist jetzt senkrecht: '+M('x='+C)),[['exp',A,B,C],['log',A,B,C]],pts,{inverse:true});
     }
     case 'H04':return out('Löse '+M('\\log_{'+m+'}(x'+sign(c)+')='+z)+'.',u-c,M('x'+sign(c)+'='+p),M('x='+N(u-c)),'Probe: Argument '+M(u+'>0')+'.');
     case 'I01':{
@@ -3101,7 +3125,7 @@ return function vertiefung(R,typ,l,tr){
 };
 }
 if(typeof module!=='undefined')module.exports=neueAufgaben;
-const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({M,N,num,term,sign,lead,exp,point,calc,pct,mul});
+const vertiefung=(typeof module==='undefined'?neueAufgaben:require('./vertiefung.js'))({M,N,num,term,sign,lead,exp,point,calc,pct,mul,strich,durch,weg,lg,groesser});
 function task(R,typ,l,tr,k){
   if(!erlaubt(byId[typ],l))throw RangeError("Substitution nur in Experte");
   if(byId[typ].choice>=blocks.length+alt.length)return vertiefung(R,typ,l,tr);
@@ -3508,7 +3532,7 @@ function makeSheet(s){
     }
     groups.push({typ,items});
   }
-  if(story)groups.push(...context(R,s.d,s.tr,s.choice===6).map(g=>s.previous?g:{...g,items:g.items.map(t=>t.typ==='G07'?{...t,...WEG.G07(t)}:t)}));
+  if(story)groups.push(...context(R,s.d,s.tr,s.choice===6).map(g=>s.previous?g:{...g,items:g.items.map(t=>t.typ==='G07'?{...t,...WEG.G07(t)}:t.typ==='B05'&&t.giv.b<1?{...t,sol:[t.sol[0],'Nein. '+groesser(t.giv.b)]}:t)}));
   TT.wechsel(groups,s.seed%2,['F02','F08']);
   const ids=R.shuffle(['T9','T10','T11','T12']);
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
@@ -3727,7 +3751,7 @@ var KASTEN = {
   D02: ['Definitionsmenge: Du darfst jede reelle Zahl einsetzen.', 'Wertemenge: Bei $a>0$ liegen alle Werte über der Asymptote $y=c$, bei $a<0$ darunter. Steht kein $c$ da, ist $c=0$.'],
   D03: d => ['Die Asymptote ist $y=c$. Steht kein $c$ da, ist es die x-Achse mit $y=0$.', 'Bei $b>1$ nähert sich der Graph ihr nach links, bei $0<b<1$ nach rechts. Auf der anderen Seite entfernt er sich.', ...(d === 2 ? ['Bei $a>0$ liegt der Graph über der Asymptote, bei $a<0$ darunter.'] : [])],
   D04: d => d === 2 ? ['Auf der y-Achse ist $x=0$. Setze $x=0$ und den $y$-Wert des Punktes ein.', 'Weil $b^0=1$ ist, bleibt rechts $a+c$ übrig. Löse nach $c$ auf.'] : [d ? 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a+c$ übrig.' : 'Auf der y-Achse ist $x=0$. Weil $b^0=1$ ist, bleibt $a$ übrig.'],
-  D05: ['Setze den Term gleich null und stelle nach $b^x$ um.', '$b^x$ ist immer positiv. Kommt für $b^x$ eine positive Zahl heraus, gibt es genau eine Nullstelle, sonst keine.'],
+  D05: ['Setze den Term gleich null und stelle nach $b^x$ um.', 'Es gilt $b^x>0$ für jedes $x$. Kommt für $b^x$ eine positive Zahl heraus, gibt es genau eine Nullstelle, sonst keine.'],
   E04: d => d === 2 ? ['Ziehe von beiden $y$-Werten zuerst die Asymptote ab: $y_1-c$ und $y_2-c$.', 'Die Stellen haben den Abstand $2$: $b^2=\\dfrac{y_2-c}{y_1-c}$. Ziehe die Wurzel.', 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x+c$ ein und löse nach $a$ auf.'] :
     ['Die Stellen haben den Abstand $1$. Teile die $y$-Werte: $b=\\dfrac{y_2}{y_1}$.', d ? 'Setze $b$ und den Punkt $P$ in $f(x)=a\\cdot b^x$ ein und löse nach $a$ auf.' : 'Der Punkt $P$ liegt auf der y-Achse. Sein $y$-Wert ist $a$.', 'Schreibe die Gleichung auf und prüfe sie mit dem Punkt $Q$.'],
   F03: ['$b^x=y$ und $\\log_b(y)=x$ sagen dasselbe. Die Basis $b$ bleibt unten stehen.', 'Der Logarithmus ist der Exponent.'],
@@ -3735,18 +3759,19 @@ var KASTEN = {
   F05: (d, tr) => tr ? ['$\\log_b(y)=\\frac{\\ln(y)}{\\ln(b)}$. Die Zahl in der Klammer steht oben, die Basis unten.', 'Runde erst ganz am Ende.'] : ['$\\log_b(y)=\\frac{\\log_g(y)}{\\log_g(b)}$ mit der neuen Basis $g$. Die Zahl in der Klammer steht oben, die alte Basis unten.', 'Beide Logarithmen gehen dann im Kopf.'],
   F08: (d, tr) => [d === 2 ? 'Zuerst nach $b^x$ umstellen: Ziehe die Zahl ohne $x$ ab und teile durch $a$.' : 'Zuerst nach $b^x$ umstellen: Teile beide Seiten durch $a$.', tr ? 'Nimm dann den Logarithmus: Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Nimm dann den Logarithmus: Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“'],
   F07: d => [...(d ? ['Schreibe beide Seiten als Potenzen derselben Zahl, zum Beispiel $4^x=2^{2x}$.' + (d === 2 ? ' Ein Bruch bekommt einen negativen Exponenten: $\\frac{1}{4}=2^{-2}$.' : '')] : []), 'Sind die Basen gleich, müssen auch die Exponenten gleich sein. Setze sie gleich und löse die lineare Gleichung.'],
-  F09: d => ['Setze den Term gleich null und stelle nach $b^x$ um.' + (d === 2 ? ' Dann steht da $b^x=z$.' : ''), ...(d === 2 ? ['Sieh dir $z$ an: $b^x$ ist immer positiv. Bei $0$ oder einer negativen Zahl gibt es keine Nullstelle.'] : []), 'Bestimme dann den Exponenten: Aus $b^x=z$ wird $x=\\log_b(z)$.'],
+  F09: d => ['Setze den Term gleich null und stelle nach $b^x$ um.' + (d === 2 ? ' Dann steht da $b^x=z$.' : ''), ...(d === 2 ? ['Sieh dir $z$ an: Es gilt $b^x>0$ für jedes $x$. Ist $z$ null oder negativ, gibt es keine Nullstelle.'] : []), 'Bestimme dann den Exponenten: Aus $b^x=z$ wird $x=\\log_b(z)$.'],
   G04: ['Bestimme den Wachstumsfaktor $b$ für den angegebenen Zeitraum $T$. Nach der Zeit $t$ ist es $b^{\\frac{t}{T}}$.', 'Der Bestand soll sich verdoppeln: $b^{\\frac{t}{T}}=2$.', 'Bestimme den Exponenten mit dem Logarithmus und multipliziere ihn mit $T$.'],
   G05: ['Bestimme den Wachstumsfaktor $b$ für den angegebenen Zeitraum $T$. Nach der Zeit $t$ ist es $b^{\\frac{t}{T}}$.', 'Der Bestand soll sich halbieren: $b^{\\frac{t}{T}}=0{,}5$.', 'Bestimme den Exponenten mit dem Logarithmus und multipliziere ihn mit $T$.'],
   G11: ['Kommt immer derselbe Betrag $m$ dazu, ist es linear: $f(x)=m\\cdot x+n$. Wird immer mit $b$ multipliziert, ist es exponentiell: $g(x)=a\\cdot b^x$.', 'Setze die Zeit in beide Funktionen ein und vergleiche die Ergebnisse.'],
-  G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“', ...(d === 2 ? ['Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])],
+  G07: (d, tr) => ['Setze den Term gleich dem Zielwert und stelle um, bis $b^x$ allein steht.', tr ? 'Aus $b^x=z$ wird $x=\\log_b(z)=\\frac{\\ln(z)}{\\ln(b)}$.' : 'Aus $b^x=z$ wird $x=\\log_b(z)$. Frage dich dabei: „$b$ hoch wie viel ergibt $z$?“', ...(d === 2 ? ['Es gilt $b^x>0$ für jedes $x$. Ist $z$ null oder negativ, wird das Ziel nie erreicht.'] : [])],
   // Zusatzaufgaben
   B11: ['Bestimme den Wachstumsfaktor $b$ für ein Jahr. Rechne Startkapital mal $b$ hoch Anzahl der Jahre.', 'Gesamte Zinsen: Endkapital minus Startkapital.'],
   B12: ['Der nächste Wert ist der Wert aus der Zelle darüber mal Wachstumsfaktor.', 'Der Wachstumsfaktor steht immer in derselben Zelle. Mit Dollarzeichen vor Buchstabe und Zahl bleibt sie beim Kopieren gleich.'],
   C01: ['Exponentiell ist der Term, in dem $x$ im Exponenten steht und die Basis eine feste Zahl ist.'],
   C09: ['Prüfe, ob die Werte in der Tabelle steigen oder fallen.', 'Ist $b$ größer als $1$, steigt der Graph zu $b^x$ und der Graph zu $b^{-x}$ fällt.'],
   C10: ['Setze die Stelle in beide Terme ein und vergleiche die Ergebnisse.', '$x$ im Exponenten: Exponentialfunktion. $x$ in der Basis: Potenzfunktion.'],
-  C11: ['Teile jeden $y$-Wert durch den vorigen. Kommt immer dieselbe Zahl heraus, ist es exponentiell.', 'Rechne sonst $x\\cdot y$. Kommt immer dieselbe Zahl heraus, ist es antiproportional.'],
+  C11: d => d ? ['Teile jeden $y$-Wert durch den vorigen. Kommt immer dieselbe Zahl heraus, ist die Abnahme exponentiell.', 'Rechne sonst $x\\cdot y$. Kommt immer dieselbe Zahl heraus, ist sie antiproportional.']
+    : ['Ziehe von jedem $y$-Wert den vorigen ab. Kommt immer dieselbe Zahl heraus, ist die Abnahme linear.', 'Teile sonst jeden $y$-Wert durch den vorigen. Kommt immer dieselbe Zahl heraus, ist sie exponentiell.'],
   D06: ['Multipliziere den Vorfaktor mit der gegebenen Zahl. Die Basis bleibt gleich.', 'Bei $3$ wird der Graph in y-Richtung mit dem Faktor $3$ gestreckt. Bei $-3$ wird er außerdem gespiegelt.'],
   D07: ['Nach oben: Addiere die Verschiebung zum Term. Nach unten: Ziehe sie ab.', 'Die Asymptote verschiebt sich genauso, zum Beispiel von $y=0$ nach $y=2$.'],
   D08: ['Ersetze $x$ und zerlege die Potenz, zum Beispiel $2^{x+3}=2^3\\cdot 2^x$.', 'Rechne $2^3$ aus und multipliziere es mit dem Vorfaktor.'],
@@ -3759,17 +3784,17 @@ var KASTEN = {
   E07: ['Setze beide Punkte in $f(x)=a\\cdot b^x+c$ ein. Das ergibt zwei Gleichungen mit $a$ und $c$.', 'Ziehe die erste Gleichung von der zweiten ab. Dann fällt $c$ weg.', 'Berechne $a$ und damit $c$.'],
   E08: ['Berechne den Bestand zur neuen Startzeit. Das ist der neue Startwert.', 'Übernimm die Basis unverändert.'],
   F06: ['Bei Plus multiplizierst du die Zahlen in den Klammern, bei Minus teilst du sie.', 'Beide Logarithmen müssen dieselbe Basis haben. Berechne sie zur Kontrolle einzeln.'],
-  F10: ['Setze den Term gleich null und stelle nach $b^x$ um.', 'Kommt für $b^x$ eine positive Zahl heraus, berechne $x$ mit dem Logarithmus. Sonst gibt es keine Nullstelle.'],
+  F10: ['Setze den Term gleich null und stelle nach $b^x$ um.', 'Es gilt $b^x>0$ für jedes $x$. Kommt für $b^x$ eine positive Zahl heraus, berechne $x$ mit dem Logarithmus. Sonst gibt es keine Nullstelle.'],
   F11: ['Bei Mal addierst du die Exponenten, bei Geteilt subtrahierst du sie. Die Basis bleibt stehen.', 'Fasse den neuen Exponenten zusammen.'],
-  F12: ['Klammere die kleinere Potenz aus, zum Beispiel $2^{x+3}+2^x=2^x\\cdot (2^3+1)$.', 'Teile durch die Zahl in der Klammer und bestimme $x$ mit dem Logarithmus.'],
+  F12: ['Zerlege die größere Potenz mit dem Potenzgesetz, zum Beispiel $10^{x+2}=10^x\\cdot 10^2=10^x\\cdot 100$.', 'Jetzt steckt $10^x$ in beiden Summanden. Klammere es aus: $10^x\\cdot 100+10^x\\cdot 1=10^x\\cdot (100+1)$.', 'Rechne die Klammer aus und teile durch diese Zahl.', 'Bestimme $x$ mit dem Logarithmus.'],
   F13: ['Ersetze $b^x$ durch $u$. Aus $b^{2x}$ wird $u^2$.', 'Löse die quadratische Gleichung mit der pq-Formel.', 'Setze jede positive Lösung in $b^x=u$ ein und berechne $x$.'],
-  F14: ['Bringe die Potenzen auf eine Seite und die Zahlen auf die andere.', 'Fasse zu einer Potenz zusammen: $\\dfrac{6^x}{3^x}=\\left(\\dfrac{6}{3}\\right)^x=2^x$.', 'Bestimme $x$ mit dem Logarithmus.'],
+  F14: ['Teile durch die Zahl vor der ersten Potenz und dann durch die zweite Potenz.', 'Fasse zu einer Potenz zusammen: $\\dfrac{6^x}{3^x}=\\left(\\dfrac{6}{3}\\right)^x=2^x$.', 'Bestimme $x$ mit dem Logarithmus.'],
   G03: ['Teile $x$ durch die Verdopplungszeit $T$. Das ist der Exponent: $f(x)=a\\cdot 2^{\\frac{x}{T}}$.', 'Bei einer Halbwertszeit steht $0{,}5$ statt $2$ in der Basis.', 'Setze die gefragte Zeit für $x$ ein.'],
-  G06: ['Nach der Verdopplungszeit $T$ ist $b^T=2$, nach der Halbwertszeit $T$ ist $b^T=0{,}5$.', 'Ziehe die passende Wurzel. Das ist der Wachstumsfaktor $b$ für eine Stunde.'],
+  G06: (d, tr) => ['Nach der Verdopplungszeit $T$ ist $b^T=2$, nach der Halbwertszeit $T$ ist $b^T=0{,}5$.', 'Ziehe die passende Wurzel. Das ist der Wachstumsfaktor $b$ für eine Stunde.', ...(tr ? ['Rechne $b-1$ und schreibe das Ergebnis in Prozent. Ein Minus bedeutet Abnahme.'] : [])],
   G08: ['Schreibe den Rest als Dezimalzahl und setze ein: $0{,}5^{\\frac{t}{T}}$ ist der Rest nach der Zeit $t$. Dabei ist $T$ die Halbwertszeit.', 'Bestimme den Exponenten mit dem Logarithmus und multipliziere ihn mit $T$.'],
   G10: ['Setze beide Terme gleich: $f(x)=g(x)$.', 'Bringe die Potenzen auf eine Seite und fasse sie zu einer Potenz zusammen. Bestimme dann $x$.', 'Setze $x$ in $f(x)$ ein. Das ist die gemeinsame Größe.'],
   G12: ['Lies an jedem Schnittpunkt $x$ und $y$ ab.', 'Setze $x$ in beide Terme ein. Es muss zweimal derselbe $y$-Wert herauskommen.'],
-  H01: ['Vertausche $x$ und $y$. Löse dann nach $y$ auf.', 'Stelle dazu nach $b^y$ um und nimm den Logarithmus.', 'Für den Definitionsbereich muss die Klammer des Logarithmus positiv sein.'],
+  H01: ['Schreibe $y$ statt $f(x)$ und stelle um, bis $b^x$ allein steht.', 'Nimm den Logarithmus zur Basis $b$. Dann steht $x$ allein.', 'Vertausche $x$ und $y$. Das ist die Umkehrfunktion.', 'Definitionsbereich: In der Klammer des Logarithmus darf nur eine positive Zahl stehen.'],
   H02: ['Vertausche bei jedem Punkt die beiden Zahlen: Aus $(1|3)$ wird $(3|1)$.', 'Trage die neuen Punkte ein und verbinde sie zu einer glatten Kurve.'],
   H03: ['Definitionsmenge und Wertemenge tauschen die Plätze.', 'Steigt $f$, steigt auch die Umkehrfunktion. Fällt $f$, fällt sie auch.'],
   H04: ['Schreibe die Gleichung als Potenz: Aus $\\log_b(z)=y$ wird $z=b^y$.', 'Löse danach nach $x$ auf.'],
@@ -4313,14 +4338,19 @@ function skizzeE(t,fertig){
     case 'G03':{const [a,T,b]=t.ans,n=Math.round(Math.log(t.ans[3]/a)/Math.log(b));return MTZ.zeitstrahl({a,T,n,b,ende:n*T+' h'},fertig)}
     case 'G04':case 'G05':{
       const auf=t.typ==='G04',[,dauer,p]=t.q.replace(/\{,\}/g,'.').match(/In (\d+) h .*?([\d.]+)\\,/);
-      return MTZ.spannen({oben:{dauer:+dauer,was:`In ${dauer} h: ${auf?'+':'−'}${z(+p)} %`,offen:1,prozent:z(100+(auf?1:-1)*p)+' %'},unten:{prozent:voll(auf),dauer:t.ans,offen:`[In ? h]: ${viel(auf)}`,was:`[In ${rund(t.ans)} h]: ${viel(auf).split(' (')[0]}`},
+      return MTZ.spannen({oben:{dauer:+dauer,was:`In ${dauer} h ${auf?'kommen':'gehen'} ${z(+p)} % ${auf?'dazu':'verloren'}`,offen:1,prozent:z(100+(auf?1:-1)*p)+' %'},unten:{prozent:voll(auf),dauer:t.ans,offen:`[In ? h]: ${viel(auf)}`,was:`[In ${rund(t.ans)} h]: ${viel(auf).split(' (')[0]}`},
         gegeben:`die Änderung in ${dauer} h.`,gesucht:`die Zeit, nach der ${auf?'doppelt':'nur noch halb'} so viel da ist.`,dann:`Mit welchem Faktor rechnest du für ${dauer} h? Wie oft musst du damit malnehmen, bis ${auf?'das Doppelte (200 %)':'die Hälfte (50 %)'} herauskommt?`,
         schluss:`Der untere Pfeil ist ${rund(t.ans/dauer)}-mal so lang wie der obere. So oft wird der Faktor ${z((100+(auf?1:-1)*p)/100)} malgenommen.`},fertig);
     }
     case 'G06':{
-      const auf=t.ans>0,T=g.period;
-      return MTZ.spannen({fest:true,oben:{dauer:T,was:`In ${T} h: ${viel(auf)}`,prozent:voll(auf)},unten:{dauer:1,offen:'In 1 h: [? %]',was:`In 1 h: [${rund(t.ans)} %]`},
-        gegeben:`die ${auf?'Verdopplungszeit':'Halbwertszeit'}.`,gesucht:'die Änderung in nur einer Stunde, in Prozent.',dann:`Der Faktor für 1 h wird ${T}-mal malgenommen. Welche Zahl muss dabei herauskommen?`},fertig);
+      /* Zeitstrahl ohne Pfeile: unter jedem Zeitpunkt steht, wie viel da ist (Paul, 26.12.2026) */
+      const auf=t.ans>0,T=g.period,{C,strich,svg}=MTZ,mehr=auf?'mehr':'weniger',p=fertig?rund(Math.abs(t.ans)):'?';
+      const marke=(x,zeit,wert,c)=>strich(x,34,x,46,C.boden,2.5)+MTZ.t(x,68,zeit,{a:'middle',c:C.gruen,f:1})+MTZ.t(x,94,wert,{a:'middle',c,f:1});
+      return {svg:svg(130,`Zeitstrahl: zu Beginn 100 Prozent, nach ${T} Stunden ${auf?200:50} Prozent. Gesucht ist die Menge nach 1 Stunde.`,
+          strich(82,40,215,40,C.boden,2.5)+strich(215,40,262,40,C.boden,2.5,1)+strich(262,40,322,40,C.boden,2.5)+MTZ.t(6,68,'Zeit',{c:C.grau,g:14})+MTZ.t(6,94,'Menge',{c:C.grau,g:14})
+          +marke(90,'0 h','100 %',C.gruen)+marke(185,'1 h',fertig?z(+(100+t.ans).toFixed(2))+' %':'? %',C.rot)+marke(295,T+' h',voll(auf),C.gruen)
+          +MTZ.t(170,126,g.tr||fertig?`In 1 h: ${p} % ${mehr}`:'Wachstumsfaktor für 1 h: ?',{a:'middle',c:C.rot,f:1})),
+        text:MTZ.text(`die ${auf?'Verdopplungszeit':'Halbwertszeit'}. Nach ${T} h ist ${auf?'doppelt':'halb'} so viel da.`,g.tr?'die Änderung in nur einer Stunde, in Prozent.':'der Wachstumsfaktor für nur eine Stunde.',`Der Wachstumsfaktor für 1 h wird ${T}-mal malgenommen. Welche Zahl muss dabei herauskommen?`)};
     }
     case 'G08':{
       const p=t.q.replace(/\{,\}/g,'.').match(/sind noch .*?([\d.]+)\\,/)[1];

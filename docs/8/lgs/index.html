@@ -2466,9 +2466,9 @@ const types=[
   [5,'E2','Geschichte erfinden','Überlege, was man zählen oder bezahlen kann, zum Beispiel Tiere, Karten oder Stunden.','Zähle in einer Gleichung nur Gleiches zusammen, also nur Stückzahlen oder nur Euro.'],
   [5,'E3','Ergebnis im Sachzusammenhang prüfen','Stell dir die Situation vor: Welche Zahlen können dort vorkommen?','Eine Lösung der Gleichungen muss nicht zur Situation passen.'],
   [5,'E4','Sachaufgabe ganz lösen','Jede Angabe im Text ergibt eine Gleichung.','Beantworte am Ende die Frage aus dem Text, nicht nur „$x=5$“.'],
-  [6,'C5a','Drei Variablen mit beiden Verfahren','Sieh dir die Zahlen vor $z$ an: Womit musst du die Gleichungen malnehmen?','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.'],
-  [6,'C5b','Drei Variablen durch Addition','Sieh dir die Zahlen vor $z$ an: Womit musst du die Gleichungen malnehmen?','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.'],
-  [6,'C5c','Drei Variablen durch Subtraktion','Sieh dir die Zahlen vor $z$ an: Womit musst du die Gleichungen malnehmen?','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.']
+  [6,'C5a','Drei Variablen mit beiden Verfahren','Sieh dir die Zahlen vor $z$ an. Wann fallen sie beim Addieren oder Subtrahieren weg?','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.'],
+  [6,'C5b','Drei Variablen durch Addition','Sieh dir die Zahlen vor $z$ an. Wann fallen sie beim Addieren oder Subtrahieren weg?','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.'],
+  [6,'C5c','Drei Variablen durch Subtraktion','Sieh dir die Zahlen vor $z$ an. Wann fallen sie beim Addieren oder Subtrahieren weg?','Benutze beim zweiten Mal nicht wieder dieselben beiden Gleichungen.']
 ].map(([block,id,name,tip,trap],i)=>({block,id,name,tip,trap,choice:blocks.length+i,kern:KERN.includes(id)}));
 const byId=Object.fromEntries(types.map(t=>[t.id,t]));
 // Typnamen aus Version 1, damit Hilfe und Kasten auch bei alten Blättern passen
@@ -2999,7 +2999,7 @@ const BAU={A1:a1,A2:a2,A3:a3,B3:b3,C1:c1,C2:c2,D1:d1,D2:d2,D3:d3,E1:e1,E2:e2,E3:
 /* Drei Variablen: Aufgabe aus Version 1, Lösung im einheitlichen Bild. ops = [II', III', Gleichung nur mit x] als m·Gleichung + n·Gleichung */
 function drei(t){
   const {rows,v,ops:[a,b,c]}=t,V=['x','y','z'],L=[],e3=r=>poly(...r.slice(0,-1).map((k,i)=>[k,V[i]]))+'='+r.at(-1);
-  const komb=(o,A,B,p)=>op((o.m===1?'':o.m+'\\cdot ')+RN(A,p)+(o.n>0?'+':'-')+(Math.abs(o.n)===1?'':Math.abs(o.n)+'\\cdot ')+RN(B,p));
+  const was=(o,A,B,p)=>(o.m===1?'':o.m+'\\cdot ')+RN(A,p)+(o.n>0?'+':'-')+(Math.abs(o.n)===1?'':Math.abs(o.n)+'\\cdot ')+RN(B,p),komb=(...l)=>op(was(...l));
   // alle bekannten Werte einsetzen und nach Variable j auflösen
   const weiter=(r,j,name)=>{
     const da=V.filter((_,i)=>i!==j&&r[i]),e=e3(r),known=r.slice(0,3).reduce((s,k,i)=>i===j?s:s+k*v[i],0),d=r.at(-1);
@@ -3014,12 +3014,13 @@ function drei(t){
   weiter(a.row,1,"II'");weiter(rows[0],2,'I');
   L.push('Lösung: '+S('('+v.join('|')+')'),'Probe:\n'+rows.map((r,i)=>probe(['I','II','III'][i],e3(r),v,r.at(-1)).split('\n').slice(1,3).join('\n')).join('\n'));   // kurz, sonst passt die Lösung nicht auf eine Seite
   const {ops,...ohne}=t;
-  return {...ohne,sol:L};
+  return {...ohne,sol:L,start:`Beginne mit ${S(was(a,'I','II',0))} und ${S(was(b,'I','III',0))}.`};
 }
 /* i = laufende Variante (a, b, …), damit auf einem Blatt nicht immer dieselbe Antwort steht */
 function task(R,typ,d,tr,i=R.int(0,59)){
   const alt=Object.keys(ALT).find(k=>/^C5/.test(typ)&&ALT[k]===typ);
-  if(alt||old.byId[typ]){const t=old.oneTask(alt||typ,d,tr,R.int(0,999999));return alt?{...drei(t),typ,q:AUFTRAG[typ]+'\n'+t.q}:{...t,typ}}
+  if(alt||old.byId[typ]){const t=old.oneTask(alt||typ,d,tr,R.int(0,999999));if(!alt)return {...t,typ};
+    const {start,...neu}=drei(t);return {...neu,typ,q:AUFTRAG[typ]+'\n'+t.q+(d<2?'\n'+start:'')}}      // Basis und Standard nennen den ersten Schritt (Paul, 26.12.2026)
   const t=typ==='B1'||typ==='B2'?graphTask(R,typ,d,tr,i):typ==='C3'||typ==='C4'?c34(R,typ,d,tr):BAU[typ](R,d,tr,i);
   if(t.fin){t.sol.push(t.fin);delete t.fin}
   if(t.giv?.c)t.giv={...t.giv,c:{a:t.giv.c.a,b:t.giv.c.b,A:t.giv.c.A,B:t.giv.c.B}};
