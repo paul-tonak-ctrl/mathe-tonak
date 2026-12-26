@@ -29,6 +29,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
 @media(max-width:900px){.pan{position:static}}
+.gr{display:none}@media screen and (max-width:600px){.gr{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
 .pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -222,7 +223,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 @media(min-width:900.02px){.weg.fest~.wrap>.pan{top:72px}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px);overflow:auto}.hopen .weg.fest~.wrap>.help{top:72px}}
 @media(min-width:1640px){.weg.fest~.wrap>.help{top:72px;max-height:calc(100vh - 84px)}}
 @media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:0;z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
-.fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u]{scroll-margin-top:76px}
+.fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u],.fest~.wrap #vS{scroll-margin-top:76px}
 [data-m][hidden]{display:none!important}
 .pan[inert]{opacity:.45}
 .pan #bW>h3,.pan .anz>h3{margin-top:14px}
@@ -234,6 +235,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ei-e label i{font-family:KaTeX_Math,serif;font-size:1.15em}.ei-e sub{font-size:.65em}
 .ei-e input{width:128px;min-height:46px;border:1px solid var(--mut);border-radius:8px;padding:6px 10px;font-size:20px;background:transparent}
 .ei-e input:disabled,.ei .seg button:disabled{opacity:1}.ei-e .btn:disabled{opacity:.4;cursor:default}
+.ei-w[hidden]{display:none}
 .ei-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:20px;white-space:nowrap}.ei-g[hidden]{display:none}.ei-g span:empty{display:none}
 .ei-g input{width:92px}.ei-g input.lang{width:min(300px,62vw)}.ei-e:empty{display:none}.ei-e+.ei-a{margin-top:14px}
 .ei-t p{margin:6px 0}.ei-t .ff{font-size:24px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.ei-f:empty{display:none}.ei-f .fig,.te-f .fig{max-width:420px;font-size:16px}
@@ -663,7 +665,14 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
    Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
 function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
 
-return { solHTML, $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+/* Am Handy stehen die Einstellungen über dem Blatt und über der Aufgabe: dann gleich dorthin springen (Paul, 25.12.2026) */
+const schmal = () => innerWidth <= 900;
+/* Nach „Nächster Schritt“: Liegt die neue Zeile unter dem Rand, rutscht das Beispiel einmal nach oben. Danach bleiben die Knöpfe an ihrem Platz */
+function insBild(el) {
+  if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
@@ -678,9 +687,13 @@ function fitPages(wrapId, pagesId) {
   const wrap = $(wrapId), pg = $(pagesId);
   function fit() {
     const w = wrap.clientWidth, pw = 210 * 96 / 25.4, z = Math.min(1, (w - 4) / pw);
-    if (z < 1) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
+    if (z < 1 && !wrap.classList.contains('gross')) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
     else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }
   }
+  /* Am Handy ist die Schrift auf dem ganzen Blatt sehr klein: „Blatt vergrößern“ zeigt es in voller Größe, eine Spalte passt ins Bild, zur anderen wischt man */
+  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o gr'; wrap.before(gr);
+  const name = () => { const an = wrap.classList.contains('gross'); gr.textContent = an ? 'Ganzes Blatt zeigen' : 'Blatt vergrößern'; gr.setAttribute('aria-pressed', an); };
+  gr.onclick = () => { wrap.classList.toggle('gross'); name(); fit(); wrap.scrollLeft = wrap.classList.contains('gross') ? 34 : 0; }; name();
   const obs = new ResizeObserver(() => requestAnimationFrame(fit)); obs.observe(wrap); obs.observe(pg);
   return fit;
 }
@@ -1336,7 +1349,7 @@ return { init, film, reset, place, open, close, scale, grund, mark, unmark, hit,
      geleert() })                            // freiwillig: nach „Markierungen löschen“
    Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
    MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
-   MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort. */
+   MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort, MTM.offen(d) die Typen mit „Noch üben“. */
 var MTM = (function () {
 'use strict';
 const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
@@ -1424,7 +1437,7 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Trigonometrische Funktionen: Bilder für die Hilfe.
@@ -2571,6 +2584,7 @@ const LEI={key:'mathe-tonak-tf',typen:MT.TYPES.map(t=>({id:t.id,name:t.name,bloc
      typen, bereiche                         // freiwillig, sonst MT.types und MT.blocks: [{ id, name, block }], { Nummer: Name }
      muster(id, seed)                        // freiwillig: Aufgabe, so wie helpView sie bekommt, sonst { t: MT.oneTask(…) }
      hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
+     wann: { 3: 'Text' }                     // freiwillig: je Bereich ein Absatz „Wann brauchst du das?“ für „Verstehen“
      ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
      blatt(id)                               // freiwillig: stellt st auf ein Blatt mit nur diesem Typ, sonst über choice
      gruppen()                               // freiwillig: [{ typ, n }] in der Reihenfolge der Überschriften auf dem Blatt
@@ -2617,8 +2631,7 @@ const blattAus=ids=>{
   const l=UE.folge.filter(id=>ids.includes(id)).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
   delete st.previous;st.choice=0;st.wahl=l;st.c=Math.max(0,MT.CNT.findLastIndex(n=>n<=2*l.length));st.seed=random();blattAuf();
 };
-/* Am Handy stehen die Einstellungen über dem Blatt: dann gleich zum Blatt springen */
-const schmal=()=>innerWidth<=900;
+const schmal=MTC.schmal;
 const blattAuf=()=>{if(weg==='p'){controls();build()}else geh('p');if(schmal())document.querySelector('main .bar').scrollIntoView();else scrollTo(0,0)};
 /* Übersicht: je Bereich ein Schritt mit den wichtigsten Aufgaben zum Einschätzen, am Ende ein eigenes Übungsblatt. Antworten landen in der Merkliste */
 let ueSeed=zufall(),ueS=0;                                       // ueS: Schritt ab 0, ueN() = Ergebnis
@@ -2670,7 +2683,7 @@ const leNeu=()=>{leV=leHilfe(leMuster(leT,zufall()));leK=0};
 function verstehen(){if(!leBereiche().includes(leB))leB=leBereiche()[0];const L=leTypen();if(!L.some(t=>t.id===leT))leT=L[0].id;leNeu();leZeig()}
 function leZeig(){
   const L=leTypen(),b=LTYP.get(leT),E=leV.expl;
-  $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
+  $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${LEI.wann&&LEI.wann[leB]?`<h3>Wann brauchst du das?</h3>${LEI.wann[leB].split('\n').map(z=>'<p>'+KM(z)+'</p>').join('')}`:''}${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
     (E.e&&E.e!==b.name+'.'?`<h3>Worum geht es?</h3><p>${leText(E.e)}</p>`:'')+
     `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
     (leV.anim?`<h3>Animation</h3><p>${esc(leV.animT)}</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>`:'')+
@@ -2691,7 +2704,7 @@ $('ve').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.b,q=s=>$('ve').querySelector(s);
   if(b.dataset.t){leT=b.dataset.t;leNeu();leZeig();q(`[data-t="${leT}"]`).focus({preventScroll:true})}
   if(a==='film')MTH.film({title:leV.animT,anim:leV.anim});
-  if(a==='vor'||a==='zur'){leK+=a==='vor'?1:-1;leSchritt();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='vor'||a==='zur'){leK+=a==='vor'?1:-1;leSchritt();if(a==='vor')MTC.insBild($('vS'));(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){leNeu();leZeig();(q('#vS [data-b=vor]')||q('#vS [data-b=neu]')).focus({preventScroll:true})}
   if(a==='blatt')blattZu(leT);
 };
@@ -2788,7 +2801,7 @@ return { KEY, FAV, MAX, MAXF, lese, setze, wann, alle, merke, leere, favoriten, 
 if (typeof module !== 'undefined') module.exports = MTL;
 {
 let uhr;
-const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);return h&&[NR(),h.textContent.trim(),s?s[1].replace(/Hilfsmittel.*/,''):'']};
+const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);let t=h&&h.textContent.trim();if(t==='Mein Übungsblatt'&&st.wahl)t+=': '+st.wahl.map(id=>MT.byId[id].name).join(', ');return h&&[NR(),t,s?s[1].replace(/Hilfsmittel.*/,''):'']};
 const merkBlatt=()=>{const d=daten();if(d)MTL.merke(...d)};
 const stern=document.createElement('button');stern.type='button';stern.className='btn o stern';
 stern.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg>Favorit';
@@ -2796,8 +2809,9 @@ const zeigStern=()=>{const an=MTL.istFavorit(NR());stern.setAttribute('aria-pres
 stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern()};
 $('neu').after(stern);zeigStern();
 const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
-if(/geöffnet/.test($('mOpen').textContent))merkBlatt();
-$('fOpen').addEventListener('submit',()=>{if(/geöffnet/.test($('mOpen').textContent))merkBlatt()});
+/* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
+const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
+auf();$('fOpen').addEventListener('submit',auf);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);

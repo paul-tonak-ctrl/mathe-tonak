@@ -1,7 +1,8 @@
 /* Quadratische Funktionen · Wege: Üben (auf Papier, am Bildschirm) · Verstehen · Testen. Aufbau wie bei „Gleichungen lösen“.
    weg: v verstehen, p auf Papier, b am Bildschirm, t testen. data-m an einem Element nennt die Wege, in denen es zu sehen ist.
    Läuft in der Seite und nutzt deren st, figure, helpFig, solHTML, text, films, mount, filmOf, controls und build */
-let weg='p',uebWeg='p',testN=5,wb=0,wt=null;      // wb, wt: Bereich und Aufgabentyp am Bildschirm und im Test (null = alle Typen)
+let weg='p',uebWeg='p',testN=5,wb=0,wt=null;      // wb, wt: Bereich und Aufgabentyp am Bildschirm und im Test (null = alle Typen), wb 'm' = „Das übst du noch“
+const mein=()=>MTM.offen(st.d).filter(id=>MTQ.TYP[id]);
 const $v=s=>$('ve').querySelector(s);
 const ueBereiche=()=>MT.blocks.slice(1).map((_,i)=>i+1),ueTest=()=>kurzerTest();
 /*@include shared/uebersicht.js*/
@@ -10,7 +11,7 @@ const aufgabe=(t,hilfe)=>{
   return {...a,t,tr:st.tr,d:MTV.stufe(t.typ,st.d),text:frage(a.q),formel:bild,kurz:frage(a.q)+bild,
     hinweis:(/^(C01|E13|G01|B0[12567]|C06|E01|F01)$/.test(t.typ)?'Trage deine Antwort ein.':'Rechne auf Papier und tippe dein Ergebnis ein.')+(a.hinweis?' '+KM(a.hinweis):'')+(st.tr&&st.d===2&&D.menge?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':'')+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
 };
-const wahl=()=>wt||wb, wahlName=()=>wt?MT.byId[wt].name:wb?MT.blocks[wb]:'Quadratische Funktionen';
+const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)}, wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'Das übst du noch':wb?MT.blocks[wb]:'Quadratische Funktionen';
 /* Lösungsweg mit einem Satz zu jedem Schritt, dieselben Sätze wie bei „Verstehen“ */
 const wegHTML=t=>{let a=0;return MTV.schritte(t).map(s=>{const z=t.sol.slice(a,s.bis);a=s.bis;return `<div class="ls"><p>${KM(s.satz)}</p>${solHTML(z)}</div>`}).join('')};
 const teile={KM,pruefe:(a,n,ein)=>MTQ.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+wegHTML(a.t)};
@@ -18,10 +19,10 @@ let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinand
 const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTQ.testAufgaben(wahl(),st.d,st.tr,1,zufall())[0];if(wt?t.q+JSON.stringify(t.giv)!==letzte:t.typ!==letzte.slice(0,3))break}letzte=wt?t.q+JSON.stringify(t.giv):t.typ;return aufgabe(t,true)}});
 /* Übungsblatt nur mit diesem Aufgabentyp */
 let testBlatt=-1;      // vom Testergebnis aus geöffnet: Das Ergebnis bleibt stehen, bis etwas anderes gewählt wird
-const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
+const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${wb==='m'&&!wt?'„Das übst du noch“':esc(wahlName())}: ${testN} Aufgaben`,
   kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',
   aufgaben:()=>MTQ.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTQ.ueben(a.t,a.d,f),ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.typ,x.a.d,+(x.stand==='ok')])),blatt:a=>{st.d=a.d;blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
-  danach:[['Erklärung ansehen',()=>{vB=wb;vT=wt||MTV.typen(wb||1)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
+  danach:[['Erklärung ansehen',()=>{const m=wb==='m'&&mein()[0];vB=wb==='m'?(m?MTV.BLOCK(m):0):wb;vT=wt||m||MTV.typen(vB||1)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
 
 /* Verstehen: Überblick „Was ist dein erster Schritt?“ oder ein Aufgabentyp mit Beispiel in Schritten */
 let vB=0,vT='B07',vt=null,vs=null,vk=0,vq=null;
@@ -61,7 +62,7 @@ $('ve').onclick=e=>{
   if(D.f){const i=+D.f;MTH.film({title:films[i].textContent,anim:el=>mount(el,i)});return}
   if(D.q){vq.g=+D.q;vq.a=MTV.antwort(vq,vq.g);planZeig();$v(vq.a.ok?'[data-b=rate]':`[data-q="${vq.g}"]`).focus({preventScroll:true});return}
   if(a==='rate'){const alt=vq.r;do vq=MTV.frage(st.d,Math.random);while(vq.r===alt);planZeig();$v('[data-q]').focus({preventScroll:true})}
-  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();($v(`#vS [data-b=${a}]:not(:disabled)`)||$v(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();if(a==='vor')MTC.insBild($('vS'));($v(`#vS [data-b=${a}]:not(:disabled)`)||$v(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();typZeig();($v('#vS [data-b=vor]')||$v('#vS [data-b=neu]')).focus({preventScroll:true})}
   if(a==='test'||a==='ueben'){if(!te.laeuft()&&wt!==vT){wb=vB;wt=vT;te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
   if(a==='blatt')blattZu(vT)
@@ -70,8 +71,10 @@ $('ve').onclick=e=>{
 /* Einstellungen links, die nur zu diesen Wegen gehören; aufgerufen von controls() */
 function wegWahl(){
   seg('sG',['Überblick',...MT.blocks.slice(1)],()=>vB,i=>{vB=i;controls();verstehen()});
-  seg('sB2',MT.blocks,()=>wb,i=>{wb=i;wt=null;controls();frisch()});
-  typWahl('2',wb?MTQ.typen(wb).map(id=>MT.byId[id]):[],wt&&MT.byId[wt],t=>{wt=t&&t.id;controls();frisch()});
+  if(!mein().length&&wb==='m')wb=0;
+  const B=[...MT.blocks.keys(),...(mein().length?['m']:[])];
+  seg('sB2',B.map(b=>b==='m'?'Das übst du noch':MT.blocks[b]),()=>B.indexOf(wb),i=>{wb=B[i];wt=null;controls();frisch()});
+  typWahl('2',wb&&wb!=='m'?MTQ.typen(wb).map(id=>MT.byId[id]):[],wt&&MT.byId[wt],t=>{wt=t&&t.id;controls();frisch()});
   seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
 }
 function frisch(){if(weg==='u')uebersicht();else if(weg==='v'){vq=null;verstehen()}else if(weg==='b')ei.null();else te.null()}      // nach einer neuen Einstellung
@@ -79,13 +82,13 @@ function geh(w){
   if(w===weg)return;
   if(weg==='p'){
     MTH.close();
-    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=Math.max(0,block());if(b!==wb||o){wb=b;wt=o&&MTQ.TYP[o.id]?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
+    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=st.wahl&&mein().length?'m':Math.max(0,block());if(b!==wb||o){wb=b;wt=o&&MTQ.TYP[o.id]?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
   }
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
   wegCtl();controls();
   if(w==='p')build();else if(w==='u')uebersicht();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
-  if(scrollY>200)scrollTo(0,0);
+  if(w==='b'&&MTC.schmal())$('ei').scrollIntoView();else if(scrollY>200)scrollTo(0,0);
 }
 function kurzerTest(){geh('t');if(!te.laeuft()){wb=0;wt=null;testN=5;controls();te.null()}}
 function wegCtl(){

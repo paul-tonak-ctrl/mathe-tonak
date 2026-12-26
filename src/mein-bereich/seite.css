@@ -27,7 +27,7 @@
 .frage{font-size:15px;font-weight:600;margin:8px 0 2px!important}
 /* Liste aller Aufgabentypen */
 .li details{border-top:1px solid var(--line)}.li summary{cursor:pointer;padding:11px 2px;font-weight:600}.li summary small{font-weight:400;color:var(--mut);font-size:14px}
-.li .in{padding:0 0 12px}.li>div{margin-top:12px}.li .wt{margin:10px 0 0;color:var(--mut);font-size:14px}
+.li .in{padding:0 0 12px}.mit{position:sticky;bottom:0;padding:10px 0;background:var(--panel);border-top:1px solid var(--line)}.li>div{margin-top:12px}.li .wt{margin:10px 0 0;color:var(--mut);font-size:14px}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px;width:min(560px,calc(100vw - 24px));max-height:86vh}
 dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-bottom:12px}dialog h2{margin:0 0 10px;font-size:20px}
 /* Eigene Liste */

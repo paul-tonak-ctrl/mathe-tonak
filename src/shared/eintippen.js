@@ -117,13 +117,14 @@ function eigene(a, knopf) {
 function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { return !f.ab || f.ab <= n; }).length : n; }
 function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return f && f.lies ? !!f.lies(x) : !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
 function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
-  if (!a.felder) return n ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
+  if (!a.felder) return n || w.length ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
   var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
-  if (a.anz && !n) T.push(a.anz.keine);
+  if (a.anz && n === 0) T.push(a.anz.keine);
   return T.join(', ');
 }
 
-/* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen */
+/* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen.
+   Am Anfang ist keine Anzahl gewählt (n = null), eine Vorauswahl würde wie ein Hinweis wirken */
 function felder(a, knopf) {
   if (a.felder) return eigene(a, knopf);
   var W = a.wort, viele = W === 'Lösung' ? 'Lösungen' : 'Nullstellen';
@@ -135,7 +136,7 @@ function felder(a, knopf) {
     '<p class="ei-h">' + a.hinweis + '</p>';
 }
 function verbinde(a, form, vor, ab) {                          // vor: { n, w: [Text, …] }
-  var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : a.felder && !a.anz ? 0 : 2, zu: false }, seg = form.querySelector(a.felder ? '.ei-n' : '.seg');
+  var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : a.felder && !a.anz ? 0 : null, zu: false }, seg = form.querySelector(a.felder ? '.ei-n' : '.seg');
   F.werte = function () { return fe.slice(0, sichtbar(a, F.n)).map(function (f) { return f.value; }); };
   F.wahl = function () {
     if (seg) seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === F.n); });
@@ -146,11 +147,12 @@ function verbinde(a, form, vor, ab) {                          // vor: { n, w: [
     }
     form.querySelectorAll('label').forEach(function (l, i) { l.hidden = i >= F.n; });
     form.querySelector('label sub').hidden = F.n === 1;
+    form.querySelectorAll('.ei-w').forEach(function (w) { w.hidden = !F.n; });
   };
   fe.forEach(function (f, i) { if (vor) f.value = vor.w[i] || ''; f.onfocus = function () { zuletzt = f; }; });
   form.querySelectorAll('.ei-o').forEach(function (o) { o.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { o.querySelector('input').value = b.dataset.v; F.wahl(); } }; });
   if (zuletzt && zuletzt.type === 'hidden') zuletzt = fe.filter(function (f) { return f.type !== 'hidden'; })[0];
-  if (seg) seg.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { F.n = +b.dataset.n; F.wahl(); } };
+  if (seg) seg.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { F.n = +b.dataset.n; F.wahl(); var f = fe.filter(function (f) { return f.offsetParent && !f.value; })[0]; if (f && feinzeiger()) f.focus({ preventScroll: true }); } };
   form.querySelectorAll('.ei-w').forEach(function (w) { w.onclick = function () { zuletzt.setRangeText(w.dataset.c || '√', zuletzt.selectionStart, zuletzt.selectionEnd, 'end'); zuletzt.focus(); }; });
   form.onsubmit = function (e) { e.preventDefault(); if (!F.zu) ab(); };
   F.wahl(); return F;
@@ -171,6 +173,7 @@ function start(opt) {
     if (nr > 1 && feinzeiger()) F.fe[0].focus();
   }
   function pruefen() {
+    if (F.n === null) { status = 'Wähle zuerst aus, wie viele es gibt.'; zeig(); return; }
     var ein = F.werte(), leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x, i) { return x.trim() && !lesbar(a, i, x); });
     if (leer >= 0 || un >= 0) {
       status = leer >= 0 ? (a.felder ? (ein.length === 1 ? (a.felder[0].art === 'wahl' ? 'Wähle zuerst eine Antwort aus.' : 'Trage zuerst deine Antwort ein.') : 'Es fehlt noch etwas. Fülle alle Felder aus.') : F.n > 1 ? 'Trage in ' + (F.n === 2 ? 'beide' : 'alle') + ' Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : unlesbar(ein[un], a.felder && a.felder[un]);
@@ -197,6 +200,7 @@ function start(opt) {
     if (fertig) q('[data-b=neu]').focus({ preventScroll: true });
   }
   box.onclick = function (e) {
+    if (e.target.closest('[data-n]') && status) { status = ''; zeig(); return; }      // „Wähle zuerst aus“ ist erledigt
     var b = e.target.closest('[data-b]'); if (!b) return;
     if (b.dataset.b === 'neu') return neu();
     if (b.dataset.b === 'weg') stufe = 3; else { stufe++; if (stufe === 3) { fertig = true; status = ''; } }
@@ -209,11 +213,11 @@ function start(opt) {
 function werte(pruefe, a, ant) {
   if (a.felder) {
     var W = ant ? ant.w.slice(0, sichtbar(a, ant.n)).map(function (x) { return x || ''; }) : [];
-    if (!ant || (W.length && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
+    if (!ant || ((W.length || ant.n === null) && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
     var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', d: D, w: W };
   }
   var w = ant ? ant.w.slice(0, ant.n).filter(function (x) { return x && x.trim(); }) : [];
-  if (!ant || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
+  if (!ant || ant.n === null || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
   var d = pruefe(a, w.length, w);
   return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', d: d, w: w };
 }

@@ -22,8 +22,7 @@ const blattAus=ids=>{
   const l=UE.folge.filter(id=>ids.includes(id)).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
   delete st.previous;st.choice=0;st.wahl=l;st.c=Math.max(0,MT.CNT.findLastIndex(n=>n<=2*l.length));st.seed=random();blattAuf();
 };
-/* Am Handy stehen die Einstellungen über dem Blatt: dann gleich zum Blatt springen */
-const schmal=()=>innerWidth<=900;
+const schmal=MTC.schmal;
 const blattAuf=()=>{if(weg==='p'){controls();build()}else geh('p');if(schmal())document.querySelector('main .bar').scrollIntoView();else scrollTo(0,0)};
 /* Übersicht: je Bereich ein Schritt mit den wichtigsten Aufgaben zum Einschätzen, am Ende ein eigenes Übungsblatt. Antworten landen in der Merkliste */
 let ueSeed=zufall(),ueS=0;                                       // ueS: Schritt ab 0, ueN() = Ergebnis

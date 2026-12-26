@@ -76,6 +76,7 @@ module.exports = function () {
     const L = Q.testAufgaben(0, d, false, n, s), B = L.map(t => Q.TYP[t.typ].block); ok(L.length === n && new Set(B).size === Math.min(n, 6), 'Bereiche gemischt', B);
     ok(new Set(L.map(t => t.q + JSON.stringify(t.giv))).size === n, 'doppelte Aufgabe'); ok(JSON.stringify(L) === JSON.stringify(Q.testAufgaben(0, d, false, n, s)), 'wiederholbar');
     for (let b = 1; b < 7; b++) { const l = Q.testAufgaben(b, d, false, n, s), T = Q.typen(b, true); ok(T.length > 1 && l.length === n && l.every(t => T.includes(t.typ)) && new Set(l.map(t => t.typ)).size === Math.min(n, T.length), 'Typen gemischt', b); }
+    const m = Q.testAufgaben(['B02', 'E07'], d, false, n, s); ok(m.length === n && new Set(m.map(t => t.typ)).size === 2 && m.every(t => ['B02', 'E07'].includes(t.typ)), '„Das übst du noch“', d, n);
     const e = Q.testAufgaben('E07', d, false, n, s); ok(e.every(t => t.typ === 'E07') && new Set(e.map(t => t.q)).size === n, 'ein Typ');
   }
   /* Verstehen: jede Zeile der Lösung hat einen Satz, das Ende ist erreichbar */

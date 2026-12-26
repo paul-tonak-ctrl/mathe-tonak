@@ -6,7 +6,7 @@
 /*@include shared/zuletzt.js*/
 {
 let uhr;
-const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);return h&&[NR(),h.textContent.trim(),s?s[1].replace(/Hilfsmittel.*/,''):'']};
+const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);let t=h&&h.textContent.trim();if(t==='Mein Übungsblatt'&&st.wahl)t+=': '+st.wahl.map(id=>MT.byId[id].name).join(', ');return h&&[NR(),t,s?s[1].replace(/Hilfsmittel.*/,''):'']};
 const merkBlatt=()=>{const d=daten();if(d)MTL.merke(...d)};
 const stern=document.createElement('button');stern.type='button';stern.className='btn o stern';
 stern.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg>Favorit';
@@ -14,8 +14,9 @@ const zeigStern=()=>{const an=MTL.istFavorit(NR());stern.setAttribute('aria-pres
 stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern()};
 $('neu').after(stern);zeigStern();
 const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
-if(/geöffnet/.test($('mOpen').textContent))merkBlatt();
-$('fOpen').addEventListener('submit',()=>{if(/geöffnet/.test($('mOpen').textContent))merkBlatt()});
+/* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
+const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
+auf();$('fOpen').addEventListener('submit',auf);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);

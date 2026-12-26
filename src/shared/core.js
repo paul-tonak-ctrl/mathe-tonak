@@ -79,6 +79,13 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
    Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
 function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
 
-return { solHTML, $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+/* Am Handy stehen die Einstellungen über dem Blatt und über der Aufgabe: dann gleich dorthin springen (Paul, 25.12.2026) */
+const schmal = () => innerWidth <= 900;
+/* Nach „Nächster Schritt“: Liegt die neue Zeile unter dem Rand, rutscht das Beispiel einmal nach oben. Danach bleiben die Knöpfe an ihrem Platz */
+function insBild(el) {
+  if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;

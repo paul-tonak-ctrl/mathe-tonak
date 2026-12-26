@@ -231,7 +231,7 @@ function eine(id, d, tr, seed) {
   return t;
 }
 var gleiche = function (t) { return t.typ + t.q + JSON.stringify(t.giv); };
-/* Test: wahl = Bereich (0 gemischt, 1 bis 6) oder Aufgabentyp. Die Typen wechseln sich ab, gleiche Aufgaben nur, wenn es nicht genug verschiedene gibt */
+/* Test: wahl = Bereich (0 gemischt, 1 bis 6), Aufgabentyp oder eine Liste von Aufgabentypen. Die Typen wechseln sich ab, gleiche Aufgaben nur, wenn es nicht genug verschiedene gibt */
 function testAufgaben(wahl, d, tr, n, seed) {
   var z = seed % 2147483646 + 1, rnd = function (k) { z = z * 48271 % 2147483647; return z % k; }, out = [], da = {}, bloecke = [], je = {};
   var misch = function (l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = rnd(i + 1), x = l[i]; l[i] = l[j]; l[j] = x; } return l; };
@@ -239,14 +239,17 @@ function testAufgaben(wahl, d, tr, n, seed) {
   while (out.length < n) {
     var b = wahl, t, k = 0;
     if (!b) { if (!bloecke.length) bloecke = misch([1, 2, 3, 4, 5, 6]); b = bloecke.pop(); }
-    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b, true));
+    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : Array.isArray(b) ? misch(b) : misch(typen(b, true));
     var id = je[b].pop();
     do t = eine(id, d, tr, rnd(1000000)); while (da[gleiche(t)] && k++ < 60);
     da[gleiche(t)] = 1; out.push(t);
   }
   return out;
 }
-var ueben = function (t, d, art) { return M.byId[t.typ].name + ': ' + (HILFE[art] && !amBild(t, art) ? HILFE[art][2] : kasten(t, d)[0]); };
+var ueben = function (t, d, art) {
+  var n = M.byId[t.typ].name + ': ', s = HILFE[art] && !amBild(t, art) ? HILFE[art][2] : kasten(t, d)[0];
+  return s.indexOf(n) ? n + s : s;                          // nicht „pq-Formel: pq-Formel: …“
+};
 return { TYP: TYP, HILFE: HILFE, pruefe: pruefe, aufgabe: aufgabe, typen: typen, eine: eine, testAufgaben: testAufgaben, ueben: ueben };
 })();
 if (typeof module !== 'undefined') module.exports = MTQ;

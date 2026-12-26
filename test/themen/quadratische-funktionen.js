@@ -295,6 +295,11 @@ module.exports=function(){
     for(const g of MT.makeSheet({choice:MT.byId.F01.choice,d:1,tr:false,c:1,seed}).groups){assert.equal(g.items[1].giv.a,-1);count++}
     for(const g of MT.makeSheet({choice:MT.byId.D01.choice,d:1,tr:false,c:1,seed}).groups){assert(g.items[0].ans.every(Boolean)&&g.items[1].ans.filter(v=>v===0).length===1);count++}
   }
+  // pq-Formel: Vor der Wurzel steht −p/2, unter der Wurzel p/2 (KI-Schüler, 25.12.2026)
+  let wurzelZeilen=0;
+  const zahl=s=>+s.replace(/[()]/g,'').replace('{,}','.').replace(',','.');
+  for(let d=0;d<3;d++)for(let s=0;s<80;s++)for(const z of MT.oneTask('E07',d,s).sol.join('\n').matchAll(/_\{1;2\}=(-?[\d{},]+)\\pm\\sqrt\{(\(?-?[\d{},]+\)?)\^2/g)){assert.equal(zahl(z[1]),-zahl(z[2]),z[0]);wurzelZeilen++;count++}
+  assert(wurzelZeilen>150);
   // Gezeichnete Parabeln: a) und b) zeigen nie dieselbe Funktion.
   for(const id of ['A05','B09'])for(let d=0;d<3;d++)for(let seed=0;seed<60;seed++)
     for(const g of MT.makeSheet({choice:MT.byId[id].choice,d,tr:false,c:1,seed}).groups){

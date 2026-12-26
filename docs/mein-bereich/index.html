@@ -28,6 +28,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
 @media(max-width:900px){.pan{position:static}}
+.gr{display:none}@media screen and (max-width:600px){.gr{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
 .pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -132,7 +133,7 @@ button,input{font:inherit;color:inherit}
 .frage{font-size:15px;font-weight:600;margin:8px 0 2px!important}
 /* Liste aller Aufgabentypen */
 .li details{border-top:1px solid var(--line)}.li summary{cursor:pointer;padding:11px 2px;font-weight:600}.li summary small{font-weight:400;color:var(--mut);font-size:14px}
-.li .in{padding:0 0 12px}.li>div{margin-top:12px}.li .wt{margin:10px 0 0;color:var(--mut);font-size:14px}
+.li .in{padding:0 0 12px}.mit{position:sticky;bottom:0;padding:10px 0;background:var(--panel);border-top:1px solid var(--line)}.li>div{margin-top:12px}.li .wt{margin:10px 0 0;color:var(--mut);font-size:14px}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px;width:min(560px,calc(100vw - 24px));max-height:86vh}
 dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-bottom:12px}dialog h2{margin:0 0 10px;font-size:20px}
 /* Eigene Liste */
@@ -412,7 +413,14 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
    Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
 function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
 
-return { solHTML, $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+/* Am Handy stehen die Einstellungen über dem Blatt und über der Aufgabe: dann gleich dorthin springen (Paul, 25.12.2026) */
+const schmal = () => innerWidth <= 900;
+/* Nach „Nächster Schritt“: Liegt die neue Zeile unter dem Rand, rutscht das Beispiel einmal nach oben. Danach bleiben die Knöpfe an ihrem Platz */
+function insBild(el) {
+  if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
@@ -430,7 +438,7 @@ if (typeof module !== 'undefined') module.exports = MTC;
      geleert() })                            // freiwillig: nach „Markierungen löschen“
    Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
    MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
-   MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort. */
+   MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort, MTM.offen(d) die Typen mit „Noch üben“. */
 var MTM = (function () {
 'use strict';
 const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
@@ -518,7 +526,7 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.

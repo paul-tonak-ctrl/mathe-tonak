@@ -10,9 +10,13 @@ function fitPages(wrapId, pagesId) {
   const wrap = $(wrapId), pg = $(pagesId);
   function fit() {
     const w = wrap.clientWidth, pw = 210 * 96 / 25.4, z = Math.min(1, (w - 4) / pw);
-    if (z < 1) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
+    if (z < 1 && !wrap.classList.contains('gross')) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
     else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }
   }
+  /* Am Handy ist die Schrift auf dem ganzen Blatt sehr klein: „Blatt vergrößern“ zeigt es in voller Größe, eine Spalte passt ins Bild, zur anderen wischt man */
+  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o gr'; wrap.before(gr);
+  const name = () => { const an = wrap.classList.contains('gross'); gr.textContent = an ? 'Ganzes Blatt zeigen' : 'Blatt vergrößern'; gr.setAttribute('aria-pressed', an); };
+  gr.onclick = () => { wrap.classList.toggle('gross'); name(); fit(); wrap.scrollLeft = wrap.classList.contains('gross') ? 34 : 0; }; name();
   const obs = new ResizeObserver(() => requestAnimationFrame(fit)); obs.observe(wrap); obs.observe(pg);
   return fit;
 }

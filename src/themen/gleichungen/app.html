@@ -425,7 +425,7 @@ $('ve').onclick=e=>{
   if(b.dataset.q){vq.g=b.dataset.q;vq.r=MTG.antwort(vq.t,vq.g);planZeig();q(vq.r.ok?'[data-b=rate]':`[data-q=${vq.g}]`).focus({preventScroll:true});return}
   if(a==='rate'){raten();planZeig();q('[data-q]').focus({preventScroll:true})}
   if(a==='film')film();
-  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();if(a==='vor')MTC.insBild($('vS'));(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();verfZeig();q('#vS [data-b=vor]').focus({preventScroll:true})}
   if(a==='test'||a==='ueben'){if(dv!==vG){dv=vG;if(!te.laeuft())te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
   if(a==='blatt'){st.v=vG;st.fmt=0;if(VG[vG]==='I'&&!st.w)st.w=1;geh('p')}
@@ -439,7 +439,7 @@ function geh(w){
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
   wegCtl();controls();
   if(w==='p')build();else if(w==='u')uebersicht();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
-  if(scrollY>200)scrollTo(0,0);
+  if(w==='b'&&MTC.schmal())$('ei').scrollIntoView();else if(scrollY>200)scrollTo(0,0);
 }
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;

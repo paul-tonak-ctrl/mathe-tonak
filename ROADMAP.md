@@ -213,6 +213,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Aufteilung in drei Reiter, Themensuche mit Alltagswörtern, Seite „Für Eltern“ (Paul, 25.12.2026)
 - [x] Suche und Seite „Animationen“ nach Klassen, Favoriten mit Stern (Paul, 25.12.2026)
 - [x] Leiste Üben, Verstehen, Testen, Meine Übersicht und Merkliste in allen elf Themen (Paul, 25.12.2026). **(P)** Ausprobieren, Aufgaben der Übersicht bei #3, #4, #7, #10 und #11 prüfen
+- [x] Probelauf mit KI-Schülern aus Klasse 9 und 10, Hinweise eingearbeitet: Sprung zum Blatt am Handy, Blatt vergrößern, „Wann brauchst du das?“, „Das übst du noch“ im Test (26.12.2026). **(P)** Ausprobieren
 - [ ] „Testen“ bei #2, #3, #4, #5, #6, #7, #10 und #11 bauen (steht als „in Arbeit“ auf den Seiten)
 - [ ] Lernplan bis zum Termin (Klassenarbeit, steht als „in Arbeit“ auf der Seite)
 - [ ] Heute üben, 10 Minuten (Mein Bereich, steht als „in Arbeit“ auf der Seite)

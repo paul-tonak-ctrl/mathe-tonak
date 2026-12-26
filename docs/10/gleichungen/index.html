@@ -29,6 +29,7 @@ button,input{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
 @media(max-width:900px){.pan{position:static}}
+.gr{display:none}@media screen and (max-width:600px){.gr{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
 .pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
 .pan h3:first-child{margin-top:0}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
@@ -222,7 +223,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 @media(min-width:900.02px){.weg.fest~.wrap>.pan{top:72px}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px);overflow:auto}.hopen .weg.fest~.wrap>.help{top:72px}}
 @media(min-width:1640px){.weg.fest~.wrap>.help{top:72px;max-height:calc(100vh - 84px)}}
 @media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:0;z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
-.fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u]{scroll-margin-top:76px}
+.fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u],.fest~.wrap #vS{scroll-margin-top:76px}
 [data-m][hidden]{display:none!important}
 .pan[inert]{opacity:.45}
 .pan #bW>h3,.pan .anz>h3{margin-top:14px}
@@ -234,6 +235,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ei-e label i{font-family:KaTeX_Math,serif;font-size:1.15em}.ei-e sub{font-size:.65em}
 .ei-e input{width:128px;min-height:46px;border:1px solid var(--mut);border-radius:8px;padding:6px 10px;font-size:20px;background:transparent}
 .ei-e input:disabled,.ei .seg button:disabled{opacity:1}.ei-e .btn:disabled{opacity:.4;cursor:default}
+.ei-w[hidden]{display:none}
 .ei-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:20px;white-space:nowrap}.ei-g[hidden]{display:none}.ei-g span:empty{display:none}
 .ei-g input{width:92px}.ei-g input.lang{width:min(300px,62vw)}.ei-e:empty{display:none}.ei-e+.ei-a{margin-top:14px}
 .ei-t p{margin:6px 0}.ei-t .ff{font-size:24px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.ei-f:empty{display:none}.ei-f .fig,.te-f .fig{max-width:420px;font-size:16px}
@@ -654,7 +656,14 @@ function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (
    Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
 function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
 
-return { solHTML, $, esc, seg, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+/* Am Handy stehen die Einstellungen über dem Blatt und über der Aufgabe: dann gleich dorthin springen (Paul, 25.12.2026) */
+const schmal = () => innerWidth <= 900;
+/* Nach „Nächster Schritt“: Liegt die neue Zeile unter dem Rand, rutscht das Beispiel einmal nach oben. Danach bleiben die Knöpfe an ihrem Platz */
+function insBild(el) {
+  if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · gemeinsame Blatt-Werkzeuge für alle Themenseiten: Verkleinern auf schmalen Bildschirmen, PDF */
@@ -669,9 +678,13 @@ function fitPages(wrapId, pagesId) {
   const wrap = $(wrapId), pg = $(pagesId);
   function fit() {
     const w = wrap.clientWidth, pw = 210 * 96 / 25.4, z = Math.min(1, (w - 4) / pw);
-    if (z < 1) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
+    if (z < 1 && !wrap.classList.contains('gross')) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
     else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }
   }
+  /* Am Handy ist die Schrift auf dem ganzen Blatt sehr klein: „Blatt vergrößern“ zeigt es in voller Größe, eine Spalte passt ins Bild, zur anderen wischt man */
+  const gr = document.createElement('button'); gr.type = 'button'; gr.className = 'btn o gr'; wrap.before(gr);
+  const name = () => { const an = wrap.classList.contains('gross'); gr.textContent = an ? 'Ganzes Blatt zeigen' : 'Blatt vergrößern'; gr.setAttribute('aria-pressed', an); };
+  gr.onclick = () => { wrap.classList.toggle('gross'); name(); fit(); wrap.scrollLeft = wrap.classList.contains('gross') ? 34 : 0; }; name();
   const obs = new ResizeObserver(() => requestAnimationFrame(fit)); obs.observe(wrap); obs.observe(pg);
   return fit;
 }
@@ -1159,7 +1172,7 @@ return { init, film, reset, place, open, close, scale, grund, mark, unmark, hit,
      geleert() })                            // freiwillig: nach „Markierungen löschen“
    Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
    MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
-   MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort. */
+   MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort, MTM.offen(d) die Typen mit „Noch üben“. */
 var MTM = (function () {
 'use strict';
 const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
@@ -1247,7 +1260,7 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Terme und Rechenregeln: Aufgabengeneratoren T1–T13 und „Fehler finden“ (MTT)
@@ -2993,13 +3006,14 @@ function eigene(a, knopf) {
 function sichtbar(a, n) { return a.felder ? a.felder.filter(function (f) { return !f.ab || f.ab <= n; }).length : n; }
 function lesbar(a, i, x) { var f = a.felder && a.felder[i]; return f && f.lies ? !!f.lies(x) : !f || f.art === 'zahl' ? !!lies(x) : f.art === 'wahl' || !!liesTerm(x); }
 function antwortText(a, n, w) {                             // Antwort als Text für die Auswertung
-  if (!a.felder) return n ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
+  if (!a.felder) return n || w.length ? w.join(' und ').replace(/-/g, '−') : 'Keine ' + a.wort;
   var T = gruppen(a).filter(function (g) { return g[0] < w.length; }).map(function (g) { return g.map(function (i) { var f = a.felder[i]; return (f.vor || '') + (w[i].trim() || '…').replace(/-/g, '−') + (f.nach || ''); }).join(''); });
-  if (a.anz && !n) T.push(a.anz.keine);
+  if (a.anz && n === 0) T.push(a.anz.keine);
   return T.join(', ');
 }
 
-/* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen */
+/* Eingabefelder: Anzahl der Lösungen wählen, dann die Zahlen eintippen. Gemeinsam für Üben und Testen.
+   Am Anfang ist keine Anzahl gewählt (n = null), eine Vorauswahl würde wie ein Hinweis wirken */
 function felder(a, knopf) {
   if (a.felder) return eigene(a, knopf);
   var W = a.wort, viele = W === 'Lösung' ? 'Lösungen' : 'Nullstellen';
@@ -3011,7 +3025,7 @@ function felder(a, knopf) {
     '<p class="ei-h">' + a.hinweis + '</p>';
 }
 function verbinde(a, form, vor, ab) {                          // vor: { n, w: [Text, …] }
-  var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : a.felder && !a.anz ? 0 : 2, zu: false }, seg = form.querySelector(a.felder ? '.ei-n' : '.seg');
+  var fe = [].slice.call(form.querySelectorAll('input')), zuletzt = fe[0], F = { fe: fe, n: vor ? vor.n : a.felder && !a.anz ? 0 : null, zu: false }, seg = form.querySelector(a.felder ? '.ei-n' : '.seg');
   F.werte = function () { return fe.slice(0, sichtbar(a, F.n)).map(function (f) { return f.value; }); };
   F.wahl = function () {
     if (seg) seg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === F.n); });
@@ -3022,11 +3036,12 @@ function verbinde(a, form, vor, ab) {                          // vor: { n, w: [
     }
     form.querySelectorAll('label').forEach(function (l, i) { l.hidden = i >= F.n; });
     form.querySelector('label sub').hidden = F.n === 1;
+    form.querySelectorAll('.ei-w').forEach(function (w) { w.hidden = !F.n; });
   };
   fe.forEach(function (f, i) { if (vor) f.value = vor.w[i] || ''; f.onfocus = function () { zuletzt = f; }; });
   form.querySelectorAll('.ei-o').forEach(function (o) { o.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { o.querySelector('input').value = b.dataset.v; F.wahl(); } }; });
   if (zuletzt && zuletzt.type === 'hidden') zuletzt = fe.filter(function (f) { return f.type !== 'hidden'; })[0];
-  if (seg) seg.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { F.n = +b.dataset.n; F.wahl(); } };
+  if (seg) seg.onclick = function (e) { var b = e.target.closest('button'); if (b && !F.zu) { F.n = +b.dataset.n; F.wahl(); var f = fe.filter(function (f) { return f.offsetParent && !f.value; })[0]; if (f && feinzeiger()) f.focus({ preventScroll: true }); } };
   form.querySelectorAll('.ei-w').forEach(function (w) { w.onclick = function () { zuletzt.setRangeText(w.dataset.c || '√', zuletzt.selectionStart, zuletzt.selectionEnd, 'end'); zuletzt.focus(); }; });
   form.onsubmit = function (e) { e.preventDefault(); if (!F.zu) ab(); };
   F.wahl(); return F;
@@ -3047,6 +3062,7 @@ function start(opt) {
     if (nr > 1 && feinzeiger()) F.fe[0].focus();
   }
   function pruefen() {
+    if (F.n === null) { status = 'Wähle zuerst aus, wie viele es gibt.'; zeig(); return; }
     var ein = F.werte(), leer = ein.findIndex(function (x) { return !x.trim(); }), un = ein.findIndex(function (x, i) { return x.trim() && !lesbar(a, i, x); });
     if (leer >= 0 || un >= 0) {
       status = leer >= 0 ? (a.felder ? (ein.length === 1 ? (a.felder[0].art === 'wahl' ? 'Wähle zuerst eine Antwort aus.' : 'Trage zuerst deine Antwort ein.') : 'Es fehlt noch etwas. Fülle alle Felder aus.') : F.n > 1 ? 'Trage in ' + (F.n === 2 ? 'beide' : 'alle') + ' Felder eine Zahl ein. Gibt es weniger Lösungen, wähle es oben aus.' : 'Trage zuerst deine Zahl ein.') : unlesbar(ein[un], a.felder && a.felder[un]);
@@ -3073,6 +3089,7 @@ function start(opt) {
     if (fertig) q('[data-b=neu]').focus({ preventScroll: true });
   }
   box.onclick = function (e) {
+    if (e.target.closest('[data-n]') && status) { status = ''; zeig(); return; }      // „Wähle zuerst aus“ ist erledigt
     var b = e.target.closest('[data-b]'); if (!b) return;
     if (b.dataset.b === 'neu') return neu();
     if (b.dataset.b === 'weg') stufe = 3; else { stufe++; if (stufe === 3) { fertig = true; status = ''; } }
@@ -3085,11 +3102,11 @@ function start(opt) {
 function werte(pruefe, a, ant) {
   if (a.felder) {
     var W = ant ? ant.w.slice(0, sichtbar(a, ant.n)).map(function (x) { return x || ''; }) : [];
-    if (!ant || (W.length && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
+    if (!ant || ((W.length || ant.n === null) && W.every(function (x) { return !x.trim(); }))) return { stand: 'leer', w: W };
     var D = pruefe(a, ant.n, W); return { stand: D.ok ? 'ok' : D.hinweis ? 'fast' : 'falsch', d: D, w: W };
   }
   var w = ant ? ant.w.slice(0, ant.n).filter(function (x) { return x && x.trim(); }) : [];
-  if (!ant || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
+  if (!ant || ant.n === null || (ant.n > 0 && !w.length)) return { stand: 'leer', w: w };
   var d = pruefe(a, w.length, w);
   return { stand: d.ok ? 'ok' : d.hinweis ? 'fast' : 'falsch', d: d, w: w };
 }
@@ -3811,8 +3828,7 @@ const blattAus=ids=>{
   const l=UE.folge.filter(id=>ids.includes(id)).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
   delete st.previous;st.choice=0;st.wahl=l;st.c=Math.max(0,MT.CNT.findLastIndex(n=>n<=2*l.length));st.seed=random();blattAuf();
 };
-/* Am Handy stehen die Einstellungen über dem Blatt: dann gleich zum Blatt springen */
-const schmal=()=>innerWidth<=900;
+const schmal=MTC.schmal;
 const blattAuf=()=>{if(weg==='p'){controls();build()}else geh('p');if(schmal())document.querySelector('main .bar').scrollIntoView();else scrollTo(0,0)};
 /* Übersicht: je Bereich ein Schritt mit den wichtigsten Aufgaben zum Einschätzen, am Ende ein eigenes Übungsblatt. Antworten landen in der Merkliste */
 let ueSeed=zufall(),ueS=0;                                       // ueS: Schritt ab 0, ueN() = Ergebnis
@@ -3907,7 +3923,7 @@ $('ve').onclick=e=>{
   if(b.dataset.q){vq.g=b.dataset.q;vq.r=MTG.antwort(vq.t,vq.g);planZeig();q(vq.r.ok?'[data-b=rate]':`[data-q=${vq.g}]`).focus({preventScroll:true});return}
   if(a==='rate'){raten();planZeig();q('[data-q]').focus({preventScroll:true})}
   if(a==='film')film();
-  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();if(a==='vor')MTC.insBild($('vS'));(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();verfZeig();q('#vS [data-b=vor]').focus({preventScroll:true})}
   if(a==='test'||a==='ueben'){if(dv!==vG){dv=vG;if(!te.laeuft())te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
   if(a==='blatt'){st.v=vG;st.fmt=0;if(VG[vG]==='I'&&!st.w)st.w=1;geh('p')}
@@ -3921,7 +3937,7 @@ function geh(w){
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
   wegCtl();controls();
   if(w==='p')build();else if(w==='u')uebersicht();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
-  if(scrollY>200)scrollTo(0,0);
+  if(w==='b'&&MTC.schmal())$('ei').scrollIntoView();else if(scrollY>200)scrollTo(0,0);
 }
 function wegCtl(){
   if('pb'.includes(weg))uebWeg=weg;
@@ -3992,7 +4008,7 @@ return { KEY, FAV, MAX, MAXF, lese, setze, wann, alle, merke, leere, favoriten, 
 if (typeof module !== 'undefined') module.exports = MTL;
 {
 let uhr;
-const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);return h&&[NR(),h.textContent.trim(),s?s[1].replace(/Hilfsmittel.*/,''):'']};
+const daten=()=>{const h=$('pages').querySelector('h1'),s=/Schwierigkeit: (\S+)/.exec($('pages').textContent);let t=h&&h.textContent.trim();if(t==='Mein Übungsblatt'&&st.wahl)t+=': '+st.wahl.map(id=>MT.byId[id].name).join(', ');return h&&[NR(),t,s?s[1].replace(/Hilfsmittel.*/,''):'']};
 const merkBlatt=()=>{const d=daten();if(d)MTL.merke(...d)};
 const stern=document.createElement('button');stern.type='button';stern.className='btn o stern';
 stern.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg>Favorit';
@@ -4000,8 +4016,9 @@ const zeigStern=()=>{const an=MTL.istFavorit(NR());stern.setAttribute('aria-pres
 stern.onclick=()=>{const d=daten();if(d)MTL.favorit(...d,!MTL.istFavorit(d[0]));zeigStern()};
 $('neu').after(stern);zeigStern();
 const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
-if(/geöffnet/.test($('mOpen').textContent))merkBlatt();
-$('fOpen').addEventListener('submit',()=>{if(/geöffnet/.test($('mOpen').textContent))merkBlatt()});
+/* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
+const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
+auf();$('fOpen').addEventListener('submit',auf);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 new MutationObserver(()=>{warte();zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);

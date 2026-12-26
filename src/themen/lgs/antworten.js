@@ -295,7 +295,7 @@ function testAufgaben(wahl, d, tr, n, seed) {
   while (out.length < n) {
     var b = wahl, t, k = 0;
     if (!b) { if (!bloecke.length) bloecke = misch([1, 2, 4, 5]).concat(3); b = bloecke.pop(); }
-    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : misch(typen(b));
+    if (!je[b] || !je[b].length) je[b] = typeof b === 'string' ? [b] : Array.isArray(b) ? misch(b) : misch(typen(b));
     var id = je[b].pop();
     do t = eine(id, d, tr, rnd(1000000)); while (da[gleiche(t)] && k++ < 60);
     da[gleiche(t)] = 1; out.push(t);

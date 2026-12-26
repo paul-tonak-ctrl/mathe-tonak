@@ -168,7 +168,7 @@ function pq(a,b,c,sol,x='x',genau=0,v1=false){   // genau: 1 = Wurzel stehen las
     return xs;
   }
   sol.push(M('p='+N(p)+',\\quad q='+N(q)),M((v1?pqText.replace(';',','):pqText).replace('x',x)));
-  sol.push(M(x+(v1?'_{1,2}=':'_{1;2}=')+N(h)+'\\pm\\sqrt{'+par(h)+'^2-'+par(q)+'}'));
+  sol.push(M(x+(v1?'_{1,2}=':'_{1;2}=')+N(h)+'\\pm\\sqrt{'+par(v1?h:-h)+'^2-'+par(q)+'}'));
   if(r<0){sol.push(M(N(r)+'<0')+' unter der Wurzel. Keine reelle Lösung.');return []}
   const xs=r?[h+Math.sqrt(r),h-Math.sqrt(r)]:[h];
   sol.push(M((v1?x+'_{1,2}=':'=')+N(h)+'\\pm\\sqrt{'+N(r)+'}'));

@@ -5,6 +5,7 @@
      typen, bereiche                         // freiwillig, sonst MT.types und MT.blocks: [{ id, name, block }], { Nummer: Name }
      muster(id, seed)                        // freiwillig: Aufgabe, so wie helpView sie bekommt, sonst { t: MT.oneTask(…) }
      hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
+     wann: { 3: 'Text' }                     // freiwillig: je Bereich ein Absatz „Wann brauchst du das?“ für „Verstehen“
      ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
      blatt(id)                               // freiwillig: stellt st auf ein Blatt mit nur diesem Typ, sonst über choice
      gruppen()                               // freiwillig: [{ typ, n }] in der Reihenfolge der Überschriften auf dem Blatt
@@ -37,7 +38,7 @@ const leNeu=()=>{leV=leHilfe(leMuster(leT,zufall()));leK=0};
 function verstehen(){if(!leBereiche().includes(leB))leB=leBereiche()[0];const L=leTypen();if(!L.some(t=>t.id===leT))leT=L[0].id;leNeu();leZeig()}
 function leZeig(){
   const L=leTypen(),b=LTYP.get(leT),E=leV.expl;
-  $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
+  $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${LEI.wann&&LEI.wann[leB]?`<h3>Wann brauchst du das?</h3>${LEI.wann[leB].split('\n').map(z=>'<p>'+KM(z)+'</p>').join('')}`:''}${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
     (E.e&&E.e!==b.name+'.'?`<h3>Worum geht es?</h3><p>${leText(E.e)}</p>`:'')+
     `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
     (leV.anim?`<h3>Animation</h3><p>${esc(leV.animT)}</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>`:'')+
@@ -58,7 +59,7 @@ $('ve').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const a=b.dataset.b,q=s=>$('ve').querySelector(s);
   if(b.dataset.t){leT=b.dataset.t;leNeu();leZeig();q(`[data-t="${leT}"]`).focus({preventScroll:true})}
   if(a==='film')MTH.film({title:leV.animT,anim:leV.anim});
-  if(a==='vor'||a==='zur'){leK+=a==='vor'?1:-1;leSchritt();(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='vor'||a==='zur'){leK+=a==='vor'?1:-1;leSchritt();if(a==='vor')MTC.insBild($('vS'));(q(`#vS [data-b=${a}]:not(:disabled)`)||q(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){leNeu();leZeig();(q('#vS [data-b=vor]')||q('#vS [data-b=neu]')).focus({preventScroll:true})}
   if(a==='blatt')blattZu(leT);
 };

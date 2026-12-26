@@ -1,6 +1,7 @@
 /* Lineare Gleichungssysteme · Bereiche der Seite: p Übungsblatt, b am Bildschirm, v Verstehen, t Testen, u Meine Übersicht. data-m an einem Element nennt die Bereiche, in denen es zu sehen ist.
    Läuft in der Seite und nutzt deren st, system, skizzeL, helpGraph, solHTML, controls und build */
-let weg='p',uebWeg='p',testN=5,wb=0,wt=null;      // wb, wt: Bereich und Aufgabentyp am Bildschirm und im Test (null = alle Typen)
+let weg='p',uebWeg='p',testN=5,wb=0,wt=null;      // wb, wt: Bereich und Aufgabentyp am Bildschirm und im Test (null = alle Typen), wb 'm' = „Das übst du noch“
+const mein=()=>MTM.offen(st.d).filter(id=>MTLG.TYP[id]);
 const ueBereiche=()=>[1,2,3,4,5],ueTest=()=>kurzerTest();
 const aufgabentext=t=>t.q,aufgabeHTML=t=>system(t.q),skizzeZu=skizzeL,bind=bindGraph;
 /* Ein leeres Koordinatensystem hilft am Bildschirm nicht: Gezeichnet wird auf Papier */
@@ -13,16 +14,16 @@ const aufgabe=(t,hilfe)=>{
   return {...a,t,tr:st.tr,d:D.max===undefined?st.d:Math.min(st.d,D.max),text:q,formel:bild,kurz:q+bild,
     hinweis:(/^(B3|D1|E1)$/.test(t.typ)?'':(t.typ==='B1'?'Zeichne':'Rechne')+' auf Papier und tippe dein Ergebnis ein. ')+KM(a.hinweis)+(wt&&D.max<st.d?` Diese Aufgaben gibt es am Bildschirm nur bis ${DIFF[D.max]}.`:'')};
 };
-const wahl=()=>wt||wb,wahlName=()=>wt?MT.byId[wt].name:wb?MT.blocks[wb]:'Lineare Gleichungssysteme';
+const wahl=()=>{if(wb==='m'&&!mein().length)wb=0;return wt||(wb==='m'?mein():wb)},wahlName=()=>wt?MT.byId[wt].name:wb==='m'?'Das übst du noch':wb?MT.blocks[wb]:'Lineare Gleichungssysteme';
 /* Lösungsweg mit einem Satz zu jedem Schritt, dieselben Sätze wie bei „Verstehen“. Alles in einem Raster, damit = unter = steht */
 const wegHTML=t=>{let a=0;return solHTML(MTV.schritte(t).map(s=>{const z=t.sol.slice(a,s.bis).join('\n'),tr=z.startsWith('---\n');a=s.bis;return (tr?'---\n':'')+'§ '+s.satz+'\n'+(tr?z.slice(4):z)}))};
 const teile={KM:s=>KM(mitStrich(s)),pruefe:(a,n,ein)=>MTLG.pruefe(a.t,a.d,a.tr,n,ein),loesung:a=>helpFig(a.t,true)+wegHTML(a.t)};
 let letzte='';      // am Bildschirm nicht zweimal dieselbe Aufgabe hintereinander
 const ei=MTI.start({...teile,box:$('ei'),neu:()=>{let t;for(let k=0;k<20;k++){t=MTLG.testAufgaben(wahl()||MT.UEBERSICHT[zufall()%MT.UEBERSICHT.length],st.d,st.tr,1,zufall())[0];if((wt?t.q:t.typ)!==letzte)break}letzte=wt?t.q:t.typ;return aufgabe(t,true)}});
-const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${esc(wahlName())}: ${testN} Aufgaben`,
+const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${wb==='m'&&!wt?'„Das übst du noch“':esc(wahlName())}: ${testN} Aufgaben`,
   kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',
   aufgaben:()=>MTLG.testAufgaben(wahl(),st.d,st.tr,testN,zufall()).map(t=>aufgabe(t,false)),thema:(a,f)=>MTLG.ueben(a.t,a.d,f),ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.typ,x.a.d,+(x.stand==='ok')])),blatt:a=>{st.d=a.d;blattZu(a.t.typ);testBlatt=st.choice},laeuft:ja=>{document.querySelector('.pan').inert=ja},
-  danach:[['Erklärung ansehen',()=>{vMin=0;vB=wt?MT.byId[wt].block:wb;if(vB)vT=wt||MTV.typen(vB)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
+  danach:[['Erklärung ansehen',()=>{vMin=0;const m=wt||wb==='m'&&mein()[0];vB=m?MT.byId[m].block:wb==='m'?0:wb;if(vB)vT=m||MTV.typen(vB)[0];geh('v')}],['Weiter üben',()=>geh('b')]]});
 let testBlatt=-1;      // vom Testergebnis aus geöffnet: Das Ergebnis bleibt stehen, bis etwas anderes gewählt wird
 
 /* Verstehen: Überblick „Welches Verfahren passt?“ oder ein Aufgabentyp mit Beispiel in Schritten */
@@ -65,7 +66,7 @@ $('ve').onclick=e=>{
   if(D.t){vT=D.t;vMin=0;verstehen();$v(`[data-t=${vT}]`).focus({preventScroll:true});return}
   if(D.q){vq.g=+D.q;vq.a=MTV.antwort(vq,vq.g);planZeig();$v(vq.a.ok?'[data-b=rate]':`[data-q="${vq.g}"]`).focus({preventScroll:true});return}
   if(a==='rate'){const alt=vq.r;do vq=MTV.frage(st.d,Math.random);while(vq.r===alt);planZeig();$v('[data-q]').focus({preventScroll:true})}
-  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();($v(`#vS [data-b=${a}]:not(:disabled)`)||$v(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
+  if(a==='vor'||a==='zur'){vk+=a==='vor'?1:-1;schrittZeig();if(a==='vor')MTC.insBild($('vS'));($v(`#vS [data-b=${a}]:not(:disabled)`)||$v(a==='vor'?'#vS [data-b=neu]':'#vS [data-b=vor]')).focus({preventScroll:true})}
   if(a==='neu'){beispiel();typZeig();($v('#vS [data-b=vor]')||$v('#vS [data-b=neu]')).focus({preventScroll:true})}
   if(a==='test'||a==='ueben'){st.d=vD();if(!te.laeuft()&&wt!==vT){wb=vB;wt=vT;te.null()}geh(a==='test'?'t':'b')}      // ein laufender Test bleibt stehen
   if(a==='blatt'){st.d=vD();blattZu(vT)}
@@ -77,7 +78,8 @@ function wegWahl(){
   seg('sG',['Überblick',...ueBereiche().map(b=>MT.blocks[b])],()=>vB,i=>{vB=i;controls();verstehen()});
   seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
   /* dieselben Gruppen wie beim Übungsblatt, nur ohne „Drei Variablen“ */
-  const G=GRUPPEN.map(g=>({...g,knoepfe:g.knoepfe.filter(k=>k[0]!==6)})),an=wt?MT.byId[wt].choice:wb,typ=i=>MT.types.find(t=>t.choice===i);
+  if(!mein().length&&wb==='m')wb=0;
+  const G=GRUPPEN.map((g,i)=>({...g,knoepfe:g.knoepfe.filter(k=>k[0]!==6).concat(!i&&mein().length?[['m','Das übst du noch']]:[])})),an=wt?MT.byId[wt].choice:wb,typ=i=>MT.types.find(t=>t.choice===i);
   $('sWas').innerHTML=G.map((g,i)=>(g.titel?`<h4 id="hE${i}">${esc(g.titel)}</h4>`:'')+`<div class="seg" id="sE${i}" role="group" ${g.titel?`aria-labelledby="hE${i}"`:'aria-label="Alle Bereiche"'}></div>`).join('');
   G.forEach((g,i)=>{
     seg('sE'+i,g.knoepfe.map(k=>k[1]),()=>g.knoepfe.findIndex(k=>k[0]===(wt&&MT.byId[wt].block!==3?wb:an)),j=>{const c=g.knoepfe[j][0],t=typ(c);wb=t?t.block:c;wt=t?t.id:null;controls();frisch()});
@@ -95,12 +97,12 @@ function geh(w){
   if(w===weg)return;
   if(weg==='p'){
     MTH.close();
-    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=Math.max(0,block())%6;if(b!==wb||(o&&o.kern?o.id:null)!==wt){wb=b;wt=o&&o.kern?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
+    if('bt'.includes(w)&&!te.laeuft()&&!(w==='t'&&te.fertig()&&st.choice===testBlatt)){const o=single(),b=st.wahl&&mein().length?'m':Math.max(0,block())%6;if(b!==wb||(o&&o.kern?o.id:null)!==wt){wb=b;wt=o&&o.kern?o.id:null;if(te.fertig())te.null()}}      // Bereich vom Blatt übernehmen
   }
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
   document.querySelector('.pan').inert=w==='t'&&te.laeuft();                  // ein laufender Test bleibt stehen, wenn man kurz woanders hingeht
   controls();if(w==='p')build();else if(w==='u')uebersicht();else if(w==='v')verstehen();else if(w==='b')ei.null();else if(!te.laeuft()&&!te.fertig())te.null();
-  if(scrollY>200)scrollTo(0,0);
+  if(w==='b'&&MTC.schmal())$('ei').scrollIntoView();else if(scrollY>200)scrollTo(0,0);
 }
 /* ?weg=uebersicht, verstehen, bildschirm oder testen öffnet gleich diesen Bereich, &bereich=1 bis 5 oder &typ=C3 wählt die Aufgaben */
 function wegStart(suche){

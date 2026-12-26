@@ -175,6 +175,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Exponentialfunktionen: Ab 8 Aufgaben enthält „Gemischt“ weiter eine Situation in vier Teilen, darin kann ein Zusatztyp stehen. „Eigenschaften“ ist bei „Noch nicht“ wählbar und der letzte Schritt der Übersicht, kommt dort aber nicht in „Gemischt“ vor.
 - Einzige Ausnahme in „Gemischt“ bei Quadratische Funktionen: ab Standard und ab 6 Aufgaben höchstens eine Anwendung aus `ANWENDUNG`, Teil a bereitet sie mit einem Kerntyp vor.
 - **Übersicht (Paul, 21.12.2026):** Wer nicht weiß, was dran ist, öffnet oben in den Einstellungen „Meine Übersicht“ (Name von Paul, 22.12.2026; `uebersicht` in `wege.js`, `?weg=uebersicht`). Sie ist ein eigener Knopf neben Üben, Verstehen und Testen. Sechs Schritte, je Bereich einer mit den drei wichtigsten Aufgaben (`UEBERSICHT` in `gen.js`), zum Einschätzen mit „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“. Nie alles auf einmal zeigen. Aus „Noch üben“ entsteht **„Mein Übungsblatt“**: ein Blatt mit genau diesen Themen, höchstens sechs, das Grundlegende zuerst (`REIHENFOLGE`). Derselbe Knopf steht in der Merkliste. Der Test dient danach der Selbstüberprüfung. Am Ende des Tests steht bei jedem Thema, das noch zu üben ist, „Übungsblatt öffnen“ (`blatt` in `MTI.test`). Leere Aufgaben zählen dort als „zu üben“. Die Übersicht hat bei Exponentialfunktionen sechs Schritte, bei „Noch nicht“ fünf, mit drei bis fünf Aufgaben je Schritt.
+- „Das übst du noch“ ist bei Quadratische Funktionen (Klasse 9) und Gleichungssystemen auch Am Bildschirm und im Test wählbar. Wer von „Mein Übungsblatt“ dorthin wechselt, bekommt genau diese Aufgaben (KI-Schüler, 25.12.2026).
 - Umgesetzt auf den Seiten Quadratische Funktionen (Klasse 9) und Exponentialfunktionen. Die älteren Themen folgen erst nach Pauls Okay.
 - Exponentialfunktionen fragen zuerst „Kennst du den Logarithmus schon?“ (Ja ist voreingestellt). Bei „Ja“ enthält jedes gemischte Blatt eine Exponentialgleichung mit Logarithmus. Bei „Noch nicht“ gibt es stattdessen „Ziel durch Probieren“.
 - Anwendungen stehen im passenden Bereich, nicht in einem eigenen.
@@ -237,6 +238,14 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Ankreuzen („Kann ich“, „Noch üben“, „Hatten wir noch nicht“) geht überall, am Blatt und in der Übersicht. Alles erscheint in „Mein Bereich“. Bei Gleichungen lösen mischt eine Aufgabe mehrere Verfahren, dort stehen die Knöpfe immer unter dem Blatt.
 - Eigene Seiten für Verstehen und Testen haben #1, #8 und #9. Bei den anderen zeigt Verstehen Vorgehen, Achtung, Animation und ein Beispiel in Schritten, Testen fehlt noch.
 - Welche Aufgaben in der Übersicht stehen (`uebersicht` in `LEI`), ist bei #3, #4, #7, #10 und #11 ein Entwurf, Paul prüft noch.
+
+## Handy und KI-Schüler (26.12.2026)
+
+- Am Handy springt die Seite gleich zum Blatt bzw. zur Aufgabe (`MTC.schmal`), sonst sieht man zuerst nur Einstellungen. „Blatt vergrößern“ über dem Blatt zeigt eine Spalte in voller Größe, zur anderen wischt man.
+- Die Anzahl der Lösungen ist beim Eintippen nie vorausgewählt, das wirkt wie ein Hinweis.
+- „Verstehen“ beginnt bei Themen mit mehreren Verfahren mit „Wann brauchst du das?“ (`wann` in `LEI`, bisher Trigonometrie). Der erste Schritt im Kasten hilft schon beim Entscheiden.
+- pq-Formel beim Einsetzen: Vor der Wurzel steht −p/2, unter der Wurzel p/2, also −3 ± √(3² − 5).
+- **KI-Schüler:** Auf Pauls Wunsch probieren Subagenten in Rollen (Klasse, Gerät, Ziel) die Website im Browser aus, ohne den Code zu kennen, jeder unter eigener Adresse (`http://<name>.localhost:8080/`), damit ihre Speicher getrennt sind. Ihre Hinweise immer selbst nachstellen, bevor etwas geändert wird. Pauls Regeln gehen vor. Echte Schülerinnen und Schüler ersetzt das nicht.
 
 ## Drei Reiter (Paul, 25.12.2026)
 

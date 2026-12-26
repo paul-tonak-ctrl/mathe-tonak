@@ -14,7 +14,11 @@ function oben() {
   ['wFoto', 'wText', 'wListe'].forEach((w, i) => { $(w).hidden = i !== weg; });
   $('fAn').hidden = !KI; $('fAus').hidden = KI;
   if (weg === 2) auswahl($('wListe'), i => gewaehlt().has(i), (i, an) => { selbst(i, an); });
+  mitZeig();
 }
+/* Die Liste ist lang: Der Knopf bleibt beim Scrollen unten stehen */
+function mitZeig() { const n = alleAn().length; $('mit').hidden = weg !== 2 || !n; $('bMit').textContent = `Weiter mit ${n} ${n === 1 ? 'Aufgabentyp' : 'Aufgabentypen'}`; }
+$('bMit').onclick = () => { $('erg').scrollIntoView({ block: 'start' }); $('hErg').focus({ preventScroll: true }); };
 const BSP = '1. Berechne die Nullstellen mit der pq-Formel.\na) f(x) = x² − 4x + 3\nb) f(x) = 2x² + 4x − 16\n2. Gib den Scheitelpunkt an.\nf(x) = 2(x − 1)² + 5\n3. Berechne die Schnittpunkte der Parabel f(x) = x² − 2 mit der Geraden g(x) = x + 4.\n4. Berechne das Volumen des Zylinders.';
 $('bZuText').onclick = () => { weg = 1; oben(); $('tText').focus(); };
 $('bBsp').onclick = () => { if ($('tText').value.trim() && $('tText').value !== BSP) { sag('Leere zuerst das Textfeld, dann kannst du das Beispiel ansehen.'); return; } $('tText').value = BSP; const i = KL.findIndex(k => String(k.k) === '9'); if (i >= 0) { ki = i; oben(); } lies(); };
@@ -28,7 +32,7 @@ function lies() {
 /* ---- Liste aller Aufgabentypen: für den Weg „Aus der Liste wählen“ und zum Verbessern ---- */
 function auswahl(box, an, setze) {
   const k = +String(klasse()).split('-').pop(), S = String(klasse());
-  box.innerHTML = '<input type="search" placeholder="Suchen, z. B. Nullstellen" aria-label="Aufgabentyp suchen"><div></div>';
+  box.innerHTML = '<input type="search" placeholder="Suchen, z. B. Parabel" aria-label="Aufgabentyp suchen"><div></div>';
   const f = box.firstChild, aus = box.lastChild;
   // eigene Klasse zuerst, dann die Klassen davor
   const TH = H.map((t, n) => ({ t, n })).filter(x => (x.t.ab || +String(x.t.klasse).split('-')[0]) <= k).sort((a, b) => (String(b.t.klasse) === S) - (String(a.t.klasse) === S) || parseInt(b.t.klasse) - parseInt(a.t.klasse));
@@ -37,7 +41,7 @@ function auswahl(box, an, setze) {
     const q = f.value.trim().toLowerCase();
     if (!q) {
       aus.innerHTML = TH.map(x => { const L = T.map((_, i) => i).filter(i => T[i].t === x.n && !T[i].w), K = L.filter(i => !T[i].z), Z = L.filter(i => T[i].z);
-        return `<details><summary>${esc(x.t.titel)} <small>${klTitel(x.t)}</small></summary><div class="in">${K.map(zeile).join('')}${Z.length && K.length ? '<p class="wt">Weitere Aufgaben</p>' : ''}${Z.map(zeile).join('')}</div></details>`; }).join('');
+        return `<details><summary>${esc(x.t.titel)} <small>${klTitel(x.t)}</small></summary><div class="in">${K.map(zeile).join('')}${Z.length && K.length ? `<details${Z.some(an) ? ' open' : ''}><summary class="wt">Weitere Aufgaben (${Z.length})</summary>${Z.map(zeile).join('')}</details>` : Z.map(zeile).join('')}</div></details>`; }).join('');
       return;
     }
     const da = new Set(TH.map(x => x.n)), l = T.map((_, i) => i).filter(i => da.has(T[i].t) && !T[i].w && q.split(/\s+/).every(w => (T[i].name + ' ' + H[T[i].t].titel).toLowerCase().includes(w))).slice(0, 24);
@@ -62,6 +66,7 @@ function ergebnis(l) {
 }
 const zeileE = (n, i, an) => `<label class="w"><input type="checkbox" data-a="${n}" data-i="${i}" ${an ? 'checked' : ''}><span>${esc(T[i].name)}<small>${esc(H[T[i].t].titel)}, ${klTitel(H[T[i].t])}</small></span></label>`;
 function zeigErg() {
+  mitZeig();
   $('erg').hidden = !E.length; if (!E.length) return;
   const offen = E.filter(a => a.typen.length && !a.typen.some(t => t.an)).length, nix = E.filter(a => !a.typen.length).length;
   $('ergT').textContent = E.every(a => a.selbst) ? 'Diese Aufgabentypen hast du ausgewählt.' : 'Die Erkennung kann sich irren. Vergleiche mit deinem Blatt und entferne, was nicht passt.' + (offen ? ` Bei ${offen === 1 ? 'einer Aufgabe' : offen + ' Aufgaben'} musst du selbst wählen.` : '') + (nix ? ` ${nix === 1 ? 'Eine Aufgabe' : nix + ' Aufgaben'} konnte${nix === 1 ? '' : 'n'} nicht zugeordnet werden.` : '');
