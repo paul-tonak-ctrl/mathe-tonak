@@ -428,7 +428,8 @@ return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
 /* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
-   Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht], der neueste steht vorne.
+   Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht, Tag], der neueste steht vorne.
+   Tag: wann markiert wurde, als Nummer des Kalendertags ohne Uhrzeit, für „Heute üben“ (shared/heute.js). Einträge von vor dem 26.12.2026 haben keinen.
 
    MTM.init({ key,                           // Name im localStorage
      gueltig(typ, d),                        // gibt es diesen Aufgabentyp noch?
@@ -451,11 +452,13 @@ function lese(text, gueltig) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = {};
   return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && [0, 1, 2].includes(x[1]) && [0, 1, 2].includes(x[2]) && gueltig(x[0], x[1]) &&
-    !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, 3));
+    !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, Number.isInteger(x[3]) ? 4 : 3));
 }
 const stand = (l, typ, d) => { const x = l.find(x => x[0] === typ && x[1] === d); return x ? x[2] : null; };
+/* Kalendertag auf diesem Gerät als fortlaufende Nummer */
+const heute = (t = new Date()) => Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5);
 /* gut = null nimmt die Markierung weg */
-const setze = (l, typ, d, gut) => (gut === null ? [] : [[typ, d, gut]]).concat(l.filter(x => x[0] !== typ || x[1] !== d));
+const setze = (l, typ, d, gut, tag = heute()) => (gut === null ? [] : [[typ, d, gut, tag]]).concat(l.filter(x => x[0] !== typ || x[1] !== d));
 /* Testergebnis: Eine falsche Aufgabe reicht für „noch üben“, auch wenn eine andere desselben Typs richtig war.
    „Hatten wir noch nicht“ bleibt stehen, wenn die Aufgabe falsch oder leer ist. */
 function eintragen(l, E) {
@@ -530,7 +533,7 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
@@ -570,15 +573,19 @@ if (typeof module !== 'undefined') module.exports = MTL;
    Mit der Zufallszahl bleibt es dieselbe Aufgabe, wenn das Handy die Seite neu lädt, während jemand auf Papier rechnet. */
 var MTHT = (function () {
 'use strict';
-const ANZ = 3, key = x => x.t + '.' + x.typ + '.' + x.d;
-/* A: je Thema die Einträge [{ t, typ, d, w }], der neueste vorne. Zuerst eine Aufgabe zum Wiederholen (w 1), dann zwei zum Üben (w 0).
-   Am längsten nicht markiert kommt zuerst dran: Jede Antwort schiebt den Eintrag nach vorne, so wechseln sich alle ab. ohne: die letzte Runde, sie kommt nur noch einmal dran, wenn sonst nichts da ist */
-function waehle(A, ohne = [], zufall = Math.random) {
+const ANZ = 3, PAUSE = 7, key = x => x.t + '.' + x.typ + '.' + x.d;
+/* „Kann ich“ kommt erst PAUSE Tage nach der Markierung wieder. Ohne Tag oder mit einem Tag in der Zukunft (Uhr verstellt) ist der Eintrag gleich dran */
+const wartet = (x, heute) => x.w === 1 && x.tag <= heute && x.tag > heute - PAUSE;
+/* Tag, an dem die nächste Wiederholung dran ist, null = es wartet keine */
+const naechste = (A, heute) => { const l = A.flat().filter(x => wartet(x, heute)).map(x => x.tag + PAUSE); return l.length ? Math.min(...l) : null; };
+/* A: je Thema die Einträge [{ t, typ, d, w, tag }], der neueste vorne. Zuerst eine Aufgabe zum Wiederholen (w 1), dann zwei zum Üben (w 0).
+   Am längsten nicht markiert kommt zuerst dran. ohne: die letzte Runde, sie kommt nur noch einmal dran, wenn sonst nichts da ist */
+function waehle(A, heute, ohne = [], zufall = Math.random) {
   const O = new Set(ohne.map(key)), alt = x => O.has(key(x));
-  const reihe = w => A.flatMap(l => l.filter(x => x.w === w).reverse().map((x, i) => ({ x, i, r: zufall() }))).sort((a, b) => alt(a.x) - alt(b.x) || a.i - b.i || a.r - b.r).map(a => a.x);
-  const U = reihe(0), K = reihe(1), P = [...K.filter(x => !alt(x)).slice(0, 1), ...U.slice(0, ANZ - 1)];
+  const reihe = w => A.flatMap(l => l.filter(x => x.w === w && !wartet(x, heute)).reverse().map((x, i) => ({ x, i, r: zufall() }))).sort((a, b) => alt(a.x) - alt(b.x) || (a.x.tag || 0) - (b.x.tag || 0) || a.i - b.i || a.r - b.r).map(a => a.x);
+  const U = reihe(0), K = reihe(1), P = [...K.slice(0, 1), ...U.slice(0, ANZ - 1)];
   P.push(...[...U, ...K].filter(x => !P.includes(x)).slice(0, ANZ - P.length));
-  for (let i = 0; P.length && P.length < ANZ; i++) P.push(P[i]);                       // kurze Liste: derselbe Aufgabentyp mit neuen Zahlen
+  for (let i = 0; U.length && P.length < ANZ; i++) P.push(U[i % U.length]);              // kurze Liste: derselbe Aufgabentyp mit neuen Zahlen. Was schon klappt, kommt nur einmal
   return P.map(({ t, typ, d }) => ({ t, typ, d, z: Math.floor(zufall() * 1e6) }));
 }
 /* { P, e } oder null, wenn die Adresse keine Runde enthält */
@@ -587,7 +594,7 @@ function lese(suche) {
   return P.every(Boolean) && P.length <= ANZ && /^[01]*$/.test(e) && e.length <= P.length ? { P: P.map(m => ({ t: +m[1], typ: m[2], d: +m[3], z: +m[4] })), e } : null;
 }
 const adresse = (base, P, e) => (e.length < P.length ? MTC.themaUrl(base, MTC.thema(P[e.length].t)) : base + 'mein-bereich/') + '?heute=' + P.map(x => key(x) + '.' + x.z).join('-') + '&e=' + e;
-return { ANZ, waehle, lese, adresse };
+return { ANZ, PAUSE, naechste, waehle, lese, adresse };
 })();
 if (typeof module !== 'undefined') module.exports = MTHT;
 /* mathe-tonak · Aufgabentypen auf einem Arbeitsblatt erkennen (MTX). Läuft ganz auf dem Gerät, nichts wird verschickt. Browser und Node.
@@ -858,8 +865,8 @@ const NACH = {};                                          // falls das Gerät ni
 const lesen = th => MTM.lese(th.merk in NACH ? NACH[th.merk] : holen(th.merk), () => true);
 const schreiben = (th, l) => { const s = JSON.stringify(l); try { if (l.length) localStorage.setItem(th.merk, s); else localStorage.removeItem(th.merk); delete NACH[th.merk]; } catch (e) { NACH[th.merk] = s; } };
 const nrVon = new Map(T.map((t, i) => [t.t + ' ' + t.id, i]));
-/* Einträge eines Themas (n = Stelle in H), die es noch gibt: i Aufgabentyp, d Stufe, w Antwort */
-const gemerkt = (th, n) => lesen(th).map(x => ({ i: nrVon.get(n + ' ' + x[0]), d: x[1], w: x[2] })).filter(x => x.i !== undefined && T[x.i].n[x.d] !== null);
+/* Einträge eines Themas (n = Stelle in H), die es noch gibt: i Aufgabentyp, d Stufe, w Antwort, tag */
+const gemerkt = (th, n) => lesen(th).map(x => ({ i: nrVon.get(n + ' ' + x[0]), d: x[1], w: x[2], tag: x[3] })).filter(x => x.i !== undefined && T[x.i].n[x.d] !== null);
 const stufeOk = (i, d) => T[i].n[d] !== null ? d : T[i].n.findIndex(n => n !== null);
 const klTitel = th => 'Klasse ' + String(th.klasse).replace('-', '/');
 /* In der privaten Fassung führen die Links zur Website, noch nicht veröffentlichte Themen zur Vorschau auf dem Rechner */
@@ -902,13 +909,15 @@ let leeren = false;
 let runde = MTHT.lese(location.search); if (runde && runde.e.length < runde.P.length) runde = null;
 if (/[?&]heute=/.test(location.search)) history.replaceState(null, '', location.pathname);
 function zeigHeute() {
-  const A = H.map((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w }))), n = A.flat().filter(x => x.w < 2).length;
+  const A = H.map((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w, tag: x.tag }))), L = A.flat(), tag = MTM.heute(), waehle = () => MTHT.waehle(A, tag, runde ? runde.P : []), n = waehle().length, dann = MTHT.naechste(A, tag);
+  const datum = t => { const d = new Date(t * 864e5); return d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.'; };
   const ergebnis = () => '<ul>' + runde.P.map((x, k) => { const t = H.findIndex(th => th.id === x.t), i = nrVon.get(t + ' ' + x.typ); if (i === undefined) return ''; return `<li><span>${esc(T[i].name)}<small>${esc(H[t].titel)}, ${MTX.NAMEN[x.d]}</small></span>${runde.e[k] === '1' ? '<b>Kann ich</b>' : verweis([i], x.d, 'Übungsblatt öffnen')}</li>`; }).join('') + '</ul>';
   $('hH').textContent = runde ? 'Geschafft für heute' : 'Heute üben, 10 Minuten';
-  $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was noch nicht geklappt hat, kommt in einer der nächsten Runden wieder dran.</p>'
-    : n ? `<p>Drei Aufgaben aus deiner Liste, eine nach der anderen. Du löst sie auf Papier und vergleichst danach mit der Lösung.${A.flat().some(x => x.w === 1) ? ' Was du schon kannst, kommt ab und zu zur Wiederholung dran.' : ''}</p>`
+  $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was geklappt hat, kommt in einer Woche zur Wiederholung dran, alles andere schon in einer der nächsten Runden.</p>'
+    : n ? `<p>${L.some(x => x.w === 0) ? 'Drei Aufgaben aus deiner Liste, eine nach der anderen.' : (n === 1 ? 'Eine Aufgabe' : n === 2 ? 'Zwei Aufgaben' : 'Drei Aufgaben') + ' zur Wiederholung: Klappt es noch?'} Löse auf Papier und vergleiche danach mit der Lösung.${L.some(x => x.w === 1) ? ' Was du schon kannst, kommt nach einer Woche noch einmal dran.' : ''}</p>`
+    : dann !== null ? `<p>Für heute ist alles erledigt. Die nächste Wiederholung kommt am ${datum(dann)}</p>`
     : '<p class="leer">Sobald in deiner Liste etwas steht, bekommst du hier jeden Tag drei passende Aufgaben.</p>') + (n ? `<button type="button" class="btn${runde ? ' o' : ''}">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>` : '');
-  const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('../', MTHT.waehle(A, runde ? runde.P : []), ''); };
+  const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('../', waehle(), ''); };
 }
 function zeigZuletzt() {
   const mit = l => l.map(x => ({ x, t: MTC.thema(parseInt(x[0])) })).filter(e => e.t && e.t.fertig), F = mit(MTL.favoriten()), L = mit(MTL.alle()).filter(e => !F.some(f => f.x[0] === e.x[0]));

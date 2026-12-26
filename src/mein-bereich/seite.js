@@ -4,13 +4,15 @@ let leeren = false;
 let runde = MTHT.lese(location.search); if (runde && runde.e.length < runde.P.length) runde = null;
 if (/[?&]heute=/.test(location.search)) history.replaceState(null, '', location.pathname);
 function zeigHeute() {
-  const A = H.map((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w }))), n = A.flat().filter(x => x.w < 2).length;
+  const A = H.map((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w, tag: x.tag }))), L = A.flat(), tag = MTM.heute(), waehle = () => MTHT.waehle(A, tag, runde ? runde.P : []), n = waehle().length, dann = MTHT.naechste(A, tag);
+  const datum = t => { const d = new Date(t * 864e5); return d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.'; };
   const ergebnis = () => '<ul>' + runde.P.map((x, k) => { const t = H.findIndex(th => th.id === x.t), i = nrVon.get(t + ' ' + x.typ); if (i === undefined) return ''; return `<li><span>${esc(T[i].name)}<small>${esc(H[t].titel)}, ${MTX.NAMEN[x.d]}</small></span>${runde.e[k] === '1' ? '<b>Kann ich</b>' : verweis([i], x.d, 'Übungsblatt öffnen')}</li>`; }).join('') + '</ul>';
   $('hH').textContent = runde ? 'Geschafft für heute' : 'Heute üben, 10 Minuten';
-  $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was noch nicht geklappt hat, kommt in einer der nächsten Runden wieder dran.</p>'
-    : n ? `<p>Drei Aufgaben aus deiner Liste, eine nach der anderen. Du löst sie auf Papier und vergleichst danach mit der Lösung.${A.flat().some(x => x.w === 1) ? ' Was du schon kannst, kommt ab und zu zur Wiederholung dran.' : ''}</p>`
+  $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was geklappt hat, kommt in einer Woche zur Wiederholung dran, alles andere schon in einer der nächsten Runden.</p>'
+    : n ? `<p>${L.some(x => x.w === 0) ? 'Drei Aufgaben aus deiner Liste, eine nach der anderen.' : (n === 1 ? 'Eine Aufgabe' : n === 2 ? 'Zwei Aufgaben' : 'Drei Aufgaben') + ' zur Wiederholung: Klappt es noch?'} Löse auf Papier und vergleiche danach mit der Lösung.${L.some(x => x.w === 1) ? ' Was du schon kannst, kommt nach einer Woche noch einmal dran.' : ''}</p>`
+    : dann !== null ? `<p>Für heute ist alles erledigt. Die nächste Wiederholung kommt am ${datum(dann)}</p>`
     : '<p class="leer">Sobald in deiner Liste etwas steht, bekommst du hier jeden Tag drei passende Aufgaben.</p>') + (n ? `<button type="button" class="btn${runde ? ' o' : ''}">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>` : '');
-  const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('%BASE%', MTHT.waehle(A, runde ? runde.P : []), ''); };
+  const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('%BASE%', waehle(), ''); };
 }
 function zeigZuletzt() {
   const mit = l => l.map(x => ({ x, t: MTC.thema(parseInt(x[0])) })).filter(e => e.t && e.t.fertig), F = mit(MTL.favoriten()), L = mit(MTL.alle()).filter(e => !F.some(f => f.x[0] === e.x[0]));

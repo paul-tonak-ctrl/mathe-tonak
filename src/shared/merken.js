@@ -1,5 +1,6 @@
 /* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
-   Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht], der neueste steht vorne.
+   Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht, Tag], der neueste steht vorne.
+   Tag: wann markiert wurde, als Nummer des Kalendertags ohne Uhrzeit, für „Heute üben“ (shared/heute.js). Einträge von vor dem 26.12.2026 haben keinen.
 
    MTM.init({ key,                           // Name im localStorage
      gueltig(typ, d),                        // gibt es diesen Aufgabentyp noch?
@@ -22,11 +23,13 @@ function lese(text, gueltig) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = {};
   return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && [0, 1, 2].includes(x[1]) && [0, 1, 2].includes(x[2]) && gueltig(x[0], x[1]) &&
-    !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, 3));
+    !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, Number.isInteger(x[3]) ? 4 : 3));
 }
 const stand = (l, typ, d) => { const x = l.find(x => x[0] === typ && x[1] === d); return x ? x[2] : null; };
+/* Kalendertag auf diesem Gerät als fortlaufende Nummer */
+const heute = (t = new Date()) => Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5);
 /* gut = null nimmt die Markierung weg */
-const setze = (l, typ, d, gut) => (gut === null ? [] : [[typ, d, gut]]).concat(l.filter(x => x[0] !== typ || x[1] !== d));
+const setze = (l, typ, d, gut, tag = heute()) => (gut === null ? [] : [[typ, d, gut, tag]]).concat(l.filter(x => x[0] !== typ || x[1] !== d));
 /* Testergebnis: Eine falsche Aufgabe reicht für „noch üben“, auch wenn eine andere desselben Typs richtig war.
    „Hatten wir noch nicht“ bleibt stehen, wenn die Aufgabe falsch oder leer ist. */
 function eintragen(l, E) {
@@ -101,6 +104,6 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
