@@ -1,8 +1,9 @@
-/* Hinweise „Genau ansehen“ im Prüfbereich: Jeder Typ und jede Stufe muss es geben, sonst sähe Paul den Hinweis nie. */
+/* Fragen unter „Entscheiden“ im Prüfbereich: Jeder Typ und jede Stufe muss es geben, höchstens drei Fragen je Thema. */
 const assert=require('assert');
 module.exports=()=>{
   const {HINSEHEN}=require('../../src/vorschau/pruefen/vorpruefung.js');let count=0;
   for(const [slug,typen] of Object.entries(HINSEHEN)){
+    assert(Object.keys(typen).length<=3,slug+': mehr als drei Fragen');
     const MT=require('../../src/themen/'+slug+'/gen.js');
     for(const [id,[stufen,satz]] of Object.entries(typen)){
       const t=MT.types.find(t=>t.id===id);count++;
