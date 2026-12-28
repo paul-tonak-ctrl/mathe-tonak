@@ -54,5 +54,7 @@ module.exports = () => {
 
   /* Die Website schickt nichts weg, die private Fassung ist nicht im Git */
   const S = ['klassenarbeit/scan.js', 'mein-bereich/gemeinsam.js', 'mein-bereich/liste.js', 'mein-bereich/seite.js', 'shared/suche.js', 'shared/zuletzt.js', 'shared/themenseite.js'].map(f => fs.readFileSync(path.join(__dirname, '../../src', f), 'utf8')).join('\n'); ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(S), 'Mein Bereich darf nichts verschicken');
+  { const alle = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? alle(path.join(d, e.name)) : [path.join(d, e.name)]), wer = alle(path.join(__dirname, '../../src')).filter(f => /\.(js|html)$/.test(f) && !/[\\/]vorschau[\\/]/.test(f) && /supabase\.co|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/.test(fs.readFileSync(f, 'utf8'))).map(f => path.basename(f)).sort(); gleich(wer.filter(f => !['konto.js', 'lokal.js', 'sheet.js'].includes(f)), [], 'Nur shared/konto.js darf etwas verschicken');   // lokal.js kommt nie auf die Website, sheet.js holt nur eigene Schriften
+    ok(!/sb_secret_|sk-or-/.test(alle(path.join(__dirname, '../../src')).filter(f => /\.(js|html)$/.test(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n')), 'geheimer Key in src/'); }
   return { name: 'Mein Bereich', count, bad };
 };

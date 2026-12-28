@@ -158,6 +158,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .foot{color:var(--mut);font-size:14px;margin-top:26px}
 @media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
 .heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+/* Konto */
+#konto{margin-top:20px}#kontoA{max-width:560px}#kontoA form{display:grid;gap:6px;margin-top:12px}#kontoA form>input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}#kontoA form>input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}#kontoA .btn{margin-top:10px;justify-self:start}.lead a{color:light-dark(var(--ak),#a9c9f2)}
 .schmal{max-width:780px}
 .kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
 @media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
@@ -186,21 +188,34 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
   <section class="kt" id="datenschutz" aria-labelledby="i2">
     <h2 id="i2">Datenschutz in Kürze</h2>
-    <p>Du brauchst kein Konto. Es gibt keine Werbung und keine Auswertung deines Verhaltens. Was du markierst, bleibt auf deinem Gerät. Verantwortlich ist Paul Tonak, die Kontaktdaten stehen oben im Impressum.</p>
+    <p>Du brauchst kein Konto. Es gibt keine Werbung und keine Auswertung deines Verhaltens. Ohne Konto bleibt auf deinem Gerät, was du markierst. Verantwortlich ist Paul Tonak, die Kontaktdaten stehen oben im Impressum.</p>
   </section>
 
   <section class="kt" aria-labelledby="i3">
     <h2 id="i3">Aufruf der Website</h2>
     <p>Die Website liegt bei GitHub Pages, einem Dienst der GitHub, Inc. in den USA. Beim Aufruf verarbeitet GitHub technisch notwendige Daten, darunter deine IP-Adresse, und kann sie aus Sicherheitsgründen speichern. Das kann auch in den USA geschehen. Paul Tonak bekommt diese Daten nicht zu sehen.</p>
     <p>Ohne diese Daten lässt sich die Seite nicht ausliefern. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren und erreichbaren Website (Art. 6 Abs. 1 Buchstabe f DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">Datenschutzerklärung von GitHub</a>.</p>
-    <p>Schriften und Programme kommen von derselben Adresse wie die Website. Andere Anbieter werden beim Aufruf nicht angefragt.</p>
+    <p>Schriften und Programme kommen von derselben Adresse wie die Website. Andere Anbieter werden nur angefragt, wenn du dich mit einem Konto anmeldest.</p>
   </section>
 
   <section class="kt" aria-labelledby="i4">
     <h2 id="i4">Was dein Gerät sich merkt</h2>
-    <p>Der Browser speichert auf deinem Gerät deine Einstellungen, die gewählte Klasse, deine Markierungen mit dem Tag, deine Favoriten und die zuletzt geöffneten Blätter. Das ist nötig, damit diese Funktionen arbeiten (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies werden nicht gesetzt, und nichts davon wird verschickt.</p>
+    <p>Der Browser speichert auf deinem Gerät deine Einstellungen, die gewählte Klasse, deine Markierungen mit dem Tag, deine Favoriten und die zuletzt geöffneten Blätter. Das ist nötig, damit diese Funktionen arbeiten (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies werden nicht gesetzt. Ohne Konto wird nichts davon verschickt.</p>
     <p>Markierungen und Blätter löschst du unter <a href="../mein-bereich/">Mein Bereich</a>. Alles zusammen löschst du in deinem Browser über „Websitedaten löschen“.</p>
     <p>Auch der Text, den du unter <a href="../klassenarbeit/">Klassenarbeit</a> einfügst, wird nur auf deinem Gerät ausgewertet.</p>
+  </section>
+
+  <section class="kt" id="konto" aria-labelledby="i7">
+    <h2 id="i7">Wenn du ein Konto hast</h2>
+    <p>Konten sind freiwillig und kostenlos. Du bekommst sie nur von Paul Tonak. Bist du angemeldet, werden gespeichert:</p>
+    <ul>
+      <li>dein Benutzername, der nichts über dich verrät, und dein Passwort in verschlüsselter Form</li>
+      <li>deine Markierungen mit dem Tag und deine Favoriten</li>
+      <li>wann du dich angemeldet hast und wann dein Stand zuletzt gespeichert wurde</li>
+    </ul>
+    <p>Die Daten liegen beim Anbieter Supabase auf einem Server in Zürich in der Schweiz. Für die Schweiz hat die EU-Kommission ein angemessenes Datenschutzniveau festgestellt. Supabase verarbeitet sie im Auftrag von Paul Tonak und dabei auch deine IP-Adresse. Supabase ist ein Unternehmen mit Sitz außerhalb der EU, ein Zugriff von dort lässt sich nicht ausschließen.</p>
+    <p>Welcher Benutzername zu wem gehört, weiß nur Paul Tonak. Er kann sehen, wann ein Konto zuletzt benutzt wurde.</p>
+    <p>Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO). Bist du jünger als 16, müssen deine Eltern zustimmen. Die Einwilligung könnt ihr jederzeit zurücknehmen, dann wird das Konto mit allen Daten gelöscht. Eine kurze Nachricht an die Adresse im Impressum reicht. Spätestens gelöscht wird das Konto, wenn der Test mit der Klasse endet.</p>
   </section>
 
   <section class="kt" aria-labelledby="i5">

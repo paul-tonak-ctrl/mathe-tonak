@@ -17,7 +17,7 @@ function zeigListe() {
   });
   if (kann.length) h += `<details class="fertig"${$('listeA').querySelector('.fertig[open]') ? ' open' : ''}><summary>Das kannst du schon (${kann.length})</summary><div class="th" style="border:0;margin:0;padding:0"><ul>${kann.map(x => `<li><span>${esc(T[x.i].name)}<small>${esc(H[T[x.i].t].titel)}, ${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="0" aria-label="Wieder üben: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Wieder üben</button></li>`).join('')}</ul></div></details>`;
   if (nie) h += `<p class="kl">Hattet ihr noch nicht: ${nie === 1 ? 'ein Aufgabentyp' : nie + ' Aufgabentypen'}.</p>`;
-  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">Nur auf diesem Gerät gespeichert${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
+  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">${MTM.wo()}${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
   $('listeA').innerHTML = h;
 }
 $('listeA').onclick = e => {

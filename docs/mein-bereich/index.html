@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mathe-tonak · Mein Bereich</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<meta name="description" content="Was übst du als Nächstes? Deine markierten Aufgabentypen, deine Favoriten und deine zuletzt geöffneten Übungsblätter. Ohne Anmeldung, nur auf deinem Gerät.">
+<meta name="description" content="Was übst du als Nächstes? Deine markierten Aufgabentypen, deine Favoriten und deine zuletzt geöffneten Übungsblätter. Geht ohne Anmeldung.">
 <style>
 /* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
 /* VOICE: ruhig, sachlich, wie ein gutes Schulheft – das Blatt ist der Star.
@@ -158,6 +158,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .foot{color:var(--mut);font-size:14px;margin-top:26px}
 @media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
 .heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+/* Konto */
+#konto{margin-top:20px}#kontoA{max-width:560px}#kontoA form{display:grid;gap:6px;margin-top:12px}#kontoA form>input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}#kontoA form>input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}#kontoA .btn{margin-top:10px;justify-self:start}.lead a{color:light-dark(var(--ak),#a9c9f2)}
 .schmal{max-width:780px}
 .kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
 @media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
@@ -175,7 +177,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 
 <main class="mb">
   <h1>Mein Bereich</h1>
-  <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast.</p>
+  <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast. Mit <a href="#konto">Konto</a> siehst du es auf allen Geräten.</p>
 
   <section class="kt heu" id="heute" aria-labelledby="hH"><h2 id="hH" tabindex="-1"></h2><div id="heuteA"></div></section>
 
@@ -184,13 +186,15 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
     <section class="kt" aria-labelledby="hZ" style="margin-top:0"><h2 id="hZ" tabindex="-1">Deine Blätter</h2><div id="zuA"></div></section>
   </div>
 
+  <section class="kt" id="konto" aria-labelledby="hKo"><h2 id="hKo" tabindex="-1">Dein Konto</h2><div id="kontoA"></div></section>
+
   <section class="kommt" aria-labelledby="hK">
     <h2 id="hK">Das kommt noch</h2>
     <ul class="bald">
       <li><h3>Fehlerheft <span>in Arbeit</span></h3><p>Du sammelst Aufgaben, die nicht geklappt haben, und rechnest sie später mit neuen Zahlen noch einmal.</p></li>
     </ul>
   </section>
-  <p class="foot">Alles hier steht nur auf diesem Gerät. Es gibt kein Konto, und nichts wird verschickt.</p>
+  <p class="foot">Ohne Anmeldung steht alles hier nur auf diesem Gerät, und nichts wird verschickt.</p>
 </main>
 
 <footer class="fuss" id="fuss"><a href="../">Alle Themen</a><a href="../animationen/">Animationen</a><a href="../eltern/">Für Eltern</a><a href="../impressum/">Impressum und Datenschutz</a></footer>
@@ -429,7 +433,7 @@ function insBild(el) {
 return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
-/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
+/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt im localStorage des Geräts. Dieser Baustein verschickt nichts, das macht nur shared/konto.js nach einer Anmeldung.
    Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht, Tag], der neueste steht vorne.
    Tag: wann markiert wurde, als Nummer des Kalendertags ohne Uhrzeit, für „Heute üben“ (shared/heute.js). Einträge von vor dem 26.12.2026 haben keinen.
 
@@ -456,6 +460,8 @@ function lese(text, gueltig) {
   return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && [0, 1, 2].includes(x[1]) && [0, 1, 2].includes(x[2]) && gueltig(x[0], x[1]) &&
     !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, Number.isInteger(x[3]) ? 4 : 3));
 }
+/* Mit Konto (shared/konto.js) liegt die Liste nicht nur hier */
+const wo = () => { try { if (JSON.parse(localStorage.getItem('mathe-tonak-konto')).rt) return 'In deinem Konto gespeichert'; } catch (e) {} return 'Nur auf diesem Gerät gespeichert'; };
 const stand = (l, typ, d) => { const x = l.find(x => x[0] === typ && x[1] === d); return x ? x[2] : null; };
 /* Kalendertag auf diesem Gerät als fortlaufende Nummer */
 const heute = (t = new Date()) => Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5);
@@ -519,7 +525,7 @@ function kasten() {
   const T = n => n + (n === 1 ? ' Thema' : ' Themen');
   if (k) neu('p', 'Das kannst du schon: ' + T(k) + '.');
   if (nie) neu('p', 'Hattet ihr noch nicht: ' + T(nie) + '.');
-  neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');
+  neu('p', wo() + '.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
 /* rechts in der Zeile mit „Aufgabe 1“. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
@@ -535,7 +541,7 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
@@ -568,6 +574,116 @@ function favorit(nr, titel, stufe, an) {
 return { KEY, FAV, MAX, MAXF, lese, setze, wann, alle, merke, leere, favoriten, istFavorit, favorit };
 })();
 if (typeof module !== 'undefined') module.exports = MTL;
+/* mathe-tonak · Freiwilliges Konto (MTKO). Braucht MTM (merken.js) und MTL (zuletzt.js).
+   Ohne Anmeldung wird nichts verschickt. Mit Anmeldung liegen Markierungen und Favoriten zusätzlich bei Supabase (Tabelle stand, supabase/schema.sql).
+   Konten legt Paul an (supabase/konten.mjs). Benutzername statt E-Mail: Supabase verlangt eine Adresse, deshalb steht intern eine erfundene dahinter.
+   KEY ist der öffentliche Schlüssel, er darf hier stehen. Den Zugriff regelt die Datenbank.
+
+   MTKO.start(danach)                 gleicht beim Laden und nach Klicks ab; danach() läuft, wenn von einem anderen Gerät etwas dazugekommen ist
+   MTKO.konto()                       { name, an } oder null, an = false: Anmeldung abgelaufen
+   MTKO.anmelden(name, passwort, uebernehmen), abmelden(trotzdem), abgleich()    werfen Error mit einem Satz für den Schüler */
+var MTKO = (function () {
+'use strict';
+const ADR = 'https://ymznuwfdcyqxlltfzqmo.supabase.co', KEY = 'sb_publishable_oy4ScyDLd2V8xWaQo09Jqw_LQ_B7fwQ', DOMAIN = 'konto.mathe-tonak.invalid';
+const SP = 'mathe-tonak-konto', MERK = /^mathe-tonak-[\w-]{1,40}-merkliste$/;
+const holen = () => { try { return JSON.parse(localStorage.getItem(SP)) || null; } catch (e) { return null; } };
+const sichern = k => localStorage.setItem(SP, JSON.stringify(k));
+
+/* ---- Stand: { merk: { Name der Merkliste: Einträge }, fav: Favoriten } ---- */
+function sauber(d) {
+  const merk = {}; d = d || {};
+  for (const n of Object.keys(d.merk || {})) if (MERK.test(n)) { const l = MTM.lese(JSON.stringify(d.merk[n]), typ => typ.length < 12); if (l.length) merk[n] = l; }
+  return { merk, fav: MTL.lese(JSON.stringify(d.fav || []), MTL.MAXF) };
+}
+function lokal() {
+  const merk = {};
+  for (let i = 0; i < localStorage.length; i++) { const n = localStorage.key(i); if (MERK.test(n)) try { merk[n] = JSON.parse(localStorage.getItem(n)); } catch (e) {} }
+  return sauber({ merk, fav: MTL.favoriten() });
+}
+function schreiben(d) {
+  for (const n of Object.keys(lokal().merk)) if (!d.merk[n]) localStorage.removeItem(n);
+  for (const n in d.merk) localStorage.setItem(n, JSON.stringify(d.merk[n]));
+  if (d.fav.length) localStorage.setItem(MTL.FAV, JSON.stringify(d.fav)); else localStorage.removeItem(MTL.FAV);
+}
+const flach = d => new Map([...Object.entries(d.merk).flatMap(([n, l]) => l.map(x => [JSON.stringify([n, x[0], x[1]]), x])), ...d.fav.map(x => [JSON.stringify([x[0]]), x])]);
+const gleich = (a, b) => { const A = flach(a), B = flach(b); return A.size === B.size && [...A].every(([k, x]) => JSON.stringify(x) === JSON.stringify(B.get(k))); };
+/* Was seit basis auf dieser Seite geändert oder gelöscht wurde, gilt. Alles andere kommt von der anderen Seite */
+function misch(basis, hier, dort) {
+  const B = flach(basis), H = flach(hier), D = flach(dort), merk = {}, fav = [];
+  for (const k of new Set([...H.keys(), ...D.keys()])) {
+    const x = JSON.stringify(H.get(k)) !== JSON.stringify(B.get(k)) ? H.get(k) : D.get(k), [n, typ] = JSON.parse(k);
+    if (x) (typ === undefined ? fav : merk[n] = merk[n] || []).push(x);
+  }
+  for (const n in merk) merk[n].sort((a, b) => (b[3] || 0) - (a[3] || 0));                 // das Neueste steht vorne
+  return { merk, fav: fav.sort((a, b) => b[3] - a[3]).slice(0, MTL.MAXF) };
+}
+
+/* ---- Anfragen ---- */
+const NETZ = 'Gerade gibt es keine Verbindung. Versuche es später noch einmal.', WEG = 'Deine Anmeldung ist abgelaufen. Melde dich noch einmal an.';
+async function ruf(weg, method, inhalt, at, mehr) {
+  let r; try { r = await fetch(ADR + weg, { method, headers: { apikey: KEY, 'Content-Type': 'application/json', ...(at ? { Authorization: 'Bearer ' + at } : {}), ...mehr }, body: inhalt && JSON.stringify(inhalt), signal: AbortSignal.timeout(15000) }); } catch (e) { throw Error(NETZ); }
+  return { ok: r.ok, status: r.status, j: await r.json().catch(() => null) };
+}
+const zugang = j => ({ at: j.access_token, rt: j.refresh_token, bis: Date.now() + j.expires_in * 1000 });
+async function token() {
+  const k = holen(); if (!k || !k.rt) throw Error(WEG);
+  if (k.bis > Date.now() + 60000) return k.at;
+  const r = await ruf('/auth/v1/token?grant_type=refresh_token', 'POST', { refresh_token: k.rt });
+  if (r.ok) { sichern({ ...k, ...zugang(r.j) }); return r.j.access_token; }
+  if (![400, 401, 403].includes(r.status)) throw Error(NETZ);
+  sichern({ ...k, at: '', rt: '' }); throw Error(WEG);
+}
+/* Nur ein Abgleich zur selben Zeit, auch über mehrere Tabs */
+const allein = f => typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request(SP, f) : f();
+async function gleicheAb() {
+  const at = await token();
+  for (let i = 0; i < 4; i++) {
+    const r = await ruf('/rest/v1/stand?select=daten,geaendert', 'GET', null, at); if (!r.ok) throw Error(NETZ);
+    const z = r.j[0], L = lokal(), dort = sauber(z && z.daten), M = misch(sauber(holen().basis), L, dort);
+    if (!z || !gleich(M, dort)) {
+      // gespeichert wird nur, wenn seit dem Lesen kein anderes Gerät schneller war
+      const s = await ruf('/rest/v1/stand?select=geaendert' + (z ? '&geaendert=eq.' + encodeURIComponent(z.geaendert) : ''), z ? 'PATCH' : 'POST', { daten: M, geaendert: new Date().toISOString() }, at, { Prefer: 'return=representation' });
+      if (s.status === 409 || s.ok && !s.j.length) continue;
+      if (!s.ok) throw Error(NETZ);
+    }
+    const jetzt = lokal(), neu = misch(L, jetzt, M), anders = !gleich(neu, jetzt);        // inzwischen Angeklicktes bleibt
+    if (anders) schreiben(neu); sichern({ ...holen(), basis: M });
+    return anders;
+  }
+  throw Error(NETZ);
+}
+const abgleich = () => allein(gleicheAb);
+/* Markierungen, Favoriten und zuletzt geöffnete Blätter von diesem Gerät nehmen: Der Nächste am selben Computer darf sie nicht bekommen */
+const leeren = () => { schreiben({ merk: {}, fav: [] }); MTL.leere(); localStorage.removeItem(SP); };
+const anmelden = (name, passwort, uebernehmen) => allein(async () => {
+  name = name.trim().toLowerCase(); const FALSCH = 'Benutzername oder Passwort stimmt nicht.';
+  if (!/^[a-z0-9-]{3,30}$/.test(name) || !passwort) throw Error(FALSCH);
+  const r = await ruf('/auth/v1/token?grant_type=password', 'POST', { email: name + '@' + DOMAIN, password: passwort });
+  if (!r.ok) throw Error(r.status === 429 ? 'Das waren zu viele Versuche. Warte ein paar Minuten.' : r.status === 400 ? FALSCH : NETZ);
+  const alt = holen(), id = r.j.user.id;
+  if (alt ? alt.id !== id : !uebernehmen) leeren();
+  sichern({ id, name, basis: alt && alt.id === id ? alt.basis : null, ...zugang(r.j) });
+  try { await gleicheAb(); } catch (e) {}                                                  // angemeldet ist man trotzdem, der nächste Abgleich holt es nach
+});
+const abmelden = trotzdem => allein(async () => {
+  try { await gleicheAb(); } catch (e) { if (!trotzdem) throw e; }
+  const k = holen(); leeren();
+  if (k && k.at) try { await ruf('/auth/v1/logout?scope=local', 'POST', null, k.at); } catch (e) {}
+});
+
+const konto = () => { const k = holen(); return k && { name: k.name, an: !!k.rt }; };
+const leer = () => !flach(lokal()).size;
+function start(danach) {
+  let uhr, zuletzt = 0;
+  const los = () => { const k = holen(); if (!k || !k.rt) return; zuletzt = Date.now(); abgleich().then(anders => { if (anders) danach(); }).catch(() => {}); };
+  const offen = () => { const k = holen(); return k && k.rt && !gleich(lokal(), sauber(k.basis)); };
+  document.addEventListener('click', () => { clearTimeout(uhr); uhr = setTimeout(() => { if (offen()) los(); }, 1500); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden ? offen() : Date.now() - zuletzt > 60000) los(); });
+  los();
+}
+return { SP, DOMAIN, sauber, lokal, misch, gleich, konto, leer, start, anmelden, abmelden, abgleich };
+})();
+if (typeof module !== 'undefined') module.exports = MTKO;
 /* mathe-tonak · „Heute üben, 10 Minuten“ (MTHT): drei Aufgaben aus der Merkliste, auch aus verschiedenen Themen.
    „Mein Bereich“ stellt die Runde zusammen, jede Aufgabe steht auf der Seite ihres Themas (shared/themenseite.js), am Ende geht es zurück zu „Mein Bereich“.
    Die Runde steht nur in der Adresse, gespeichert wird nichts außer den Antworten in der Merkliste:
@@ -893,7 +1009,7 @@ function zeigListe() {
   });
   if (kann.length) h += `<details class="fertig"${$('listeA').querySelector('.fertig[open]') ? ' open' : ''}><summary>Das kannst du schon (${kann.length})</summary><div class="th" style="border:0;margin:0;padding:0"><ul>${kann.map(x => `<li><span>${esc(T[x.i].name)}<small>${esc(H[T[x.i].t].titel)}, ${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="0" aria-label="Wieder üben: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Wieder üben</button></li>`).join('')}</ul></div></details>`;
   if (nie) h += `<p class="kl">Hattet ihr noch nicht: ${nie === 1 ? 'ein Aufgabentyp' : nie + ' Aufgabentypen'}.</p>`;
-  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">Nur auf diesem Gerät gespeichert${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
+  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">${MTM.wo()}${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
   $('listeA').innerHTML = h;
 }
 $('listeA').onclick = e => {
@@ -940,6 +1056,33 @@ const wann = z => MTL.wann(z, Date.now());
 zeigListe(); zeigHeute(); zeigZuletzt(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
 $('listeA').addEventListener('click', zeigHeute); addEventListener('storage', zeigHeute);
 addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigHeute(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben
+/* „Dein Konto“ auf „Mein Bereich“: anmelden, abmelden (shared/konto.js). Braucht zeigListe, zeigHeute, zeigZuletzt */
+let trotzdem = false;
+const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); };
+function zeigKonto(satz = '') {
+  const k = MTKO.konto(), an = k && k.an;
+  $('kontoA').innerHTML = (an
+    ? `<p>Du bist als <b>${esc(k.name)}</b> angemeldet. Deine Markierungen und Favoriten siehst du auf jedem Gerät, auf dem du dich anmeldest.</p><p class="kl">An einem fremden Computer meldest du dich am Ende ab. Dann verschwinden sie von diesem Gerät und bleiben in deinem Konto.</p>`
+    : `${k ? `<p>Die Anmeldung von <b>${esc(k.name)}</b> ist abgelaufen. Melde dich noch einmal an.</p>` : '<p>Du hast Zugangsdaten bekommen? Dann siehst du deine Markierungen und Favoriten auf jedem Gerät. Alle Übungsblätter gehen auch ohne Konto.</p>'}
+      <form id="fKonto"><label for="kN">Benutzername</label><input id="kN" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${k ? esc(k.name) : ''}">
+      <label for="kP">Passwort</label><input id="kP" name="password" type="password" autocomplete="current-password" required>
+      ${k || MTKO.leer() ? '' : '<label class="w"><input type="checkbox" id="kU" checked><span>Markierungen von diesem Gerät in mein Konto übernehmen<small>Nimm das Häkchen weg, wenn sie nicht von dir sind. Dann werden sie hier gelöscht.</small></span></label>'}
+      <button class="btn">Anmelden</button></form>`) +
+    `<p class="msg" role="status">${esc(satz)}</p>` + (k ? `<button type="button" class="lk" id="bAb">${trotzdem ? 'Trotzdem abmelden' : an ? 'Abmelden' : 'Konto von diesem Gerät entfernen'}</button>` : '');
+  const f = $('fKonto'), b = $('bAb'), sag = s => { $('kontoA').querySelector('.msg').textContent = s; };
+  if (f) f.onsubmit = async e => {
+    e.preventDefault(); const knopf = f.querySelector('button'); knopf.disabled = true; sag('Du wirst angemeldet.');
+    try { await MTKO.anmelden($('kN').value, $('kP').value, !$('kU') || $('kU').checked); trotzdem = false; alles(); zeigKonto('Angemeldet.'); $('hKo').focus(); }
+    catch (x) { knopf.disabled = false; sag(x.message); $('kP').focus(); }
+  };
+  if (b) b.onclick = async () => {
+    b.disabled = true;
+    try { await MTKO.abmelden(trotzdem); trotzdem = false; alles(); zeigKonto('Abgemeldet. Auf diesem Gerät steht nichts mehr von dir.'); }
+    catch (x) { trotzdem = true; zeigKonto(x.message + ' Was du zuletzt markiert hast, ist vielleicht noch nicht in deinem Konto und ginge verloren.'); }
+    $('hKo').focus();
+  };
+}
+zeigKonto(); MTKO.start(alles);
 MTC.themeCtl();
 }
 </script>

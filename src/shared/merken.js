@@ -1,4 +1,4 @@
-/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
+/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt im localStorage des Geräts. Dieser Baustein verschickt nichts, das macht nur shared/konto.js nach einer Anmeldung.
    Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht, Tag], der neueste steht vorne.
    Tag: wann markiert wurde, als Nummer des Kalendertags ohne Uhrzeit, für „Heute üben“ (shared/heute.js). Einträge von vor dem 26.12.2026 haben keinen.
 
@@ -25,6 +25,8 @@ function lese(text, gueltig) {
   return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && [0, 1, 2].includes(x[1]) && [0, 1, 2].includes(x[2]) && gueltig(x[0], x[1]) &&
     !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, Number.isInteger(x[3]) ? 4 : 3));
 }
+/* Mit Konto (shared/konto.js) liegt die Liste nicht nur hier */
+const wo = () => { try { if (JSON.parse(localStorage.getItem('mathe-tonak-konto')).rt) return 'In deinem Konto gespeichert'; } catch (e) {} return 'Nur auf diesem Gerät gespeichert'; };
 const stand = (l, typ, d) => { const x = l.find(x => x[0] === typ && x[1] === d); return x ? x[2] : null; };
 /* Kalendertag auf diesem Gerät als fortlaufende Nummer */
 const heute = (t = new Date()) => Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5);
@@ -88,7 +90,7 @@ function kasten() {
   const T = n => n + (n === 1 ? ' Thema' : ' Themen');
   if (k) neu('p', 'Das kannst du schon: ' + T(k) + '.');
   if (nie) neu('p', 'Hattet ihr noch nicht: ' + T(nie) + '.');
-  neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');
+  neu('p', wo() + '.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
 /* rechts in der Zeile mit „Aufgabe 1“. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
@@ -104,6 +106,6 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;

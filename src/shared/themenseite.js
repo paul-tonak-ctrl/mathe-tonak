@@ -5,6 +5,7 @@
    4. ?heute=… zeigt eine Aufgabe der täglichen Runde (shared/heute.js), das Blatt dahinter zählt dann nicht als geöffnet.
    5. Fußzeile mit Mein Bereich und Für Eltern. */
 /*@include shared/zuletzt.js*/
+/*@include shared/konto.js*/
 /*@include shared/heute.js*/
 {
 /*@include shared/heute-aufgabe.js*/
@@ -27,6 +28,7 @@ $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=t
 $('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
 new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
 addEventListener('pageshow',zeigStern);
+MTKO.start(()=>{if(heute)return;MTM.neu();zeigStern()});
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}
 const fuss=document.createElement('footer');fuss.className='fuss';

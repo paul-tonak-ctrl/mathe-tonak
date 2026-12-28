@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mathe-tonak · Mein Bereich</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Was übst du als Nächstes? Deine markierten Aufgabentypen, deine Favoriten und deine zuletzt geöffneten Übungsblätter. Ohne Anmeldung, nur auf deinem Gerät.">
+<meta name="description" content="Was übst du als Nächstes? Deine markierten Aufgabentypen, deine Favoriten und deine zuletzt geöffneten Übungsblätter. Geht ohne Anmeldung.">
 <style>
 /*@include shared/ui.css*/
 /*@include shared/reiter.css*/
@@ -20,7 +20,7 @@
 
 <main class="mb">
   <h1>Mein Bereich</h1>
-  <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast.</p>
+  <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast. Mit <a href="#konto">Konto</a> siehst du es auf allen Geräten.</p>
 
   <section class="kt heu" id="heute" aria-labelledby="hH"><h2 id="hH" tabindex="-1"></h2><div id="heuteA"></div></section>
 
@@ -29,13 +29,15 @@
     <section class="kt" aria-labelledby="hZ" style="margin-top:0"><h2 id="hZ" tabindex="-1">Deine Blätter</h2><div id="zuA"></div></section>
   </div>
 
+  <section class="kt" id="konto" aria-labelledby="hKo"><h2 id="hKo" tabindex="-1">Dein Konto</h2><div id="kontoA"></div></section>
+
   <section class="kommt" aria-labelledby="hK">
     <h2 id="hK">Das kommt noch</h2>
     <ul class="bald">
       <li><h3>Fehlerheft <span>in Arbeit</span></h3><p>Du sammelst Aufgaben, die nicht geklappt haben, und rechnest sie später mit neuen Zahlen noch einmal.</p></li>
     </ul>
   </section>
-  <p class="foot">Alles hier steht nur auf diesem Gerät. Es gibt kein Konto, und nichts wird verschickt.</p>
+  <p class="foot">Ohne Anmeldung steht alles hier nur auf diesem Gerät, und nichts wird verschickt.</p>
 </main>
 
 <footer class="fuss" id="fuss"><a href="%START%">Alle Themen</a><a href="%BASE%animationen/">Animationen</a><a href="%BASE%eltern/">Für Eltern</a><a href="%BASE%impressum/">Impressum und Datenschutz</a></footer>
@@ -45,6 +47,7 @@
 /*@include shared/core.js*/
 /*@include shared/merken.js*/
 /*@include shared/zuletzt.js*/
+/*@include shared/konto.js*/
 /*@include shared/heute.js*/
 /*@include shared/scannen.js*/
 const VERZ=/*VERZEICHNIS*/;
@@ -54,6 +57,7 @@ const VERZ=/*VERZEICHNIS*/;
 /*@include mein-bereich/gemeinsam.js*/
 /*@include mein-bereich/liste.js*/
 /*@include mein-bereich/seite.js*/
+/*@include mein-bereich/konto.js*/
 MTC.themeCtl();
 }
 </script>

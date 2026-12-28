@@ -159,6 +159,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .foot{color:var(--mut);font-size:14px;margin-top:26px}
 @media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
 .heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+/* Konto */
+#konto{margin-top:20px}#kontoA{max-width:560px}#kontoA form{display:grid;gap:6px;margin-top:12px}#kontoA form>input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}#kontoA form>input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}#kontoA .btn{margin-top:10px;justify-self:start}.lead a{color:light-dark(var(--ak),#a9c9f2)}
 .schmal{max-width:780px}
 .kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
 @media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
@@ -477,7 +479,7 @@ function insBild(el) {
 return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
-/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt nur im localStorage des Geräts, nichts wird verschickt.
+/* mathe-tonak · Merkliste „Kann ich“ und „Noch üben“ (MTM). Liegt im localStorage des Geräts. Dieser Baustein verschickt nichts, das macht nur shared/konto.js nach einer Anmeldung.
    Aussehen in shared/merken.css. Ein Eintrag ist [Aufgabentyp, Schwierigkeit, 1 kann ich / 0 noch üben / 2 hatten wir noch nicht, Tag], der neueste steht vorne.
    Tag: wann markiert wurde, als Nummer des Kalendertags ohne Uhrzeit, für „Heute üben“ (shared/heute.js). Einträge von vor dem 26.12.2026 haben keinen.
 
@@ -504,6 +506,8 @@ function lese(text, gueltig) {
   return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && [0, 1, 2].includes(x[1]) && [0, 1, 2].includes(x[2]) && gueltig(x[0], x[1]) &&
     !da[x[0] + x[1]] && (da[x[0] + x[1]] = 1)).map(x => x.slice(0, Number.isInteger(x[3]) ? 4 : 3));
 }
+/* Mit Konto (shared/konto.js) liegt die Liste nicht nur hier */
+const wo = () => { try { if (JSON.parse(localStorage.getItem('mathe-tonak-konto')).rt) return 'In deinem Konto gespeichert'; } catch (e) {} return 'Nur auf diesem Gerät gespeichert'; };
 const stand = (l, typ, d) => { const x = l.find(x => x[0] === typ && x[1] === d); return x ? x[2] : null; };
 /* Kalendertag auf diesem Gerät als fortlaufende Nummer */
 const heute = (t = new Date()) => Math.round(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5);
@@ -567,7 +571,7 @@ function kasten() {
   const T = n => n + (n === 1 ? ' Thema' : ' Themen');
   if (k) neu('p', 'Das kannst du schon: ' + T(k) + '.');
   if (nie) neu('p', 'Hattet ihr noch nicht: ' + T(nie) + '.');
-  neu('p', 'Nur auf diesem Gerät gespeichert.', 'mk-n');
+  neu('p', wo() + '.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
 /* rechts in der Zeile mit „Aufgabe 1“. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
@@ -583,7 +587,7 @@ function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Aufgabentypen auf einem Arbeitsblatt erkennen (MTX). Läuft ganz auf dem Gerät, nichts wird verschickt. Browser und Node.
@@ -880,7 +884,7 @@ function zeigListe() {
   });
   if (kann.length) h += `<details class="fertig"${$('listeA').querySelector('.fertig[open]') ? ' open' : ''}><summary>Das kannst du schon (${kann.length})</summary><div class="th" style="border:0;margin:0;padding:0"><ul>${kann.map(x => `<li><span>${esc(T[x.i].name)}<small>${esc(H[T[x.i].t].titel)}, ${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="0" aria-label="Wieder üben: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Wieder üben</button></li>`).join('')}</ul></div></details>`;
   if (nie) h += `<p class="kl">Hattet ihr noch nicht: ${nie === 1 ? 'ein Aufgabentyp' : nie + ' Aufgabentypen'}.</p>`;
-  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">Nur auf diesem Gerät gespeichert${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
+  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">${MTM.wo()}${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
   $('listeA').innerHTML = h;
 }
 $('listeA').onclick = e => {

@@ -16,3 +16,6 @@ docs/vorschau/
 
 # Geheime Keys, nie veröffentlichen
 .env
+
+# Zugangsdaten der Schülerkonten
+/konten/

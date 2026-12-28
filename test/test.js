@@ -70,10 +70,11 @@ if (MTC.themaUrl('../../', MTC.thema(1), '1-000123') !== '../../10/gleichungen/?
 console.log('Themenverzeichnis und Blattnummern geprüft');
 }
 
+(async () => {                                            // der Test zum Konto wartet auf Anfragen
 /* Gemeinsame Bausteine */
 for (const f of fs.readdirSync(path.join(__dirname, 'shared'))) {
   if (!dran('shared/' + f.replace(/\.js$/, ''))) continue;
-  const r = require(`./shared/${f}`)();
+  const r = await require(`./shared/${f}`)();
   console.log(`${r.name}: ${r.count} Prüfungen, ${r.bad} Fehler`);
   count += r.count; bad += r.bad;
 }
@@ -113,3 +114,4 @@ for (const t of THEMEN.alle()) {
 
 console.log(`Gesamt: ${count} Prüfungen, ${bad} Fehler`);
 process.exit(bad ? 1 : 0);
+})();
