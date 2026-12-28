@@ -1,5 +1,6 @@
-/* mathe-tonak · Gleichungen lösen · Aufgabengeneratoren mit Lösungswegen */
-var MT = (function () {
+/* mathe-tonak · Gleichungen lösen · Aufgabengeneratoren mit Lösungswegen
+   Klasse 9 (gleichungen-loesen/gen.js) nutzt dieselben Generatoren mit weniger Verfahren: MT.nur(['U', 'A', 'P']) */
+var MT = (function bauen(VERFAHREN) {
 'use strict';
 
 /* ---------- Zufall (reproduzierbar über die Blattnummer) ---------- */
@@ -614,7 +615,9 @@ function genDiv(R, s, d) {
 }
 
 var NAMES = { N: 'Satz vom Nullprodukt', U: 'Umstellen', A: 'Ausklammern', P: 'pq-Formel', S: 'Substitution', I: 'Indirektes Verfahren' };
-var HINT = { N: 'Frage 1: Produkt = 0', U: 'Frage 2: nur ein Summand mit x', A: 'Frage 3: jeder Summand hat ein x', P: 'Frage 4: höchster Exponent 2', S: 'Frage 5: nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
+/* Nummer der Frage im Ablaufplan, in Klasse 9 sind es nur drei Fragen */
+function frage(v) { return 'Frage ' + (VERFAHREN.indexOf(v) + 1); }
+var HINT = { N: frage('N') + ': Produkt = 0', U: frage('U') + ': nur ein Summand mit x', A: frage('A') + ': jeder Summand hat ein x', P: frage('P') + ': höchster Exponent 2', S: frage('S') + ': nur x⁴, x² und eine Zahl', I: 'Fragen 1 bis 5: immer nein' };
 
 function makeTask(R, verf, d, tr) {
   for (var i = 0; i < 50; i++) {
@@ -632,8 +635,8 @@ function makeRecog(R, verf, d) {
   if (verf === 'I') { t = GEN.I(R, d, false); hint = HINT.I; }
   else if (d >= 1 && verf === 'A' && R.f() < 0.35) {
     var k = R.int(2, 6);
-    if (R.f() < 0.5) { t = { kind: 'z', poly: P([[4, 1], [2, -k * k]]) }; hint = 'Falle: Frage 3 kommt vor Frage 5'; }
-    else { t = { kind: 'z', poly: P([[2, 1], [1, -k]]) }; hint = 'Falle: Frage 3 kommt vor Frage 4'; }
+    if (DIREKT.indexOf('S') >= 0 && R.f() < 0.5) { t = { kind: 'z', poly: P([[4, 1], [2, -k * k]]) }; hint = 'Falle: ' + frage('A') + ' kommt vor ' + frage('S'); }
+    else { t = { kind: 'z', poly: P([[2, 1], [1, -k]]) }; hint = 'Falle: ' + frage('A') + ' kommt vor ' + frage('P'); }
   } else {
     do { t = GEN[verf](R, d, false); } while (t.needTR || t.knobel);
     hint = HINT[verf];
@@ -652,12 +655,13 @@ function makeGrund(R, type, d) { return TT.grund(R, type, d, { v: 'x', noGap: tr
 /* ---------- Blattnummer: 6 Stellen = Einstellungen + Variante ---------- */
 /* fmt: 0 komplett lösen, 1 Verfahren erkennen, 2 beides (nur gemischt); beim Verfahren indirekt: 0 Gleichung lösen, 1 nur Division */
 /* cfg = (((((v*3 + d)*2 + tr)*4 + c)*3 + fmt)*3 + w)   w: indirektes Verfahren 0 aus, 1 Horner-Schema, 2 Polynomdivision */
-var VERF = ['mix', 'N', 'U', 'A', 'P', 'S', 'I'], CNT = [4, 6, 8, 12], NCFG = 1512, VAR = 661;
+var VERF = ['mix'].concat(VERFAHREN), DIREKT = VERFAHREN.filter(function (v) { return v !== 'I'; }), CNT = [4, 6, 8, 12], NCFG = 1512, VAR = 661;
 function encode(s) { var cfg = (((((s.v * 3 + s.d) * 2 + (s.tr ? 1 : 0)) * 4 + s.c) * 3 + s.fmt) * 3 + (s.w || 0)); return String(cfg * VAR + s.seed).padStart(6, '0'); }
 function decode(code) {
   var n = parseInt(String(code).replace(/\D/g, ''), 10); if (isNaN(n) || n < 0 || n > 999999) return null;
   var cfg = Math.floor(n / VAR), seed = n % VAR; if (cfg >= NCFG) return null;
   var w = cfg % 3; cfg = Math.floor(cfg / 3); var fmt = cfg % 3; cfg = Math.floor(cfg / 3); var c = cfg % 4; cfg = Math.floor(cfg / 4); var tr = cfg % 2 === 1; cfg = Math.floor(cfg / 2); var d = cfg % 3; var v = Math.floor(cfg / 3);
+  if (v >= VERF.length || (w && VERF.indexOf('I') < 0)) return null;
   return { v: v, d: d, tr: tr, c: c, fmt: fmt, w: w, seed: seed };
 }
 
@@ -667,10 +671,10 @@ function makeSheet(s) {
   var sheet = { code: encode(s), s: s, recog: [], tasks: [], grund: [] };
   var fmt = verf === 'mix' ? s.fmt : 0;
   if (fmt === 1 || fmt === 2) {
-    var rows = fmt === 1 ? { 4: 8, 6: 10, 8: 12, 12: 13 }[n] : 6, pool = [];
-    while (pool.length < rows) pool = pool.concat(R.shuffle(s.w ? ['N', 'U', 'A', 'P', 'S', 'I'] : ['N', 'U', 'A', 'P', 'S']));   // indirekt nur, wenn eingeschaltet
+    var rows = fmt === 1 ? (DIREKT.length < 5 ? { 4: 6, 6: 8, 8: 10, 12: 12 } : { 4: 8, 6: 10, 8: 12, 12: 13 })[n] : 6, pool = [], da0 = {}, r0, k0;
+    while (pool.length < rows) pool = pool.concat(R.shuffle(s.w ? VERFAHREN : DIREKT));   // indirekt nur, wenn eingeschaltet
     pool = pool.slice(0, rows);
-    for (i = 0; i < rows; i++) sheet.recog.push(makeRecog(R, pool[i], s.d));
+    for (i = 0; i < rows; i++) { k0 = 0; do { r0 = makeRecog(R, pool[i], s.d); } while (da0[r0.tex] && ++k0 < 30); da0[r0.tex] = 1; sheet.recog.push(r0); }   // keine Gleichung doppelt
   }
   if (verf === 'I' && s.fmt === 1) {      // nur dividieren: jede Art der Stufe gleich oft
     var arten = [], da = {};
@@ -682,7 +686,7 @@ function makeSheet(s) {
   } else if (fmt === 0 || fmt === 2) {
     var list = [];
     if (verf === 'mix') {
-      while (list.length < n) list = list.concat(R.shuffle(['N', 'U', 'A', 'P', 'S'])); list = list.slice(0, n);
+      while (list.length < n) list = list.concat(R.shuffle(DIREKT)); list = list.slice(0, n);
       if (s.w && s.d >= 1 && n >= 6) list[R.int(0, n - 1)] = 'I';     // eingeschaltet: ab Standard eine Aufgabe zum indirekten Verfahren
     }
     else for (i = 0; i < n; i++) list.push(verf);
@@ -710,6 +714,6 @@ function oneTask(verf, d, tr, seed, w) { var R = makeRng(seed); var t = makeTask
 function oneDiv(art, d, seed, w) { var t = genDiv(makeRng(seed), art, d); t.tex = taskTex(t); t.w = w ? 1 : 0; return t; }
 
 return { makeSheet: makeSheet, solveTask: solveTask, taskTex: taskTex, polyOf: polyOf, pval: pval, encode: encode, decode: decode,
-  oneTask: oneTask, oneDiv: oneDiv, NAMES: NAMES, VERF: VERF, CNT: CNT, VAR: VAR, F: F, P: P, ptex: ptex, makeRng: makeRng };
-})();
+  oneTask: oneTask, oneDiv: oneDiv, NAMES: NAMES, VERF: VERF, CNT: CNT, VAR: VAR, F: F, P: P, ptex: ptex, makeRng: makeRng, frage: frage, nur: bauen };
+})(['N', 'U', 'A', 'P', 'S', 'I']);
 if (typeof module !== 'undefined') module.exports = MT;

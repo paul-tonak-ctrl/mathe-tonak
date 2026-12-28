@@ -1,6 +1,6 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, **Trigonometrie** (bisher die Bereiche A bis D bis zum Kosinussatz), dazu Klasse 8 **Lineare Funktionen**, **Exponentialfunktionen**, Klasse 9 **Quadratische Funktionen** und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, **Trigonometrie** (bisher die Bereiche A bis D bis zum Kosinussatz), dazu Klasse 8 **Lineare Funktionen**, **Exponentialfunktionen**, Klasse 9 **Quadratische Funktionen** und **Gleichungen lösen** (#12, noch nicht veröffentlicht) und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
 
 **Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
 
@@ -126,6 +126,13 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Aufgabenformulierungen gemischt: „Berechne die Nullstellen der Funktion.“ und „Löse die Gleichung.“ Beide Gruppen mit gerader Aufgabenzahl.
 - **Grundlagen-Spirale:** jedes Blatt endet mit „Grundlagen-Training“ (20–30 %): Bruchterme, Klammern auflösen, binomische Formeln, Potenzgesetze, Terme zusammenfassen; je Aufgabe 4 Teilaufgaben a)–d).
 - **Hilfe zu einer Aufgabe:** Aufgabe wählen → Typ anzeigen → „Erklären lassen“, „Zweites Beispiel“ (mit Lösungsweg), „Ganzes Arbeitsblatt“ (nur dieser Typ).
+
+### Klasse 9 (#12, Paul, 28.12.2026)
+
+- Eigenes Thema `gleichungen-loesen` nur mit **Umstellen, Ausklammern und pq-Formel**. Es ersetzt den Platzhalter „Quadratische Gleichungen“.
+- Generatoren, Seite, Eintippen, Verstehen und Animation sind dieselben wie in Klasse 10 (`vorlage: 'gleichungen'` in `src/themen.js`, `MT.nur([…])` in `gen.js`). **Eine Änderung in `gleichungen/` ändert deshalb beide Themen.** Auch die Aufgaben der drei Verfahren sind gleich, einschließlich x³ und x⁴.
+- Der Ablaufplan hat dort drei Fragen. Nummern von Fragen nie fest in Texte schreiben, sondern mit `MT.frage('U')`. In der Seite unterscheidet `KURZ` die beiden Fassungen.
+- Die Blattnummer ist wie bei #1 aufgebaut, v zählt dort nur gemischt, U, A, P. Im Verzeichnis haben die drei Typen `w: 1`, die Erkennung schlägt sie nicht vor.
 
 ## Schreibweise und Kasten (alle Themen, Paul 18.12.2026)
 

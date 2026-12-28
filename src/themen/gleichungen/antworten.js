@@ -145,9 +145,9 @@ function art(t) {
   if (t.verf === 'S') { var s = subst(t); return s.h + (s.a.eq(1) ? '' : 'a') + s.u.filter(function (u) { return u > 0; }).length; }
   return (t.kind === 'eq' ? 'eq' : '') + zerlege(t).map(function (f) { return f.art + f.n + (f.k && f.n % 2 === 0 && f.k.v() < 0 ? '-' : ''); }).sort().join();
 }
-/* n Aufgaben für einen Test: keine doppelt, die Bauarten möglichst gleich oft. verf 'mix' = alle fünf Verfahren, gut gemischt */
+/* n Aufgaben für einen Test: keine doppelt, die Bauarten möglichst gleich oft. verf 'mix' = alle Verfahren des Themas, gut gemischt */
 function testAufgaben(verf, d, tr, n, seed) {
-  var rnd = M.makeRng(seed), alle = ['N', 'U', 'A', 'P', 'S'], out = [], da = {}, zahl = {}, arten = {}, s, t, k;
+  var rnd = M.makeRng(seed), alle = M.VERF.filter(function (v) { return v !== 'mix' && v !== 'I'; }), out = [], da = {}, zahl = {}, arten = {}, s, t, k;
   if (verf === 'mix') {
     var reihe = [];
     while (reihe.length < n) { var r = alle.slice(); while (r.length) reihe.push(r.splice(rnd.int(0, r.length - 1), 1)[0]); }
