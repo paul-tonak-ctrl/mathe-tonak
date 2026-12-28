@@ -219,6 +219,6 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] Fehlerheft (Mein Bereich, steht als „in Arbeit“ auf der Seite)
 - [ ] Pauls Durchsicht
 - [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren
-- [~] Fotoerkennung mit OpenRouter, vorerst nur auf Pauls Rechner (28.12.2026). **(P)** Key in `.env` eintragen und mit eigenen Blättern ausprobieren
+- [~] Fotoerkennung mit OpenRouter, vorerst nur auf Pauls Rechner (28.12.2026). Key funktioniert, die kostenlosen Modelle waren am 28.12.2026 abends alle überlastet, noch kein Foto erkannt. **(P)** Entscheiden: später noch einmal oder kleines Guthaben (geschätzt 0,1 bis 0,3 Cent je Foto)
 - [ ] Konten für die Testklasse mit Supabase: **(P)** Projekt in Frankfurt anlegen, dann `supabase/schema.sql` einrichten, Anmeldung, Abgleich der Merkliste und Serverfunktion für die Fotoerkennung bauen, Datenschutzhinweis anpassen
 - [ ] Gemeinsames Übungsblatt auch für die übrigen Themen und über mehrere Themen hinweg

@@ -15,16 +15,16 @@ async function foto(req, res) {
   const sende = (status, inhalt) => { res.writeHead(status, { 'Content-Type': types['.json'] }); res.end(JSON.stringify(inhalt)); };
   // Fremde Geräte im WLAN und fremde Websites im selben Browser dürfen den Key nicht benutzen
   if (!/^(::1|(::ffff:)?127\.0\.0\.1)$/.test(req.socket.remoteAddress) || !hier(req.headers.host) || req.headers.origin !== 'http://' + req.headers.host) return sende(403, { fehler: 'Das geht nur auf diesem Rechner.' });
-  const key = process.env.OPENROUTER_KEY; if (!key) return sende(503, { fehler: 'Trage zuerst deinen Key in die Datei .env ein und starte die Vorschau neu.' });
+  const key = process.env.OPENROUTER_KEY; if (!key || !process.env.OPENROUTER_MODELL) return sende(503, { fehler: 'Trage zuerst deinen Key in die Datei .env ein und starte die Vorschau neu.' });
   try {
     const teile = []; let n = 0; for await (const t of req) { if ((n += t.length) > MAX) return sende(413, { fehler: 'Die Fotos sind zusammen zu groß.' }); teile.push(t); }
     const { auftrag, bilder } = JSON.parse(Buffer.concat(teile)), start = Date.now();
     const a = await fetch(process.env.OPENROUTER_URL || 'https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(120000),
-      body: JSON.stringify({ model: process.env.OPENROUTER_MODELL || 'google/gemma-4-31b-it:free', response_format: { type: 'json_object' }, messages: [{ role: 'user', content: [{ type: 'text', text: auftrag }, ...bilder.map(url => ({ type: 'image_url', image_url: { url } }))] }] })
+      body: JSON.stringify({ models: process.env.OPENROUTER_MODELL.split(','), response_format: { type: 'json_object' }, messages: [{ role: 'user', content: [{ type: 'text', text: auftrag }, ...bilder.map(url => ({ type: 'image_url', image_url: { url } }))] }] })
     });
     const j = await a.json().catch(() => ({}));
-    if (!a.ok || j.error) { console.log('OpenRouter:', a.status, j.error && j.error.message); return sende(502, { fehler: a.status === 429 ? 'Das kostenlose Kontingent ist gerade aufgebraucht. Versuche es später noch einmal.' : a.status === 401 ? 'OpenRouter nimmt den Key nicht an. Prüfe die Datei .env.' : 'OpenRouter meldet einen Fehler. Genaueres steht im Fenster der Vorschau.' }); }
+    if (!a.ok || j.error) { console.log('OpenRouter:', a.status, j.error && j.error.message); return sende(502, { fehler: a.status === 429 ? 'Die kostenlosen Modelle sind gerade überlastet oder deine 50 Anfragen für heute sind aufgebraucht. Versuche es in ein paar Minuten noch einmal.' : a.status === 401 ? 'OpenRouter nimmt den Key nicht an. Prüfe die Datei .env.' : 'OpenRouter meldet einen Fehler. Genaueres steht im Fenster der Vorschau.' }); }
     const text = j.choices[0].message.content;
     console.log(`OpenRouter: ${j.model}, ${Math.round((Date.now() - start) / 1000)} s, ${j.usage ? j.usage.total_tokens + ' Tokens, ' + (j.usage.cost || 0) + ' $' : ''}`);
     sende(200, JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)));
