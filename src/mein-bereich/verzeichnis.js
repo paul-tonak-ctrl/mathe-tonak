@@ -35,7 +35,7 @@ function bauen({ beispiele } = {}) {
     V.themen.push(th);
     for (const x of L) {
       const n = [0, 1, 2].map(d => { if (x.x && d < 2 || x.gibt && !x.gibt(d)) return null; try { return +M.encode({ ...x.s, d, seed: 0 }); } catch (e) { return null; } });
-      V.typen.push({ t: V.themen.length - 1, id: x.id, name: x.name, n, v: M.NVAR && x.s.ty > M.ALT ? M.NVAR : M.VAR, ...(x.z ? { z: 1 } : {}), ...(x.w ? { w: 1 } : {}), k: M.REIHENFOLGE ? M.REIHENFOLGE.indexOf(x.id) : -1 });
+      V.typen.push({ t: V.themen.length - 1, id: x.id, name: x.name, n, v: M.NVAR && x.s.ty > M.ALT ? M.NVAR : M.VAR, ...(x.z ? { z: 1 } : {}), ...(x.w ? { w: 1 } : {}), k: M.REIHENFOLGE ? M.REIHENFOLGE.indexOf(x.id) : -1, ...(M.MAXWAHL ? { a: M.types.findIndex(y => y.id === x.id) } : {}) });
       if (x.w) { P.push(null); B.push(''); continue; }
       const p = {}; let N = 0, bsp = '';
       n.forEach((c, d) => { if (c === null) return; for (let r = 0; r < RUNDEN; r++) {

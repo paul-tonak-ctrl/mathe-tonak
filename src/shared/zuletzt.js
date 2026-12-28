@@ -2,7 +2,7 @@
    Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
 var MTL = (function () {
 'use strict';
-const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF = 100, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10})$/;
+const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF = 100, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10}|\d{13})$/;
 function lese(text, max = MAX) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = new Set();

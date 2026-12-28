@@ -13,7 +13,7 @@ function zeigListe() {
   ueben.forEach(({ th, l }) => {
     const kopf = `<h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3>`;
     h += viele ? `<details class="th zu" data-th="${th.id}"${auf.has(String(th.id)) ? ' open' : ''}><summary>${kopf}<span>${l.length}</span></summary>` : `<div class="th">${kopf}`;
-    // gemeinsame Blätter je Schwierigkeit aus den Kerntypen, das Grundlegende zuerst. Zusatztypen gibt es nur einzeln
+    // gemeinsame Blätter je Schwierigkeit, das Grundlegende zuerst. Übrig bleibt höchstens ein einzelner Typ je Stufe
     const B = [0, 1, 2].flatMap(s => MTX.blaetter(V, l.filter(x => x.d === s).map(x => x.i)).map(x => ({ s, x }))), stufen = new Set(B.map(b => b.s)).size > 1, drauf = new Set(B.flatMap(b => b.x.map(i => i + ' ' + b.s)));
     const rest = l.filter(x => !drauf.has(x.i + ' ' + x.d)), alle = l.filter(x => drauf.has(x.i + ' ' + x.d));
     const liste = l => '<ul>' + l.map(x => `<li><span>${verweis([x.i], x.d, esc(T[x.i].name))}<small>${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="1" aria-label="Kann ich: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Kann ich</button></li>`).join('') + '</ul>';
@@ -21,7 +21,7 @@ function zeigListe() {
     if (B.length) {
       h += `<p class="kl">${B.length === 1 ? 'Dein Übungsblatt mit Lösung:' : 'Deine Übungsblätter mit Lösung. Fang mit dem ersten an:'}</p>`;
       B.forEach((b, j) => { h += verweis(b.x, b.s, 'Mein Übungsblatt' + (B.length > 1 ? ' ' + (j + 1) : '') + ' · ' + b.x.length + ' Aufgabentypen' + (stufen ? ' · ' + MTX.NAMEN[b.s] : ''), 'btn'); });
-      h += klapp('a', B.length === 1 ? `Das ist auf dem Blatt (${alle.length})` : `Das ist auf den Blättern (${alle.length})`, alle) + klapp('r', `Wenn du noch mehr üben willst (${rest.length})`, rest);
+      h += klapp('a', B.length === 1 ? `Das ist auf dem Blatt (${alle.length})` : `Das ist auf den Blättern (${alle.length})`, alle) + klapp('r', `Dazu als einzelnes Blatt (${rest.length})`, rest);
     } else h += liste(l);
     h += viele ? '</details>' : '</div>';
   });

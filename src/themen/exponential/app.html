@@ -60,7 +60,7 @@
   <div data-m="p" class="anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="15" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="20" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div></div>
 </aside>
 
@@ -292,7 +292,7 @@ MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,tr:()=>st.tr,KM,K,BASE,aufgabe:typ=>sheet
 /* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät. In einer Situation mit vier Teilen zählt je Aufgabe der Kerntyp, der zur Antwort auf die Logarithmus-Frage passt. */
 const merkTyp=g=>g.title&&g.items.map(t=>MT.byId[t.typ]).find(b=>b.kern&&!(log&&b.block===4))?.id||g.typ;
 MTM.init({key:MERK+'-merkliste',gueltig:(typ,d)=>!!MT.byId[typ]&&(d===2||!MT.byId[typ].nurExperte),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
-  gruppen:()=>sheet.groups.map((g,i)=>({typ:merkTyp(g),d:st.d,n:i+1,titel:MT.byId[merkTyp(g)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)}});
+  gruppen:()=>sheet.groups.map((g,i)=>({typ:merkTyp(g),d:st.d,n:i+1,titel:MT.byId[merkTyp(g)].name})),sammelbar:()=>true,sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;blattZu(typ)}});
 /* Leiste mit Verstehen und Testen (shared/leiste.js); Übersicht und Merkliste hat das Thema selbst */
 const LEI={ueBereiche:()=>log?[1,2,3,5,7,8]:[1,2,3,4,5],muster:(id,seed)=>({t:MT.oneTask(id,st.d,st.tr,seed)})};
 /*@include shared/leiste.js*/

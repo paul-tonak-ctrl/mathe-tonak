@@ -358,7 +358,9 @@ function wahlAus(v){
   const l=[];for(let p=REIHENFOLGE.length-1;k;p--)if(ueber(p,k)<=v){v-=ueber(p,k--);l.unshift(REIHENFOLGE[p])}
   return l;
 }
+const wahlFolge=ids=>TT.wahlFolge(REIHENFOLGE,types,ids);
 function encode(s){
+  if(s.wahl&&s.wahl.some(id=>!REIHENFOLGE.includes(id)))return TT.wahlCode(s.wahl.map(id=>types.indexOf(byId[id])),s.d,s.tr,s.c,s.seed);
   if(s.wahl)return String((((wahlNr(s.wahl)*3+s.d)*2+Number(s.tr))*4+s.c)*WVAR+s.seed%WVAR).padStart(10,'0');
   if(s.choice===byId.F13.choice){
     if(s.d!==2)throw RangeError('Substitution nur in Experte');
@@ -368,6 +370,7 @@ function encode(s){
   return String(cfg*VAR+s.seed).padStart(6,'0');
 }
 function decode(code){
+  if(/^\d{13}$/.test(code))return TT.wahlLies(code,REIHENFOLGE,types,MAXWAHL);        // mit Zusatztypen
   if(/^\d{10}$/.test(code)){
     const v=Math.floor(+code/WVAR),wahl=wahlAus(Math.floor(v/24));
     return wahl&&{choice:0,wahl,d:Math.floor(v/8)%3,tr:!!(v&4),c:v%4,seed:+code%WVAR};
@@ -775,9 +778,9 @@ function makeSheet(s){
   const story=mix&&n>=8&&R.f()<.5,size=n/2-(story?2:0);
   let order=[];
   if(s.wahl){
-    const l=REIHENFOLGE.filter(id=>s.wahl.includes(id));
+    const l=wahlFolge(s.wahl);
     while(order.length<size)order.push(byId[l[order.length%l.length]]);
-    order.sort((x,y)=>REIHENFOLGE.indexOf(x.id)-REIHENFOLGE.indexOf(y.id));
+    order.sort((x,y)=>l.indexOf(x.id)-l.indexOf(y.id));
   }else if(mix){
     // Reihum aus jedem Bereich ein Typ, damit kein Bereich ein Blatt beherrscht.
     const areas=R.shuffle(mix.slice());
@@ -809,6 +812,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%4],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,poolFor,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>{const R=TT.makeRng(seed);return heute({...task(R,typ,l,tr,seed%2),tr},R,seed%2)},N};
+return {previous,types,wahlFolge,byId,blocks,poolFor,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>{const R=TT.makeRng(seed);return heute({...task(R,typ,l,tr,seed%2),tr},R,seed%2)},N};
 })();
 if(typeof module!=='undefined')module.exports=MT;

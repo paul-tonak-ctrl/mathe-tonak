@@ -18,9 +18,9 @@ const UE=typeof ueQuelle==='function'?ueQuelle():{
 };
 /* Übungsblatt nur mit diesem Aufgabentyp */
 const blattZu=id=>{if(UE.blatt)UE.blatt(id);else{delete st.previous;delete st.wahl;st.choice=MT.byId[id].choice;st.seed=random()}blattAuf()};
-/* Ein Blatt aus mehreren Kerntypen, das Grundlegende zuerst. Höchstens MAXWAHL Themen, sonst wird es zu lang */
+/* Ein Blatt aus mehreren Typen, das Grundlegende zuerst, Zusatz am Ende. Höchstens MAXWAHL Themen, sonst wird es zu lang */
 const blattAus=ids=>{
-  const l=UE.folge.filter(id=>ids.includes(id)).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
+  const l=(UE.max&&MT.wahlFolge?MT.wahlFolge(ids):UE.folge.filter(id=>ids.includes(id))).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
   delete st.previous;st.choice=0;st.wahl=l;st.c=Math.max(0,MT.CNT.findLastIndex(n=>n<=2*l.length));st.seed=random();blattAuf();
 };
 const schmal=MTC.schmal;

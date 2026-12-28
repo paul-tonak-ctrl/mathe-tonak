@@ -99,6 +99,8 @@ code = cfg * 661 + seed                                // seed 0 … 660, sechss
 
 **Zehn Stellen** (`#8b-1567491073`, `#6b-0904860760`) hat nur das Blatt aus einer eigenen Auswahl. Bei Quadratische Funktionen (Klasse 9) steht die Auswahl darin als Bits nach `REIHENFOLGE`, bei Exponentialfunktionen als laufende Nummer aller Auswahlen mit höchstens sechs Kerntypen (`wahlNr`, `wahlAus`), weil 31 Bits nicht hineinpassen. Deshalb diese Listen nach dem Einfrieren nicht mehr ändern.
 
+**Dreizehn Stellen** hat dasselbe Blatt, sobald ein Zusatztyp dabei ist (#6, #8, #9, `wahlCode` und `wahlLies` in `shared/terme.js`). Die Auswahl steckt darin als laufende Nummer der Stellen in `types`, gerechnet mit 120 Plätzen. Neue Typen hinten anhängen ändert nichts.
+
 Jedes Thema hat seine eigene 6-stellige Kodierung (siehe Kopf von `encode` in `src/themen/<slug>/gen.js`; dort gibt es zusätzlich Blätter mit nur einem Aufgabentyp für die Hilfe „Ganzes Arbeitsblatt“).
 
 ### Versionen (alte Nummern liefern immer dasselbe Blatt)
@@ -297,7 +299,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 - Eigener Reiter, nicht in den einzelnen Themen: Ein Blatt mischt oft Themen, und wer es einscannt, kennt das Thema vielleicht nicht.
 - **Keine Fachfragen (Paul, 28.12.2026):** Wer ein Blatt einscannt, kennt die Fachwörter oft noch nicht. Die Seite entscheidet selbst, auch Unsicheres und alle Typen einer kombinierten Aufgabe sind angekreuzt. Die Übersicht zeigt jeden Typ einmal mit einer Beispielaufgabe, wegnehmen ist leichter als auswählen. Themen und einzelne Aufgaben sind zugeklappt, zu sehen ist nur die Anzahl und „Zum Üben übernehmen“: Niemand soll sich durchklicken müssen.
-- **Liste nach dem Übernehmen (Paul, 28.12.2026):** Zu sehen sind nur die Übungsblätter, jedes mit der Zahl seiner Aufgabentypen. Zugeklappt darunter: was auf den Blättern ist und „Wenn du noch mehr üben willst“ mit den Zusatztypen, die es nur einzeln gibt. Beide Zahlen ergeben zusammen immer alle. `blaetter` in `scannen.js` verteilt die Kerntypen gleichmäßig.
+- **Liste nach dem Übernehmen (Paul, 28.12.2026):** Zu sehen sind nur die Übungsblätter, jedes mit der Zahl seiner Aufgabentypen. Zugeklappt darunter: was auf den Blättern ist. **Alle erkannten Typen kommen auf die Blätter, auch Zusatztypen:** Kern und Zusatz ist Pauls Auswahl, was eine andere Lehrkraft aufs Blatt schreibt, ist für ihre Klasse Pflicht. Nur ein einzelner Rest einer Schwierigkeit steht als „Dazu als einzelnes Blatt“ da. `blaetter` in `scannen.js` verteilt gleichmäßig.
 - **Kombinierte Aufgaben im Text:** `auftraege` in `scannen.js` zerlegt „Berechne … und zeichne …“ in einzelne Aufträge. `KURZ` hilft bei kurzen Aufträgen wie „Berechne die Nullstelle“. Gemessen wird mit `test/daten/kombinierte-aufgaben.js`, auf Satz B nie abstimmen.
 - Ablauf: einscannen → Übersicht „Darum geht es auf deinem Blatt“ → weiter zu „Mein Bereich“, „Das übst du noch“ mit passenden Blättern. Es ist dieselbe Merkliste wie auf den Themenseiten. Themen ohne Merkliste nutzen schon den Namen, den sie später bekommen.
 - Die Website erkennt nur Text, auf dem Gerät und ohne Anfrage nach außen. Fotos direkt erkennen ist dort „in Arbeit“, weil dafür ein Server und ein KI-Anbieter nötig wären.

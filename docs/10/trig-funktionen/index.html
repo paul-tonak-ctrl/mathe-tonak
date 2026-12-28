@@ -433,7 +433,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
   <h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="10" placeholder="#5-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="20" placeholder="#5-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div>
   </div>
 </aside>
@@ -667,17 +667,17 @@ function themeCtl() {
    Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
    Version 1 hat keinen Buchstaben, damit schon gedruckte Nummern gültig bleiben.
    Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema).
-   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (Quadratische Funktionen Klasse 9, Exponentialfunktionen). */
+   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (#6, #8, #9), dreizehn: mit Zusatztypen. */
 const verChar = v => v > 1 ? String.fromCharCode(96 + v) : '';
 function fmtNr(themaId, code, ver) { return themaId + verChar(ver || 1) + '-' + code; }
 function parseNr(s) {
   s = String(s || '').trim().replace(/^#/, '');
-  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{10}|\d{6})$/i.exec(s);
+  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{13}|\d{10}|\d{6})$/i.exec(s);
   if (m && (m[2] || /[-–]/.test(s))) return { id: +m[1], ver: m[2] ? Math.max(1, m[2].toLowerCase().charCodeAt(0) - 96) : 1, code: m[3] };
   if (/[a-z]/i.test(s)) return null;
   const d = s.replace(/\D/g, '');
   if (d.length === 6) return { id: null, ver: 1, code: d };
-  if (d.length === 10) return { id: null, ver: 1, code: d };
+  if (d.length === 10 || d.length === 13) return { id: null, ver: 1, code: d };
   if (d.length === 7 || d.length === 8) return { id: +d.slice(0, d.length - 6), ver: 1, code: d.slice(-6) };
   return null;
 }
@@ -2660,9 +2660,9 @@ const UE=typeof ueQuelle==='function'?ueQuelle():{
 };
 /* Übungsblatt nur mit diesem Aufgabentyp */
 const blattZu=id=>{if(UE.blatt)UE.blatt(id);else{delete st.previous;delete st.wahl;st.choice=MT.byId[id].choice;st.seed=random()}blattAuf()};
-/* Ein Blatt aus mehreren Kerntypen, das Grundlegende zuerst. Höchstens MAXWAHL Themen, sonst wird es zu lang */
+/* Ein Blatt aus mehreren Typen, das Grundlegende zuerst, Zusatz am Ende. Höchstens MAXWAHL Themen, sonst wird es zu lang */
 const blattAus=ids=>{
-  const l=UE.folge.filter(id=>ids.includes(id)).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
+  const l=(UE.max&&MT.wahlFolge?MT.wahlFolge(ids):UE.folge.filter(id=>ids.includes(id))).slice(0,UE.max||1);if(l.length<2)return blattZu(l[0]);
   delete st.previous;st.choice=0;st.wahl=l;st.c=Math.max(0,MT.CNT.findLastIndex(n=>n<=2*l.length));st.seed=random();blattAuf();
 };
 const schmal=MTC.schmal;
@@ -2810,7 +2810,7 @@ wegStart(AUF);
    Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
 var MTL = (function () {
 'use strict';
-const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF = 100, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10})$/;
+const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF = 100, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10}|\d{13})$/;
 function lese(text, max = MAX) {
   let l; try { l = JSON.parse(text); } catch (e) {}
   const da = new Set();

@@ -278,22 +278,22 @@ function auftrag(V, klasse) {
 
 /* ---- Blattnummern ---- */
 const ueber = (n, k) => { let v = 1; for (let i = 1; i <= k; i++) v = v * (n - k + i) / i; return n < k ? 0 : v; };
-/* typen: Stellen in V.typen, alle aus demselben Thema. Mehrere gehen nur mit Kerntypen aus Themen mit eigener Auswahl (max). */
+/* typen: Stellen in V.typen, alle aus demselben Thema. Mehrere gehen nur in Themen mit eigener Auswahl (max). Sind Zusatztypen dabei, hat die Nummer 13 Stellen (wahlCode in terme.js). */
 function nummer(V, typen, d, zufall) {
   const T = V.typen[typen[0]], th = V.themen[T.t]; let code;
   if (typen.length === 1) { if (T.n[d] === null) d = T.n.findIndex(n => n !== null); code = String(T.n[d] + Math.floor(zufall * T.v)).padStart(6, '0'); }
   else {
     const k = typen.map(i => V.typen[i].k).sort((a, b) => a - b), n = th.kern, W = th.wahl;
-    let v = 0; if (W.art === 'nummer') { for (let j = 1; j < k.length; j++) v += ueber(n, j); v = k.reduce((m, p, i) => m + ueber(p, i + 1), v); } else v = k.reduce((m, p) => m + 2 ** p, 0);
-    const c = Math.max(0, [4, 6, 8, 12].reduce((m, x, i) => x <= 2 * k.length ? i : m, 0));
-    code = String(((v * 3 + d) * 8 + c) * W.v + Math.floor(zufall * W.v)).padStart(10, '0');
+    const c = Math.max(0, [4, 6, 8, 12].reduce((m, x, i) => x <= 2 * k.length ? i : m, 0)), zusatz = k[0] < 0, P = zusatz ? typen.map(i => V.typen[i].a).sort((a, b) => a - b) : k, N = zusatz ? 120 : n;
+    let v = 0; if (zusatz || W.art === 'nummer') { for (let j = 1; j < k.length; j++) v += ueber(N, j); v = P.reduce((m, p, i) => m + ueber(p, i + 1), v); } else v = k.reduce((m, p) => m + 2 ** p, 0);
+    code = String(((v * 3 + d) * 8 + c) * W.v + Math.floor(zufall * W.v)).padStart(zusatz ? 13 : 10, '0');
   }
   return th.id + (th.ver > 1 ? String.fromCharCode(96 + th.ver) : '') + '-' + code;
 }
-const sammelbar = (V, i) => !!V.themen[V.typen[i].t].wahl && V.typen[i].k >= 0;
-/* Kerntypen eines Themas auf möglichst wenige, gleich lange Blätter verteilen, das Grundlegende zuerst. Keiner fällt weg, ein einzelner Typ bekommt kein gemeinsames Blatt */
+const sammelbar = (V, i) => !!V.themen[V.typen[i].t].wahl;
+/* Typen eines Themas auf möglichst wenige, gleich lange Blätter verteilen, das Grundlegende zuerst, Zusatztypen am Ende: Was die Lehrkraft aufs Blatt schreibt, ist für ihre Klasse kein Zusatz (Paul, 28.12.2026). Keiner fällt weg, ein einzelner Typ bekommt kein gemeinsames Blatt */
 function blaetter(V, typen) {
-  const S = typen.filter(i => sammelbar(V, i)).sort((a, b) => V.typen[a].k - V.typen[b].k); if (S.length < 2) return [];
+  const platz = i => V.typen[i].k < 0 ? 1000 + V.typen[i].a : V.typen[i].k, S = typen.filter(i => sammelbar(V, i)).sort((a, b) => platz(a) - platz(b)); if (S.length < 2) return [];
   const n = Math.ceil(S.length / V.themen[V.typen[S[0]].t].max);
   return Array.from({ length: n }, (_, j) => S.slice(Math.ceil(j * S.length / n), Math.ceil((j + 1) * S.length / n)));
 }
