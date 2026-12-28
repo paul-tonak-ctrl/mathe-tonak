@@ -64,7 +64,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Schreibweise bei Exponentialfunktionen** (Paul, 18.12.2026) · Beim Einstieg sind B(n) und B(x) möglich. Ab der Betrachtung als Funktion gilt f(x) = a · bˣ oder y = a · bˣ, je Aufgabe nur eines. Die Verschiebung + c erst bei Bedarf einführen.
 
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
-- [x] **Gleichungen lösen, Klasse 9** (Kennung 12, 28.12.2026): Umstellen, Ausklammern und pq-Formel mit Üben, Verstehen, Testen und Meiner Übersicht. Nach dem Veröffentlichen 12 in `FERN` (`build.js`) ergänzen
+- [x] **Gleichungen lösen, Klasse 9** (Kennung 12, 28.12.2026): Umstellen, Ausklammern und pq-Formel mit Üben, Verstehen, Testen und Meiner Übersicht. Online seit 28.12.2026
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
 - [~] **Trigonometrie** (Kennung 4): 19 Kerntypen in den Bereichen A bis D gebaut (24.12.2026), online seit 28.12.2026
   - [ ] Bereiche Sinussatz und Kosinussatz im Browser prüfen: Blatt, Lösung, Hilfe, Skizzen, 390 px, PDF
