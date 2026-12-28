@@ -186,6 +186,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Notizen aus dem Prüfbereich (23.12.2026, abends): Umformungsschritt neben jeder Gleichung, Schnittpunkte beginnen mit f(x) = g(x), Gleichheitszeichen untereinander (Quadratische Funktionen und Exponentialfunktionen), Potenzregel mit „verringere den Exponenten um 1“ (Ableitungen)
 - [ ] Rechenwege mit `MTC.solHTML` auch bei Lineare Funktionen (Klasse 8), Ableitungen und den älteren Themen ausrichten
 - [ ] Prüfbereich: die übrigen Themen anschließen
+- [ ] **Ankreuzbogen für die Lehrkraft** (Idee von Paul, 28.12.2026): je Thema ankreuzen, was drankommt. Vorschlag dazu: Daraus entsteht ein Link oder QR-Code, der die Aufgabentypen bei den Schülern unter „Das übst du noch“ einträgt, ohne Konto, KI und Server. Grundlage ist „Aus der Liste wählen“ auf der Seite Klassenarbeit. **(P)** Aufbau festlegen
 - [ ] **Gruppe A/B**: zwei gleichwertige Blätter auf einen Klick (für Tests und Partnerarbeit)
 - [ ] `.tex`-Export eines erzeugten Blatts
 - [ ] Lehrerseite mit Überblick: alle Themen, Einstellungen, Merkblätter, QR-Codes
