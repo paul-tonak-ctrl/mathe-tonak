@@ -2,8 +2,9 @@
 let trotzdem = false;
 const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); };
 function zeigKonto(satz = '') {
+  kontoName();
   const k = MTKO.konto(), an = k && k.an;
-  $('bKonto').textContent = an ? k.name : 'Anmelden'; $('bKonto').setAttribute('aria-label', an ? 'Dein Konto: ' + k.name : 'Anmelden');
+  $('bKonto').textContent = an ? 'Konto' : 'Anmelden';
   $('kontoA').innerHTML = (an
     ? `<p>Du bist als <b>${esc(k.name)}</b> angemeldet. Deine Markierungen und Favoriten siehst du auf jedem Gerät, auf dem du dich anmeldest.</p><p class="kl">An einem fremden Computer meldest du dich am Ende ab.</p>`
     : `${k ? `<p>Die Anmeldung von <b>${esc(k.name)}</b> ist abgelaufen. Melde dich noch einmal an.</p>` : '<p>Du hast Zugangsdaten bekommen? Dann siehst du deine Markierungen und Favoriten auf jedem Gerät. Alle Übungsblätter gehen auch ohne Konto.</p>'}
