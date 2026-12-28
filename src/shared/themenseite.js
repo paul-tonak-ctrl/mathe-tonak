@@ -27,9 +27,9 @@ $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=t
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 $('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
 new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
-/* Weg in „Mein Bereich“ in der Kopfzeile, angemeldet mit Benutzername */
-const mb=document.createElement('a');mb.className='anl mbl';mb.href=BASE+'mein-bereich/';document.querySelector('.top .anl').before(mb);
-const zeigMb=()=>{const k=MTKO.konto();mb.textContent='Mein Bereich'+(k&&k.an?' · '+k.name:'')};zeigMb();
+/* Reiter „Mein Bereich“: angemeldet mit Benutzername, bei „Heute üben“ der aktive */
+const zeigMb=()=>{const k=MTKO.konto();$('rMb').lastChild.textContent=k&&k.an?' · '+k.name:''};zeigMb();
+if(heute){document.querySelector('.reiter [aria-current]').removeAttribute('aria-current');$('rMb').setAttribute('aria-current','true')}
 addEventListener('pageshow',()=>{zeigStern();zeigMb()});
 MTKO.start(()=>{if(heute)return;MTM.neu();zeigStern()});
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];

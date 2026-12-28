@@ -4,7 +4,8 @@
 .reiter a:hover{color:var(--ink)}
 .reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
 .reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
-@media(max-width:480px){.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
+.reiter a span{white-space:pre;font-weight:400}
+@media(max-width:480px){.reiter a span{display:none}.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
 /* „Das kommt noch“: Vorschau auf geplante Funktionen, steht immer unter dem, was schon geht */
 .bald{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
 .bald li{border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:10px;padding:12px 14px}

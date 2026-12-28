@@ -55,6 +55,7 @@ module.exports = () => {
   // jede Nummer hinter „Dazu üben“ öffnet genau den Typ
   for (const m of H.matchAll(/data-a="[^"]*\?nr=(\d+)[a-z]?-" data-n="(\d+) (\d+)"/g)) { const t = T.find(t => t.id === +m[1]), M = require('../../src/themen/' + t.slug + '/gen.js'); for (const n of [0, m[3] - 1]) ok(!!M.decode(String(+m[2] + n).padStart(6, '0')), `Dazu üben: ${m[1]}-${+m[2] + n}`); }
 
+  for (const d of fs.readdirSync(path.join(__dirname, '../../src/themen'))) if (fs.existsSync(path.join(__dirname, '../../src/themen', d, 'app.html'))) ok(lies('themen/' + d + '/app.html').includes('shared/reiter-themen.html'), d + ': Reiter fehlen');
   /* Reiter: überall dieselben drei, höchstens zwei Platzhalter je Reiter, und sie stehen unter dem, was schon geht */
   for (const p of ['start', 'klassenarbeit', 'mein-bereich', 'animationen', 'eltern', 'anleitung', 'impressum']) {
     const h = lies(p + '/index.html'), nav = /<nav class="reiter"[^>]*>(.*?)<\/nav>/.exec(h);

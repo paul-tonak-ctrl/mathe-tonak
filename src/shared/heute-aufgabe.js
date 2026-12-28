@@ -24,3 +24,4 @@ if(heute){
     });
   }
 }
+if(!heute||document.body.classList.contains('heute'))document.documentElement.classList.remove('gleich');
