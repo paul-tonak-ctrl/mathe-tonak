@@ -17,6 +17,7 @@ module.exports = function () {
   ok(MT.VERF.join() === 'mix,' + DREI && ZEHN.VERF.join() === 'mix,N,U,A,P,S,I', 'Verfahren', MT.VERF, ZEHN.VERF);
   ok(V.PLAN.map(p => p.v).join() === DREI, 'Ablaufplan', V.PLAN.map(p => p.v));
 
+  const hoch = { 2: 0, 3: 0, 4: 0 };
   for (let v = 0; v < 4; v++) for (let d = 0; d < 3; d++) for (const tr of [false, true]) for (let c = 0; c < 4; c++) for (let fmt = 0; fmt < (v ? 1 : 3); fmt++) for (let k = 0; k < 40; k++) {
     const s = { v, d, tr, c, fmt, w: 0, seed: (k * 97) % MT.VAR }, wo = MT.encode(s), sh = MT.makeSheet(s);
     ok(JSON.stringify(MT.decode(wo)) === JSON.stringify(s), 'Blattnummer', wo);
@@ -28,8 +29,12 @@ module.exports = function () {
       ok(!t.factors && t.verf === (e[0] > 0 ? 'A' : e.length === 2 ? 'U' : 'P') && (t.verf !== 'P' || e[2] === 2), wo, t.tex, 'Verfahren', t.verf);
     }
     ok(new Set(sh.recog.map(r => r.tex)).size === sh.recog.length, wo, 'Gleichung doppelt in der Tabelle');
+    /* Paul, 28.12.2026: bis Standard höchstens x², x³ und x⁴ nur in Experte und nur beim Ausklammern */
+    for (const x of sh.tasks.concat(sh.recog)) { const h = Math.max(0, ...[...x.tex.matchAll(/x\^\{(\d)\}/g)].map(m => +m[1])); ok(h <= (d === 2 && x.verf === 'A' ? 4 : 2), wo, x.tex, 'Exponent zu hoch'); if (h > 2) hoch[h]++; else if (d === 2 && x.verf === 'A') hoch[2]++; }
+    ok(new Set(sh.tasks.map(t => MT.ptex(MT.polyOf(t)))).size === sh.tasks.length, wo, 'Gleichung doppelt auf dem Blatt');
     for (const r of sh.recog) ok(DREI.includes(r.verf) && !FREMD.test(r.hint) && (/^Schritt 1/.test(r.hint) || r.hint.includes('Frage ' + (DREI.split(',').indexOf(r.verf) + 1))), wo, r.tex, r.hint);
   }
+  ok(hoch[3] > hoch[4] * 3 && hoch[4] > 0, 'x³ und x⁴ in Experte', hoch);
   /* Nummern mit einem Verfahren, das es hier nicht gibt, öffnen kein Blatt */
   for (let n = 0; n < 1e6; n += 331) { const s = MT.decode(String(n).padStart(6, '0')); if (s) ok(s.v < 4 && s.w === 0, 'Nummer', n, s); }
   ok(MT.decode(ZEHN.encode({ v: 5, d: 1, tr: false, c: 1, fmt: 0, w: 0, seed: 3 })) === null && MT.decode(ZEHN.encode({ v: 0, d: 1, tr: false, c: 1, fmt: 0, w: 1, seed: 3 })) === null, 'fremde Verfahren');

@@ -130,7 +130,8 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ### Klasse 9 (#12, Paul, 28.12.2026)
 
 - Eigenes Thema `gleichungen-loesen` nur mit **Umstellen, Ausklammern und pq-Formel**. Es ersetzt den Platzhalter „Quadratische Gleichungen“.
-- Generatoren, Seite, Eintippen, Verstehen und Animation sind dieselben wie in Klasse 10 (`vorlage: 'gleichungen'` in `src/themen.js`, `MT.nur([…])` in `gen.js`). **Eine Änderung in `gleichungen/` ändert deshalb beide Themen.** Auch die Aufgaben der drei Verfahren sind gleich, einschließlich x³ und x⁴.
+- Generatoren, Seite, Eintippen, Verstehen und Animation sind dieselben wie in Klasse 10 (`vorlage: 'gleichungen'` in `src/themen.js`, `MT.nur([…])` in `gen.js`). **Eine Änderung in `gleichungen/` ändert deshalb beide Themen.** Nur einige Aufgaben unterscheiden sich (`KURZ` in `gen.js`).
+- **Exponenten (Paul, 28.12.2026):** In Basis und Standard höchstens x². x³ kommt nur in Experte beim Ausklammern vor, x⁴ dort selten. Dafür gibt es in Standard Lösungen mit Bruch (4x² − 25, 3x² + 7x) und Gleichungen wie 3x² = 12x, bei denen man nicht durch x teilen darf.
 - Der Ablaufplan hat dort drei Fragen. Nummern von Fragen nie fest in Texte schreiben, sondern mit `MT.frage('U')`. In der Seite unterscheidet `KURZ` die beiden Fassungen.
 - Die Blattnummer ist wie bei #1 aufgebaut, v zählt dort nur gemischt, U, A, P. Im Verzeichnis haben die drei Typen `w: 1`, die Erkennung schlägt sie nicht vor.
 

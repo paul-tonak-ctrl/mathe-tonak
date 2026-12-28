@@ -416,6 +416,7 @@ function polyOf(t) { if (t.factors) return t.factors.reduce(function (a, b) { re
 
 /* ---------- Generatoren ---------- */
 var NONSQ = [2, 3, 5, 6, 7, 10, 11];
+var KURZ = VERFAHREN.indexOf('N') < 0;   // Klasse 9: bis Standard höchstens x², x³ und selten x⁴ nur in Experte beim Ausklammern (Paul, 28.12.2026)
 function zf(R, d) { return d === 0 ? R.pick(['f', 'z']) : R.pick(['f', 'z']); }
 function side(raw, poly) { return { raw: raw, poly: poly }; }
 function distinctRoots(R, n, lo, hi, cond) {
@@ -431,18 +432,20 @@ var GEN = {
   U: function (R, d, tr) {
     var s, a, k, x0;
     if (d === 0) {
-      s = R.pick(['lin', 'quad', 'quad', 'cub']);
+      s = R.pick(KURZ ? ['lin', 'quad', 'quad'] : ['lin', 'quad', 'quad', 'cub']);
       if (s === 'lin') { a = R.int(2, 6); x0 = R.nz(-9, 9); return { kind: zf(R, d), poly: P([[1, a], [0, -a * x0]]), roots: [x0] }; }
       if (s === 'quad') { k = R.int(2, 9); a = R.int(1, 4); return { kind: zf(R, d), poly: P([[2, a], [0, -a * k * k]]), roots: [k, -k] }; }
       k = R.int(1, 4) * R.sign(); return { kind: zf(R, d), poly: P([[3, 1], [0, -k * k * k]]), roots: [k] };
     }
     if (d === 1) {
-      s = R.pick(['linK', 'quadEq', 'cub', 'quart']);
+      s = R.pick(KURZ ? ['linK', 'quadEq', 'quad', 'quadBruch'] : ['linK', 'quadEq', 'cub', 'quart']);
       if (s === 'linK') {
         x0 = R.nz(-6, 6); a = R.int(2, 5); var b = R.nz(-6, 6), cc = R.int(1, a - 1), dd = a * (x0 - b) - cc * x0;
         return { kind: 'eq', L: side(a + '(x ' + (b > 0 ? '- ' + b : '+ ' + (-b)) + ')', P([[1, a], [0, -a * b]])), R: side(ptex(P([[1, cc], [0, dd]])), P([[1, cc], [0, dd]])), roots: [x0] };
       }
       if (s === 'quadEq') { a = R.int(2, 5); k = R.int(2, 8); return { kind: 'eq', L: side(a + 'x^{2}', P([[2, a]])), R: side(String(a * k * k), P([[0, a * k * k]])), roots: [k, -k] }; }
+      if (s === 'quad') { a = R.int(2, 5); k = R.int(2, 8); return { kind: zf(R, d), poly: P([[2, a], [0, -a * k * k]]), roots: [k, -k] }; }
+      if (s === 'quadBruch') { a = R.pick([2, 3]); do { k = R.int(1, 9); } while (k % a === 0); return { kind: zf(R, d), poly: P([[2, a * a], [0, -k * k]]), roots: [k / a, -k / a] }; }
       if (s === 'cub') { a = R.int(2, 5); k = R.int(1, 3) * R.sign(); return { kind: zf(R, d), poly: P([[3, a], [0, -a * k * k * k]]), roots: [k] }; }
       k = R.int(1, 3); return { kind: zf(R, d), poly: P([[4, 1], [0, -Math.pow(k, 4)]]), roots: [k, -k] };
     }
@@ -462,15 +465,19 @@ var GEN = {
     if (d === 0) {
       x0 = R.nz(-9, 9);
       if (R.f() < 0.6) return { kind: zf(R, d), poly: P([[2, 1], [1, -x0]]), roots: [0, x0] };
+      if (KURZ) { a = R.int(2, 3); x0 = R.nz(-5, 5); return { kind: zf(R, d), poly: P([[2, a], [1, -a * x0]]), roots: [0, x0] }; }
       return { kind: zf(R, d), poly: P([[3, 1], [2, -x0]]), roots: [0, x0] };
     }
     if (d === 1) {
-      s = R.pick(['ax', 'x3', 'ax3']);
+      s = R.pick(KURZ ? ['ax', 'eq', 'bruch'] : ['ax', 'x3', 'ax3']);
+      if (s === 'eq') { a = R.int(1, 4); x0 = R.nz(-7, 7); var re = P([[1, a * x0]]); return { kind: 'eq', L: side(ptex(P([[2, a]])), P([[2, a]])), R: side(ptex(re), re), roots: [0, x0] }; }   // 3x² = 12x: nicht durch x teilen
+      if (s === 'bruch') { a = R.int(2, 4); do { k = R.nz(-9, 9); } while (k % a === 0); return { kind: zf(R, d), poly: P([[2, a], [1, -k]]), roots: [0, k / a] }; }
       if (s === 'ax') { a = R.int(2, 5); x0 = R.nz(-6, 6); return { kind: zf(R, d), poly: P([[2, a], [1, -a * x0]]), roots: [0, x0] }; }
       k = R.int(2, 7); a = s === 'x3' ? 1 : R.int(2, 4);
       return { kind: zf(R, d), poly: P([[3, a], [1, -a * k * k]]), roots: [0, k, -k] };
     }
-    s = R.pick(['pq', 'pq', 'half', 'x4']);
+    s = KURZ ? R.weighted([['pq', 35], ['ax3', 20], ['half', 35], ['x4', 10]]) : R.pick(['pq', 'pq', 'half', 'x4']);
+    if (s === 'ax3') { k = R.int(2, 7); a = R.int(1, 4); return { kind: zf(R, d), poly: P([[3, a], [1, -a * k * k]]), roots: [0, k, -k] }; }
     if (s === 'pq') { r = distinctRoots(R, 2, -6, 6, function (z) { return z[0] + z[1] !== 0; }); return { kind: zf(R, d), poly: pshift(fromRoots(r), 1), roots: [0].concat(r) }; }
     if (s === 'half') { k = R.nz(-6, 6); return { kind: zf(R, d), poly: P([[2, F(1, 2)], [1, -k]]), roots: [0, 2 * k] }; }
     k = R.int(2, 5); return { kind: zf(R, d), poly: P([[4, 1], [2, -k * k]]), roots: [0, k, -k] };
@@ -693,8 +700,8 @@ function makeSheet(s) {
     var seen = {};
     list.forEach(function (v) {
       var t, key, tries = 0;
-      do { t = makeTask(R, v, s.d, s.tr); key = taskTex(t); tries++; } while (seen[key] && tries < 30);
-      seen[key] = 1; t.tex = key; t.w = s.w === 2 ? 1 : 0; sheet.tasks.push(t);
+      do { t = makeTask(R, v, s.d, s.tr); key = ptex(polyOf(t)); tries++; } while (seen[key] && tries < 200);   // auch nicht einmal als f(x) = … und einmal als 0 = …
+      seen[key] = 1; t.tex = taskTex(t); t.w = s.w === 2 ? 1 : 0; sheet.tasks.push(t);
     });
     // Aufteilen: Aufgabe "Nullstellen" (f) und "Löse die Gleichung" (0 = …, a = b) – beide Gruppen mit gerader Anzahl
     var others = sheet.tasks.filter(function (t) { return t.kind !== 'eq'; }), E = sheet.tasks.length - others.length;
