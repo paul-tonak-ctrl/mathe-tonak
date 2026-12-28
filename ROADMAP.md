@@ -33,7 +33,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)
 - [x] Ableitungen: neuer Kerntyp D95 „Allgemeine Wurzeln ableiten“ in drei Stufen, Stufen von Paul freigegeben (23.12.2026)
 - [x] pq-Formel als Grundfertigkeit verlinkt, bei Extrempunkten, Monotonie und Wendepunkten (24.12.2026)
-- [~] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): neun Kerntypen in den Bereichen Extrempunkte und Monotonie (C01 bis C04) und Wendepunkte und Krümmung (D01 bis D05) gebaut (24.12.2026), noch nicht veröffentlicht
+- [~] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): neun Kerntypen in den Bereichen Extrempunkte und Monotonie (C01 bis C04) und Wendepunkte und Krümmung (D01 bis D05) gebaut (24.12.2026), online seit 28.12.2026
   - [ ] Im Browser prüfen: Blatt, Lösung, Hilfe, Bilder, 390 px, PDF, Konsole
   - [ ] Sachtexte von D04 im Web vergleichen, bevor Schüler das Thema nutzen
   - [ ] Übrige Bereiche des Katalogs: **(P)** Kern und Stufen festlegen, dann bauen. Ihre Plätze in der Blattnummer sind frei gehalten
@@ -65,7 +65,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 - [x] Gleichungen lösen (Klasse 10, Kennung 1)
 - [x] **Trigonometrische Funktionen** (Kennung 5): S1 Ablesen, S2 Zeichnen, S3 sin(x) = c, S4 a·sin(x) + d = c, S5 Modellieren, je drei Stufen (Steckbrief: Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“). **(P)** Blätter durchsehen
-- [~] **Trigonometrie** (Kennung 4): 19 Kerntypen in den Bereichen A bis D gebaut (24.12.2026), noch nicht veröffentlicht
+- [~] **Trigonometrie** (Kennung 4): 19 Kerntypen in den Bereichen A bis D gebaut (24.12.2026), online seit 28.12.2026
   - [ ] Bereiche Sinussatz und Kosinussatz im Browser prüfen: Blatt, Lösung, Hilfe, Skizzen, 390 px, PDF
   - [x] D07 „Seite oder Winkel berechnen“ und Knopf „Sinussatz oder Kosinussatz?“ (24.12.2026)
   - [ ] Bereiche Flächeninhalt sowie Messen und Anwenden: **(P)** Kern und Stufen festlegen, dann bauen
@@ -199,7 +199,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 ## 7. Recht, Datenschutz, Barrierefreiheit
 
-- [~] **Datenschutzhinweis und Impressum** (`/impressum/`, 28.12.2026) gebaut und auf jeder Seite verlinkt. Angaben eingetragen, noch nicht veröffentlicht. Enthält den Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
+- [~] **Datenschutzhinweis und Impressum** (`/impressum/`, 28.12.2026) gebaut und auf jeder Seite verlinkt. Angaben eingetragen, online seit 28.12.2026. Enthält den Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
 - [ ] Barrierefreiheit prüfen: Bedienung mit Tastatur, Kontraste in Hell und Dunkel, Bildschirmleser
 
 ## Drei Reiter: Übungsblätter, Klassenarbeit, Mein Bereich

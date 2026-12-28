@@ -3,6 +3,12 @@ let leeren = false;
 /* „Heute üben“: drei Aufgaben aus der Liste. Nach der dritten kommt ?heute=…&e=101 von der Themenseite zurück, dann steht hier das Ergebnis */
 let runde = MTHT.lese(location.search); if (runde && runde.e.length < runde.P.length) runde = null;
 if (/[?&]heute=/.test(location.search)) history.replaceState(null, '', location.pathname);
+/* Ein Übungsblatt aus der Liste, jeden Tag aus einem anderen Thema. Mehrere Aufgabentypen auf einem Blatt gehen nur in manchen Themen */
+function heuteBlatt() {
+  const B = H.map((th, n) => gemerkt(th, n).filter(x => x.w === 0).reverse()).filter(l => l.length); if (!B.length) return '';
+  const l = B[MTM.heute() % B.length], d = l[0].d, b = MTX.blaetter(V, l.filter(x => x.d === d).map(x => x.i))[0] || [l[0].i];
+  return verweis(b, d, 'Als Übungsblatt', 'btn o') + `<p class="kl">Das Übungsblatt ist heute aus dem Thema ${esc(H[T[b[0]].t].titel)}.</p>`;
+}
 function zeigHeute() {
   const A = H.map((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w, tag: x.tag }))), L = A.flat(), tag = MTM.heute(), waehle = () => MTHT.waehle(A, tag, runde ? runde.P : []), n = waehle().length, dann = MTHT.naechste(A, tag);
   const datum = t => { const d = new Date(t * 864e5); return d.getUTCDate() + '.' + (d.getUTCMonth() + 1) + '.'; };
@@ -11,7 +17,7 @@ function zeigHeute() {
   $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was geklappt hat, kommt in einer Woche zur Wiederholung dran, alles andere schon in einer der nächsten Runden.</p>'
     : n ? `<p>${L.some(x => x.w === 0) ? 'Drei Aufgaben aus deiner Liste.' : (n === 1 ? 'Eine Aufgabe' : n === 2 ? 'Zwei Aufgaben' : 'Drei Aufgaben') + ' zur Wiederholung: Klappt es noch?'} Rechne auf Papier und vergleiche danach.</p>`
     : dann !== null ? `<p>Für heute ist alles erledigt. Die nächste Wiederholung kommt am ${datum(dann)}</p>`
-    : '<p>Wähle ein Thema und markiere auf dem Übungsblatt „Noch üben“. Dann bekommst du hier jeden Tag drei passende Aufgaben.</p><a class="btn" href="%BASE%">Thema auswählen</a>') + (n ? `<button type="button" class="btn${runde ? ' o' : ''}">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>` : '');
+    : '<p>Wähle ein Thema und markiere auf dem Übungsblatt „Noch üben“. Dann bekommst du hier jeden Tag drei passende Aufgaben.</p><a class="btn" href="%BASE%">Thema auswählen</a>') + (n ? `<div class="los"><button type="button" class="btn">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>${heuteBlatt()}</div>` : '');
   const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('%BASE%', waehle(), ''); };
 }
 function zeigZuletzt() {
