@@ -293,6 +293,11 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .mk div{position:absolute;display:flex;gap:5px;pointer-events:auto;white-space:nowrap}
 .mk button{height:26px;padding:0 8px;border:1px solid #b9c6d8;border-radius:999px;background:#fff;color:#3f4b5e;font:600 12px system-ui;cursor:pointer}
 .mk button:hover{border-color:#2d69af;color:#2d69af}
+/* Fußzeile im Rechenfeld einer Teilaufgabe: gleiche Breite und gleicher Rahmen wie das Feld */
+.mk .mk-f{box-sizing:border-box;height:28px;gap:0;background:#eef3fa;border:1px solid #9a9a9a}
+.mk-f span{flex:none;width:24px;text-align:center;font:600 13px/26px system-ui;color:#1d2636}
+.mk .mk-f button{flex:1 1 auto;height:26px;padding:0 4px;border:0;border-left:1px solid #b9c6d8;border-radius:0}
+.mk .mk-f button:focus-visible{outline-offset:-3px}
 .mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#237046;border-color:#237046;color:#fff}
 .mk [aria-pressed=true][data-gut="0"],.mk-z [aria-pressed=true][data-gut="0"]{background:#a4600f;border-color:#a4600f;color:#fff}
 .mk [aria-pressed=true][data-gut="2"],.mk-z [aria-pressed=true][data-gut="2"]{background:#5b6475;border-color:#5b6475;color:#fff}
@@ -1382,7 +1387,7 @@ return { init, film, reset, place, open, close, scale, grund, mark, unmark, hit,
      name(typ),                              // Name in der Liste, die Schwierigkeit steht als Überschrift darüber
      gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
                                              // typ null = Überschrift ohne Aufgabentyp (keine Knöpfe)
-     teile: true,                            // freiwillig: Knöpfe unten am Rechenfeld jeder Teilaufgabe (n = '1a'), wenn eine Überschrift mehrere Aufgabentypen hat
+     teile: true,                            // freiwillig: Knöpfe als Fußzeile im Rechenfeld jeder Teilaufgabe (n = '1a'), das Thema hält dort Platz frei (luft in gleichungen/app.html), wenn eine Überschrift mehrere Aufgabentypen hat
      blatt(typ, d),                          // Übungsblatt dazu öffnen
      sammelbar(typ), sammel([typ, …], d)     // freiwillig: ein gemeinsames Blatt aus allen Themen einer Schwierigkeit
      max,                                    // so viele Themen passen auf das gemeinsame Blatt
@@ -1434,7 +1439,7 @@ function knoepfe(box, g, danach) {
 }
 function zeig() {
   const G = o.gruppen(), unten = $('mkBlatt');
-  layer.replaceChildren(...G.map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (g.typ) knoepfe(e, g); return e; }));
+  layer.replaceChildren(...G.map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (o.teile) { e.className = 'mk-f'; e.append(Object.assign(document.createElement('span'), { textContent: g.n.slice(-1) + ')' })); } if (g.typ) knoepfe(e, g); return e; }));
   unten.innerHTML = '<h2>Wie lief es?</h2><div class="mk-z"></div>';
   const E = G.filter((g, i) => g.typ && G.findIndex(x => x.typ === g.typ) === i);      // Blatt mit nur einem Aufgabentyp: eine Zeile reicht
   unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (o.teile || E.length < G.length || !g.n ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
@@ -1468,14 +1473,14 @@ function kasten() {
   neu('p', wo() + '.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
-/* rechts in der Zeile mit „Aufgabe 1“, bei teile auf der Unterkante des Rechenfelds, ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
+/* rechts in der Zeile mit „Aufgabe 1“, bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
 function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
   layer.hidden = false;
   const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
-  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; if (o.teile) return K[i].getBoundingClientRect().width + 16 < e.offsetWidth; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
+  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; if (o.teile) return K[i].getBoundingClientRect().width < 256; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button');
-  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; e.style.top = (o.teile ? r.bottom - z.top - 13 : r.top - z.top + r.height / 2 - 13) + 'px'; });
+  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; if (o.teile) e.style.width = r.width + 'px'; e.style.top = (o.teile ? r.bottom - z.top - 28 : r.top - z.top + r.height / 2 - 13) + 'px'; });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);

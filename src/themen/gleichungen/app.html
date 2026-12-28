@@ -291,9 +291,18 @@ function fill(){
     fds.forEach(f=>f.style.height=(+f.dataset.min+unit)+'mm');
   });
 }
+/* Platz für die Fußzeile „Kann ich“ (merken.js): sehr volle Lösungen etwas kleiner setzen. Die Aufteilung des Blatts bleibt, sonst passten gedruckte Blätter nicht mehr zu ihrer Nummer */
+const FUSS=32;
+function luft(){
+  const P=$('pages'),an=P.classList.contains('show-lsg');P.classList.add('show-lsg');
+  P.querySelectorAll('.tk[data-l] .fd>.ls').forEach(l=>{const voll=()=>l.offsetTop+l.lastElementChild.offsetTop+l.lastElementChild.offsetHeight>l.parentNode.clientHeight-FUSS;
+    if(!l.children.length||!voll())return;
+    l.style.removeProperty('--lg');for(let v=parseFloat(l.style.getPropertyValue('--ls'))||1;v>.7&&voll();){v-=.03;l.style.setProperty('--ls',v.toFixed(2))}});
+  P.classList.toggle('show-lsg',an);
+}
 function applyView(){
   MTH.unmark($('pages'));
-  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');
+  $('pages').classList.toggle('show-lsg',view==='L');if(view==='L')MTS.fillSol('pages');if(!DIV())luft();
   $('pages').querySelectorAll('.vf i').forEach(el=>el.textContent=view==='L'?'\u2002'+el.dataset.v:'');
   $('pages').querySelectorAll('.hd span:last-child').forEach(el=>el.innerHTML=(view==='L'?'Lösung · ':'')+'<b>mathe-tonak</b>: #'+NR());
 }

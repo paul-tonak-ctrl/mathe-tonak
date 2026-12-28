@@ -3,6 +3,11 @@
 .mk div{position:absolute;display:flex;gap:5px;pointer-events:auto;white-space:nowrap}
 .mk button{height:26px;padding:0 8px;border:1px solid #b9c6d8;border-radius:999px;background:#fff;color:#3f4b5e;font:600 12px system-ui;cursor:pointer}
 .mk button:hover{border-color:#2d69af;color:#2d69af}
+/* Fußzeile im Rechenfeld einer Teilaufgabe: gleiche Breite und gleicher Rahmen wie das Feld */
+.mk .mk-f{box-sizing:border-box;height:28px;gap:0;background:#eef3fa;border:1px solid #9a9a9a}
+.mk-f span{flex:none;width:24px;text-align:center;font:600 13px/26px system-ui;color:#1d2636}
+.mk .mk-f button{flex:1 1 auto;height:26px;padding:0 4px;border:0;border-left:1px solid #b9c6d8;border-radius:0}
+.mk .mk-f button:focus-visible{outline-offset:-3px}
 .mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#237046;border-color:#237046;color:#fff}
 .mk [aria-pressed=true][data-gut="0"],.mk-z [aria-pressed=true][data-gut="0"]{background:#a4600f;border-color:#a4600f;color:#fff}
 .mk [aria-pressed=true][data-gut="2"],.mk-z [aria-pressed=true][data-gut="2"]{background:#5b6475;border-color:#5b6475;color:#fff}
