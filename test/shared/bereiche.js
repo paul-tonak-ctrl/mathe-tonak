@@ -43,7 +43,7 @@ module.exports = () => {
 
   /* Jede Animation über einem Blatt steht auf der Seite „Animationen“, mit Satz, Bild und passendem Übungsblatt. Lineare und quadratische Funktionen (#3) haben dieselben wie Klasse 8 */
   const D = A.alle();
-  for (const t of T.filter(t => t.fertig)) {
+  for (const t of T.filter(t => t.fertig && !t.vorlage)) {                               // vorlage: dieselben Animationen wie das andere Thema, dort stehen sie
     const n = A.titel(t.slug), hat = fs.existsSync(path.join(src, 'themen', t.slug, 'anim.js')); ok(hat === n.length > 0, `${t.titel}: Animationen`);
     if (t.id === 3) { ok(JSON.stringify(n) === JSON.stringify(A.titel('lineare-funktionen')), '#3 hat andere Animationen als #7, in liste.js ergänzen'); continue; }
     ok(n.length === (A.LISTE[t.id] || []).length, `${t.titel}: ${n.length} Animationen, in liste.js stehen ${(A.LISTE[t.id] || []).length}`);
@@ -75,7 +75,7 @@ module.exports = () => {
   for (const t of T.filter(t => t.fertig)) {
     const d = path.join(src, 'themen', t.vorlage || t.slug), h = ['app.html', 'wege.js'].filter(f => fs.existsSync(path.join(d, f))).map(f => fs.readFileSync(path.join(d, f), 'utf8')).join('\n'), v = V.themen.find(x => x.id === t.id);
     const teil = n => h.includes(`/*@include shared/${n}*/`); ok(teil('merken.js') && (teil('leiste.js') || teil('uebersicht.js')), t.titel + ': Leiste oder Merkliste fehlt'); ok(/wegStart\(AUF\)|'uebersicht'/.test(h), t.titel + ': ?weg=uebersicht');
-    const merk = /MERK=(?:LIN\?'[^']*':)?'([^']+)'/.exec(h), fest = /key:'([^']+)'/.exec(h), key = fest ? fest[1].replace(/-merkliste$/, '') : merk && merk[1]; ok(key && v.merk === key + '-merkliste' || v.merk === key, `${t.titel}: Merkliste ${key}, „Mein Bereich“ liest ${v.merk}`);
+    const merk = /MERK=(?:LIN\?'[^']*':)?'([^']+)'/.exec(h), fest = /key:'([^']+)'/.exec(h), key = fest ? fest[1].replace(/-merkliste$/, '') : merk && merk[1] + (t.vorlage ? '-' + t.id : ''); ok(key && v.merk === key + '-merkliste' || v.merk === key, `${t.titel}: Merkliste ${key}, „Mein Bereich“ liest ${v.merk}`);
     const u = /uebersicht:\[([^\]]*)\]/.exec(h); if (u) for (const id of u[1].match(/\w+/g)) ok(nr.has(t.id + '-' + id), `${t.titel}: ${id} aus der Übersicht gibt es nicht`);
   }
   /* Was ui.css ausblendet, darf weder das Blatt noch eine Animation als Klasse benutzen: So verschwanden „Grundlagen-Training“ und die Griffe */

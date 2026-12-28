@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gleichungen lösen · Klasse 10 · mathe-tonak</title>
+<title>Gleichungen lösen · Klasse %KLASSE% · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
 <meta name="claude:search" content="Übungsblatt-Generator für Mathematik Klasse 10 zum Thema Gleichungen lösen. Man wählt Verfahren, Schwierigkeit, Hilfsmittel und Aufgabenanzahl und erhält druckbare A4-Arbeitsblätter mit Lösungsblatt und sechsstelliger Blattnummer. Dazu gibt es eine Hilfe zu jeder Aufgabe mit Erklärung, zweitem Beispiel und neuem Blatt. Ähnlich einem Arbeitsblatt-Generator oder Aufgabengenerator.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
@@ -36,7 +36,7 @@
 </head>
 <body>
 
-<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 10</a> · Gleichungen lösen · Übungsblätter mit Lösung</div><a class="anl" href="%BASE%anleitung/#thema" target="_blank" rel="noopener" aria-label="Anleitung, öffnet in einem neuen Tab">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse %KLASSE%</a> · Gleichungen lösen · Übungsblätter mit Lösung</div><a class="anl" href="%BASE%anleitung/#thema" target="_blank" rel="noopener" aria-label="Anleitung, öffnet in einem neuen Tab">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 /*@include shared/reiter-themen.html*/
 
 <div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
@@ -55,7 +55,7 @@
   <div data-m="p" class="anz"><h3>Anzahl Aufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="20" placeholder="#1-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="20" placeholder="#%ID%-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div></div>
 </aside>
 
@@ -106,12 +106,14 @@
 <script>
 {
 const {$,esc,seg}=MTC;
-const THEMA=1, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
+const THEMA=%ID%, BASE='%BASE%';                 // Themen-Kennung in der Blattnummer (src/themen.js)
 const VER=MTC.thema(THEMA).version;            // Generator-Version (1 = ohne Buchstaben)
 const NR=()=>MTC.fmtNr(THEMA,sheet.code,VER);  // z. B. 1-482193
 const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2?K(p):esc(p)).join('');
 const NAMES=MT.NAMES, VERF=MT.VERF;
+const KURZ=!VERF.includes('N');               // Klasse 9: nur Umstellen, Ausklammern und pq-Formel (gleichungen-loesen/gen.js)
+const MERK='mathe-tonak-gl'+(KURZ?'-'+THEMA:'');   // Name der gespeicherten Einstellungen, je Thema ein eigener
 const LAB={mix:'Gemischt',N:'Nullprodukt',U:'Umstellen',A:'Ausklammern',P:'pq-Formel',S:'Substitution',I:'Indirekt'};
 const WEG=['Aus','Horner-Schema','Polynomdivision'];
 /* „Nur Division“: indirektes Verfahren ohne Gleichung, nur Polynomdivisionen bzw. Horner-Schemas (Paul, 15.12.2026) */
@@ -121,13 +123,13 @@ const ABC='abcdefghijklmnop';
 
 let st={v:0,d:1,tr:false,c:1,fmt:0,w:0,seed:Math.floor(Math.random()*MT.VAR)};
 let anl=MTC.kasten(), view='A', sheet=null;
-try{const sv=JSON.parse(localStorage.getItem('mathe-tonak-gl')||'null');if(sv&&typeof sv.v==='number'){st=Object.assign(st,sv,{seed:Math.floor(Math.random()*MT.VAR)});anl=MTC.kasten(sv.anl)}}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem(MERK)||'null');if(sv&&typeof sv.v==='number'){st=Object.assign(st,sv,{seed:Math.floor(Math.random()*MT.VAR)});anl=MTC.kasten(sv.anl)}}catch(e){}
 st.w=0;if(VERF[st.v]==='I')st.v=st.fmt=0;    // indirektes Verfahren ist beim Öffnen immer aus (Paul, 14.12.2026)
 
 /* ---------- Bedienelemente ---------- */
 function controls(){
   seg('sV',VERF.map(v=>LAB[v]),()=>st.v,i=>{if(i>0||VERF[st.v]==='I')st.fmt=0;st.v=i;if(VERF[i]==='I'&&!st.w)st.w=1;regen()});
-  seg('sW',WEG,()=>st.w||0,i=>{st.w=i;if(!i&&VERF[st.v]==='I')st.v=st.fmt=0;regen()});$('bW').hidden=!(st.v===0||VERF[st.v]==='I');
+  seg('sW',WEG,()=>st.w||0,i=>{st.w=i;if(!i&&VERF[st.v]==='I')st.v=st.fmt=0;regen()});$('bW').hidden=KURZ||!(st.v===0||VERF[st.v]==='I');
   if(VERF[st.v]==='I')seg('sF',['Gleichung lösen',st.w===2?'Nur Division':'Nur Horner-Schema'],()=>st.fmt===1?1:0,i=>{st.fmt=i;regen()});
   else seg('sF',['Komplett lösen','Verfahren erkennen','Beides'],()=>st.v>0?0:st.fmt,i=>{st.fmt=i;regen()},i=>st.v>0&&i>0);
   seg('sD',DIFF,()=>st.d,i=>{st.d=i;regen()});
@@ -139,7 +141,7 @@ function controls(){
   seg('sN',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
   $('anl').checked=anl[+(st.d===2)];
 }
-function save(){try{localStorage.setItem('mathe-tonak-gl',JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
+function save(){try{localStorage.setItem(MERK,JSON.stringify(Object.assign({},st,{anl})))}catch(e){}}
 function regen(newSeed){if(weg!=='p'){save();controls();frisch();return}if(newSeed)st.seed=Math.floor(Math.random()*MT.VAR);save();controls();build()}
 
 /* ---------- Lösungsweg als HTML ---------- */
@@ -236,14 +238,14 @@ function build(){
   let best=[false,false],bn=lay(false,false).length;
   [[true,false],[false,true],[true,true]].forEach(o=>{if(o[0]&&grp.length<2)return;const n=lay(o[0],o[1]).length;if(n<bn){bn=n;best=o}});
   const pages=lay(best[0],best[1]);
-  $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse 10</span><span>Gleichungen lösen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(it=>itemHTML(it,true)).join('')}</div></div>`).join('');
+  $('pages').innerHTML=pages.map((p,pi)=>`<div class="pg"><div class="hd"><span>Mathematik Klasse %KLASSE%</span><span>Gleichungen lösen</span><span></span></div><div class="ct">${pi===0?head:''}${p.items.map(it=>itemHTML(it,true)).join('')}</div></div>`).join('');
   fill();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function headHTML(){
   let h=`<h1>${sheet.recog.length&&!sheet.tasks.length?'Welches Verfahren passt?':sheet.recog.length?'Gleichungen lösen':st.v>0?'Übung: '+esc(DIV()?DNAME():NAMES[VERF[st.v]]):'Nullstellen und Gleichungen'}</h1>`;
   h+=`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${st.tr?'mit':'ohne'} Taschenrechner</span></div>`;
   if(anl[+(st.d===2)])h+=`<div class="box"><b class="t">So gehst du vor</b><div>${sheet.recog.length&&!sheet.tasks.length?
-    'Kreuze an, mit welchem Verfahren du die Gleichung löst. <b>Du musst nicht rechnen.</b><br>Steht noch nicht auf einer Seite '+K('0')+'? Dann bringe zuerst alles auf eine Seite (<b>Schritt 1</b>). Beantworte danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach.':
+    'Kreuze an, mit welchem Verfahren du die Gleichung löst. <b>Du musst nicht rechnen.</b><br>Steht noch nicht auf einer Seite '+K('0')+'? Dann bringe zuerst alles auf eine Seite (<b>Schritt 1</b>). Beantworte danach die Fragen 1 bis '+MTG.PLAN.length+' des Ablaufplans der Reihe nach.':
     DIV()?(st.w===2?'<b>1. Teilen:</b> vorderen Summanden durch '+K('x')+' teilen. <b>2. Malnehmen:</b> Ergebnis mal die Klammer, darunter schreiben.<br><b>3. Abziehen:</b> Minus-Klammer, alle Vorzeichen drehen sich um. <b>4. Runterholen:</b> nächsten Summanden dazuschreiben.<br>Wiederhole das, bis kein Summand mehr übrig ist. Fehlt ein Exponent, trage eine '+K('0')+' ein, z. B. '+K('0x^2')+'.':
       '<b>1.</b> Setze die Klammer '+K('=0')+': Bei '+K('(x - 2)')+' steht links '+K('2')+', bei '+K('(x + 2)')+' steht links '+K('-2')+'.<br><b>2.</b> Schreibe die Zahlen vor den '+K('x')+' in die 1. Zeile. Fehlt ein Exponent, trage eine '+K('0')+' ein.<br><b>3.</b> Erste Zahl runterholen, dann immer abwechselnd malnehmen (schräg hoch) und addieren (runter).<br><b>4.</b> Lies das Ergebnis ab, der höchste Exponent ist um 1 kleiner. Die letzte Zahl ist der Rest.'):
     VERF[st.v]==='I'?'<b>1.</b> Finde eine Lösung '+K('x_1')+': Ist sie nicht angegeben, setze die Teiler der Zahl ohne '+K('x')+' ein <span style="white-space:nowrap">('+K('1, -1, 2, -2, \\ldots')+')</span>, bis '+K('0')+' herauskommt.<br><b>2.</b> '+(st.w===2?'Polynomdivision durch '+K('(x - x_1)'):'Horner-Schema mit '+K('x_1'))+'. Fehlt ein Exponent, trage eine '+K('0')+' ein. Der Rest muss '+K('0')+' sein.<br><b>3.</b> Löse die neue Gleichung mit dem Ablaufplan und gib alle Lösungen an.':
@@ -255,9 +257,9 @@ function itemHTML(it){
   let h='';
   if(it.k==='rec'){
     h+=`<div class="auf"><b>Aufgabe ${it.b.n}</b>Welches Verfahren passt? Kreuze an.</div>`;
-    const cols=['N','U','A','P','S','I'],heads=['Null-<br>produkt','Um-<br>stellen','Aus-<br>klammern','pq-<br>Formel','Substi-<br>tution','Indirekt'];
+    const cols=VERF.slice(1),heads=cols.map(c=>({N:'Null-<br>produkt',U:'Um-<br>stellen',A:'Aus-<br>klammern',P:'pq-<br>Formel',S:'Substi-<br>tution',I:'Indirekt'})[c]);
     h+=`<table><tr><th>Nr.</th><th style="text-align:left">Gleichung</th>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>`;
-    h+=`<tr><td class="nr"><i>Bsp.</i></td><td class="eq">${K('0 = x^2 - 49')}<span class="hn bsp">Frage 2: nur ein Summand mit x</span></td>${cols.map(c=>`<td class="ck"><span class="sq ${c==='U'?'bsp':''}"></span></td>`).join('')}</tr>`;
+    h+=`<tr><td class="nr"><i>Bsp.</i></td><td class="eq">${K('0 = x^2 - 49')}<span class="hn bsp">${MT.frage('U')}: nur ein Summand mit x</span></td>${cols.map(c=>`<td class="ck"><span class="sq ${c==='U'?'bsp':''}"></span></td>`).join('')}</tr>`;
     it.b.rows.forEach((r,i)=>{h+=`<tr data-l="${r.l}"><td class="nr">${i+1}</td><td class="eq">${K(r.tex)}<span class="hn">${hintHTML(r.hint)}</span></td>${cols.map(c=>`<td class="ck"><span class="sq ${c===r.verf?'x':''}"></span></td>`).join('')}</tr>`});
     return h+'</table>';
   }
@@ -280,7 +282,7 @@ function fill(){
     const free=(r.bottom-bottom)*k-3;
     let fds=[...ct.querySelectorAll('.rw .fd')];const rows=new Set(fds.map(f=>f.closest('.rw')));
     let n=rows.size,unit;
-    let cap=400;if(!n){fds=[...ct.querySelectorAll('.fd.gf')];n=new Set(fds.map(f=>Math.round(f.getBoundingClientRect().top))).size;cap=ct.querySelector('table')?400:20}
+    let cap=400;if(!n){fds=[...ct.querySelectorAll('.fd.gf')];n=new Set(fds.map(f=>Math.round(f.getBoundingClientRect().top))).size;cap=ct.querySelector('table')?400:sheet.tasks.length?20:70}   // nur Ankreuzen: Das Grundlagen-Training füllt die zweite Seite allein
     if(!fds.length||free<5)return;
     unit=Math.min(cap,Math.floor(free/n/5)*5);
     // Nur Division: das Grundlagen-Training wächst mit (bis 30 mm je Zeile), damit die Divisionskästen flach bleiben
@@ -325,9 +327,9 @@ $('dlA').onclick=e=>doPDF('A',e.currentTarget);$('dlL').onclick=e=>doPDF('L',e.c
 /* ---------- Hilfe ---------- */
 const EXPL={
  N:{e:'Steht da ein Produkt $= 0$? (Frage 1 im Ablaufplan)',s:['Jeden Faktor einzeln $= 0$ setzen.','Jeden Faktor wieder mit dem Ablaufplan ab Frage 1 lösen.','Alle Lösungen angeben.'],a:'Ein Produkt ist nur dann $0$, wenn ein Faktor $0$ ist.'},
- U:{e:'$x$ kommt nur in einem Summanden vor, z. B. $0 = 2x^2 - 32$ (Frage 2).',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor $x$ teilen.','Bei $x^2$, $x^3$, … am Ende die Wurzel ziehen.'],a:'Gerader Exponent ⇒ zwei Lösungen ($\\pm$). Ungerader Exponent ⇒ eine Lösung. Negative Zahl unter der Wurzel ⇒ keine Lösung.'},
- A:{e:'Jeder Summand hat ein $x$, es gibt keine Zahl allein, z. B. $0 = x^3 - 9x$ (Frage 3).',s:['$x$ mit dem kleinsten Exponenten ausklammern.','Satz vom Nullprodukt: $x_1 = 0$.','Die Klammer $= 0$ setzen und mit dem Ablaufplan lösen.'],a:'Nie durch $x$ teilen: Es könnte $x = 0$ sein, und durch $0$ darf man nicht teilen. Die Lösung $x = 0$ ginge dabei verloren.'},
- P:{e:'Der höchste Exponent ist 2, z. B. $0 = x^2 - 2x - 15$ (Frage 4).',s:['Normalform: durch die Zahl vor $x^2$ teilen.','$p$ und $q$ mit Vorzeichen ablesen.','Einsetzen: $x_{1;2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$'],a:'Unter der Wurzel negativ ⇒ keine Lösung. Genau $0$ ⇒ eine Lösung.'},
+ U:{e:'$x$ kommt nur in einem Summanden vor, z. B. $0 = 2x^2 - 32$ ('+MT.frage('U')+').',s:['Die Zahl ohne $x$ auf die andere Seite bringen.','Durch die Zahl vor $x$ teilen.','Bei $x^2$, $x^3$, … am Ende die Wurzel ziehen.'],a:'Gerader Exponent ⇒ zwei Lösungen ($\\pm$). Ungerader Exponent ⇒ eine Lösung. Negative Zahl unter der Wurzel ⇒ keine Lösung.'},
+ A:{e:'Jeder Summand hat ein $x$, es gibt keine Zahl allein, z. B. $0 = x^3 - 9x$ ('+MT.frage('A')+').',s:['$x$ mit dem kleinsten Exponenten ausklammern.',(KURZ?'Ein Produkt ist $0$, wenn ein Faktor $0$ ist':'Satz vom Nullprodukt')+': $x_1 = 0$.','Die Klammer $= 0$ setzen und mit dem Ablaufplan lösen.'],a:'Nie durch $x$ teilen: Es könnte $x = 0$ sein, und durch $0$ darf man nicht teilen. Die Lösung $x = 0$ ginge dabei verloren.'},
+ P:{e:'Der höchste Exponent ist 2, z. B. $0 = x^2 - 2x - 15$ ('+MT.frage('P')+').',s:['Normalform: durch die Zahl vor $x^2$ teilen.','$p$ und $q$ mit Vorzeichen ablesen.','Einsetzen: $x_{1;2} = -\\frac{p}{2} \\pm \\sqrt{\\left(\\frac{p}{2}\\right)^2 - q}$'],a:'Unter der Wurzel negativ ⇒ keine Lösung. Genau $0$ ⇒ eine Lösung.'},
  S:{e:'Es gibt nur $x^4$, $x^2$ und eine Zahl (Frage 5).',s:['Durch die Zahl vor $x^4$ teilen.','$u = x^2$ einsetzen und die pq-Formel für $u$ lösen.','Zurück: $x^2 = u_1$ und $x^2 = u_2$ lösen.'],a:'Ist ein $u$ negativ, gibt es dafür keine Lösung.'},
  I:{e:'Die Fragen 1 bis 5 sind alle mit nein beantwortet, z. B. $0 = x^3 - 6x^2 + 11x - 6$.',s:['Eine Lösung $x_1$ finden: Teiler der Zahl ohne $x$ einsetzen ($1, -1, 2, -2, \\ldots$), bis $0$ herauskommt.','Horner-Schema mit $x_1$ oder Polynomdivision durch $(x - x_1)$. Fehlt ein Exponent, eine $0$ eintragen.','Die neue Gleichung (höchster Exponent um $1$ kleiner) mit dem Ablaufplan lösen, meistens mit der pq-Formel.'],a:'Der Rest muss $0$ sein, sonst hast du falsch geraten oder dich verrechnet. Die geratene Lösung $x_1$ am Ende nicht vergessen!'}
 };
@@ -345,7 +347,7 @@ function divView(t){
     ex:e=>'<p>'+K(e.tex)+'</p><div class="sol">'+solHTML({rows:MT.solveTask(e).rows})+'</div>',
     whole:()=>{st.v=VERF.indexOf('I');st.w=t.w?2:1;st.fmt=1;regen(true)}};
 }
-const PLAN='Steht auf einer Seite $0$? Sonst zuerst alles auf eine Seite bringen. Danach die Fragen 1 bis 5 des Ablaufplans der Reihe nach beantworten.';
+const PLAN='Steht auf einer Seite $0$? Sonst zuerst alles auf eine Seite bringen. Danach die Fragen 1 bis '+MTG.PLAN.length+' des Ablaufplans der Reihe nach beantworten.';
 /* Das Verfahren soll man selbst finden: Die Hilfe nennt es erst beim Erklären oder im ersten Lösungsschritt */
 function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
@@ -367,15 +369,15 @@ MTH.init({fit,KM,view:helpView,items:()=>sheet.recog.map(r=>({l:r.l,r})).concat(
 let weg='p',uebWeg='p',testN=5,dv=0;      // dv: Verfahren am Bildschirm und im Test, 0 = gemischt (Reihenfolge wie VERF)
 /* Übersicht und Merkliste je Verfahren. Eine Aufgabe des Blatts mischt oft mehrere Verfahren, deshalb stehen die Knöpfe unter dem Blatt und nennen nicht, zu welcher Gleichung sie gehören */
 const UET=VERF.slice(1).map(v=>({id:v,name:NAMES[v],block:{N:1,U:1,A:1,P:2,S:2,I:3}[v]})),UETYP=new Map(UET.map(t=>[t.id,t]));
-function ueQuelle(){return {bereich:b=>['','Nullprodukt, Umstellen, Ausklammern','pq-Formel und Substitution','Indirektes Verfahren'][b],typ:id=>UETYP.get(id),liste:UET.map(t=>t.id),folge:UET.map(t=>t.id),max:0,
+function ueQuelle(){return {bereich:b=>(KURZ?['','Umstellen und Ausklammern','pq-Formel']:['','Nullprodukt, Umstellen, Ausklammern','pq-Formel und Substitution','Indirektes Verfahren'])[b],typ:id=>UETYP.get(id),liste:UET.map(t=>t.id),folge:UET.map(t=>t.id),max:0,
   blatt:id=>{st.v=VERF.indexOf(id);st.fmt=0;st.w=id==='I'?st.w||1:0;st.seed=Math.floor(Math.random()*MT.VAR)},
   aufgabe:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {bild:'',danach:o=>o.querySelectorAll('.sol').forEach(e=>{if(e.scrollWidth>e.clientWidth)e.style.fontSize=Math.max(.7,.98*e.clientWidth/e.scrollWidth)+'em'}),loesung:()=>'<div class="sol">'+solHTML(MT.solveTask(t,st.tr))+'</div>',
     frage:(t.kind==='f'?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.')+`<span class="ff">${K(t.tex)}</span>`+(t.given!==undefined?'<span class="fz">Eine Lösung ist '+K('x_1 = '+t.given)+'.</span>':'')}}}}
-const ueBereiche=()=>[1,2,3],ueTest=null,erklaeren=id=>{vG=VERF.indexOf(id);geh('v')};
-MTM.init({key:'mathe-tonak-gl-merkliste',gueltig:typ=>UETYP.has(typ),name:typ=>NAMES[typ],unten:true,blatt:(typ,d)=>{st.d=d;blattZu(typ)},
+const ueBereiche=()=>KURZ?[1,2]:[1,2,3],ueTest=null,erklaeren=id=>{vG=VERF.indexOf(id);geh('v')};
+MTM.init({key:MERK+'-merkliste',gueltig:typ=>UETYP.has(typ),name:typ=>NAMES[typ],unten:true,blatt:(typ,d)=>{st.d=d;blattZu(typ)},
   gruppen:()=>UET.filter(t=>sheet.tasks.some(x=>x.verf===t.id&&x.kind!=='d')).map(t=>({typ:t.id,d:st.d,titel:t.name}))});
 /*@include shared/uebersicht.js*/
-const aufgabe=t=>{const f=t.kind==='f';return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,max:dv?MTA4.MAX[t.verf]:4,
+const aufgabe=t=>{const f=t.kind==='f';return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,max:dv?MTA4.MAX[t.verf]:KURZ?3:4,
   text:f?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.',
   hinweis:'Rechne auf Papier und tippe dein Ergebnis ein. Die Reihenfolge ist egal.'+(t.verf==='P'&&dv||!st.d?'':' Einen Bruch schreibst du so: 3/2.')+(st.d<2?'':st.tr?' Runde auf zwei Nachkommastellen, wenn das Ergebnis nicht glatt ist.':' Bleibt eine Wurzel stehen, schreibe sie mit dem Knopf √, zum Beispiel 4+√3.')}};
 const teile={KM,pruefe:(a,n,ein)=>MTA4.pruefe(a.t,a.tr,n,ein),loesung:a=>solHTML(MT.solveTask(a.t,a.tr))};
@@ -386,7 +388,7 @@ const te=MTI.test({...teile,box:$('te'),titel:()=>`Test ${dv?LAB[VERF[dv]]:'Glei
   danach:[['Erklärung ansehen',()=>{vG=dv;geh('v')}],['Weiter üben',()=>geh('b')]]});
 
 /* Verstehen: Verfahren finden (Ablaufplan) oder ein Verfahren mit Beispiel in Schritten */
-const VG=['plan','N','U','A','P','S','I'];
+const VG=['plan',...VERF.slice(1)];
 let vG=0,vt=null,vk=0,vs=null,vq=null,script;
 const absatz=t=>t.split('\n').map(z=>'<p>'+KM(z)+'</p>').join('');
 const film=()=>MTH.film({title:'Zwei, eine oder keine Lösung?',anim:animation});
@@ -395,13 +397,13 @@ function animation(el){
   return script.then(()=>{if(el.isConnected)MTA.mount(el,0,KM)});
 }
 function beispiel(){const v=VG[vG];vt=MT.oneTask(v,st.d,st.tr,zufall());vt.sol=MT.solveTask(vt,st.tr);vs=MTG.schritte(vt,vt.sol.rows);vk=0}
-function raten(){const t=MT.oneTask(MTG.PLAN[Math.floor(Math.random()*5)].v,Math.min(st.d,1),false,zufall());if(t.kind==='f')t.kind='z';vq={t,tex:MT.taskTex(t)}}
+function raten(){const t=MT.oneTask(MTG.PLAN[Math.floor(Math.random()*MTG.PLAN.length)].v,Math.min(st.d,1),false,zufall());if(t.kind==='f')t.kind='z';vq={t,tex:MT.taskTex(t)}}
 function verstehen(){if(VG[vG]==='plan'){if(!vq)raten();planZeig()}else{beispiel();verfZeig()}}
 function planZeig(){
   const ok=vq.r&&vq.r.ok;
-  $('ve').innerHTML='<h2>Welches Verfahren passt?</h2><p>Bringe zuerst alles auf eine Seite, sodass auf der anderen Seite '+K('0')+' steht. Ein Produkt '+K('=0')+' lässt du so stehen. Stelle dann diese Fragen der Reihe nach. Beim ersten Ja hast du dein Verfahren.</p><ol class="ve-p">'+
+  $('ve').innerHTML='<h2>Welches Verfahren passt?</h2><p>Bringe zuerst alles auf eine Seite, sodass auf der anderen Seite '+K('0')+' steht.'+(KURZ?'':' Ein Produkt '+K('=0')+' lässt du so stehen.')+' Stelle dann diese Fragen der Reihe nach. Beim ersten Ja hast du dein Verfahren.</p><ol class="ve-p">'+
     MTG.PLAN.map((p,i)=>`<li><button type="button" data-v="${i+1}"><span>${i+1}.</span><span>${KM(p.f)}</span><span>${K(p.b)}</span><b>${LAB[p.v]}</b></button></li>`).join('')+
-    `<li><button type="button" data-v="6"><span></span><span>Immer nein?</span><span>${K('0 = x^3 - 6x^2 + 11x - 6')}</span><b>Indirekt</b></button></li></ol>`+
+    (KURZ?'':`<li><button type="button" data-v="6"><span></span><span>Immer nein?</span><span>${K('0 = x^3 - 6x^2 + 11x - 6')}</span><b>Indirekt</b></button></li>`)+'</ol>'+
     '<h3>Probiere es aus</h3><p>Welches Verfahren passt zu dieser Gleichung? Du musst nicht rechnen.</p><div class="ei-f">'+K(vq.tex)+'</div><div class="seg">'+
     MTG.PLAN.map(p=>`<button type="button" data-q="${p.v}" aria-pressed="${vq.g===p.v}"${ok?' disabled':''}>${LAB[p.v]}</button>`).join('')+'</div><div class="ei-r" aria-live="polite">'+
     (!vq.r?'':ok?'<p class="ei-ok">Richtig!</p><div class="ei-x">'+absatz(vq.r.text)+'</div>':'<div class="ei-s">'+absatz(vq.r.text)+'</div>')+
@@ -455,7 +457,7 @@ $('anl').onchange=e=>{anl[+(st.d===2)]=e.target.checked;save();build()};
 /* Blatt öffnen: "1-482193" (oder nur "482193" für dieses Thema); Nummern anderer Themen führen zu deren Seite */
 function openNr(raw){
   const p=MTC.parseNr(raw);
-  if(!p)return 'Bitte die Blattnummer eingeben, z. B. 1-482193.';
+  if(!p)return 'Bitte die Blattnummer eingeben, z. B. %ID%-482193.';
   if(p.id!==null&&p.id!==THEMA){const t=MTC.thema(p.id);
     if(t&&t.fertig){location.href=MTC.themaUrl(BASE,t,MTC.fmtNr(p.id,p.code,p.ver));return ''}
     return t?`Das Thema „${t.titel}“ ist noch in Arbeit.`:'Diese Blattnummer gibt es nicht.'}

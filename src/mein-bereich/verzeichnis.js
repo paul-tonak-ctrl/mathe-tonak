@@ -7,7 +7,8 @@ const fs = require('fs'), path = require('path');
 /* Ältere Themen ohne types: Typen und Einstellungen von Hand. Lineare und quadratische Funktionen (#3) wiederholen Klasse 8 und 9:
    Was es dort schon gibt, hat w: 1. Es steht in der eigenen Liste und in der Suche, die Erkennung schlägt es nicht vor, sonst gäbe es zu jeder Aufgabe zwei gleiche Vorschläge. */
 const ALT = {
-  gleichungen: M => ['N', 'U', 'A', 'P', 'S', 'I'].map(v => ({ id: v, name: M.NAMES[v], s: { v: M.VERF.indexOf(v), tr: false, c: 0, fmt: 0, w: v === 'I' ? 2 : 0 } })),
+  gleichungen: M => M.VERF.slice(1).map((v, i) => ({ id: v, name: M.NAMES[v], s: { v: i + 1, tr: false, c: 0, fmt: 0, w: v === 'I' ? 2 : 0 } })),
+  'gleichungen-loesen': M => ALT.gleichungen(M).map(x => ({ ...x, w: 1 })),        // dieselben Aufgaben wie in Klasse 10, Nullstellen von Parabeln gibt es in #8
   terme: M => M.TT.TYPES.map((t, i) => ({ id: t.id, name: t.name, s: { b: 0, c: 0, fmt: 0, tp: 0, ty: i + 1 } })),
   'trig-funktionen': M => M.TYPES.map((t, i) => ({ id: t.id, name: t.name, s: { sp: 0, c: 0, ty: i + 1 } })),
   funktionen: M => M.TYPES.map((t, i) => ({ id: t.id, name: t.name, w: !['L9p', 'L9n', 'L10', 'L11'].includes(t.id), gibt: d => M.gibt(t.id, d), s: { art: t.id[0] === 'Q' ? 2 : 1, sp: i < M.ALT ? 0 : 3, tr: false, c: t.id === 'L17' || t.id === 'L23' ? 2 : 0, ty: i + 1 } }))
@@ -21,11 +22,11 @@ const RUNDEN = 6;       // Blätter je Typ und Stufe als Vergleich
 function bauen({ beispiele } = {}) {
   const V = { themen: [], typen: [] }, P = [], B = [];
   for (const t of THEMEN.alle().filter(t => t.fertig)) {
-    const M = require('../themen/' + t.slug + '/gen.js'), dir = path.join(__dirname, '..', 'themen', t.slug), app = fs.readFileSync(path.join(dir, 'app.html'), 'utf8');
+    const M = require('../themen/' + t.slug + '/gen.js'), dir = path.join(__dirname, '..', 'themen', t.vorlage || t.slug), app = fs.readFileSync(path.join(dir, 'app.html'), 'utf8');
     const L = M.types ? M.types.filter(x => !x.aus).map(x => ({ id: x.id, name: x.name, z: M.KERN || M.types.some(y => y.kern) ? !x.kern : false, x: !!x.nurExperte, s: { choice: x.choice, tr: false, c: 0 } })) : ALT[t.slug] && ALT[t.slug](M);
     if (!L) throw Error(t.titel + ': Aufgabentypen für „Mein Bereich“ fehlen (ALT in verzeichnis.js)');
     // Name der gespeicherten Einstellungen, daran hängt die Merkliste der Themenseite
-    const merk = (/MERK='([^']+)'/.exec(app) || /MERK=[^;]*:'([^']+)'/.exec(app) || /localStorage\.getItem\('([^']+)'\)/.exec(app))[1] + '-merkliste';
+    const merk = (/MERK='([^']+)'/.exec(app) || /MERK=[^;]*:'([^']+)'/.exec(app) || /localStorage\.getItem\('([^']+)'\)/.exec(app))[1] + (t.vorlage ? '-' + t.id : '') + '-merkliste';
     const th = { id: t.id, klasse: t.klasse, slug: t.slug, titel: t.titel, ver: t.version, merk, ...(t.bereich === 'Grundlagen' ? { ab: 8 } : {}) };        // Grundlagen: Wiederholung ab Klasse 8
     if (M.MAXWAHL) {
       const code = +M.encode({ choice: 0, wahl: M.REIHENFOLGE.slice(0, 1), d: 0, tr: false, c: 0, seed: 0 }), zwei = +M.encode({ choice: 0, wahl: M.REIHENFOLGE.slice(1, 2), d: 0, tr: false, c: 0, seed: 0 });

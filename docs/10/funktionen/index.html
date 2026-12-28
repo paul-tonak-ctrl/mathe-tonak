@@ -485,7 +485,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
    fertig: false = Kachel „in Arbeit“, es wird noch keine Seite gebaut.
    version: Generator-Version (ab 2 mit Buchstabe in der Blattnummer, #1b-482193); nur bei fertigen Themen.
    schon: freiwillig bei fertig: false, [[Blattnummer, Text], …]: Blätter der Stufe Basis aus einem anderen Thema, die schon passen (Link auf der Kachel).
-   vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 8 die der Funktionen; gen.js und Test hat es selbst.
+   vorlage: Das Thema nutzt die Seite (app.html) eines anderen Themas mit, z. B. Klasse 9 die der Gleichungen aus Klasse 10; gen.js und Test hat es selbst.
    eingefroren: true, sobald Schüler das Thema nutzen – dann meldet der Test jede Änderung an alten Blättern (siehe CLAUDE.md). */
 var MT_THEMEN = {
   klassen: [
@@ -550,9 +550,9 @@ var MT_THEMEN = {
     { k: 9, titel: 'Klasse 9', bereiche: [
       { titel: 'Themen der Klasse 9', text: 'Der Stoff dieses Schuljahres', themen: [
         { id: 8, slug: 'quadratische-funktionen', titel: 'Quadratische Funktionen', text: 'Parabeln zeichnen, Scheitelpunkt, Nullstellen und Schnittpunkte bestimmen, Funktionsgleichungen aufstellen und anwenden', fertig: true, version: 2, eingefroren: false },
+        { id: 12, slug: 'gleichungen-loesen', vorlage: 'gleichungen', titel: 'Gleichungen lösen', text: 'Lineare und quadratische Gleichungen: Umstellen, Ausklammern, pq-Formel', fertig: true, version: 1, eingefroren: false },
         { slug: 'potenzen', titel: 'Potenzen und Zehnerpotenzen', text: 'Potenzgesetze, negative Exponenten, wissenschaftliche Schreibweise', fertig: false, schon: [['2-764407', 'Potenzgesetze'], ['2-793807', 'Negative Exponenten']] },
         { slug: 'wurzeln', titel: 'Wurzeln und reelle Zahlen', text: 'Quadratwurzeln, höhere Wurzeln, irrationale Zahlen, Wurzelgesetze', fertig: false, schon: [['2-823207', 'Wurzelgesetze']] },
-        { slug: 'quadratische-gleichungen', titel: 'Quadratische Gleichungen', text: 'Wurzelziehen, Ausklammern, pq-Formel, Anzahl der Lösungen, Satz von Vieta', fertig: false, schon: [['1-428335', 'Ausklammern'], ['1-571111', 'pq-Formel']] },
         { slug: 'dreiecksberechnungen', titel: 'Dreiecksberechnungen', text: 'Höhensatz, Kathetensatz, Flächeninhalt von Dreiecken', fertig: false },
         { slug: 'kreisteile', titel: 'Kreisbogen und Kreisausschnitt', text: 'Mittelpunktswinkel, Bogenlänge, Flächeninhalt, Kreisring', fertig: false },
         { slug: 'kugel', titel: 'Kugel und zusammengesetzte Körper', text: 'Oberflächeninhalt, Volumen, Hohlkugel, Körper zerlegen und ergänzen', fertig: false },
