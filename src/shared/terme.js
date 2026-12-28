@@ -903,7 +903,31 @@ function gegeben(q) {
   return m ? (m[2] ? 'Gegeben sind ' + m[1] + ' und ' + m[2] : 'Gegeben ist ' + m[1]) + '.\n' + q.slice(m[0].length) : q;
 }
 
-return { gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
+/* Blatt aus einer eigenen Auswahl, in der auch Zusatztypen vorkommen: Nummer mit 13 Stellen.
+   Auswahl (nach Größe, dann nach den Stellen in types) · Schwierigkeit · Taschenrechner · Anzahl · 99 Varianten.
+   Gerechnet wird immer mit PLATZ Stellen: Neue Typen hinten an types ändern keine Nummer. */
+var PLATZ = 120;
+function ueber(n, k) { var v = 1; for (var i = 1; i <= k; i++) v = v * (n - k + i) / i; return n < k ? 0 : v; }
+function wahlCode(platz, d, tr, c, seed) {
+  var v = 0; for (var k = 1; k < platz.length; k++) v += ueber(PLATZ, k);
+  platz.slice().sort(function (a, b) { return a - b; }).forEach(function (p, i) { v += ueber(p, i + 1); });
+  return String((((v * 3 + d) * 2 + Number(tr)) * 4 + c) * 99 + seed % 99).padStart(13, '0');
+}
+/* Kern in seiner Reihenfolge, danach der Zusatz */
+function wahlFolge(kern, types, ids) {
+  return kern.filter(function (id) { return ids.indexOf(id) >= 0; }).concat(types.map(function (t) { return t.id; }).filter(function (id) { return ids.indexOf(id) >= 0 && kern.indexOf(id) < 0; }));
+}
+function wahlLies(code, kern, types, max) {
+  var n = Math.floor(+code / 99), v = Math.floor(n / 24), d = Math.floor(n / 8) % 3, k = 1, l = [];
+  while (k <= max && v >= ueber(PLATZ, k)) v -= ueber(PLATZ, k++);
+  if (k > max) return null;
+  for (var p = PLATZ - 1; k; p--) if (ueber(p, k) <= v) { v -= ueber(p, k--); l.push(types[p]); }
+  // Nur Kern hat die kürzere Nummer, sonst gäbe es zwei Nummern für dasselbe Blatt
+  if (l.some(function (t) { return !t || t.aus || t.nurExperte && d < 2; }) || l.every(function (t) { return kern.indexOf(t.id) >= 0; })) return null;
+  return { choice: 0, wahl: wahlFolge(kern, types, l.map(function (t) { return t.id; })), d: d, tr: !!(n & 4), c: n % 4, seed: +code % 99 };
+}
+
+return { wahlCode: wahlCode, wahlFolge: wahlFolge, wahlLies: wahlLies, gegeben: gegeben, yText: yText, yForm: yForm, wechsel: wechsel, one: one, grund: grund, fehler: fehler, check: check, tex: tex, val: val, parse: parse, TYPES: TYPES, TIDX: TIDX, BEREICHE: BEREICHE,
   EXPL: EXPL, BOX: BOX, BOXT: BOXT, FFB: FFB, G: G, FF: FF, F: F, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined') module.exports = MTT;

@@ -24,8 +24,7 @@ button,input{font:inherit;color:inherit}
 .top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
 .top .sub{color:var(--mut);font-size:16px}
 .top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
-.top .mbl+.anl{margin-left:0}
-@media(max-width:600px){.top .mbl{order:2;margin-left:0}.top .mbl+.anl{margin-left:auto}.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
+@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -90,7 +89,7 @@ button,input{font:inherit;color:inherit}
 /* Fußzeile mit Wegen zu den anderen Bereichen */
 .fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
-@media print{.fuss{display:none}}
+@media print{.fuss,.reiter{display:none}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
 .fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
@@ -100,7 +99,8 @@ button,input{font:inherit;color:inherit}
 .reiter a:hover{color:var(--ink)}
 .reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
 .reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
-@media(max-width:480px){.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
+.reiter a span{white-space:pre;font-weight:400}
+@media(max-width:480px){.reiter a span{display:none}.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
 /* „Das kommt noch“: Vorschau auf geplante Funktionen, steht immer unter dem, was schon geht */
 .bald{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
 .bald li{border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:10px;padding:12px 14px}
@@ -175,7 +175,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .text .so li{margin:10px 0;line-height:1.5}.text p{line-height:1.5}.text a:not(.btn){color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
-var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
+var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
+/* „Heute üben“: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&]heute=/.test(location.search))document.documentElement.classList.add('gleich');</script>
 </head>
 <body>
 
@@ -297,17 +298,17 @@ function themeCtl() {
    Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
    Version 1 hat keinen Buchstaben, damit schon gedruckte Nummern gültig bleiben.
    Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema).
-   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (Quadratische Funktionen Klasse 9, Exponentialfunktionen). */
+   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (#6, #8, #9), dreizehn: mit Zusatztypen. */
 const verChar = v => v > 1 ? String.fromCharCode(96 + v) : '';
 function fmtNr(themaId, code, ver) { return themaId + verChar(ver || 1) + '-' + code; }
 function parseNr(s) {
   s = String(s || '').trim().replace(/^#/, '');
-  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{10}|\d{6})$/i.exec(s);
+  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{13}|\d{10}|\d{6})$/i.exec(s);
   if (m && (m[2] || /[-–]/.test(s))) return { id: +m[1], ver: m[2] ? Math.max(1, m[2].toLowerCase().charCodeAt(0) - 96) : 1, code: m[3] };
   if (/[a-z]/i.test(s)) return null;
   const d = s.replace(/\D/g, '');
   if (d.length === 6) return { id: null, ver: 1, code: d };
-  if (d.length === 10) return { id: null, ver: 1, code: d };
+  if (d.length === 10 || d.length === 13) return { id: null, ver: 1, code: d };
   if (d.length === 7 || d.length === 8) return { id: +d.slice(0, d.length - 6), ver: 1, code: d.slice(-6) };
   return null;
 }

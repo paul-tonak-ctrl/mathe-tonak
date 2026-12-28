@@ -45,11 +45,14 @@ const VAR=1543,CNT=old.CNT;
 /* Zehn Stellen: Blatt aus einer eigenen Auswahl von höchstens MAXWAHL Kerntypen.
    Auswahl als Bits nach REIHENFOLGE (11 Bit) · Schwierigkeit · Taschenrechner · Anzahl · 99 Varianten */
 const WVAR=99,MAXWAHL=6;
+const wahlFolge=ids=>TT.wahlFolge(REIHENFOLGE,types,ids);
 function encode({choice,d,tr,c,seed,wahl}){
+  if(wahl&&wahl.some(id=>!REIHENFOLGE.includes(id)))return TT.wahlCode(wahl.map(id=>types.indexOf(byId[id])),d,tr,c,seed);
   if(wahl)return String((((wahl.reduce((m,id)=>m+2**REIHENFOLGE.indexOf(id),0)*3+d)*2+Number(tr))*4+c)*WVAR+seed%WVAR).padStart(10,'0');
   return String((((choice*3+d)*2+Number(tr))*4+c)*VAR+seed).padStart(6,'0');
 }
 function decode(code){
+  if(/^\d{13}$/.test(code))return TT.wahlLies(code,REIHENFOLGE,types,MAXWAHL);        // mit Zusatztypen
   if(/^\d{10}$/.test(code)){
     const n=Math.floor(+code/WVAR),m=Math.floor(n/24),wahl=REIHENFOLGE.filter((_,i)=>Math.floor(m/2**i)%2);
     return m>=2**REIHENFOLGE.length||!wahl.length||wahl.length>MAXWAHL?null:{choice:0,wahl,d:Math.floor(n/8)%3,tr:!!(n&4),c:n%4,seed:+code%WVAR};
@@ -596,7 +599,7 @@ function task(R,typ,d,tr,i=R.int(0,59)){
 /* Welche Typen kommen auf das Blatt? Gemischt: nur Kern, zuerst ein Rechenverfahren, höchstens eine Sachaufgabe je Runde */
 function folge(R,s,n){
   // Eigene Auswahl: jeder Typ mindestens einmal
-  if(s.wahl){const l=REIHENFOLGE.filter(id=>s.wahl.includes(id));return Array.from({length:n},(_,i)=>byId[l[i%l.length]]).sort((a,b)=>REIHENFOLGE.indexOf(a.id)-REIHENFOLGE.indexOf(b.id))}
+  if(s.wahl){const l=wahlFolge(s.wahl);return Array.from({length:n},(_,i)=>byId[l[i%l.length]]).sort((a,b)=>l.indexOf(a.id)-l.indexOf(b.id))}
   const one=types[s.choice-blocks.length];
   if(one)return Array(n).fill(one);
   const aus=b=>{const l=types.filter(t=>t.block===b),k=l.filter(t=>t.kern);return k.length?k:l};
@@ -624,6 +627,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,['T2','T3','T5'][i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {types,byId,blocks,KERN,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,previous,makeSheet,oneTask:(typ,d,tr,seed)=>task(TT.makeRng(seed),typ,d,tr)};
+return {types,wahlFolge,byId,blocks,KERN,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,previous,makeSheet,oneTask:(typ,d,tr,seed)=>task(TT.makeRng(seed),typ,d,tr)};
 })(typeof module!=='undefined'?require('./gen-v1.js'):MT);
 if(typeof module!=='undefined')module.exports=MT;

@@ -56,7 +56,7 @@
   <div data-m="p" class="anz"><h3>Anzahl Teilaufgaben</h3><div class="seg" id="sC"></div>
   <label class="chk"><input type="checkbox" id="anl" checked> Kasten „So gehst du vor“</label>
   <h3>Blatt öffnen</h3>
-  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="15" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
+  <form class="code" id="fOpen"><input id="iCode" inputmode="text" maxlength="20" placeholder="#%ID%b-482193" aria-label="Blattnummer"><button class="btn o" type="submit">Öffnen</button></form>
   <div class="msg" id="mOpen"></div></div>
 </aside>
 
@@ -284,7 +284,7 @@ MTH.init({fit,KM,view:helpView,sheetClick,items:()=>sheet.groups.flatMap(g=>g.it
 /* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät. Typen aus Version 1 zählen als der heutige Typ. */
 const heute=typ=>MT.types.find(t=>t.choice===MT.byId[typ].choice).id;
 MTM.init({key:MERK+'-merkliste',gueltig:typ=>MT.types.some(t=>t.id===typ),max:MT.MAXWAHL,name:typ=>MT.byId[typ].name,
-  gruppen:()=>sheet.groups.map((g,i)=>({typ:heute(g.typ),d:st.d,n:i+1,titel:MT.byId[heute(g.typ)].name})),sammelbar:typ=>MT.REIHENFOLGE.includes(typ),
+  gruppen:()=>sheet.groups.map((g,i)=>({typ:heute(g.typ),d:st.d,n:i+1,titel:MT.byId[heute(g.typ)].name})),sammelbar:()=>true,
   sammel:(l,d)=>{st.d=d;blattAus(l)},blatt:(typ,d)=>{st.d=d;if(weg==='b'&&MTLG.TYP[typ])amBildschirm(typ);else blattZu(typ)},geleert:()=>{if(weg==='u')uebersicht()}});
 /*@include themen/lgs/wege.js*/
 const AUF=location.search;

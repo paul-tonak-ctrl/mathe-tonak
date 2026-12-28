@@ -122,8 +122,10 @@ function previous(code){
 /* Blatt aus einer eigenen Auswahl: s.wahl = Kerntypen, höchstens MAXWAHL. Die Nummer hat zehn Stellen:
    Auswahl als Bits nach REIHENFOLGE (22 Bit) · Schwierigkeit · Taschenrechner · Anzahl · 99 Varianten */
 const WVAR=99, MAXWAHL=6;
-const encode=s=>s.wahl?String(((s.wahl.reduce((m,id)=>m+2**REIHENFOLGE.indexOf(id),0)*3+s.d)*2+Number(s.tr))*4*WVAR+s.c*WVAR+s.seed%WVAR).padStart(10,'0'):String(((((s.choice*3+s.d)*2+Number(s.tr))*4+s.c)*VAR)+s.seed).padStart(6,'0');
+const wahlFolge=ids=>TT.wahlFolge(REIHENFOLGE,types,ids);
+const encode=s=>s.wahl&&s.wahl.some(id=>!REIHENFOLGE.includes(id))?TT.wahlCode(s.wahl.map(id=>types.indexOf(byId[id])),s.d,s.tr,s.c,s.seed):s.wahl?String(((s.wahl.reduce((m,id)=>m+2**REIHENFOLGE.indexOf(id),0)*3+s.d)*2+Number(s.tr))*4*WVAR+s.c*WVAR+s.seed%WVAR).padStart(10,'0'):String(((((s.choice*3+s.d)*2+Number(s.tr))*4+s.c)*VAR)+s.seed).padStart(6,'0');
 function decode(code){
+  if(/^\d{13}$/.test(code))return TT.wahlLies(code,REIHENFOLGE,types,MAXWAHL);        // mit Zusatztypen
   if(/^\d{10}$/.test(code)){
     const n=Math.floor(+code/WVAR),m=Math.floor(n/24),wahl=REIHENFOLGE.filter((_,i)=>Math.floor(m/2**i)%2);
     return m>=2**REIHENFOLGE.length||!wahl.length||wahl.length>MAXWAHL?null:{choice:0,wahl,d:Math.floor(n/8)%3,tr:!!(n&4),c:n%4,seed:+code%WVAR};
@@ -696,8 +698,9 @@ function makeSheet(s){
   const single=types[s.choice-blocks.length], mixed=!s.choice&&!s.wahl;
   const order=[];
   if(s.wahl){
-    while(order.length<n/2)order.push(byId[REIHENFOLGE.filter(id=>s.wahl.includes(id))[order.length%s.wahl.length]]);
-    order.sort((x,y)=>x.block-y.block||REIHENFOLGE.indexOf(x.id)-REIHENFOLGE.indexOf(y.id));
+    const l=wahlFolge(s.wahl);
+    while(order.length<n/2)order.push(byId[l[order.length%l.length]]);
+    order.sort((x,y)=>x.block-y.block||l.indexOf(x.id)-l.indexOf(y.id));
   }else if(single)while(order.length<n/2)order.push(single);
   else{
     const word=t=>t.id.startsWith('H');
@@ -744,6 +747,6 @@ function makeSheet(s){
   const basics=Array.from({length:Math.ceil(n/4)+3},(_,i)=>TT.grund(R,ids[i%3],s.d,{v:'x',noGap:true}));
   return {code,groups,grund:basics.slice(0,-3),mehr:basics.slice(-3)};
 }
-return {previous,types,byId,blocks,ANWENDUNG,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>heute(task(TT.makeRng(seed),typ,l,tr,seed%2)),N,pqText};
+return {previous,types,wahlFolge,byId,blocks,ANWENDUNG,REIHENFOLGE,UEBERSICHT,MAXWAHL,CNT,VAR,encode,decode,makeSheet,oneTask:(typ,l,tr,seed)=>heute(task(TT.makeRng(seed),typ,l,tr,seed%2)),N,pqText};
 })();
 if(typeof module!=='undefined')module.exports=MT;

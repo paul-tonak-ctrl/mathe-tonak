@@ -22,12 +22,18 @@ module.exports = () => {
     else ok(M[t.t].VERF[s.v] === t.id, `${n} öffnet nicht ${t.name}`);
   } }));
   V.themen.forEach((th, n) => { if (!th.wahl) return;
-    const L = V.typen.map((_, i) => i).filter(i => V.typen[i].t === n && X.sammelbar(V, i)); ok(L.length === th.kern, th.titel + ': Kernliste');
+    const L = V.typen.map((_, i) => i).filter(i => V.typen[i].t === n && X.sammelbar(V, i) && V.typen[i].k >= 0); ok(L.length === th.kern, th.titel + ': Kernliste');
+    // auch mit Zusatztypen: Nummer hin und zurück, genau die gewählten Typen stehen auf dem Blatt
+    const Z = V.typen.map((_, i) => i).filter(i => V.typen[i].t === n);
+    for (let r = 0; r < 300; r++) { const d = r % 3, da = Z.filter(i => V.typen[i].n[d] !== null), T = da.map((i, j) => [(j * 7919 + r * 104729 + j * j * r) % 1009, i]).sort((a, b) => a[0] - b[0]).slice(0, 2 + r % (th.max - 1)).map(x => x[1]), x = X.nummer(V, T, d, (r % 100) / 100), s = M[n].decode(code(x)), soll = T.map(i => V.typen[i].id).sort().join();
+      ok(s && s.d === d && M[n].encode(s) === code(x) && [...s.wahl].sort().join() === soll, `${x} enthält nicht genau ${soll}`); if (!s) continue;
+      const S = M[n].makeSheet(s); ok(S.code === code(x) && [...new Set(S.groups.map(g => g.typ))].sort().join() === soll && S.groups.every(g => g.items.length === 2 && g.items.every(t => t.q && t.sol.length)), `Blatt ${x}`); }
+    ok(M[n].decode('9999999999999') === null, th.titel + ': ungültige Nummer');
     for (let r = 0; r < 400; r++) { const k = 2 + r % (th.max - 1), T = L.map((i, j) => [(j * 7919 + r * 104729 + j * j * r) % 1009, i]).sort((a, b) => a[0] - b[0]).slice(0, k).map(x => x[1]), x = X.nummer(V, T, r % 3, (r % 100) / 100), s = M[n].decode(code(x));
       ok(s && s.d === r % 3 && JSON.stringify([...s.wahl].sort()) === JSON.stringify(T.map(i => V.typen[i].id).sort()), `${x} enthält nicht genau ${T.map(K)}`); }
   });
 
-  /* Gemeinsame Blätter: jeder Kerntyp genau einmal, höchstens max je Blatt, nie einer allein, Zusatz gar nicht */
+  /* Gemeinsame Blätter: jeder Typ genau einmal, höchstens max je Blatt, nie einer allein */
   V.themen.forEach((th, n) => { const A = V.typen.map((_, i) => i).filter(i => V.typen[i].t === n), K = A.filter(i => X.sammelbar(V, i)); if (!th.wahl) { gleich(X.blaetter(V, A), [], th.titel + ': keine gemeinsamen Blätter'); return; }
     for (let m = 0; m <= K.length; m++) { const B = X.blaetter(V, K.slice(0, m).concat(A.filter(i => !K.includes(i)))); gleich(B.flat().sort((a, b) => a - b), m < 2 ? [] : K.slice(0, m).sort((a, b) => a - b), `${th.titel}: ${m} Kerntypen`); ok(B.every(b => b.length > 1 && b.length <= th.max), `${th.titel}: ${m} Kerntypen, Größe der Blätter`); } });
 
