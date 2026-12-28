@@ -372,8 +372,8 @@ function ueQuelle(){return {bereich:b=>['','Nullprodukt, Umstellen, Ausklammern'
   aufgabe:(id,seed)=>{const t=MT.oneTask(id,st.d,st.tr,seed);return {bild:'',danach:o=>o.querySelectorAll('.sol').forEach(e=>{if(e.scrollWidth>e.clientWidth)e.style.fontSize=Math.max(.7,.98*e.clientWidth/e.scrollWidth)+'em'}),loesung:()=>'<div class="sol">'+solHTML(MT.solveTask(t,st.tr))+'</div>',
     frage:(t.kind==='f'?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.')+`<span class="ff">${K(t.tex)}</span>`+(t.given!==undefined?'<span class="fz">Eine Lösung ist '+K('x_1 = '+t.given)+'.</span>':'')}}}}
 const ueBereiche=()=>[1,2,3],ueTest=null,erklaeren=id=>{vG=VERF.indexOf(id);geh('v')};
-MTM.init({key:'mathe-tonak-gl-merkliste',gueltig:typ=>UETYP.has(typ),name:typ=>NAMES[typ],unten:true,blatt:(typ,d)=>{st.d=d;blattZu(typ)},
-  gruppen:()=>UET.filter(t=>sheet.tasks.some(x=>x.verf===t.id&&x.kind!=='d')).map(t=>({typ:t.id,d:st.d,titel:t.name}))});
+MTM.init({key:'mathe-tonak-gl-merkliste',gueltig:typ=>UETYP.has(typ),name:typ=>NAMES[typ],teile:true,blatt:(typ,d)=>{st.d=d;blattZu(typ)},
+  gruppen:()=>sheet.tasks.filter(x=>x.kind!=='d').map(x=>({typ:x.verf,d:st.d,n:x.label,titel:NAMES[x.verf]})).sort((a,b)=>a.n<b.n?-1:1)});
 /*@include shared/uebersicht.js*/
 const aufgabe=t=>{const f=t.kind==='f';return {t,tr:st.tr,formel:K(t.tex),wort:f?'Nullstelle':'Lösung',wurzel:!st.tr,max:dv?MTA4.MAX[t.verf]:4,
   text:f?'Berechne die Nullstellen der Funktion.':'Löse die Gleichung.',
