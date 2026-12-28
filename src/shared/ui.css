@@ -15,7 +15,8 @@ button,input{font:inherit;color:inherit}
 .top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
 .top .sub{color:var(--mut);font-size:16px}
 .top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
-@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
+.top .mbl+.anl{margin-left:0}
+@media(max-width:600px){.top .mbl{order:2;margin-left:0}.top .mbl+.anl{margin-left:auto}.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}

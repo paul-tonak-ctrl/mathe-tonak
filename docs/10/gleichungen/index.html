@@ -25,7 +25,8 @@ button,input{font:inherit;color:inherit}
 .top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
 .top .sub{color:var(--mut);font-size:16px}
 .top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
-@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
+.top .mbl+.anl{margin-left:0}
+@media(max-width:600px){.top .mbl{order:2;margin-left:0}.top .mbl+.anl{margin-left:auto}.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -3881,7 +3882,7 @@ function ergebnis(){
   const liste=(name,l)=>l.length?'<h3>'+name+'</h3><p>'+l.map(id=>esc(UE.typ(id).name)).join(' · ')+'</p>':'';
   $('ue').querySelector('.ue-v').innerHTML='<p>Eingeschätzt: '+da+' von '+L.length+' Aufgaben, '+DIFF[st.d]+'</p>'+
     (los.length?'<div class="ei-x"><b>'+(los.length===1?'Dieses Thema übst':'Diese Themen übst')+' du noch</b><ul'+(M?'':' class="te-u"')+'>'+los.map((id,i)=>'<li>'+esc(UE.typ(id).name)+(M?i>=M?' (nächstes Blatt)':'':'<button type="button" class="btn o" data-t="'+id+'" aria-label="Übungsblatt öffnen: '+esc(UE.typ(id).name)+'">Übungsblatt öffnen</button>')+'</li>').join('')+'</ul>'+
-      (M?'<div class="ei-b"><button type="button" class="btn" data-b="mein">Mein Übungsblatt erstellen</button></div>':'<p>Die Liste steht auch in <a href="'+BASE+'mein-bereich/">„Mein Bereich“</a>.</p>')+(M&&los.length>M?'<p>Auf das Blatt kommen die ersten '+M+' Themen. Markiere sie danach mit „Kann ich“, dann kommen beim nächsten Blatt die übrigen dran.</p>':'')+'</div>'
+      (M?'<div class="ei-b"><button type="button" class="btn" data-b="mein">Mein Übungsblatt erstellen</button></div>':'')+'<p>Die Liste steht auch in <a href="'+BASE+'mein-bereich/">„Mein Bereich“</a>.</p>'+(M&&los.length>M?'<p>Auf das Blatt kommen die ersten '+M+' Themen. Markiere sie danach mit „Kann ich“, dann kommen beim nächsten Blatt die übrigen dran.</p>':'')+'</div>'
      :'<p>'+(da===L.length?'Du hast nichts zum Üben markiert.':'Markiere Aufgaben mit „Noch üben“, dann '+(M?'entsteht hier dein eigenes Übungsblatt.':'steht hier zu jeder ein passendes Übungsblatt.'))+'</p>')+
     liste('Das kannst du schon',mit(1))+(mit(2).length?'<h3>Das hattet ihr noch nicht</h3><p>Du hast gefehlt oder willst schon einmal reinschauen? Hier wird es erklärt.</p><ul class="te-u">'+mit(2).map(id=>'<li>'+esc(UE.typ(id).name)+'<button type="button" class="btn o" data-v="'+id+'" aria-label="Erklärung ansehen: '+esc(UE.typ(id).name)+'">Erklärung ansehen</button></li>').join('')+'</ul>':'')+
     (ueTest?'<h3>Stimmt deine Einschätzung?</h3><p>Der kurze Test hat fünf Aufgaben.</p><div class="ei-b"><button type="button" class="btn o" data-b="test">Kurzen Test machen</button></div>':'');
@@ -4219,7 +4220,10 @@ $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=t
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 $('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
 new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
-addEventListener('pageshow',zeigStern);
+/* Weg in „Mein Bereich“ in der Kopfzeile, angemeldet mit Benutzername */
+const mb=document.createElement('a');mb.className='anl mbl';mb.href=BASE+'mein-bereich/';document.querySelector('.top .anl').before(mb);
+const zeigMb=()=>{const k=MTKO.konto();mb.textContent='Mein Bereich'+(k&&k.an?' · '+k.name:'')};zeigMb();
+addEventListener('pageshow',()=>{zeigStern();zeigMb()});
 MTKO.start(()=>{if(heute)return;MTM.neu();zeigStern()});
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}

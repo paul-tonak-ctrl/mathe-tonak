@@ -24,7 +24,8 @@ button,input{font:inherit;color:inherit}
 .top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
 .top .sub{color:var(--mut);font-size:16px}
 .top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
-@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
+.top .mbl+.anl{margin-left:0}
+@media(max-width:600px){.top .mbl{order:2;margin-left:0}.top .mbl+.anl{margin-left:auto}.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -159,7 +160,12 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 @media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
 .heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 /* Konto */
-#konto{margin-top:20px}#kontoA{max-width:560px}#kontoA form{display:grid;gap:6px;margin-top:12px}#kontoA form>input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}#kontoA form>input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}#kontoA .btn{margin-top:10px;justify-self:start}.lead a{color:light-dark(var(--ak),#a9c9f2)}
+/* Mein Bereich: „Heute üben“ offen, der Rest zum Aufklappen */
+.mb-k{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}.mb-k h1{margin:0}#konto{margin-bottom:16px}.schmal .heu{margin:0 0 16px;border-color:var(--ak);padding:22px 20px}.schmal .heu .btn{display:inline-flex;margin-top:8px}
+.zu>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.zu>summary::-webkit-details-marker{display:none}.zu>summary>:first-child{margin:0;flex:1;min-width:0}
+.zu>summary>span{color:var(--mut);font-size:15px}.zu>summary:after{content:"";width:8px;height:8px;margin:0 6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.zu[open]>summary:after{transform:rotate(225deg) translate(-2px,-2px)}
+.kt.zu{margin-top:12px;padding:12px 20px}.kt.zu[open]{padding-bottom:20px}details.th{margin-top:0;padding:8px 0}
+#kontoA{max-width:560px}#kontoA form{display:grid;gap:6px;margin-top:12px}#kontoA form>input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}#kontoA form>input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}#kontoA .btn{margin-top:10px;justify-self:start}.lead a{color:light-dark(var(--ak),#a9c9f2)}
 .schmal{max-width:780px}
 .kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
 @media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
@@ -175,26 +181,14 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <header class="top"><a class="lg" href="../" aria-label="mathe-tonak Startseite"><img src="../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="../anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 <nav class="reiter" aria-label="Bereiche"><a href="../">Übungsblätter</a><a href="../klassenarbeit/">Klassenarbeit</a><a href="./" aria-current="page">Mein Bereich</a></nav>
 
-<main class="mb">
-  <h1>Mein Bereich</h1>
-  <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast. Mit <a href="#konto">Konto</a> siehst du es auf allen Geräten.</p>
+<main class="mb schmal">
+  <div class="mb-k"><h1>Mein Bereich</h1><button type="button" class="btn o" id="bKonto" aria-controls="konto"></button></div>
+  <section class="kt" id="konto" aria-labelledby="hKo" hidden><h2 id="hKo" tabindex="-1">Dein Konto</h2><div id="kontoA"></div></section>
 
   <section class="kt heu" id="heute" aria-labelledby="hH"><h2 id="hH" tabindex="-1"></h2><div id="heuteA"></div></section>
 
-  <div class="zwei">
-    <section class="kt" id="liste" aria-labelledby="hListe"><h2 id="hListe" tabindex="-1">Das übst du noch</h2><div id="listeA"></div></section>
-    <section class="kt" aria-labelledby="hZ" style="margin-top:0"><h2 id="hZ" tabindex="-1">Deine Blätter</h2><div id="zuA"></div></section>
-  </div>
-
-  <section class="kt" id="konto" aria-labelledby="hKo"><h2 id="hKo" tabindex="-1">Dein Konto</h2><div id="kontoA"></div></section>
-
-  <section class="kommt" aria-labelledby="hK">
-    <h2 id="hK">Das kommt noch</h2>
-    <ul class="bald">
-      <li><h3>Fehlerheft <span>in Arbeit</span></h3><p>Du sammelst Aufgaben, die nicht geklappt haben, und rechnest sie später mit neuen Zahlen noch einmal.</p></li>
-    </ul>
-  </section>
-  <p class="foot">Ohne Anmeldung steht alles hier nur auf diesem Gerät, und nichts wird verschickt.</p>
+  <details class="kt zu" id="liste"><summary><h2 id="hListe" tabindex="-1">Das übst du noch</h2><span id="nListe"></span></summary><div id="listeA"></div></details>
+  <details class="kt zu"><summary><h2 id="hZ" tabindex="-1">Deine Blätter</h2><span id="nZ"></span></summary><div id="zuA"></div></details>
 </main>
 
 <footer class="fuss" id="fuss"><a href="../">Alle Themen</a><a href="../animationen/">Animationen</a><a href="../eltern/">Für Eltern</a><a href="../impressum/">Impressum und Datenschutz</a></footer>
@@ -999,24 +993,28 @@ const FERN = ''.split(' ');
 const adresse = (th, nr) => MTC.themaUrl(online ? '../' : FERN.includes(String(th.id)) ? 'https://paul-tonak-ctrl.github.io/mathe-tonak/' : 'http://localhost:8080/', th, nr);
 /* „Das übst du noch“ und „Das kannst du schon“. Steht auf „Mein Bereich“, in der privaten Fassung auch unter „Klassenarbeit“. Braucht gemeinsam.js, #listeA, #hListe */
 let neu = 0, sicher = false;
+const auf = new Set();                                   // aufgeklappte Themen, die Liste wird bei jedem Klick neu gezeichnet
 const verweis = (typen, st, text, cls) => `<a ${cls ? `class="${cls}"` : ''} href="${adresse(H[T[typen[0]].t], MTX.nummer(V, typen, st, Math.random()))}" data-n="${typen.join(' ')}" data-d="${st}"${online ? '' : ' target="_blank" rel="noopener"'}>${text}</a>`;
 function zeigListe() {
   const A = H.map((th, n) => ({ th, n, l: gemerkt(th, n) }));
   const ueben = A.map(a => ({ ...a, l: a.l.filter(x => x.w === 0) })).filter(a => a.l.length), kann = A.flatMap(a => a.l.filter(x => x.w === 1)), nie = A.flatMap(a => a.l.filter(x => x.w === 2)).length, n = ueben.reduce((s, a) => s + a.l.length, 0);
   let h = neu ? `<p class="neuda" role="status">${neu === 1 ? 'Ein Aufgabentyp ist' : neu + ' Aufgabentypen sind'} dazugekommen.</p>` : '';
+  const viele = ueben.length > 1;
   if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="../klassenarbeit/">Scanne ein Arbeitsblatt ein</a>' : 'Scanne ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;
-  else h += `<p class="kl">${n === 1 ? 'Ein Aufgabentyp' : n + ' Aufgabentypen'} aus ${ueben.length === 1 ? 'einem Thema' : ueben.length + ' Themen'}. Jeder Link öffnet ein neues Blatt mit Lösung.</p>`;
+  else h += `<p class="kl">${n === 1 ? 'Ein Aufgabentyp' : n + ' Aufgabentypen'} aus ${ueben.length === 1 ? 'einem Thema' : ueben.length + ' Themen'}. ${viele ? 'Tippe auf ein Thema.' : 'Jeder Link öffnet ein neues Blatt mit Lösung.'}</p>`;
+  if ($('nListe')) $('nListe').textContent = n || 'leer';
   ueben.forEach(({ th, l }) => {
-    h += `<div class="th"><h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3>`;
+    const kopf = `<h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3>`;
+    h += viele ? `<details class="th zu" data-th="${th.id}"${auf.has(String(th.id)) ? ' open' : ''}><summary>${kopf}<span>${l.length}</span></summary>` : `<div class="th">${kopf}`;
     // ein gemeinsames Blatt je Schwierigkeit, höchstens max Themen, das Grundlegende zuerst
     const B = [0, 1, 2].flatMap(s => { const S = l.filter(x => x.d === s && MTX.sammelbar(V, x.i)).map(x => x.i).sort((a, b) => T[a].k - T[b].k), t = []; if (S.length > 1) for (let j = 0; j < S.length; j += th.max) t.push(S.slice(j, j + th.max)); return t.map((x, j) => ({ s, x, nr: t.length > 1 ? j + 1 : 0 })); });
     const stufen = new Set(B.map(b => b.s)).size > 1;
     B.filter(b => b.x.length > 1).forEach(b => { h += verweis(b.x, b.s, 'Mein Übungsblatt' + (b.nr ? ' ' + b.nr : '') + ' mit ' + b.x.length + ' Themen' + (stufen ? ' · ' + MTX.NAMEN[b.s] : ''), 'btn'); });
-    h += '<ul>' + l.map(x => `<li><span>${verweis([x.i], x.d, esc(T[x.i].name))}<small>${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="1" aria-label="Kann ich: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Kann ich</button></li>`).join('') + '</ul></div>';
+    h += '<ul>' + l.map(x => `<li><span>${verweis([x.i], x.d, esc(T[x.i].name))}<small>${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="1" aria-label="Kann ich: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Kann ich</button></li>`).join('') + '</ul>' + (viele ? '</details>' : '</div>');
   });
   if (kann.length) h += `<details class="fertig"${$('listeA').querySelector('.fertig[open]') ? ' open' : ''}><summary>Das kannst du schon (${kann.length})</summary><div class="th" style="border:0;margin:0;padding:0"><ul>${kann.map(x => `<li><span>${esc(T[x.i].name)}<small>${esc(H[T[x.i].t].titel)}, ${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="0" aria-label="Wieder üben: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Wieder üben</button></li>`).join('')}</ul></div></details>`;
   if (nie) h += `<p class="kl">Hattet ihr noch nicht: ${nie === 1 ? 'ein Aufgabentyp' : nie + ' Aufgabentypen'}.</p>`;
-  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">${MTM.wo()}${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
+  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">${MTM.wo()}${online ? '' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
   $('listeA').innerHTML = h;
 }
 $('listeA').onclick = e => {
@@ -1027,6 +1025,7 @@ $('listeA').onclick = e => {
   if (b.dataset.l) { if (sicher) { H.forEach(th => { if (lesen(th).length) schreiben(th, []); }); sicher = false; } else sicher = true; zeigListe(); const l = $('listeA').querySelector('[data-l]'); (l || $('hListe')).focus({ preventScroll: true }); return; }
   sicher = false; const i = +b.dataset.i, th = H[T[i].t]; schreiben(th, MTM.setze(lesen(th), T[i].id, +b.dataset.d, +b.dataset.w)); zeigListe(); $('hListe').focus({ preventScroll: true });
 };
+$('listeA').addEventListener('toggle', e => { const t = e.target.dataset.th; if (t) auf[e.target.open ? 'add' : 'delete'](t); }, true);
 addEventListener('storage', () => zeigListe()); addEventListener('pageshow', e => { if (e.persisted) zeigListe(); });
 /* „Mein Bereich“: eigene Liste (liste.js) sowie Favoriten und zuletzt geöffnete Blätter (shared/zuletzt.js). Nach „Zum Üben übernehmen“ kommt ?neu=3 von der Seite „Klassenarbeit“ */
 let leeren = false;
@@ -1039,15 +1038,16 @@ function zeigHeute() {
   const ergebnis = () => '<ul>' + runde.P.map((x, k) => { const t = H.findIndex(th => th.id === x.t), i = nrVon.get(t + ' ' + x.typ); if (i === undefined) return ''; return `<li><span>${esc(T[i].name)}<small>${esc(H[t].titel)}, ${MTX.NAMEN[x.d]}</small></span>${runde.e[k] === '1' ? '<b>Kann ich</b>' : verweis([i], x.d, 'Übungsblatt öffnen')}</li>`; }).join('') + '</ul>';
   $('hH').textContent = runde ? 'Geschafft für heute' : 'Heute üben, 10 Minuten';
   $('heuteA').innerHTML = (runde ? ergebnis() + '<p class="kl">Was geklappt hat, kommt in einer Woche zur Wiederholung dran, alles andere schon in einer der nächsten Runden.</p>'
-    : n ? `<p>${L.some(x => x.w === 0) ? 'Drei Aufgaben aus deiner Liste, eine nach der anderen.' : (n === 1 ? 'Eine Aufgabe' : n === 2 ? 'Zwei Aufgaben' : 'Drei Aufgaben') + ' zur Wiederholung: Klappt es noch?'} Löse auf Papier und vergleiche danach mit der Lösung.${L.some(x => x.w === 1) ? ' Was du schon kannst, kommt nach einer Woche noch einmal dran.' : ''}</p>`
+    : n ? `<p>${L.some(x => x.w === 0) ? 'Drei Aufgaben aus deiner Liste.' : (n === 1 ? 'Eine Aufgabe' : n === 2 ? 'Zwei Aufgaben' : 'Drei Aufgaben') + ' zur Wiederholung: Klappt es noch?'} Rechne auf Papier und vergleiche danach.</p>`
     : dann !== null ? `<p>Für heute ist alles erledigt. Die nächste Wiederholung kommt am ${datum(dann)}</p>`
-    : '<p class="leer">Sobald in deiner Liste etwas steht, bekommst du hier jeden Tag drei passende Aufgaben.</p>') + (n ? `<button type="button" class="btn${runde ? ' o' : ''}">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>` : '');
+    : '<p>Wähle ein Thema und markiere auf dem Übungsblatt „Noch üben“. Dann bekommst du hier jeden Tag drei passende Aufgaben.</p><a class="btn" href="../">Thema auswählen</a>') + (n ? `<button type="button" class="btn${runde ? ' o' : ''}">${runde ? 'Noch eine Runde' : 'Los geht’s'}</button>` : '');
   const b = $('heuteA').querySelector('button'); if (b) b.onclick = () => { location.href = MTHT.adresse('../', waehle(), ''); };
 }
 function zeigZuletzt() {
   const mit = l => l.map(x => ({ x, t: MTC.thema(parseInt(x[0])) })).filter(e => e.t && e.t.fertig), F = mit(MTL.favoriten()), L = mit(MTL.alle()).filter(e => !F.some(f => f.x[0] === e.x[0]));
   const liste = (l, an) => '<ul class="zl">' + l.map(({ x, t }) => `<li><div><a href="${esc(MTC.themaUrl('../', t, x[0]))}">${esc(x[1])}</a><small>${esc([x[1] === t.titel ? '' : t.titel, klTitel(t), x[2], an ? '' : wann(x[3])].filter(Boolean).join(' · '))}</small><small>#${esc(x[0])}</small></div>` +
     `<button type="button" class="stern" data-f="${esc(x[0])}" aria-pressed="${an}" aria-label="Favorit: ${esc(x[1])}, Blatt ${esc(x[0])}" title="${an ? 'Aus den Favoriten entfernen' : 'Zu den Favoriten'}"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.4.9-4.6 4.4 1.1 6.3L12 17.4l-5.7 3 1.1-6.3L2.8 9.7l6.4-.9z"/></svg></button></li>`).join('') + '</ul>';
+  $('nZ').textContent = F.length + L.length || 'leer';
   $('zuA').innerHTML = (F.length ? '<h3 class="lbl">Favoriten</h3>' + liste(F, true) : '') + '<h3 class="lbl">Zuletzt geöffnet</h3>' + (L.length ? liste(L, false) : `<p class="leer">${F.length ? 'Hier steht gerade kein weiteres Blatt.' : 'Hier steht noch kein Blatt.'} Es erscheint, sobald du ein Blatt über die Nummer öffnest, als PDF speicherst oder länger als eine halbe Minute ansiehst.</p>`) +
     (L.length ? `<p class="kl" style="margin-top:12px">${leeren ? 'Wirklich alle zuletzt geöffneten Blätter löschen? Favoriten bleiben stehen.' : 'Jeder Link öffnet genau dieses Blatt mit denselben Zahlen. Mit dem Stern wird ein Blatt zum Favoriten und bleibt oben stehen.'}</p><button type="button" class="lk" id="bLeer">${leeren ? 'Ja, löschen' : 'Einträge löschen'}</button>${leeren ? ' <button type="button" class="lk" id="bNein" style="margin-left:16px">Abbrechen</button>' : ''}` : '');
   $('zuA').querySelectorAll('[data-f]').forEach(k => k.onclick = () => {
@@ -1059,7 +1059,7 @@ function zeigZuletzt() {
   if ($('bNein')) $('bNein').onclick = () => { leeren = false; zeigZuletzt(); $('bLeer').focus(); };
 }
 const wann = z => MTL.wann(z, Date.now());
-{ const n = parseInt(new URLSearchParams(location.search).get('neu')); if (n > 0 && n < 400) { neu = n; history.replaceState(null, '', location.pathname); } }
+{ const n = parseInt(new URLSearchParams(location.search).get('neu')); if (n > 0 && n < 400) { neu = n; $('liste').open = true; history.replaceState(null, '', location.pathname); } }
 zeigListe(); zeigHeute(); zeigZuletzt(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
 $('listeA').addEventListener('click', zeigHeute); addEventListener('storage', zeigHeute);
 addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigHeute(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben
@@ -1068,8 +1068,9 @@ let trotzdem = false;
 const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); };
 function zeigKonto(satz = '') {
   const k = MTKO.konto(), an = k && k.an;
+  $('bKonto').textContent = an ? k.name : 'Anmelden'; $('bKonto').setAttribute('aria-label', an ? 'Dein Konto: ' + k.name : 'Anmelden');
   $('kontoA').innerHTML = (an
-    ? `<p>Du bist als <b>${esc(k.name)}</b> angemeldet. Deine Markierungen und Favoriten siehst du auf jedem Gerät, auf dem du dich anmeldest.</p><p class="kl">An einem fremden Computer meldest du dich am Ende ab. Dann verschwinden sie von diesem Gerät und bleiben in deinem Konto.</p>`
+    ? `<p>Du bist als <b>${esc(k.name)}</b> angemeldet. Deine Markierungen und Favoriten siehst du auf jedem Gerät, auf dem du dich anmeldest.</p><p class="kl">An einem fremden Computer meldest du dich am Ende ab.</p>`
     : `${k ? `<p>Die Anmeldung von <b>${esc(k.name)}</b> ist abgelaufen. Melde dich noch einmal an.</p>` : '<p>Du hast Zugangsdaten bekommen? Dann siehst du deine Markierungen und Favoriten auf jedem Gerät. Alle Übungsblätter gehen auch ohne Konto.</p>'}
       <form id="fKonto"><label for="kN">Benutzername</label><input id="kN" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${k ? esc(k.name) : ''}">
       <label for="kP">Passwort</label><input id="kP" name="password" type="password" autocomplete="current-password" required>
@@ -1089,7 +1090,9 @@ function zeigKonto(satz = '') {
     $('hKo').focus();
   };
 }
-zeigKonto(); MTKO.start(alles);
+const kontoAuf = an => { $('konto').hidden = !an; $('bKonto').setAttribute('aria-expanded', an); };
+$('bKonto').onclick = () => { const an = $('konto').hidden; kontoAuf(an); if (an) ($('kN') || $('hKo')).focus(); };
+zeigKonto(); { const k = MTKO.konto(); kontoAuf(location.hash === '#konto' || !!k && !k.an); } MTKO.start(alles);
 MTC.themeCtl();
 }
 </script>

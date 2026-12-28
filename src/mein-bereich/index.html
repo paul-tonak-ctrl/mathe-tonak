@@ -18,26 +18,14 @@
 <header class="top"><a class="lg" href="%START%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="%START%anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 <nav class="reiter" aria-label="Bereiche"><a href="%START%">Übungsblätter</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="./" aria-current="page">Mein Bereich</a></nav>
 
-<main class="mb">
-  <h1>Mein Bereich</h1>
-  <p class="lead">Was übst du als Nächstes? Hier sammelt sich alles, was du bei einem Thema markiert oder unter „Klassenarbeit“ übernommen hast. Mit <a href="#konto">Konto</a> siehst du es auf allen Geräten.</p>
+<main class="mb schmal">
+  <div class="mb-k"><h1>Mein Bereich</h1><button type="button" class="btn o" id="bKonto" aria-controls="konto"></button></div>
+  <section class="kt" id="konto" aria-labelledby="hKo" hidden><h2 id="hKo" tabindex="-1">Dein Konto</h2><div id="kontoA"></div></section>
 
   <section class="kt heu" id="heute" aria-labelledby="hH"><h2 id="hH" tabindex="-1"></h2><div id="heuteA"></div></section>
 
-  <div class="zwei">
-    <section class="kt" id="liste" aria-labelledby="hListe"><h2 id="hListe" tabindex="-1">Das übst du noch</h2><div id="listeA"></div></section>
-    <section class="kt" aria-labelledby="hZ" style="margin-top:0"><h2 id="hZ" tabindex="-1">Deine Blätter</h2><div id="zuA"></div></section>
-  </div>
-
-  <section class="kt" id="konto" aria-labelledby="hKo"><h2 id="hKo" tabindex="-1">Dein Konto</h2><div id="kontoA"></div></section>
-
-  <section class="kommt" aria-labelledby="hK">
-    <h2 id="hK">Das kommt noch</h2>
-    <ul class="bald">
-      <li><h3>Fehlerheft <span>in Arbeit</span></h3><p>Du sammelst Aufgaben, die nicht geklappt haben, und rechnest sie später mit neuen Zahlen noch einmal.</p></li>
-    </ul>
-  </section>
-  <p class="foot">Ohne Anmeldung steht alles hier nur auf diesem Gerät, und nichts wird verschickt.</p>
+  <details class="kt zu" id="liste"><summary><h2 id="hListe" tabindex="-1">Das übst du noch</h2><span id="nListe"></span></summary><div id="listeA"></div></details>
+  <details class="kt zu"><summary><h2 id="hZ" tabindex="-1">Deine Blätter</h2><span id="nZ"></span></summary><div id="zuA"></div></details>
 </main>
 
 <footer class="fuss" id="fuss"><a href="%START%">Alle Themen</a><a href="%BASE%animationen/">Animationen</a><a href="%BASE%eltern/">Für Eltern</a><a href="%BASE%impressum/">Impressum und Datenschutz</a></footer>

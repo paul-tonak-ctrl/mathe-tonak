@@ -3,8 +3,9 @@ let trotzdem = false;
 const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); };
 function zeigKonto(satz = '') {
   const k = MTKO.konto(), an = k && k.an;
+  $('bKonto').textContent = an ? k.name : 'Anmelden'; $('bKonto').setAttribute('aria-label', an ? 'Dein Konto: ' + k.name : 'Anmelden');
   $('kontoA').innerHTML = (an
-    ? `<p>Du bist als <b>${esc(k.name)}</b> angemeldet. Deine Markierungen und Favoriten siehst du auf jedem Gerät, auf dem du dich anmeldest.</p><p class="kl">An einem fremden Computer meldest du dich am Ende ab. Dann verschwinden sie von diesem Gerät und bleiben in deinem Konto.</p>`
+    ? `<p>Du bist als <b>${esc(k.name)}</b> angemeldet. Deine Markierungen und Favoriten siehst du auf jedem Gerät, auf dem du dich anmeldest.</p><p class="kl">An einem fremden Computer meldest du dich am Ende ab.</p>`
     : `${k ? `<p>Die Anmeldung von <b>${esc(k.name)}</b> ist abgelaufen. Melde dich noch einmal an.</p>` : '<p>Du hast Zugangsdaten bekommen? Dann siehst du deine Markierungen und Favoriten auf jedem Gerät. Alle Übungsblätter gehen auch ohne Konto.</p>'}
       <form id="fKonto"><label for="kN">Benutzername</label><input id="kN" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required value="${k ? esc(k.name) : ''}">
       <label for="kP">Passwort</label><input id="kP" name="password" type="password" autocomplete="current-password" required>
@@ -24,4 +25,6 @@ function zeigKonto(satz = '') {
     $('hKo').focus();
   };
 }
-zeigKonto(); MTKO.start(alles);
+const kontoAuf = an => { $('konto').hidden = !an; $('bKonto').setAttribute('aria-expanded', an); };
+$('bKonto').onclick = () => { const an = $('konto').hidden; kontoAuf(an); if (an) ($('kN') || $('hKo')).focus(); };
+zeigKonto(); { const k = MTKO.konto(); kontoAuf(location.hash === '#konto' || !!k && !k.an); } MTKO.start(alles);

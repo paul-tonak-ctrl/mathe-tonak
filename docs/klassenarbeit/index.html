@@ -25,7 +25,8 @@ button,input{font:inherit;color:inherit}
 .top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
 .top .sub{color:var(--mut);font-size:16px}
 .top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
-@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
+.top .mbl+.anl{margin-left:0}
+@media(max-width:600px){.top .mbl{order:2;margin-left:0}.top .mbl+.anl{margin-left:auto}.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -160,7 +161,12 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 @media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
 .heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 /* Konto */
-#konto{margin-top:20px}#kontoA{max-width:560px}#kontoA form{display:grid;gap:6px;margin-top:12px}#kontoA form>input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}#kontoA form>input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}#kontoA .btn{margin-top:10px;justify-self:start}.lead a{color:light-dark(var(--ak),#a9c9f2)}
+/* Mein Bereich: „Heute üben“ offen, der Rest zum Aufklappen */
+.mb-k{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0}.mb-k h1{margin:0}#konto{margin-bottom:16px}.schmal .heu{margin:0 0 16px;border-color:var(--ak);padding:22px 20px}.schmal .heu .btn{display:inline-flex;margin-top:8px}
+.zu>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.zu>summary::-webkit-details-marker{display:none}.zu>summary>:first-child{margin:0;flex:1;min-width:0}
+.zu>summary>span{color:var(--mut);font-size:15px}.zu>summary:after{content:"";width:8px;height:8px;margin:0 6px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.zu[open]>summary:after{transform:rotate(225deg) translate(-2px,-2px)}
+.kt.zu{margin-top:12px;padding:12px 20px}.kt.zu[open]{padding-bottom:20px}details.th{margin-top:0;padding:8px 0}
+#kontoA{max-width:560px}#kontoA form{display:grid;gap:6px;margin-top:12px}#kontoA form>input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}#kontoA form>input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}#kontoA .btn{margin-top:10px;justify-self:start}.lead a{color:light-dark(var(--ak),#a9c9f2)}
 .schmal{max-width:780px}
 .kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
 @media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
@@ -875,24 +881,28 @@ const FERN = ''.split(' ');
 const adresse = (th, nr) => MTC.themaUrl(online ? '../' : FERN.includes(String(th.id)) ? 'https://paul-tonak-ctrl.github.io/mathe-tonak/' : 'http://localhost:8080/', th, nr);
 /* „Das übst du noch“ und „Das kannst du schon“. Steht auf „Mein Bereich“, in der privaten Fassung auch unter „Klassenarbeit“. Braucht gemeinsam.js, #listeA, #hListe */
 let neu = 0, sicher = false;
+const auf = new Set();                                   // aufgeklappte Themen, die Liste wird bei jedem Klick neu gezeichnet
 const verweis = (typen, st, text, cls) => `<a ${cls ? `class="${cls}"` : ''} href="${adresse(H[T[typen[0]].t], MTX.nummer(V, typen, st, Math.random()))}" data-n="${typen.join(' ')}" data-d="${st}"${online ? '' : ' target="_blank" rel="noopener"'}>${text}</a>`;
 function zeigListe() {
   const A = H.map((th, n) => ({ th, n, l: gemerkt(th, n) }));
   const ueben = A.map(a => ({ ...a, l: a.l.filter(x => x.w === 0) })).filter(a => a.l.length), kann = A.flatMap(a => a.l.filter(x => x.w === 1)), nie = A.flatMap(a => a.l.filter(x => x.w === 2)).length, n = ueben.reduce((s, a) => s + a.l.length, 0);
   let h = neu ? `<p class="neuda" role="status">${neu === 1 ? 'Ein Aufgabentyp ist' : neu + ' Aufgabentypen sind'} dazugekommen.</p>` : '';
+  const viele = ueben.length > 1;
   if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="../klassenarbeit/">Scanne ein Arbeitsblatt ein</a>' : 'Scanne ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;
-  else h += `<p class="kl">${n === 1 ? 'Ein Aufgabentyp' : n + ' Aufgabentypen'} aus ${ueben.length === 1 ? 'einem Thema' : ueben.length + ' Themen'}. Jeder Link öffnet ein neues Blatt mit Lösung.</p>`;
+  else h += `<p class="kl">${n === 1 ? 'Ein Aufgabentyp' : n + ' Aufgabentypen'} aus ${ueben.length === 1 ? 'einem Thema' : ueben.length + ' Themen'}. ${viele ? 'Tippe auf ein Thema.' : 'Jeder Link öffnet ein neues Blatt mit Lösung.'}</p>`;
+  if ($('nListe')) $('nListe').textContent = n || 'leer';
   ueben.forEach(({ th, l }) => {
-    h += `<div class="th"><h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3>`;
+    const kopf = `<h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3>`;
+    h += viele ? `<details class="th zu" data-th="${th.id}"${auf.has(String(th.id)) ? ' open' : ''}><summary>${kopf}<span>${l.length}</span></summary>` : `<div class="th">${kopf}`;
     // ein gemeinsames Blatt je Schwierigkeit, höchstens max Themen, das Grundlegende zuerst
     const B = [0, 1, 2].flatMap(s => { const S = l.filter(x => x.d === s && MTX.sammelbar(V, x.i)).map(x => x.i).sort((a, b) => T[a].k - T[b].k), t = []; if (S.length > 1) for (let j = 0; j < S.length; j += th.max) t.push(S.slice(j, j + th.max)); return t.map((x, j) => ({ s, x, nr: t.length > 1 ? j + 1 : 0 })); });
     const stufen = new Set(B.map(b => b.s)).size > 1;
     B.filter(b => b.x.length > 1).forEach(b => { h += verweis(b.x, b.s, 'Mein Übungsblatt' + (b.nr ? ' ' + b.nr : '') + ' mit ' + b.x.length + ' Themen' + (stufen ? ' · ' + MTX.NAMEN[b.s] : ''), 'btn'); });
-    h += '<ul>' + l.map(x => `<li><span>${verweis([x.i], x.d, esc(T[x.i].name))}<small>${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="1" aria-label="Kann ich: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Kann ich</button></li>`).join('') + '</ul></div>';
+    h += '<ul>' + l.map(x => `<li><span>${verweis([x.i], x.d, esc(T[x.i].name))}<small>${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="1" aria-label="Kann ich: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Kann ich</button></li>`).join('') + '</ul>' + (viele ? '</details>' : '</div>');
   });
   if (kann.length) h += `<details class="fertig"${$('listeA').querySelector('.fertig[open]') ? ' open' : ''}><summary>Das kannst du schon (${kann.length})</summary><div class="th" style="border:0;margin:0;padding:0"><ul>${kann.map(x => `<li><span>${esc(T[x.i].name)}<small>${esc(H[T[x.i].t].titel)}, ${MTX.NAMEN[x.d]}</small></span><button type="button" class="kann" data-i="${x.i}" data-d="${x.d}" data-w="0" aria-label="Wieder üben: ${esc(T[x.i].name)}, ${MTX.NAMEN[x.d]}">Wieder üben</button></li>`).join('')}</ul></div></details>`;
   if (nie) h += `<p class="kl">Hattet ihr noch nicht: ${nie === 1 ? 'ein Aufgabentyp' : nie + ' Aufgabentypen'}.</p>`;
-  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">${MTM.wo()}${online ? '. Deine Markierungen von den Übungsblättern stehen auch hier' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
+  if (n || kann.length || nie) h += `<p class="kl" style="margin-top:14px">${MTM.wo()}${online ? '' : ', getrennt von der Website'}.</p><button type="button" class="lk" data-l="1">${sicher ? 'Wirklich alles löschen?' : 'Liste löschen'}</button>`;
   $('listeA').innerHTML = h;
 }
 $('listeA').onclick = e => {
@@ -903,6 +913,7 @@ $('listeA').onclick = e => {
   if (b.dataset.l) { if (sicher) { H.forEach(th => { if (lesen(th).length) schreiben(th, []); }); sicher = false; } else sicher = true; zeigListe(); const l = $('listeA').querySelector('[data-l]'); (l || $('hListe')).focus({ preventScroll: true }); return; }
   sicher = false; const i = +b.dataset.i, th = H[T[i].t]; schreiben(th, MTM.setze(lesen(th), T[i].id, +b.dataset.d, +b.dataset.w)); zeigListe(); $('hListe').focus({ preventScroll: true });
 };
+$('listeA').addEventListener('toggle', e => { const t = e.target.dataset.th; if (t) auf[e.target.open ? 'add' : 'delete'](t); }, true);
 addEventListener('storage', () => zeigListe()); addEventListener('pageshow', e => { if (e.persisted) zeigListe(); });
 /* „Klassenarbeit“: einscannen → Übersicht → „Zum Üben übernehmen“. Danach geht es auf „Mein Bereich“ weiter. Braucht gemeinsam.js */
 const KL = MT_THEMEN.klassen.filter(k => H.some(t => String(t.klasse) === String(k.k)));

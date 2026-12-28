@@ -218,10 +218,10 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Nach dem Einscannen eine Übersicht mit Beispielaufgaben statt Fachfragen zu jeder Aufgabe (28.12.2026)
 - [ ] Lernplan bis zum Termin (Klassenarbeit, steht als „in Arbeit“ auf der Seite)
 - [x] Heute üben, 10 Minuten (Mein Bereich, 26.12.2026)
-- [ ] Fehlerheft (Mein Bereich, steht als „in Arbeit“ auf der Seite)
+- [ ] Fehlerheft (Mein Bereich)
 - [ ] Pauls Durchsicht
 - [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren
 - [~] Fotoerkennung mit OpenRouter, vorerst nur auf Pauls Rechner (28.12.2026). Key funktioniert, die kostenlosen Modelle waren am 28.12.2026 abends alle überlastet, noch kein Foto erkannt. **(P)** Entscheiden: später noch einmal oder kleines Guthaben (geschätzt 0,1 bis 0,3 Cent je Foto)
-- [~] Konten für die Testklasse mit Supabase (28.12.2026): Anmeldung und Abgleich gebaut, am nachgebauten Server geprüft. **(P)** Secret key in `.env`, dann ein Testkonto anlegen und mit dem echten Supabase ausprobieren. Danach Auftragsverarbeitung klären und Zustimmung der Eltern einholen
+- [~] Konten für die Testklasse mit Supabase (28.12.2026): Anmeldung und Abgleich gebaut, Paul hat sich mit einem Testkonto beim echten Supabase angemeldet. **(P)** Noch ausprobieren: zweites Gerät. Danach Auftragsverarbeitung klären und Zustimmung der Eltern einholen
 - [ ] Serverfunktion für die Fotoerkennung mit Konto
 - [ ] Gemeinsames Übungsblatt auch für die übrigen Themen und über mehrere Themen hinweg

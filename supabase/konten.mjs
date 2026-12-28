@@ -31,7 +31,7 @@ function zettel(l) {
   const dir = path.join(wurzel, 'konten'), datei = path.join(dir, `zugaenge-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.html`);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(datei, `<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Zugänge mathe-tonak</title><style>@page{size:A4;margin:15mm}body{font:15px/1.5 system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr;margin:0}div{border:1px dashed #999;padding:12px 16px;break-inside:avoid}b{font:600 17px Consolas,monospace}</style>` +
-    l.map(k => `<div>mathe-tonak, „Mein Bereich“, „Dein Konto“<br>paul-tonak-ctrl.github.io/mathe-tonak/mein-bereich/<br>Benutzername: <b>${k.name}</b><br>Passwort: <b>${k.pw}</b><br>Name: ____________________</div>`).join('') + '</html>');
+    l.map(k => `<div>mathe-tonak, „Mein Bereich“, dann oben rechts „Anmelden“<br>paul-tonak-ctrl.github.io/mathe-tonak/mein-bereich/<br>Benutzername: <b>${k.name}</b><br>Passwort: <b>${k.pw}</b><br>Name: ____________________</div>`).join('') + '</html>');
   return datei;
 }
 
