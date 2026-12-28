@@ -198,7 +198,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 ## 7. Recht, Datenschutz, Barrierefreiheit
 
-- [~] **Datenschutzhinweis und Impressum** (`/impressum/`, 28.12.2026) gebaut und auf jeder Seite verlinkt. **(P)** Anschrift und E-Mail fehlen noch, vorher nicht veröffentlichen. Enthält den Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
+- [~] **Datenschutzhinweis und Impressum** (`/impressum/`, 28.12.2026) gebaut und auf jeder Seite verlinkt. Angaben eingetragen, noch nicht veröffentlicht. Enthält den Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
 - [ ] Barrierefreiheit prüfen: Bedienung mit Tastatur, Kontraste in Hell und Dunkel, Bildschirmleser
 
 ## Drei Reiter: Übungsblätter, Klassenarbeit, Mein Bereich
