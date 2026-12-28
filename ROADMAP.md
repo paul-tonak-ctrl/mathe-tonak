@@ -225,5 +225,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren
 - [~] Fotoerkennung mit OpenRouter, vorerst nur auf Pauls Rechner (28.12.2026). Key funktioniert, die kostenlosen Modelle waren am 28.12.2026 abends alle überlastet, noch kein Foto erkannt. **(P)** Entscheiden: später noch einmal oder kleines Guthaben (geschätzt 0,1 bis 0,3 Cent je Foto)
 - [~] Konten für die Testklasse mit Supabase (28.12.2026): Anmeldung und Abgleich gebaut, Paul hat sich mit einem Testkonto beim echten Supabase angemeldet. **(P)** Noch ausprobieren: zweites Gerät. Danach Auftragsverarbeitung klären und Zustimmung der Eltern einholen
-- [ ] Serverfunktion für die Fotoerkennung mit Konto
+- [ ] **Umzug auf eigene Domain und eigenen Server** (Paul, 28.12.2026, in den nächsten Wochen): feste Adresse vor den Zetteln für die Testklasse, Weiterleitung von der alten Adresse, Merklisten ohne Konto hängen an der alten Adresse, Hoster in Impressum und Datenschutz ändern
+- [ ] Serverfunktion für die Fotoerkennung mit Konto: der erste echte Vorteil des Kontos, höchstens 3 Fotos je Person
+- [ ] Nach der Testklasse auswerten, was wirklich genutzt wird. **(P)** Dann entscheiden, was frei bleibt und was eine Anmeldung braucht
 - [ ] Gemeinsames Übungsblatt auch für die übrigen Themen und über mehrere Themen hinweg

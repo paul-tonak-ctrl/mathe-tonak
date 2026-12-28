@@ -2,10 +2,10 @@
 .weg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px max(4vw,16px) 4px}
 .weg .haupt button{min-height:46px;padding:8px 18px;font-size:17px;font-weight:600}
 /* Leiste bleibt beim Scrollen oben, am Handy nur die erste Zeile */
-.weg.fest{position:sticky;top:0;z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
-@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:72px}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px);overflow:auto}.hopen .weg.fest~.wrap>.help{top:72px}}
-@media(min-width:1640px){.weg.fest~.wrap>.help{top:72px;max-height:calc(100vh - 84px)}}
-@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:0;z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
+.weg.fest{position:sticky;top:var(--rh,0px);z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
+@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:calc(72px + var(--rh,0px))}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px - var(--rh,0px));overflow:auto}.hopen .weg.fest~.wrap>.help{top:calc(72px + var(--rh,0px))}}
+@media(min-width:1640px){.weg.fest~.wrap>.help{top:calc(72px + var(--rh,0px));max-height:calc(100vh - 84px - var(--rh,0px))}}
+@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:var(--rh,0px);z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
 .fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u],.fest~.wrap #vS{scroll-margin-top:76px}
 [data-m][hidden]{display:none!important}
 .pan[inert]{opacity:.45}

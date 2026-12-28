@@ -221,10 +221,10 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .weg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px max(4vw,16px) 4px}
 .weg .haupt button{min-height:46px;padding:8px 18px;font-size:17px;font-weight:600}
 /* Leiste bleibt beim Scrollen oben, am Handy nur die erste Zeile */
-.weg.fest{position:sticky;top:0;z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
-@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:72px}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px);overflow:auto}.hopen .weg.fest~.wrap>.help{top:72px}}
-@media(min-width:1640px){.weg.fest~.wrap>.help{top:72px;max-height:calc(100vh - 84px)}}
-@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:0;z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
+.weg.fest{position:sticky;top:var(--rh,0px);z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
+@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:calc(72px + var(--rh,0px))}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px - var(--rh,0px));overflow:auto}.hopen .weg.fest~.wrap>.help{top:calc(72px + var(--rh,0px))}}
+@media(min-width:1640px){.weg.fest~.wrap>.help{top:calc(72px + var(--rh,0px));max-height:calc(100vh - 84px - var(--rh,0px))}}
+@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:var(--rh,0px);z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
 .fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u],.fest~.wrap #vS{scroll-margin-top:76px}
 [data-m][hidden]{display:none!important}
 .pan[inert]{opacity:.45}
@@ -323,8 +323,10 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 @media print{.mk,.mk-l{display:none!important}}
 /* „in Arbeit“ in der Leiste Testen, wie auf den Reitern */
 .ia{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);vertical-align:middle}
-/* Reiter oben auf Startseite und „Mein Bereich“ */
-.reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
+/* Reiter oben auf jeder Seite. Sie bleiben beim Scrollen stehen, --rh ist ihre Höhe (die Leiste in eintippen.css steht genau darunter).
+   Auf sehr flachen Bildschirmen (Handy quer) scrollen sie mit, sonst bliebe zu wenig vom Blatt. */
+:root{--rh:46px;scroll-padding-top:var(--rh)}@media(max-height:500px){:root{--rh:0px}.reiter{position:static!important}}
+.reiter{position:sticky;top:0;z-index:41;background:var(--bg);display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
 .reiter a{display:flex;align-items:center;min-height:46px;padding:4px 14px;margin-bottom:-1px;color:var(--mut);text-decoration:none;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
 .reiter a:hover{color:var(--ink)}
 .reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
