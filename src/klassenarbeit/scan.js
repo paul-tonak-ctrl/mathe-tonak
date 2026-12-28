@@ -1,7 +1,9 @@
-/* „Klassenarbeit“: einscannen → „Stimmt das?“ → „Zum Üben übernehmen“. Danach geht es auf „Mein Bereich“ weiter. Braucht gemeinsam.js */
+/* „Klassenarbeit“: einscannen → Übersicht → „Zum Üben übernehmen“. Danach geht es auf „Mein Bereich“ weiter. Braucht gemeinsam.js */
 const KL = MT_THEMEN.klassen.filter(k => H.some(t => String(t.klasse) === String(k.k)));
-/* Aufgabentext für die Anzeige: Exponenten hoch, · und − statt * und - */
-const schoen = s => esc(s).replace(/\^(-?\w+|\([^()]*\))/g, (_, e) => '<sup>' + e.replace(/^\((.*)\)$/, '$1') + '</sup>').replace(/\*/g, '·').replace(/(^|[\s(=>])-(?=[\s\d(a-z√])/g, '$1−');
+/* Aufgabentext für die Anzeige: Exponenten hoch, Indizes tief, · und − statt * und - */
+const schoen = s => esc(s).replace(/([\d)a-z])-(?=[\d(]|[a-z](?![a-zäöü]))/g, '$1−').replace(/(^|[\s(=>|;,*^\[])-(?=[\s\d(a-z√∞])/g, '$1−').replace(/\^([−-]?\w+|\([^()]*\))/g, (_, e) => '<sup>' + e.replace(/^\((.*)\)$/, '$1') + '</sup>').replace(/([a-zS])_(\w)/g, '$1<sub>$2</sub>').replace(/\s*\*\s*/g, ' · ');
+/* Beispielaufgabe zu einem Typ. Das Verzeichnis kürzt nach 110 Zeichen, hier endet sie mit einem ganzen Wort */
+const beispiel = i => { const b = V.beispiele[i]; return b ? 'Zum Beispiel: ' + schoen(b.length < 110 ? b : b.replace(/\s+\S*$/, '') + ' …') : ''; };
 let ki = Math.max(0, KL.findIndex(k => String(k.k) === '10')), weg = KI ? 0 : 1, d = 1, E = [];
 { const k = holen('mathe-tonak-klasse'), i = KL.findIndex(x => String(x.k) === k || k && String(x.k).split('-').includes(k)); if (i >= 0) ki = i; }
 const klasse = () => KL[ki].k;
@@ -50,53 +52,53 @@ function auswahl(box, an, setze) {
   };
   f.oninput = zeig; aus.onchange = e => { const c = e.target.closest('[data-i]'); if (c) setze(+c.dataset.i, c.checked); }; zeig();
 }
-const gewaehlt = () => new Set(E.flatMap(a => a.typen.filter(t => t.an).map(t => t.typ)));
+const alleAn = () => MTX.uebersicht(E).filter(x => x.an).map(x => x.typ), gewaehlt = () => new Set(alleAn());
+const setze = (a, i, an) => { const t = a.typen.find(t => t.typ === i); if (t) t.an = an; else if (an) a.typen.push({ typ: i, an: true, sicher: true, auch: [] }); };
 function selbst(i, an) {
   let a = E.find(a => a.selbst); if (!a) E.push(a = { selbst: true, nr: '', text: '', typen: [] });
-  if (an) { if (!gewaehlt().has(i)) a.typen.push({ typ: i, an: true, auch: [], sicher: true }); }
-  else E.forEach(a => a.typen.forEach(t => { if (t.typ === i) t.an = false; }));
+  if (an) setze(a, i, true); else E.forEach(a => setze(a, i, false));
   a.typen = a.typen.filter(t => t.an); E = E.filter(a => !a.selbst || a.typen.length); zeigErg();
 }
 
-/* ---- Schritt 2: „Stimmt das?“ ---- */
+/* ---- Schritt 2: Übersicht. Die Seite entscheidet selbst und fragt nichts Fachliches: Auch unsichere Vorschläge sind angekreuzt, wegnehmen ist leichter als auswählen ---- */
 function ergebnis(l) {
-  E = l.map(a => ({ ...a, typen: a.typen.map(t => ({ ...t, an: t.sicher })) })); neu = 0; sag('');
+  E = l.map(a => ({ ...a, typen: a.typen.map(t => ({ ...t, an: true })) })); neu = 0; sag('');
   const S = l.flatMap(a => a.typen.map(t => t.d)).filter(x => x !== undefined); if (S.length) d = [0, 1, 2].sort((a, b) => S.filter(x => x === b).length - S.filter(x => x === a).length)[0];
+  $('ergD').open = !alleAn().length;
   zeigErg(); $('erg').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $('hErg').focus({ preventScroll: true });
 }
-const zeileE = (n, i, an) => `<label class="w"><input type="checkbox" data-a="${n}" data-i="${i}" ${an ? 'checked' : ''}><span>${esc(T[i].name)}<small>${esc(H[T[i].t].titel)}, ${klTitel(H[T[i].t])}</small></span></label>`;
+const nummern = l => { const n = [...new Set(l.map(a => a.nr).filter(Boolean))]; return n.length ? (n.length === 1 ? 'Aufgabe ' : 'Aufgaben ') + n.join(', ') : ''; };
+const kreuz = (i, an, unten, n) => `<label class="w"><input type="checkbox" data-i="${i}"${n === undefined ? '' : ` data-a="${n}"`} ${an ? 'checked' : ''}><span>${esc(T[i].name)}${unten.filter(Boolean).map(u => `<small>${u}</small>`).join('')}</span></label>`;
 function zeigErg() {
   mitZeig();
   $('erg').hidden = !E.length; if (!E.length) return;
-  const offen = E.filter(a => a.typen.length && !a.typen.some(t => t.an)).length, nix = E.filter(a => !a.typen.length).length;
-  $('ergT').textContent = E.every(a => a.selbst) ? 'Diese Aufgabentypen hast du ausgewählt.' : 'Die Erkennung kann sich irren. Vergleiche mit deinem Blatt und entferne, was nicht passt.' + (offen ? ` Bei ${offen === 1 ? 'einer Aufgabe' : offen + ' Aufgaben'} musst du selbst wählen.` : '') + (nix ? ` ${nix === 1 ? 'Eine Aufgabe' : nix + ' Aufgaben'} konnte${nix === 1 ? '' : 'n'} nicht zugeordnet werden.` : '');
+  const U = MTX.uebersicht(E), nurSelbst = E.every(a => a.selbst), nix = E.filter(a => !a.selbst && !a.typen.length), offen = nix.filter(a => !a.fehlt), fehlt = nix.filter(a => a.fehlt);
+  $('hErg').textContent = nurSelbst ? 'Deine Auswahl' : 'Darum geht es auf deinem Blatt';
+  $('ergT').textContent = !U.length ? 'Zu diesem Blatt wurde noch nichts Passendes gefunden.' : nurSelbst ? 'Diese Aufgabentypen hast du ausgewählt.' : 'Das kannst du dazu üben. Sieht ein Beispiel ganz anders aus als dein Blatt? Dann nimm das Häkchen weg. Bist du unsicher, lass alles so.';
+  $('ergU').innerHTML = H.map((th, n) => ({ th, l: U.filter(x => T[x.typ].t === n) })).filter(x => x.l.length).map(({ th, l }) => `<div class="a"><h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3>${l.map(x => kreuz(x.typ, x.an, [beispiel(x.typ), x.nr.length ? esc(nummern(x.nr.map(nr => ({ nr })))) + ' auf deinem Blatt' : ''])).join('')}</div>`).join('')
+    + (offen.length ? `<p class="kl">Nicht erkannt: ${esc(nummern(offen)) || (offen.length === 1 ? 'eine Aufgabe' : offen.length + ' Aufgaben')}. Unten bei „Einzelne Aufgaben ansehen“ kannst du selbst etwas auswählen.</p>` : '')
+    + (fehlt.length ? `<p class="kl">Noch keine Übungsblätter gibt es zu: ${esc(nummern(fehlt)) || (fehlt.length === 1 ? 'einer Aufgabe' : fehlt.length + ' Aufgaben')}.</p>` : '');
+  $('ergD').hidden = nurSelbst;
   $('ergA').innerHTML = E.map((a, n) => {
-    const kopf = a.selbst ? 'Selbst ausgewählt' : a.nr ? 'Aufgabe ' + a.nr : 'Aufgabe';
-    let h = `<div class="a"><h3>${esc(kopf)}</h3>${a.text ? `<p class="tx">${schoen(a.text)}</p>` : ''}`;
-    a.typen.forEach(t => {
-      if (t.sicher || t.fest) h += zeileE(n, t.typ, t.an);
-      else h += `<p class="frage">Was passt am besten?</p>` + [t.typ, ...t.auch].slice(0, 4).map(i => zeileE(n, i, a.typen.some(x => x.typ === i && x.an) || (t.mehr || []).includes(i))).join('');
-    });
-    if (!a.typen.length) h += `<p class="kl">${a.fehlt ? 'Zu diesem Thema gibt es noch keine Übungsblätter.' : 'Hier ist nicht klar, worum es geht.'}</p>`;
-    if (!a.selbst && !a.fehlt) h += `<button type="button" class="lk" data-w="${n}">${a.typen.length ? 'Passt nicht? Anderen Aufgabentyp auswählen' : 'Aufgabentyp selbst auswählen'}</button>`;
-    return h + '</div>';
+    if (a.selbst) return '';
+    const auch = [...new Set(a.typen.filter(t => !t.sicher).flatMap(t => t.auch))].filter(i => !a.typen.some(t => t.typ === i)).slice(0, 3), thema = i => esc(H[T[i].t].titel) + ', ' + klTitel(H[T[i].t]);
+    return `<div class="a"><h3>${a.nr ? `Aufgabe ${esc(a.nr)} auf deinem Blatt` : 'Aufgabe'}</h3>${a.text ? `<p class="tx">${schoen(a.text)}</p>` : ''}`
+      + a.typen.map(t => kreuz(t.typ, t.an, [thema(t.typ)], n)).join('') + (auch.length ? '<p class="frage">Das könnte auch passen:</p>' + auch.map(i => kreuz(i, false, [thema(i)], n)).join('') : '')
+      + (a.typen.length ? '' : `<p class="kl">${a.fehlt ? 'Zu diesem Thema gibt es noch keine Übungsblätter.' : 'Hier ist nicht klar, worum es geht.'}</p>`)
+      + (a.fehlt ? '' : `<button type="button" class="lk" data-w="${n}">${a.typen.length ? 'Anderen Aufgabentyp auswählen' : 'Aufgabentyp selbst auswählen'}</button>`) + '</div>';
   }).join('');
   seg('sD', MTX.NAMEN, () => d, i => { d = i; zeigErg(); });
   const n = alleAn().length; $('bUeber').textContent = n ? `Zum Üben übernehmen (${n})` : 'Zum Üben übernehmen'; $('bUeber').disabled = !n;
 }
-const alleAn = () => [...new Set(E.flatMap(a => a.typen.flatMap(t => (t.an ? [t.typ] : []).concat(t.mehr || []))))];
-$('ergA').onchange = e => {
-  const c = e.target; if (!c.dataset.i) return; const a = E[+c.dataset.a], i = +c.dataset.i, t = a.typen.find(t => t.typ === i);
-  if (t) t.an = c.checked; else { const u = a.typen.find(t => !t.sicher && t.auch.includes(i)); u.mehr = (u.mehr || []).filter(x => x !== i).concat(c.checked ? [i] : []); }
-  const s = `#ergA [data-a="${c.dataset.a}"][data-i="${i}"]`; zeigErg(); const b = document.querySelector(s); if (b) b.focus({ preventScroll: true });
+/* In der Übersicht gilt ein Häkchen für das ganze Blatt, bei den einzelnen Aufgaben nur für diese */
+$('erg').onchange = e => {
+  const c = e.target; if (!c.dataset.i) return; const i = +c.dataset.i, n = c.dataset.a;
+  if (n === undefined) E.forEach(a => { if (a.typen.some(t => t.typ === i)) setze(a, i, c.checked); }); else setze(E[+n], i, c.checked);
+  zeigErg(); const b = document.querySelector(n === undefined ? `#ergU [data-i="${i}"]` : `#ergA [data-a="${n}"][data-i="${i}"]`); if (b) b.focus({ preventScroll: true });
 };
 $('ergA').onclick = e => {
-  const b = e.target.closest('[data-w]'); if (!b) return; const n = +b.dataset.w, a = E[n];
-  auswahl($('dlgL'), i => a.typen.some(t => t.typ === i && t.an || (t.mehr || []).includes(i)), (i, an) => {
-    const t = a.typen.find(t => t.typ === i); a.typen.forEach(t => { if (t.mehr) t.mehr = t.mehr.filter(x => x !== i); });
-    if (t) { t.an = an; } else if (an) a.typen.push({ typ: i, an: true, fest: true, sicher: true, auch: [] });
-    zeigErg();
-  });
+  const b = e.target.closest('[data-w]'); if (!b) return; const a = E[+b.dataset.w];
+  auswahl($('dlgL'), i => a.typen.some(t => t.typ === i && t.an), (i, an) => { setze(a, i, an); zeigErg(); });
   $('dlg').showModal();
 };
 $('dlgZu').onclick = () => $('dlg').close(); $('dlg').onclick = e => { if (e.target === $('dlg')) $('dlg').close(); };

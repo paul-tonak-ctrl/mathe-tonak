@@ -215,6 +215,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Prüfseite „Aufgaben prüfen“ neu hochgeladen (26.12.2026, abends mit allen eingearbeiteten Notizen)
 - [ ] Vollständige Funktionsuntersuchung als eigener Aufgabentyp (#11), Wunsch aus dem Probelauf. **(P)** Stufen festlegen
 - [ ] „Testen“ bei #2, #3, #4, #5, #6, #7, #10 und #11 bauen (steht als „in Arbeit“ auf den Seiten)
+- [x] Nach dem Einscannen eine Übersicht mit Beispielaufgaben statt Fachfragen zu jeder Aufgabe (28.12.2026)
 - [ ] Lernplan bis zum Termin (Klassenarbeit, steht als „in Arbeit“ auf der Seite)
 - [x] Heute üben, 10 Minuten (Mein Bereich, 26.12.2026)
 - [ ] Fehlerheft (Mein Bereich, steht als „in Arbeit“ auf der Seite)

@@ -50,6 +50,8 @@ module.exports = () => {
   const e7 = nr.get('8-E07');
   gleich(X.ausKI({ aufgaben: [{ nr: 1, text: 'Berechne', typen: [{ typ: '8-E07', sicher: true, stufe: 2, auch: ['8-E03', '99-X', '8-E07'] }, { typ: 'erfunden' }, { typ: '8-E07' }] }] }, V), [{ nr: '1', text: 'Berechne', typen: [{ typ: e7, sicher: true, auch: [nr.get('8-E03')], d: 2 }] }], 'Antwort der KI');
   for (const s of [null, 5, 'x', {}, [], [null], [{}], { aufgaben: 'x' }, [{ typen: [null, 3, {}] }]]) gleich(X.ausKI(s, V), [], 'kaputte Antwort ' + JSON.stringify(s));
+  gleich(X.uebersicht([{ nr: '1', typen: [{ typ: 5, an: false }, { typ: 7, an: true }] }, { nr: '2', typen: [{ typ: 5, an: true }] }, { nr: '2', typen: [{ typ: 5, an: false }] }, { nr: '', typen: [{ typ: 9, an: false }] }]), [{ typ: 5, an: true, nr: ['1', '2'] }, { typ: 7, an: true, nr: ['1'] }, { typ: 9, an: false, nr: [] }], 'Übersicht: jeder Typ einmal');
+  V.typen.forEach((t, i) => ok(t.w || V.beispiele[i].length > 10, K(i) + ': Beispielaufgabe für die Übersicht fehlt'));
   const P = X.auftrag(V, 9); ok(P.includes('8-E07') && !P.includes('6-F08') && Buffer.byteLength(X.auftrag(V, '11-12')) < 200000, 'Auftrag an die KI');
 
   /* Die Website schickt nichts weg, die private Fassung ist nicht im Git */

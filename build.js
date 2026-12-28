@@ -71,7 +71,7 @@ const V = require('./src/mein-bereich/verzeichnis.js').bauen({ beispiele: true }
 const klein = { themen: V.themen, typen: V.typen.map(({ g, ...t }) => t) };                    // „Mein Bereich“ braucht keine Vergleichswerte
 const FERN = '1 2 3 5 6 7 8 9 10', mb = path.join(docs, 'vorschau', 'mein-bereich'), WEB = { '%KI%': 'nein', '%START%': '../', '%MB%': '../mein-bereich/', '%FERN%': '' };
 const seite = (name, mehr = {}) => page(path.join(src, name, 'index.html'), path.join(docs, name, 'index.html'), '../', null, null, { ...WEB, ...mehr });
-seite('klassenarbeit', { '/*LOKAL*/': '', '/*VERZEICHNIS*/': alsText(ohne) });
+seite('klassenarbeit', { '/*LOKAL*/': '', '/*VERZEICHNIS*/': alsText(V) });
 seite('mein-bereich', { '/*VERZEICHNIS*/': alsText(klein) });
 seite('animationen', { '<!--ANIMATIONEN-->': require('./src/animationen/liste.js').html(V, '../') });
 seite('eltern');
