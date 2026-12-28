@@ -93,14 +93,16 @@ button,input{font:inherit;color:inherit}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
 .fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
-/* Reiter oben auf Startseite und „Mein Bereich“ */
-.reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
+/* Reiter oben auf jeder Seite. Sie bleiben beim Scrollen stehen, --rh ist ihre Höhe (die Leiste in eintippen.css steht genau darunter).
+   Auf sehr flachen Bildschirmen (Handy quer) scrollen sie mit, sonst bliebe zu wenig vom Blatt. */
+:root{--rh:46px;scroll-padding-top:var(--rh)}@media(max-height:500px){:root{--rh:0px}.reiter{position:static!important}}
+.reiter{position:sticky;top:0;z-index:41;background:var(--bg);display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
 .reiter a{display:flex;align-items:center;min-height:46px;padding:4px 14px;margin-bottom:-1px;color:var(--mut);text-decoration:none;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
 .reiter a:hover{color:var(--ink)}
 .reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
 .reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
-.reiter a span{white-space:pre;font-weight:400}
-@media(max-width:480px){.reiter a span{display:none}.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
+.reiter a span:not(:empty){margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--ak2);color:var(--ink);font-size:14px}
+@media(max-width:480px){.reiter a:has(span:not(:empty)){flex-direction:column;line-height:1.2}.reiter a span:not(:empty){margin:0;font-size:12.5px}.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
 /* „Das kommt noch“: Vorschau auf geplante Funktionen, steht immer unter dem, was schon geht */
 .bald{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
 .bald li{border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:10px;padding:12px 14px}
@@ -141,7 +143,10 @@ a.tile .st{background:var(--ak);color:#fff}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
-/* „Heute üben“: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&]heute=/.test(location.search))document.documentElement.classList.add('gleich');</script>
+/* „Heute üben“: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&]heute=/.test(location.search))document.documentElement.classList.add('gleich');
+/* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
+function kontoName(){var a=document.querySelector('.reiter a:last-child'),k=null;if(!a)return;try{k=JSON.parse(localStorage.getItem('mathe-tonak-konto'))}catch(e){}var s=a.querySelector('span')||a.appendChild(document.createElement('span'));s.textContent=k&&k.rt?k.name:''}
+addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',kontoName);</script>
 </head>
 <body>
 

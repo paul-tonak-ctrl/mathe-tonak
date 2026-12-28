@@ -27,10 +27,7 @@ $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=t
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 $('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
 new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
-/* Reiter „Mein Bereich“: angemeldet mit Benutzername, bei „Heute üben“ der aktive */
-const zeigMb=()=>{const k=MTKO.konto();$('rMb').lastChild.textContent=k&&k.an?' · '+k.name:''};zeigMb();
-if(heute){document.querySelector('.reiter [aria-current]').removeAttribute('aria-current');$('rMb').setAttribute('aria-current','true')}
-addEventListener('pageshow',()=>{zeigStern();zeigMb()});
+addEventListener('pageshow',zeigStern);
 MTKO.start(()=>{if(heute)return;MTM.neu();zeigStern()});
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}

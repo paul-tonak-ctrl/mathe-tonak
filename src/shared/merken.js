@@ -7,7 +7,7 @@
      name(typ),                              // Name in der Liste, die Schwierigkeit steht als Überschrift darüber
      gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
                                              // typ null = Überschrift ohne Aufgabentyp (keine Knöpfe)
-     unten: true,                            // freiwillig: Knöpfe immer unter dem Blatt, wenn eine Überschrift mehrere Aufgabentypen hat
+     teile: true,                            // freiwillig: Knöpfe unten am Rechenfeld jeder Teilaufgabe (n = '1a'), wenn eine Überschrift mehrere Aufgabentypen hat
      blatt(typ, d),                          // Übungsblatt dazu öffnen
      sammelbar(typ), sammel([typ, …], d)     // freiwillig: ein gemeinsames Blatt aus allen Themen einer Schwierigkeit
      max,                                    // so viele Themen passen auf das gemeinsame Blatt
@@ -59,10 +59,10 @@ function knoepfe(box, g, danach) {
 }
 function zeig() {
   const G = o.gruppen(), unten = $('mkBlatt');
-  layer.replaceChildren(...(o.unten ? [] : G).map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (g.typ) knoepfe(e, g); return e; }));
+  layer.replaceChildren(...G.map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (g.typ) knoepfe(e, g); return e; }));
   unten.innerHTML = '<h2>Wie lief es?</h2><div class="mk-z"></div>';
   const E = G.filter((g, i) => g.typ && G.findIndex(x => x.typ === g.typ) === i);      // Blatt mit nur einem Aufgabentyp: eine Zeile reicht
-  unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (E.length < G.length || !g.n ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
+  unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (o.teile || E.length < G.length || !g.n ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
   kasten(); ort();
 }
 function kasten() {
@@ -93,14 +93,14 @@ function kasten() {
   neu('p', wo() + '.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
-/* rechts in der Zeile mit „Aufgabe 1“. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
+/* rechts in der Zeile mit „Aufgabe 1“, bei teile auf der Unterkante des Rechenfelds, ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
 function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
   layer.hidden = false;
-  const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
-  const klein = o.unten || pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
+  const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
+  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; if (o.teile) return K[i].getBoundingClientRect().width + 16 < e.offsetWidth; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button');
-  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; e.style.top = (r.top - z.top + r.height / 2 - 13) + 'px'; });
+  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; e.style.top = (o.teile ? r.bottom - z.top - 13 : r.top - z.top + r.height / 2 - 13) + 'px'; });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);

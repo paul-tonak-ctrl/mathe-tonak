@@ -221,10 +221,10 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .weg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px max(4vw,16px) 4px}
 .weg .haupt button{min-height:46px;padding:8px 18px;font-size:17px;font-weight:600}
 /* Leiste bleibt beim Scrollen oben, am Handy nur die erste Zeile */
-.weg.fest{position:sticky;top:0;z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
-@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:72px}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px);overflow:auto}.hopen .weg.fest~.wrap>.help{top:72px}}
-@media(min-width:1640px){.weg.fest~.wrap>.help{top:72px;max-height:calc(100vh - 84px)}}
-@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:0;z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
+.weg.fest{position:sticky;top:var(--rh,0px);z-index:40;background:var(--bg);padding-bottom:8px}.weg.fest~.wrap{padding-top:4px}
+@media(min-width:900.02px){.weg.fest~.wrap>.pan{top:calc(72px + var(--rh,0px))}.weg.fest~.wrap>.pan,.hopen .weg.fest~.wrap>.help{max-height:calc(100vh - 84px - var(--rh,0px));overflow:auto}.hopen .weg.fest~.wrap>.help{top:calc(72px + var(--rh,0px))}}
+@media(min-width:1640px){.weg.fest~.wrap>.help{top:calc(72px + var(--rh,0px));max-height:calc(100vh - 84px - var(--rh,0px))}}
+@media(max-width:900px){.weg.fest{display:contents}.weg.fest .haupt{position:sticky;top:var(--rh,0px);z-index:40;box-sizing:border-box;background:var(--bg);padding:6px max(4vw,16px)}.weg.fest>:not(.haupt){padding:2px max(4vw,16px) 6px}}
 .fest~.wrap .bar,.fest~.wrap .ei,.fest~.wrap .help,.fest~.wrap [data-u],.fest~.wrap #vS{scroll-margin-top:76px}
 [data-m][hidden]{display:none!important}
 .pan[inert]{opacity:.45}
@@ -314,18 +314,20 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ue-a .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ue-a .fig svg{display:block;width:100%!important;height:auto!important}.ue-a .fig table.wt{width:100%!important}
 .ue-v .ei-x .ei-b{margin:10px 0 6px}.mk-b .mk-g{width:100%;margin-top:8px}.mk-b .mk-g+p{margin-top:6px}
 /* „Heute üben“: nur die eine Aufgabe (shared/heute-aufgabe.js) */
-.gleich .weg.fest,.gleich .wrap{visibility:hidden}.heute .weg.fest,.heute .wrap{display:none}.he{margin:8px auto 40px;width:calc(100% - 2*max(4vw,16px))}.he .ue-a{border:0;margin:0;padding:0}.he .ue-a .fig{max-width:440px}.he h3:focus{outline:none}.he-x{margin-top:22px!important}.he-x a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+.gleich .weg.fest,.gleich .wrap{visibility:hidden}.gleich :is(.top,.reiter),.heute>:is(.top,.reiter,.weg.fest,.wrap,.fuss){display:none}.he-k{align-items:center}.he-k .btn{text-decoration:none}.he-k b{font-size:17px}.he progress{display:block;width:100%;height:8px;margin:10px 0 18px;accent-color:var(--ak)}.he{margin:20px auto 40px;width:calc(100% - 2*max(4vw,16px))}.he .ue-a{border:0;margin:0;padding:0}.he .ue-a .fig{max-width:440px}.he h3:focus{outline:none}
 @media print{.mk,.mk-l{display:none!important}}
 /* „in Arbeit“ in der Leiste Testen, wie auf den Reitern */
 .ia{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);vertical-align:middle}
-/* Reiter oben auf Startseite und „Mein Bereich“ */
-.reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
+/* Reiter oben auf jeder Seite. Sie bleiben beim Scrollen stehen, --rh ist ihre Höhe (die Leiste in eintippen.css steht genau darunter).
+   Auf sehr flachen Bildschirmen (Handy quer) scrollen sie mit, sonst bliebe zu wenig vom Blatt. */
+:root{--rh:46px;scroll-padding-top:var(--rh)}@media(max-height:500px){:root{--rh:0px}.reiter{position:static!important}}
+.reiter{position:sticky;top:0;z-index:41;background:var(--bg);display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
 .reiter a{display:flex;align-items:center;min-height:46px;padding:4px 14px;margin-bottom:-1px;color:var(--mut);text-decoration:none;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
 .reiter a:hover{color:var(--ink)}
 .reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
 .reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
-.reiter a span{white-space:pre;font-weight:400}
-@media(max-width:480px){.reiter a span{display:none}.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
+.reiter a span:not(:empty){margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--ak2);color:var(--ink);font-size:14px}
+@media(max-width:480px){.reiter a:has(span:not(:empty)){flex-direction:column;line-height:1.2}.reiter a span:not(:empty){margin:0;font-size:12.5px}.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
 /* „Das kommt noch“: Vorschau auf geplante Funktionen, steht immer unter dem, was schon geht */
 .bald{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
 .bald li{border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:10px;padding:12px 14px}
@@ -335,7 +337,10 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
-/* „Heute üben“: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&]heute=/.test(location.search))document.documentElement.classList.add('gleich');</script>
+/* „Heute üben“: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&]heute=/.test(location.search))document.documentElement.classList.add('gleich');
+/* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
+function kontoName(){var a=document.querySelector('.reiter a:last-child'),k=null;if(!a)return;try{k=JSON.parse(localStorage.getItem('mathe-tonak-konto'))}catch(e){}var s=a.querySelector('span')||a.appendChild(document.createElement('span'));s.textContent=k&&k.rt?k.name:''}
+addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',kontoName);</script>
 <style id="sheetcss">
 .pg{width:210mm;height:297mm;background:#fff;color:#111;position:relative;overflow:hidden;font-family:KaTeX_Main,"Latin Modern Roman","Times New Roman",serif;font-size:11pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pg .hd{position:absolute;left:20mm;right:20mm;top:11mm;display:grid;grid-template-columns:1fr auto 1fr;border-bottom:.6pt solid #111;padding-bottom:1.2mm;font-size:10.5pt}
@@ -413,7 +418,7 @@ var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light
 <body>
 
 <header class="top"><a class="lg" href="../../" aria-label="mathe-tonak Startseite"><img src="../../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="../../">Klasse 9</a> · Quadratische Funktionen · Übungsblätter mit Lösung</div><a class="anl" href="../../anleitung/#thema" target="_blank" rel="noopener" aria-label="Anleitung, öffnet in einem neuen Tab">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
-<nav class="reiter" aria-label="Bereiche"><a href="../../" aria-current="true">Übungsblätter</a><a href="../../klassenarbeit/">Klassenarbeit</a><a href="../../mein-bereich/" id="rMb">Mein Bereich<span></span></a></nav>
+<nav class="reiter" aria-label="Bereiche"><a href="../../" aria-current="true">Übungsblätter</a><a href="../../klassenarbeit/">Klassenarbeit</a><a href="../../mein-bereich/">Mein Bereich</a></nav>
 
 <div class="weg fest"><div class="seg haupt" id="sWeg" role="group" aria-label="Was möchtest du tun?"></div><div class="seg" id="sUeb" data-m="pb" role="group" aria-label="Üben"></div></div>
 <div class="wrap">
@@ -4119,7 +4124,7 @@ if (typeof module !== 'undefined') module.exports = MTI;
      name(typ),                              // Name in der Liste, die Schwierigkeit steht als Überschrift darüber
      gruppen(): [{ typ, d, n }],             // Aufgaben auf dem Blatt in der Reihenfolge der Überschriften (.auf), n = Nummer
                                              // typ null = Überschrift ohne Aufgabentyp (keine Knöpfe)
-     unten: true,                            // freiwillig: Knöpfe immer unter dem Blatt, wenn eine Überschrift mehrere Aufgabentypen hat
+     teile: true,                            // freiwillig: Knöpfe unten am Rechenfeld jeder Teilaufgabe (n = '1a'), wenn eine Überschrift mehrere Aufgabentypen hat
      blatt(typ, d),                          // Übungsblatt dazu öffnen
      sammelbar(typ), sammel([typ, …], d)     // freiwillig: ein gemeinsames Blatt aus allen Themen einer Schwierigkeit
      max,                                    // so viele Themen passen auf das gemeinsame Blatt
@@ -4171,10 +4176,10 @@ function knoepfe(box, g, danach) {
 }
 function zeig() {
   const G = o.gruppen(), unten = $('mkBlatt');
-  layer.replaceChildren(...(o.unten ? [] : G).map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (g.typ) knoepfe(e, g); return e; }));
+  layer.replaceChildren(...G.map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (g.typ) knoepfe(e, g); return e; }));
   unten.innerHTML = '<h2>Wie lief es?</h2><div class="mk-z"></div>';
   const E = G.filter((g, i) => g.typ && G.findIndex(x => x.typ === g.typ) === i);      // Blatt mit nur einem Aufgabentyp: eine Zeile reicht
-  unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (E.length < G.length || !g.n ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
+  unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (o.teile || E.length < G.length || !g.n ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
   kasten(); ort();
 }
 function kasten() {
@@ -4205,14 +4210,14 @@ function kasten() {
   neu('p', wo() + '.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
-/* rechts in der Zeile mit „Aufgabe 1“. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
+/* rechts in der Zeile mit „Aufgabe 1“, bei teile auf der Unterkante des Rechenfelds, ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
 function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
   layer.hidden = false;
-  const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
-  const klein = o.unten || pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
+  const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
+  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; if (o.teile) return K[i].getBoundingClientRect().width + 16 < e.offsetWidth; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button');
-  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; e.style.top = (r.top - z.top + r.height / 2 - 13) + 'px'; });
+  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; e.style.top = (o.teile ? r.bottom - z.top - 13 : r.top - z.top + r.height / 2 - 13) + 'px'; });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
@@ -5823,18 +5828,18 @@ if(heute){
     const A=UE.aufgabe(x.typ,x.z,true),loesung=A.loesung();st.d=vorher;
     const mittel=MT.mitTr?MT.mitTr(x.typ,x.d)?'Taschenrechner (auf DEG stellen)':'ohne Taschenrechner':THEMA===5?'Taschenrechner (auf RAD stellen)':(st.tr?'mit':'ohne')+' Taschenrechner';
     const m=document.createElement('main');m.className='ei he';
-    m.innerHTML=`<div class="ei-k"><span>Heute üben · Aufgabe ${e.length+1} von ${P.length}</span><span>${DIFF[x.d]}</span></div><h2 tabindex="-1">${KM(b.name)}</h2><p class="ei-a">${esc(MTC.thema(THEMA).titel)} · ${mittel}</p>`+
+    m.innerHTML=`<div class="ei-k he-k"><b>Aufgabe ${e.length+1} von ${P.length}</b><a class="btn o" href="${BASE}mein-bereich/">Beenden</a></div><progress max="${P.length}" value="${e.length}" aria-hidden="true"></progress><h2 tabindex="-1">${KM(b.name)}</h2><p class="ei-a">${esc(MTC.thema(THEMA).titel)} · ${DIFF[x.d]} · ${mittel}</p>`+
       `<div class="ue-a"><div class="ei-t">${A.frage}</div>${A.bild}</div>`+
       '<div id="heV"><p class="ei-h">Löse die Aufgabe auf Papier. Vergleiche danach mit der Lösung.</p><div class="ei-b"><button type="button" class="btn">Lösung ansehen</button></div></div>'+
-      '<div id="heL" hidden><h3 tabindex="-1">Lösung</h3><div class="ue-a"><div class="out"></div></div><h3>Hat es geklappt?</h3><div class="ei-b"><button type="button" class="btn" data-w="1">Kann ich</button><button type="button" class="btn o" data-w="0">Noch üben</button></div></div>'+
-      `<p class="he-x"><a href="${BASE}mein-bereich/">Runde beenden</a></p>`;
+      '<div id="heL" hidden><h3 tabindex="-1">Lösung</h3><div class="ue-a"><div class="out"></div></div><h3>Hat es geklappt?</h3><div class="ei-b"><button type="button" class="btn" data-w="1">Kann ich</button><button type="button" class="btn o" data-w="0">Noch üben</button></div></div>';
+    m.querySelector('.he-k a').onclick=k=>{k.preventDefault();location.replace(k.target.href)};         // jeder Schritt ersetzt den vorigen: „Zurück“ führt immer zu „Mein Bereich“
     document.body.classList.add('heute');document.querySelector('.wrap').after(m);scrollTo(0,0);m.querySelector('h2').focus({preventScroll:true});
     $('heV').querySelector('button').onclick=()=>{
       const o=$('heL').querySelector('.out');$('heV').hidden=true;$('heL').hidden=false;o.innerHTML=loesung;A.danach(o);$('heL').querySelector('h3').focus();
     };
     $('heL').addEventListener('click',k=>{
       const w=k.target.closest('[data-w]');if(!w)return;
-      MTM.ergebnis([[x.typ,x.d,+w.dataset.w]]);location.href=MTHT.adresse(BASE,P,e+w.dataset.w);
+      MTM.ergebnis([[x.typ,x.d,+w.dataset.w]]);location.replace(MTHT.adresse(BASE,P,e+w.dataset.w));
     });
   }
 }
@@ -5857,10 +5862,7 @@ $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=t
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 $('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
 new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
-/* Reiter „Mein Bereich“: angemeldet mit Benutzername, bei „Heute üben“ der aktive */
-const zeigMb=()=>{const k=MTKO.konto();$('rMb').lastChild.textContent=k&&k.an?' · '+k.name:''};zeigMb();
-if(heute){document.querySelector('.reiter [aria-current]').removeAttribute('aria-current');$('rMb').setAttribute('aria-current','true')}
-addEventListener('pageshow',()=>{zeigStern();zeigMb()});
+addEventListener('pageshow',zeigStern);
 MTKO.start(()=>{if(heute)return;MTM.neu();zeigStern()});
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];
 if(b){history.replaceState(null,'',location.pathname);b.click()}
