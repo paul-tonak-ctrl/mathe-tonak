@@ -266,6 +266,14 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Test:** Halb ausgefüllte Aufgaben nennt er vor der Abgabe eigens, sie gelten nicht als leer.
 - **KI-Schüler:** Auf Pauls Wunsch probieren Subagenten in Rollen (Klasse, Gerät, Ziel) die Website im Browser aus, ohne den Code zu kennen, jeder unter eigener Adresse (`http://<name>.localhost:8080/`), damit ihre Speicher getrennt sind. Ihre Hinweise immer selbst nachstellen, bevor etwas geändert wird. Pauls Regeln gehen vor. Echte Schülerinnen und Schüler ersetzt das nicht.
 
+## Testklasse, Konten und Fotoerkennung (Paul, 28.12.2026)
+
+- Erste Nutzer sind ausgewählte Schülerinnen und Schüler, die Paul selbst fragt. Sie bekommen kostenlos ein Konto. Fertig muss dafür nicht alles sein.
+- Konten kommen mit Supabase. `supabase/schema.sql` (Merkliste je Konto, Zähler für die Fotoerkennung) ist geschrieben und mit PGlite geprüft, aber noch nirgends eingerichtet. Anmeldung und Serverfunktion fehlen noch. Bis dahin gilt „Keine Daten, kein Login“ für alles, was online ist.
+- **Fotoerkennung mit OpenRouter:** Grenze je Person (Vorgabe 3) und 50 Anfragen am Tag für alle. Bisher nur auf Pauls Rechner: `node serve.js`, dann `/vorschau/mein-bereich/`. `src/klassenarbeit/lokal.js` fragt `serve.js`, nur dort ist der Key bekannt (`.env`, Vorlage `.env.beispiel`). Auf der Website steht davon nichts, der Test prüft das.
+- **Nie einen geheimen Key** in `src/`, `docs/` oder ins Repository.
+- `src/impressum/` enthält Impressum und Datenschutz. Sobald sich ändert, was gespeichert oder verschickt wird, vor dem Veröffentlichen dort, bei „Für Eltern“ und in der Anleitung anpassen. Solange `[[…]]` darin steht, warnt `node build.js`, dann nicht pushen.
+
 ## Drei Reiter (Paul, 25.12.2026)
 
 - Sortiert nach der Frage, mit der jemand kommt: **Übungsblätter** („Ich kenne mein Thema“), **Klassenarbeit** („Ich habe ein Blatt oder schreibe bald eine Arbeit“), **Mein Bereich** („Was übe ich als Nächstes?“). Alles, was jemand einscannt oder markiert, landet in „Mein Bereich“.

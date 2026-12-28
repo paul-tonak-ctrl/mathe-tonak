@@ -141,16 +141,19 @@ function ausschnitt(f) {
   c.width = Math.round(bw * m); c.height = Math.round(bh * m); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(f.img, f.x[0] * w, f.y[0] * h, bw, bh, 0, 0, c.width, c.height);
   return new Promise((ok, nein) => c.toBlob(b => b ? ok(b) : nein(Error('bild')), 'image/jpeg', .86));
 }
+let LOKAL = false, openrouter;                              // setzt lokal.js, nur in der privaten Fassung
+/*LOKAL*/
 const FEHLER = { not_granted: 'Ohne deine Erlaubnis kann Claude das Foto nicht ansehen. Klicke noch einmal und erlaube es.', rate_limited: 'Gerade sind keine weiteren Anfragen möglich. Versuche es später noch einmal.', image_rejected: 'Dieses Bild wurde nicht angenommen. Versuche ein kleineres oder schärferes Foto.', cancelled: 'Abgebrochen.' };
+function fertig(antwort) { const l = MTX.ausKI(antwort, V); if (l.length) ergebnis(l); else sag('Auf dem Foto war keine Aufgabe zu erkennen. Fotografiere das Blatt gerade, hell und ohne Schatten.'); }
 $('bStopp').onclick = () => { if (ab) ab.abort(); };
 $('bFoto').onclick = async () => {
   if (ab) return; ab = new AbortController(); $('bFoto').disabled = true; $('bStopp').hidden = false; sag('Das Blatt wird gelesen. Das kann einen Moment dauern.');
   try {
+    if (LOKAL) { fertig(await openrouter(MTX.auftrag(V, klasse()), await Promise.all(F.map(ausschnitt)), ab.signal)); return; }
     const s = window.claude && claude.use ? await claude.use('sample') : null; if (!s) { sag('Die Fotoerkennung ist hier nicht verfügbar. Öffne die Seite auf claude.ai und melde dich an.'); return; }
     const g = await s.limits(); if (!g || !g.images) { sag('Bilder sind hier gerade nicht möglich. Nutze „Text vom Blatt“.'); return; }
-    const l = MTX.ausKI(await s.json(MTX.auftrag(V, klasse()), { images: await Promise.all(F.map(ausschnitt)), signal: ab.signal }), V);
-    if (l.length) ergebnis(l); else sag('Auf dem Foto war keine Aufgabe zu erkennen. Fotografiere das Blatt gerade, hell und ohne Schatten.');
-  } catch (e) { sag(ab.signal.aborted ? FEHLER.cancelled : FEHLER[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal oder nutze „Text vom Blatt“.'); }
+    fertig(await s.json(MTX.auftrag(V, klasse()), { images: await Promise.all(F.map(ausschnitt)), signal: ab.signal }));
+  } catch (e) { sag(ab.signal.aborted ? FEHLER.cancelled : e && e.text || FEHLER[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal oder nutze „Text vom Blatt“.'); }
   finally { ab = null; $('bFoto').disabled = false; $('bStopp').hidden = true; }
 };
 oben();

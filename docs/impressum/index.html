@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mathe-tonak · Impressum und Datenschutz</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<meta name="description" content="Impressum und Datenschutzhinweis von mathe-tonak.">
+<style>
+/* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
+/* VOICE: ruhig, sachlich, wie ein gutes Schulheft – das Blatt ist der Star.
+   IDEA: ein Arbeitsblatt-Stapel auf dem Schreibtisch; links die Einstellungen wie ein Karteikarten-Reiter.
+   PICTURE: das echte A4-Blatt, live erzeugt, groß in der Mitte.
+   COLOUR and TYPE: Papierweiß, Tinte, ein Akzentblau (#2d69af) wie auf den Blättern; Lösungen Dunkelblau. Source Sans 3 für die Bedienung, KaTeX/Computer Modern auf dem Blatt.
+   LAYOUT: Einstellungen links (unter 900px oben), Blattvorschau rechts, Hilfe unter dem Blatt. */
+:root{color-scheme:dark;--bg:light-dark(#eef1f5,#14171d);--panel:light-dark(#ffffff,#1d2129);--ink:light-dark(#14171f,#e9ecf2);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#d8dde6,#323846);--ak:#2d69af;--ak2:light-dark(#e8f0fa,#1f2d42);--lsg:#14328c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:18px max(4vw,16px) 6px}
+.top .lg{font-weight:700;font-size:26px;letter-spacing:-.01em}.top .lg span{color:var(--ak)}
+.top .lg{white-space:nowrap}.top .lg img{width:40px;height:40px;vertical-align:-11px;margin-right:10px}
+.top .sub{color:var(--mut);font-size:16px}
+.top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
+@media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
+.top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
+.wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
+@media(max-width:900px){.pan{position:static}}
+.btn.bgross{display:none}@media screen and (max-width:600px){.btn.bgross{display:block;width:100%;margin:0 0 10px}.pgwrap.gross{overflow-x:auto}.pgwrap.gross .pages{align-items:flex-start}}
+.pan h3{margin:14px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.pan h3:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:6px 11px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ak);border-color:var(--ak);color:#fff}      /* nicht fett: Der Knopf würde breiter, und die Knöpfe daneben rutschen */
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+/* Auswahl in Gruppen (gruppenWahl in auswahl.js): zwei feste Spalten */
+.grp h4{margin:12px 0 6px;font-size:15px;font-weight:600}
+.grp .seg{display:grid;grid-template-columns:1fr 1fr}
+.grp .seg button{padding:6px 8px;min-width:0}
+.grp .seg button.br{grid-column:1/-1}
+/* Auswahl: einzelner Aufgabentyp zum Aufklappen unter den Bereichen */
+.fein{margin-top:8px;border:1px solid var(--line);border-radius:8px}
+.fein summary{cursor:pointer;padding:9px 11px;font-size:15px;border-radius:8px}
+.fein summary span{display:block;color:var(--mut);font-size:14px}
+.fein summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fein .seg{flex-direction:column;flex-wrap:nowrap;gap:4px;padding:4px 8px 8px;max-height:300px;overflow:auto}
+.fein .seg button{text-align:left;flex:none}
+.fein .fein{margin:0 8px 8px}
+/* Einstieg: Hinweis auf den kurzen Test */
+.einst{background:var(--ak2);border-radius:8px;padding:11px 12px 12px;margin-bottom:14px;font-size:15px}.einst p{margin:3px 0 9px}.einst .btn{width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--ak);background:var(--ak);color:#fff;font-weight:600;cursor:pointer;font-size:15px}
+.btn.o{background:transparent;color:var(--ak)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.code{display:flex;gap:6px;margin-top:4px}
+.code input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:18px;letter-spacing:.08em;background:transparent}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px}.chk input{width:20px;height:20px;accent-color:var(--ak)}
+.msg{font-size:14px;color:var(--mut);margin-top:8px;min-height:1.2em}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar .nr{font-size:20px;font-weight:700}.bar .nr span{color:var(--mut);font-weight:400;font-size:15px;margin-left:6px}
+.view{display:flex;gap:6px;flex-wrap:wrap}
+.bar .nrw{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}.bar .nrw .btn span{font-size:18px;line-height:1}
+.pages{display:flex;flex-direction:column;align-items:center;gap:18px;transform-origin:0 0}
+.pages .pg{box-shadow:0 1px 3px rgba(0,0,0,.18),0 8px 24px rgba(0,0,0,.08);flex:none}
+.pgwrap{width:100%;overflow:hidden;overflow:clip}
+.note{font-size:14px;color:var(--mut);margin:6px 0 0}
+.help{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:22px}
+.help h2{margin:0 0 4px;font-size:22px}
+.help p{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:transparent;border-radius:8px;min-height:40px;padding:4px 10px;cursor:pointer;font-size:15px}
+.chips button[aria-pressed=true]{border-color:var(--ak);background:var(--ak2)}
+.card{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.card .typ{display:inline-block;background:var(--ak2);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:14px;margin:4px 0 8px}
+.out{margin-top:12px;background:#fff;color:#111;border-radius:8px;padding:12px 14px;border:1px solid var(--line);overflow-x:auto}
+.out .sol{color:var(--lsg)}.out .sol>div{margin:4px 0}
+.out h4{margin:10px 0 4px;font-size:16px}.out h4:first-child{margin-top:0}
+.out ol{margin:4px 0;padding-left:22px}
+/* Kopfzeile: Logo führt zur Startseite, Brotkrume zum Thema */
+.top a{color:inherit;text-decoration:none}
+.top a.lg:hover span,.top a.lg:focus-visible span{text-decoration:underline}
+.top .sub a{color:var(--ak);font-weight:600}
+.top .sub a:hover{text-decoration:underline}
+.top a:focus-visible{outline:3px solid var(--ak);outline-offset:2px;border-radius:4px}
+/* Fußzeile mit Wegen zu den anderen Bereichen */
+.fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
+.fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+@media print{.fuss{display:none}}
+/* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
+.fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
+.stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
+/* Reiter oben auf Startseite und „Mein Bereich“ */
+.reiter{display:flex;gap:4px;padding:0 max(4vw,16px);margin-top:6px;border-bottom:1px solid var(--line)}
+.reiter a{display:flex;align-items:center;min-height:46px;padding:4px 14px;margin-bottom:-1px;color:var(--mut);text-decoration:none;font-size:17px;font-weight:600;border-bottom:3px solid transparent}
+.reiter a:hover{color:var(--ink)}
+.reiter a[aria-current]{color:var(--ink);border-bottom-color:var(--ak)}
+.reiter a:focus-visible{outline:3px solid var(--ak);outline-offset:-3px;border-radius:6px}
+@media(max-width:480px){.reiter{gap:0;padding:0 8px}.reiter a{flex:1;justify-content:center;padding:4px 6px;font-size:15.5px;white-space:nowrap}}
+/* „Das kommt noch“: Vorschau auf geplante Funktionen, steht immer unter dem, was schon geht */
+.bald{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.bald li{border:1px dashed color-mix(in srgb,var(--mut) 60%,transparent);border-radius:10px;padding:12px 14px}
+.bald h3{margin:0;font-size:17px;line-height:1.3;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.bald h3 span{font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2)}
+.bald p{margin:4px 0 0;color:var(--mut);font-size:15px;line-height:1.45}
+/* Klassenarbeit, Mein Bereich, Animationen und Für Eltern. Ohne KaTeX und ohne Bibliotheken */
+.mb{max-width:1180px;padding:8px max(4vw,16px) 56px}
+.mb h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:14px 0 6px;letter-spacing:-.01em}
+.mb .lead{color:var(--mut);max-width:62ch;margin:0 0 18px}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+.kt{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kt+.kt{margin-top:20px}
+.kt h2{margin:0 0 4px;font-size:21px;line-height:1.25}
+.kt h3.lbl{margin:16px 0 6px;font-size:13px;font-weight:600;color:var(--mut)}
+.kt p{margin:4px 0 8px}.kl{color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+.weg-k{margin-top:16px}
+.kt ol.so{margin:6px 0 12px;padding-left:22px}.so li{margin:3px 0}
+.mb textarea,input[type=search]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:transparent;color:inherit;font:inherit}
+.mb textarea{min-height:190px;resize:vertical;line-height:1.45}input[type=search]{min-height:44px}
+.mb textarea:focus-visible,summary:focus-visible,.mb a:focus-visible,.lk:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.lk{border:0;background:none;padding:6px 0;min-height:36px;color:light-dark(var(--ak),#a9c9f2);font-size:15px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+.mb .btn{text-decoration:none}.btn:disabled{opacity:.45;cursor:not-allowed}.btn.o{color:light-dark(var(--ak),#a9c9f2)}
+/* Ergebnis: je Aufgabe ein Abschnitt */
+.a{border-top:1px solid var(--line);padding:14px 0}.a h3{margin:0;font-size:17px}
+.a .tx{color:var(--mut);font-size:15px;margin:2px 0 8px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.a sup{line-height:0}
+.w{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin-top:6px}
+.w:hover{border-color:var(--ak)}.w:has(:checked){background:var(--ak2);border-color:var(--ak)}.w:has(:focus-visible){outline:3px solid var(--ak);outline-offset:2px}
+.w input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ak);flex:none}
+.w span{line-height:1.35}.w small{display:block;color:var(--mut);font-size:14px}
+.frage{font-size:15px;font-weight:600;margin:8px 0 2px!important}
+/* Liste aller Aufgabentypen */
+.li details{border-top:1px solid var(--line)}.li summary{cursor:pointer;padding:11px 2px;font-weight:600}.li summary small{font-weight:400;color:var(--mut);font-size:14px}
+.li .in{padding:0 0 12px}.mit{position:sticky;bottom:0;padding:10px 0;background:var(--panel);border-top:1px solid var(--line)}.li>div{margin-top:12px}.li .wt{margin:10px 0 0;color:var(--mut);font-size:14px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:18px;width:min(560px,calc(100vw - 24px));max-height:86vh}
+dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-bottom:12px}dialog h2{margin:0 0 10px;font-size:20px}
+/* Eigene Liste */
+.th{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.th h3{margin:0;font-size:17px;line-height:1.3}.th h3 small{font-weight:400;color:var(--mut);font-size:14px;white-space:nowrap}
+.th .btn{width:100%;margin-top:8px}
+.th ul{list-style:none;margin:6px 0 0;padding:0}.th li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0}.th li+li{border-top:1px solid var(--line)}
+.th li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px;line-height:1.3;padding:4px 0}.th li small{display:block;color:var(--mut);font-size:14px}
+.kann{min-height:40px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}.kann:hover{border-color:var(--ak)}.kann:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fertig summary{cursor:pointer;padding:12px 0 6px;width:fit-content;color:light-dark(var(--ak),#a9c9f2)}.fertig{border-top:1px solid var(--line);margin-top:14px}
+.leer a{color:light-dark(var(--ak),#a9c9f2)}
+.leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
+.neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
+/* Foto mit Rahmen */
+.foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
+.rahmen{position:absolute;outline:2000px solid rgba(8,12,20,.8);border:2px solid #6ea8ee}
+.ecke{position:absolute;width:44px;height:44px;border:0;background:none;padding:0;touch-action:none;cursor:grab}.ecke:after{content:"";position:absolute;inset:12px;border-radius:50%;background:#2d69af;border:3px solid #fff}
+.ecke:focus-visible{outline:none}.ecke:focus-visible:after{box-shadow:0 0 0 4px #ffd257}
+.fragen{background:var(--ak2);border-radius:8px;padding:11px 12px;margin-top:12px}.fragen p{margin:0}
+.foot{color:var(--mut);font-size:14px;margin-top:26px}
+@media(max-width:980px){.zwei{grid-template-columns:minmax(0,1fr)}.zwei>*+*{margin-top:0}}
+.heu{margin-bottom:20px}.heu ul{list-style:none;margin:8px 0;padding:0}.heu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.heu li small{display:block;color:var(--mut);font-size:14px}.heu li a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+.schmal{max-width:780px}
+.kommt{margin-top:30px}.kommt>h2{margin:0;font-size:21px}
+@media(min-width:760px){.kommt .bald{grid-template-columns:1fr 1fr}}
+.zl{list-style:none;margin:6px 0 0;padding:0}.zl li{padding:9px 0;display:flex;gap:8px;align-items:center}.zl li>div{flex:1;min-width:0}.zl .stern{border:0;background:none;color:var(--mut);width:44px;height:44px;justify-content:center;flex:none;cursor:pointer;border-radius:8px}.zl .stern:hover{background:var(--ak2)}.zl .stern:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.zl+.lbl{margin-top:18px!important}.zl li+li{border-top:1px solid var(--line)}
+.zl a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px;line-height:1.3;display:inline-block;padding:4px 0}.zl small{display:block;color:var(--mut);font-size:14px}
+.los{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.text .so li{margin:10px 0;line-height:1.5}.text p{line-height:1.5}.text a:not(.btn){color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+</style>
+<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
+var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;</script>
+</head>
+<body>
+
+<header class="top"><a class="lg" href="../" aria-label="mathe-tonak Startseite"><img src="../favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="../anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<nav class="reiter" aria-label="Bereiche"><a href="../">Übungsblätter</a><a href="../klassenarbeit/">Klassenarbeit</a><a href="../mein-bereich/">Mein Bereich</a></nav>
+
+<main class="mb schmal text">
+  <h1>Impressum und Datenschutz</h1>
+
+  <section class="kt" aria-labelledby="i1">
+    <h2 id="i1">Impressum</h2>
+    <p>Paul Tonak<br>[[Straße und Hausnummer]]<br>[[PLZ und Ort]]</p>
+    <p>E-Mail: [[E-Mail-Adresse]]</p>
+    <p>mathe-tonak ist ein privates Angebot von Paul Tonak und unabhängig von einer Schule.</p>
+  </section>
+
+  <section class="kt" id="datenschutz" aria-labelledby="i2">
+    <h2 id="i2">Datenschutz in Kürze</h2>
+    <p>Du brauchst kein Konto. Es gibt keine Werbung und keine Auswertung deines Verhaltens. Was du markierst, bleibt auf deinem Gerät. Verantwortlich ist Paul Tonak, die Kontaktdaten stehen oben im Impressum.</p>
+  </section>
+
+  <section class="kt" aria-labelledby="i3">
+    <h2 id="i3">Aufruf der Website</h2>
+    <p>Die Website liegt bei GitHub Pages, einem Dienst der GitHub, Inc. in den USA. Beim Aufruf verarbeitet GitHub technisch notwendige Daten, darunter deine IP-Adresse, und kann sie aus Sicherheitsgründen speichern. Das kann auch in den USA geschehen. Paul Tonak bekommt diese Daten nicht zu sehen.</p>
+    <p>Ohne diese Daten lässt sich die Seite nicht ausliefern. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren und erreichbaren Website (Art. 6 Abs. 1 Buchstabe f DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">Datenschutzerklärung von GitHub</a>.</p>
+    <p>Schriften und Programme kommen von derselben Adresse wie die Website. Andere Anbieter werden beim Aufruf nicht angefragt.</p>
+  </section>
+
+  <section class="kt" aria-labelledby="i4">
+    <h2 id="i4">Was dein Gerät sich merkt</h2>
+    <p>Der Browser speichert auf deinem Gerät deine Einstellungen, die gewählte Klasse, deine Markierungen mit dem Tag, deine Favoriten und die zuletzt geöffneten Blätter. Das ist nötig, damit diese Funktionen arbeiten (§ 25 Abs. 2 Nr. 2 TDDDG). Cookies werden nicht gesetzt, und nichts davon wird verschickt.</p>
+    <p>Markierungen und Blätter löschst du unter <a href="../mein-bereich/">Mein Bereich</a>. Alles zusammen löschst du in deinem Browser über „Websitedaten löschen“.</p>
+    <p>Auch der Text, den du unter <a href="../klassenarbeit/">Klassenarbeit</a> einfügst, wird nur auf deinem Gerät ausgewertet.</p>
+  </section>
+
+  <section class="kt" aria-labelledby="i5">
+    <h2 id="i5">Wenn du eine E-Mail schreibst</h2>
+    <p>Dann werden deine Adresse und deine Nachricht nur verwendet, um dir zu antworten, und danach gelöscht, sobald sie nicht mehr gebraucht werden (Art. 6 Abs. 1 Buchstabe f DSGVO).</p>
+  </section>
+
+  <section class="kt" aria-labelledby="i6">
+    <h2 id="i6">Deine Rechte</h2>
+    <p>Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen oder einschränken lassen, sie dir übertragen lassen und der Verarbeitung widersprechen. Schreibe dafür an die Adresse im Impressum. Außerdem kannst du dich bei einer Datenschutzbehörde beschweren, zum Beispiel bei der in deinem Bundesland.</p>
+    <p class="kl">Stand: Dezember 2026</p>
+  </section>
+</main>
+
+<footer class="fuss" id="fuss"><a href="../">Alle Themen</a><a href="../animationen/">Animationen</a><a href="../eltern/">Für Eltern</a></footer>
+
+<script>
+/* mathe-tonak · gemeinsame Helfer für alle Seiten (Startseite und Themen) */
+var MTC = (function () {
+'use strict';
+const $ = id => document.getElementById(id);
+// Ab #9b müssen auch auf anderen Themenseiten Buchstaben eingegeben werden können.
+if(typeof document!=='undefined'&&$('iCode'))$('iCode').inputMode='text';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Rechenweg als HTML, eine Zeile je Eintrag. Umformungen mit Strich stehen ausgerichtet untereinander: = unter =, | unter | (Paul, 23.12.2026).
+   Eine Gruppe reicht von der Zeile vor dem ersten Strich bis zur Zeile nach dem letzten. text und K kommen von der Themenseite. */
+function solHTML(lines, text, K) {
+  const teile = l => {
+    const m = /^\$([^$]+)\$([^:]*)$/.exec(l.replace(/^\$\{(.*)\}\$ \$(\\quad \|[^$]*)\$$/, '$$$1$2$$')); if (!m || /\{:\}\\quad/.test(m[1])) return null;
+    const [, g, s] = /^(.*?)(?:\\quad *(\|.*))?$/.exec(m[1]);
+    for (let i = 0, k = 0; i < g.length; i++) { if (g[i] === '{') k++; else if (g[i] === '}') k--; else if (g[i] === '=' && !k) return { l: g.slice(0, i), r: g.slice(i), s, rest: m[2] }; }
+    return null;
+  };
+  // Nach x_{1;2} = … beginnt die nächste Zeile nur mit =. Die linke Seite bleibt als Lücke stehen, damit = unter = steht (Paul, 24.12.2026)
+  let links = ''; lines = lines.map(l => { const m = /^\$([^={]*_\{\d;\d\})=/.exec(l); if (m) links = m[1]; else if (!l.startsWith('$=')) links = ''; return links && !m ? '$\\phantom{' + links + '}' + l.slice(1) : l; });
+  const T = lines.map(teile), out = [], einfach = i => '<div>' + text(lines[i]) + '</div>';
+  for (let i = 0; i < lines.length;) {
+    let e = i; while (e < lines.length && T[e]) e++;
+    const st = []; for (let j = i; j < e; j++) if (T[j].s) st.push(j);
+    if (!st.length) { do out.push(einfach(i++)); while (i < e); continue; }
+    const a = Math.max(i, st[0] - 1); let b = Math.min(e, st[st.length - 1] + 2);
+    while (b < e && /^[xt]_\d/.test(T[b].l)) b++;   // x₁ und x₂ zusammen
+    for (; i < a; i++) out.push(einfach(i));
+    if (b - a < 2) { out.push(einfach(i++)); continue; }
+    let h = '';
+    for (; i < b; i++) { const t = T[i]; h += '<span class="gl">' + K(t.l) + '</span>' + (t.s ? '<span>' + K('{}' + t.r) + '</span><span class="gs">' + K(t.s) + '</span>' : '<span class="ge">' + K('{}' + t.r) + text(t.rest) + '</span>'); }
+    out.push('<div class="gz" data-z="' + (b - a) + '">' + h + '</div>');
+  }
+  return out.join('');
+}
+
+/* Knopfgruppe (aria-pressed); set(i) wird beim Klick aufgerufen */
+function seg(id, opts, get, set, dis) {
+  const el = $(id), fokus = el.contains(document.activeElement) ? document.activeElement.dataset.i : null;      // Knöpfe entstehen neu, mit der Tastatur bleibt man trotzdem auf seinem Knopf
+  el.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}" aria-pressed="${get() === i}" ${dis && dis(i) ? 'disabled' : ''}>${esc(o)}</button>`).join('');
+  if (fokus && el.children[fokus]) el.children[fokus].focus({ preventScroll: true });
+  el.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; set(+b.dataset.i); };
+}
+
+/* Hell/Dunkel: ohne gespeicherte Wahl gilt die Einstellung des Geräts */
+function themeNow() { return document.documentElement.dataset.theme || 'dark'; }   // Standard Dunkel, unabhängig vom Gerät
+function themeCtl() {
+  if (!$('sTheme')) return;
+  seg('sTheme', ['Hell', 'Dunkel'], () => themeNow() === 'dark' ? 1 : 0, i => {
+    const t = i ? 'dark' : 'light'; document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('mathe-tonak-thema', t); } catch (e) {}
+    themeCtl();
+  });
+}
+
+/* Blattnummer mit Themen-Kennung: "1-482193" = Thema 1, Blatt 482193 (Generator-Version 1).
+   Ab Version 2 steht ein Buchstabe hinter der Kennung: "1b-482193" = Version 2, "1c-…" = Version 3.
+   Version 1 hat keinen Buchstaben, damit schon gedruckte Nummern gültig bleiben.
+   Erlaubt beim Eintippen auch "1482193", "1b482193", "#1-482193" oder nur "482193" (dann ohne Thema).
+   Zehn statt sechs Stellen: Blatt aus einer eigenen Auswahl (Quadratische Funktionen Klasse 9, Exponentialfunktionen). */
+const verChar = v => v > 1 ? String.fromCharCode(96 + v) : '';
+function fmtNr(themaId, code, ver) { return themaId + verChar(ver || 1) + '-' + code; }
+function parseNr(s) {
+  s = String(s || '').trim().replace(/^#/, '');
+  let m = /^(\d{1,2})\s*([a-z])?\s*[-–]?\s*(\d{10}|\d{6})$/i.exec(s);
+  if (m && (m[2] || /[-–]/.test(s))) return { id: +m[1], ver: m[2] ? Math.max(1, m[2].toLowerCase().charCodeAt(0) - 96) : 1, code: m[3] };
+  if (/[a-z]/i.test(s)) return null;
+  const d = s.replace(/\D/g, '');
+  if (d.length === 6) return { id: null, ver: 1, code: d };
+  if (d.length === 10) return { id: null, ver: 1, code: d };
+  if (d.length === 7 || d.length === 8) return { id: +d.slice(0, d.length - 6), ver: 1, code: d.slice(-6) };
+  return null;
+}
+/* Thema zu einer Kennung aus dem Themenverzeichnis */
+function thema(id) {
+  return MT_THEMEN.alle().find(t => t.id === id) || null;
+}
+function themaUrl(base, t, nr) { return base + t.klasse + '/' + t.slug + '/' + (nr ? '?nr=' + encodeURIComponent(nr) : ''); }
+
+/* Kasten „So gehst du vor“: [Basis und Standard, Experte]. Bei Experte ist er am Anfang aus (Paul, 23.12.2026).
+   Früher war nur ein Wert für alle Stufen gespeichert, er gilt weiter für Basis und Standard. */
+function kasten(v) { return Array.isArray(v) ? [v[0] !== false, v[1] === true] : [v !== false, false]; }
+
+/* Am Handy stehen die Einstellungen über dem Blatt und über der Aufgabe: dann gleich dorthin springen (Paul, 25.12.2026) */
+const schmal = () => innerWidth <= 900;
+/* Nach „Nächster Schritt“: Liegt die neue Zeile unter dem Rand, rutscht das Beispiel einmal nach oben. Danach bleiben die Knöpfe an ihrem Platz */
+function insBild(el) {
+  if (el.getBoundingClientRect().bottom > innerHeight) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+}
+
+return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
+})();
+if (typeof module !== 'undefined') module.exports = MTC;
+</script>
+<script>MTC.themeCtl();</script>
+</body>
+</html>

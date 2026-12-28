@@ -13,3 +13,6 @@ material/
 
 # Lokale Vorschauseiten der Bausteine (node build.js baut sie aus src/vorschau/)
 docs/vorschau/
+
+# Geheime Keys, nie veröffentlichen
+.env

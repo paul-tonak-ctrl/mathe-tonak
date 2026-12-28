@@ -198,7 +198,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 ## 7. Recht, Datenschutz, Barrierefreiheit
 
-- [ ] **Datenschutzhinweis und Impressum** als eigene kleine Seite **(P)** Angaben; Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
+- [~] **Datenschutzhinweis und Impressum** (`/impressum/`, 28.12.2026) gebaut und auf jeder Seite verlinkt. **(P)** Anschrift und E-Mail fehlen noch, vorher nicht veröffentlichen. Enthält den Hinweis, dass GitHub (Hoster) beim Aufruf technisch die IP-Adresse verarbeitet. Die Website ist Pauls privates Angebot, unabhängig von der Schule (Paul, 14.12.2026).
 - [ ] Barrierefreiheit prüfen: Bedienung mit Tastatur, Kontraste in Hell und Dunkel, Bildschirmleser
 
 ## Drei Reiter: Übungsblätter, Klassenarbeit, Mein Bereich
@@ -219,5 +219,6 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] Fehlerheft (Mein Bereich, steht als „in Arbeit“ auf der Seite)
 - [ ] Pauls Durchsicht
 - [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren
-- [ ] Fotoerkennung auf der Website: KI-Anbieter, Server und Datenschutz klären
+- [~] Fotoerkennung mit OpenRouter, vorerst nur auf Pauls Rechner (28.12.2026). **(P)** Key in `.env` eintragen und mit eigenen Blättern ausprobieren
+- [ ] Konten für die Testklasse mit Supabase: **(P)** Projekt in Frankfurt anlegen, dann `supabase/schema.sql` einrichten, Anmeldung, Abgleich der Merkliste und Serverfunktion für die Fotoerkennung bauen, Datenschutzhinweis anpassen
 - [ ] Gemeinsames Übungsblatt auch für die übrigen Themen und über mehrere Themen hinweg

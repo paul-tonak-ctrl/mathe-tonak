@@ -56,11 +56,11 @@ module.exports = () => {
   for (const m of H.matchAll(/data-a="[^"]*\?nr=(\d+)[a-z]?-" data-n="(\d+) (\d+)"/g)) { const t = T.find(t => t.id === +m[1]), M = require('../../src/themen/' + t.slug + '/gen.js'); for (const n of [0, m[3] - 1]) ok(!!M.decode(String(+m[2] + n).padStart(6, '0')), `Dazu üben: ${m[1]}-${+m[2] + n}`); }
 
   /* Reiter: überall dieselben drei, höchstens zwei Platzhalter je Reiter, und sie stehen unter dem, was schon geht */
-  for (const p of ['start', 'klassenarbeit', 'mein-bereich', 'animationen', 'eltern', 'anleitung']) {
+  for (const p of ['start', 'klassenarbeit', 'mein-bereich', 'animationen', 'eltern', 'anleitung', 'impressum']) {
     const h = lies(p + '/index.html'), nav = /<nav class="reiter"[^>]*>(.*?)<\/nav>/.exec(h);
-    ok(nav && [...nav[1].matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]).join('|') === 'Übungsblätter|Klassenarbeit|Mein Bereich', p + ': Reiter'); ok(p === 'eltern' || /eltern\/">Für Eltern/.test(h), p + ': Link „Für Eltern“');
+    ok(nav && [...nav[1].matchAll(/>([^<]+)<\/a>/g)].map(m => m[1]).join('|') === 'Übungsblätter|Klassenarbeit|Mein Bereich', p + ': Reiter'); ok(p === 'eltern' || /eltern\/">Für Eltern/.test(h), p + ': Link „Für Eltern“'); ok(p === 'impressum' || /impressum\/">Impressum und Datenschutz/.test(h), p + ': Link „Impressum und Datenschutz“');
     const n = (h.match(/<span>in Arbeit<\/span>/g) || []).length; ok(n === ({ klassenarbeit: 2, 'mein-bereich': 1 }[p] || 0), `${p}: ${n} Platzhalter`);
-    if (n) ok(h.indexOf('class="bald"') > h.lastIndexOf('class="kt"'), p + ': Platzhalter stehen unten'); ok(!/https?:\/\/(?!www\.w3\.org)/.test(h), p + ': Adresse nach außen');
+    if (n) ok(h.indexOf('class="bald"') > h.lastIndexOf('class="kt"'), p + ': Platzhalter stehen unten'); ok(!/https?:\/\/(?!www\.w3\.org)/.test(p === 'impressum' ? h.replace(/<a href="https:[^"]*"/g, '') : h), p + ': Adresse nach außen');
   }
   for (const t of T.filter(t => t.fertig)) ok(lies(`themen/${t.vorlage || t.slug}/app.html`).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');
 
