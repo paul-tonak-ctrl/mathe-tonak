@@ -43,8 +43,20 @@ function teile(text) {
     const t = a.text.trim(), S = []; let m, l = null; TEIL.lastIndex = 0;
     while ((m = TEIL.exec(t))) { if (m[1].charCodeAt(0) !== 97 + S.length) continue; if (l) l.bis = m.index; S.push(l = { von: m.index + m[0].length, auf: m.index, bis: t.length }); }
     const vor = S.length > 1 ? t.slice(0, S[0].auf) : '';
-    return { nr: a.nr, text: t.replace(/\s+/g, ' '), teile: S.length > 1 ? S.map(s => (vor + '\n' + t.slice(s.von, s.bis)).trim()) : [t] };
+    return { nr: a.nr, text: t.replace(/\s+/g, ' '), vor, teile: S.length > 1 ? S.map(s => (vor + '\n' + t.slice(s.von, s.bis)).trim()) : [t] };
   }).filter(a => /[a-zäöü0-9]/i.test(a.text));
+}
+
+/* Mehrere Aufträge in einem Text: „Berechne die Nullstellen und zeichne den Graphen.“ Ergebnis: [{ vor, auftrag }], vor = was für alle gegeben ist */
+const TUN = '(?:berechne|bestimme|ermittle|gib|nenne|zeichne|skizziere|stelle|löse|prüfe|überprüfe|untersuche|lies|finde|leite|forme|wandle|erstelle|fülle|vereinfache|klammere|multipliziere)(?=[\\s,])';
+const DANN = '(?:(?:dann|danach|anschließend|und)\\s+)?', IST = new RegExp('^' + DANN + TUN, 'i'), TRENN = new RegExp('(?:\\s*[,;]\\s*|\\s+(?:und|sowie)\\s+)' + DANN + '(?=' + TUN + ')', 'i');
+const ZIELE = '(?:nullstellen?|extrempunkte?|extremstellen|hochpunkte?|tiefpunkte?|wendepunkte?|scheitelpunkte?|monotonie|krümmung|asymptoten?|halbwertszeit|verdopplungszeit)', PAAR = new RegExp('((?:\\b(?:die|den|das|seine|ihre|ihren)\\s+)?' + ZIELE + ')\\s+(?:und|sowie)\\s+((?:(?:die|den|das|seine|ihre|ihren)\\s+)?' + ZIELE + ')(?![a-zäöü])', 'i');
+const FORMEL = /(?:\b[fghk]\s*\(\s*[xt]\s*\)|\by)\s*=\s*[-+*\/^()\d,√\s]*[xt][-+*\/^()\d,√\sxt]*/g;
+function auftraege(text) {
+  const vor = [], A = [];
+  text.split(/(?<=[.?!])\s+(?=[A-ZÄÖÜ])|\n/).map(s => s.trim()).filter(Boolean).forEach(s => { if (IST.test(s) || /\?$/.test(s)) A.push(...s.split(TRENN)); else vor.push(s); });
+  const L = A.flatMap(a => { const m = PAAR.exec(a); return m ? [a.replace(m[0], m[1]), a.replace(m[0], m[2])] : [a]; }), F = L.flatMap(a => a.match(FORMEL) || []);
+  return L.map(auftrag => ({ vor: vor.concat(/=/.test(auftrag) || F.some(f => vor.join(' ').includes(f)) ? [] : F).join('\n'), auftrag }));
 }
 
 /* ---- Merkmale ---- */
@@ -204,14 +216,35 @@ function treffer(text, V, klasse) {
 /* Allein sagen diese Merkmale nichts: „Löse die Gleichung.“ ohne Gleichung passt zu allem */
 const ALLEIN = new Set('los lose losung losungsmeng gleich untersuch untersuche vereinfach vereinfache zeich graph #term #gleichung #laenge #zeit #euro'.split(' '));
 const ZIEL = ['nullstell/#gleichnull/#gleichung/los', 'schnittpunkt/schneid/gemeinsam/schnitt', 'tangent', 'wertetabell/#tabelle', 'scheitelpunkt/punktS'];
-const C = [10, .7, 60, .85, .6, .1, .7, 6];       // Ausgleich für sehr kurze Aufgaben, Gewicht der Seiten, Abzug für „Weitere Aufgaben“, ab hier ist der Vergleich ohne Regel klar, Gewicht einer Regel, Abzug bei fehlendem Ziel, so weit vorne muss das Ziel beim Typ stehen
+const C = [10, .7, 60, .85, .6, .1, .7, 6, .7, .25];       // Ausgleich für sehr kurze Aufgaben, Gewicht der Seiten, Abzug für „Weitere Aufgaben“, ab hier ist der Vergleich ohne Regel klar, Gewicht einer Regel, Abzug bei fehlendem Ziel, so weit vorne muss das Ziel beim Typ stehen, Gewicht des Auftrags allein, Ausgleich dafür
 const MIN = .27, SICHER = .4, ABSTAND = .07;       // darunter: nicht erkannt · ab hier sicher, wenn der zweite deutlich schlechter ist
 function urteil(l) { return !l.length || l[0].p < MIN ? null : { typ: l[0].i, sicher: l[0].p >= SICHER && (!l[1] || l[0].p - l[1].p >= ABSTAND), auch: l.slice(1, 5).filter(x => x.p > l[0].p * .6).map(x => x.i) }; }
+/* Kurze Aufträge, bei denen erst die Angabe sagt, worum es geht: „Berechne die Nullstelle.“ [Auftrag, Angabe als Merkmale oder Muster, Typ, ab Klasse] */
+const KURZ = [
+  [/halbwertszeit|halbier|hälfte/, '#prozent', '6-G05', 10], [/verdopp/, '#prozent', '6-G04', 10], [/wachstumsfaktor/, '#prozent', '6-A02', 10],
+  [/(gleichung|term|modell).* auf/, /%[^]*\b(sinkt|verliert|fällt|abgebaut|zerfällt|kleiner|weniger|ab)\b/, '6-B03', 10], [/(gleichung|term|modell).* auf/, '#prozent', '6-B02', 10],
+  [/\bnach (\d+|einem|zwei|drei|vier|fünf|sechs|zehn) (jahr|monat|woche|tag|stunde|minute)/, '#prozent', '6-B05', 10],
+  [/^(zeichne|skizziere)/, '#expo', '6-C08', 10],
+  [/nullstelle|schneidet.*x-achse/, '#linear', '7-LF29', 8], [/nullstelle/, /\bgerade[^]*\|/, '7-LF29', 8],
+  [/^wie (weit|lange|viele)|^nach wie/, /grundgebühr|grundpreis|einmalig|pro |je /, '7-LF66', 8]
+];
+const kurz = (vor, auftrag, V, k) => { const t = auftrag.toLowerCase(), M = merkmale(vor + '\n' + auftrag), r = KURZ.find(([a, wo, , ab]) => k >= ab && a.test(t) && (typeof wo === 'string' ? M.has(wo) : wo.test(vor.toLowerCase()))); return r && V.kennung ? V.kennung.get(r[2]) : undefined; };
+/* Ein Auftrag mit gemeinsamer Angabe: Was im Auftrag selbst steht, zählt mehr, sonst gewinnt immer der Typ, der zur Angabe passt */
+function einzeln(vor, auftrag, V, klasse) {
+  const allein = new Map(treffer(auftrag, V, klasse).map(x => [x.i, x.p]));
+  return treffer(vor + '\n' + auftrag, V, klasse).map(x => ({ i: x.i, p: (x.p + C[8] * (allein.get(x.i) || 0)) / (1 + C[9]) })).sort((a, b) => b.p - a.p);
+}
 /* Ein ganzes Blatt: [{ nr, text, typen: [{ typ, sicher, auch }] }]. Gleiche Typen aus a), b), c) stehen nur einmal da. */
 function erkenne(text, V, klasse) {
   return teile(text).map(a => {
     const da = {}, typen = [];
-    a.teile.forEach(t => { if (FEHLT.test(t)) return; const u = urteil(treffer(t, V, klasse)); if (!u) return; if (da[u.typ]) da[u.typ].sicher = da[u.typ].sicher || u.sicher; else typen.push(da[u.typ] = u); });
+    const dazu = u => { if (!u) return; if (da[u.typ]) da[u.typ].sicher = da[u.typ].sicher || u.sicher; else typen.push(da[u.typ] = u); };
+    a.teile.forEach(t => {
+      if (FEHLT.test(t)) return;
+      const eigen = t.slice(a.vor.length).trim(), L = auftraege(eigen), alle = L.length > 1 ? L.map(x => ({ vor: a.vor + '\n' + x.vor, auftrag: x.auftrag })) : a.vor && L.length ? [{ vor: a.vor, auftrag: eigen }] : [];
+      const U = alle.map(x => { const u = urteil(einzeln(x.vor, x.auftrag, V, klasse)), i = kurz(x.vor, x.auftrag, V, klasse ? +String(klasse).split('-').pop() : 12); return i === undefined ? u : { typ: i, sicher: true, auch: u ? [u.typ, ...u.auch].filter(j => j !== i).slice(0, 4) : [] }; }).filter(Boolean), G = alle.length === 1 && U.length ? null : urteil(treffer(t, V, klasse));
+      if (alle.length < 2) dazu(U[0] || G); else { const S = U.filter(u => u.sicher); if (S.length < 2) dazu(G); S.forEach(dazu); }
+    });
     return { nr: a.nr, text: a.text, typen, fehlt: !typen.length && FEHLT.test(a.text) };
   });
 }
@@ -258,6 +291,12 @@ function nummer(V, typen, d, zufall) {
   return th.id + (th.ver > 1 ? String.fromCharCode(96 + th.ver) : '') + '-' + code;
 }
 const sammelbar = (V, i) => !!V.themen[V.typen[i].t].wahl && V.typen[i].k >= 0;
-return { C, glatt, teile, merkmale, form, treffer, erkenne, uebersicht, ausKI, auftrag, kennung, nummer, sammelbar, NAMEN };
+/* Kerntypen eines Themas auf möglichst wenige, gleich lange Blätter verteilen, das Grundlegende zuerst. Keiner fällt weg, ein einzelner Typ bekommt kein gemeinsames Blatt */
+function blaetter(V, typen) {
+  const S = typen.filter(i => sammelbar(V, i)).sort((a, b) => V.typen[a].k - V.typen[b].k); if (S.length < 2) return [];
+  const n = Math.ceil(S.length / V.themen[V.typen[S[0]].t].max);
+  return Array.from({ length: n }, (_, j) => S.slice(Math.ceil(j * S.length / n), Math.ceil((j + 1) * S.length / n)));
+}
+return { C, glatt, teile, auftraege, merkmale, form, treffer, erkenne, uebersicht, ausKI, auftrag, kennung, nummer, sammelbar, blaetter, NAMEN };
 })();
 if (typeof module !== 'undefined') module.exports = MTX;

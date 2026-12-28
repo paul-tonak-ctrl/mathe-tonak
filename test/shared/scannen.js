@@ -27,6 +27,10 @@ module.exports = () => {
       ok(s && s.d === r % 3 && JSON.stringify([...s.wahl].sort()) === JSON.stringify(T.map(i => V.typen[i].id).sort()), `${x} enthält nicht genau ${T.map(K)}`); }
   });
 
+  /* Gemeinsame Blätter: jeder Kerntyp genau einmal, höchstens max je Blatt, nie einer allein, Zusatz gar nicht */
+  V.themen.forEach((th, n) => { const A = V.typen.map((_, i) => i).filter(i => V.typen[i].t === n), K = A.filter(i => X.sammelbar(V, i)); if (!th.wahl) { gleich(X.blaetter(V, A), [], th.titel + ': keine gemeinsamen Blätter'); return; }
+    for (let m = 0; m <= K.length; m++) { const B = X.blaetter(V, K.slice(0, m).concat(A.filter(i => !K.includes(i)))); gleich(B.flat().sort((a, b) => a - b), m < 2 ? [] : K.slice(0, m).sort((a, b) => a - b), `${th.titel}: ${m} Kerntypen`); ok(B.every(b => b.length > 1 && b.length <= th.max), `${th.titel}: ${m} Kerntypen, Größe der Blätter`); } });
+
   /* Zerlegen */
   const teile = s => X.teile(s).map(a => [a.nr, a.teile.length]);
   gleich(teile('Mathe 9b   Name: ____\n1. Berechne.\na) x² = 4\nb) x² = 9\n2) Zeichne den Graphen.\nAufgabe 3: Löse die Gleichung.'), [['1', 2], ['2', 1], ['3', 1]], 'nummerierte Aufgaben');
@@ -40,6 +44,10 @@ module.exports = () => {
     for (const [kl, t, soll] of F) { soll.split(' ').filter(Boolean).forEach(k => ok(nr.has(k), `${datei}: ${k} gibt es nicht`)); const l = X.erkenne('1. ' + t, V, kl)[0], u = l && l.typen[0], g = soll ? !!u && soll.split(' ').includes(K(u.typ)) : !u; if (g) gut++; else if (u && u.sicher) irre++; }
     ok(gut >= min, `${datei}: nur ${gut} von ${F.length} erkannt, mindestens ${min}`); ok(irre <= 1, `${datei}: ${irre} falsche Zuordnungen gelten als sicher`);
   }
+  /* Mehrere Aufträge in einer Aufgabe. B wurde nur gemessen (beim ersten Mal 23 von 27, nichts Falsches), nicht abgestimmt */
+  for (const [satz, min] of [['A', 30], ['B', 23]]) { let da = 0, falsch = 0;
+    for (const [kl, t, S] of require('../daten/kombinierte-aufgaben.js')[satz]) { S.join(' ').split(' ').forEach(k => ok(nr.has(k), `Kombiniert: ${k} gibt es nicht`)); const u = X.erkenne('1. ' + t, V, kl)[0].typen.map(x => K(x.typ)); da += S.filter(s => u.some(x => s.split(' ').includes(x))).length; falsch += u.filter(x => !S.some(s => s.split(' ').includes(x))).length; }
+    ok(da >= min, `Kombinierte Aufgaben ${satz}: nur ${da} erkannt, mindestens ${min}`); ok(falsch <= 1, `Kombinierte Aufgaben ${satz}: ${falsch} falsche Typen`); }
   /* Eigene Blätter mit anderen Zahlen als im Verzeichnis. Wiederholung (w) gibt es schon in Klasse 8 oder 9, sie wird nie vorgeschlagen */
   let g = 0, n = 0, f = 0; V.typen.forEach((t, i) => t.n.forEach(c => { if (c === null) return; const T = D.texte(M[t.t].makeSheet(M[t.t].decode(String(c + 101 % t.v).padStart(6, '0'))))[0], a = X.erkenne('1. ' + T, V, V.themen[t.t].klasse)[0], u = a && a.typen[0]; if (a) a.typen.forEach(x => [x.typ, ...x.auch].forEach(j => ok(!V.typen[j].w, K(j) + ' ist Wiederholung und wird vorgeschlagen'))); if (t.w) return; n++; if (u && u.typ === i) g++; else if (u && u.sicher) f++; }));
   ok(g / n > .9, `eigene Blätter: nur ${g} von ${n} erkannt`); ok(f / n < .04, `eigene Blätter: ${f} von ${n} falsch und trotzdem sicher`);

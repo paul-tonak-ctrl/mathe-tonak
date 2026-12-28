@@ -64,18 +64,19 @@ function selbst(i, an) {
 function ergebnis(l) {
   E = l.map(a => ({ ...a, typen: a.typen.map(t => ({ ...t, an: true })) })); neu = 0; sag('');
   const S = l.flatMap(a => a.typen.map(t => t.d)).filter(x => x !== undefined); if (S.length) d = [0, 1, 2].sort((a, b) => S.filter(x => x === b).length - S.filter(x => x === a).length)[0];
-  $('ergD').open = !alleAn().length;
+  $('ergD').open = !alleAn().length; offenE.clear();
   zeigErg(); $('erg').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); $('hErg').focus({ preventScroll: true });
 }
 const nummern = l => { const n = [...new Set(l.map(a => a.nr).filter(Boolean))]; return n.length ? (n.length === 1 ? 'Aufgabe ' : 'Aufgaben ') + n.join(', ') : ''; };
 const kreuz = (i, an, unten, n) => `<label class="w"><input type="checkbox" data-i="${i}"${n === undefined ? '' : ` data-a="${n}"`} ${an ? 'checked' : ''}><span>${esc(T[i].name)}${unten.filter(Boolean).map(u => `<small>${u}</small>`).join('')}</span></label>`;
+const offenE = new Set(); $('ergU').addEventListener('toggle', e => { const t = e.target.dataset.e; if (t) offenE[e.target.open ? 'add' : 'delete'](t); }, true);
 function zeigErg() {
   mitZeig();
   $('erg').hidden = !E.length; if (!E.length) return;
   const U = MTX.uebersicht(E), nurSelbst = E.every(a => a.selbst), nix = E.filter(a => !a.selbst && !a.typen.length), offen = nix.filter(a => !a.fehlt), fehlt = nix.filter(a => a.fehlt);
   $('hErg').textContent = nurSelbst ? 'Deine Auswahl' : 'Darum geht es auf deinem Blatt';
-  $('ergT').textContent = !U.length ? 'Zu diesem Blatt wurde noch nichts Passendes gefunden.' : nurSelbst ? 'Diese Aufgabentypen hast du ausgewählt.' : 'Das kannst du dazu üben. Sieht ein Beispiel ganz anders aus als dein Blatt? Dann nimm das Häkchen weg. Bist du unsicher, lass alles so.';
-  $('ergU').innerHTML = H.map((th, n) => ({ th, l: U.filter(x => T[x.typ].t === n) })).filter(x => x.l.length).map(({ th, l }) => `<div class="a"><h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3>${l.map(x => kreuz(x.typ, x.an, [beispiel(x.typ), x.nr.length ? esc(nummern(x.nr.map(nr => ({ nr })))) + ' auf deinem Blatt' : ''])).join('')}</div>`).join('')
+  $('ergT').textContent = !U.length ? 'Zu diesem Blatt wurde noch nichts Passendes gefunden.' : nurSelbst ? 'Diese Aufgabentypen hast du ausgewählt.' : `${U.length === 1 ? 'Ein Aufgabentyp' : U.length + ' Aufgabentypen'} erkannt. Du musst nichts auswählen, übernimm einfach alles. Wenn du willst, klappst du ein Thema auf und nimmst weg, was nicht zu deinem Blatt passt.`;
+  $('ergU').innerHTML = H.map((th, n) => ({ th, l: U.filter(x => T[x.typ].t === n) })).filter(x => x.l.length).map(({ th, l }) => `<details class="a zu" data-e="${th.id}"${nurSelbst || offenE.has(String(th.id)) ? ' open' : ''}><summary><h3>${esc(th.titel)} <small>${klTitel(th)}</small></h3><span>${l.filter(x => x.an).length}</span></summary>${l.map(x => kreuz(x.typ, x.an, [beispiel(x.typ), x.nr.length ? esc(nummern(x.nr.map(nr => ({ nr })))) + ' auf deinem Blatt' : ''])).join('')}</details>`).join('')
     + (offen.length ? `<p class="kl">Nicht erkannt: ${esc(nummern(offen)) || (offen.length === 1 ? 'eine Aufgabe' : offen.length + ' Aufgaben')}. Unten bei „Einzelne Aufgaben ansehen“ kannst du selbst etwas auswählen.</p>` : '')
     + (fehlt.length ? `<p class="kl">Noch keine Übungsblätter gibt es zu: ${esc(nummern(fehlt)) || (fehlt.length === 1 ? 'einer Aufgabe' : fehlt.length + ' Aufgaben')}.</p>` : '');
   $('ergD').hidden = nurSelbst;
