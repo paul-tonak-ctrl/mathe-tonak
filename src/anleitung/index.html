@@ -10,7 +10,7 @@
 /*@include shared/ui.css*/
 /*@include shared/reiter.css*/
 /*@include mein-bereich/seite.css*/
-/* Anleitung: oben die vier Schritte mit Bild, dann Sätze zum Aussuchen, der Rest zum Aufklappen (.zu aus seite.css).
+/* Anleitung: oben die vier Schritte und die drei Reiter mit Bild, dann Sätze zum Aussuchen, der Rest zum Aufklappen (.zu aus seite.css).
    Nachgebaute Knöpfe und Bilder sind nur zum Ansehen (aria-hidden), nichts davon ist anklickbar */
 .an{max-width:1000px;font-size:17px}.an p{line-height:1.5}.an .lead{font-size:19px}
 .an h2{font-size:26px;line-height:1.2;margin:44px 0 4px;scroll-margin-top:12px}.an h2+p{color:var(--mut);margin:0 0 14px;max-width:62ch}
@@ -19,6 +19,7 @@
 .vier{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .vier svg{display:block;width:100%;border-radius:10px;background:light-dark(#d9e6f6,#26384f);margin-bottom:12px}.vier h3{display:flex;align-items:center;gap:9px}.vier p{margin:6px 0 0}
 .vier text{font:600 18px "Source Sans 3",system-ui,sans-serif;fill:#14171f}.vier .ma{font:italic 20px Cambria,Georgia,serif}.vier .ha{fill:#14328c}.vier .we{fill:#fff}
+.vier.drei{grid-template-columns:repeat(3,minmax(0,1fr))}.drei li{display:flex;flex-direction:column}.drei .wer{font-weight:600}.drei .btn{align-self:start;margin-top:auto}.drei p:last-of-type{margin-bottom:14px}
 .los .btn{font-size:18px;min-height:52px;padding:10px 24px}
 .grup{margin:22px 0 0!important;font-size:17px!important;font-weight:600}
 .an .zu>summary{min-height:52px;font-size:19px;gap:14px}.an .zu>summary>b{font-weight:600;line-height:1.3}.an .zu>summary>.ziel{background:var(--ak);color:#fff;border-radius:8px;padding:7px 14px;font-size:17px;font-weight:600;white-space:nowrap}
@@ -30,7 +31,7 @@
 .pille{border-radius:999px;padding:7px 15px;color:#fff;font-size:16px;font-weight:600;white-space:nowrap}
 .nrb{display:block;width:270px;max-width:100%;border:1px solid var(--line);border-radius:6px}.nrb text{font:12px "Source Sans 3",system-ui,sans-serif;fill:#14171f}
 @media(max-width:860px){.vier{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}}
-@media(max-width:620px){.vier{grid-template-columns:minmax(0,1fr);gap:22px}.vier li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 14px;align-items:start}.vier svg{grid-row:1/3;margin:0}
+@media(max-width:620px){.vier{grid-template-columns:minmax(0,1fr);gap:22px}.vier li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:0 14px;align-items:start}.vier svg{grid-row:1/3;margin:0}.vier.drei{grid-template-columns:minmax(0,1fr)}.drei svg{grid-row:1/5}.drei li>:not(svg){grid-column:2}
 .los .btn{width:100%}.zeig>li{grid-template-columns:minmax(0,1fr)}.an h2{margin-top:36px;font-size:24px}.kt.zu{padding:12px 16px}
 .an .zu>summary:has(.ziel){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.an .zu>summary>.ziel{grid-row:2;justify-self:start}.an .zu>summary:has(.ziel):after{grid-area:1/2/3/3}}
 </style>
@@ -57,6 +58,16 @@
     <div class="los" style="margin-top:22px"><a class="btn" href="%START%">Thema auswählen</a></div>
   </section>
 
+  <section aria-labelledby="reiter">
+    <h2 id="reiter">Das findest du oben auf jeder Seite</h2>
+    <p>Diese drei Bereiche gelten für alle Themen zusammen.</p>
+    <ul class="vier drei">
+      <li><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="16" y="12" width="168" height="30" rx="8" fill="#fff"/><circle cx="33" cy="25" r="6" fill="none" stroke="#2d69af" stroke-width="2.5"/><path d="M38 30L43 35" stroke="#2d69af" stroke-width="2.5" stroke-linecap="round"/><text x="52" y="33">Nullstellen</text><rect x="16" y="50" width="80" height="32" rx="7" fill="#fff"/><path d="M28 66H72" stroke="#2d69af" stroke-width="6" stroke-linecap="round"/><rect x="104" y="50" width="80" height="32" rx="7" fill="#fff"/><path d="M116 66H168" stroke="#2d69af" stroke-width="6" stroke-linecap="round"/><rect x="16" y="88" width="80" height="32" rx="7" fill="#fff"/><path d="M28 104H80" stroke="#2d69af" stroke-width="6" stroke-linecap="round"/><rect x="104" y="88" width="80" height="32" rx="7" fill="#fff"/><path d="M116 104H152" stroke="#2d69af" stroke-width="6" stroke-linecap="round"/><path d="M0 0V23L6 18L10 27L14.5 25L10.5 16.5H18Z" fill="#14171f" stroke="#fff" stroke-width="1.5" transform="translate(150 96)"/></svg><h3>Übungsblätter</h3><p class="wer">„Ich kenne mein Thema.“</p><p>Hier stehen alle Klassen und Themen. Du kannst nach einem Wort suchen oder mit einer Blattnummer ein Blatt wieder öffnen.</p><a class="btn o" href="%START%">Zu den Übungsblättern</a></li>
+      <li><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="14" y="14" width="74" height="102" rx="3" fill="#fff"/><path d="M26 32H76" stroke="#c3cddb" stroke-width="6" stroke-linecap="round"/><path d="M26 50H64" stroke="#c3cddb" stroke-width="6" stroke-linecap="round"/><path d="M26 68H76" stroke="#c3cddb" stroke-width="6" stroke-linecap="round"/><path d="M26 86H56" stroke="#c3cddb" stroke-width="6" stroke-linecap="round"/><path d="M26 102H70" stroke="#c3cddb" stroke-width="6" stroke-linecap="round"/><path d="M94 65H110M104 58L111 65L104 72" fill="none" stroke="#2d69af" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="118" y="22" width="68" height="86" rx="8" fill="#fff" stroke="#2d69af" stroke-width="2"/><circle cx="134" cy="40" r="10" fill="#237046"/><path d="M129 40L133 44L139 36" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 40H174" stroke="#2d69af" stroke-width="6" stroke-linecap="round"/><circle cx="134" cy="65" r="10" fill="#237046"/><path d="M129 65L133 69L139 61" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 65H170" stroke="#2d69af" stroke-width="6" stroke-linecap="round"/><circle cx="134" cy="90" r="10" fill="#237046"/><path d="M129 90L133 94L139 86" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M152 90H174" stroke="#2d69af" stroke-width="6" stroke-linecap="round"/></svg><h3>Klassenarbeit</h3><p class="wer">„Ich schreibe bald eine Arbeit.“</p><p>Füge den Text von einem Arbeitsblatt oder einer Themenliste ein. Du siehst mit Beispielaufgaben, worum es geht. Was nicht passt, nimmst du weg. Der Rest kommt in deine Liste.</p><a class="btn o" href="%BASE%klassenarbeit/">Zu Klassenarbeit</a></li>
+      <li><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="16" y="14" width="168" height="44" rx="8" fill="#2d69af"/><text x="100" y="42" text-anchor="middle" class="we">Heute üben</text><rect x="16" y="68" width="168" height="48" rx="8" fill="#fff"/><path d="M34 84H108" stroke="#c3cddb" stroke-width="6" stroke-linecap="round"/><path d="M34 101H88" stroke="#c3cddb" stroke-width="6" stroke-linecap="round"/><path d="M154 77L159 87L170 88.5L162 96L164 107L154 101.5L144 107L146 96L138 88.5L149 87Z" fill="#e0a02c"/></svg><h3>Mein Bereich</h3><p class="wer">„Was übe ich als Nächstes?“</p><p>„Heute üben, 10 Minuten“ gibt dir drei Aufgaben aus deiner Liste. Die ganze Liste steht unter „Das übst du noch“. Bei „Deine Blätter“ findest du deine letzten Blätter und Favoriten.</p><a class="btn o" href="%MB%">Zu Mein Bereich</a></li>
+    </ul>
+  </section>
+
   <section aria-labelledby="thema">
     <h2 id="thema">Was möchtest du gerade?</h2>
     <p>Suche den Satz, der zu dir passt. Dabei steht der Knopf, den du brauchst. Klicke darauf, wenn du mehr wissen möchtest.</p>
@@ -81,16 +92,6 @@
       <p>Hier siehst du die wichtigsten Aufgaben des Themas. Du rechnest nichts aus, sondern schätzt nur ein, ob du sie lösen könntest.</p>
       <p>Daraus entstehen passende Übungsblätter.</p>
       <a class="btn o" href="%BASE%9/quadratische-funktionen/?weg=uebersicht">Beispiel ansehen</a></details>
-    <h3 class="grup" id="reiter">Diese beiden stehen ganz oben auf jeder Seite und gelten für alle Themen zusammen</h3>
-    <details class="kt zu"><summary><b>„Ich schreibe bald eine Arbeit.“</b><span class="ziel">Klassenarbeit</span></summary>
-      <p>Füge den Text von einem Arbeitsblatt oder einer Themenliste ein. Du siehst, worum es darin geht, mit einer Beispielaufgabe zu jedem Aufgabentyp.</p>
-      <p>Was nicht passt, nimmst du weg. Der Rest kommt in deine Liste.</p>
-      <a class="btn o" href="%BASE%klassenarbeit/">Zu Klassenarbeit</a></details>
-    <details class="kt zu"><summary><b>„Was übe ich als Nächstes?“</b><span class="ziel">Mein Bereich</span></summary>
-      <p>„Heute üben, 10 Minuten“ gibt dir drei Aufgaben aus deiner Liste.</p>
-      <p>Unter „Das übst du noch“ steht die ganze Liste.</p>
-      <p>Bei „Deine Blätter“ findest du deine letzten Blätter und deine Favoriten wieder.</p>
-      <a class="btn o" href="%MB%">Zu Mein Bereich</a></details>
   </section>
 
   <section aria-labelledby="wissen">

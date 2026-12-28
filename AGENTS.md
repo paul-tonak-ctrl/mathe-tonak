@@ -130,7 +130,8 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ### Klasse 9 (#12, Paul, 28.12.2026)
 
 - Eigenes Thema `gleichungen-loesen` nur mit **Umstellen, Ausklammern und pq-Formel**. Es ersetzt den Platzhalter „Quadratische Gleichungen“.
-- Generatoren, Seite, Eintippen, Verstehen und Animation sind dieselben wie in Klasse 10 (`vorlage: 'gleichungen'` in `src/themen.js`, `MT.nur([…])` in `gen.js`). **Eine Änderung in `gleichungen/` ändert deshalb beide Themen.** Auch die Aufgaben der drei Verfahren sind gleich, einschließlich x³ und x⁴.
+- Generatoren, Seite, Eintippen, Verstehen und Animation sind dieselben wie in Klasse 10 (`vorlage: 'gleichungen'` in `src/themen.js`, `MT.nur([…])` in `gen.js`). **Eine Änderung in `gleichungen/` ändert deshalb beide Themen.** Nur einige Aufgaben unterscheiden sich (`KURZ` in `gen.js`).
+- **Exponenten (Paul, 28.12.2026):** In Basis und Standard höchstens x². x³ kommt nur in Experte beim Ausklammern vor, x⁴ dort selten. Dafür gibt es in Standard Lösungen mit Bruch (4x² − 25, 3x² + 7x) und Gleichungen wie 3x² = 12x, bei denen man nicht durch x teilen darf.
 - Der Ablaufplan hat dort drei Fragen. Nummern von Fragen nie fest in Texte schreiben, sondern mit `MT.frage('U')`. In der Seite unterscheidet `KURZ` die beiden Fassungen.
 - Die Blattnummer ist wie bei #1 aufgebaut, v zählt dort nur gemischt, U, A, P. Im Verzeichnis haben die drei Typen `w: 1`, die Erkennung schlägt sie nicht vor.
 
@@ -302,7 +303,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Typen aus #3, die es schon in Klasse 8 oder 9 gibt, haben im Verzeichnis `w: 1`: Sie stehen in Liste und Suche, die Erkennung schlägt sie nie vor.
 - Jede neue Animation in `src/animationen/liste.js` eintragen, der Test meldet fehlende. Der Link `…/9/quadratische-funktionen/?film=4` öffnet eine Animation direkt, auch als QR-Code.
 - „Für Eltern“ steht unten auf jeder Seite und spricht Eltern mit „Sie“ an. `test/shared/bereiche.js` prüft Reiter, Platzhalter, Suche und Links.
-- **Anleitung (Paul, 26.12.2026):** erklärt Üben, Verstehen, Testen, Meine Übersicht, die Einstellungen und die Zeichen am Blatt. Wer Knöpfe umbenennt oder „Testen“ in weiteren Themen fertigstellt, passt sie mit an. Der Test meldet Knopfnamen, die es auf der Website nicht mehr gibt. **Aufbau (28.12.2026, Paul prüft noch):** Offen stehen nur die vier Schritte mit Bild und „Was möchtest du gerade?“ (ein Satz, dazu der passende Knopf), alles Weitere ist zugeklappt. Auch jemand aus Klasse 5 soll sie verstehen. Neues kommt nur zugeklappt dazu.
+- **Anleitung (Paul, 26.12.2026):** erklärt Üben, Verstehen, Testen, Meine Übersicht, die Einstellungen und die Zeichen am Blatt. Wer Knöpfe umbenennt oder „Testen“ in weiteren Themen fertigstellt, passt sie mit an. Der Test meldet Knopfnamen, die es auf der Website nicht mehr gibt. **Aufbau (28.12.2026, Paul prüft noch):** Offen stehen nur die vier Schritte und die drei Reiter mit Bild (Paul, 28.12.2026) und „Was möchtest du gerade?“ (ein Satz, dazu der passende Knopf), alles Weitere ist zugeklappt. Auch jemand aus Klasse 5 soll sie verstehen. Neues kommt nur zugeklappt dazu.
 
 ## Klassenarbeit: Arbeitsblatt einscannen (25.12.2026, Paul prüft noch)
 

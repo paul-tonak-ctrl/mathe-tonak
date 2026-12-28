@@ -9,7 +9,7 @@ var M = typeof MT !== 'undefined' ? MT : require('./gen.js');
 var PLAN = [
   { v: 'N', f: 'Steht da ein Produkt $= 0$?', b: '0 = (x - 2) \\cdot (x + 5)', nein: 'Hier steht kein Produkt, sondern eine Summe.' },
   { v: 'U', f: 'Kommt $x$ nur in einem Summanden vor?', b: '0 = 2x^2 - 32', nein: 'Hier kommt $x$ in mehreren Summanden vor.' },
-  { v: 'A', f: 'Hat jeder Summand ein $x$?', b: '0 = x^3 - 9x', nein: 'Hier gibt es einen Summanden ohne $x$.' },
+  { v: 'A', f: 'Hat jeder Summand ein $x$?', b: M.VERF.indexOf('N') < 0 ? '0 = x^2 - 9x' : '0 = x^3 - 9x', nein: 'Hier gibt es einen Summanden ohne $x$.' },
   { v: 'P', f: 'Ist der höchste Exponent $2$?', b: '0 = x^2 - 2x - 15', nein: 'Hier ist der höchste Exponent größer als $2$.' },
   { v: 'S', f: 'Gibt es nur $x^4$, $x^2$ und eine Zahl?', b: '0 = x^4 - 13x^2 + 36', nein: '' }].filter(function (p) { return M.VERF.indexOf(p.v) >= 0; });
 var nr = function (v) { return PLAN.findIndex(function (p) { return p.v === v; }); };
