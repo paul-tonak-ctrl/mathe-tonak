@@ -302,7 +302,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Typen aus #3, die es schon in Klasse 8 oder 9 gibt, haben im Verzeichnis `w: 1`: Sie stehen in Liste und Suche, die Erkennung schlägt sie nie vor.
 - Jede neue Animation in `src/animationen/liste.js` eintragen, der Test meldet fehlende. Der Link `…/9/quadratische-funktionen/?film=4` öffnet eine Animation direkt, auch als QR-Code.
 - „Für Eltern“ steht unten auf jeder Seite und spricht Eltern mit „Sie“ an. `test/shared/bereiche.js` prüft Reiter, Platzhalter, Suche und Links.
-- **Anleitung (Paul, 26.12.2026):** erklärt Üben, Verstehen, Testen, Meine Übersicht, die Einstellungen und die Zeichen am Blatt. Wer Knöpfe umbenennt oder „Testen“ in weiteren Themen fertigstellt, passt sie mit an. Der Test meldet Knopfnamen, die es auf der Website nicht mehr gibt. **Aufbau (28.12.2026, Paul prüft noch):** Offen stehen nur die vier Schritte mit Bild und „Was möchtest du gerade?“ (ein Satz, dazu der passende Knopf), alles Weitere ist zugeklappt. Auch jemand aus Klasse 5 soll sie verstehen. Neues kommt nur zugeklappt dazu.
+- **Anleitung (Paul, 26.12.2026):** erklärt Üben, Verstehen, Testen, Meine Übersicht, die Einstellungen und die Zeichen am Blatt. Wer Knöpfe umbenennt oder „Testen“ in weiteren Themen fertigstellt, passt sie mit an. Der Test meldet Knopfnamen, die es auf der Website nicht mehr gibt. **Aufbau (28.12.2026, Paul prüft noch):** Offen stehen nur die vier Schritte und die drei Reiter mit Bild (Paul, 28.12.2026) und „Was möchtest du gerade?“ (ein Satz, dazu der passende Knopf), alles Weitere ist zugeklappt. Auch jemand aus Klasse 5 soll sie verstehen. Neues kommt nur zugeklappt dazu.
 
 ## Klassenarbeit: Arbeitsblatt einscannen (25.12.2026, Paul prüft noch)
 
