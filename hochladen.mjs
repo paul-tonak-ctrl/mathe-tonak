@@ -10,7 +10,8 @@ try { process.loadEnvFile(path.join(wurzel, '.env')); } catch (e) {}
 const ziel = process.env.HETZNER_ZIEL || '', was = process.argv[2];
 if (!/^[a-z0-9_]+@[a-z0-9.-]+$/i.test(ziel)) ende('In .env fehlt HETZNER_ZIEL=benutzer@wwwXXX.your-server.de');
 if (was && was !== 'zurueck') ende('Es gibt nur: node hochladen.mjs und node hochladen.mjs zurueck');
-if (!was && git('branch', '--show-current') !== 'main') ende('Hochgeladen wird nur vom Zweig main.');
+/* Zweig online: Stand ohne Themen, die Paul noch ansehen will */
+if (!was && !['main', 'online'].includes(git('branch', '--show-current'))) ende('Hochgeladen wird nur vom Zweig main oder online.');
 
 /* core.autocrlf=false: Windows-Zeilenenden würden die .htaccess stören. Erst vollständig in einen neuen Ordner, dann tauschen: Bricht die Verbindung ab, bleibt die alte Fassung online */
 const tauschen = 'rm -rf mathe-tonak-alt; if [ -d mathe-tonak ]; then mv mathe-tonak mathe-tonak-alt; fi; mv mathe-tonak-neu mathe-tonak';
