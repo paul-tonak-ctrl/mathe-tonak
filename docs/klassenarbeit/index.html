@@ -91,6 +91,11 @@ button,input{font:inherit;color:inherit}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss,.reiter{display:none}}
+/* Teilen: Haken und „Kopiert“ blenden weich über, beide Wörter liegen übereinander, damit der Knopf gleich breit bleibt */
+.teilen svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.teilen i{display:grid;font-style:normal}.teilen b{grid-area:1/1;font-weight:inherit}
+.teilen path,.teilen b{transition:opacity .18s,transform .18s}.teilen .th,.teilen b+b{opacity:0;transform:translateY(4px)}.teilen.ok .tp,.teilen.ok b:first-child{opacity:0;transform:translateY(-4px)}.teilen.ok .th,.teilen.ok b+b{opacity:1;transform:none}
+.nurvor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){.bar .nrw{column-gap:8px}.bar .nrw .btn{padding:8px 10px}}@media(max-width:380px){.bar .nrw{column-gap:6px}.bar .nrw .btn{padding:8px;font-size:14px}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
 .fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
