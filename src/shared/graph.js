@@ -1,7 +1,7 @@
 /* mathe-tonak · Baustein Bilder aus Graphen (MTGR) für Themen der Oberstufe (Integralrechnung, e-Funktion), zeichnet mit MTK. Eine Aufgabe beschreibt ihr Bild so:
      xs [von, bis] · gr Graphen { f, from, to, name, w, dash, col } · fl Flächen { f, g, from, to, v } · p Punkte [x, y, Name] · lin Linien
      v der Fläche: > 0 grün, < 0 orange, 0 blau, 'f' = grün, wo f über g liegt, sonst orange
-     nx, ny Achsennamen · fest [unten, oben] · eng = steile Graphen am Bildrand abschneiden · sk = Achsen ohne Zahlen · klein = halbe Blattbreite
+     nx, ny Achsennamen · fest [unten, oben] · eng = steile Graphen am Bildrand abschneiden (2: zwischen den Punkten ganz zeigen) · ganz = auch bei Flächen den ganzen Graphen zeigen · sk = Achsen ohne Zahlen · klein = halbe Blattbreite
      lin auch { y, dash: true } für eine Asymptote
    svg(g): Bild zur Lösung · blatt(g, Höhe in Kästchen): Bild zur Aufgabe · flaeche(a): Fläche mit Farbe für MTK.draw */
 var MTGR=(()=>{
@@ -13,8 +13,8 @@ function zeichne(g){
   let x0=zeit?0:Math.min(g.dreh?0:-1,Math.floor(a-rand)),x1=Math.max(1,Math.ceil(b+(zeit?.3:rand)));
   const L=g.klein?12:14,sx=x1-x0>2*L?5:x1-x0>L?2:1;x0=Math.floor(x0/sx)*sx;x1=Math.ceil(x1/sx)*sx;
   const ys=(g.p||[]).map(p=>p[1]).concat(0),nimm=(f,von,bis)=>{for(let i=0;i<=40;i++){const y=f(von+(bis-von)*i/40);if(isFinite(y))ys.push(y)}};
-  if(!g.fest)for(const h of zeit||g.sk||!(g.fl||[]).length?[...g.gr,...(g.fl||[])]:g.dreh?g.fl:g.fl.flatMap(x=>[x,{...x,f:x.g||NULL}]))nimm(h.f,Math.max(h.from??a,a),Math.min(h.to??b,b));
-  let hi=Math.max(...ys),lo=Math.min(...ys);if(g.eng){const P=(g.p||[]).map(p=>p[1]);hi=Math.min(hi,Math.max(6,...P));lo=Math.max(lo,Math.min(-6,...P))}
+  if(!g.fest)for(const h of zeit||g.sk||g.ganz||!(g.fl||[]).length?[...g.gr,...(g.fl||[])]:g.dreh?g.fl:g.fl.flatMap(x=>[x,{...x,f:x.g||NULL}]))nimm(h.f,Math.max(h.from??a,a),Math.min(h.to??b,b));
+  let hi=Math.max(...ys),lo=Math.min(...ys);if(g.eng){const P=(g.p||[]).map(p=>p[1]);if(g.eng===2&&P.length>1){const X=g.p.map(p=>p[0]),u=Math.min(...X),v=Math.max(...X);for(let i=0;i<=40;i++)P.push(g.gr[0].f(u+(v-u)*i/40))}hi=Math.min(hi,Math.max(6,...P));lo=Math.max(lo,Math.min(-6,...P))}
   const n=g.klein?8:10,sy=g.fest?1:SY.find(s=>(s>=1||hi-lo<=2&&!g.dreh&&(hi%1||lo%1))&&Math.ceil(hi/s-1e-9)-Math.floor(lo/s+1e-9)<=n)||5000;
   const y0=g.fest?g.fest[0]:Math.floor(lo/sy+1e-9)*sy,y1=g.fest?g.fest[1]:Math.max(sy,Math.ceil(hi/sy-1e-9)*sy);
   const kx=(x1-x0)/sx,ky=(y1-y0)/sy,gross=kx<=7&&ky<=5&&g.klein!==2;      // auf dem Blatt: beide Achsen gleich, höchstens 16 Kästchen breit

@@ -2,7 +2,7 @@
 
 Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Online seit 29.12.2026.
 
-- Kennungen und Stufen wie im Katalog (`material/recherchen/integrale/`), gebaut sind 39 Typen: der ganze Kern und B01 als Zusatz. Der Katalog hat neun Bereiche, die Seite sechs, weil höchstens sieben Knöpfe erlaubt sind: Bestand und Rate (A, I), Stammfunktionen (C), Integral und Hauptsatz (B, D), Flächen berechnen (E, F), Mittelwerte (G), Rotationskörper (H).
+- Kennungen und Stufen wie im Katalog (`material/recherchen/integrale/`), gebaut sind 39 Typen: der ganze Kern und B01 als Zusatz. Der Katalog hat neun Bereiche, die Seite sechs, weil damals höchstens sieben Knöpfe erlaubt waren: Bestand und Rate (A, I), Stammfunktionen (C), Integral und Hauptsatz (B, D), Flächen berechnen (E, F), Mittelwerte (G), Rotationskörper (H).
 - **Nur im Leistungskurs** (eine 1 am Ende des Eintrags in `gen.js`): C06, C07 und alle Rotationskörper. Sie kommen nie in „Gemischt“ vor. C06 und C07 stehen unter „Weitere Aufgaben“, Rotationskörper haben einen eigenen Knopf mit „(Leistungskurs)“.
 - **B01 „Integral aus Flächen“ ist Zusatz** (Paul, 29.12.2026): Graphen aus mehreren Strecken kommen in der Schule selten vor. Der Typ steht unter „Weitere Aufgaben“, nicht in „Gemischt“ und nicht in der Übersicht.
 - **Neue Typen immer hinten an `types` anhängen**, ihre Stelle steckt in der Blattnummer. Bereiche nach dem Einfrieren nicht mehr umstellen.

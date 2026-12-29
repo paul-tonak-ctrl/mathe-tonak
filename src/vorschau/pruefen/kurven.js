@@ -9,13 +9,13 @@ let st={d:0};
 /*@include themen/kurven/kasten.js*/
 /*@include shared/kasten.js*/
 return {
-  slug:'kurven',zuerst:['C02','C01','D02','D01','D04'],titel:'Funktionsuntersuchung',ohneTr:true,
+  slug:'kurven',zuerst:['A03','B01','E04','F02','G03'],titel:'Funktionsuntersuchung',ohneTr:true,
   typen:MT.types.map(t=>({id:t.id,name:t.name,bereich:MT.blocks[t.block],kern:t.kern,stufen:[0,1,2]})),
   beispiel(id,d,tr,zufall){
     st={d};
     const t=MT.oneTask(id,d,zufall),b=MT.byId[id];
-    return {aufgabe:text(t.q)+(t.graph.blatt?MTB.aufgabe(t.graph):''),loesung:MTB.svg(t.graph)+solHTML(t.sol),
-      skizze:`<div class="skz">${MTB.skizze(id,d)}</div>${KM(MTB.skizzeText(id,d))}`,
+    return {aufgabe:text(t.q)+(t.graph?.blatt?MTB.aufgabe(t.graph):''),loesung:(t.graph?MTB.svg(t.graph):'')+solHTML(t.sol),
+      skizze:MTB.hat(id)&&`<div class="skz">${MTB.skizze(id,d,t)}</div>${KM(MTB.skizzeText(id,d))}`,
       kasten:schritte(t).map(zeilenKM),tipp:KM(MT.tipp(id,d)),achtung:KM(b.trap)};
   },
   spur(id,d){

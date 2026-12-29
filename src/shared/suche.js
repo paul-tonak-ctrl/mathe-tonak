@@ -42,7 +42,9 @@ linearfaktor linearfaktorzerlegung faktorisieren produktform: 8-E15 8-E05 2-T5
 passante berührpunkt: 8-G04
 brücke tunnel torbogen: 8-H03 8-H05 8-H07
 ball basketball volleyball wurf werfen torschuss weitsprung kugelstoßen flugbahn rakete springbrunnen wasserstrahl feuerwerk: 8-H08 8-H09
-zaun gehege beet extremwertaufgabe optimierung: 8-H12 11-C03
+zaun gehege beet extremwertaufgabe optimierung: 8-H12 11-F02 11-F01
+zielfunktion nebenbedingung schachtel karton: 11-F01 11-F02
+umsatz erlös gewinnfunktion gewinn: 11-F03
 nullprodukt: 1-N 8-E06
 biquadratisch substituieren ersetzen: 1-S
 polynomdivision horner hornerschema linearfaktor: 1-I
@@ -75,7 +77,7 @@ log logarithmus logarithmieren: 6-F04 6-F03 6-F08
 logarithmusgesetze logarithmengesetze: 6-F06
 ln euler eulersche: T14 6-F03 6-F08
 efunktion: T14 T6
-grenzwert limes unendlich: 6-D03 Tganzrational
+grenzwert limes unendlich: 6-D03 11-A02 Tganzrational
 bruch brüche bruchrechnen bruchrechnung nenner zähler: 2-T1 2-T8 Tbruchrechnung
 pizza torte schokolade bruchteil anteil: Tbrueche 2-T1
 kürzen erweitern: 2-T8 Terweitern-kuerzen
@@ -104,6 +106,13 @@ extremstelle extremwert extrempunkt hochpunkt tiefpunkt maximum minimum extrema:
 steigend fallend monoton: 7-LF18 11-C01 8-C04
 rechtskrümmung linkskrümmung konvex konkav krümmungsverhalten: 11-D01
 terrassenpunkt: 11-D03
+rekonstruktion steckbrief steckbriefaufgabe steckbriefaufgaben: 11-G03 11-G01 11-G04
+parameter funktionenschar funktionsschar kurvenschar schar: 11-H02 11-H03 11-H01
+ortskurve ortslinie: 11-H05
+punktsymmetrisch achsensymmetrisch punktsymmetrie achsensymmetrie: 11-A03
+grenzverhalten globalverhalten unendliche: 11-A02 14-D02
+leitkoeffizient leitkoeffizienten: 11-A01
+vielfachheit doppelte dreifache: 11-B02
 ganzrational polynom polynomfunktion globalverhalten: Tganzrational
 aufleiten stammfunktion aufleitung: 13-C02 13-C04 T13
 integral integrieren integralrechnung hauptsatz: T13 13-D02 13-E02

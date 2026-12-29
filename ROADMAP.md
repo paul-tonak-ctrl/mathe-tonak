@@ -33,10 +33,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)
 - [x] Ableitungen: neuer Kerntyp D95 „Allgemeine Wurzeln ableiten“ in drei Stufen, Stufen von Paul freigegeben (23.12.2026)
 - [x] pq-Formel als Grundfertigkeit verlinkt, bei Extrempunkten, Monotonie und Wendepunkten (24.12.2026)
-- [~] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): neun Kerntypen in den Bereichen Extrempunkte und Monotonie (C01 bis C04) und Wendepunkte und Krümmung (D01 bis D05) gebaut (24.12.2026), online seit 28.12.2026
-  - [x] Testen gebaut, Seite auf die gemeinsame Themenseite umgestellt und im Browser geprüft (29.12.2026)
-  - [ ] Sachtexte von D04 im Web vergleichen, bevor Schüler das Thema nutzen
-  - [ ] Übrige Bereiche des Katalogs, erst wenn die Testklasse sie braucht. Ihre Plätze in der Blattnummer sind frei gehalten
+- [ ] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): alle 33 Aufgabentypen gebaut (29.12.2026), online ist bisher nur die Fassung mit neun Typen vom 28.12.2026. Offen: Paul sieht es an und sagt „veröffentlichen“
+  - [x] Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich (29.12.2026)
+  - [x] Sachtexte im Web verglichen, eine Zahl geändert (29.12.2026)
   - [ ] „Am Bildschirm üben“ fehlt noch, wie bei allen Themen mit der gemeinsamen Seite
 - [x] **Integralrechnung** (Klasse 11/12, Kennung 13): online seit 29.12.2026, ganzer Kern gebaut, 39 Aufgabentypen mit B01 als Zusatz, dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich (29.12.2026)
 - [ ] **e-Funktion** (Klasse 11/12, Kennung 14): gebaut am 29.12.2026, ganzer Kern mit 28 Aufgabentypen, Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich. Offen: Paul sieht es an und sagt „veröffentlichen“

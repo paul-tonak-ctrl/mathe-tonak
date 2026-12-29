@@ -32,7 +32,7 @@ function polynom(f){
   const M=[-3,-2,-1,0,1,2,3,4].map(x=>[...Array(8)].map((_,e)=>x**e).concat(f(x)));
   for(let i=0;i<8;i++){let p=i;for(let j=i;j<8;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];
     for(let j=0;j<8;j++)if(j!==i){const q=M[j][i]/M[i][i];for(let k=i;k<9;k++)M[j][k]-=q*M[i][k]}}
-  const c=M.map((z,i)=>+(z[8]/z[i]).toFixed(7)+0);while(c.length>1&&!c.at(-1))c.pop();
+  const c=M.map((z,i)=>{const v=z[8]/z[i],s=Math.round(v*60)/60;return Math.abs(s-v)<1e-7?s+0:+v.toFixed(7)});while(c.length>1&&!c.at(-1))c.pop();
   const g=horner(c);for(const x of [-4.5,3.7,5])assert.ok(Math.abs(g(x)-f(x))<1e-2,'kein Polynom');return g;
 }
 const horner=c=>Object.assign(x=>{let s=0;for(let i=c.length-1;i>=0;i--)s=s*x+c[i];return s},{c});
@@ -42,6 +42,7 @@ const NST=new Map();
 function nullstellen(g){
   const k=g.c&&g.c.join();if(k&&NST.has(k))return NST.get(k);
   const l=[];for(let i=-900;i<=900;i++)if(Math.abs(g(i/60))<1e-11)l.push(i/60);
+  for(let i=16;i<=100;i++)for(const x of [i,-i])if(Math.abs(g(x))<1e-6)l.push(x);l.sort((a,b)=>a-b);
   let vor=0;for(let i=-1500;i<=1500;i++){const a=(i+.5)/100,v=g(a);if(v*vor<0)assert.ok(l.some(x=>Math.abs(x-a)<.02),'Nullstelle fehlt bei '+a);vor=v}
   if(k)NST.set(k,l);return l;
 }
@@ -297,6 +298,7 @@ function saetzePruefen(t,F){
     soll(/^\$f'\$ wechselt bei \$(.+?)\$ .*(?:Dort liegt ein|einen|den) (Hochpunkt|Tiefpunkt)/,(x,a)=>nah(D(zahl(x)),0)&&(wechsel(D,zahl(x))[0]>0)===(a==='Hochpunkt'));
   }
 }
+const neu=require('./kurven-neu.js')({js,nah,formeln,polynom,ab,nullstellen,gleichung,zahl}),alt=typ=>/^[CD]/.test(typ),pruefe=(t,d)=>alt(t.typ)?check(t,d):neu(t,d);
 const zahlen=svg=>[...svg.matchAll(/<text[^>]*>([^<]*)</g)].map(m=>m[1]);
 module.exports=function(){
   let count=0;
@@ -305,22 +307,21 @@ module.exports=function(){
     for(let i=0;i<250;i++){
       const t=MT.oneTask(b.id,d,i*7919+d);seen.add(t.q);
       try{
-        check(t,d);
+        pruefe(t,d);count++;if(!t.graph)continue;
         const g=MTB.svg(t.graph);assert.ok(!/NaN|Infinity|undefined/.test(g+MTB.text(t.graph)),'Bild');
         const [,w,h]=g.match(/width:([\d.]+)mm;height:([\d.]+)mm/).map(Number);assert.ok(w<=130&&h<=80,'Bild zu groß: '+w+' × '+h);
         const c=g.match(/<svg x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/).slice(1).map(Number);for(const [,x,y] of g.matchAll(/<circle cx="([\d.-]+)" cy="([\d.-]+)"/g))assert.ok(+x>=c[0]&&+x<=c[0]+c[2]&&+y>=c[1]&&+y<=c[1]+c[3],'Punkt außerhalb des Bildes');
-        assert.equal((g.match(/<circle/g)||[]).length,['punkte','intervall','menge','verlauf','sach'].includes(t.graph.art)?t.graph.p.length+(t.graph.offen||[]).length+(t.graph.art==='punkte'?(t.graph.flach||[]).length:0)+(t.graph.ganz?t.graph.b[0].slice(0,2).filter(x=>isFinite(x)&&x!==t.graph.p[0][0]).length:0):t.graph.w.length+[t.graph.flach??[]].flat().length);
+        if(alt(b.id))assert.equal((g.match(/<circle/g)||[]).length,['punkte','intervall','menge','verlauf','sach'].includes(t.graph.art)?t.graph.p.length+(t.graph.offen||[]).length+(t.graph.art==='punkte'?(t.graph.flach||[]).length:0)+(t.graph.ganz?t.graph.b[0].slice(0,2).filter(x=>isFinite(x)&&x!==t.graph.p[0][0]).length:0):t.graph.w.length+[t.graph.flach??[]].flat().length);
       }catch(e){e.message=b.id+' Stufe '+d+' Nr. '+i+'\n'+t.q+'\n'+t.sol.join('\n')+'\n'+e.message;throw e}
-      count++;
     }
     assert.ok(seen.size>=25,b.id+' Stufe '+d+': nur '+seen.size+' verschiedene Aufgaben');
   }
   assert.deepEqual([...d03].sort(),['extrem','ja','steigung'],'D03 Basis: Fälle mit und ohne Sattelpunkt');
   assert.ok(c03[1]>50&&c03[0]>1.5*c03[1],'C03 Experte: offene Intervalle sind der Sonderfall');
   // Skizze auf dem Blatt: nur C01 Basis, ohne Zahlen
-  for(const b of MT.types)for(let d=0;d<3;d++){const g=MT.oneTask(b.id,d,7).graph;assert.equal(!!g.blatt,b.id==='C01'&&!d);if(g.blatt)assert.ok(zahlen(MTB.aufgabe(g)).every(z=>!/\d/.test(z)))}
+  for(const b of MT.types)for(let d=0;d<3;d++){const g=MT.oneTask(b.id,d,7).graph||{};assert.equal(!!g.blatt,b.id==='C01'&&!d);if(g.blatt)assert.ok(zahlen(MTB.aufgabe(g)).every(z=>!/\d/.test(z)))}
   // Die allgemeine Skizze enthält keine Zahlen
-  for(const b of MT.types)for(let d=0;d<3;d++)assert.ok(zahlen(MTB.skizze(b.id,d)).every(z=>!/\d/.test(z))&&/gehört nicht zu den Zahlen/.test(MTB.skizzeText(b.id,d)));
+  for(const b of MT.types.filter(b=>MTB.hat(b.id)))for(let d=0;d<3;d++)assert.ok(zahlen(MTB.skizze(b.id,d,MT.oneTask(b.id,d,7))).every(z=>!/\d/.test(z))&&/gehört nicht zu den Zahlen/.test(MTB.skizzeText(b.id,d)));
   const da=[...new Set(MT.types.map(t=>t.block))];
   for(let c=0;c<100;c++)assert.equal(!!MT.decode(MT.encode({choice:c,d:0,c:0,seed:0})),c===0||da.includes(c)||MT.types.some(t=>t.choice===c),'Auswahl '+c);
   for(const choice of [0,...da,...MT.types.map(t=>t.choice)])for(let d=0;d<3;d++)for(let c=0;c<4;c++)for(const seed of [0,1,41,500,MT.VAR-1]){
@@ -329,7 +330,7 @@ module.exports=function(){
     const sheet=MT.makeSheet(s),seen=new Set();assert.equal(sheet.code,code);
     // a) und b) führen nie auf dieselbe Gleichung
     for(const g of sheet.groups){const [a,b]=g.items.map(t=>t.sol[t.sol.findIndex(z=>/edingung: /.test(z))+1]);if(g.items[0].sol.some(z=>/edingung: /.test(z)))assert.notEqual(a,b,'gleiche Rechnung in '+code)}
-    for(const g of sheet.groups)for(const t of g.items){const b=MT.byId[t.typ];assert.ok(!choice||choice===b.block||choice===b.choice);assert.equal(t.typ,g.typ);seen.add(t.q);check(t,d);count++}
+    for(const g of sheet.groups)for(const t of g.items){const b=MT.byId[t.typ];assert.ok(!choice||choice===b.block||choice===b.choice);assert.equal(t.typ,g.typ);seen.add(t.q);pruefe(t,d);count++}
     assert.equal(seen.size,MT.CNT[c],'doppelte Aufgabe in '+code);
   }
   count+=require('../doppelt.js')(MT.types,KASTEN);

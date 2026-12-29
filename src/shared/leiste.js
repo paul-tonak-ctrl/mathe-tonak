@@ -34,7 +34,7 @@ const ueBereiche=LEI.ueBereiche||(()=>leAlle.filter(b=>LEI.uebersicht.some(id=>L
 
 /* Verstehen: Bereich und Aufgabentyp wählen, dann Vorgehen und ein Beispiel in Schritten */
 let leB=leAlle[0],leT=null,leV=null,leK=0;
-const leTypen=()=>LT.filter(t=>t.block===leB&&leGibt(t.id,st.d)&&!(LT.some(x=>x.kern)&&!t.kern));
+const leTypen=()=>LT.filter(t=>t.block===leB&&leGibt(t.id,st.d)&&!(LT.some(x=>x.kern&&x.block===leB)&&!t.kern));
 const leText=s=>s.split('\n').map(z=>KM(z)).join('<br>');
 const leNeu=()=>{leV=leHilfe(leMuster(leT,zufall()));leK=0};
 function verstehen(){if(!leBereiche().includes(leB))leB=leBereiche()[0];const L=leTypen();if(!L.some(t=>t.id===leT))leT=L[0].id;leNeu();leZeig()}

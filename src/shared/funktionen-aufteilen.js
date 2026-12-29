@@ -10,7 +10,7 @@
   // Passt Aufgabe 1 nicht unter den Kasten, rückt er enger zusammen. Umsortieren geht nicht: Mit und ohne Kasten sollen die Aufgaben gleich heißen.
   if(items.length&&hs[0]+hs[1]>CAP){head=head.replace('class="box"','class="box eng"');mc.innerHTML='<div class="it">'+head+'</div>';hs[0]=mc.firstChild.offsetHeight/PXMM;
     // Reicht das nicht, gibt das Rechenfeld Reihen ab, solange die Lösung hineinpasst
-    const it=items[0],min=Math.max(...it.g.items.map(t=>measure(t.html,80).h));while(hs[0]+hs[1]>CAP&&it.fh-5>=min){it.fh-=5;hs[1]-=5}}
+    const it=items[0],min=Math.max(...it.g.items.map(t=>measure(t.html,it.breit||80).h));while(hs[0]+hs[1]>CAP&&it.fh-5>=min){it.fh-=5;hs[1]-=5}}
   mc.innerHTML='';
   const headH=hs[0];items.concat(gItems).forEach((it,i)=>it.h=hs[i+1]);
   function paginate(gis){

@@ -54,7 +54,7 @@ Grenzen heute: „Am Bildschirm üben“ hat die gemeinsame Seite nicht. Eintipp
 
 **Was bei der Integralrechnung gehakt hat (29.12.2026):**
 
-- **Bereiche vor dem Bauen zusammenlegen.** Der Katalog hatte neun, die Seite darf höchstens sieben Knöpfe mit „Gemischt“ zeigen. Ihre Nummern stecken in der Blattnummer.
+- **Bereiche vor dem Bauen zusammenlegen.** Der Katalog hatte neun, die Seite darf höchstens acht Knöpfe mit „Gemischt“ zeigen (acht nur, wenn die Bereiche wirklich verschieden sind). Ihre Nummern stecken in der Blattnummer.
 - **Bereich für Bereich zu committen lohnt sich nicht.** Alle Bereiche liegen in denselben Dateien, und der Test läuft erst mit dem ganzen Thema. Besser: ein Commit für neue gemeinsame Bausteine, einer für das Thema.
 - **Den Test früh schreiben**, gleich nach dem ersten Bereich. Er fand Fehler, die beim Lesen nicht auffallen: „1x“, ein Minus im Zähler, „1 Kilowattstunden“, zu wenige verschiedene Aufgaben.
 - **Aufgaben mit Bild haben oft denselben Text.** Beim Suchen nach Doppelten muss das Bild mitzählen.

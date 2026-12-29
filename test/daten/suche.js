@@ -155,7 +155,16 @@ monotonie|11-C01
 kurvendiskussion|T11 11-C02
 rechtskrümmung|11-D01
 wendetangente|11-D05
-extremwertaufgabe|8-H12 11-C03
+extremwertaufgabe|8-H12 11-F02
+steckbriefaufgabe|11-G03
+funktionenschar|11-H02 11-H03 11-H01
+ortskurve|11-H05
+zielfunktion|11-F01
+gewinn|11-F03
+punktsymmetrie|11-A03
+verhalten im unendlichen|11-A02
+leitkoeffizient|11-A01
+doppelte nullstelle|11-B02 8-E10
 prozentrechnung|Tprozentrechnung
 rabatt|Tprozentrechnung
 mehrwertsteuer|Tprozentrechnung
@@ -236,7 +245,7 @@ flaeche|Tflaechen
 x^2=16|8-E03
 2^x=8|6-F08
 sin(x)=0,5|5-S3
-f(x)=x^3-3x|11-C02 11-C01 10-D41 10-D37
+f(x)=x^3-3x|11-B01 11-C02 11-C01 10-D41 10-D37
 einheitskreis|T5
 bruchgleichung|Tbruchgleichungen
 teilen|Tgrundrechenarten

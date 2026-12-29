@@ -597,7 +597,7 @@ var MT_THEMEN = {
     { k: '11-12', titel: 'Klasse 11 und 12', bereiche: [
       { titel: 'Analysis', text: 'Ableitungen, Integrale und Exponentialfunktionen', themen: [
         { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel', fertig: true, version: 1, eingefroren: false },
-        { id: 11, slug: 'kurven', titel: 'Funktionsuntersuchung', text: 'Extrempunkte, Monotonie, größte und kleinste Werte im Intervall, Wertemenge, Wendepunkte, Sattelpunkte, Krümmung, Wendetangente', fertig: true, version: 1, eingefroren: false },
+        { id: 11, slug: 'kurven', titel: 'Funktionsuntersuchung', text: 'Symmetrie, Nullstellen, Extrempunkte, Monotonie, Wendepunkte, Krümmung, Wendetangente, Extremwertaufgaben, Funktionen aus Bedingungen, Funktionenscharen', fertig: true, version: 1, eingefroren: false },
         { id: 13, slug: 'integrale', titel: 'Integralrechnung', text: 'Bestand aus einer Rate, Stammfunktionen, Hauptsatz, Flächen zur x-Achse und zwischen zwei Graphen, Mittelwert, Rotationskörper', fertig: true, version: 1, eingefroren: false },
         { id: 14, slug: 'e-funktion', titel: 'e-Funktion',     text: 'Rechnen mit e und ln, Exponentialgleichungen, Ableiten mit Produkt- und Kettenregel, Graphen untersuchen, Wachstum und Zerfall, begrenztes Wachstum', fertig: true, version: 1, eingefroren: false }
       ] },
@@ -2631,7 +2631,7 @@ $('ue').onclick=e=>{
 
 /* Verstehen: Bereich und Aufgabentyp wählen, dann Vorgehen und ein Beispiel in Schritten */
 let leB=leAlle[0],leT=null,leV=null,leK=0;
-const leTypen=()=>LT.filter(t=>t.block===leB&&leGibt(t.id,st.d)&&!(LT.some(x=>x.kern)&&!t.kern));
+const leTypen=()=>LT.filter(t=>t.block===leB&&leGibt(t.id,st.d)&&!(LT.some(x=>x.kern&&x.block===leB)&&!t.kern));
 const leText=s=>s.split('\n').map(z=>KM(z)).join('<br>');
 const leNeu=()=>{leV=leHilfe(leMuster(leT,zufall()));leK=0};
 function verstehen(){if(!leBereiche().includes(leB))leB=leBereiche()[0];const L=leTypen();if(!L.some(t=>t.id===leT))leT=L[0].id;leNeu();leZeig()}

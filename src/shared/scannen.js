@@ -163,6 +163,9 @@ function merkmale(text) {
   if (/schatten|sonnenstrahl|höhenwinkel|leiter/i.test(s) && /\d\s*°/.test(s)) add('#hoehewinkel');
   if (/verdoppel/i.test(s) && /wann|wie viele|zeit|lange/i.test(s)) add('#verdoppelt'); if (/halbier|hälfte/i.test(s) && /wann|wie viele|zeit|lange/i.test(s)) add('#halbiert');
   if (/(^|[^\d*])\s*sin\s*\(\s*[\dx*]+\s*\)\s*=/.test(s)) { add('#gleichung'); add('#sinrein'); } else if (/sin\s*\([^)]*\)[^=\n]*=\s*-?\d/.test(s)) add('#gleichung');
+  /* Funktionsuntersuchung (Klasse 11 und 12) */
+  if (!R.length && /ganzrational|funktion\s+(?:\d\.|dritten|vierten|zweiten)\s+grades|steckbrief/i.test(s) && /geht durch|verläuft durch|punkt|nullstelle|steigung|wende|berührt/i.test(s)) add('#steckbrief');
+  if (/maximal|möglichst groß|am größten|größt(?:e[nrs]?|möglich)/i.test(s)) add('#maximal'); if (/symmetrisch/i.test(s)) add('#symmetrisch'); if (/→\s*[-+±]?\s*∞|gegen unendlich/i.test(s)) add('#unendlich'); if (/koordinatenachsen|x-achse[^.]*y-achse|beiden achsen/i.test(s) && /schnitt|schneid/i.test(s)) add('#koordachsen');
   /* Wörter */
   const wort = s.replace(/(?<![a-zäöüß])[a-z]\s*'*\s*\([^)]*\)/gi, ' ').toLowerCase().replace(/cosinus/g, 'kosinus').replace(/graf/g, 'graph').match(/[a-zäöüß]{3,}(?:-[a-zäöüß]{3,})*/g) || [];
   if (/∫/.test(s)) { add('integral'); add('#integralzeichen'); } if (/pq-?\s?formel/i.test(s)) add('pqformel'); if (/h-?\s?methode/i.test(s)) add('hmethode'); if (/[xy]-achse/i.test(s)) add(/y-achse/i.test(s) ? 'yachse' : 'xachse'); if (/x-achse/i.test(s) && /schneide|schnitt/i.test(s)) add('nullstell');
@@ -177,6 +180,9 @@ const REGELN = [
   ['rotiert #einefunktion', '13-H02', 11], ['zuflussrat/abflussrat bestand !zeitpunkt', '13-I01', 11], ['#integralzeichen !stammfunktion !gegeb', '13-D02', 11],
   ['#eeins nullstell', '14-D01', 11], ['#mitgrenze #ksucht', '14-F03', 11], ['#mitgrenze grenz', '14-F01', 11], ['#efunktion anderungsrat !proportional !mittler', '14-E01', 11], ['#eeins #gleichung !#einefunktion !begrenzt !#xmale', '14-B01', 11], ['#ebeide #gleichung !#einefunktion', '14-B02', 11], ['#equadratisch #gleichung !#einefunktion', '14-B04', 11],
   ['#system #dreivariablen', '9-C5a'], ['#system gleichsetz', '9-C1'], ['#system einsetz !#punkte1', '9-C2'], ['#system addition/addi', '9-C3'], ['#system subtraktion', '9-C4'], ['#system #punkte1/zahlenpaar/paar', '9-A1'], ['#system graphisch/zeichnerisch/zeich', '9-B1'], ['#system anzahl/viele', '9-B3'], ['#system', '9-D1'], ['#zweiunbekannte !#system', '9-E1'],
+  ['ortskurv/ortslini', '11-H05', 11], ['schar/funktionenschar/paramet wendepunkt/wendestell', '11-H04', 11], ['schar/funktionenschar/paramet extrem/hochpunkt/tiefpunkt', '11-H03', 11], ['schar/funktionenschar/paramet nullstell', '11-H02', 11], ['#steckbrief nullstell !hochpunkt !tiefpunkt !wendepunkt !extrem !beruhrt', '11-G04', 11], ['#steckbrief', '11-G03', 11],
+  ['zielfunktion !maximal !großt', '11-F01', 11], ['#maximal gewinn', '11-F03', 11], ['#maximal senkrecht abstand', '11-F05', 11], ['#maximal rechteck/dreieck #einefunktion', '11-F06', 11], ['#maximal rechteck/volumen/volum/flach/schachtel/karton/zaun !#einefunktion', '11-F02', 11],
+  ['kurvendiskussion', '11-E04', 11], ['symmetri/#symmetrisch #einefunktion', '11-A03', 11], ['leitkoeffizient', '11-A01', 11], ['unendlich #einefunktion !#efunktion !#expo', '11-A02', 11], ['#unendlich #einefunktion !#efunktion !#expo', '11-A02', 11], ['#koordachsen #grad3/#grad4/#gradhoch', '11-A05', 11], ['nullstell vielfach', '11-B02', 11], ['nullstell #grad3/#grad4/#gradhoch #einefunktion !extrem !wendepunkt', '11-B01', 11],
   ['waagerecht tangent', '10-D65', 11], ['wendetangent', '11-D05', 11], ['tangent !sekant !passant #einefunktion', '10-D63', 11], ['produktregel !kettenregel', '10-D49', 11], ['kettenregel !produktregel', '10-D51', 11], ['hmethode', '10-D16', 11], ['anderungsrat !momenta !lokal', '10-D04', 11],
   ['sattelpunkt', '11-D03', 11], ['wendepunkt/wendestell', '11-D02', 11], ['krumm', '11-D01', 11], ['extrem/hochpunkt/tiefpunkt #grad3/#grad4/#gradhoch/#quad', '11-C02', 11], ['monotoni #grad3/#grad4/#gradhoch', '11-C01', 11], ['#steigungzahl #quad/#grad3/#grad4 !tangent', '10-D66', 11], ['steigung #quad/#grad3/#grad4 #einefunktion !#punkte2 !#intervall !zeich', '10-D41', 11],
   ['ableit #klammerhoch', '10-D51', 11], ['ableit #sin/#cos', '10-D49', 11], ['ableit #wurzelx', '10-D56', 11], ['ableit #xnenner', '10-D39', 11], ['ableit #produkt', '10-D38', 11], ['ableit #quad/#grad3/#grad4/#gradhoch !steigung !zeich !graph', '10-D37', 11],
@@ -196,7 +202,7 @@ const regel = (M, k) => { const r = REGELN.find(r => (!k || k >= r.ab) && r.W.ev
 /* Themen, zu denen es noch keine Übungsblätter gibt. Ohne diese Liste würde das nächstbeste Thema vorgeschlagen */
 const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|wahrscheinlich|\burne|baumdiagramm|zurücklegen|glücksrad|vierfeldertafel|binomialverteil|erwartungswert|median|boxplot|arithmetisch|standardabweichung|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
 
-const fehlt = t => FEHLT.test(t) && !/rotier|rotation/i.test(t);                      // Rotationskörper gibt es
+const fehlt = t => FEHLT.test(t) && !/rotier|rotation|(?:maximal|größt|möglichst groß).*volumen|volumen.*(?:maximal|größt|möglichst groß)/i.test(t);   // Rotationskörper und Extremwertaufgaben gibt es
 /* ---- Vergleichen ---- */
 /* Bester Vergleich zuerst: [{ i, p }] mit p zwischen 0 und 1. klasse: höhere Klassen kommen nicht infrage. */
 function treffer(text, V, klasse) {
@@ -220,7 +226,7 @@ function treffer(text, V, klasse) {
 }
 /* Allein sagen diese Merkmale nichts: „Löse die Gleichung.“ ohne Gleichung passt zu allem */
 const ALLEIN = new Set('los lose losung losungsmeng gleich untersuch untersuche vereinfach vereinfache zeich graph #term #gleichung #laenge #zeit #euro'.split(' '));
-const ZIEL = ['nullstell/#gleichnull/#gleichung/los', 'schnittpunkt/schneid/gemeinsam/schnitt', 'tangent', 'wertetabell/#tabelle', 'scheitelpunkt/punktS'];
+const ZIEL = ['nullstell/#gleichnull/#gleichung/los', 'schnittpunkt/schneid/gemeinsam/schnitt', 'tangent', 'wertetabell/#tabelle', 'scheitelpunkt/punktS', 'funktionenschar/schar/paramet/abhangigkeit/ortskurv'];
 const C = [10, .7, 60, .85, .6, .1, .7, 6, .7, .25];       // Ausgleich für sehr kurze Aufgaben, Gewicht der Seiten, Abzug für „Weitere Aufgaben“, ab hier ist der Vergleich ohne Regel klar, Gewicht einer Regel, Abzug bei fehlendem Ziel, so weit vorne muss das Ziel beim Typ stehen, Gewicht des Auftrags allein, Ausgleich dafür
 const MIN = .27, SICHER = .4, ABSTAND = .07;       // darunter: nicht erkannt · ab hier sicher, wenn der zweite deutlich schlechter ist
 function urteil(l) { return !l.length || l[0].p < MIN ? null : { typ: l[0].i, sicher: l[0].p >= SICHER && (!l[1] || l[0].p - l[1].p >= ABSTAND), auch: l.slice(1, 5).filter(x => x.p > l[0].p * .6).map(x => x.i) }; }
