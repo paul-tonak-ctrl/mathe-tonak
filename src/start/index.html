@@ -43,13 +43,16 @@ a.tile .st{background:var(--ak);color:#fff}
 .such ul{list-style:none;margin:8px 0 0;padding:0 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.such li{padding:8px 0}.such li+li{border-top:1px solid var(--line)}
 .such a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:3px 0;line-height:1.3}.such small{display:block;color:var(--mut);font-size:14px}.such p{color:var(--mut);font-size:15px;margin:8px 0 0}
 .such h3{margin:16px 0 0;font-size:16px}.such summary{cursor:pointer;width:fit-content;margin-top:12px;padding:6px 0;color:light-dark(var(--ak),#a9c9f2)}.such summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+/* „Anmelden“ ganz rechts, angemeldet ausgeblendet (kontoName). Handy: neben dem Namen, darunter Anleitung und Hell/Dunkel */
+.top .anm{margin-left:0}.top .anm[hidden]{display:none}
+@media(max-width:600px){.top:has(.anm:not([hidden])) .sub{display:none}.top .anm{margin-left:auto}.top:has(.anm:not([hidden])) .anl:not(.anm){order:1;margin-left:0}}
 .foot{color:var(--mut);font-size:14px;margin-top:30px}
 </style>
 <script>/*@include shared/theme-head.js*/</script>
 </head>
 <body>
 
-<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="%BASE%anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="%BASE%anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div><a class="anl anm" id="anm" href="%BASE%mein-bereich/#konto">Anmelden</a></header>
 <nav class="reiter" aria-label="Bereiche"><a href="./" aria-current="page">Übungsblätter</a><a href="%BASE%klassenarbeit/">Klassenarbeit</a><a href="%BASE%mein-bereich/">Mein Bereich</a></nav>
 
 <main class="home">
@@ -84,7 +87,7 @@ a.tile .st{background:var(--ak);color:#fff}
   </section>
   </div>
 
-  <p class="foot">Keine Anmeldung, kein Tracking: Es wird nichts gespeichert außer deinen Einstellungen, Markierungen mit Datum, Favoriten, zuletzt geöffneten Blättern und deinem Lernplan für die Klassenarbeit, und das nur auf diesem Gerät.</p>
+  <p class="foot">Keine Anmeldung nötig, kein Tracking: Ohne Konto wird nichts gespeichert außer deinen Einstellungen, Markierungen mit Datum, Favoriten, zuletzt geöffneten Blättern und deinem Lernplan für die Klassenarbeit, und das nur auf diesem Gerät.</p>
 </main>
 
 <footer class="fuss"><a href="%BASE%animationen/">Animationen</a><a href="%BASE%eltern/">Für Eltern</a><a href="%BASE%impressum/">Impressum und Datenschutz</a></footer>
