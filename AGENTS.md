@@ -6,11 +6,32 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 
 ## Grundsätze (nicht verhandelbar)
 
-- **Ohne Anmeldung keine Daten, nie Tracking.** Alle Übungsblätter gehen ohne Konto. Das freiwillige Konto (Paul, 28.12.2026) speichert nur Merkliste und Favoriten, siehe „Testklasse, Konten und Fotoerkennung“. Sonst wird nichts gespeichert außer Einstellungen, der Merkliste („Kann ich“, „Noch üben“, dazu seit dem 26.12.2026 der Tag der Markierung ohne Uhrzeit, Paul), den Favoriten und den zuletzt geöffneten Blättern, und das nur im `localStorage` des Geräts. Später dürfen dort auch der Termin einer Klassenarbeit und ein Fehlerheft liegen (Paul, 25.12.2026).
+- **Ohne Anmeldung keine Daten, nie Tracking.** Alle Übungsblätter gehen ohne Konto. Das freiwillige Konto (Paul, 28.12.2026) speichert nur Merkliste und Favoriten, siehe `regeln/konten.md`. Sonst wird nichts gespeichert außer Einstellungen, der Merkliste („Kann ich“, „Noch üben“, dazu seit dem 26.12.2026 der Tag der Markierung ohne Uhrzeit, Paul), den Favoriten und den zuletzt geöffneten Blättern, und das nur im `localStorage` des Geräts. Später dürfen dort auch der Termin einer Klassenarbeit und ein Fehlerheft liegen (Paul, 25.12.2026).
+- **Nie einen geheimen Key** in `src/`, `docs/` oder ins Repository.
 - **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Einzige Ausnahme ist `src/shared/konto.js` nach einer Anmeldung, der Test prüft das. Alle Schriften und Bibliotheken liegen in `docs/`.
 - Statische Seite auf **GitHub Pages** aus dem Ordner `docs/` (Branch `main`).
 - **Schnell laden** (Schüler nutzen oft das Handy): Jede Seite lädt nur, was ihr Thema braucht. Die Startseite kommt ohne KaTeX und ohne Bibliotheken aus; das PDF entsteht ohne Bibliotheken (eigener Code in `src/shared/sheet.js`, die Schriften werden erst beim PDF-Klick eingebettet). Keine großen Bilder oder neuen Bibliotheken ohne Rücksprache; bei Änderungen die Seitengröße (Ausgabe von `node build.js`) im Blick behalten.
 - Jede Musterlösung muss **mathematisch geprüft** sein: `node test/test.js` muss mit 0 Fehlern laufen, bevor gepusht wird.
+
+## Regeln, die nur manchmal gebraucht werden
+
+Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegungen dazu dort eintragen, hier nur, was alle Themen betrifft.
+
+| Arbeit an | Datei |
+| --- | --- |
+| **Neues Thema bauen**, von der Recherche bis zum Veröffentlichen (`/neues-thema`) | `regeln/neues-thema.md` |
+| Gleichungen lösen (#1) und Klasse 9 (#12) | `regeln/gleichungen.md` |
+| Terme und Rechenregeln (#2) | `regeln/terme.md` |
+| Lineare und quadratische Funktionen, Klasse 10 (#3) | `regeln/funktionen.md` |
+| Lineare Funktionen, Klasse 8 (#7) | `regeln/lineare-funktionen.md` |
+| Lineare Gleichungssysteme, Klasse 8 (#9) | `regeln/lgs.md` |
+| Ableitungen, Klasse 11/12 (#10) | `regeln/ableitungen.md` |
+| Trigonometrische Funktionen (#5) | `regeln/trig-funktionen.md` |
+| Trigonometrie, Klasse 10 (#4) | `regeln/trigonometrie.md` |
+| Testklasse, Konten und Fotoerkennung | `regeln/konten.md` |
+| Klassenarbeit: Arbeitsblatt einscannen | `regeln/klassenarbeit.md` |
+| Prüfbereich „Aufgaben prüfen“ | `regeln/pruefbereich.md` |
+| LaTeX-Vorlagen | `regeln/latex.md` |
 
 ## Aufbau
 
@@ -18,6 +39,8 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | --- | --- |
 | `src/themen.js` | **Themenverzeichnis**: Klasse → Bereiche → Themen, Adresse (`slug`), Themen-Kennung (`id`), `fertig`, `version`, `eingefroren` |
 | `src/start/index.html` | Startseite: Thema suchen, Klassenauswahl, Themenkacheln, Blatt öffnen (ohne KaTeX) |
+| `src/shared/thema.html`, `src/seite.js` | **Gemeinsame Themenseite** für alle neuen Themen (bisher Funktionsuntersuchung). Themen mit eigener `app.html` behalten sie. `src/themen/<slug>/seite.js` sagt der Seite, was am Thema anders ist (Beschreibung im Kopf von `kurven/seite.js`) |
+| `src/shared/antworten.js`, `testen-pan.html` | Baustein für „Testen“ (`MTAW`): Das Thema beschreibt in `antworten.js` nur, was eingetippt wird und was richtig ist. Prüfen, Mischen und Anzeigen macht der Baustein; geprüft von `test/shared/antworten.js` |
 | `src/themen/<slug>/app.html` | Themenseite: Einstellungen, Blattaufbau, Seitenaufteilung, Hilfe |
 | `src/themen/<slug>/gen.js` | Aufgabengeneratoren, Lösungswege, Blattnummer des Themas (läuft im Browser und in Node) |
 | `src/shared/ui.css` | Gemeinsame Oberfläche (Farben, Hell/Dunkel, Knöpfe, Kopfzeile, Hilfe) |
@@ -36,7 +59,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/grundwissen.js`, `grundwissen.css` | Grundfertigkeiten zum Nachschlagen (`MTW`): unterstrichene Wörter öffnen ein kleines Fenster mit Erklärung, Beispiel und Übung. Welche Wörter, steht je Aufgabentyp in `src/themen/<slug>/grundwissen.js`; geprüft von `test/shared/grundwissen.js` |
 | `src/shared/merken.js`, `merken.css` | Merkliste „Kann ich“ und „Noch üben“ (`MTM`), nur auf dem Gerät; geprüft von `test/shared/merken.js` |
 | `src/shared/uebersicht.js` | „Meine Übersicht“ (alle Themen) und „Mein Übungsblatt“ (#6, #8 und #9). Themen ohne `UEBERSICHT` in `gen.js` liefern `ueQuelle`, dort gibt es statt eines gemeinsamen Blatts je Aufgabentyp eines. Die Seite liefert die Bereiche (`ueBereiche`) und, falls vorhanden, den kurzen Test (`ueTest`, sonst `null`); Kernliste und Auswahl stehen in `gen.js` (`REIHENFOLGE`, `UEBERSICHT`) |
-| `src/shared/leiste.js`, `leiste-oben.html`, `leiste-pan.html`, `leiste-teile.html` | Leiste Üben, Verstehen, Testen, Meine Übersicht für Themen ohne eigene Seiten dafür. Die Themenseite liefert nur `LEI` (Beschreibung im Kopf der Datei); „Verstehen“ entsteht aus `helpView`, „Testen“ ist dort „in Arbeit“ |
+| `src/shared/leiste.js`, `leiste-oben.html`, `leiste-pan.html`, `leiste-teile.html` | Leiste Üben, Verstehen, Testen, Meine Übersicht für Themen ohne eigene Seiten dafür. Die Themenseite liefert nur `LEI` (Beschreibung im Kopf der Datei); „Verstehen“ entsteht aus `helpView`, „Testen“ gibt es, sobald das Thema `antworten.js` nach `shared/antworten.js` hat, sonst steht dort „in Arbeit“ |
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
 | `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Die `anim.js` von Klasse 8 Lineare Funktionen bindet nur die aus `funktionen/` ein; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
 | `src/klassenarbeit/` | Reiter „Klassenarbeit“: `index.html`, `scan.js` (einscannen, Übersicht, übernehmen) |
@@ -48,10 +71,11 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 | `src/shared/themenseite.js`, `zuletzt.js` | Am Ende jeder Themenseite: merkt sich geöffnete Blätter und Favoriten (`MTL`), Stern neben „Neues Blatt“, öffnet Animationen über `?film=2`, Fußzeile |
 | `src/shared/scannen.js` | Baustein Erkennung (`MTX`): zerlegt den Text eines Arbeitsblatts, ordnet Aufgabentypen zu, prüft die Antwort der KI, macht Blattnummern; geprüft von `test/shared/scannen.js` mit fremden Aufgaben aus `test/daten/` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
-| `src/vorschau/pruefen/` | Prüfbereich für Paul (`index.html`, `seite.js`, je Thema ein Anschluss `<slug>.js`), siehe „Prüfbereich“ |
+| `src/vorschau/pruefen/` | Prüfbereich für Paul (`index.html`, `seite.js`, je Thema ein Anschluss `<slug>.js`), siehe `regeln/pruefbereich.md` |
 | `build.js` | Baut `docs/index.html` und `docs/<klasse>/<slug>/index.html` für jedes fertige Thema; setzt `/*@include …*/`, `/*GEN*/`, `%BASE%`, `%PDF%` ein |
 | `docs/` | Fertige Website, dazu gemeinsam `katex/` (KaTeX 0.16.47 + Schriften) und `lib/` (pdf-lib, nur noch für die lokalen Umfrage-Skripte in `material/`, die Website lädt es nicht) |
 | `test/test.js` | Prüft Themenverzeichnis, Blattnummern mit Kennung und Version, die Bausteine (`test/shared/*.js`), ruft `test/themen/<slug>.js` jedes fertigen Themas auf und vergleicht mit `test/snapshots/` |
+| `test/shared/regeln.js` | Prüft Schreibregeln in allen Texten (verbotene Wörter) und bei Themen mit der gemeinsamen Seite, ob Umformungsschritte fehlen. Legt Paul ein neues Wort fest, dort in `VERBOTEN` eintragen |
 | `serve.js` | Lokale Vorschau ohne Zusatzpakete |
 | `latex/` | Pauls LaTeX-Vorlagen (Merkblatt, Extra-Blatt, Übungsblätter) im mathe-tonak-Design |
 | `material/` | Pauls Arbeitsblätter je Thema als Vorlage für neue Generatoren – **nicht im Git** (`.gitignore`, Repository ist öffentlich) |
@@ -64,10 +88,7 @@ Gliederung der Startseite (Entwurf, Paul prüft): Klasse 5 bis 7 bisher nur Plat
 
 ### Neues Thema anlegen
 
-1. In `src/themen.js` steht das Thema schon (sonst im passenden Bereich eintragen). Platzhalter haben noch keine `id`: beim Start der Arbeit die nächste freie Kennung vergeben, nie eine wiederverwenden.
-2. `src/themen/<slug>/gen.js` (Generatoren, `encode`/`decode` 6-stellig) und `app.html` nach dem Muster von `gleichungen/` anlegen; gemeinsame Teile nur über `/*@include shared/…*/` und `MTC`/`MTS` nutzen.
-3. `test/themen/<slug>.js` schreiben (jede Lösung prüfen, Blattnummer hin und zurück), Rückgabe `{ name, count, bad }`.
-4. `fertig: true, version: 1, eingefroren: false` setzen – erst dann wird die Seite gebaut und die Kachel klickbar.
+Ablauf und Dateien stehen in `regeln/neues-thema.md`. Neue Themen haben keine eigene `app.html`: Sie nutzen die gemeinsame Themenseite `src/shared/thema.html` und liefern nur Aufgaben, Texte, Bilder und Antworten. Muster ist `src/themen/kurven/`.
 
 ## Befehle
 
@@ -112,28 +133,6 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **`eingefroren: true`** setzen, sobald Paul sagt, dass Schüler das Thema nutzen. Danach meldet der Test jede Änderung an Blättern der aktuellen Version als Fehler.
 - **Generator ändern, wenn eingefroren:** 1. `gen.js` unverändert als `gen-v<N>.js` aufbewahren (mit Schnappschuss), 2. `version` um 1 erhöhen, 3. die Themenseite lädt `gen-v<N>.js` erst nach, wenn jemand eine alte Nummer öffnet (Seite bleibt schnell; dieser Lader wird mit der ersten Version 2 gebaut), 4. Eingabefelder für die Blattnummer auf `inputmode="text"` umstellen (Buchstabe), 5. Test prüft weiter jede aufbewahrte Version gegen ihren Schnappschuss.
 - Nur das Aussehen oder der Lösungsweg ändern sich, die Aufgaben bleiben gleich? Dann ist keine neue Version nötig (der Fingerabdruck umfasst das erzeugte Blatt aus `makeSheet`, nicht die Darstellung).
-
-## Didaktische Regeln (Gleichungen)
-
-- Aufgaben werden **rückwärts konstruiert**: erst die Lösungen wählen, dann die Gleichung bauen.
-- Reihenfolge wie Pauls **Ablaufplan** (Merkblatt): Schritt 1 alles auf eine Seite, Klammern auflösen, zusammenfassen (außer Produkt = 0) → Frage 1 Produkt = 0 → Nullprodukt · Frage 2 x nur in einem Summanden → Umstellen · Frage 3 jeder Summand hat ein x → Ausklammern · Frage 4 höchster Exponent 2 → pq-Formel · Frage 5 nur x⁴, x², Zahl → Substitution · sonst indirektes Verfahren.
-- Nur **pq-Formel**, keine abc-Formel. Vorher durch die Zahl vor x² teilen. Substitution mit `u = x²`, vorher durch die Zahl vor x⁴ teilen.
-- **Schwierigkeit:** Basis steht immer als `… = 0` da, überwiegend ganzzahlige Lösungen. Standard teils erst umformen, vereinzelt Brüche und Klammern. Experte: Fallen, Bruchkoeffizienten, Wurzellösungen, x⁶-Knobelaufgabe, beim indirekten Verfahren Nullstelle selbst raten.
-- **Indirektes Verfahren (13.12.2026):** Grad 3, in Experte auch Grad 4 (zweimal raten). Einstellung „Indirektes Verfahren: Aus · Horner-Schema · Polynomdivision“ (in der Blattnummer); beim Öffnen der Seite immer **aus** (Paul, 14.12.2026), dann kommt es weder in „Gemischt“ noch in „Verfahren erkennen“ vor. Basis und Standard nennen die erste Lösung unter der Aufgabe („Eine Lösung ist x₁ = 2.“), Experte rät: Teiler der Zahl ohne x in der Reihenfolge 1, −1, 2, −2, … einsetzen, höchstens drei Fehlversuche. Standard auch mit fehlendem Exponenten (0 eintragen), Restgleichung ohne Lösung, doppelt oder mit Wurzel; Experte auch mit Zahl vor x³ (erst teilen). Die Zahlen des Quotienten sind nie 0. Eingeschaltet enthält Gemischt ab Standard und ab 6 Aufgaben genau eine solche Aufgabe. Die Polynomdivision steht in einem breiten Feld (170 mm), daneben die pq-Formel. Darstellung wie `latex/mathe-tonak_Extra-Blatt_Indirekte_Verfahren.tex`.
-- **Nur Division (Paul, 15.12.2026):** Aufgabenart bei „Indirekt“: „Gleichung lösen“ oder „Nur Division“ bzw. „Nur Horner-Schema“ (`genDiv`, `solveDiv`). Aufgabe `(x³ …) : (x − 1) =`, ohne Raten, pq-Formel und „Verfahren“. Basis 3. Grad, geht auf; Standard zur Hälfte mit fehlendem Exponenten; Experte je ein Viertel fehlender Exponent, Zahl vor x³, 4. Grad und **mit Rest** (nur dort, auf dem Blatt steht „Es kann ein Rest bleiben.“). Der Rest steht im Ergebnis als Bruch. Die Lösung endet mit der Probe Ergebnis mal Klammer. „Lösung in Schritten“ zeigt die Division Runde für Runde (`c.steps`).
-- **Ohne Taschenrechner:** Lösungen exakt (z. B. `√5`, Brüche). **Brüche (Paul, 14.12.2026):** Nenner bis 10 als Bruch (3/2, 2/5, 7/8), größere Nenner als Dezimalzahl, wenn sie abbricht (`valTex`). **Mit Taschenrechner:** glatte Lösungen erlaubt, sonst auf 2 Nachkommastellen runden (≈).
-- **Notation:** `x₁ = …, x₂ = …`; Umformungen rechts mit Strich (`| −3`, `| :2`); Null steht links (`0 = …`); Dezimalkomma; negative Basen in Klammern, z. B. `(−3)²`; **kein Antwortsatz**.
-- Aufgabenformulierungen gemischt: „Berechne die Nullstellen der Funktion.“ und „Löse die Gleichung.“ Beide Gruppen mit gerader Aufgabenzahl.
-- **Grundlagen-Spirale:** jedes Blatt endet mit „Grundlagen-Training“ (20–30 %): Bruchterme, Klammern auflösen, binomische Formeln, Potenzgesetze, Terme zusammenfassen; je Aufgabe 4 Teilaufgaben a)–d).
-- **Hilfe zu einer Aufgabe:** Aufgabe wählen → Typ anzeigen → „Erklären lassen“, „Zweites Beispiel“ (mit Lösungsweg), „Ganzes Arbeitsblatt“ (nur dieser Typ).
-
-### Klasse 9 (#12, Paul, 28.12.2026)
-
-- Eigenes Thema `gleichungen-loesen` nur mit **Umstellen, Ausklammern und pq-Formel**. Es ersetzt den Platzhalter „Quadratische Gleichungen“.
-- Generatoren, Seite, Eintippen, Verstehen und Animation sind dieselben wie in Klasse 10 (`vorlage: 'gleichungen'` in `src/themen.js`, `MT.nur([…])` in `gen.js`). **Eine Änderung in `gleichungen/` ändert deshalb beide Themen.** Nur einige Aufgaben unterscheiden sich (`KURZ` in `gen.js`).
-- **Exponenten (Paul, 28.12.2026):** In Basis und Standard höchstens x². x³ kommt nur in Experte beim Ausklammern vor, x⁴ dort selten. Dafür gibt es in Standard Lösungen mit Bruch (4x² − 25, 3x² + 7x) und Gleichungen wie 3x² = 12x, bei denen man nicht durch x teilen darf.
-- Der Ablaufplan hat dort drei Fragen. Nummern von Fragen nie fest in Texte schreiben, sondern mit `MT.frage('U')`. In der Seite unterscheidet `KURZ` die beiden Fassungen.
-- Die Blattnummer ist wie bei #1 aufgebaut, v zählt dort nur gemischt, U, A, P. Im Verzeichnis haben die drei Typen `w: 1`, die Erkennung schlägt sie nicht vor.
 
 ## Schreibweise und Kasten (alle Themen, Paul 18.12.2026)
 
@@ -256,7 +255,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 - Jedes fertige Thema hat oben **Üben, Verstehen, Testen, Meine Übersicht**, auch wenn ein Teil noch fehlt. Der steht dann als „in Arbeit“ da. Neue Themen von Anfang an mit `shared/leiste.js` bauen, `test/shared/bereiche.js` prüft das.
 - Ankreuzen („Kann ich“, „Noch üben“, „Hatten wir noch nicht“) geht überall, am Blatt und in der Übersicht. Alles erscheint in „Mein Bereich“. Bei Gleichungen lösen mischt eine Aufgabe mehrere Verfahren, dort stehen die Knöpfe als Fußzeile im Rechenfeld jeder Teilaufgabe, genau zwei Kästchen hoch, damit das Karo auf einer Linie endet (Paul, 29.12.2026), und ohne das Verfahren zu nennen (`teile` in `merken.js`, Paul, 28.12.2026). Nur bei wenig Platz stehen sie unter dem Blatt.
-- Eigene Seiten für Verstehen und Testen haben #1, #8 und #9. Bei den anderen zeigt Verstehen Vorgehen, Achtung, Animation und ein Beispiel in Schritten, Testen fehlt noch.
+- Eigene Seiten für Verstehen und Testen haben #1, #8, #9 und #12. Bei den anderen zeigt Verstehen Vorgehen, Achtung, Animation und ein Beispiel in Schritten. Testen hat davon bisher #11, bei #2 bis #7 und #10 fehlt es noch.
 - Welche Aufgaben in der Übersicht stehen (`uebersicht` in `LEI`), ist bei #3, #4, #7, #10 und #11 ein Entwurf, Paul prüft noch.
 
 ## Handy und KI-Schüler (26.12.2026)
@@ -276,18 +275,6 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - **Test:** Halb ausgefüllte Aufgaben nennt er vor der Abgabe eigens, sie gelten nicht als leer.
 - **KI-Schüler:** Auf Pauls Wunsch probieren Subagenten in Rollen (Klasse, Gerät, Ziel) die Website im Browser aus, ohne den Code zu kennen, jeder unter eigener Adresse (`http://<name>.localhost:8080/`), damit ihre Speicher getrennt sind. Ihre Hinweise immer selbst nachstellen, bevor etwas geändert wird. Pauls Regeln gehen vor. Echte Schülerinnen und Schüler ersetzt das nicht.
 
-## Testklasse, Konten und Fotoerkennung (Paul, 28.12.2026)
-
-- Erste Nutzer sind ausgewählte Schülerinnen und Schüler, die Paul selbst fragt. Sie bekommen kostenlos ein Konto. Fertig muss dafür nicht alles sein.
-- **Was frei ist und was ein Konto braucht (Paul, 28.12.2026):** Vorerst, für die Testklasse, bleibt frei, was heute ohne Anmeldung geht: alle Übungsblätter mit Lösung und PDF, Hilfe, Animationen, Verstehen, Testen, beim Einscannen Text und Liste. Ins Konto kommt nur, was zusätzlich etwas bietet: Fotoerkennung, Abgleich zwischen Geräten, später Lernplan und Fehlerheft. Wie es danach weitergeht, auch bei den Übungsblättern, lässt Paul offen. Nichts sperren und niemandem „für immer kostenlos“ versprechen, bevor Paul entschieden hat.
-- Supabase-Projekt `mathe-tonak` in Zürich, `supabase/schema.sql` ist dort eingerichtet (28.12.2026). Freie Registrierung ist aus: Konten legt nur Paul an, mit erfundenem Benutzernamen, ohne E-Mail und echten Namen. Später vielleicht Registrierung mit Klassencode.
-- `src/shared/konto.js` (`MTKO`, geprüft von `test/shared/konto.js`) gleicht Merkliste und Favoriten ab: Es vergleicht mit dem Stand des letzten Abgleichs, so bleiben Änderungen von beiden Geräten und Gelöschtes kommt nicht zurück. „Zuletzt geöffnet“ bleibt auf dem Gerät. Beim Abmelden wird das Gerät geleert, der Nächste am selben Computer darf nichts vom Vorigen bekommen. Die Oberfläche steht in `src/mein-bereich/konto.js`.
-- `supabase/konten.mjs` legt Konten an (`anlegen 25`), setzt Passwörter neu und zeigt, wer sich zuletzt angemeldet hat. Es braucht `SUPABASE_SECRET` in `.env`. Zettel mit Zugangsdaten landen in `konten/`, nie im Git.
-- Die Serverfunktion für die Fotoerkennung fehlt noch.
-- **Fotoerkennung mit OpenRouter:** Grenze je Person (Vorgabe 3) und 50 Anfragen am Tag für alle. Bisher nur auf Pauls Rechner: `node serve.js`, dann `/vorschau/mein-bereich/`. `src/klassenarbeit/lokal.js` fragt `serve.js`, nur dort ist der Key bekannt (`.env`, Vorlage `.env.beispiel`). Auf der Website steht davon nichts, der Test prüft das.
-- **Nie einen geheimen Key** in `src/`, `docs/` oder ins Repository.
-- `src/impressum/` enthält Impressum und Datenschutz. Sobald sich ändert, was gespeichert oder verschickt wird, vor dem Veröffentlichen dort, bei „Für Eltern“ und in der Anleitung anpassen. Solange `[[…]]` darin steht, warnt `node build.js`, dann nicht pushen.
-
 ## Drei Reiter (Paul, 25.12.2026)
 
 - Sortiert nach der Frage, mit der jemand kommt: **Übungsblätter** („Ich kenne mein Thema“), **Klassenarbeit** („Ich habe ein Blatt oder schreibe bald eine Arbeit“), **Mein Bereich** („Was übe ich als Nächstes?“). Alles, was jemand einscannt oder markiert, landet in „Mein Bereich“.
@@ -305,18 +292,6 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - „Für Eltern“ steht unten auf jeder Seite und spricht Eltern mit „Sie“ an. `test/shared/bereiche.js` prüft Reiter, Platzhalter, Suche und Links.
 - **Anleitung (Paul, 26.12.2026):** erklärt Üben, Verstehen, Testen, Meine Übersicht, die Einstellungen und die Zeichen am Blatt. Wer Knöpfe umbenennt oder „Testen“ in weiteren Themen fertigstellt, passt sie mit an. Der Test meldet Knopfnamen, die es auf der Website nicht mehr gibt. **Aufbau (28.12.2026, Paul prüft noch):** Offen stehen nur die vier Schritte und die drei Reiter mit Bild (Paul, 28.12.2026) und „Was möchtest du gerade?“ (ein Satz, dazu der passende Knopf), alles Weitere ist zugeklappt. Auch jemand aus Klasse 5 soll sie verstehen. Neues kommt nur zugeklappt dazu.
 
-## Klassenarbeit: Arbeitsblatt einscannen (25.12.2026, Paul prüft noch)
-
-- Eigener Reiter, nicht in den einzelnen Themen: Ein Blatt mischt oft Themen, und wer es einscannt, kennt das Thema vielleicht nicht.
-- **Keine Fachfragen (Paul, 28.12.2026):** Wer ein Blatt einscannt, kennt die Fachwörter oft noch nicht. Die Seite entscheidet selbst, auch Unsicheres und alle Typen einer kombinierten Aufgabe sind angekreuzt. Die Übersicht zeigt jeden Typ einmal mit einer Beispielaufgabe, wegnehmen ist leichter als auswählen. Themen und einzelne Aufgaben sind zugeklappt, zu sehen ist nur die Anzahl und „Zum Üben übernehmen“: Niemand soll sich durchklicken müssen.
-- **Liste nach dem Übernehmen (Paul, 28.12.2026):** Zu sehen sind nur die Übungsblätter, jedes mit der Zahl seiner Aufgabentypen. Zugeklappt darunter: was auf den Blättern ist. **Alle erkannten Typen kommen auf die Blätter, auch Zusatztypen:** Kern und Zusatz ist Pauls Auswahl, was eine andere Lehrkraft aufs Blatt schreibt, ist für ihre Klasse Pflicht. Nur ein einzelner Rest einer Schwierigkeit steht als „Dazu als einzelnes Blatt“ da. `blaetter` in `scannen.js` verteilt gleichmäßig.
-- **Kombinierte Aufgaben im Text:** `auftraege` in `scannen.js` zerlegt „Berechne … und zeichne …“ in einzelne Aufträge. `KURZ` hilft bei kurzen Aufträgen wie „Berechne die Nullstelle“. Gemessen wird mit `test/daten/kombinierte-aufgaben.js`, auf Satz B nie abstimmen.
-- Ablauf: einscannen → Übersicht „Darum geht es auf deinem Blatt“ → weiter zu „Mein Bereich“, „Das übst du noch“ mit passenden Blättern. Es ist dieselbe Merkliste wie auf den Themenseiten. Themen ohne Merkliste nutzen schon den Namen, den sie später bekommen.
-- Die Website erkennt nur Text, auf dem Gerät und ohne Anfrage nach außen. Fotos direkt erkennen ist dort „in Arbeit“, weil dafür ein Server und ein KI-Anbieter nötig wären.
-- Private Fassung mit Fotoerkennung und Liste auf einer Seite: `docs/vorschau/mein-bereich/`, private Claude-Seite https://claude.ai/artifact/Mgju3VqNP4kuELaHmFNUXT (slug `a7833774-d613-47ad-9d8d-74dc3b8058da`, Fähigkeit `sample` mit Bildern), nie freigeben. Beim Veröffentlichen eines Themas dessen Kennung in `FERN` (`build.js`) ergänzen.
-- Neue Themen erscheinen von allein. Stichwörter in `worte.js` verbessern die Erkennung, Themen ohne Übungsblätter stehen in `FEHLT` (`scannen.js`) und werden dort gestrichen, sobald es sie gibt.
-- Ein gemeinsames Blatt aus mehreren Aufgabentypen gibt es nur bei #6, #8 und #9, sonst ein Blatt je Aufgabentyp.
-
 ## Skizzen zu Sachaufgaben (alle Themen, Paul 19.12.2026)
 
 - **Bei jeder neuen oder geänderten Sachaufgabe die Skizze gleich mitdenken.** Immer mit Skizze: Lage, Längen und Höhen in einer Figur (Brückenbogen, Zaun an einer Mauer, Rechteck mit unbekannter Seite, Steigung, Riesenrad, Wasserstand), dazu alle Aufgaben zu Dreiecken, Körpern und zur Lage im Raum. Keine Skizze: Kosten, Tarife, Prozente, reine Anzahlen. Dort helfen Tabelle, Graph oder Zeitstrahl mehr.
@@ -326,103 +301,6 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - Bei Höhe über Zeit (Wurf, Rakete) keine Flugbahn zeichnen, sondern den Graphen mit beschrifteter t-Achse: Sonst wird die Kurve mit dem Weg verwechselt.
 - Die Maße der Aufgabe müssen in der Wirklichkeit vorkommen können, die Skizze macht Unsinn sofort sichtbar.
 - Ort: direkt am Blatt über den **Stift zwischen „?“ und Auge** (nur bei Aufgaben mit Skizze, öffnet das große Fenster), in der Hilfe als „Skizze ansehen“ (`skizze` in `view`) und neben „Lösung in Schritten“, damit Aufgabe und Rechnung sichtbar bleiben; „Skizze vergrößern“ öffnet das große Fenster. Schrift im SVG so groß, dass sie bei 240 px Breite lesbar ist. Neue Skizzen mit dem Baustein `MTZ` bauen (`src/shared/skizze.js`: Maßpfeile, Punkte, Brückenbogen, Zaun), je Thema verbindet `skizzen.js` Aufgabe und Skizze. `test/shared/skizze.js` prüft, dass vor der Rechnung nur Zahlen aus dem Aufgabentext im Bild stehen und am Ende alle Ergebnisse. Welche Aufgaben noch eine Skizze brauchen, steht in `ROADMAP.md`.
-
-## Didaktische Regeln (Terme und Rechenregeln)
-
-Steckbrief: Claude-Dokument „mathe-tonak – Steckbrief Terme und Rechenregeln“ (https://claude.ai/artifact/Wb6ggJU26h4QAuSM1GArxT). Pauls Festlegungen vom 13.12.2026:
-
-- Typen T1 Brüche · T2 Zusammenfassen · T3 Klammern auflösen · T4 Klammer mal Klammer · T5 Ausklammern (wichtig) · T6/T7 binomische Formeln vorwärts/rückwärts · T8 Bruchterme (ab Experte mit Definitionsmenge) · T9 Potenzgesetze · T10 negative · T11 Wurzelgesetze · T12 gebrochene Exponenten · T13 Termwerte (Einsetzen). Kein „Nenner wurzelfrei machen“.
-- Bereiche: Gemischt, Terme (T2–T5), Binomische Formeln (T6, T7), Brüche (T1, T8), Potenzen und Wurzeln (T9–T12), Einsetzen (T13). Auf Bereichs-Blättern kommt die letzte Aufgabe aus einem anderen Bereich (Wiederholung).
-- Aufgabenart Rechnen / **Fehler finden** (Rechnung mit nummerierten Zeilen, genau eine falsch, danach folgerichtig weitergerechnet; Lösung: Zeile, Grund, richtige Rechnung) / Beides (2 Fehler-Aufgaben).
-- Anzahl 4 · 6 · 8 · 12 (Standard 4). **Teilaufgaben je Aufgabe 2 oder 4** (Paul, 13.12.2026; in der Blattnummer): bei „Gemischt“ sind 2 voreingestellt (viele verschiedene Typen zur Wiederholung, a) und b) nebeneinander in 80 mm), bei einem Bereich 4. Fehler finden hat immer zwei. Variablen x, y, z, a, b, c gemischt. Ohne Taschenrechner.
-- Kasten „So gehst du vor“ mit den Regeln des Bereichs ist eine Einstellung (nicht in der Blattnummer, nur im `localStorage`). Die Blattnummer enthält zusätzlich Blätter mit nur einem Typ für die Hilfe „Ganzes Arbeitsblatt“.
-- **Gemeinsamer Baustein (Paul, 13.12.2026):** Das Grundlagen-Training der anderen Themen kommt aus `MTT` (`MTT.grund(R, typ, d, {v:'x', noGap:true})`). Gleichungen nutzt T1–T7, T9, T11; Funktionen die binomischen Formeln (T6, Experte T7) und behält Steigung, Funktionswert, pq-Wurzel, Gleichung; Trigonometrie behält Bogenmaß, π und Klammern mit π. Eine Änderung am Baustein ändert also auch Blätter dieser Themen (Schnappschüsse!).
-
-## Didaktische Regeln (Lineare und quadratische Funktionen)
-
-Vollständiger Steckbrief (Aufgabentypen L1–L12, Q1–Q10, Stufen, Layout): Claude-Dokument „mathe-to – Steckbrief Lineare und quadratische Funktionen“ (https://claude.ai/artifact/AudaC35XrYRrYyhgCpGrfL). Pauls Festlegungen vom 11.12.2026:
-
-- Immer **f(x) = mx + n** (y-Achsenabschnitt **n**; seit 18.12.2026 nicht mehr „y = f(x) =“). Scheitelpunktform **f(x) = a(x − d)² + e**, S(d|e). Punkte P(2|5).
-- Senkrechte Geraden als **Normale** (m₁·m₂ = −1, Gegenstück zur Tangente), beim ersten Auftreten kurz erklärt; ab Experte.
-- Quadratische Ergänzung erst ab Standard. Nullstellen nur mit pq-Formel.
-- Graph zeichnen **mit Wertetabelle** und Tipp zum Taschenrechner-Modus **„Table“** (englisches Wort wie auf dem Rechner).
-- Schwerpunkt ist das **Rechnen**: Anwendungsaufgaben nur in Experte, höchstens 1–2 je Blatt, nicht auf jedem Blatt.
-- Dazu Steigung in Prozent (Straßen) und Steigungswinkel tan α = m (Brücke zur Trigonometrie).
-- **Layout (Paul, 12.12.2026):** Wertetabelle, Koordinatensystem und Rechenfeld immer genau **80 mm** breit; a) und b) gleich groß, x-Achsen auf einer Höhe (gemeinsamer y-Bereich je Zeile). Wertetabelle mit 11 mm hoher y-Zeile. Freier Platz geht **nach Bedarf** an die Aufgaben (`growers`/`grow` in `app.html`): „m und n angeben“ höchstens 25 mm, Koordinatensysteme bis ±4 (sonst ±5), bei viel Platz unter der Wertetabelle ein Feld „Nebenrechnung“. `balance` verteilt die Aufgaben so auf die Seiten, dass keine halb leer bleibt.
-- **Quadratisch:** Nullstellen und Schnittpunkte nur mit glatten Wurzeln, wenn ohne Taschenrechner gerechnet wird. Gemischt: halb linear, halb quadratisch. Kurze Aufgaben (Q1, Q2) stehen vorne; folgt darauf gleich eine Ableseaufgabe Q4, kommt Q4 zuerst, sonst bliebe die erste Seite halb leer.
-- **Reserve im Grundlagen-Training:** `sheet.mehr` enthält drei weitere Grundlagen-Aufgaben. `build()` druckt sie nur, wenn sonst eine Seite halb leer bliebe; sie gehören zum Blatt und werden mitgeprüft.
-- **Keine Termauswahl auf Übungsblättern (Paul, 15.12.2026):** „Welcher Term passt?“ bzw. „Welcher Term gehört zum Graphen von f?“ mit Antworten A, B, C kommt auf kein erzeugtes Blatt (Klasse 8 und 10). Die Formate (L18 „passt“, L17 „termwahl“) bleiben mit `nurScan: true` in `VARS` für das spätere Einscannen, nur `oneTask` mit fester Variante liefert sie. L17 Basis a) heißt stattdessen „Stelle die Funktionsgleichung auf.“ „Ordne jeder Gleichung ihre Gerade zu“ bleibt.
-- Einstellungen: Funktionsart (gemischt/linear/quadratisch), Schwerpunkt (alles/Zeichnen und Ablesen/Rechnen/Verstehen und Anwenden), Schwierigkeit, TR, Anzahl.
-- **Schwerpunkt „Verstehen und Anwenden“ (15.12.2026, Paul prüft noch):** nur linear, mit eigener Auswahl „Aufgabenart“. L13 Funktionswert und Stelle (auch Tabelle mit Lücken, Δy = m·Δx) · L14 Steigung (zwei Punkte, Graph, n und Punkt) · L15 Zeichnen ohne Wertetabelle · L16 Eigenschaften und Aussagen · L17 Sachaufgabe mit Teilaufgaben a)–d) (Term, Deutung von m und n, Wert, Zielgröße oder Runden, Vergleich bzw. Endzeit). Dazu „Graphen verstehen“: L18 Graphen und Gleichungen zuordnen · L19 Werte am Graphen ablesen · L20 Einfluss von m und n · L21 Lage zweier Geraden. Varianten je Typ stehen in `VARS`, die Situationen in `SACH` (`gen.js`).
-  - Gemischt: 4 Aufgaben ohne Sachaufgabe, ab 6 genau eine (zählt als vier). Die Sachtexte nennen immer zuerst den Anfangswert n, dann die Änderung m.
-  - Ohne Taschenrechner stehen nicht glatte Zwischenergebnisse beim Auf- und Abrunden mit ≈ und einer Nachkommastelle da; es werden nur Werte gezogen, die nicht nah an einer ganzen Zahl liegen.
-  - **Tabellen, Angebote, Fehler (15.12.2026, Paul prüft noch):** L22 Tabellen untersuchen (Gleichung aus der Tabelle, falschen Wert finden, mit Δx und Δy weiterrechnen) · L23 Angebote vergleichen (a)–d) zu zwei Angeboten, 8 Situationen in `ANG`; f ist Angebot A, g Angebot B; halbe Euro nur mit Taschenrechner; dazu Vergleich ohne Situation „Für welche x ist f(x) < g(x)?“) · L24 Fehler finden (nummerierte Zeilen, genau eine falsch, danach folgerichtig weiter). Sie kommen nur über ihre eigene Aufgabenart, **nicht in „Gemischt“**, sonst würden sich bestehende Blätter ändern.
-  - **Nummernbereich ab 969216:** Diese Nummern hatten vorher kein Blatt. Dort liegen 312 Einstellungen (13 Aufgabenarten: gemischt und L13–L24, damit sind alle belegt) mit je 98 Varianten (`NVAR`), alle älteren Nummern liefern dasselbe Blatt wie vorher. Deshalb kommen L13–L24 in „Alles“, „Zeichnen und Ablesen“ und „Rechnen“ nicht vor: Das würde bestehende Blätter ändern.
-  - Test: `test/themen/funktionen-l13-l17.js`, `funktionen-l18-l21.js` und `funktionen-l22-l24.js` lesen die Zahlen aus dem gedruckten Text und der Zeichnung und rechnen unabhängig vom Generator nach.
-
-## Didaktische Regeln (Lineare Funktionen, Klasse 8, #7)
-
-- Seit dem 22.12.2026 eigener Generator und eigene Seite in `src/themen/lineare-funktionen/`, unabhängig von Klasse 10 (#3). 25 Kerntypen `LF06` bis `LF74`, die Zahl ist die Nummer im Katalog. Alle 75 Stufen von Paul freigegeben. Sechs Bereiche: Was ist linear?, Mit der Gleichung rechnen, Zeichnen und ablesen, Gleichung aufstellen, Zwei Geraden, Sachaufgaben.
-- Nicht verwechseln: L1 bis L24 sind die Typen aus Klasse 10. Tabellen mit Lücken, „Fehler finden“ und die Sachaufgaben in vier Teilen gibt es nur noch dort, für Klasse 8 können sie später Zusatz werden.
-- **Neue Typen immer hinten an `types` anhängen**, ihre Stelle steckt in der Blattnummer. Immer f(x), kein Wechsel zu y, kein Taschenrechner.
-- Bilder stehen als `graph` in der Aufgabe (`vor`: `bild` = gegeben, `leer` = nur Achsen, `karo` = Achsen ohne Zahlen, die Einteilung ist Teil der Aufgabe), Wertetabellen als `tab`. `bilder.js` zeichnet beides. a) und b) haben denselben Ausschnitt (`gleichGross`). Jedes Zeichenfeld ist 80 mm breit wie das Rechenfeld, darunter steht „Rechnung“ (Paul, 23.12.2026: sonst ist unklar, wo gezeichnet und wo gerechnet wird).
-- Beginnt ein Bild erst rechts von x = 0, steht links nur eine Skala ohne Pfeil (`rand` in `koord.js`). Sonst sähe der Bildrand wie die y-Achse aus, und man läse dort ein falsches n ab.
-- LF18 Experte hat vier Hilfen vor der Lösung (`hilfen`), weil die Aufgabe schwer ist (Paul).
-- `test/themen/lineare-funktionen.js` liest nur Text, Tabelle und Bild und rechnet jede Zeile nach.
-
-## Didaktische Regeln (Lineare Gleichungssysteme, Klasse 8, #9)
-
-- **Einheitliches Lösungsbild (Paul, 23.12.2026)**, bei allen Verfahren und Sachaufgaben: beide Gleichungen untereinander, rechts mit Strich die Umformung (`| · 3`, `| I′ + II′`, `| I = II`, `| I in II`), Trennstrich, dann I′ und II′.
-- **Gleichungen eng zusammen** (Paul, 24.12.2026): = steht unter =, aber zwischen den Gliedern einer Gleichung ist nie eine Lücke wie in einer Tabelle. Nur im System selbst (I und II direkt untereinander) steht x unter x und y unter y.
-- **Ohne Namen, sobald nur noch eine Variable übrig ist** (Paul, 24.12.2026): I, II, I′ und II′ stehen nur vor Gleichungen des Systems. Nach dem Verrechnen, Gleichsetzen oder Einsetzen geht es ohne Namen weiter, auch bei 0 = 4. II″ und II‴ gibt es nicht mehr.
-- Aufbau: Die Generatoren schreiben Zeilen wie `II' $…$` und `---` (Kopf von `gen.js`), `loesung.js` und `loesung.css` richten sie aus. Blätter der Version 1 behalten ihren alten Lösungsweg.
-- **Drei Variablen (C5a, C5b, C5c):** Basis und Standard nennen den ersten Schritt („Beginne mit I + II und I − III.“), Experte nicht (Paul, 26.12.2026).
-- `test/themen/lgs.js` rechnet jede Umformung hinter dem Strich nach und prüft, dass Probe und Einsetzen untereinander stehen.
-
-## Didaktische Regeln (Ableitungen, Klasse 11/12)
-
-- Kennungen und Stufen wie im Katalog (`material/recherchen/ableitungen/`), Stufen der 19 Kernthemen von Paul freigegeben am 22.12.2026. Fünf Bereiche: Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel. Gebaut sind **Änderungsrate und Ableitung** (D03, D04, D12, D16, D41), die **Ableitungsregeln** (D35, D37, D38, D39, D56, D95), **Graphen von f und f′** (D24, D25, D26), **Tangenten** (D63, D65, D66) und **Produkt- und Kettenregel** (D48, D49, D51), also der ganze Kern. Paul prüft noch. Bereiche ohne Aufgabentypen zeigt die Seite nicht an.
-- **Neue Typen immer hinten an `types` in `gen.js` anhängen**, ihre Stelle steckt in der Blattnummer. „Gemischt“ erscheint, sobald es zwei Bereiche gibt.
-- Kein Taschenrechner, deshalb gibt es dafür keine Einstellung. Im Prüfbereich blendet `ohneTr` den Knopf aus.
-- D95 „Allgemeine Wurzeln ableiten“ (Paul, 23.12.2026): Basis ⁿ√x, Standard ⁿ√(xᵐ), Experte zwei Summanden mit Wurzel im Nenner.
-- Bei Wurzeln steht neben der Funktion und in der Aufgabe immer derselbe Bereich x > 0 (Paul, 23.12.2026). Ausnahme ist D56 Experte: Dort gilt f für x ≥ 0, weil es um die Stelle 0 geht. Bei Brüchen steht x ≠ 0 neben der Funktion.
-- D74 „Tangente nachweisen“ ist Zusatz und wird vor dem Bauen mit Paul neu überlegt.
-- **Bilder** (`bilder.js`, `MTB`): Bei D03 gehört das Bild zur Aufgabe und steht auf dem Blatt, bei D04, D12 und D56 Experte nur in der Hilfe. Sekante (D04) und Tangente (D12) erscheinen erst mit der Lösung. D24 und D25 haben das Bild ebenfalls auf dem Blatt: bei D24 oben f, darunter ein leeres Koordinatensystem für f′ mit gleicher x-Achse, alle gefragten Stellen liegen im Bild. Bei D26 steht der Graph von f′ in der Hilfe, die Bereiche werden erst mit der Lösung markiert. Bei D63 und D65 erscheinen die Tangenten erst mit der Lösung, D66 und die Produkt- und Kettenregel haben kein Bild.
-- **Rechenkette (Paul, 23.12.2026):** Sobald Zahlen eingesetzt sind, wird die linke Seite nicht wiederholt. m = … oder f′(2) = … steht nur in der ersten Zeile, danach beginnt jede Zeile mit = (`kette` in `gen.js`), und die Seite setzt = unter =. Umformungen von f′(x) behalten ihre linke Seite.
-- D63: Vorne steht y = f(2) = … und m = f′(2) = …, damit klar ist, was in t(x) = mx + n eingesetzt wird (Paul, 23.12.2026).
-- D48: Bei einem Produkt darf Ausmultiplizieren die Produktregel nicht ersparen (Paul, 23.12.2026). Deshalb enthält es sin(x), cos(x) oder eine Klammer mit Exponent ab 4.
-- D24: Kasten = Vorgehen, Tipp = Einstieg passend zur Stufe, Achtung = typischer Fehler, nie dreimal dasselbe (Paul, 23.12.2026). Tipps je Stufe stehen als Liste in `types`, gelesen mit `MT.tipp`.
-- `test/themen/ableitungen.js` liest nur den gedruckten Text und die Zeichnung und leitet zahlenmäßig ab.
-
-## Didaktische Regeln (Trigonometrische Funktionen)
-
-Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claude-Dokument „mathe-to – Steckbrief Trigonometrische Funktionen“ (https://claude.ai/artifact/ALhk5Bb6joCjcFzr5U6zuP). Pauls Festlegungen vom 12.12.2026:
-
-- Typen: S1 Ablesen, S2 Zeichnen, S3 sin(x) = c (ab Standard auch sin(2x) = c), S4 a·sin(x) + d = c, S5 Modellieren (in jeder Stufe). **Standard = Testniveau.**
-- **Parameter je Stufe (Paul, 14.12.2026)** beim Ablesen und Zeichnen: Basis genau zwei von a, b, d (kein c); Standard zwei oder drei, c und d nie zusammen; Experte alle vier. b immer als Bruch `b = 2π/p` bzw. `p = 2π/b`, nie mit „:“.
-- Immer **f(x) = a·sin(b·(x + c)) + d** mit b > 0, Startpunkt x₀ = −c (steigend durch die Mittellinie), beim Ablesen möglichst nah an 0. Zeichnen mit fünf markanten Punkten (p/4), **ohne** Wertetabelle.
-- Gleichungen: x₁ = sin⁻¹(…), x₂ = π − x₁, dann + k·2π. Vielfache von π exakt, sonst 2 Nachkommastellen. √2 und √3 kommen nicht vor.
-- **Faire Rundung:** Es werden nur c-Werte gezogen, bei denen Weiterrechnen mit dem gerundeten x₁ dasselbe Ergebnis gibt.
-- **Antwortsatz nur beim Modellieren und ganz kurz**, auch in der Lösung.
-- **Taschenrechner immer erlaubt** (Paul, 12.12.2026), keine Einstellung dafür. Auf dem Blatt steht „Taschenrechner (auf RAD stellen)“.
-- Ablesen und Zeichnen: rechts neben dem Koordinatensystem eine **schlichte Tabelle** für d, a, p, b … (oben und unten bündig, dünne graue Linien, ohne Kopfzeile und ohne Farbe), die Gleichung in einem eigenen Kasten. Keine frei stehenden Lücken.
-- Nach Änderungen an den Zahlenbereichen das lokale Prüfskript in `material/trig-funktionen/` ausführen (Erklärung steht dort).
-
-## Didaktische Regeln (Trigonometrie, Klasse 10, #4)
-
-- 19 Typen, alle Stufen von Paul freigegeben am 24.12.2026, davon 17 Kern. C04 und D03 sind seit dem 26.12.2026 Zusatz (Paul) und stehen nicht in „Meine Übersicht“: A01, A02, A03, A06 (Sinus, Kosinus, Tangens), B01, B02, B03, B04, B06 (Rechtwinklige Dreiecke), C01 bis C04 (Sinussatz), D01 bis D05 (Kosinussatz und Lösungsweg) und D07. Die Bereiche Flächeninhalt sowie Messen und Anwenden stehen schon in `blocks`, haben aber noch keine Typen und erscheinen deshalb nicht.
-- **Neue Typen immer hinten an `types` anhängen, `blocks` nie ändern.** Beides steckt in der Blattnummer.
-- Keine Einstellung zum Taschenrechner. `mitTr` entscheidet je Typ und Stufe, auf dem Blatt steht dann „Taschenrechner (auf DEG stellen)“.
-- Ergebnisse genau oder auf zwei Nachkommastellen, mit Einheit. Gerechnet wird mit ungerundeten Werten. Es werden nur Zahlen gezogen, bei denen Weiterrechnen mit gerundeten Werten dasselbe Ergebnis gibt.
-- Kosinussatz: In der Rechnung stehen die Längen ohne Einheit („Alle Längen stehen in cm.“), das Ergebnis mit Einheit.
-- Basis B01 und B02: a) glatt mit 30°, b) mit einem anderen Winkel. B03 Basis a) mit 45°.
-- Keine Geometriesoftware. Bei A03 Standard stehen zwei fertige Dreiecke auf dem Blatt.
-- In Experte haben A03, B01 und B02 keine Skizze auf dem Blatt, nur in der Hilfe. Skizzen vor der Lösung taugen nie zum Nachmessen.
-- C02, C03 und D05 sind immer eindeutig. Mehrere Lösungen gibt es nur bei C04 (kein, ein oder zwei Dreiecke). Dort lässt die Skizze die dritte Ecke offen und zeigt erst am Ende beide Lagen.
-- D04 „Lösungsweg auswählen“: Der passende Satz steht erst in der Lösung, auch Kasten und Tipp nennen ihn nicht.
-- **D07 „Seite oder Winkel berechnen“ (Paul, 24.12.2026):** Aufgabe, Überschrift, Kasten, Tipp und Skizze verraten nie, welcher Satz passt. Die Lösung beginnt mit der Entscheidung und ihrem Grund. a) und b) wechseln zwischen Sinussatz und Kosinussatz. Skizze auf dem Blatt nur in Basis.
-- Eigener Knopf **„Sinussatz oder Kosinussatz?“** für D04 und D07 (`GRUPPE` in `gen.js`). Er ist kein Eintrag in `blocks`, sondern hat die feste Nummer 99, weitere Gruppen zählen von dort abwärts. D07 kommt auch in „Gemischt“ vor, aber nicht im Bereich „Kosinussatz und Lösungsweg“, weil dessen Überschrift den Satz verraten würde.
-- `test/themen/trigonometrie.js` liest nur den gedruckten Text und die Skizze und rechnet unabhängig vom Generator nach.
 
 ## Design der Blätter
 
@@ -438,48 +316,23 @@ Vollständiger Steckbrief (Aufgabentypen S1–S5, Stufen, Zahlenbereiche): Claud
 - Schrift auf dem Blatt: KaTeX_Main (Computer-Modern-Optik wie LaTeX).
 - Koordinatensysteme (`MTK`): π-Achse als π/2, π, 3π/2, 2π (π steht **im Zähler**, ebenso in allen Aufgaben und Lösungen). Bei 1 Einheit = 5 mm keine „0“ am Ursprung (zu eng), ab 1 cm schon.
 
-## LaTeX-Vorgaben (Ordner `latex/`)
-
-- Immer **vollständige, direkt kompilierbare** Dokumente liefern (mit Präambel).
-- `top=20mm` mindestens. Kein `tabularx`, kein `colortbl`/`\rowcolor` (Fehler in Pauls Installation), nur einfache `tabular`.
-- Dezimalkomma mit `icomma`, ohne geschweifte Klammern (`1,5`). Negative Basen in Klammern: `(-3)^2`.
-- Lösungsblätter im gleichen Layout wie das Aufgabenblatt, Lösungen in die Rechenfelder, schülernah formuliert.
-- Zeitangaben im Format `4'`.
-
 ## Offene Aufgaben
 
 Die vollständige, nach Bereichen sortierte Liste steht in **`ROADMAP.md`** (Themen, Design, Technik, Funktionen für Schüler und Lehrkräfte, Umfrage Oberstufe, Datenschutz). Erledigtes dort abhaken, Neues dort eintragen.
 
-Vorgehen je neuem Thema, immer nur eines (Paul, 22.12.2026): Recherche mit ChatGPT → prüfen und übernehmen → Paul legt Kern und Stufen fest → Generatoren für den Kern mit Test und Seite → Claude prüft selbst (siehe Prüfbereich) → Zusatz. Eigene Arbeitsblätter legt Paul in `material/<slug>/`.
+Vorgehen je neuem Thema (Paul, 29.12.2026): Recherchen dürfen parallel laufen, gebaut wird immer nur ein Thema. Recherche mit ChatGPT → Claude prüft und übernimmt → Claude schlägt den Kern vor, Paul bestätigt ihn → Claude baut das ganze Thema mit Übersicht, Verstehen und Testen und prüft es → Paul sieht es am Handy an und sagt „veröffentlichen“. Zusatz und Sequenzen erst, wenn die Testklasse zeigt, was fehlt. Einzelheiten in `regeln/neues-thema.md`. Eigene Arbeitsblätter legt Paul in `material/<slug>/`.
 
 ## Recherchen, Kataloge und Sequenzen (22.12.2026)
 
 - Alles liegt in `material/recherchen/`, auf Pauls Rechner und in einem privaten Repository, **nicht in diesem**. Zuerst dort `README.md` lesen: Ablauf, Befehle, Dateien. Inhalte nicht in dieses Repository kopieren.
 - „Übernimm die neue Recherche“: Datei in `eingang/` mit `werkzeuge/uebernehmen.mjs` prüfen, Aufgaben und Lösungen fachlich nachrechnen, dann mit `--schreiben` übernehmen. Danach immer mit `werkzeuge/sichern.mjs` sichern, ohne Nachfrage (Paul, 23.12.2026). Das Ziel ist ein eigenes privates Repository, die Regel zum Pushen gilt nur für die Website.
-- **Vor dem Bauen eines Generators** den Eintrag in `<thema>/katalog.json` lesen: Stufenmerkmale, Fehler, Tipp, Skizze, Antwortformat. Ohne Pauls Freigabe der Stufen nicht bauen. Danach den Generatorstand mit `entscheiden.mjs` eintragen.
-- Kennungen wie `quadratisch-F09` nie ändern. Freigaben setzt nur Paul.
+- **Vor dem Bauen eines Generators** den Eintrag in `<thema>/katalog.json` lesen: Stufenmerkmale, Fehler, Tipp, Skizze, Antwortformat. **Die Stufen prüft Claude selbst, Paul muss sie nicht mehr freigeben (Paul, 29.12.2026).** Nur bei echten Zweifeln fragen, höchstens drei Fragen je Thema, gesammelt. Danach den Generatorstand mit `entscheiden.mjs` eintragen.
+- Kennungen wie `quadratisch-F09` nie ändern. Den Kern bestätigt Paul, bevor gebaut wird. Freigaben der Stufen trägt Claude nach der eigenen Prüfung ein.
 - **Sequenzen:** Der Katalog enthält je Lernziel Voraussetzungen, Reihenfolge, Phase und Zeitbedarf. Daraus entstehen Unterrichtssequenzen (`<thema>/sequenzen/`), die das Werkzeug gegen den Katalog prüft. Muster ist Quadratische Funktionen, Klasse 9 (Entwurf, Paul prüft noch).
 
-## Prüfbereich (Paul, 21.12.2026)
+## Prüfseite aktuell halten
 
-Hier sieht Paul alle Aufgabentypen didaktisch durch, auch am Handy. Nur für Paul, nicht für Schüler, nicht auf GitHub Pages.
-
-- **Private Claude-Seite „Aufgaben prüfen“:** https://claude.ai/artifact/AALFKwJizkhtveuFNJzn17 (slug `4a2fcda2-7735-4a73-8502-756fcb6322f2`). Nie freigeben oder öffentlich machen, außer Paul will es. Bisher Quadratische Funktionen (Klasse 9), Exponentialfunktionen, Lineare Gleichungssysteme (Klasse 8), Ableitungen, Lineare Funktionen (Klasse 8) und Trigonometrie, oben unter „Thema“ wählbar. Direktlinks: `#a02` für das erste Thema, sonst mit Thema davor (`#exponential-a02`).
-- **Bewertungen lesen:** Datenbank der Seite, Sammlung `bewertungen` (`db_query` mit `urteil` = `ueber`, alle Notizen mit `db_list`, auch Notizen ohne Urteil abarbeiten). Schlüssel `<slug>_<typ>_<Stufe 0–2>`, Notizen für alle Stufen unter `<slug>_<typ>_alle`, Felder `urteil` (`gut`, `ueber` oder leer), `notiz`, `spur`, `beispiel` (`zufall`, `tr` für `MT.oneTask`). Notizen nicht ins Repository kopieren, es ist öffentlich.
-- **„Noch offen“ und „Schon bewertet“ (Paul, 22.12.2026):** „Noch offen“ zeigt nur Stufen, zu denen es weder Urteil noch Notiz gibt. Alles andere steht unter „Schon bewertet“, dort führt „Geänderte noch einmal ansehen“ durch geänderte Stufen und solche mit Notiz ohne Urteil. Paul will zuerst alles einmal sehen, geänderte Aufgaben dürfen sich nie dazwischenschieben. Ist ein Thema durch, geht es ohne Filter im nächsten weiter.
-- **Paul bewertet wenig (Paul, 26.12.2026, geht allem anderen in diesem Abschnitt vor):** Paul möchte am Aufbau der App arbeiten, nicht Aufgaben bewerten. Claude prüft neue und geänderte Aufgaben selbst: nach den Regeln dieser Datei, mit Beispielen aus allen Stufen, im Browser und mit den Tests. Nie bitten, ein Thema oder geänderte Stufen durchzusehen. Ein Thema gilt ohne Pauls Durchsicht als fertig.
-- **„Entscheiden“:** Der erste Bereich, voreingestellt. Hier steht nur, was allein Paul entscheiden kann (Kern oder Zusatz, zwei gleich gute Wege), höchstens drei Fragen je Thema in `src/vorschau/pruefen/vorpruefung.js`. Leer ist der Normalfall. Beantwortetes löschen, nie Pauls Notizen dorthin kopieren. `test/shared/vorpruefung.js` prüft Typ, Stufe und Anzahl.
-- „Zuerst prüfen“, „Noch offen“ und „Schon bewertet“ gibt es weiter, aber nur, wenn Paul von sich aus hineinsieht. `zuerst` im Anschluss nennt je Thema fünf verschiedene Typen.
-- **Geltung einer Notiz:** Feld `geltung`: `aufgabe` (oder leer) = nur diese Aufgabe, `thema` = auf ähnliche Aufgaben im Thema übertragen, `alle` = auf alle Themen übertragen und als Regel in dieser Datei festhalten, damit sie auch für neue Themen gilt.
-- **Bedienung (Paul, 22.12.2026):** „Passt“ speichert und springt zur nächsten offenen oder geänderten Stufe desselben Typs, danach zur nächsten Aufgabe desselben Bereichs. „Ändern“ öffnet die Notiz, dann „Speichern und weiter“. Bestätigt Paul eine geänderte Aufgabe mit „Passt“, wandert die alte Notiz von `notiz` nach `erledigt`.
-- Typen mit `aus: true` (bisher A07) sind auf der Themenseite und hier nicht mehr wählbar, ihre Blattnummern gelten weiter.
-- **„Arbeite die Liste ab“:** 1. Alle Bewertungen mit `db_list` lesen. Offen sind Notizen und das Urteil `ueber`. Erledigt ist eine Notiz, wenn die Aufgabe im Generator schon dazu passt: zuerst mit `oneTask` nachsehen. 2. Jede offene Notiz umsetzen, auch bei Urteil „gut“, und zwar in Generator, Kasten, Tipps, „Verstehen“ und Eintippen. Danach nach `geltung` auf die übrigen Aufgaben übertragen und Paul nennen, welche sich dadurch geändert haben, besonders solche mit „Passt“. Blätter der Version 1 bleiben gleich. 3. Tests ergänzen, testen, bauen, im Browser prüfen, committen, Seite neu hochladen, nicht pushen. 4. Paul je Notiz kurz sagen, was sich geändert hat, mit Link. Was unklar ist, am Ende gesammelt fragen, nicht zwischendurch.
-- **Nächsten Schritt von sich aus nennen (Paul, 23.12.2026):** Nach jedem Abarbeiten der Liste prüfen, ob im Thema alle Kernaufgaben angesehen sind und keine Notiz mehr offen ist. Dann als Nächstes anbieten, was dem Thema noch fehlt: Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen.
-- **Nach dem Überarbeiten** das Urteil nicht selbst ändern: Der Fingerabdruck (`spur`) aus Beispielen, Kasten und Tipp passt nicht mehr, und die Seite zeigt „seitdem geändert“. Paul muss nicht noch einmal nachsehen. Änderungen nur an der Zeichnung erkennt der Fingerabdruck nicht.
-- **Immer aktuell halten (Paul, 22.12.2026):** Jeder Chat lädt die Seite von sich aus neu hoch, sobald er etwas geändert und committet hat, das dort zu sehen ist: Generator, Kasten, Tipps, Zeichnungen oder Skizzen eines angeschlossenen Themas, die gemeinsamen Bausteine oder der Prüfbereich selbst. Paul muss nicht danach fragen. Vorher bauen und testen. Liegen offene Änderungen eines anderen Chats an diesen Dateien im Ordner, nicht hochladen, sondern Paul Bescheid geben. `base_version` immer frisch mit `get_artifact` holen. Wer nicht hochladen kann (zum Beispiel Codex), sagt es Paul und trägt es in `ROADMAP.md` ein, der nächste Chat holt es nach. Ein neues Thema wird angeschlossen, sobald seine Generatoren fertig sind.
-- **Neu hochladen:** `node build.js`, dann `docs/vorschau/pruefen/index.html` mit `publish_files` auf denselben slug. Die Bewertungen bleiben. Deshalb Typ-Kennungen nie umbenennen.
-- **Lokal ansehen:** `/vorschau/pruefen/`, dort bleiben Bewertungen nur im Browser.
-- **Neues Thema:** Anschluss nach dem Muster `quadratische-funktionen.js` schreiben und in `index.html` einbinden. Zeichnungen kommen über `/*@auszug …*/` (siehe `build.js`) direkt aus der `app.html` des Themas. `zuerst` mit fünf Typ-Kennungen angeben. `kern` ist freiwillig, ohne das Feld fehlt die Auswahl „Kern oder Zusatz“. `stufen` angeben, wenn ein Typ nicht alle drei Stufen hat (F13 nur Experte).
+Wer Generator, Kasten, Tipps, Zeichnungen oder Skizzen eines Themas ändert, lädt danach die private Seite „Aufgaben prüfen“ neu hoch. Wie das geht und wie Pauls Notizen abgearbeitet werden („Arbeite die Liste ab“), steht in `regeln/pruefbereich.md`.
 
 ## Gemeinsame Dateien
 

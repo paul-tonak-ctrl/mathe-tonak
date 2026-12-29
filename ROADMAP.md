@@ -34,10 +34,10 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Ableitungen: neuer Kerntyp D95 „Allgemeine Wurzeln ableiten“ in drei Stufen, Stufen von Paul freigegeben (23.12.2026)
 - [x] pq-Formel als Grundfertigkeit verlinkt, bei Extrempunkten, Monotonie und Wendepunkten (24.12.2026)
 - [~] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): neun Kerntypen in den Bereichen Extrempunkte und Monotonie (C01 bis C04) und Wendepunkte und Krümmung (D01 bis D05) gebaut (24.12.2026), online seit 28.12.2026
-  - [ ] Im Browser prüfen: Blatt, Lösung, Hilfe, Bilder, 390 px, PDF, Konsole
+  - [x] Testen gebaut, Seite auf die gemeinsame Themenseite umgestellt und im Browser geprüft (29.12.2026)
   - [ ] Sachtexte von D04 im Web vergleichen, bevor Schüler das Thema nutzen
-  - [ ] Übrige Bereiche des Katalogs: **(P)** Kern und Stufen festlegen, dann bauen. Ihre Plätze in der Blattnummer sind frei gehalten
-  - [ ] Danach Meine Übersicht, Merkliste, Verstehen, Eintippen und Testen
+  - [ ] Übrige Bereiche des Katalogs, erst wenn die Testklasse sie braucht. Ihre Plätze in der Blattnummer sind frei gehalten
+  - [ ] „Am Bildschirm üben“ fehlt noch, wie bei allen Themen mit der gemeinsamen Seite
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
 - [x] Exponentialfunktionen: B09, A09, B02, B03, B04 mit echten Zeiten statt „Schritten“, Kästen zu E01, C06, C08 und B09 konkreter, Basiswechsel im Fenster „Logarithmus“ erklärt (23.12.2026)
 - [x] Exponentialfunktionen Experte: Bei B02, B03 und B04 zählt x Zeitabschnitte von mehreren Jahren. Das bleibt so (Paul, 23.12.2026)
@@ -214,8 +214,9 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Probelauf mit zehn KI-Schülern aus Klasse 7 bis 12, Hinweise eingearbeitet: „Erklärung ansehen“ bei „Hatten wir noch nicht“, fünf neue Erklärungen unter „Verstehen“ (#8), „Schon jetzt üben“ bei Kacheln in Arbeit, Kasten je Teilaufgabe, halb ausgefüllte Aufgaben im Test, Winkel an der richtigen Ecke (#4), Tastatur (26.12.2026). **(P)** Ausprobieren
 - [ ] Wünsche aus diesem Probelauf, noch nicht entschieden: Prozentrechnung (Klasse 7) zuerst bauen, Extremwertaufgaben, Funktionenscharen und Steckbriefaufgaben (Oberstufe), schwierigere Experte-Aufgaben im Test von #8. **(P)** Reihenfolge festlegen
 - [x] Prüfseite „Aufgaben prüfen“ neu hochgeladen (26.12.2026, abends mit allen eingearbeiteten Notizen)
-- [ ] Vollständige Funktionsuntersuchung als eigener Aufgabentyp (#11), Wunsch aus dem Probelauf. **(P)** Stufen festlegen
-- [ ] „Testen“ bei #2, #3, #4, #5, #6, #7, #10 und #11 bauen (steht als „in Arbeit“ auf den Seiten)
+- [ ] Vollständige Funktionsuntersuchung als eigener Aufgabentyp (#11), Wunsch aus dem Probelauf
+- [ ] „Testen“ bei #2, #3, #4, #5, #6, #7 und #10 bauen (steht als „in Arbeit“ auf den Seiten). Der Baustein `shared/antworten.js` ist fertig, Muster ist #11
+- [x] Neuer Ablauf für Themen (Paul, 29.12.2026): `/neues-thema`, gemeinsame Themenseite, Testen gleich dabei, Schreibregeln als Test, Stufen prüft Claude selbst
 - [x] Nach dem Einscannen eine Übersicht mit Beispielaufgaben statt Fachfragen zu jeder Aufgabe (28.12.2026)
 - [x] Kombinierte Aufgaben im Text erkennen, Listen nach dem Einscannen zugeklappt (28.12.2026)
 - [x] Gemeinsame Übungsblätter auch mit Zusatztypen (#6, #8, #9, 28.12.2026)
