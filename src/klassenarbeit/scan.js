@@ -12,7 +12,7 @@ const sag = s => { $('mScan').textContent = s; };
 /* ---- Schritt 1: Klasse und Weg ---- */
 function oben() {
   seg('sK', KL.map(k => k.titel), () => ki, i => { ki = i; try { localStorage.setItem('mathe-tonak-klasse', KL[i].k); } catch (e) {} oben(); });
-  seg('sW', [KI ? 'Foto' : 'Foto (in Arbeit)', 'Text vom Blatt', 'Aus der Liste wählen'], () => weg, i => { weg = i; sag(''); oben(); });
+  seg('sW', [KI ? 'Foto' : 'Foto (in Arbeit)', 'Text einfügen', 'Themen auswählen'], () => weg, i => { weg = i; sag(''); oben(); });
   ['wFoto', 'wText', 'wListe'].forEach((w, i) => { $(w).hidden = i !== weg; });
   $('fAn').hidden = !KI; $('fAus').hidden = KI;
   if (weg === 2) auswahl($('wListe'), i => gewaehlt().has(i), (i, an) => { selbst(i, an); });
@@ -31,7 +31,7 @@ function lies() {
   ergebnis(l);
 }
 
-/* ---- Liste aller Aufgabentypen: für den Weg „Aus der Liste wählen“ und zum Verbessern ---- */
+/* ---- Liste aller Aufgabentypen: für den Weg „Themen auswählen“ und zum Verbessern ---- */
 function auswahl(box, an, setze) {
   const k = +String(klasse()).split('-').pop(), S = String(klasse());
   box.innerHTML = '<input type="search" placeholder="Suchen, z. B. Parabel" aria-label="Aufgabentyp suchen"><div></div>';
@@ -155,9 +155,9 @@ $('bFoto').onclick = async () => {
   try {
     if (LOKAL) { fertig(await openrouter(MTX.auftrag(V, klasse()), await Promise.all(F.map(ausschnitt)), ab.signal)); return; }
     const s = window.claude && claude.use ? await claude.use('sample') : null; if (!s) { sag('Die Fotoerkennung ist hier nicht verfügbar. Öffne die Seite auf claude.ai und melde dich an.'); return; }
-    const g = await s.limits(); if (!g || !g.images) { sag('Bilder sind hier gerade nicht möglich. Nutze „Text vom Blatt“.'); return; }
+    const g = await s.limits(); if (!g || !g.images) { sag('Bilder sind hier gerade nicht möglich. Nutze „Text einfügen“.'); return; }
     fertig(await s.json(MTX.auftrag(V, klasse()), { images: await Promise.all(F.map(ausschnitt)), signal: ab.signal }));
-  } catch (e) { sag(ab.signal.aborted ? FEHLER.cancelled : e && e.text || FEHLER[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal oder nutze „Text vom Blatt“.'); }
+  } catch (e) { sag(ab.signal.aborted ? FEHLER.cancelled : e && e.text || FEHLER[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal oder nutze „Text einfügen“.'); }
   finally { ab = null; $('bFoto').disabled = false; $('bStopp').hidden = true; }
 };
 oben();

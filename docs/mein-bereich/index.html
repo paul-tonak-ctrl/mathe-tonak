@@ -158,8 +158,14 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
 .neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
 /* Termin der Klassenarbeit */
-.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
-.tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}
+.kal,.kal+.row{max-width:520px;margin:14px auto 0}.kal-k{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.kal-k b{font-size:21px}
+.kal-p{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer}
+.kal-w,.kal-t{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:center}.kal-w{color:var(--mut);font-size:14px;margin-bottom:4px}
+.kal-t{min-height:256px;align-content:start}.kal-t button{width:100%;max-width:56px;height:48px;padding:0;border:0;border-radius:10px;background:none;font-size:18px;font-variant-numeric:tabular-nums;cursor:pointer}
+.kal button:hover:not(:disabled){background:var(--ak2)}.kal button:focus-visible{outline:3px solid var(--ak);outline-offset:1px}.kal button:disabled{opacity:.35;cursor:default}
+.kal-t .heute{font-weight:700;color:light-dark(var(--ak),#a9c9f2)}.kal-t button[aria-current],.kal-t button[aria-current]:hover{background:var(--ak)!important;color:#fff;font-weight:700}
+@media(min-width:760px){.kal-t{min-height:296px}.kal-t button{max-width:64px;height:56px}}
 .tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 .pl{margin:12px 0 8px}.plan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;margin:4px 0 8px}.plan dt,.plan dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}.plan dt{font-weight:600}.plan ul{list-style:none;margin:0;padding:0}.plan li+li{margin-top:4px}
 .schmal #probe{margin-top:20px;border-color:var(--line);padding:18px}
@@ -597,6 +603,8 @@ function tage(datum, heute) {
   return new Date(z || 0).toISOString().slice(0, 10) === datum && n >= 0 && n <= WEIT ? n : null;
 }
 const iso = tag => new Date(tag * 864e5).toISOString().slice(0, 10);
+/* Der Monat, in dem ein Tag liegt: erster Tag, Anzahl der Tage, Spalte des ersten (Montag = 0) */
+const monat = tag => { const d = new Date(tag * 864e5), z = m => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1) / 864e5, erster = z(0); return { erster, anzahl: z(1) - erster, spalte: (erster + 3) % 7, name: d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' }) }; };
 const noch = n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `Noch ${n} Tage`;
 const lang = datum => new Date(datum + 'T00:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const satz = n => n === 0 ? 'Heute schreibst du deine Klassenarbeit. Viel Erfolg!' : n === 1 ? 'Morgen schreibst du deine Klassenarbeit.' : `Noch ${n} Tage bis zur Klassenarbeit`;
@@ -629,7 +637,7 @@ function plan(L, r, heute) {
   for (let k = 1; k < r.n; k++) { const ueb = r.n - 1 - k; T.push({ tag: heute + k, l: ueb ? Q.splice(0, Math.min(MAX, Math.max(MIN, Math.ceil(Q.length / ueb)))) : [] }); }
   return { soll, fertig: Math.min(soll, da.length), dran, tage: T, rest: Q.length };
 }
-return { KEY, WEIT, MIN, MAX, tage, iso, noch, lang, satz, hole, setze, loesche, stoff, geuebt, auswahl, plan };
+return { KEY, WEIT, MIN, MAX, tage, iso, monat, noch, lang, satz, hole, setze, loesche, stoff, geuebt, auswahl, plan };
 })();
 if (typeof module !== 'undefined') module.exports = MTKA;
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
@@ -1147,7 +1155,7 @@ function zeigListe() {
   const ueben = A.map(a => ({ ...a, l: a.l.filter(x => x.w === 0) })).filter(a => a.l.length), kann = A.flatMap(a => a.l.filter(x => x.w === 1)), nie = A.flatMap(a => a.l.filter(x => x.w === 2)).length, n = ueben.reduce((s, a) => s + a.l.length, 0);
   let h = neu ? `<p class="neuda" role="status">${neu === 1 ? 'Ein Aufgabentyp ist' : neu + ' Aufgabentypen sind'} dazugekommen.</p>` : '';
   const viele = ueben.length > 1;
-  if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="../klassenarbeit/">Scanne ein Arbeitsblatt ein</a>' : 'Scanne ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;
+  if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="../klassenarbeit/">Füge ein Arbeitsblatt ein</a>' : 'Füge ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;
   else h += `<p class="kl">${n === 1 ? 'Ein Aufgabentyp' : n + ' Aufgabentypen'} aus ${ueben.length === 1 ? 'einem Thema' : ueben.length + ' Themen'}. ${viele ? 'Tippe auf ein Thema.' : ''}</p>`;
   if ($('nListe')) $('nListe').textContent = n || 'leer';
   ueben.forEach(({ th, l }) => {

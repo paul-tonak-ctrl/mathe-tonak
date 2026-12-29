@@ -159,8 +159,14 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
 .neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
 /* Termin der Klassenarbeit */
-.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
-.tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}
+.kal,.kal+.row{max-width:520px;margin:14px auto 0}.kal-k{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.kal-k b{font-size:21px}
+.kal-p{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer}
+.kal-w,.kal-t{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:center}.kal-w{color:var(--mut);font-size:14px;margin-bottom:4px}
+.kal-t{min-height:256px;align-content:start}.kal-t button{width:100%;max-width:56px;height:48px;padding:0;border:0;border-radius:10px;background:none;font-size:18px;font-variant-numeric:tabular-nums;cursor:pointer}
+.kal button:hover:not(:disabled){background:var(--ak2)}.kal button:focus-visible{outline:3px solid var(--ak);outline-offset:1px}.kal button:disabled{opacity:.35;cursor:default}
+.kal-t .heute{font-weight:700;color:light-dark(var(--ak),#a9c9f2)}.kal-t button[aria-current],.kal-t button[aria-current]:hover{background:var(--ak)!important;color:#fff;font-weight:700}
+@media(min-width:760px){.kal-t{min-height:296px}.kal-t button{max-width:64px;height:56px}}
 .tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 .pl{margin:12px 0 8px}.plan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;margin:4px 0 8px}.plan dt,.plan dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}.plan dt{font-weight:600}.plan ul{list-style:none;margin:0;padding:0}.plan li+li{margin-top:4px}
 .schmal #probe{margin-top:20px;border-color:var(--line);padding:18px}
@@ -202,15 +208,16 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 
 <main class="mb schmal">
   <h1>Klassenarbeit</h1>
-  <p class="lead">Du hast ein Blatt aus dem Unterricht oder eine Themenliste für die Klassenarbeit? Hier siehst du, welche Aufgabentypen darin vorkommen, und bekommst passende Übungsblätter mit Lösung.</p>
+  <p class="lead">Trage ein, wann du schreibst und was drankommt. Dann bekommst du einen Lernplan und passende Übungsblätter mit Lösung. Übungsblätter gibt es auch ohne Termin.</p>
 
   <section class="kt" aria-labelledby="hTermin"><h2 id="hTermin">Wann schreibst du?</h2><div id="terminA"></div></section>
 
   <section class="kt" aria-labelledby="hScan">
-    <h2 id="hScan">Arbeitsblatt einscannen</h2>
+    <h2 id="hScan">Was kommt dran?</h2>
+    <p>Nimm dein Arbeitsblatt oder die Themenliste aus dem Unterricht. Du kannst die Themen auch selbst auswählen.</p>
     <h3 class="lbl" id="lK">Klasse</h3>
     <div class="seg" id="sK" role="group" aria-labelledby="lK"></div>
-    <h3 class="lbl" id="lW">Wie möchtest du anfangen?</h3>
+    <h3 class="lbl" id="lW">Wie möchtest du die Themen angeben?</h3>
     <div class="seg" id="sW" role="group" aria-labelledby="lW"></div>
 
     <div class="weg-k" id="wFoto" hidden>
@@ -658,6 +665,8 @@ function tage(datum, heute) {
   return new Date(z || 0).toISOString().slice(0, 10) === datum && n >= 0 && n <= WEIT ? n : null;
 }
 const iso = tag => new Date(tag * 864e5).toISOString().slice(0, 10);
+/* Der Monat, in dem ein Tag liegt: erster Tag, Anzahl der Tage, Spalte des ersten (Montag = 0) */
+const monat = tag => { const d = new Date(tag * 864e5), z = m => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1) / 864e5, erster = z(0); return { erster, anzahl: z(1) - erster, spalte: (erster + 3) % 7, name: d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' }) }; };
 const noch = n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `Noch ${n} Tage`;
 const lang = datum => new Date(datum + 'T00:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const satz = n => n === 0 ? 'Heute schreibst du deine Klassenarbeit. Viel Erfolg!' : n === 1 ? 'Morgen schreibst du deine Klassenarbeit.' : `Noch ${n} Tage bis zur Klassenarbeit`;
@@ -690,7 +699,7 @@ function plan(L, r, heute) {
   for (let k = 1; k < r.n; k++) { const ueb = r.n - 1 - k; T.push({ tag: heute + k, l: ueb ? Q.splice(0, Math.min(MAX, Math.max(MIN, Math.ceil(Q.length / ueb)))) : [] }); }
   return { soll, fertig: Math.min(soll, da.length), dran, tage: T, rest: Q.length };
 }
-return { KEY, WEIT, MIN, MAX, tage, iso, noch, lang, satz, hole, setze, loesche, stoff, geuebt, auswahl, plan };
+return { KEY, WEIT, MIN, MAX, tage, iso, monat, noch, lang, satz, hole, setze, loesche, stoff, geuebt, auswahl, plan };
 })();
 if (typeof module !== 'undefined') module.exports = MTKA;
 /* mathe-tonak · „Heute üben, 10 Minuten“ (MTHT): drei Aufgaben aus der Merkliste, auch aus verschiedenen Themen.
@@ -1068,7 +1077,7 @@ function zeigListe() {
   const ueben = A.map(a => ({ ...a, l: a.l.filter(x => x.w === 0) })).filter(a => a.l.length), kann = A.flatMap(a => a.l.filter(x => x.w === 1)), nie = A.flatMap(a => a.l.filter(x => x.w === 2)).length, n = ueben.reduce((s, a) => s + a.l.length, 0);
   let h = neu ? `<p class="neuda" role="status">${neu === 1 ? 'Ein Aufgabentyp ist' : neu + ' Aufgabentypen sind'} dazugekommen.</p>` : '';
   const viele = ueben.length > 1;
-  if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="../klassenarbeit/">Scanne ein Arbeitsblatt ein</a>' : 'Scanne ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;
+  if (!n) h += `<p class="leer">${kann.length ? 'Gerade steht hier nichts mehr zum Üben.' : 'Hier steht noch nichts.'} ${online ? '<a href="../klassenarbeit/">Füge ein Arbeitsblatt ein</a>' : 'Füge ein Arbeitsblatt ein'} oder markiere auf einem Übungsblatt „Noch üben“.</p>`;
   else h += `<p class="kl">${n === 1 ? 'Ein Aufgabentyp' : n + ' Aufgabentypen'} aus ${ueben.length === 1 ? 'einem Thema' : ueben.length + ' Themen'}. ${viele ? 'Tippe auf ein Thema.' : ''}</p>`;
   if ($('nListe')) $('nListe').textContent = n || 'leer';
   ueben.forEach(({ th, l }) => {
@@ -1115,7 +1124,7 @@ const sag = s => { $('mScan').textContent = s; };
 /* ---- Schritt 1: Klasse und Weg ---- */
 function oben() {
   seg('sK', KL.map(k => k.titel), () => ki, i => { ki = i; try { localStorage.setItem('mathe-tonak-klasse', KL[i].k); } catch (e) {} oben(); });
-  seg('sW', [KI ? 'Foto' : 'Foto (in Arbeit)', 'Text vom Blatt', 'Aus der Liste wählen'], () => weg, i => { weg = i; sag(''); oben(); });
+  seg('sW', [KI ? 'Foto' : 'Foto (in Arbeit)', 'Text einfügen', 'Themen auswählen'], () => weg, i => { weg = i; sag(''); oben(); });
   ['wFoto', 'wText', 'wListe'].forEach((w, i) => { $(w).hidden = i !== weg; });
   $('fAn').hidden = !KI; $('fAus').hidden = KI;
   if (weg === 2) auswahl($('wListe'), i => gewaehlt().has(i), (i, an) => { selbst(i, an); });
@@ -1134,7 +1143,7 @@ function lies() {
   ergebnis(l);
 }
 
-/* ---- Liste aller Aufgabentypen: für den Weg „Aus der Liste wählen“ und zum Verbessern ---- */
+/* ---- Liste aller Aufgabentypen: für den Weg „Themen auswählen“ und zum Verbessern ---- */
 function auswahl(box, an, setze) {
   const k = +String(klasse()).split('-').pop(), S = String(klasse());
   box.innerHTML = '<input type="search" placeholder="Suchen, z. B. Parabel" aria-label="Aufgabentyp suchen"><div></div>';
@@ -1258,9 +1267,9 @@ $('bFoto').onclick = async () => {
   try {
     if (LOKAL) { fertig(await openrouter(MTX.auftrag(V, klasse()), await Promise.all(F.map(ausschnitt)), ab.signal)); return; }
     const s = window.claude && claude.use ? await claude.use('sample') : null; if (!s) { sag('Die Fotoerkennung ist hier nicht verfügbar. Öffne die Seite auf claude.ai und melde dich an.'); return; }
-    const g = await s.limits(); if (!g || !g.images) { sag('Bilder sind hier gerade nicht möglich. Nutze „Text vom Blatt“.'); return; }
+    const g = await s.limits(); if (!g || !g.images) { sag('Bilder sind hier gerade nicht möglich. Nutze „Text einfügen“.'); return; }
     fertig(await s.json(MTX.auftrag(V, klasse()), { images: await Promise.all(F.map(ausschnitt)), signal: ab.signal }));
-  } catch (e) { sag(ab.signal.aborted ? FEHLER.cancelled : e && e.text || FEHLER[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal oder nutze „Text vom Blatt“.'); }
+  } catch (e) { sag(ab.signal.aborted ? FEHLER.cancelled : e && e.text || FEHLER[e && e.code] || 'Das hat nicht geklappt. Versuche es noch einmal oder nutze „Text einfügen“.'); }
   finally { ab = null; $('bFoto').disabled = false; $('bStopp').hidden = true; }
 };
 oben();
@@ -1270,7 +1279,7 @@ const eintraege = () => H.flatMap((th, n) => gemerkt(th, n).map(x => ({ t: th.id
 const kurz = tag => new Date(tag * 864e5).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
 function planHTML(t) {
   if (KI || !t.n) return '';
-  const p = MTKA.plan(eintraege(), t, MTM.heute()); if (!p) return '<p class="kl">Scanne unten dein Arbeitsblatt ein. Dann entsteht hier dein Lernplan.</p>';
+  const p = MTKA.plan(eintraege(), t, MTM.heute()); if (!p) return '<p class="kl">Gib unten an, was drankommt. Dann entsteht hier dein Lernplan.</p>';
   const Z = [], namen = l => '<ul>' + l.map(x => `<li>${esc(T[x.i].name)}</li>`).join('') + '</ul>';
   // Tage, an denen nur wiederholt wird, stehen zusammen in einer Zeile
   p.tage.forEach(d => { const v = Z[Z.length - 1]; if (v && !d.l.length && !v.l.length) v.bis = d.tag; else Z.push({ tag: d.tag, bis: d.tag, l: d.l }); });
@@ -1280,25 +1289,41 @@ function planHTML(t) {
     (p.rest ? `<p class="kl">${p.rest === 1 ? 'Ein Aufgabentyp passt' : p.rest + ' Aufgabentypen passen'} nicht mehr in den Plan. Dafür gibt es die Übungsblätter unter „Das übst du noch“ in „Mein Bereich“.</p>` : '') +
     '<p class="kl">Der Plan passt sich jeden Tag an: Was noch nicht klappt, kommt wieder dran. Lässt du einen Tag aus, rücken die Aufgaben nach.</p></details>';
 }
+/* Kalender: Ein Klick auf einen Tag trägt ihn ein. Pfeiltasten, Bild auf und Bild ab gehen von Tag zu Tag und von Monat zu Monat */
+const pfeil = (r, name) => `<button type="button" class="kal-p" data-m="${r}" aria-label="${name}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${r < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+function kalender(k, t, heute) {
+  const bis = heute + MTKA.WEIT, wahl = t ? heute + t.n : -1; let tag = t ? wahl : heute;          // tag: Dieser Tag ist mit der Tabulatortaste erreichbar, sein Monat ist zu sehen
+  k.innerHTML = `<div class="kal" role="group" aria-label="Tag der Klassenarbeit"><div class="kal-k">${pfeil(-1, 'Voriger Monat')}<b aria-live="polite"></b>${pfeil(1, 'Nächster Monat')}</div><div class="kal-w" aria-hidden="true">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span>${x}</span>`).join('')}</div><div class="kal-t"></div></div><div class="row"><button type="button" class="btn o" id="bZu">Abbrechen</button>${t ? '<button type="button" class="btn o" id="bLoe">Termin löschen</button>' : ''}</div><div class="msg" id="mTermin" role="status"></div>`;
+  const zeig = fokus => {
+    const m = MTKA.monat(tag);
+    k.querySelector('.kal-k b').textContent = m.name;
+    k.querySelector('[data-m="-1"]').disabled = m.erster <= heute; k.querySelector('[data-m="1"]').disabled = m.erster + m.anzahl > bis;
+    k.querySelector('.kal-t').innerHTML = Array.from({ length: m.anzahl }, (_, i) => { const x = m.erster + i; return `<button type="button" data-tag="${x}"${i ? '' : ` style="grid-column:${m.spalte + 1}"`} tabindex="${x === tag ? 0 : -1}" aria-label="${MTKA.lang(MTKA.iso(x))}${x === heute ? ', heute' : ''}"${x === heute ? ' class="heute"' : ''}${x === wahl ? ' aria-current="date"' : ''}${x < heute || x > bis ? ' disabled' : ''}>${i + 1}</button>`; }).join('');
+    if (fokus) k.querySelector('[tabindex="0"]').focus();
+  };
+  const geh = (x, fokus) => { tag = Math.max(heute, Math.min(bis, x)); zeig(fokus); };
+  const blatt = r => { const m = MTKA.monat(tag); return r < 0 ? MTKA.monat(m.erster - 1).erster : m.erster + m.anzahl; };
+  k.querySelectorAll('[data-m]').forEach(b => { b.onclick = () => geh(blatt(+b.dataset.m)); });
+  const T = k.querySelector('.kal-t');
+  T.onkeydown = e => { const w = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], r = { PageUp: -1, PageDown: 1 }[e.key]; if (!w && !r) return; e.preventDefault(); geh(w ? tag + w : blatt(r), true); };
+  T.onclick = e => {
+    const b = e.target.closest('[data-tag]'); if (!b) return;
+    if (!MTKA.setze(MTKA.iso(+b.dataset.tag), heute)) { $('mTermin').textContent = 'Dein Browser speichert hier nichts. Vielleicht ist ein privates Fenster offen.'; return; }
+    terminOffen = false; zeigTermin(true); zeigProbe();
+  };
+  k.onkeydown = e => { if (e.key === 'Escape') $('bZu').click(); };
+  $('bZu').onclick = () => { terminOffen = false; zeigTermin(true); };
+  if (t) $('bLoe').onclick = () => { MTKA.loesche(); terminOffen = false; zeigTermin(true); zeigProbe(); };
+  zeig(true);
+}
 function zeigTermin(fokus) {
-  const heute = MTM.heute(), t = MTKA.hole(heute), k = $('terminA');
-  if (t && !terminOffen) {
-    k.innerHTML = `<div class="tm"><p><b>${MTKA.noch(t.n)}</b><span>${t.n ? MTKA.lang(t.datum) : 'Viel Erfolg!'}</span></p><button type="button" class="lk">Termin ändern</button></div>${planHTML(t)}`;
-    k.querySelector('button').onclick = () => { terminOffen = true; zeigTermin('input'); };
-    if ($('planD')) $('planD').ontoggle = e => { planOffen = e.target.open; };
-  } else {
-    k.innerHTML = `<form class="tm" novalidate><label for="iTermin">Tag der Klassenarbeit</label><input type="date" id="iTermin" min="${MTKA.iso(heute)}" max="${MTKA.iso(heute + MTKA.WEIT)}" value="${t ? t.datum : ''}" aria-describedby="mTermin"><button class="btn" type="submit">Eintragen</button>${t ? '<button type="button" class="btn o">Löschen</button>' : ''}</form><div class="msg" id="mTermin" role="status"></div>`;
-    const meldung = s => { $('mTermin').textContent = s; $('iTermin').focus(); };
-    k.querySelector('form').onsubmit = e => {
-      e.preventDefault(); const d = $('iTermin').value;
-      if (!d) return meldung('Wähle zuerst einen Tag aus.');
-      if (MTKA.tage(d, heute) === null) return meldung('Wähle einen Tag, der noch kommt, höchstens ein Jahr im Voraus.');
-      if (!MTKA.setze(d, heute)) return meldung('Dein Browser speichert hier nichts. Vielleicht ist ein privates Fenster offen.');
-      terminOffen = false; zeigTermin('button'); zeigProbe();
-    };
-    const weg = k.querySelector('.btn.o'); if (weg) weg.onclick = () => { MTKA.loesche(); terminOffen = false; zeigTermin('input'); zeigProbe(); };
-  }
-  if (fokus) k.querySelector(fokus).focus();
+  const heute = MTM.heute(), t = MTKA.hole(heute), k = $('terminA'); k.onkeydown = null;
+  if (terminOffen) return kalender(k, t, heute);
+  k.innerHTML = t ? `<div class="tm"><p><b>${MTKA.noch(t.n)}</b><span>${t.n ? MTKA.lang(t.datum) : 'Viel Erfolg!'}</span></p><button type="button" class="lk">Termin ändern</button></div>${planHTML(t)}`
+    : '<div class="tm"><button type="button" class="btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tag auswählen</button></div>';
+  const b = k.querySelector('.tm button'); b.onclick = () => { terminOffen = true; zeigTermin(); };
+  if ($('planD')) $('planD').ontoggle = e => { planOffen = e.target.open; };
+  if (fokus) b.focus();
 }
 /* Probeklassenarbeit: Die Aufgaben stehen auf den Themenseiten (shared/heute-aufgabe.js). Nach der letzten Lösung kommt ?probe=…&e=101 hierher zurück */
 let probe = MTHT.lese(location.search); if (probe && (!probe.probe || probe.e.length < probe.P.length)) probe = null;
@@ -1308,7 +1333,7 @@ function zeigProbe() {
   const ergebnis = () => `<p class="tm"><b>${probe.e.split('1').length - 1} von ${probe.P.length} geschafft</b></p><ul>` + probe.P.map((x, k) => { const t = H.findIndex(th => th.id === x.t), i = nrVon.get(t + ' ' + x.typ); return i === undefined ? '' : `<li><span>${esc(T[i].name)}<small>${esc(H[t].titel)}, ${MTX.NAMEN[x.d]}</small></span>${probe.e[k] === '1' ? '<b>Kann ich</b>' : verweis([i], x.d, 'Übungsblatt öffnen')}</li>`; }).join('') +
     `</ul>${probe.e.includes('0') ? '<p class="kl">Was noch nicht geklappt hat, steht jetzt in „Mein Bereich“ unter „Das übst du noch“.</p>' : ''}`;
   $('hProbe').textContent = probe ? 'Deine Probeklassenarbeit' : 'Probeklassenarbeit';
-  $('probeA').innerHTML = (probe ? ergebnis() : '') + (!n ? '<p>Hier rechnest du Aufgaben wie in der Klassenarbeit, ohne Hilfe und mit Zeit. Scanne dafür zuerst dein Arbeitsblatt ein.</p>'
+  $('probeA').innerHTML = (probe ? ergebnis() : '') + (!n ? '<p>Hier rechnest du Aufgaben wie in der Klassenarbeit, ohne Hilfe und mit Zeit. Gib dafür zuerst oben an, was drankommt.</p>'
     : (probe ? '' : `<p>${n} Aufgaben, ${n * MTHT.MINUTEN} Minuten, ohne Hilfe. Rechne auf Papier. Nach dem Abgeben siehst du die Lösungen.</p>`) + `<button type="button" class="btn">${probe ? 'Neue Probeklassenarbeit' : 'Probeklassenarbeit starten'}</button>`);
   const b = $('probeA').querySelector('button'); if (b) b.onclick = () => { const P = MTHT.probe(S); location.href = MTHT.adresse('../', P, '', { k: 0, bis: Math.ceil(Date.now() / 6e4) + P.length * MTHT.MINUTEN }); };
 }

@@ -158,8 +158,14 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
 .neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
 /* Termin der Klassenarbeit */
-.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
-.tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}
+.kal,.kal+.row{max-width:520px;margin:14px auto 0}.kal-k{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.kal-k b{font-size:21px}
+.kal-p{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;cursor:pointer}
+.kal-w,.kal-t{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;justify-items:center}.kal-w{color:var(--mut);font-size:14px;margin-bottom:4px}
+.kal-t{min-height:256px;align-content:start}.kal-t button{width:100%;max-width:56px;height:48px;padding:0;border:0;border-radius:10px;background:none;font-size:18px;font-variant-numeric:tabular-nums;cursor:pointer}
+.kal button:hover:not(:disabled){background:var(--ak2)}.kal button:focus-visible{outline:3px solid var(--ak);outline-offset:1px}.kal button:disabled{opacity:.35;cursor:default}
+.kal-t .heute{font-weight:700;color:light-dark(var(--ak),#a9c9f2)}.kal-t button[aria-current],.kal-t button[aria-current]:hover{background:var(--ak)!important;color:#fff;font-weight:700}
+@media(min-width:760px){.kal-t{min-height:296px}.kal-t button{max-width:64px;height:56px}}
 .tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 .pl{margin:12px 0 8px}.plan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;margin:4px 0 8px}.plan dt,.plan dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}.plan dt{font-weight:600}.plan ul{list-style:none;margin:0;padding:0}.plan li+li{margin-top:4px}
 .schmal #probe{margin-top:20px;border-color:var(--line);padding:18px}
@@ -229,7 +235,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
   <section class="kt" aria-labelledby="e4">
     <h2 id="e4">Für welche Klassen gibt es Blätter?</h2>
     <p>Zurzeit für Themen aus den Klassen 8 bis 12. Themen mit dem Hinweis „in Arbeit“ kommen nach und nach dazu.</p>
-    <div class="los"><a class="btn" href="../">Thema auswählen</a><a class="btn o" href="../klassenarbeit/">Arbeitsblatt einscannen</a></div>
+    <div class="los"><a class="btn" href="../">Thema auswählen</a><a class="btn o" href="../klassenarbeit/">Klassenarbeit vorbereiten</a></div>
   </section>
 </main>
 

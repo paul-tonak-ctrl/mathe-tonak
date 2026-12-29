@@ -4914,6 +4914,8 @@ function tage(datum, heute) {
   return new Date(z || 0).toISOString().slice(0, 10) === datum && n >= 0 && n <= WEIT ? n : null;
 }
 const iso = tag => new Date(tag * 864e5).toISOString().slice(0, 10);
+/* Der Monat, in dem ein Tag liegt: erster Tag, Anzahl der Tage, Spalte des ersten (Montag = 0) */
+const monat = tag => { const d = new Date(tag * 864e5), z = m => Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1) / 864e5, erster = z(0); return { erster, anzahl: z(1) - erster, spalte: (erster + 3) % 7, name: d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' }) }; };
 const noch = n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `Noch ${n} Tage`;
 const lang = datum => new Date(datum + 'T00:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const satz = n => n === 0 ? 'Heute schreibst du deine Klassenarbeit. Viel Erfolg!' : n === 1 ? 'Morgen schreibst du deine Klassenarbeit.' : `Noch ${n} Tage bis zur Klassenarbeit`;
@@ -4946,7 +4948,7 @@ function plan(L, r, heute) {
   for (let k = 1; k < r.n; k++) { const ueb = r.n - 1 - k; T.push({ tag: heute + k, l: ueb ? Q.splice(0, Math.min(MAX, Math.max(MIN, Math.ceil(Q.length / ueb)))) : [] }); }
   return { soll, fertig: Math.min(soll, da.length), dran, tage: T, rest: Q.length };
 }
-return { KEY, WEIT, MIN, MAX, tage, iso, noch, lang, satz, hole, setze, loesche, stoff, geuebt, auswahl, plan };
+return { KEY, WEIT, MIN, MAX, tage, iso, monat, noch, lang, satz, hole, setze, loesche, stoff, geuebt, auswahl, plan };
 })();
 if (typeof module !== 'undefined') module.exports = MTKA;
 {
