@@ -3994,7 +3994,7 @@ function f02(R,d,i){
       sol:[`${c.s} reicht für ${S(n)} Stücke der Länge $x$ und zwei Stücke der Länge $y$.`,S(n+'x+2y='+L+STR+'-'+n+'x'),S('2y='+L+'-'+n+'x'+STR+'{:}\\,2'),S('y='+L/2+'-'+betrag(n/2)+'x'),'Flächeninhalt: '+S('A=x\\cdot y'),S('A(x)=x\\cdot ('+L/2+'-'+betrag(n/2)+'x)'),gl('A',k),`Keine Seite kann negativ sein, also ${S('x\\in[0;'+zt(T)+']')}.`,gl("A'",l),...null0("A'",l),'Andere Seite:',S('y='+L/2+'-'+betrag(n/2)+'\\cdot '+s),S('='+y),...wert('A',k,s),randNull('A',T),
         `Für ${S('x='+s)} ist die Fläche am größten. Die andere Seite ist ${S(y)} Meter lang, der Flächeninhalt beträgt ${S(s*y)} Quadratmeter.`],e:{x:s,v:s*y,E:'m²'},graph:zielBild('A',k,T,s,'x in m','A(x)')};
   }
-  const c=KARTON[i%3],w=R.int(2,12),a=6*w,k=[0,a*a,-4*a,4],l=abl(k),V=16*w**3,T=3*w;
+  const c=KARTON[i%3],w=R.int(2,12),a=6*w,k=[0,a*a,-4*a,4],l=abl(k),V=16*w**3,T=3*w;if(w===4)return null;                  // 24 cm steht so in einer veröffentlichten Aufgabe
   return {q:`${c.q(a)} ${ECKEN} Berechne, für welches $x$ das Volumen am größten ist, und gib das Volumen an.`,
     sol:[`Der Boden ist ein Quadrat mit der Seitenlänge ${S(a+'-2x')}. Die Höhe ist $x$.`,S('V(x)=('+a+'-2x)^2\\cdot x'),S('V(x)=('+a*a+'-'+4*a+'x+4x^2)\\cdot x'),gl('V',k),`Keine Länge kann negativ sein, also ${S('x\\in[0;'+T+']')}.`,gl("V'",l),...null0("V'",l),`${S(T)} ist zugleich der Rand. Dort bleibt vom Boden nichts übrig. Setze ${S(w)} in $V(x)$ ein, am einfachsten in die Form mit Klammer.`,S('V('+w+')=('+a+'-2\\cdot '+w+')^2\\cdot '+w),S('='+4*w+'^2\\cdot '+w),S('='+V),randNull('V',T),
       `Für ${S('x='+w)} ist das Volumen am größten. Es beträgt dann ${S(V)} Kubikzentimeter.`],e:{x:w,v:V,E:'cm³'},graph:zielBild('V',k,T,w,'x in cm','V(x)')};

@@ -13,7 +13,7 @@ const artPunkt=(opt,x,y,art)=>[wahl('',opt,art,'die Art'),zu(zahl(' (',x,'','der
 const punkte=(wort,opt,erste)=>t=>({frage:'Wie viele '+wort+' gibt es?',namen:['keiner','einer','zwei'],wort,leer:()=>artPunkt(opt,0,[0,'0'],''),da:t.e.p.map(([x,y,a])=>artPunkt(opt,x,y,opt[erste(a)?0:1]))});
 const GENAU=' Gib alle Ergebnisse genau an, zum Beispiel mit $e$ oder $\\ln$.',genau=q=>{const z=q.split('\n');z[0]+=GENAU;return z.join('\n')};
 const TYP={
-  A01:{geht:t=>t.e.t||t.e.y||t.e.a,felder:t=>t.e.t?[term('t(x) = ',t.e.t,'die Tangente')]:t.e.y?[ex('y-Wert: ',t.e.y,'','der y-Wert'),ex('Steigung: ',t.e.y,'','die Steigung')]:[fn('f(x) = ',[x=>t.e.a*Math.exp(x),(t.e.a===1?'':t.e.a===-1?'-':t.e.a)+'e^x'],'die Funktionsgleichung'),...(t.e.m?[zahl('Steigung: ',t.e.m,'','die Steigung')]:[])]},
+  A01:{felder:t=>t.e.s?[ex('x = ',t.e.s,'','die Stelle')]:t.e.t?[term('t(x) = ',t.e.t,'die Tangente')]:t.e.y?[ex('y-Wert: ',t.e.y,'','der y-Wert'),ex('Steigung: ',t.e.y,'','die Steigung')]:[fn('f(x) = ',[x=>t.e.a*Math.exp(x),(t.e.a===1?'':t.e.a===-1?'-':t.e.a)+'e^x'],'die Funktionsgleichung'),...(t.e.m?[zahl('Steigung: ',t.e.m,'','die Steigung')]:[])]},
   A03:{felder:t=>[typeof t.e.a[0]==='function'?fn('erster Term: ',t.e.a,'der erste Term'):zahl('erster Term: ',t.e.a[0],'','der erste Term'),zahl('zweiter Term: ',t.e.b[0],'','der zweite Term')]},
   A04:{felder:t=>intervall(t.e.iv)},
   A05:{felder:t=>[t.e.f?fn('Term im Logarithmus: ',[t.e.f,t.e.t],'der Term im Logarithmus'):zahl('ln(',t.e.v,')','die Zahl im Logarithmus')]},
@@ -39,7 +39,7 @@ const TYP={
   F01:{q:t=>genau(kurz(t,[/Mia sagt: .*? Prüfe das und berechne den Wert/,'Berechne den Wert zu Beginn und den Wert'],[' Gib den Abstand genau und gerundet an.',''])),
     felder:t=>t.e.b0?[ex('zu Beginn: ',t.e.b0,'','der Wert zu Beginn'),zahl('zum genannten Zeitpunkt: ',t.e.a,'','der Wert zum genannten Zeitpunkt'),zahl('Grenze: ',t.e.G,'','die Grenze')]:[zahl('zu Beginn: ',t.e.a,'','der Wert zu Beginn'),zahl('Grenze: ',t.e.G,'','die Grenze'),t.e.x?ex('Abstand: ',t.e.x,'','der Abstand'):wahl('Der Wert ',['steigt','sinkt'],t.e.v,'steigt oder sinkt')]},
   F02:{felder:t=>[fn('B(t) = ',t.e.B,'die Funktionsgleichung'),...(t.e.r!==undefined?[zahl('B′(0) = ',t.e.r,'','die Rate zu Beginn')]:[])]},
-  F03:{geht:t=>t.e.ja!==0,q:t=>genau(kurz(t,[', falls beide Messwerte zu diesem Modell passen',''])),felder:t=>[ex('k = ',t.e.k,'','die Zahl k'),...(t.e.a!==undefined?[zahl('B(0) = ',t.e.a,'','der Wert zu Beginn')]:[])]},
+  F03:{q:t=>genau(t.q),felder:t=>[...(t.e.C?[zahl('C = ',t.e.C,'','die Zahl C')]:[]),ex('k = ',t.e.k,'','die Zahl k')]},
   F04:{q:t=>t.e.iv?kurz(t,[' Gib diesen Zeitpunkt in Abhängigkeit von $z$ an.',' Gib alle diese Werte als Intervall an.']):genau(t.q),felder:t=>t.e.iv?intervall(t.e.iv,t.e.up?'[':'(',t.e.up?')':']'):[ex('t = ',t.e.t,'','der Zeitpunkt')]}
 };
 const VERF=(typeof MT!=='undefined'?MT:require('./gen.js')).VERF;
