@@ -316,7 +316,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 - A4, Ränder oben 20 mm, unten 15 mm, links/rechts 20 mm. Kopfzeile: links „Mathematik Klasse 10“, Mitte Thema, rechts „**mathe-tonak**: #1-482193“ (auf der Lösung „Lösung · mathe-tonak: #…“), Linie 0,6 pt.
 - Titel groß und fett, darunter klein Schwierigkeit und Hilfsmittel. Kein Name, kein Datum.
-- Kasten „So gehst du vor“ (blauer Rahmen #2d69af, hellblauer Hintergrund) ist optional.
+- Kasten „So gehst du vor“ (blauer Rahmen #2d69af, hellblauer Hintergrund) ist optional. Passt Aufgabe 1 nicht mehr darunter, rückt er enger zusammen (`eng`, `funktionen-aufteilen.js`). Aufgaben werden dafür nie umsortiert: Mit und ohne Kasten heißen sie gleich (29.12.2026).
 - Rechenfelder: 5-mm-Karos, **nur ganze Kästchen**, 80 mm breit (zwei nebeneinander) bzw. 40 mm (Grundlagen, vier nebeneinander). „Verfahren: ____“ unter der Aufgabe.
 - **Polynomdivisionen immer über die ganze Breite** (170 mm) und dafür flach (Paul, 15.12.2026); die Felder werden gleichmäßig auf die Seiten verteilt, bei „Nur Division“ wächst das Grundlagen-Training mit.
 - `build()` jeder Themenseite endet mit `MTS.nachSchriften(build)`: Beim ersten Öffnen wird sonst mit der Ersatzschrift gemessen, und Feldbreiten stimmen nicht.

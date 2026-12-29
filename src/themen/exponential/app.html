@@ -221,7 +221,8 @@ function build(){
     const n=an++;
     g.items.forEach((t,i)=>{
       t.label=n+ABC[i];
-      t.html=solHTML(t.sol);
+      // „Graph zeichnen“: Die Rechnung der Tabelle steht in der Hilfe vollständig, auf Papier in zwei Beispielen (wie bei Quadratische Funktionen).
+      t.html=solHTML(t.typ==='C08'?[...t.sol.slice(0,2),...t.sol.slice(5)]:t.sol);
     });
     const need=c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);
     return {k:'row',g,n,first:true,need,fh:Math.max(g.items[0].graph?20:30,need)};

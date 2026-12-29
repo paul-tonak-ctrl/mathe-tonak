@@ -360,6 +360,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 .pg .box{border:.8pt solid #2d69af;border-radius:1mm;background:#f4f7fc;margin-bottom:3mm}
 .pg .box b.t{display:block;background:#2d69af;color:#fff;padding:.6mm 2.5mm;font-size:10.5pt}
 .pg .box div{padding:1.5mm 2.5mm;font-size:10.5pt}
+.pg .box.eng div{padding:.3mm 2.5mm;font-size:10pt}
 .pg .auf{margin:2mm 0 2mm}.pg .auf b{margin-right:3mm}
 .pg .rw{display:flex;justify-content:space-between;margin-bottom:5mm}
 .pg .tk{width:80mm}
@@ -4655,10 +4656,15 @@ function build(){
     const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
     return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
   const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
-  const head=headHTML();
+  let head=headHTML();
   // echte Höhen messen
   const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it)+'</div>').join('');
-  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);mc.innerHTML='';
+  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);
+  // Passt Aufgabe 1 nicht unter den Kasten, rückt er enger zusammen. Umsortieren geht nicht: Mit und ohne Kasten sollen die Aufgaben gleich heißen.
+  if(items.length&&hs[0]+hs[1]>CAP){head=head.replace('class="box"','class="box eng"');mc.innerHTML='<div class="it">'+head+'</div>';hs[0]=mc.firstChild.offsetHeight/PXMM;
+    // Reicht das nicht, gibt das Rechenfeld Reihen ab, solange die Lösung hineinpasst
+    const it=items[0],min=Math.max(...it.g.items.map(t=>measure(t.html,80).h));while(hs[0]+hs[1]>CAP&&it.fh-5>=min){it.fh-=5;hs[1]-=5}}
+  mc.innerHTML='';
   const headH=hs[0];items.concat(gItems).forEach((it,i)=>it.h=hs[i+1]);
   function paginate(gis){
     const pages=[{items:[],used:headH}];

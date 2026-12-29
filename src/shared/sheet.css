@@ -7,6 +7,7 @@
 .pg .box{border:.8pt solid #2d69af;border-radius:1mm;background:#f4f7fc;margin-bottom:3mm}
 .pg .box b.t{display:block;background:#2d69af;color:#fff;padding:.6mm 2.5mm;font-size:10.5pt}
 .pg .box div{padding:1.5mm 2.5mm;font-size:10.5pt}
+.pg .box.eng div{padding:.3mm 2.5mm;font-size:10pt}
 .pg .auf{margin:2mm 0 2mm}.pg .auf b{margin-right:3mm}
 .pg .rw{display:flex;justify-content:space-between;margin-bottom:5mm}
 .pg .tk{width:80mm}
