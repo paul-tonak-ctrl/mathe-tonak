@@ -134,6 +134,10 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
 .tile.off{opacity:.72}li:has(>.schon){display:flex;flex-direction:column}.schon{margin:0;padding:8px 4px 0;font-size:15px;color:var(--mut)}.schon a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:4px 12px 4px 0}
+.weiter{display:flex;align-items:center;gap:14px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:inherit;text-decoration:none;transition:border-color .15s}
+.weiter[hidden]{display:none}.weiter:hover{border-color:var(--ak)}.weiter:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.weiter span{flex:1;min-width:0}.weiter small{display:block;color:var(--mut);font-size:14px;line-height:1.4}.weiter b{display:block;font-size:17px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.weiter svg{flex:none;fill:none;stroke:light-dark(var(--ak),#a9c9f2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px;max-width:1080px}
 .openbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .openbox .btn{text-decoration:none}
@@ -161,6 +165,8 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 <main class="home">
   <h1>Übungsblätter mit Lösung</h1>
   <p class="lead">Wähle deine Klasse und dann ein Thema. Jedes Blatt gibt es mit Lösungsblatt, als PDF zum Ausdrucken und mit einer Blattnummer, mit der du es jederzeit wieder öffnen kannst. Neu hier? <a href="anleitung/">So funktioniert <span style="white-space:nowrap">mathe-tonak</span></a></p>
+
+  <a class="weiter" id="weiter" hidden></a>
 
   <h2 class="lbl" id="kLbl">Klasse</h2>
   <div class="seg" id="sK" role="group" aria-labelledby="kLbl"></div>
@@ -427,6 +433,36 @@ function insBild(el) {
 return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr, thema, themaUrl };
 })();
 if (typeof module !== 'undefined') module.exports = MTC;
+/* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
+   Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
+var MTL = (function () {
+'use strict';
+const KEY = 'mathe-tonak-zuletzt', FAV = 'mathe-tonak-favoriten', MAX = 8, MAXF = 100, NR = /^\d{1,2}[b-z]?-(\d{6}|\d{10}|\d{13})$/;
+function lese(text, max = MAX) {
+  let l; try { l = JSON.parse(text); } catch (e) {}
+  const da = new Set();
+  return (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && NR.test(x[0]) && typeof x[1] === 'string' && typeof x[2] === 'string' && Number.isFinite(x[3]) && !da.has(x[0]) && da.add(x[0])).map(x => [x[0], x[1].length > 90 ? x[1].slice(0, 89) + '…' : x[1], x[2].slice(0, 12), x[3]]).slice(0, max);
+}
+const setze = (l, nr, titel, stufe, zeit, max) => lese(JSON.stringify([[nr, titel, stufe, zeit]].concat(l.filter(x => x[0] !== nr))), max);
+/* „heute“, „gestern“ oder „24.12.“ */
+function wann(zeit, jetzt) {
+  const tag = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), z = new Date(zeit), n = Math.round((tag(new Date(jetzt)) - tag(z)) / 864e5);
+  return n <= 0 ? 'heute' : n === 1 ? 'gestern' : z.getDate() + '.' + (z.getMonth() + 1) + '.';
+}
+const alle = () => { try { return lese(localStorage.getItem(KEY)); } catch (e) { return []; } };
+const merke = (nr, titel, stufe) => { try { localStorage.setItem(KEY, JSON.stringify(setze(alle(), nr, titel, stufe, Date.now()))); } catch (e) {} };
+const leere = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+const favoriten = () => { try { return lese(localStorage.getItem(FAV), MAXF); } catch (e) { return []; } };
+const istFavorit = nr => favoriten().some(x => x[0] === nr);
+/* Stern an oder aus. Wer den Stern wegnimmt, verliert das Blatt nicht: Es steht dann wieder unter „Zuletzt geöffnet“ */
+function favorit(nr, titel, stufe, an) {
+  const l = favoriten();
+  try { localStorage.setItem(FAV, JSON.stringify(an ? setze(l, nr, titel, stufe, Date.now(), MAXF) : l.filter(x => x[0] !== nr))); } catch (e) {}
+  if (!an && !alle().some(x => x[0] === nr)) merke(nr, titel, stufe);
+}
+return { KEY, FAV, MAX, MAXF, lese, setze, wann, alle, merke, leere, favoriten, istFavorit, favorit };
+})();
+if (typeof module !== 'undefined') module.exports = MTL;
 </script>
 <script>
 {
@@ -474,7 +510,16 @@ async function suche(){
 }
 $('iS').onfocus=()=>verz().catch(()=>{});$('iS').oninput=suche;
 
-MTC.themeCtl();render();if($('iS').value)suche();
+/* Weitermachen: das zuletzt geöffnete Blatt. Wer neu ist, sieht nichts davon (Paul, 29.12.2026) */
+function weiter(){
+  const x=MTL.alle().find(x=>(MTC.thema(parseInt(x[0]))||{}).fertig),w=$('weiter');w.hidden=!x;if(!x)return;
+  const t=MTC.thema(parseInt(x[0])),titel=x[1].replace(/^Übung: /,'');
+  w.href=MTC.themaUrl(BASE,t,x[0]);
+  w.innerHTML=`<span><small>Weitermachen</small><b>${esc(titel)}</b><small>${esc([titel===t.titel?'':t.titel,x[2],MTL.wann(x[3],Date.now())].filter(Boolean).join(' · '))}</small></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+}
+addEventListener('pageshow',weiter);
+
+MTC.themeCtl();weiter();render();if($('iS').value)suche();
 }
 </script>
 </body>

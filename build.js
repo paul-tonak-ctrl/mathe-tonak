@@ -1,5 +1,6 @@
 // Baut die Website aus src/ nach docs/
 //   src/start/index.html                      ->  docs/index.html                     (Startseite)
+//   ebenso mit src/start/nicht-gefunden.html  ->  docs/404.html                       (falsche Adresse)
 //   src/themen/<slug>/app.html + gen.js       ->  docs/<klasse>/<slug>/index.html     (jedes fertige Thema)
 //   src/shared/thema.html + Themenordner      ->  ebenso, für Themen ohne eigene app.html (neue Themen, siehe src/seite.js)
 //   src/themen/<vorlage>/app.html + <slug>/gen.js  (Thema mit vorlage in themen.js: nutzt die Seite eines anderen Themas mit)
@@ -47,6 +48,13 @@ function page(template, out, base, gen, t, mehr = {}) {
 }
 
 page(path.join(src, 'start', 'index.html'), path.join(docs, 'index.html'), '');
+/* Seite „nicht gefunden“: die Startseite mit anderem Kopf. GitHub Pages zeigt sie bei jeder falschen Adresse, auch in Unterordnern. Deshalb setzt <base> die Wurzel, sie stimmt auch auf einer eigenen Domain */
+{ let h = fs.readFileSync(path.join(docs, 'index.html'), 'utf8');
+  for (const [alt, neu] of [
+    ['<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="robots" content="noindex">\n<script>{const b=document.createElement('base');b.href=/\\.github\\.io$/.test(location.hostname)?'/mathe-tonak/':'/';document.head.append(b)}</script>`],
+    [/<title>.*?<\/title>/, '<title>mathe-tonak · Seite nicht gefunden</title>'], [/<h1>[^]*?<\/p>/, () => fs.readFileSync(path.join(src, 'start', 'nicht-gefunden.html'), 'utf8').trim()],
+    ['<a href="./" aria-current="page">', '<a href="./">']]) { const vor = h; h = h.replace(alt, neu); if (h === vor) throw new Error('404.html: ' + alt + ' nicht gefunden'); }
+  fs.writeFileSync(path.join(docs, '404.html'), h); }
 fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favicon.svg'));   // Tab-Symbol (Entwurf J, Paul 14.12.2026)
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;

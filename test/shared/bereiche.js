@@ -68,6 +68,9 @@ module.exports = () => {
   }
   for (const t of T.filter(t => t.fertig)) ok(require('../../src/seite.js')(t).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');
 
+  /* Seite „nicht gefunden“: Startseite mit Suche und eigenem Kopf, Adressen gehen von der Wurzel aus */
+  { const h = fs.readFileSync(path.join(__dirname, '../../docs/404.html'), 'utf8'); ok(h.includes('Diese Seite gibt es nicht') && !h.includes('<h1>Übungsblätter mit Lösung') && h.includes('id="iS"') && h.indexOf("createElement('base')") < h.indexOf('rel="icon"'), '404.html'); }
+
   /* Anleitung: von jeder Seite aus erreichbar, und jeder Knopf, den sie in „…“ nennt, heißt auf der Website wirklich so. Fragen und Sätze in „…“ zählen nicht */
   { const alle = d => fs.readdirSync(path.join(src, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? alle(d + '/' + e.name) : /\.(html|js)$/.test(e.name) ? [d + '/' + e.name] : []);
     const S = alle('.').filter(f => !/^\.\/(anleitung|vorschau)\//.test(f)).map(lies).join('\n'), an = lies('anleitung/index.html'), K = new Set([...an.matchAll(/„([^“]+)“/g)].map(m => m[1]).filter(k => !/[.?]$/.test(k)));

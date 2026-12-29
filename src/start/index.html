@@ -29,6 +29,10 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
 .tile.off{opacity:.72}li:has(>.schon){display:flex;flex-direction:column}.schon{margin:0;padding:8px 4px 0;font-size:15px;color:var(--mut)}.schon a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:4px 12px 4px 0}
+.weiter{display:flex;align-items:center;gap:14px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:inherit;text-decoration:none;transition:border-color .15s}
+.weiter[hidden]{display:none}.weiter:hover{border-color:var(--ak)}.weiter:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.weiter span{flex:1;min-width:0}.weiter small{display:block;color:var(--mut);font-size:14px;line-height:1.4}.weiter b{display:block;font-size:17px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.weiter svg{flex:none;fill:none;stroke:light-dark(var(--ak),#a9c9f2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .paar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:26px;max-width:1080px}
 .openbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .openbox .btn{text-decoration:none}
@@ -51,6 +55,8 @@ a.tile .st{background:var(--ak);color:#fff}
 <main class="home">
   <h1>Übungsblätter mit Lösung</h1>
   <p class="lead">Wähle deine Klasse und dann ein Thema. Jedes Blatt gibt es mit Lösungsblatt, als PDF zum Ausdrucken und mit einer Blattnummer, mit der du es jederzeit wieder öffnen kannst. Neu hier? <a href="%BASE%anleitung/">So funktioniert <span style="white-space:nowrap">mathe-tonak</span></a></p>
+
+  <a class="weiter" id="weiter" hidden></a>
 
   <h2 class="lbl" id="kLbl">Klasse</h2>
   <div class="seg" id="sK" role="group" aria-labelledby="kLbl"></div>
@@ -86,6 +92,7 @@ a.tile .st{background:var(--ak);color:#fff}
 <script>
 /*@include themen.js*/
 /*@include shared/core.js*/
+/*@include shared/zuletzt.js*/
 </script>
 <script>
 {
@@ -133,7 +140,16 @@ async function suche(){
 }
 $('iS').onfocus=()=>verz().catch(()=>{});$('iS').oninput=suche;
 
-MTC.themeCtl();render();if($('iS').value)suche();
+/* Weitermachen: das zuletzt geöffnete Blatt. Wer neu ist, sieht nichts davon (Paul, 29.12.2026) */
+function weiter(){
+  const x=MTL.alle().find(x=>(MTC.thema(parseInt(x[0]))||{}).fertig),w=$('weiter');w.hidden=!x;if(!x)return;
+  const t=MTC.thema(parseInt(x[0])),titel=x[1].replace(/^Übung: /,'');
+  w.href=MTC.themaUrl(BASE,t,x[0]);
+  w.innerHTML=`<span><small>Weitermachen</small><b>${esc(titel)}</b><small>${esc([titel===t.titel?'':t.titel,x[2],MTL.wann(x[3],Date.now())].filter(Boolean).join(' · '))}</small></span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
+}
+addEventListener('pageshow',weiter);
+
+MTC.themeCtl();weiter();render();if($('iS').value)suche();
 }
 </script>
 </body>

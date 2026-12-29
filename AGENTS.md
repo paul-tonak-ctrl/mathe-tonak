@@ -38,7 +38,8 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | Pfad | Inhalt |
 | --- | --- |
 | `src/themen.js` | **Themenverzeichnis**: Klasse → Bereiche → Themen, Adresse (`slug`), Themen-Kennung (`id`), `fertig`, `version`, `eingefroren` |
-| `src/start/index.html` | Startseite: Thema suchen, Klassenauswahl, Themenkacheln, Blatt öffnen (ohne KaTeX) |
+| `src/start/nicht-gefunden.html` | Kopf der Seite für falsche Adressen, `build.js` macht daraus mit der Startseite `docs/404.html` |
+| `src/start/index.html` | Startseite: „Weitermachen“ (zuletzt geöffnetes Blatt), Thema suchen, Klassenauswahl, Themenkacheln, Blatt öffnen (ohne KaTeX) |
 | `src/shared/thema.html`, `src/seite.js` | **Gemeinsame Themenseite** für alle neuen Themen (bisher Funktionsuntersuchung). Themen mit eigener `app.html` behalten sie. `src/themen/<slug>/seite.js` sagt der Seite, was am Thema anders ist (Beschreibung im Kopf von `kurven/seite.js`) |
 | `src/shared/antworten.js`, `testen-pan.html` | Baustein für „Testen“ (`MTAW`): Das Thema beschreibt in `antworten.js` nur, was eingetippt wird und was richtig ist. Prüfen, Mischen und Anzeigen macht der Baustein; geprüft von `test/shared/antworten.js` |
 | `src/themen/<slug>/app.html` | Themenseite: Einstellungen, Blattaufbau, Seitenaufteilung, Hilfe |
@@ -67,8 +68,8 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | `src/animationen/`, `src/eltern/` | Seite „Animationen“ (`liste.js`: je Animation ein Satz, ein kleines Bild und der Aufgabentyp für „Dazu üben“) und Seite „Für Eltern“ |
 | `src/anleitung/` | Anleitung für Schülerinnen und Schüler, Knopf „Anleitung“ oben auf jeder Seite (auf Themenseiten in neuem Tab, damit das Blatt stehen bleibt) |
 | `src/shared/heute.js`, `heute-aufgabe.js` | „Heute üben, 10 Minuten“ (`MTHT`): Auswahl der Runde und ihre Adresse, dazu die Ansicht einer einzelnen Aufgabe auf der Themenseite (`?heute=…`); geprüft von `test/shared/heute.js` |
-| `src/shared/suche.js` | Themensuche der Startseite (`MTSU`), auch mit Alltagswörtern (`ALLTAG`) und Tippfehlern; `docs/suche.js` lädt erst beim Klick ins Suchfeld |
-| `src/shared/themenseite.js`, `zuletzt.js` | Am Ende jeder Themenseite: merkt sich geöffnete Blätter und Favoriten (`MTL`), Stern neben „Neues Blatt“, öffnet Animationen über `?film=2`, Fußzeile |
+| `src/shared/suche.js` | Themensuche der Startseite (`MTSU`), auch mit Alltagswörtern (`ALLTAG`) und Tippfehlern; `docs/suche.js` lädt erst beim Klick ins Suchfeld. Neue Wörter in `ALLTAG` und als Eingabe mit Ziel in `test/daten/suche.js` eintragen, bei neuen Themen `T<slug>` durch `T<id>` ersetzen |
+| `src/shared/themenseite.js`, `zuletzt.js` | Am Ende jeder Themenseite: merkt sich geöffnete Blätter und Favoriten (`MTL`), Stern und „Teilen“ neben „Neues Blatt“, öffnet Animationen über `?film=2`, Fußzeile |
 | `src/shared/scannen.js` | Baustein Erkennung (`MTX`): zerlegt den Text eines Arbeitsblatts, ordnet Aufgabentypen zu, prüft die Antwort der KI, macht Blattnummern; geprüft von `test/shared/scannen.js` mit fremden Aufgaben aus `test/daten/` |
 | `src/vorschau/` | Vorschauseiten der Bausteine, gebaut nach `docs/vorschau/` (nur lokal, in `.gitignore`) |
 | `src/vorschau/pruefen/` | Prüfbereich für Paul (`index.html`, `seite.js`, je Thema ein Anschluss `<slug>.js`), siehe `regeln/pruefbereich.md` |

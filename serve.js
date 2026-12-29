@@ -42,7 +42,7 @@ http.createServer((req, res) => {
     res.writeHead(301, { Location: p + '/' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '') }); return res.end();
   }
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); return res.end('Nicht gefunden'); }
+    if (err) { res.writeHead(404, { 'Content-Type': types['.html'] }); return res.end(fs.readFileSync(path.join(base, '404.html'))); }      // wie GitHub Pages
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
     res.end(data);
   });
