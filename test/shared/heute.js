@@ -23,5 +23,29 @@ module.exports = () => {
   eq(H.adresse('../', P, '1'), '../9/quadratische-funktionen/?heute=8.E07.1.5-8.F09.1.5-8.A01.1.5&e=1'); eq(H.adresse('../', P, '101').split('?')[0], '../mein-bereich/');
   for (const s of ['', '?heute=', '?heute=8.E07.1', '?heute=8.E07.3.5', '?heute=8.E07.1.5&e=11', '?heute=8.E07.1.5&e=2', '?heute=8.E"7.1.5', '?heute=1.N.1.1-1.N.1.1-1.N.1.1-1.N.1.1']) eq(H.lese(s), null, s);
   for (const t of V.typen) { const x = { t: V.themen[t.t].id, typ: t.id, d: 1, z: 999999 }; eq(H.lese('?' + H.adresse('', [x], '').split('?')[1]).P, [x]); }      // jede Kennung passt in die Adresse
+  /* Probeklassenarbeit: höchstens acht, alle Themen vertreten, bei wenigen Typen vier Aufgaben, Adresse hin und zurück */
+  const PR = l => H.probe(l).map(x => x.typ).join(' ');
+  for (let i = 0; i < 50; i++) {
+    eq(H.probe([]), []); eq(PR(e(8, 'A', 0)), 'A A A A'); eq(PR(e(8, 'A B C', 0)).split(' ').length, 4); eq(PR(e(8, 'A B C D E', 0)), 'A B C D E');
+    const X = H.probe([...e(8, 'A B C D E F G H I J', 0), ...e(6, 'K', 0), ...e(4, 'L M', 1)]); eq(X.length, 8); eq(new Set(X.map(x => x.typ)).size, 8); eq([...new Set(X.map(x => x.t))], [8, 6, 4]);
+    for (const k of [0, 7, null]) eq(H.lese('?' + H.adresse('../', X, '', { k, bis: 29712345 }).split('?')[1]), { P: X, e: '', probe: { k, bis: k === null ? 0 : 29712345 } });
+    eq(H.adresse('../', X, '10101010', { k: null, bis: 0 }).split('?')[0], '../klassenarbeit/');
+  }
+  for (const s of ['?probe=', '?probe=8.E07.1.5&k=1&bis=5', '?probe=8.E07.1.5&k=0', '?probe=8.E07.1.5&k=0&bis=x', '?probe=' + Array(9).fill('8.E07.1.5').join('-')]) eq(H.lese(s), null, s);
+
+  /* Lernplan: einen Schüler durch die Tage schicken. Am Tag bleibt die Menge gleich, alles kommt vor dem letzten Tag dran */
+  const K = require('../../src/shared/termin.js'), key = x => x.t + '.' + x.typ + '.' + x.d, r = (n, g = [], stoff = []) => ({ n, geuebt: g, stoff });
+  eq(K.plan(e(8, 'A', 0), null, J), null); eq(K.plan(e(8, 'A', 0), r(0), J), null); eq(K.plan([], r(5), J), null); eq(K.plan(e(8, 'A', 2), r(5), J), null); eq(K.plan(e(8, 'A B', 0), r(5, [], ['8.B']), J).dran.map(x => x.typ), ['B']);
+  for (const [zahl, N] of [[1, 1], [1, 6], [2, 3], [4, 6], [7, 3], [12, 4], [20, 6], [9, 2], [30, 14], [40, 3], [5, 1]]) for (const klappt of [() => 1, () => 0, i => i % 2]) {
+    let L = e(8, Array.from({ length: zahl }, (_, i) => 'T' + i).join(' '), 0, J); const dran = new Set(); let z = 0;
+    for (let n = N; n >= 1; n--) {
+      const tag = J + N - n, g = [], p = K.plan(L, r(n, g), tag), soll = p.soll; let m = 0;
+      eq(p.tage.length, n - 1); eq(soll <= K.MAX && soll === p.dran.length && soll >= Math.min(K.MIN, zahl), true); eq(n === 1 ? p.tage : p.tage[p.tage.length - 1]?.l || [], []);
+      if (N === n && klappt(0) === 1 && N > 1) { const alle = [...p.dran, ...p.tage.flatMap(d => d.l)]; eq(new Set(alle).size, alle.length); eq(alle.length + p.rest >= zahl, true); }
+      for (let q = p; q.dran.length; q = K.plan(L, r(n, g), tag)) { const x = q.dran[0]; eq([q.soll, q.fertig], [soll, m]); dran.add(x.typ); g.push(key(x)); L = [{ ...x, w: klappt(z++), tag }, ...L.filter(y => y !== x)]; if (++m > 9) throw new Error('Der Tag hört nicht auf'); }
+      eq(m, soll);
+      if (n === 2) eq(dran.size >= Math.min(zahl, K.MAX * (N - 1)), true, `${zahl} Typen, ${N} Tage: ${dran.size}`);      // vor dem letzten Tag war alles einmal dran
+    }
+  }
   return { name: 'Heute üben', count, bad: 0 };
 };

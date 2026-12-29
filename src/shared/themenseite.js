@@ -3,12 +3,13 @@
    2. Der Stern neben „Neues Blatt“ macht das Blatt zum Favoriten, es steht dann in „Mein Bereich“.
    „Teilen“ daneben gibt den Link zu genau diesem Blatt weiter: am Handy über das Teilen-Menü des Geräts, sonst über die Zwischenablage.
    3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
-   4. ?heute=… zeigt eine Aufgabe der täglichen Runde (shared/heute.js), das Blatt dahinter zählt dann nicht als geöffnet.
+   4. ?heute=… zeigt eine Aufgabe der täglichen Runde (shared/heute.js), ?probe=… eine der Probeklassenarbeit, das Blatt dahinter zählt dann nicht als geöffnet.
    5. Blatt mit den Ziffern 314159: Dreimal π antippen startet das versteckte Spiel (shared/spiel.js).
    6. Fußzeile mit Mein Bereich und Für Eltern. */
 /*@include shared/zuletzt.js*/
 /*@include shared/konto.js*/
 /*@include shared/heute.js*/
+/*@include shared/termin.js*/
 {
 /*@include shared/heute-aufgabe.js*/
 let uhr;
@@ -29,11 +30,11 @@ teilen.onclick=async()=>{
   try{await navigator.clipboard.writeText(url)}catch(e){wo.textContent='Kopieren geht hier nicht. Der Link: '+url;return}
   wo.innerHTML='<span class="nurvor">Der Link zu diesem Blatt ist kopiert.</span>';teilen.classList.add('ok');clearTimeout(ruhe);ruhe=setTimeout(()=>{teilen.classList.remove('ok');wo.textContent=''},2200)};
 $('neu').after(stern);stern.after(teilen);teilen.after(wo);zeigStern();
-const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
 const pi=document.createElement('p');pi.className='pi';pi.innerHTML='Du hast das Pi-Blatt gefunden. <button type="button" aria-label="Pi">π</button>';$('pgwrap').before(pi);
 let pn=0;const zeigPi=()=>{pi.hidden=!!heute||!/-314159$/.test(NR());pn=0;pi.lastChild.style.scale=1};
 pi.lastChild.onclick=()=>{pi.lastChild.style.scale=1+.25*++pn;if(pn<3)return;zeigPi();
   MTH.film({title:'Punkt P',anim:async el=>{if(!window.MTSP)await new Promise((ok,nein)=>{const s=document.createElement('script');s.src=BASE+'spiel.js';s.onload=ok;s.onerror=()=>{s.remove();nein()};document.head.append(s)});if(el.isConnected)MTSP.mount(el)}})};
+const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
 /* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
 const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
 auf();$('fOpen').addEventListener('submit',auf);

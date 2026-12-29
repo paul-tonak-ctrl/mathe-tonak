@@ -51,7 +51,7 @@ module.exports = async () => {
 
   /* Offline: Abmelden warnt, nichts geht verloren. Danach ist das Gerät leer, das Konto nicht */
   S.an = false; await wirft(a.K.abmelden(), /keine Verbindung/); eq(a.K.konto().an, true); eq(a.liste(G).length, 3);
-  S.an = true; a.L.merke('1-482193', 'x', 'Basis'); a.s.set('mathe-tonak-termin', '2027-01-12'); await a.K.abmelden(); eq([...a.s.keys()], []); eq(S.stand.fuchs12.daten.merk[G].length, 3);
+  S.an = true; a.L.merke('1-482193', 'x', 'Basis'); a.s.set('mathe-tonak-termin', '{"d":"2027-01-12"}'); await a.K.abmelden(); eq([...a.s.keys()], []); eq(S.stand.fuchs12.daten.merk[G].length, 3);
 
   /* Der Nächste am selben Gerät bekommt nichts vom Vorigen, auch nicht nach abgelaufener Anmeldung */
   S.dauer = 0; await b.K.anmelden('fuchs12', 'a', true); S.gueltig = false; await wirft(b.K.abgleich(), /abgelaufen/); eq(b.K.konto(), { name: 'fuchs12', an: false }); eq(b.liste(G).length, 3);

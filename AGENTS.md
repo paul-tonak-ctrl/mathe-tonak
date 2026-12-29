@@ -6,7 +6,7 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 
 ## Grundsätze (nicht verhandelbar)
 
-- **Ohne Anmeldung keine Daten, nie Tracking.** Alle Übungsblätter gehen ohne Konto. Das freiwillige Konto (Paul, 28.12.2026) speichert nur Merkliste und Favoriten, siehe `regeln/konten.md`. Sonst wird nichts gespeichert außer Einstellungen, der Merkliste („Kann ich“, „Noch üben“, dazu seit dem 26.12.2026 der Tag der Markierung ohne Uhrzeit, Paul), den Favoriten und den zuletzt geöffneten Blättern, und das nur im `localStorage` des Geräts. Später dürfen dort auch der Termin einer Klassenarbeit und ein Fehlerheft liegen (Paul, 25.12.2026).
+- **Ohne Anmeldung keine Daten, nie Tracking.** Alle Übungsblätter gehen ohne Konto. Das freiwillige Konto (Paul, 28.12.2026) speichert nur Merkliste und Favoriten, siehe `regeln/konten.md`. Sonst wird nichts gespeichert außer Einstellungen, der Merkliste („Kann ich“, „Noch üben“, dazu seit dem 26.12.2026 der Tag der Markierung ohne Uhrzeit, Paul), den Favoriten, den zuletzt geöffneten Blättern und dem Lernplan bis zur Klassenarbeit, und das nur im `localStorage` des Geräts. Später darf dort auch ein Fehlerheft liegen (Paul, 25.12.2026).
 - **Nie einen geheimen Key** in `src/`, `docs/` oder ins Repository.
 - **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Einzige Ausnahme ist `src/shared/konto.js` nach einer Anmeldung, der Test prüft das. Alle Schriften und Bibliotheken liegen in `docs/`.
 - Statische Seite auf **GitHub Pages** aus dem Ordner `docs/` (Branch `main`).
@@ -63,7 +63,7 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | `src/shared/leiste.js`, `leiste-oben.html`, `leiste-pan.html`, `leiste-teile.html` | Leiste Üben, Verstehen, Testen, Meine Übersicht für Themen ohne eigene Seiten dafür. Die Themenseite liefert nur `LEI` (Beschreibung im Kopf der Datei); „Verstehen“ entsteht aus `helpView`, „Testen“ gibt es, sobald das Thema `antworten.js` nach `shared/antworten.js` hat, sonst steht dort „in Arbeit“ |
 | `src/shared/experiment.js` | Baustein für Animationen (`MTE`): Vorführung in erklärten Schritten, Selbst probieren mit Reglern und Griffen im Bild, Rätsel mit Prüfung; bisher Lineare Funktionen, Quadratische Funktionen und Exponentialfunktionen, geprüft von `test/shared/experiment.js` |
 | `src/themen/<slug>/anim.js` | Animationen für die Hilfe (`MTA`): eigene Datei, wird erst beim Klick geladen (`src/shared/animation-laden.js`). Die `anim.js` von Klasse 8 Lineare Funktionen bindet nur die aus `funktionen/` ein; geprüft von `test/shared/anim.js` und `test/shared/experiment.js` |
-| `src/klassenarbeit/` | Reiter „Klassenarbeit“: `index.html`, `termin.js` (Tag der Arbeit), `scan.js` (einscannen, Übersicht, übernehmen) |
+| `src/klassenarbeit/` | Reiter „Klassenarbeit“: `index.html`, `termin.js` (Tag der Arbeit, Lernplan, Probeklassenarbeit), `scan.js` (einscannen, Übersicht, übernehmen) |
 | `src/mein-bereich/` | Reiter „Mein Bereich“: `index.html`, `seite.js` (zuletzt geöffnete Blätter), `liste.js` („Das übst du noch“), `gemeinsam.js` und `seite.css` (auch für Klassenarbeit), `worte.js` (Stichwörter je Aufgabentyp), `verzeichnis.js` (alle Aufgabentypen, entsteht beim Bauen aus den Generatoren) |
 | `src/animationen/`, `src/eltern/` | Seite „Animationen“ (`liste.js`: je Animation ein Satz, ein kleines Bild und der Aufgabentyp für „Dazu üben“) und Seite „Für Eltern“ |
 | `src/anleitung/` | Anleitung für Schülerinnen und Schüler, Knopf „Anleitung“ oben auf jeder Seite (auf Themenseiten in neuem Tab, damit das Blatt stehen bleibt) |
@@ -279,8 +279,10 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ## Drei Reiter (Paul, 25.12.2026)
 
 - Sortiert nach der Frage, mit der jemand kommt: **Übungsblätter** („Ich kenne mein Thema“), **Klassenarbeit** („Ich habe ein Blatt oder schreibe bald eine Arbeit“), **Mein Bereich** („Was übe ich als Nächstes?“). Alles, was jemand einscannt oder markiert, landet in „Mein Bereich“.
-- **Platzhalter „in Arbeit“:** höchstens zwei je Reiter, immer unter dem, was schon geht („Das kommt noch“), ein Satz, kein Datum. Bisher: Foto direkt erkennen, Lernplan bis zum Termin.
-- **Termin der Klassenarbeit (Paul, 29.12.2026):** genau ein Datum (`shared/termin.js`, `MTKA`), eingetragen unter „Klassenarbeit“, in „Mein Bereich“ nur eine Zeile über „Heute üben“. Nur auf dem Gerät, nicht im Konto, am Tag danach gelöscht. Grundlage für den Lernplan.
+- **Platzhalter „in Arbeit“:** höchstens zwei je Reiter, immer unter dem, was schon geht („Das kommt noch“), ein Satz, kein Datum. Bisher: Foto direkt erkennen.
+- **Termin der Klassenarbeit (Paul, 29.12.2026):** genau ein Datum (`shared/termin.js`, `MTKA`), eingetragen unter „Klassenarbeit“, in „Mein Bereich“ nur eine Zeile über „Heute üben“. Nur auf dem Gerät, nicht im Konto, am Tag danach gelöscht.
+- **Lernplan (Paul, 29.12.2026):** entsteht aus Termin und Merkliste, `plan` in `shared/termin.js`. Gehört zur Arbeit, was nach dem Eintragen eingescannt wurde, sonst die ganze Merkliste. Je Tag drei bis sechs Aufgaben über „Heute üben“, „Noch üben“ gleichmäßig verteilt, am letzten Tag nur drei zur Wiederholung. Gespeichert sind nur Termin, Stoff und was heute geübt wurde, der Plan wird jeden Tag neu verteilt. Zu sehen ist er zugeklappt unter „Klassenarbeit“.
+- **Probeklassenarbeit (Paul, 29.12.2026):** vier bis acht Aufgaben aus demselben Stoff, 5 Minuten je Aufgabe, ohne Hilfe. Nach dem Abgeben vergleicht man selbst mit der Lösung, das Ergebnis steht in der Merkliste. Keine Note, die Zeit bricht nichts ab. Sie steht wie „Heute üben“ nur in der Adresse (`?probe=…`, `shared/heute.js`).
 - **„Mein Bereich“ ruhig halten (Paul, 28.12.2026):** Für eine 7. Klasse war alles auf einmal zu viel. Offen steht nur „Heute üben“. „Das übst du noch“ und „Deine Blätter“ sind zugeklappt, bei mehreren Themen auch jedes Thema. Das Konto ist ein Knopf oben rechts. Kein Einleitungstext, keine Platzhalter. Neues kommt nur dazu, wenn es zugeklappt bleibt.
 - **Weg zurück (Paul, 28.12.2026):** Die drei Reiter stehen auch auf jeder Themenseite (`shared/reiter-themen.html`), bei „Mein Bereich“ angemeldet mit Benutzername, auf jeder Seite (`kontoName` in `theme-head.js`).
 - **„Heute üben“ ohne Ablenkung (Paul, 28.12.2026):** Während der Runde sind Kopfzeile, Reiter und Fußzeile ausgeblendet, nur „Beenden“ führt hinaus. Jede Aufgabe ersetzt die vorige im Verlauf, „Zurück“ im Browser führt deshalb immer zu „Mein Bereich“. „Als Übungsblatt“ daneben öffnet ein Blatt aus der Liste, jeden Tag aus einem anderen Thema.
@@ -294,13 +296,13 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 - „Für Eltern“ steht unten auf jeder Seite und spricht Eltern mit „Sie“ an. `test/shared/bereiche.js` prüft Reiter, Platzhalter, Suche und Links.
 - **Anleitung (Paul, 26.12.2026):** erklärt Üben, Verstehen, Testen, Meine Übersicht, die Einstellungen und die Zeichen am Blatt. Wer Knöpfe umbenennt oder „Testen“ in weiteren Themen fertigstellt, passt sie mit an. Der Test meldet Knopfnamen, die es auf der Website nicht mehr gibt. **Aufbau (28.12.2026, Paul prüft noch):** Offen stehen nur die vier Schritte und die drei Reiter mit Bild (Paul, 28.12.2026) und „Was möchtest du gerade?“ (ein Satz, dazu der passende Knopf), alles Weitere ist zugeklappt. Auch jemand aus Klasse 5 soll sie verstehen. Neues kommt nur zugeklappt dazu.
 
-## Skizzen zu Sachaufgaben (alle Themen, Paul 19.12.2026)
-
 ## Easter Eggs (Paul, 29.12.2026)
 
 - **Spiel „Punkt P“** (`src/shared/spiel.js` → `docs/spiel.js`, lädt erst beim Finden, geprüft von `test/shared/spiel.js`): „pi“ in die Suche der Startseite tippen, die Ziffern 314159 als Blattnummer öffnen, über dem Blatt dreimal π antippen. P springt in echten Parabeln über Zahlen, die Punktzahl ist der x-Wert.
 - **Lächelnde Parabel:** „Parabel verändern“ (Klasse 9), Selbst probieren, a = ±0,5, d = 0, e = −2 (`gesicht` in `anim.js`).
 - Grenzen: nie im Test, bei „Heute üben“, auf dem Blatt oder im PDF. Nichts wird gespeichert, der Rekord gilt nur, bis die Seite geschlossen wird. In der Anleitung steht nichts davon.
+
+## Skizzen zu Sachaufgaben (alle Themen, Paul 19.12.2026)
 
 - **Bei jeder neuen oder geänderten Sachaufgabe die Skizze gleich mitdenken.** Immer mit Skizze: Lage, Längen und Höhen in einer Figur (Brückenbogen, Zaun an einer Mauer, Rechteck mit unbekannter Seite, Steigung, Riesenrad, Wasserstand), dazu alle Aufgaben zu Dreiecken, Körpern und zur Lage im Raum. Keine Skizze: Kosten, Tarife, Prozente, reine Anzahlen. Dort helfen Tabelle, Graph oder Zeitstrahl mehr.
 - **Planfigur:** Die Skizze zeigt, was gegeben (grün) und was gesucht (orange, mit „?“) ist, und zwar genau an der Stelle, die in die Rechnung eingesetzt wird. Wörter und Zahlen stimmen mit dem Aufgabentext überein.

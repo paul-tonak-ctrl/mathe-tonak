@@ -106,7 +106,8 @@ $('dlgZu').onclick = () => $('dlg').close(); $('dlg').onclick = e => { if (e.tar
 $('bWeg').onclick = () => { E = []; zeigErg(); oben(); $('hScan').scrollIntoView({ block: 'center' }); };
 $('bUeber').onclick = () => {
   const l = alleAn(); neu = l.length;
-  l.slice().reverse().forEach(i => { const th = H[T[i].t]; schreiben(th, MTM.setze(lesen(th), T[i].id, stufeOk(i, d), 0)); });
+  l.forEach(i => { const th = H[T[i].t]; schreiben(th, MTM.setze(lesen(th), T[i].id, stufeOk(i, d), 0)); });
+  MTKA.stoff(l.map(i => H[T[i].t].id + '.' + T[i].id), MTM.heute());        // mit Termin: Daraus entsteht der Lernplan
   if (online && !Object.keys(NACH).length) { location.href = '%BASE%mein-bereich/?neu=' + neu; return; }        // darf das Gerät nichts speichern, steht die Liste gleich hier
   E = []; zeigErg(); if (weg === 2) oben(); sicher = false; $('liste').hidden = false; zeigListe(); $('liste').scrollIntoView({ block: 'start' }); $('hListe').focus({ preventScroll: true });
 };

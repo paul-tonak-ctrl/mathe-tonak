@@ -162,6 +162,8 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
 .tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
 .tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
+.pl{margin:12px 0 8px}.plan{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 16px;margin:4px 0 8px}.plan dt,.plan dd{margin:0;padding:9px 0;border-top:1px solid var(--line)}.plan dt{font-weight:600}.plan ul{list-style:none;margin:0;padding:0}.plan li+li{margin-top:4px}
+.schmal #probe{margin-top:20px;border-color:var(--line);padding:18px}
 /* Foto mit Rahmen */
 .foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
@@ -188,7 +190,7 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 </style>
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
-/* „Heute üben“: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&]heute=/.test(location.search))document.documentElement.classList.add('gleich');
+/* „Heute üben“ und Probeklassenarbeit: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&](heute|probe)=/.test(location.search))document.documentElement.classList.add('gleich');
 /* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
 function kontoName(){var a=document.querySelector('.reiter a:last-child'),k=null;if(!a)return;try{k=JSON.parse(localStorage.getItem('mathe-tonak-konto'))}catch(e){}var s=a.querySelector('span')||a.appendChild(document.createElement('span'));s.textContent=k&&k.rt?k.name:''}
 addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',kontoName);</script>
@@ -257,11 +259,12 @@ f(x) = 2(x − 1)² + 5"></textarea>
   </section>
   <section class="kt" id="liste" aria-labelledby="hListe" hidden><h2 id="hListe" tabindex="-1">Das übst du noch</h2><div id="listeA"></div></section>
 
+  <section class="kt heu" id="probe" aria-labelledby="hProbe"><h2 id="hProbe" tabindex="-1"></h2><div id="probeA"></div></section>
+
   <section class="kommt" id="kommt" aria-labelledby="hK">
     <h2 id="hK">Das kommt noch</h2>
     <ul class="bald">
       <li><h3>Foto direkt erkennen <span>in Arbeit</span></h3><p>Du fotografierst das Arbeitsblatt, und die Aufgaben werden gleich aus dem Foto gelesen.</p></li>
-      <li><h3>Lernplan bis zum Termin <span>in Arbeit</span></h3><p>Für jeden Tag bis zur Klassenarbeit bekommst du ein paar passende Aufgaben.</p></li>
     </ul>
   </section>
 </main>
@@ -639,11 +642,15 @@ function init(opt) {
 return { platz, lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
-/* mathe-tonak · Termin der Klassenarbeit (MTKA). Nur ein Datum wie „2027-01-12“ im localStorage des Geräts, am Tag danach ist es gelöscht.
-   Eingetragen auf „Klassenarbeit“, gezeigt auch auf „Mein Bereich“. Braucht MTM.heute() aus merken.js. Beim Abmelden löscht konto.js den Termin. Browser und Node. */
+/* mathe-tonak · Termin der Klassenarbeit und Lernplan (MTKA). Alles nur im localStorage des Geräts, am Tag danach ist es gelöscht:
+     { d: '2027-01-12',              // Tag der Arbeit
+       s: ['8.E07', …],              // Stoff vom eingescannten Blatt (Thema.Aufgabentyp), leer = alles aus der Merkliste
+       g: [20817, ['8.E07.1', …]] }  // Tag und was an diesem Tag schon geübt wurde (mit Stufe)
+   Der Plan selbst wird nicht gespeichert, sondern jeden Tag aus Merkliste und Termin neu verteilt: Wer einen Tag auslässt, dessen Aufgaben rücken nach.
+   Eingetragen auf „Klassenarbeit“, geübt über „Heute üben“ auf „Mein Bereich“. Beim Abmelden löscht konto.js alles. Tage sind Nummern wie MTM.heute(). Browser und Node. */
 var MTKA = (function () {
 'use strict';
-const KEY = 'mathe-tonak-termin', WEIT = 366;
+const KEY = 'mathe-tonak-termin', WEIT = 366, MIN = 3, MAX = 6, key = x => x.t + '.' + x.typ + '.' + x.d, texte = l => Array.isArray(l) ? l.filter(x => typeof x === 'string') : [];
 /* Tage bis zum Datum, heute = 0. null: kein echtes Datum, vorbei oder über ein Jahr weit weg (Tippfehler beim Jahr) */
 function tage(datum, heute) {
   if (!/^\d{4}-\d\d-\d\d$/.test(datum)) return null;
@@ -654,18 +661,83 @@ const iso = tag => new Date(tag * 864e5).toISOString().slice(0, 10);
 const noch = n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `Noch ${n} Tage`;
 const lang = datum => new Date(datum + 'T00:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const satz = n => n === 0 ? 'Heute schreibst du deine Klassenarbeit. Viel Erfolg!' : n === 1 ? 'Morgen schreibst du deine Klassenarbeit.' : `Noch ${n} Tage bis zur Klassenarbeit`;
-/* { datum, n } oder null */
+/* { datum, n, stoff, geuebt } oder null */
 function hole(heute) {
-  let d = null; try { d = localStorage.getItem(KEY); } catch (e) {}
-  const n = d === null ? null : tage(d, heute); if (d !== null && n === null) loesche();
-  return n === null ? null : { datum: d, n };
+  let t = null, r = null; try { t = localStorage.getItem(KEY); r = JSON.parse(t); } catch (e) {}
+  const n = r ? tage(r.d, heute) : null; if (t !== null && n === null) loesche();
+  return n === null ? null : { datum: r.d, n, stoff: texte(r.s), geuebt: Array.isArray(r.g) && r.g[0] === heute ? texte(r.g[1]) : [] };
 }
 /* false, wenn das Gerät nichts speichern kann */
-const setze = datum => { try { localStorage.setItem(KEY, datum); return true; } catch (e) { return false; } };
+const schreibe = (d, s, g) => { try { localStorage.setItem(KEY, JSON.stringify({ d, s, g })); return true; } catch (e) { return false; } };
+const setze = (datum, heute) => { const r = hole(heute); return schreibe(datum, r ? r.stoff : [], [heute, r ? r.geuebt : []]); };
 const loesche = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
-return { KEY, WEIT, tage, iso, noch, lang, satz, hole, setze, loesche };
+/* Ohne Termin passiert bei beiden nichts */
+const stoff = (l, heute) => { const r = hole(heute); if (r) schreibe(r.datum, [...new Set([...r.stoff, ...l])], [heute, r.geuebt]); };
+const geuebt = (x, heute) => { const r = hole(heute); if (r) schreibe(r.datum, r.stoff, [heute, [...new Set([...r.geuebt, key(x)])]]); };
+/* L: Einträge der Merkliste [{ t, typ, d, w, tag }]. Was zur Arbeit gehört, ohne „Hatten wir noch nicht“ */
+const auswahl = (L, r) => L.filter(x => x.w !== 2 && (!r || !r.stoff.length || r.stoff.includes(x.t + '.' + x.typ)));
+/* Lernplan oder null (kein Termin, Tag der Arbeit, nichts markiert): { soll, fertig, dran, tage: [{ tag, l }], rest }
+     soll, fertig    Aufgaben heute und wie viele davon geschafft sind; dran: die übrigen von heute
+     tage            die Tage ab morgen, l = [] heißt nur Wiederholung; rest: so viele passen nicht mehr in den Plan
+   Je Tag MIN bis MAX Aufgaben. „Noch üben“ wird auf die Tage verteilt, am längsten nicht Geübtes zuerst. Sind es weniger, kommt „Kann ich“ zur Wiederholung dazu. Der letzte Tag ist frei für Wiederholung */
+function plan(L, r, heute) {
+  if (!r || r.n < 1) return null;
+  const S = auswahl(L, r); if (!S.length) return null;
+  const G = new Set(r.geuebt), alt = (a, b) => (a.tag || 0) - (b.tag || 0), da = S.filter(x => G.has(key(x))), neu = S.filter(x => !G.has(key(x))).reverse();        // reverse: Der neueste Eintrag steht vorne, bei gleichem Tag ist der hintere der ältere
+  const offen = neu.filter(x => x.w === 0).sort(alt), kann = neu.filter(x => x.w === 1).sort(alt), min = Math.min(MIN, S.length);
+  const soll = r.n === 1 ? min : Math.min(MAX, Math.max(min, Math.ceil((offen.length + da.length) / (r.n - 1)))), frei = Math.max(0, soll - da.length);
+  const dran = [...offen, ...kann].slice(0, frei), Q = [...offen.slice(frei), ...da.filter(x => x.w === 0)], T = [];
+  for (let k = 1; k < r.n; k++) { const ueb = r.n - 1 - k; T.push({ tag: heute + k, l: ueb ? Q.splice(0, Math.min(MAX, Math.max(MIN, Math.ceil(Q.length / ueb)))) : [] }); }
+  return { soll, fertig: Math.min(soll, da.length), dran, tage: T, rest: Q.length };
+}
+return { KEY, WEIT, MIN, MAX, tage, iso, noch, lang, satz, hole, setze, loesche, stoff, geuebt, auswahl, plan };
 })();
 if (typeof module !== 'undefined') module.exports = MTKA;
+/* mathe-tonak · „Heute üben, 10 Minuten“ (MTHT): drei Aufgaben aus der Merkliste, auch aus verschiedenen Themen.
+   „Mein Bereich“ stellt die Runde zusammen, jede Aufgabe steht auf der Seite ihres Themas (shared/themenseite.js), am Ende geht es zurück zu „Mein Bereich“.
+   Die Runde steht nur in der Adresse, gespeichert wird nichts außer den Antworten in der Merkliste:
+     ?heute=8.E07.1.4711-6.F03.0.22-…&e=10     // Thema.Aufgabentyp.Stufe.Zufallszahl; e = Antworten bisher (1 Kann ich, 0 Noch üben), ihre Anzahl sagt, welche Aufgabe dran ist
+   Die Probeklassenarbeit (gestartet auf „Klassenarbeit“) geht genauso, mit bis zu acht Aufgaben und erst am Ende mit Lösungen:
+     ?probe=…&k=2&bis=29712345                 // beim Schreiben: Aufgabe k ab 0, bis = Ende der Zeit in Minuten seit 1970
+     ?probe=…&e=10                             // nach dem Abgeben: vergleichen, sonst wie oben
+   Mit der Zufallszahl bleibt es dieselbe Aufgabe, wenn das Handy die Seite neu lädt, während jemand auf Papier rechnet. */
+var MTHT = (function () {
+'use strict';
+const ANZ = 3, PAUSE = 7, PROBE = 8, MINUTEN = 5, key = x => x.t + '.' + x.typ + '.' + x.d;
+/* „Kann ich“ kommt erst PAUSE Tage nach der Markierung wieder. Ohne Tag oder mit einem Tag in der Zukunft (Uhr verstellt) ist der Eintrag gleich dran */
+const wartet = (x, heute) => x.w === 1 && x.tag <= heute && x.tag > heute - PAUSE;
+/* Tag, an dem die nächste Wiederholung dran ist, null = es wartet keine */
+const naechste = (A, heute) => { const l = A.flat().filter(x => wartet(x, heute)).map(x => x.tag + PAUSE); return l.length ? Math.min(...l) : null; };
+/* A: je Thema die Einträge [{ t, typ, d, w, tag }], der neueste vorne. Zuerst eine Aufgabe zum Wiederholen (w 1), dann zwei zum Üben (w 0).
+   Am längsten nicht markiert kommt zuerst dran. ohne: die letzte Runde, sie kommt nur noch einmal dran, wenn sonst nichts da ist */
+function waehle(A, heute, ohne = [], zufall = Math.random) {
+  const O = new Set(ohne.map(key)), alt = x => O.has(key(x));
+  const reihe = w => A.flatMap(l => l.filter(x => x.w === w && !wartet(x, heute)).reverse().map((x, i) => ({ x, i, r: zufall() }))).sort((a, b) => alt(a.x) - alt(b.x) || (a.x.tag || 0) - (b.x.tag || 0) || a.i - b.i || a.r - b.r).map(a => a.x);
+  const U = reihe(0), K = reihe(1), P = [...K.slice(0, 1), ...U.slice(0, ANZ - 1)];
+  P.push(...[...U, ...K].filter(x => !P.includes(x)).slice(0, ANZ - P.length));
+  for (let i = 0; U.length && P.length < ANZ; i++) P.push(U[i % U.length]);              // kurze Liste: derselbe Aufgabentyp mit neuen Zahlen. Was schon klappt, kommt nur einmal
+  return P.map(x => mitZahl(x, zufall));
+}
+const mitZahl = ({ t, typ, d }, zufall = Math.random) => ({ t, typ, d, z: Math.floor(zufall() * 1e6) });
+/* Probeklassenarbeit aus L = [{ t, typ, d }]: höchstens PROBE Aufgaben, reihum aus allen Themen, nach Themen sortiert. Bei wenigen Aufgabentypen kommt jeder mehrmals, bis es vier sind */
+function probe(L, zufall = Math.random) {
+  const R = {}; L.map(x => ({ x, r: zufall() })).sort((a, b) => a.r - b.r).forEach(({ x }) => (R[x.t] = R[x.t] || []).push(x));
+  const W = Object.values(R), P = []; for (let i = 0; P.length < Math.min(PROBE, L.length); i++) W.forEach(l => { if (l[i] && P.length < PROBE) P.push(l[i]); });
+  for (let i = 0; L.length && P.length < 4; i++) P.push(P[i]);
+  return P.sort((a, b) => L.indexOf(a) - L.indexOf(b)).map(x => mitZahl(x, zufall));
+}
+/* { P, e }, bei der Probeklassenarbeit dazu probe: { k, bis } (k = null: abgegeben), oder null, wenn die Adresse keine Runde enthält */
+function lese(suche) {
+  const q = new URLSearchParams(suche), pr = q.has('probe'), k = q.get('k'), e = q.get('e') || '', P = (q.get(pr ? 'probe' : 'heute') || '').split('-').map(s => /^(\d{1,2})\.(\w{1,8})\.([012])\.(\d{1,6})$/.exec(s));
+  return P.every(Boolean) && P.length <= (pr ? PROBE : ANZ) && (!pr || k === null || /^\d$/.test(k) && +k < P.length && /^\d{1,9}$/.test(q.get('bis'))) && /^[01]*$/.test(e) && e.length <= P.length ? { P: P.map(m => ({ t: +m[1], typ: m[2], d: +m[3], z: +m[4] })), e, ...(pr ? { probe: { k: k === null ? null : +k, bis: k === null ? 0 : +q.get('bis') } } : {}) } : null;
+}
+function adresse(base, P, e, pr) {
+  const k = pr && pr.k !== null ? pr.k : e.length;
+  return (k < P.length ? MTC.themaUrl(base, MTC.thema(P[k].t)) : base + (pr ? 'klassenarbeit/' : 'mein-bereich/')) + (pr ? '?probe=' : '?heute=') + P.map(x => key(x) + '.' + x.z).join('-') + (pr && pr.k !== null ? `&k=${k}&bis=${pr.bis}` : '&e=' + e);
+}
+return { ANZ, PAUSE, PROBE, MINUTEN, naechste, waehle, mitZahl, probe, lese, adresse };
+})();
+if (typeof module !== 'undefined') module.exports = MTHT;
 /* mathe-tonak · Aufgabentypen auf einem Arbeitsblatt erkennen (MTX). Läuft ganz auf dem Gerät, nichts wird verschickt. Browser und Node.
 
    Ablauf: teile(text) zerlegt den Text eines Blatts in Aufgaben, merkmale(text) liest daraus Wörter und die Form der Terme,
@@ -1137,7 +1209,8 @@ $('dlgZu').onclick = () => $('dlg').close(); $('dlg').onclick = e => { if (e.tar
 $('bWeg').onclick = () => { E = []; zeigErg(); oben(); $('hScan').scrollIntoView({ block: 'center' }); };
 $('bUeber').onclick = () => {
   const l = alleAn(); neu = l.length;
-  l.slice().reverse().forEach(i => { const th = H[T[i].t]; schreiben(th, MTM.setze(lesen(th), T[i].id, stufeOk(i, d), 0)); });
+  l.forEach(i => { const th = H[T[i].t]; schreiben(th, MTM.setze(lesen(th), T[i].id, stufeOk(i, d), 0)); });
+  MTKA.stoff(l.map(i => H[T[i].t].id + '.' + T[i].id), MTM.heute());        // mit Termin: Daraus entsteht der Lernplan
   if (online && !Object.keys(NACH).length) { location.href = '../mein-bereich/?neu=' + neu; return; }        // darf das Gerät nichts speichern, steht die Liste gleich hier
   E = []; zeigErg(); if (weg === 2) oben(); sicher = false; $('liste').hidden = false; zeigListe(); $('liste').scrollIntoView({ block: 'start' }); $('hListe').focus({ preventScroll: true });
 };
@@ -1191,13 +1264,28 @@ $('bFoto').onclick = async () => {
   finally { ab = null; $('bFoto').disabled = false; $('bStopp').hidden = true; }
 };
 oben();
-/* Termin eintragen, ändern und löschen. Braucht MTKA (shared/termin.js) und MTM */
-let terminOffen = false;
+/* Termin eintragen, ändern und löschen, darunter der Lernplan und die Probeklassenarbeit. Braucht MTKA (shared/termin.js), MTHT, MTM, gemeinsam.js und liste.js */
+let terminOffen = false, planOffen = false;
+const eintraege = () => H.flatMap((th, n) => gemerkt(th, n).map(x => ({ t: th.id, typ: T[x.i].id, d: x.d, w: x.w, tag: x.tag, i: x.i })));
+const kurz = tag => new Date(tag * 864e5).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', timeZone: 'UTC' });
+function planHTML(t) {
+  if (KI || !t.n) return '';
+  const p = MTKA.plan(eintraege(), t, MTM.heute()); if (!p) return '<p class="kl">Scanne unten dein Arbeitsblatt ein. Dann entsteht hier dein Lernplan.</p>';
+  const Z = [], namen = l => '<ul>' + l.map(x => `<li>${esc(T[x.i].name)}</li>`).join('') + '</ul>';
+  // Tage, an denen nur wiederholt wird, stehen zusammen in einer Zeile
+  p.tage.forEach(d => { const v = Z[Z.length - 1]; if (v && !d.l.length && !v.l.length) v.bis = d.tag; else Z.push({ tag: d.tag, bis: d.tag, l: d.l }); });
+  return `<p class="pl">${p.dran.length ? `Heute übst du ${p.soll === 1 ? 'eine Aufgabe' : p.soll + ' Aufgaben'}${p.fertig ? `, ${p.fertig} davon hast du schon geübt` : ''}.` : 'Für heute hast du alles geschafft.'}</p>` +
+    (p.dran.length ? '<a class="btn" href="../mein-bereich/">Heute üben</a>' : '') +
+    `<details class="mehr" id="planD"${planOffen ? ' open' : ''}><summary>Lernplan ansehen</summary><dl class="plan">${p.dran.length ? `<dt>Heute</dt><dd>${namen(p.dran)}</dd>` : ''}${Z.map(z => `<dt>${kurz(z.tag)}${z.bis > z.tag ? ' bis ' + kurz(z.bis) : ''}</dt><dd>${z.l.length ? namen(z.l) : 'Wiederholung'}</dd>`).join('')}</dl>` +
+    (p.rest ? `<p class="kl">${p.rest === 1 ? 'Ein Aufgabentyp passt' : p.rest + ' Aufgabentypen passen'} nicht mehr in den Plan. Dafür gibt es die Übungsblätter unter „Das übst du noch“ in „Mein Bereich“.</p>` : '') +
+    '<p class="kl">Der Plan passt sich jeden Tag an: Was noch nicht klappt, kommt wieder dran. Lässt du einen Tag aus, rücken die Aufgaben nach.</p></details>';
+}
 function zeigTermin(fokus) {
   const heute = MTM.heute(), t = MTKA.hole(heute), k = $('terminA');
   if (t && !terminOffen) {
-    k.innerHTML = `<div class="tm"><p><b>${MTKA.noch(t.n)}</b><span>${t.n ? MTKA.lang(t.datum) : 'Viel Erfolg!'}</span></p><button type="button" class="lk">Termin ändern</button></div>`;
+    k.innerHTML = `<div class="tm"><p><b>${MTKA.noch(t.n)}</b><span>${t.n ? MTKA.lang(t.datum) : 'Viel Erfolg!'}</span></p><button type="button" class="lk">Termin ändern</button></div>${planHTML(t)}`;
     k.querySelector('button').onclick = () => { terminOffen = true; zeigTermin('input'); };
+    if ($('planD')) $('planD').ontoggle = e => { planOffen = e.target.open; };
   } else {
     k.innerHTML = `<form class="tm" novalidate><label for="iTermin">Tag der Klassenarbeit</label><input type="date" id="iTermin" min="${MTKA.iso(heute)}" max="${MTKA.iso(heute + MTKA.WEIT)}" value="${t ? t.datum : ''}" aria-describedby="mTermin"><button class="btn" type="submit">Eintragen</button>${t ? '<button type="button" class="btn o">Löschen</button>' : ''}</form><div class="msg" id="mTermin" role="status"></div>`;
     const meldung = s => { $('mTermin').textContent = s; $('iTermin').focus(); };
@@ -1205,15 +1293,29 @@ function zeigTermin(fokus) {
       e.preventDefault(); const d = $('iTermin').value;
       if (!d) return meldung('Wähle zuerst einen Tag aus.');
       if (MTKA.tage(d, heute) === null) return meldung('Wähle einen Tag, der noch kommt, höchstens ein Jahr im Voraus.');
-      if (!MTKA.setze(d)) return meldung('Dein Browser speichert hier nichts. Vielleicht ist ein privates Fenster offen.');
-      terminOffen = false; zeigTermin('button');
+      if (!MTKA.setze(d, heute)) return meldung('Dein Browser speichert hier nichts. Vielleicht ist ein privates Fenster offen.');
+      terminOffen = false; zeigTermin('button'); zeigProbe();
     };
-    const weg = k.querySelector('.btn.o'); if (weg) weg.onclick = () => { MTKA.loesche(); terminOffen = false; zeigTermin('input'); };
+    const weg = k.querySelector('.btn.o'); if (weg) weg.onclick = () => { MTKA.loesche(); terminOffen = false; zeigTermin('input'); zeigProbe(); };
   }
   if (fokus) k.querySelector(fokus).focus();
 }
+/* Probeklassenarbeit: Die Aufgaben stehen auf den Themenseiten (shared/heute-aufgabe.js). Nach der letzten Lösung kommt ?probe=…&e=101 hierher zurück */
+let probe = MTHT.lese(location.search); if (probe && (!probe.probe || probe.e.length < probe.P.length)) probe = null;
+if (/[?&]probe=/.test(location.search)) history.replaceState(null, '', location.pathname);
+function zeigProbe() {
+  const S = MTKA.auswahl(eintraege(), MTKA.hole(MTM.heute())), n = MTHT.probe(S).length;
+  const ergebnis = () => `<p class="tm"><b>${probe.e.split('1').length - 1} von ${probe.P.length} geschafft</b></p><ul>` + probe.P.map((x, k) => { const t = H.findIndex(th => th.id === x.t), i = nrVon.get(t + ' ' + x.typ); return i === undefined ? '' : `<li><span>${esc(T[i].name)}<small>${esc(H[t].titel)}, ${MTX.NAMEN[x.d]}</small></span>${probe.e[k] === '1' ? '<b>Kann ich</b>' : verweis([i], x.d, 'Übungsblatt öffnen')}</li>`; }).join('') +
+    `</ul>${probe.e.includes('0') ? '<p class="kl">Was noch nicht geklappt hat, steht jetzt in „Mein Bereich“ unter „Das übst du noch“.</p>' : ''}`;
+  $('hProbe').textContent = probe ? 'Deine Probeklassenarbeit' : 'Probeklassenarbeit';
+  $('probeA').innerHTML = (probe ? ergebnis() : '') + (!n ? '<p>Hier rechnest du Aufgaben wie in der Klassenarbeit, ohne Hilfe und mit Zeit. Scanne dafür zuerst dein Arbeitsblatt ein.</p>'
+    : (probe ? '' : `<p>${n} Aufgaben, ${n * MTHT.MINUTEN} Minuten, ohne Hilfe. Rechne auf Papier. Nach dem Abgeben siehst du die Lösungen.</p>`) + `<button type="button" class="btn">${probe ? 'Neue Probeklassenarbeit' : 'Probeklassenarbeit starten'}</button>`);
+  const b = $('probeA').querySelector('button'); if (b) b.onclick = () => { const P = MTHT.probe(S); location.href = MTHT.adresse('../', P, '', { k: 0, bis: Math.ceil(Date.now() / 6e4) + P.length * MTHT.MINUTEN }); };
+}
 zeigTermin();
-addEventListener('pageshow', e => { if (e.persisted) zeigTermin(); });
+if (KI) $('probe').hidden = true; else { zeigProbe(); if (probe) { $('probe').scrollIntoView(); $('hProbe').focus({ preventScroll: true }); } }
+const frisch = () => { if (!terminOffen) zeigTermin(); if (!KI) zeigProbe(); };
+addEventListener('storage', frisch); addEventListener('pageshow', e => { if (e.persisted) frisch(); });
 if(KI){$('kommt').hidden=$('fuss').hidden=true;$('liste').hidden=false;document.querySelector('.reiter').lastChild.hidden=true;zeigListe()}
 MTC.themeCtl();
 }
