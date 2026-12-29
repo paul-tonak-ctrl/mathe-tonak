@@ -97,6 +97,53 @@ function liesTerm(text) {
   return { k: [rund(a), rund(b), rund(c)], klammer: s.indexOf('(') >= 0, fertig: s.indexOf('(') < 0 && q < 2 && l < 2 && z < 2 && !/\d\*\d/.test(s) && teile.every(function (w) { return w.split('x').length < 3; }) };
 }
 
+/* Funktionsterm frei lesen: x^3/3 - 2x · 1/2 e^(2x) + C · -2/x · √x · sin(3x) · ln(3)
+   -> { f: x => Wert, c: mit „+ C“ geschrieben, fest: kommt ohne x aus } oder null. Verglichen wird über Werte, die Schreibweise ist egal.
+   e^2x ist nicht eindeutig und wird nicht gelesen. */
+var HOCHZ = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function liesFunktion(text) {
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^([a-z]\([xtab]\)|y)=/, '').replace(/wurzel|sqrt/g, '√').replace(/pi/g, 'π')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m) { return '^' + (m[0] === '⁻' ? '-' : '') + m.replace('⁻', '').split('').map(function (z) { return HOCHZ.indexOf(z); }).join(''); })
+    .replace(/t/g, 'x').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  var c = /[+-]c$/.test(s); if (c) s = s.slice(0, -2);
+  if (!s || /[^0-9.+\-*\/()x^√eπlnsico]/.test(s) || /\^-?\d+(\.\d+)?[xe(√π]/.test(s)) return null;
+  var kaputt = false;
+  function wert(x) {
+    var i = 0;
+    var da = function (w) { if (s.substr(i, w.length) !== w) return false; i += w.length; return true; };
+    function klammer() { if (!da('(')) { kaputt = true; return NaN; } var v = summe(); if (!da(')')) kaputt = true; return v; }
+    function basis() {
+      if (s[i] === '(') return klammer();
+      if (da('√')) return Math.sqrt(s[i] === '(' ? klammer() : basis());
+      if (da('sin')) return Math.sin(klammer());
+      if (da('cos')) return Math.cos(klammer());
+      if (da('ln')) return Math.log(s[i] === '(' ? klammer() : basis());
+      if (da('x')) return x;
+      if (da('e')) return Math.E;
+      if (da('π')) return Math.PI;
+      var m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) { kaputt = true; return NaN; }
+      i += m[0].length; return parseFloat(m[0]);
+    }
+    function atom() { var v = basis(); if (da('^')) { v = Math.pow(v, da('-') ? -basis() : basis()); if (s[i] === '^') kaputt = true; } return v; }
+    function vorz() { return da('-') ? -atom() : atom(); }
+    function produkt() {
+      var v = atom();
+      while (!kaputt && i < s.length) {
+        if (da('*')) v *= vorz(); else if (da('/')) v /= vorz();
+        else if (/[x(√eπsicl]/.test(s[i])) v *= atom(); else break;
+      }
+      return v;
+    }
+    function summe() {
+      var z = da('-') ? -1 : (da('+'), 1), v = z * produkt();
+      while (!kaputt && (s[i] === '+' || s[i] === '-')) { z = da('-') ? -1 : (da('+'), 1); v += z * produkt(); }
+      return v;
+    }
+    var v = summe(); if (i !== s.length) kaputt = true; return v;
+  }
+  wert(1.3); return kaputt ? null : { f: wert, c: c, fest: s.indexOf('x') < 0 };
+}
+
 /* Eigene Felder einer Aufgabe (Punkte, Terme, Auswahl) */
 var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 function gruppen(a) { var G = []; a.felder.forEach(function (f, i) { if (f.zu) G[G.length - 1].push(i); else G.push([i]); }); return G; }
@@ -110,7 +157,7 @@ function eigene(a, knopf) {
   var da = function (g) { return !a.felder[g[0]].ab; };
   return '<form autocomplete="off" novalidate><div class="ei-e">' + G.filter(da).map(z).join('') + '</div>' +
     (a.anz ? '<p class="ei-a">' + esc(a.anz.frage) + '</p><div class="seg ei-n" role="group" aria-label="' + esc(a.anz.frage) + '">' + a.anz.namen.map(function (n, i) { return '<button type="button" data-n="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div><div class="ei-e">' + G.filter(function (g) { return !da(g); }).map(z).join('') + '</div>' : '') +
-    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + ({ '√': 'Wurzelzeichen', '∞': 'Unendlich' }[c] || 'hoch 2') + ' einfügen">' + (c === '²' ? 'x²' : c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + ({ '√': 'Wurzelzeichen', '∞': 'Unendlich', '^': 'Hoch', 'π': 'Pi' }[c] || 'hoch 2') + ' einfügen">' + ({ '²': 'x²', '^': 'xⁿ' }[c] || c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
     (a.hinweis ? '<p class="ei-h">' + a.hinweis + '</p>' : '');
 }
 /* wie viele Felder sind zu sehen, wenn n gewählt ist? */
@@ -300,6 +347,6 @@ function test(opt) {
   return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };
 }
 
-return { lies: lies, liesTerm: liesTerm, lesbar: lesbar, antwortText: antwortText, start: start, test: test, werte: werte };
+return { lies: lies, liesTerm: liesTerm, liesFunktion: liesFunktion, lesbar: lesbar, antwortText: antwortText, start: start, test: test, werte: werte };
 })();
 if (typeof module !== 'undefined') module.exports = MTI;

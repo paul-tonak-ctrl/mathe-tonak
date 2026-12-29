@@ -4,8 +4,8 @@ const A = require('../../src/shared/antworten.js'), I = require('../../src/share
 /* so schreibt es ein Schüler: Bruch, wenn die Dezimalzahl nicht abbricht */
 const schreib = v => { if (v === Infinity) return '∞'; if (v === -Infinity) return '-∞'; if (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6) return String(Math.round(v * 1e4) / 1e4).replace('.', ','); for (let n = 2; n < 200; n++) if (Math.abs(v * n - Math.round(v * n)) < 1e-7) return Math.round(v * n) + '/' + n; return String(v); };
 const termText = k => k.map((c, e) => [c, e]).reverse().filter(([c]) => c).map(([c, e]) => (c < 0 ? '-' : '+') + schreib(Math.abs(c)) + ['', '*x', '*x^2'][e]).join('').replace(/^\+/, '') || '0';
-const ein = f => f.art === 'wahl' ? f.soll : f.art === 'term' ? termText(f.soll) : schreib(f.soll);
-const daneben = f => f.art === 'wahl' ? f.opt.find(o => o !== f.soll) : f.art === 'term' ? termText([(f.soll[0] || 0) + 1, ...f.soll.slice(1)]) : Number.isFinite(f.soll) ? schreib(f.soll + 1) : '0';
+const ein = f => f.text !== undefined ? f.text : f.art === 'wahl' ? f.soll : f.art === 'term' ? termText(f.soll) : schreib(f.soll);
+const daneben = f => f.text !== undefined ? f.art === 'term' ? f.text.replace(/ *\+ *C$/, '') + '+x' : f.text + '+1' : f.art === 'wahl' ? f.opt.find(o => o !== f.soll) : f.art === 'term' ? termText([(f.soll[0] || 0) + 1, ...f.soll.slice(1)]) : Number.isFinite(f.soll) ? schreib(f.soll + 1) : '0';
 /* alle Zahlen, die in der Lösung gedruckt stehen, ohne Vorzeichen */
 const gedruckt = t => { const s = t.sol.join('\n').replace(/\{,\}/g, '.'), Z = [...s.matchAll(/\d+(?:\.\d+)?/g)].map(m => +m[0]); for (const m of s.matchAll(/\\[td]?frac\{(\d+)\}\{(\d+)\}/g)) Z.push(m[1] / m[2]); return Z; };
 const steht = (Z, v) => Z.some(z => Math.abs(z - Math.abs(v)) < (Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? 1e-9 : 0.0051));
@@ -27,12 +27,25 @@ module.exports = () => {
         if (je && n > 1) { const G = []; for (let i = 0; i < W.length; i += je) G.unshift(...W.slice(i, i + je)); ok(P(G).ok, wo + ': andere Reihenfolge'); }
         if (a.da) ok(!P(n ? W.slice(je) : soll, n ? n - 1 : 0).ok === n > 0, wo + ': falsche Anzahl');
         soll.forEach((f, i) => { const w = W.slice(); w[i] = daneben(f); const e = P(w); ok(!e.ok && !e.hinweis && e.erkl, `${wo}: ${w} dürfte nicht zählen`); });
-        const Z = gedruckt(x); soll.forEach(f => { if (f.art === 'zahl' && Number.isFinite(f.soll)) ok(steht(Z, f.soll), `${wo}: ${f.name} = ${f.soll} steht nicht im Rechenweg`); if (f.art === 'term') f.soll.forEach(c => ok(Math.abs(c) === 1 || !c || steht(Z, c), `${wo}: ${c} steht nicht im Rechenweg`)); });
+        const Z = gedruckt(x); soll.forEach(f => { if (f.art === 'zahl' && f.text === undefined && Number.isFinite(f.soll)) ok(steht(Z, f.soll), `${wo}: ${f.name} = ${f.soll} steht nicht im Rechenweg`); if (f.text !== undefined) (f.text.match(/\d+/g) || []).forEach(z => ok(steht(Z, +z), `${wo}: ${f.text} steht nicht im Rechenweg`)); else if (f.art === 'term') f.soll.forEach(c => ok(Math.abs(c) === 1 || !c || steht(Z, c), `${wo}: ${c} steht nicht im Rechenweg`)); });
       }
     }
     for (const d of [0, 1, 2]) for (const n of [3, 5, 8]) { const T = S.test(0, d, n, Math.random); ok(T.length === n && new Set(T.map(a => a.q)).size === n, `${t.titel}: Test mit ${n} Aufgaben`); }
   }
   /* Ergebnisse ohne Taschenrechner genau angeben */
   { const M = { byId: { X: { trap: '-' } }, types: [], mitTr: null }, a = { t: { typ: 'X' }, d: 0, felder: [A.zahl('x', 1 / 3)] }, S = A.neu(M, {}), T = A.neu({ ...M, mitTr: () => true }, {}); ok(S.pruefe(a, 0, ['1/3']).ok && S.pruefe(a, 0, ['0,33']).hinweis && !S.pruefe(a, 0, ['0,3']).ok && T.pruefe(a, 0, ['0,33']).ok && S.pruefe({ ...a, felder: [A.zahl('x', 6)] }, 0, ['2*3']).hinweis, 'Runden und Ausrechnen'); }
+  /* Funktionsterme und Zahlen mit e, π, ln und √ */
+  {
+    const M = { byId: { X: { trap: '-' } }, types: [] }, S = A.neu(M, {}), P = (f, x) => { const e = S.pruefe({ t: { typ: 'X' }, d: 0, felder: [f] }, 0, [x]); return e.ok ? 'ja' : e.hinweis ? 'fast' : 'nein'; };
+    const f = A.funktion('F(x) = ', x => x ** 4 / 4 - 2 * x, 'x^4/4-2x', 'F', 'stamm'), e = A.funktion('', x => Math.exp(2 * x) / 2 + 3 / x, 'e^(2x)/2+3/x'), alle = A.funktion('', x => x ** 3, 'x^3+C', 'F', 'alle');
+    for (const x of ['x^4/4-2x', '1/4x^4 - 2x + 7', 'F(x)=0,25·x⁴−2x', '-2x+x^4:4+C', 'x*x*x*x/4-2x']) ok(P(f, x) === 'ja', 'Stammfunktion ' + x);
+    for (const x of ['x^4/4', 'x^4-2x', 'x^3/3-2x', '4x^4-2x', '-x^4/4-2x']) ok(P(f, x) === 'nein', 'keine Stammfunktion ' + x);
+    for (const x of ['1/2 e^(2x)+3/x', '0,5e^(2x)+3x^-1', '3x⁻¹+e^(2*x)/2', '3*x^(-1)+e^(2x)/2']) ok(P(e, x) === 'ja', 'Term ' + x);
+    ok(P(e, 'e^(2x)/2+3/x+1') === 'nein' && P(alle, 'x^3') === 'fast' && P(alle, 'x^3+C') === 'ja' && P(alle, 'x^2+C') === 'nein', 'Konstante');
+    for (const x of ['', '(x+1', 'x^', 'abc', 'e^2x', 'x^2^2', 'alert(1)', 'sin x', 'x+', '2x)', 'x^3+C+1', 'x²³x']) ok(!I.liesFunktion(x), 'dürfte nicht lesbar sein: ' + x);
+    for (const [x, v] of [['√x', 2], ['2/3*x*√(x)', 16 / 3], ['x^(3/2)', 8], ['x^1/2', 2], ['sin(3x)/3', Math.sin(12) / 3], ['-x²', -16], ['1/2x', 2], ['(4-x)e^x', 0]]) ok(Math.abs(I.liesFunktion(x).f(4) - v) < 1e-9, x);
+    const z = A.exakt('', Math.E ** 2 - 1, '', '', 'e^2-1'), p = A.exakt('', 9 * Math.PI / 2, '', '', '9π/2');
+    ok(P(z, 'e^2-1') === 'ja' && P(z, 'e²-1') === 'ja' && P(z, '6,39') === 'fast' && P(z, 'e^2') === 'nein' && P(p, '4,5π') === 'ja' && P(p, '9/2*pi') === 'ja' && P(p, '9/2') === 'nein' && P(A.exakt('', Math.log(3), '', '', 'ln(3)'), 'x=ln(3)') === 'ja' && P(A.exakt('', 4, '', '', '4'), 'x') === 'nein', 'genaue Zahlen');
+  }
   return { name: 'Test zum Eintippen (gemeinsame Seite)', count, bad };
 };

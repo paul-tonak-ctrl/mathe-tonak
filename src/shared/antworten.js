@@ -6,6 +6,8 @@
      Mit felder und liste zugleich entscheidet fest: t => true für feste Felder.
      q freiwillig (sonst t.q) · max: höchste Stufe, die sich eintippen lässt · geht: t => nur passende Aufgaben
    Felder:  zahl(vor, Wert, nach, Name) · punkt(Name, x, y) · wahl(vor, [Wörter], richtiges Wort, Name) · term(vor, [Zahl, vor x, vor x²], Name) · grenze(vor, Wert, nach, Name) auch mit ∞
+            funktion(vor, x => Wert, 'x^3/3-2x', Name, art) beliebiger Funktionsterm mit einer richtigen Schreibweise für den Test · art: 'stamm' eine Konstante mehr ist egal, 'alle' + C muss dastehen
+            exakt(vor, Wert, nach, Name, 'e^2-1') Zahl, die auch e, π, ln oder √ enthalten darf
    Ein Feld mit zu: true steht hinter dem davor. Der richtige Wert steht nur in soll, er kommt nie auf die Seite.
    test/shared/antworten.js prüft bei jedem Thema: jeder Kerntyp hat einen Eintrag, die richtige Antwort zählt, falsche zählen nicht, und die Werte stehen im Rechenweg. */
 var MTAW = (function () {
@@ -19,10 +21,24 @@ var term = function (vor, soll, name) { return { art: 'term', vor: vor, soll: so
 var liesGrenze = function (x) { var s = String(x).replace(/\s/g, '').replace(/[−–]/g, '-').replace(/unendlich/i, '∞'), m = /^([+-]?)∞$/.exec(s); return m ? { v: m[1] === '-' ? -Infinity : Infinity, einfach: true } : I.lies(x); };
 var grenze = function (vor, soll, nach, name) { var f = zahl(vor, soll, nach, name); f.lies = liesGrenze; f.unlesbar = 'Das kann ich nicht lesen. Schreibe eine Zahl oder nimm den Knopf ∞, zum Beispiel -∞.'; return f; };
 
+var liesF = function (x) { return I.liesFunktion(x); };
+var funktion = function (vor, f, text, name, art) { return { art: 'term', vor: vor, soll: f, text: text, name: name || 'der Funktionsterm', gilt: art, lies: liesF, unlesbar: 'Das kann ich nicht lesen. Schreibe zum Beispiel x^3/3-2x. Um einen Exponenten mit x gehört eine Klammer, also e^(2x).' }; };
+var liesExakt = function (x) { var a = I.lies(x), t; if (a) return a; t = I.liesFunktion(String(x).replace(/^\s*[a-z]\s*=/i, '')); if (!t || !t.fest || t.c) return null; var v = t.f(0); return isFinite(v) ? { v: v, einfach: true, stellen: 0 } : null; };
+var exakt = function (vor, soll, nach, name, text) { var f = zahl(vor, soll, nach, name); f.lies = liesExakt; f.text = text; f.unlesbar = 'Das kann ich nicht lesen. Schreibe zum Beispiel e^2-1 oder 9π/2 oder ln(3).'; return f; };
+/* gleiche Funktion? Verglichen wird an fünf Stellen; bei Stammfunktionen darf eine Konstante dazukommen */
+var STELLEN = [0.37, 0.9, 1.6, 2.3, 3.1];
+function gleicheF(f, x) {
+  var t = I.liesFunktion(x); if (!t) return null;
+  var D = STELLEN.map(function (z) { return t.f(z) - f.soll(z); }), k = f.gilt ? D[0] : 0;
+  if (!D.every(function (d, i) { return Math.abs(d - k) < 1e-7 * Math.max(1, Math.abs(f.soll(STELLEN[i]))); })) return null;
+  return t.c && !f.gilt ? null : f.gilt === 'alle' && !t.c ? 'c' : 'ok';
+}
+
 /* 'ok', 'roh' (stimmt, nicht ausgerechnet), 'genau' (stimmt nur gerundet) oder null. tr: Runden auf zwei Stellen ist erlaubt */
 function gleich(f, x, tr) {
   if (!x || !x.trim()) return null;
   if (f.art === 'wahl') return x === f.soll ? 'ok' : null;
+  if (f.art === 'term' && f.lies) return gleicheF(f, x);
   if (f.art === 'term') { var t = I.liesTerm(x); return t && [2, 1, 0].every(function (e, i) { return Math.abs(t.k[i] - (f.soll[e] || 0)) < 1e-7; }) ? 'ok' : null; }
   var a = (f.lies || I.lies)(x); if (!a) return null;
   if (a.v === f.soll || Math.abs(a.v - f.soll) < 1e-9 * Math.max(1, Math.abs(f.soll))) return a.einfach || a.wurzel ? 'ok' : 'roh';
@@ -40,8 +56,8 @@ function neu(M, TYP) {
       anz = { frage: L.frage, namen: L.namen, keine: 'keine ' + L.wort };
     } else felder = D.felder(t);
     var mit = function (p) { return felder.some(p); }, term = mit(function (f) { return f.art === 'term'; });
-    return { t: t, d: d, q: q, felder: felder, anz: anz, da: L && L.da, zeichen: (mit(function (f) { return f.lies === liesGrenze; }) ? ['∞'] : []).concat(term ? ['²'] : []),
-      hinweis: (L ? 'Die Reihenfolge ist egal. ' : '') + (mit(function (f) { return f.art === 'zahl'; }) ? 'Brüche schreibst du so: 3/2.' : term ? 'Schreibe zum Beispiel 3x-4.' : '') };
+    return { t: t, d: d, q: q, felder: felder, anz: anz, da: L && L.da, zeichen: (mit(function (f) { return f.lies === liesGrenze; }) ? ['∞'] : []).concat(term ? ['²'] : []).concat(mit(function (f) { return f.lies === liesF || f.lies === liesExakt; }) ? ['^'] : [], mit(function (f) { return /√/.test(f.text); }) ? ['√'] : [], mit(function (f) { return f.lies === liesExakt; }) ? ['π'] : []),
+      hinweis: (L ? 'Die Reihenfolge ist egal. ' : '') + (mit(function (f) { return f.art === 'zahl'; }) ? 'Brüche schreibst du so: 3/2.' : mit(function (f) { return f.lies === liesF; }) ? 'Schreibe zum Beispiel x^3/3-2x oder e^(2x).' : term ? 'Schreibe zum Beispiel 3x-4.' : '') };
   }
   function pruefe(a, anzahl, ein) {
     var b = M.byId[a.t.typ], tr = !!(M.mitTr && M.mitTr(a.t.typ, a.d)), falsch = function (text) { return { ok: false, art: 'sonst', erkl: (text ? text + '\n' : '') + b.trap, tipp: b.trap, text: text || 'Das stimmt noch nicht.' }; }, E;
@@ -60,7 +76,7 @@ function neu(M, TYP) {
       var nein = a.felder.filter(function (f, i) { return !E[i]; });
       if (nein.length) return falsch(nein.length < a.felder.length ? 'Ein Teil stimmt schon. Prüfe noch: ' + nein.map(function (f) { return f.name; }).join(', ') + '.' : '');
     }
-    return E.includes('genau') ? { hinweis: 'Dein Ergebnis ist gerundet. Gib es genau an, zum Beispiel als Bruch.' } : E.includes('roh') ? { hinweis: 'Das stimmt. Rechne es noch ganz aus.' } : { ok: true, text: '' };
+    return E.includes('genau') ? { hinweis: 'Dein Ergebnis ist gerundet. Gib es genau an, zum Beispiel als Bruch.' } : E.includes('c') ? { hinweis: 'Der Term stimmt. Hier sind aber alle Stammfunktionen gesucht. Was fehlt noch?' } : E.includes('roh') ? { hinweis: 'Das stimmt. Rechne es noch ganz aus.' } : { ok: true, text: '' };
   }
   function eine(id, d, rnd) {
     var D = TYP[id], t, k = 0;
@@ -82,6 +98,6 @@ function neu(M, TYP) {
   function typen(block, d) { return M.types.filter(function (t) { return t.kern && !t.aus && kann(t.id) && (!block || t.block === block) && (d === 2 || !t.nurExperte); }); }
   return { TYP: TYP, kann: kann, aufgabe: aufgabe, pruefe: pruefe, eine: eine, test: test, typen: typen };
 }
-return { neu: neu, zahl: zahl, punkt: punkt, wahl: wahl, term: term, grenze: grenze, zu: zu };
+return { neu: neu, zahl: zahl, punkt: punkt, wahl: wahl, term: term, grenze: grenze, funktion: funktion, exakt: exakt, zu: zu };
 })();
 if (typeof module !== 'undefined') module.exports = MTAW;
