@@ -95,7 +95,8 @@ function neu(M, TYP) {
     }
     return out;
   }
-  function typen(block, d) { return M.types.filter(function (t) { return t.kern && !t.aus && kann(t.id) && (!block || t.block === block) && (d === 2 || !t.nurExperte); }); }
+  function typen(block, d) { var K = !block || M.types.some(function (t) { return t.kern && t.block === block; });   /* ein Bereich ganz ohne Kern (Leistungskurs) nimmt alle */
+    return M.types.filter(function (t) { return (t.kern || !K) && !t.aus && kann(t.id) && (!block || t.block === block) && (d === 2 || !t.nurExperte); }); }
   return { TYP: TYP, kann: kann, aufgabe: aufgabe, pruefe: pruefe, eine: eine, test: test, typen: typen };
 }
 return { neu: neu, zahl: zahl, punkt: punkt, wahl: wahl, term: term, grenze: grenze, funktion: funktion, exakt: exakt, zu: zu };

@@ -43,6 +43,6 @@ module.exports = [
   ['11-12', 'Berechne die lokalen Extrempunkte.\nf(x) = x⁴ - 8x²', '11-C02'],
   ['11-12', 'Untersuche das Krümmungsverhalten.\nf(x) = x³ - 6x² + 2', '11-D01'],
   ['11-12', 'Bestimme die Tangentengleichung an der Stelle x = 1.\nf(x) = x³ - 2x', '10-D63'],
-  ['11-12', 'Berechne das bestimmte Integral von 0 bis 3 über x² dx.', ''],
+  ['11-12', 'Berechne das bestimmte Integral von 0 bis 3 über x² dx.', '13-D02'],
   ['11-12', 'Untersuche die Lage der Geraden g und h im Raum. Die Geraden sind durch Vektoren gegeben.', '']
 ];

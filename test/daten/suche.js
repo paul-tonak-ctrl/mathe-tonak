@@ -130,9 +130,12 @@ vereinfachen|2-T2
 kürzen|2-T8 Terweitern-kuerzen
 ableiten|10-D35 10-D37 T10
 ableitung|T10
-aufleiten|Tintegrale
-stammfunktion|Tintegrale
-integral|Tintegrale
+aufleiten|13-C02 T13
+stammfunktion|13-C02 T13
+integral|T13 13-D02
+hauptsatz|T13 13-D02
+rotationskörper|13-H02
+fläche zwischen zwei graphen|13-F02 13-F03 13-F01
 f'(x)|10-D35 10-D37 10-D41
 produktregel|10-D49
 innere ableitung|10-D51

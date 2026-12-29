@@ -163,7 +163,7 @@ function merkmale(text) {
   if (/(^|[^\d*])\s*sin\s*\(\s*[\dx*]+\s*\)\s*=/.test(s)) { add('#gleichung'); add('#sinrein'); } else if (/sin\s*\([^)]*\)[^=\n]*=\s*-?\d/.test(s)) add('#gleichung');
   /* Wörter */
   const wort = s.replace(/(?<![a-zäöüß])[a-z]\s*'*\s*\([^)]*\)/gi, ' ').toLowerCase().replace(/cosinus/g, 'kosinus').replace(/graf/g, 'graph').match(/[a-zäöüß]{3,}(?:-[a-zäöüß]{3,})*/g) || [];
-  if (/pq-?\s?formel/i.test(s)) add('pqformel'); if (/h-?\s?methode/i.test(s)) add('hmethode'); if (/[xy]-achse/i.test(s)) add(/y-achse/i.test(s) ? 'yachse' : 'xachse'); if (/x-achse/i.test(s) && /schneide|schnitt/i.test(s)) add('nullstell');
+  if (/∫/.test(s)) { add('integral'); add('#integralzeichen'); } if (/pq-?\s?formel/i.test(s)) add('pqformel'); if (/h-?\s?methode/i.test(s)) add('hmethode'); if (/[xy]-achse/i.test(s)) add(/y-achse/i.test(s) ? 'yachse' : 'xachse'); if (/x-achse/i.test(s) && /schneide|schnitt/i.test(s)) add('nullstell');
   if (/\bleite\b.*\bab\b|ableit|differenzier/is.test(s)) add('ableit'); if (/lös/i.test(s)) add('los'); if (/ablesen|abgelesen|\blies\b/i.test(s)) add('lies'); if (/verschob|verschieb/i.test(s)) add('verschob');
   wort.flatMap(w => w.split('-')).forEach(w => { if (LEER.has(w) || w.length < 3 || /^(sin|cos|tan|log|formel|achse|methode)$/.test(w)) return; const k = stamm(w); if (k.length > 2) add(k); const u = w.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/scheitel(?!punkt)/, 'scheitelpunkt'); KERN.forEach(t => { if (u.includes(t)) add(t); }); });
   return M;
@@ -172,6 +172,7 @@ function merkmale(text) {
 /* ---- Regeln: Was gesucht ist und welche Form der Term hat, entscheidet oft schon über den Typ ----
    'a b/c !d' heißt: Merkmal a und (b oder c), aber nicht d. Die erste passende Regel zählt. Danach freiwillig die Klasse, ab der sie gilt. */
 const REGELN = [
+  ['rotiert #einefunktion', '13-H02', 11], ['zuflussrat/abflussrat bestand !zeitpunkt', '13-I01', 11], ['#integralzeichen !stammfunktion !gegeb', '13-D02', 11],
   ['#system #dreivariablen', '9-C5a'], ['#system gleichsetz', '9-C1'], ['#system einsetz !#punkte1', '9-C2'], ['#system addition/addi', '9-C3'], ['#system subtraktion', '9-C4'], ['#system #punkte1/zahlenpaar/paar', '9-A1'], ['#system graphisch/zeichnerisch/zeich', '9-B1'], ['#system anzahl/viele', '9-B3'], ['#system', '9-D1'], ['#zweiunbekannte !#system', '9-E1'],
   ['waagerecht tangent', '10-D65', 11], ['wendetangent', '11-D05', 11], ['tangent !sekant !passant #einefunktion', '10-D63', 11], ['produktregel !kettenregel', '10-D49', 11], ['kettenregel !produktregel', '10-D51', 11], ['hmethode', '10-D16', 11], ['anderungsrat !momenta !lokal', '10-D04', 11],
   ['sattelpunkt', '11-D03', 11], ['wendepunkt/wendestell', '11-D02', 11], ['krumm', '11-D01', 11], ['extrem/hochpunkt/tiefpunkt #grad3/#grad4/#gradhoch/#quad', '11-C02', 11], ['monotoni #grad3/#grad4/#gradhoch', '11-C01', 11], ['#steigungzahl #quad/#grad3/#grad4 !tangent', '10-D66', 11], ['steigung #quad/#grad3/#grad4 #einefunktion !#punkte2 !#intervall !zeich', '10-D41', 11],
@@ -190,8 +191,9 @@ const REGELN = [
 ].map(([wenn, typ, ab]) => ({ typ, ab: ab || 0, W: wenn.split(' ').map(w => ({ nicht: w[0] === '!', oder: w.replace(/^!/, '').split('/') })) }));
 const regel = (M, k) => { const r = REGELN.find(r => (!k || k >= r.ab) && r.W.every(w => w.oder.some(o => M.has(o)) !== w.nicht)); return r && r.typ; };
 /* Themen, zu denen es noch keine Übungsblätter gibt. Ohne diese Liste würde das nächstbeste Thema vorgeschlagen */
-const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|wahrscheinlich|\burne|baumdiagramm|zurücklegen|glücksrad|vierfeldertafel|binomialverteil|erwartungswert|median|boxplot|arithmetisch|standardabweichung|integral|stammfunktion|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
+const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|wahrscheinlich|\burne|baumdiagramm|zurücklegen|glücksrad|vierfeldertafel|binomialverteil|erwartungswert|median|boxplot|arithmetisch|standardabweichung|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
 
+const fehlt = t => FEHLT.test(t) && !/rotier|rotation/i.test(t);                      // Rotationskörper gibt es
 /* ---- Vergleichen ---- */
 /* Bester Vergleich zuerst: [{ i, p }] mit p zwischen 0 und 1. klasse: höhere Klassen kommen nicht infrage. */
 function treffer(text, V, klasse) {
@@ -240,12 +242,12 @@ function erkenne(text, V, klasse) {
     const da = {}, typen = [];
     const dazu = u => { if (!u) return; if (da[u.typ]) da[u.typ].sicher = da[u.typ].sicher || u.sicher; else typen.push(da[u.typ] = u); };
     a.teile.forEach(t => {
-      if (FEHLT.test(t)) return;
+      if (fehlt(t)) return;
       const eigen = t.slice(a.vor.length).trim(), L = auftraege(eigen), alle = L.length > 1 ? L.map(x => ({ vor: a.vor + '\n' + x.vor, auftrag: x.auftrag })) : a.vor && L.length ? [{ vor: a.vor, auftrag: eigen }] : [];
       const U = alle.map(x => { const u = urteil(einzeln(x.vor, x.auftrag, V, klasse)), i = kurz(x.vor, x.auftrag, V, klasse ? +String(klasse).split('-').pop() : 12); return i === undefined ? u : { typ: i, sicher: true, auch: u ? [u.typ, ...u.auch].filter(j => j !== i).slice(0, 4) : [] }; }).filter(Boolean), G = alle.length === 1 && U.length ? null : urteil(treffer(t, V, klasse));
       if (alle.length < 2) dazu(U[0] || G); else { const S = U.filter(u => u.sicher); if (S.length < 2) dazu(G); S.forEach(dazu); }
     });
-    return { nr: a.nr, text: a.text, typen, fehlt: !typen.length && FEHLT.test(a.text) };
+    return { nr: a.nr, text: a.text, typen, fehlt: !typen.length && fehlt(a.text) };
   });
 }
 

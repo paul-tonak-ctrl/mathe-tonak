@@ -40,5 +40,5 @@ module.exports = [
   ['11-12', 'Ermittle die Gleichung der Tangente an der Stelle x = -1.\nf(x) = 2x² + x', '10-D63'],
   ['11-12', 'Bestimme rechnerisch Hochpunkt und Tiefpunkt.\nf(x) = x³ - 3x² - 9x + 2', '11-C02'],
   ['11-12', 'Bestimme das globale Maximum von f(x) = -x² + 4x im Intervall [0; 3].', '11-C03'],
-  ['11-12', 'Bestimme eine Stammfunktion von f(x) = 3x² - 2x.', '']
+  ['11-12', 'Bestimme eine Stammfunktion von f(x) = 3x² - 2x.', '13-C02']
 ];
