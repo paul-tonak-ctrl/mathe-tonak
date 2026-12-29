@@ -95,7 +95,7 @@ tageslänge|5-S5
 sonnenuntergang|5-S5
 exponentielles wachstum|6-B02 6-A05 T6
 wachstum|6-A05 6-B02 T6
-e funktion|Te-funktion T6
+e funktion|T14 T6
 zinseszins|6-B11
 geld anlegen|6-B05 6-B11
 bakterien|6-B02 6-B05
@@ -105,7 +105,7 @@ verdopplung|6-G04 6-G01
 auto wertverlust|6-B03 6-G05
 bevölkerungswachstum|6-B02
 logarithmus|6-F03 6-F04
-ln|6-F03 6-F08 Te-funktion
+ln|6-F03 6-F08 T14
 logarithmusgesetze|6-F06
 asymptote|6-D03
 koffein|6-B03 6-G05

@@ -1,0 +1,27 @@
+/* Satz 6: e-Funktion (Klasse 11 und 12), selbst formuliert wie auf fremden Arbeitsblättern. Aufbau wie in fremde-aufgaben.js */
+module.exports=[
+  ["11-12","Vereinfache: ln(e⁵), e^(ln(7)), e^(2·ln(3))","14-A03"],
+  ["11-12","Bestimme den Definitionsbereich von f(x) = ln(2x - 6).","14-A04"],
+  ["11-12","Schreibe als einen Logarithmus: ln(12) - ln(4)","14-A05"],
+  ["11-12","Löse die Gleichung.\n4e^(2x) = 20","14-B01"],
+  ["11-12","Löse die Gleichung mit dem natürlichen Logarithmus: e^(3x) = 7","14-B01"],
+  ["11-12","Löse die Gleichung durch Substitution: e^(2x) - 5e^x + 6 = 0","14-B04"],
+  ["11-12","Löse durch Ausklammern: x·e^x - 3e^x = 0","14-B03"],
+  ["11-12","Leite ab: f(x) = 3e^x + 2x","14-C01"],
+  ["11-12","Leite mit der Kettenregel ab: f(x) = 5e^(-2x)","14-C02"],
+  ["11-12","Bilde die Ableitung mit der Produktregel: f(x) = (x + 2)·e^x","14-C04"],
+  ["11-12","Bestimme die ersten beiden Ableitungen von f(x) = x·e^(-x).","14-C05 14-C04"],
+  ["11-12","Bestimme die Ableitung von f(x) = ln(3x + 1).","14-C07"],
+  ["11-12","Bestimme die Nullstellen von f(x) = (x² - 4)·e^x.","14-D01"],
+  ["11-12","Untersuche das Verhalten von f(x) = 2 + e^(-x) für x → ∞ und x → -∞. Gib die Asymptote an.","14-D02"],
+  ["11-12","Bestimme die Extrempunkte von f(x) = (x - 1)·e^x.","14-D03"],
+  ["11-12","Berechne den Wendepunkt des Graphen von f(x) = x·e^x.","14-D05"],
+  ["11-12","Skizziere den Graphen von f(x) = x·e^(-x).","14-D07"],
+  ["11-12","Eine Kultur wächst nach B(t) = 200e^(0,3t), t in Stunden. Wie groß ist die Änderungsrate nach 4 Stunden?","14-E01"],
+  ["11-12","Die Änderungsrate eines Bestands ist proportional zum Bestand: B'(t) = 0,2·B(t), B(0) = 50. Gib B(t) an.","14-E02"],
+  ["11-12","Eine Tasse Tee kühlt ab: T(t) = 20 + 60e^(-0,1t). Wann beträgt die Temperatur 30 °C?","14-F04"],
+  ["11-12","Stelle eine Funktion für das begrenzte Wachstum mit der Grenze 100 und B(0) = 20 auf.","14-F02"],
+  ["11-12","Leite ab: f(x) = 4x³ - 2x","10-D37"],
+  ["11-12","Bestimme die Hochpunkte und Tiefpunkte von f(x) = x³ - 3x.","11-C02"],
+  ["10","Löse die Exponentialgleichung 3^x = 20.","6-F08"]
+];

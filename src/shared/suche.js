@@ -73,8 +73,8 @@ verdopplung verdoppeln: 6-G04 6-G01
 exponentialgleichung: 6-F08 6-F07
 log logarithmus logarithmieren: 6-F04 6-F03 6-F08
 logarithmusgesetze logarithmengesetze: 6-F06
-ln euler eulersche: Te-funktion 6-F03 6-F08
-efunktion: Te-funktion T6
+ln euler eulersche: T14 6-F03 6-F08
+efunktion: T14 T6
 grenzwert limes unendlich: 6-D03 Tganzrational
 bruch brüche bruchrechnen bruchrechnung nenner zähler: 2-T1 2-T8 Tbruchrechnung
 pizza torte schokolade bruchteil anteil: Tbrueche 2-T1

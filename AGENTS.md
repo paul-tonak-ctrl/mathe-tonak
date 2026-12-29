@@ -1,6 +1,6 @@
 # mathe-tonak – Übungsblatt-Generator Mathematik
 
-Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, **Trigonometrie** (bisher die Bereiche A bis D bis zum Kosinussatz), dazu Klasse 8 **Lineare Funktionen**, **Exponentialfunktionen**, Klasse 9 **Quadratische Funktionen** und **Gleichungen lösen** (#12) und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel) und **Integralrechnung** (#13) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
+Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, **Trigonometrie** (bisher die Bereiche A bis D bis zum Kosinussatz), dazu Klasse 8 **Lineare Funktionen**, **Exponentialfunktionen**, Klasse 9 **Quadratische Funktionen** und **Gleichungen lösen** (#12) und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel) und **Integralrechnung** (#13) und **e-Funktion** (#14, noch nicht veröffentlicht) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
 
 **Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://mathe-tonak.de/), nur der lokale Ordner heißt noch `mathe-to`.
 
@@ -27,6 +27,7 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | Lineare Gleichungssysteme, Klasse 8 (#9) | `regeln/lgs.md` |
 | Ableitungen, Klasse 11/12 (#10) | `regeln/ableitungen.md` |
 | Integralrechnung, Klasse 11/12 (#13) | `regeln/integrale.md` |
+| e-Funktion, Klasse 11/12 (#14) | `regeln/e-funktion.md` |
 | Trigonometrische Funktionen (#5) | `regeln/trig-funktionen.md` |
 | Trigonometrie, Klasse 10 (#4) | `regeln/trigonometrie.md` |
 | Testklasse, Konten und Fotoerkennung | `regeln/konten.md` |
@@ -55,7 +56,8 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | `src/shared/auswahl.js` | Auswahl in zwei Schritten (Bereich, dann freiwillig ein Aufgabentyp); bisher Quadratische Funktionen und Exponentialfunktionen |
 | `src/shared/skizze.js` | Baustein Skizzen zu Sachaufgaben (`MTZ`), dazu `src/themen/<slug>/skizzen.js`; geprüft von `test/shared/skizze.js` |
 | `src/shared/dreieck.js` | Baustein Dreiecksskizzen (`MTDR`) für beliebige Dreiecke, auf dem Blatt und in der Hilfe; bisher Trigonometrie. Beschreibung im Kopf der Datei, geprüft von `test/shared/dreieck.js` |
-| `src/shared/polynom.js` | Baustein „Funktionen rechnen“ für ganzrationale Funktionen, genutzt von Funktionsuntersuchung und Integralrechnung. Beschreibung im Kopf der Datei |
+| `src/shared/polynom.js` | Baustein „Funktionen rechnen“ für ganzrationale Funktionen, genutzt von Funktionsuntersuchung, Integralrechnung und e-Funktion. Beschreibung im Kopf der Datei |
+| `src/shared/graph.js` | Baustein Graphen (`MTGR`): wählt Ausschnitt, Einteilung und Platz für Namen selbst, genutzt von Integralrechnung und e-Funktion. Beschreibung im Kopf der Datei |
 | `src/shared/koord.js` | Koordinatensystem als SVG (`MTK.draw`): 5-mm-Karo, ganze Kästchen, π-/Grad-Achsen, Graphen, Punkte; nur auf Seiten einbinden, die es brauchen |
 | `src/shared/hilfe.css`, `hilfe.js` | Hilfe direkt am Blatt (`MTH`): „?“ neben jeder Aufgabe, Hilfefenster, anklickbare Bilder. Die Themenseite liefert nur `items` und `view` (siehe Kopf von `hilfe.js`) |
 | `src/themen/<slug>/bild.js` | Bilder zu Rechenaufgaben für die Hilfe (Funktionen, Trigonometrische Funktionen), geprüft von `test/shared/bild.js` |

@@ -133,6 +133,8 @@ function merkmale(text) {
   if (/\bh\s*\(\s*[tx]\s*\)\s*=/.test(s)) add('#hoehe');
   if (/\bf\s*\(\s*-?\d[\d,/]*\s*\)/.test(s)) add('#fvonzahl'); if (/\bf\s*\(\s*x\s*\)\s*=\s*-?\d[\d,/]*(?![\d,/]*\s*[-+*x^(a-z])/.test(s)) add('#fgleichzahl');
   if (/(^|\n)\s*x\s*[|:]?\s*(-?[\d,]+[\s|]+){3,}/.test(s)) { add('#tabelle'); add('wertetabell'); }
+  { const n = (s.match(/(?<![a-z])e\^/gi) || []).length; if (n) add('#efunktion'); if (n > 1) add('#emehr'); if (n === 1) add('#eeins');
+    if (n && /=\s*[-\d,*]*e\^\S+\s*[.,]?$/im.test(s) && /(^|\n|\s)e\^[^\n=]*=/i.test(s)) add('#ebeide'); if (/e\^\(?2x\)?\s*[-+][^\n=]*e\^x[^\n]*\d/i.test(s)) add('#equadratisch'); if (n && /x(\^2)?\s*\*?\s*e\^/i.test(s)) add('#xmale'); if (/\(t\)\s*=\s*\d+\s*[-+][^\n=]*e\^\(?-/i.test(s)) add('#mitgrenze'); if (/e\^\(?-?k/i.test(s)) add('#ksucht'); } if (/(?<![a-z])ln\b/.test(s)) add('#ln');
   if (/\blog(?![a-z])|\blg\b|\bln\b/.test(s)) add('#log'); if (/\bsin(?![a-z])/.test(s)) add('#sin');
   /* Dreiecke: welche Seiten und Winkel gegeben sind */
   const se = [...new Set([...s.matchAll(/(?<![a-z(])([abc])\s*=\s*\d/g)].map(m => m[1]))], wi = [...new Set([...s.matchAll(/([αβγ])\s*=\s*\d/g)].map(m => 'abc'['αβγ'.indexOf(m[1])]))];
@@ -173,6 +175,7 @@ function merkmale(text) {
    'a b/c !d' heißt: Merkmal a und (b oder c), aber nicht d. Die erste passende Regel zählt. Danach freiwillig die Klasse, ab der sie gilt. */
 const REGELN = [
   ['rotiert #einefunktion', '13-H02', 11], ['zuflussrat/abflussrat bestand !zeitpunkt', '13-I01', 11], ['#integralzeichen !stammfunktion !gegeb', '13-D02', 11],
+  ['#eeins nullstell', '14-D01', 11], ['#mitgrenze #ksucht', '14-F03', 11], ['#mitgrenze grenz', '14-F01', 11], ['#efunktion anderungsrat !proportional !mittler', '14-E01', 11], ['#eeins #gleichung !#einefunktion !begrenzt !#xmale', '14-B01', 11], ['#ebeide #gleichung !#einefunktion', '14-B02', 11], ['#equadratisch #gleichung !#einefunktion', '14-B04', 11],
   ['#system #dreivariablen', '9-C5a'], ['#system gleichsetz', '9-C1'], ['#system einsetz !#punkte1', '9-C2'], ['#system addition/addi', '9-C3'], ['#system subtraktion', '9-C4'], ['#system #punkte1/zahlenpaar/paar', '9-A1'], ['#system graphisch/zeichnerisch/zeich', '9-B1'], ['#system anzahl/viele', '9-B3'], ['#system', '9-D1'], ['#zweiunbekannte !#system', '9-E1'],
   ['waagerecht tangent', '10-D65', 11], ['wendetangent', '11-D05', 11], ['tangent !sekant !passant #einefunktion', '10-D63', 11], ['produktregel !kettenregel', '10-D49', 11], ['kettenregel !produktregel', '10-D51', 11], ['hmethode', '10-D16', 11], ['anderungsrat !momenta !lokal', '10-D04', 11],
   ['sattelpunkt', '11-D03', 11], ['wendepunkt/wendestell', '11-D02', 11], ['krumm', '11-D01', 11], ['extrem/hochpunkt/tiefpunkt #grad3/#grad4/#gradhoch/#quad', '11-C02', 11], ['monotoni #grad3/#grad4/#gradhoch', '11-C01', 11], ['#steigungzahl #quad/#grad3/#grad4 !tangent', '10-D66', 11], ['steigung #quad/#grad3/#grad4 #einefunktion !#punkte2 !#intervall !zeich', '10-D41', 11],
@@ -226,7 +229,7 @@ const KURZ = [
   [/halbwertszeit|halbier|hälfte/, '#prozent', '6-G05', 10], [/verdopp/, '#prozent', '6-G04', 10], [/wachstumsfaktor/, '#prozent', '6-A02', 10],
   [/(gleichung|term|modell).* auf/, /%[^]*\b(sinkt|verliert|fällt|abgebaut|zerfällt|kleiner|weniger|ab)\b/, '6-B03', 10], [/(gleichung|term|modell).* auf/, '#prozent', '6-B02', 10],
   [/\bnach (\d+|einem|zwei|drei|vier|fünf|sechs|zehn) (jahr|monat|woche|tag|stunde|minute)/, '#prozent', '6-B05', 10],
-  [/^(zeichne|skizziere)/, '#expo', '6-C08', 10],
+  [/^(zeichne|skizziere)/, '#efunktion', '14-D07', 11], [/^(zeichne|skizziere)/, '#expo', '6-C08', 10], [/^(zeichne|skizziere)/, '#quadvoll', '8-B09', 9],
   [/nullstelle|schneidet.*x-achse/, '#linear', '7-LF29', 8], [/nullstelle/, /\bgerade[^]*\|/, '7-LF29', 8],
   [/^wie (weit|lange|viele)|^nach wie/, /grundgebühr|grundpreis|einmalig|pro |je /, '7-LF66', 8]
 ];
