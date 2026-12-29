@@ -12,4 +12,4 @@ const stufeOk = (i, d) => T[i].n[d] !== null ? d : T[i].n.findIndex(n => n !== n
 const klTitel = th => 'Klasse ' + String(th.klasse).replace('-', '/');
 /* In der privaten Fassung führen die Links zur Website, noch nicht veröffentlichte Themen zur Vorschau auf dem Rechner */
 const FERN = '%FERN%'.split(' ');
-const adresse = (th, nr) => MTC.themaUrl(online ? '%BASE%' : FERN.includes(String(th.id)) ? 'https://paul-tonak-ctrl.github.io/mathe-tonak/' : 'http://localhost:8080/', th, nr);
+const adresse = (th, nr) => MTC.themaUrl(online ? '%BASE%' : FERN.includes(String(th.id)) ? 'https://mathe-tonak.de/' : 'http://localhost:8080/', th, nr);

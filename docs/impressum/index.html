@@ -194,7 +194,9 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .los{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .text .so li{margin:10px 0;line-height:1.5}.text p{line-height:1.5}.text a:not(.btn){color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 </style>
-<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
+<script>/* Umzug auf mathe-tonak.de: Die alte Adresse bei GitHub führt samt Blattnummer zur selben Seite der neuen */
+if(/\.github\.io$/.test(location.hostname))location.replace('//mathe-tonak.de'+location.pathname.replace(/^\/mathe-tonak(?=\/|$)/,'')+location.search+location.hash);
+/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
 /* „Heute üben“ und Probeklassenarbeit: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&](heute|probe)=/.test(location.search))document.documentElement.classList.add('gleich');
 /* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
@@ -223,8 +225,9 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 
   <section class="kt" aria-labelledby="i3">
     <h2 id="i3">Aufruf der Website</h2>
-    <p>Die Website liegt bei GitHub Pages, einem Dienst der GitHub, Inc. in den USA. Beim Aufruf verarbeitet GitHub technisch notwendige Daten, darunter deine IP-Adresse, und kann sie aus Sicherheitsgründen speichern. Das kann auch in den USA geschehen. Paul Tonak bekommt diese Daten nicht zu sehen.</p>
-    <p>Ohne diese Daten lässt sich die Seite nicht ausliefern. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren und erreichbaren Website (Art. 6 Abs. 1 Buchstabe f DSGVO). Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">Datenschutzerklärung von GitHub</a>.</p>
+    <p>Die Website liegt bei der Hetzner Online GmbH auf einem Server in Deutschland. Hetzner verarbeitet die Daten im Auftrag von Paul Tonak. Beim Aufruf speichert der Server in einem Protokoll die Uhrzeit, die aufgerufene Seite, die Seite, von der du kommst, deinen Browser, dein Betriebssystem und deine IP-Adresse. Deine vollständige IP-Adresse löscht Hetzner nach sieben Tagen. Danach bleibt nur eine gekürzte Fassung, aus der man nicht mehr ablesen kann, wer du bist. Nur diese kann Paul Tonak sehen, zum Beispiel um Fehler zu finden.</p>
+    <p>Ohne diese Daten lässt sich die Seite nicht ausliefern. Rechtsgrundlage ist das berechtigte Interesse an einer sicheren und erreichbaren Website (Art. 6 Abs. 1 Buchstabe f DSGVO). Mehr dazu steht in den <a href="https://www.hetzner.com/de/legal/privacy-policy/" rel="noreferrer">Datenschutzhinweisen von Hetzner</a>.</p>
+    <p>Die frühere Adresse der Website lag bei GitHub Pages, einem Dienst der GitHub, Inc. in den USA. Öffnest du noch einen alten Link, verarbeitet GitHub deine IP-Adresse und leitet dich hierher weiter. Mehr dazu steht in der <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">Datenschutzerklärung von GitHub</a>.</p>
     <p>Schriften und Programme kommen von derselben Adresse wie die Website. Andere Anbieter werden nur angefragt, wenn du dich mit einem Konto anmeldest.</p>
   </section>
 

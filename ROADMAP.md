@@ -152,7 +152,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] Lader für alte Generator-Versionen (`gen-v<N>.js` nachladen), sobald die erste Version 2 nötig wird
 - [ ] **Offline-Fähigkeit** (Seite lädt nach dem ersten Besuch auch ohne Internet, z. B. bei schlechtem WLAN in der Schule)
 - [ ] Weitere Klassen (z. B. 5–9; Eintrag mit Bereichen in `src/themen.js`)
-- [ ] Eigene Domain **(P)** (mathe-to oder mathe-tonak)
+- [x] Eigene Domain **(P)**: mathe-tonak.de und mathe-to.de (29.12.2026)
 - [ ] QR-Codes je Thema bzw. je Blatt für ausgedruckte Arbeitsblätter
 - [ ] Größe der Seiten regelmäßig messen (Startseite 14 KB, Gleichungen 269 KB am 20.12.2026, dazu KaTeX)
 
@@ -227,7 +227,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren
 - [~] Fotoerkennung mit OpenRouter, vorerst nur auf Pauls Rechner (28.12.2026). Key funktioniert, die kostenlosen Modelle waren am 28.12.2026 abends alle überlastet, noch kein Foto erkannt. **(P)** Entscheiden: später noch einmal oder kleines Guthaben (geschätzt 0,1 bis 0,3 Cent je Foto)
 - [~] Konten für die Testklasse mit Supabase (28.12.2026): Anmeldung und Abgleich gebaut, Paul hat sich mit einem Testkonto beim echten Supabase angemeldet. **(P)** Noch ausprobieren: zweites Gerät. Danach Auftragsverarbeitung klären und Zustimmung der Eltern einholen
-- [ ] **Umzug auf eigene Domain und eigenen Server** (Paul, 28.12.2026, in den nächsten Wochen): feste Adresse vor den Zetteln für die Testklasse, Weiterleitung von der alten Adresse, Merklisten ohne Konto hängen an der alten Adresse, Hoster in Impressum und Datenschutz ändern
+- [~] **Umzug auf eigene Domain und eigenen Server** (Domains und Hosting seit 29.12.2026, Ablauf in `regeln/umzug.md`): feste Adresse vor den Zetteln für die Testklasse, Weiterleitung von der alten Adresse, Merklisten ohne Konto hängen an der alten Adresse, Hoster in Impressum und Datenschutz ändern
 - [ ] Serverfunktion für die Fotoerkennung mit Konto: der erste echte Vorteil des Kontos, höchstens 3 Fotos je Person
 - [x] „Teilen“ am Blatt, „Weitermachen“ auf der Startseite, Seite „nicht gefunden“ und deutlich breitere Suche (Paul, 29.12.2026)
 - [x] Termin der Klassenarbeit mit „Noch 6 Tage“ (Paul, 29.12.2026), erster Schritt zum Lernplan

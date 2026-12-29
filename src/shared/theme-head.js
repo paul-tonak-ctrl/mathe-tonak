@@ -1,3 +1,5 @@
+/* Umzug auf mathe-tonak.de: Die alte Adresse bei GitHub führt samt Blattnummer zur selben Seite der neuen */
+if(/\.github\.io$/.test(location.hostname))location.replace('//mathe-tonak.de'+location.pathname.replace(/^\/mathe-tonak(?=\/|$)/,'')+location.search+location.hash);
 /* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
 /* „Heute üben“ und Probeklassenarbeit: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&](heute|probe)=/.test(location.search))document.documentElement.classList.add('gleich');

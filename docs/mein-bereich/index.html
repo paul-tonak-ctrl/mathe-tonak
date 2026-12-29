@@ -193,7 +193,9 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .zl a{color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px;line-height:1.3;display:inline-block;padding:4px 0}.zl small{display:block;color:var(--mut);font-size:14px}
 .los{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 </style>
-<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
+<script>/* Umzug auf mathe-tonak.de: Die alte Adresse bei GitHub führt samt Blattnummer zur selben Seite der neuen */
+if(/\.github\.io$/.test(location.hostname))location.replace('//mathe-tonak.de'+location.pathname.replace(/^\/mathe-tonak(?=\/|$)/,'')+location.search+location.hash);
+/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
 /* „Heute üben“ und Probeklassenarbeit: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&](heute|probe)=/.test(location.search))document.documentElement.classList.add('gleich');
 /* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
@@ -1145,7 +1147,7 @@ const stufeOk = (i, d) => T[i].n[d] !== null ? d : T[i].n.findIndex(n => n !== n
 const klTitel = th => 'Klasse ' + String(th.klasse).replace('-', '/');
 /* In der privaten Fassung führen die Links zur Website, noch nicht veröffentlichte Themen zur Vorschau auf dem Rechner */
 const FERN = ''.split(' ');
-const adresse = (th, nr) => MTC.themaUrl(online ? '../' : FERN.includes(String(th.id)) ? 'https://paul-tonak-ctrl.github.io/mathe-tonak/' : 'http://localhost:8080/', th, nr);
+const adresse = (th, nr) => MTC.themaUrl(online ? '../' : FERN.includes(String(th.id)) ? 'https://mathe-tonak.de/' : 'http://localhost:8080/', th, nr);
 /* „Das übst du noch“ und „Das kannst du schon“. Steht auf „Mein Bereich“, in der privaten Fassung auch unter „Klassenarbeit“. Braucht gemeinsam.js, #listeA, #hListe */
 let neu = 0, sicher = false;
 const auf = new Set();                                   // aufgeklappte Themen, die Liste wird bei jedem Klick neu gezeichnet

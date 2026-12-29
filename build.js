@@ -49,14 +49,15 @@ function page(template, out, base, gen, t, mehr = {}) {
 }
 
 page(path.join(src, 'start', 'index.html'), path.join(docs, 'index.html'), '');
-/* Seite „nicht gefunden“: die Startseite mit anderem Kopf. GitHub Pages zeigt sie bei jeder falschen Adresse, auch in Unterordnern. Deshalb setzt <base> die Wurzel, sie stimmt auch auf einer eigenen Domain */
+/* Seite „nicht gefunden“: die Startseite mit anderem Kopf. Der Server zeigt sie bei jeder falschen Adresse, auch in Unterordnern. Deshalb setzt <base> die Wurzel */
 { let h = fs.readFileSync(path.join(docs, 'index.html'), 'utf8');
   for (const [alt, neu] of [
-    ['<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="robots" content="noindex">\n<script>{const b=document.createElement('base');b.href=/\\.github\\.io$/.test(location.hostname)?'/mathe-tonak/':'/';document.head.append(b)}</script>`],
+    ['<meta charset="utf-8">', `<meta charset="utf-8">\n<meta name="robots" content="noindex">\n<base href="/">`],
     [/<title>.*?<\/title>/, '<title>mathe-tonak · Seite nicht gefunden</title>'], [/<h1>[^]*?<\/p>/, () => fs.readFileSync(path.join(src, 'start', 'nicht-gefunden.html'), 'utf8').trim()],
     ['<a href="./" aria-current="page">', '<a href="./">']]) { const vor = h; h = h.replace(alt, neu); if (h === vor) throw new Error('404.html: ' + alt + ' nicht gefunden'); }
   fs.writeFileSync(path.join(docs, '404.html'), h); }
 fs.copyFileSync(path.join(src, 'shared', 'spiel.js'), path.join(docs, 'spiel.js'));   // verstecktes Spiel, lädt erst, wenn es jemand findet
+fs.copyFileSync(path.join(src, 'shared', 'htaccess'), path.join(docs, '.htaccess'));   // Einstellungen des Webservers
 fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favicon.svg'));   // Tab-Symbol (Entwurf J, Paul 14.12.2026)
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;
@@ -77,7 +78,7 @@ fs.cpSync(path.join(docs, 'katex'), path.join(pr, 'katex'), { recursive: true })
 
 /* Klassenarbeit, Mein Bereich, Animationen, Für Eltern und die Suche der Startseite. Das Verzeichnis der Aufgabentypen entsteht aus den Generatoren.
    Die Website erkennt nur Text, ganz ohne Anfragen nach außen. Die private Fassung von „Klassenarbeit“ kann auch Fotos lesen und zeigt die Liste gleich darunter.
-   FERN: Themen, die schon auf GitHub Pages stehen, beim Veröffentlichen eines Themas ergänzen. */
+   FERN: Themen, die schon online stehen, beim Veröffentlichen eines Themas ergänzen. */
 const V = require('./src/mein-bereich/verzeichnis.js').bauen({ beispiele: true }), alsText = v => JSON.stringify(v).replace(/</g, '\\u003c'), { beispiele, ...ohne } = V;
 const klein = { themen: V.themen, typen: V.typen.map(({ g, ...t }) => t) };                    // „Mein Bereich“ braucht keine Vergleichswerte
 const FERN = '1 2 3 4 5 6 7 8 9 10 11 12', mb = path.join(docs, 'vorschau', 'mein-bereich'), WEB = { '%KI%': 'nein', '%START%': '../', '%MB%': '../mein-bereich/', '%FERN%': '' };
@@ -91,5 +92,5 @@ seite('impressum');
 if (/\[\[/.test(fs.readFileSync(path.join(docs, 'impressum', 'index.html'), 'utf8'))) console.warn('ACHTUNG: Im Impressum fehlen noch Angaben ([[…]] in src/impressum/index.html). So nicht veröffentlichen.');
 const suche = includes('/*@include shared/scannen.js*/\n/*@include shared/suche.js*/') + '\nconst VERZ=' + alsText(ohne) + ';\n';
 fs.writeFileSync(path.join(docs, 'suche.js'), suche); console.log(`docs/suche.js gebaut (${Math.round(Buffer.byteLength(suche) / 1024)} KB, erst beim Suchen)`);
-page(path.join(src, 'klassenarbeit', 'index.html'), path.join(mb, 'index.html'), '', null, null, { '/*VERZEICHNIS*/': alsText(V), '/*LOKAL*/': fs.readFileSync(path.join(src, 'klassenarbeit', 'lokal.js'), 'utf8'), '%KI%': 'ja', '%START%': 'https://paul-tonak-ctrl.github.io/mathe-tonak/', '%MB%': '#liste', '%FERN%': FERN });
+page(path.join(src, 'klassenarbeit', 'index.html'), path.join(mb, 'index.html'), '', null, null, { '/*VERZEICHNIS*/': alsText(V), '/*LOKAL*/': fs.readFileSync(path.join(src, 'klassenarbeit', 'lokal.js'), 'utf8'), '%KI%': 'ja', '%START%': 'https://mathe-tonak.de/', '%MB%': '#liste', '%FERN%': FERN });
 fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(mb, 'favicon.svg'));

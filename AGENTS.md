@@ -2,14 +2,14 @@
 
 Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 2027). Schülerinnen und Schüler erzeugen sich selbst Übungsblätter mit Lösungsblatt, drucken sie aus oder nutzen sie digital als PDF. Die Website hat eine **Startseite** (Klasse wählen, Themenkacheln) und je Thema eine eigene Seite. Fertig: **Gleichungen lösen**, **Terme und Rechenregeln**, **Trigonometrische Funktionen**, **Lineare und quadratische Funktionen**, **Trigonometrie** (bisher die Bereiche A bis D bis zum Kosinussatz), dazu Klasse 8 **Lineare Funktionen**, **Exponentialfunktionen**, Klasse 9 **Quadratische Funktionen** und **Gleichungen lösen** (#12, noch nicht veröffentlicht) und Klasse 11/12 **Ableitungen** (bisher Änderungsrate und Ableitung, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel) (Steckbriefe in `steckbriefe/`). Ziel: zum Schuljahr 2027/28 alle Themen der Klasse 10 fertig, später weitere Klassen. Sprache der App, der Blätter und der Kommunikation: **Deutsch**. Die Website ist Pauls **privates Angebot, unabhängig von der Schule** (wichtig für Impressum und Datenschutz). Die Blattnummer bleibt `#Thema-Nummer` ohne Klasse (Paul, 14.12.2026).
 
-**Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://paul-tonak-ctrl.github.io/mathe-tonak/), nur der lokale Ordner heißt noch `mathe-to`.
+**Name (12.12.2026):** Diese Website heißt **mathe-tonak** (vorher mathe-to), immer klein geschrieben. „mathe-to“ ist jetzt der Name von Pauls geplantem Produkt (Ordner `../mathe-app`). GitHub-Repository und Internetadresse heißen seit dem 12.12.2026 ebenfalls `mathe-tonak` (https://mathe-tonak.de/), nur der lokale Ordner heißt noch `mathe-to`.
 
 ## Grundsätze (nicht verhandelbar)
 
 - **Ohne Anmeldung keine Daten, nie Tracking.** Alle Übungsblätter gehen ohne Konto. Das freiwillige Konto (Paul, 28.12.2026) speichert nur Merkliste und Favoriten, siehe `regeln/konten.md`. Sonst wird nichts gespeichert außer Einstellungen, der Merkliste („Kann ich“, „Noch üben“, dazu seit dem 26.12.2026 der Tag der Markierung ohne Uhrzeit, Paul), den Favoriten, den zuletzt geöffneten Blättern und dem Lernplan bis zur Klassenarbeit, und das nur im `localStorage` des Geräts. Später darf dort auch ein Fehlerheft liegen (Paul, 25.12.2026).
 - **Nie einen geheimen Key** in `src/`, `docs/` oder ins Repository.
 - **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Einzige Ausnahme ist `src/shared/konto.js` nach einer Anmeldung, der Test prüft das. Alle Schriften und Bibliotheken liegen in `docs/`.
-- Statische Seite auf **GitHub Pages** aus dem Ordner `docs/` (Branch `main`).
+- Statische Seite aus dem Ordner `docs/`, online bei **Hetzner** (Webhosting L) unter mathe-tonak.de, Einzelheiten in `regeln/umzug.md`. Hochladen mit `node hochladen.mjs`, nur auf Pauls ausdrücklichen Wunsch. Die alte Adresse bei GitHub Pages leitet nur noch weiter.
 - **Schnell laden** (Schüler nutzen oft das Handy): Jede Seite lädt nur, was ihr Thema braucht. Die Startseite kommt ohne KaTeX und ohne Bibliotheken aus; das PDF entsteht ohne Bibliotheken (eigener Code in `src/shared/sheet.js`, die Schriften werden erst beim PDF-Klick eingebettet). Keine großen Bilder oder neuen Bibliotheken ohne Rücksprache; bei Änderungen die Seitengröße (Ausgabe von `node build.js`) im Blick behalten.
 - Jede Musterlösung muss **mathematisch geprüft** sein: `node test/test.js` muss mit 0 Fehlern laufen, bevor gepusht wird.
 
@@ -32,6 +32,7 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | Klassenarbeit: Arbeitsblatt einscannen | `regeln/klassenarbeit.md` |
 | Prüfbereich „Aufgaben prüfen“ | `regeln/pruefbereich.md` |
 | LaTeX-Vorlagen | `regeln/latex.md` |
+| Umzug zu Hetzner, Hochladen, Server | `regeln/umzug.md` |
 
 ## Aufbau
 

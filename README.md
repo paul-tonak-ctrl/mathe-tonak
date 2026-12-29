@@ -2,7 +2,7 @@
 
 Übungsblätter für Mathematik – mit Lösungsblatt, PDF, Blattnummer (z. B. `#1-482193`) und Hilfe zu jeder Aufgabe. Startseite mit Klassenauswahl und Themenkacheln; fertig ist bisher **Gleichungen lösen** (Klasse 10), weitere Themen folgen.
 
-Online: https://paul-tonak-ctrl.github.io/mathe-tonak/
+Online: https://mathe-tonak.de/
 
 ## Vorschau auf dem eigenen Rechner
 
@@ -16,9 +16,9 @@ node serve.js
 
 Dann im Browser `http://localhost:8080` öffnen.
 
-## Online stellen (GitHub Pages)
+## Online stellen (Hetzner)
 
-Auf github.com im Repository: **Settings → Pages → Build and deployment → Source: „Deploy from a branch“ → Branch `main`, Ordner `/docs` → Save.** Nach etwa einer Minute ist die Seite unter `https://<benutzername>.github.io/mathe-tonak/` erreichbar.
+`node hochladen.mjs` lädt `docs/` aus dem letzten Commit hoch, `node hochladen.mjs zurueck` holt die vorige Fassung zurück. Der Zugang steht in `.env` (Vorlage `.env.beispiel`).
 
 ## Lizenzen der mitgelieferten Bibliotheken
 
