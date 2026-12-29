@@ -297,16 +297,17 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ei .sol .ls+.ls{margin-top:.75em}.ei .sol .ls p{margin:0 0 .15em;color:#4a5363;font-size:.94em;line-height:1.4}
 /* mathe-tonak · Merkliste „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“ (gehört zu shared/merken.js). Nur am Bildschirm, nie im PDF oder Ausdruck */
 .mk{position:absolute;inset:0;pointer-events:none}.mk[hidden],.mk-l[hidden]{display:none}
-.mk div{position:absolute;display:flex;gap:5px;pointer-events:auto;white-space:nowrap}
-.mk .mk-e{align-items:center}.mk .mk-e::before{content:"Aufgabe " attr(data-n) ":";margin-right:3px;color:#4a5568;font:500 12px system-ui}
-.mk button{height:24px;padding:0 9px;border:0;border-radius:999px;background:#f1f4f8;color:#4a5568;font:500 12px system-ui;cursor:pointer}
+.mk div{position:absolute;display:flex;gap:4px;pointer-events:auto;white-space:nowrap}
+.mk button{height:24px;min-width:24px;padding:0 4px;border:0;border-radius:999px;background:none;color:#6b7686;font:500 12px system-ui;cursor:pointer}
+.mk button,.mk-z button{display:inline-flex;align-items:center;justify-content:center;gap:5px}.mk i,.mk-z i{font-style:normal}
+.mk svg,.mk-z button svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk i{display:none}.mk [aria-pressed=true]{padding:0 9px 0 6px}.mk [aria-pressed=true] i{display:inline}.mk .mk-o [aria-pressed=true]{padding:0 4px}.mk .mk-o i{display:none}
 .mk button:hover{background:#e3ebf6;color:#1f4f86}
 .mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#d5ecdd;border-color:#d5ecdd;color:#17552f}
 .mk [aria-pressed=true][data-gut="0"],.mk-z [aria-pressed=true][data-gut="0"]{background:#fbe3c4;border-color:#fbe3c4;color:#7a430a}
 .mk [aria-pressed=true][data-gut="2"],.mk-z [aria-pressed=true][data-gut="2"]{background:#dde2ea;border-color:#dde2ea;color:#333d4d}
 /* Fußzeile im Rechenfeld einer Teilaufgabe: gleicher Rahmen wie das Feld, Höhe zwei Kästchen (merken.js) */
-.mk .mk-f{box-sizing:border-box;align-items:center;gap:4px;padding:0 4px;background:#fff;border:1px solid #9a9a9a;border-top-color:#d9d9d9}
-.mk .mk-f button{flex:1 1 auto;padding:0 3px}
+.mk .mk-f{box-sizing:border-box;align-items:center;gap:4px;padding:0 6px;background:#fff;border:1px solid #9a9a9a;border-top-color:#d9d9d9}
 .mk button:focus-visible,.mk-z button:focus-visible,.mk-b button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .mk-l{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}.mk-l h2{margin:0 0 8px;font-size:18px}
 .mk-z>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mk-z span{flex:1 0 100%;font-size:15px}
@@ -1397,7 +1398,7 @@ return { init, film, reset, place, open, close, scale, grund, mark, unmark, hit,
    MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort, MTM.offen(d) die Typen mit „Noch üben“. */
 var MTM = (function () {
 'use strict';
-const BREIT = 290, LUFT = 12;                               // Platz für die drei Knöpfe und Abstand zur Überschrift in Pixeln des Blatts
+const BREIT = 80, LUFT = 10;                                // Platz für die drei Symbole und Abstand zur Überschrift in Pixeln des Blatts
 const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
 const STUFE = ['Basis', 'Standard', 'Experte'];
 function lese(text, gueltig) {
@@ -1424,11 +1425,11 @@ let o, layer, liste = [], auf = null, sicher = false;
 const $ = id => document.getElementById(id);
 const holen = () => { try { liste = lese(localStorage.getItem(o.key), o.gueltig); } catch (e) {} };
 const sichern = () => { try { if (liste.length) localStorage.setItem(o.key, JSON.stringify(liste)); else localStorage.removeItem(o.key); } catch (e) {} };
-const WORT = [['Kann ich', 1], ['Noch üben', 0], ['Hatten wir noch nicht', 2]];
+const WORT = [['Kann ich', 1, 'M5 12.5l4.5 4.5L19 7.5'], ['Noch üben', 0, 'M19 12a7 7 0 1 1-2-4.9M19 3.5V8h-4.5'], ['Hatten wir noch nicht', 2, 'M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0M12 7.5V12l3 2']];
 function knoepfe(box, g, danach) {
-  WORT.forEach(([text, gut]) => {
+  WORT.forEach(([text, gut, bild]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = text; b.dataset.gut = gut; b.setAttribute('aria-pressed', stand(liste, g.typ, g.d) === gut); b.setAttribute('aria-label', (g.n ? 'Aufgabe ' + g.n : g.titel) + ': ' + text);
+    b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + bild + '"/></svg><i>' + text + '</i>'; b.title = text; b.dataset.gut = gut; b.setAttribute('aria-pressed', stand(liste, g.typ, g.d) === gut); b.setAttribute('aria-label', (g.n ? 'Aufgabe ' + g.n : g.titel) + ': ' + text);
     b.onclick = () => {
       holen(); liste = setze(liste, g.typ, g.d, stand(liste, g.typ, g.d) === gut ? null : gut); sichern();
       const eltern = box.parentNode, i = [...eltern.children].indexOf(box); zeig();
@@ -1496,19 +1497,20 @@ function platz() {
   });
   P.classList.toggle('show-lsg', an);
 }
-/* direkt hinter der Überschrift „Aufgabe 1“ (platz), nicht rechts am Rand: dort wirken sie wie Knöpfe zu b) (Paul, 29.12.2026). In einer eigenen Zeile steht „Aufgabe 1:“ davor. Bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder nirgends Platz, stehen die Knöpfe stattdessen unter dem Blatt. */
+/* direkt hinter der Überschrift „Aufgabe 1“ (platz), nicht rechts am Rand: dort wirken sie wie Knöpfe zu b). Drei kleine Symbole, das Wort steht erst nach dem Anklicken daneben (Paul, 29.12.2026). Bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder nirgends Platz, stehen die Knöpfe stattdessen unter dem Blatt. */
 function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
-  layer.hidden = false; [...layer.children].forEach(e => e.classList.remove('mk-e'));
+  layer.hidden = false; [...layer.children].forEach(e => e.classList.remove('mk-o'));
   const z = layer.getBoundingClientRect(), E = [...layer.children].filter(e => e.firstChild), K = E.map(e => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : kopf(e.dataset.n)?.querySelector('.mk-p'));
-  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].offsetWidth < 262 : e.offsetWidth > BREIT));
+  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || o.teile && K[i].offsetWidth < 262);
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button'); if (klein) return;
   const karo = pg.offsetWidth / 42;      // 5 mm auf dem Blatt, die Knöpfe werden mit dem Blatt verkleinert: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
   E.forEach((e, i) => {
     const r = K[i].getBoundingClientRect(); e.style.transformOrigin = 'top left'; e.style.transform = 'scale(' + mass + ')';
     if (o.teile) { e.style.left = r.left - z.left + 'px'; e.style.top = r.bottom - z.top - 2 * karo * mass + 'px'; e.style.width = K[i].offsetWidth + 'px'; e.style.height = 2 * karo + 'px'; return; }
-    const eigen = K[i].offsetLeft - K[i].parentNode.offsetLeft < 5; e.classList.toggle('mk-e', eigen);
-    e.style.left = r.left - z.left + (eigen ? 0 : LUFT * mass) + 'px'; e.style.top = r.top - z.top - 12 * mass + 'px';
+    const eigen = K[i].offsetLeft - K[i].parentNode.offsetLeft < 5, l = r.left + (eigen ? 0 : LUFT * mass);
+    e.classList.toggle('mk-o', l + e.offsetWidth * mass > K[i].parentNode.getBoundingClientRect().right + 1);      // kein Platz für das Wort: nur das Symbol
+    e.style.left = l - z.left + 'px'; e.style.top = r.top - z.top - 12 * mass + 'px';
   });
 }
 function init(opt) {

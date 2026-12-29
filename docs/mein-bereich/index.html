@@ -471,7 +471,7 @@ if (typeof module !== 'undefined') module.exports = MTC;
    MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort, MTM.offen(d) die Typen mit „Noch üben“. */
 var MTM = (function () {
 'use strict';
-const BREIT = 290, LUFT = 12;                               // Platz für die drei Knöpfe und Abstand zur Überschrift in Pixeln des Blatts
+const BREIT = 80, LUFT = 10;                                // Platz für die drei Symbole und Abstand zur Überschrift in Pixeln des Blatts
 const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
 const STUFE = ['Basis', 'Standard', 'Experte'];
 function lese(text, gueltig) {
@@ -498,11 +498,11 @@ let o, layer, liste = [], auf = null, sicher = false;
 const $ = id => document.getElementById(id);
 const holen = () => { try { liste = lese(localStorage.getItem(o.key), o.gueltig); } catch (e) {} };
 const sichern = () => { try { if (liste.length) localStorage.setItem(o.key, JSON.stringify(liste)); else localStorage.removeItem(o.key); } catch (e) {} };
-const WORT = [['Kann ich', 1], ['Noch üben', 0], ['Hatten wir noch nicht', 2]];
+const WORT = [['Kann ich', 1, 'M5 12.5l4.5 4.5L19 7.5'], ['Noch üben', 0, 'M19 12a7 7 0 1 1-2-4.9M19 3.5V8h-4.5'], ['Hatten wir noch nicht', 2, 'M20 12a8 8 0 1 1-16 0a8 8 0 0 1 16 0M12 7.5V12l3 2']];
 function knoepfe(box, g, danach) {
-  WORT.forEach(([text, gut]) => {
+  WORT.forEach(([text, gut, bild]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = text; b.dataset.gut = gut; b.setAttribute('aria-pressed', stand(liste, g.typ, g.d) === gut); b.setAttribute('aria-label', (g.n ? 'Aufgabe ' + g.n : g.titel) + ': ' + text);
+    b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + bild + '"/></svg><i>' + text + '</i>'; b.title = text; b.dataset.gut = gut; b.setAttribute('aria-pressed', stand(liste, g.typ, g.d) === gut); b.setAttribute('aria-label', (g.n ? 'Aufgabe ' + g.n : g.titel) + ': ' + text);
     b.onclick = () => {
       holen(); liste = setze(liste, g.typ, g.d, stand(liste, g.typ, g.d) === gut ? null : gut); sichern();
       const eltern = box.parentNode, i = [...eltern.children].indexOf(box); zeig();
@@ -570,19 +570,20 @@ function platz() {
   });
   P.classList.toggle('show-lsg', an);
 }
-/* direkt hinter der Überschrift „Aufgabe 1“ (platz), nicht rechts am Rand: dort wirken sie wie Knöpfe zu b) (Paul, 29.12.2026). In einer eigenen Zeile steht „Aufgabe 1:“ davor. Bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder nirgends Platz, stehen die Knöpfe stattdessen unter dem Blatt. */
+/* direkt hinter der Überschrift „Aufgabe 1“ (platz), nicht rechts am Rand: dort wirken sie wie Knöpfe zu b). Drei kleine Symbole, das Wort steht erst nach dem Anklicken daneben (Paul, 29.12.2026). Bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder nirgends Platz, stehen die Knöpfe stattdessen unter dem Blatt. */
 function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
-  layer.hidden = false; [...layer.children].forEach(e => e.classList.remove('mk-e'));
+  layer.hidden = false; [...layer.children].forEach(e => e.classList.remove('mk-o'));
   const z = layer.getBoundingClientRect(), E = [...layer.children].filter(e => e.firstChild), K = E.map(e => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : kopf(e.dataset.n)?.querySelector('.mk-p'));
-  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].offsetWidth < 262 : e.offsetWidth > BREIT));
+  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || o.teile && K[i].offsetWidth < 262);
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button'); if (klein) return;
   const karo = pg.offsetWidth / 42;      // 5 mm auf dem Blatt, die Knöpfe werden mit dem Blatt verkleinert: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
   E.forEach((e, i) => {
     const r = K[i].getBoundingClientRect(); e.style.transformOrigin = 'top left'; e.style.transform = 'scale(' + mass + ')';
     if (o.teile) { e.style.left = r.left - z.left + 'px'; e.style.top = r.bottom - z.top - 2 * karo * mass + 'px'; e.style.width = K[i].offsetWidth + 'px'; e.style.height = 2 * karo + 'px'; return; }
-    const eigen = K[i].offsetLeft - K[i].parentNode.offsetLeft < 5; e.classList.toggle('mk-e', eigen);
-    e.style.left = r.left - z.left + (eigen ? 0 : LUFT * mass) + 'px'; e.style.top = r.top - z.top - 12 * mass + 'px';
+    const eigen = K[i].offsetLeft - K[i].parentNode.offsetLeft < 5, l = r.left + (eigen ? 0 : LUFT * mass);
+    e.classList.toggle('mk-o', l + e.offsetWidth * mass > K[i].parentNode.getBoundingClientRect().right + 1);      // kein Platz für das Wort: nur das Symbol
+    e.style.left = l - z.left + 'px'; e.style.top = r.top - z.top - 12 * mass + 'px';
   });
 }
 function init(opt) {

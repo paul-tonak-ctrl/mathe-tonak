@@ -1,15 +1,16 @@
 /* mathe-tonak · Merkliste „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“ (gehört zu shared/merken.js). Nur am Bildschirm, nie im PDF oder Ausdruck */
 .mk{position:absolute;inset:0;pointer-events:none}.mk[hidden],.mk-l[hidden]{display:none}
-.mk div{position:absolute;display:flex;gap:5px;pointer-events:auto;white-space:nowrap}
-.mk .mk-e{align-items:center}.mk .mk-e::before{content:"Aufgabe " attr(data-n) ":";margin-right:3px;color:#4a5568;font:500 12px system-ui}
-.mk button{height:24px;padding:0 9px;border:0;border-radius:999px;background:#f1f4f8;color:#4a5568;font:500 12px system-ui;cursor:pointer}
+.mk div{position:absolute;display:flex;gap:4px;pointer-events:auto;white-space:nowrap}
+.mk button{height:24px;min-width:24px;padding:0 4px;border:0;border-radius:999px;background:none;color:#6b7686;font:500 12px system-ui;cursor:pointer}
+.mk button,.mk-z button{display:inline-flex;align-items:center;justify-content:center;gap:5px}.mk i,.mk-z i{font-style:normal}
+.mk svg,.mk-z button svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk i{display:none}.mk [aria-pressed=true]{padding:0 9px 0 6px}.mk [aria-pressed=true] i{display:inline}.mk .mk-o [aria-pressed=true]{padding:0 4px}.mk .mk-o i{display:none}
 .mk button:hover{background:#e3ebf6;color:#1f4f86}
 .mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#d5ecdd;border-color:#d5ecdd;color:#17552f}
 .mk [aria-pressed=true][data-gut="0"],.mk-z [aria-pressed=true][data-gut="0"]{background:#fbe3c4;border-color:#fbe3c4;color:#7a430a}
 .mk [aria-pressed=true][data-gut="2"],.mk-z [aria-pressed=true][data-gut="2"]{background:#dde2ea;border-color:#dde2ea;color:#333d4d}
 /* Fußzeile im Rechenfeld einer Teilaufgabe: gleicher Rahmen wie das Feld, Höhe zwei Kästchen (merken.js) */
-.mk .mk-f{box-sizing:border-box;align-items:center;gap:4px;padding:0 4px;background:#fff;border:1px solid #9a9a9a;border-top-color:#d9d9d9}
-.mk .mk-f button{flex:1 1 auto;padding:0 3px}
+.mk .mk-f{box-sizing:border-box;align-items:center;gap:4px;padding:0 6px;background:#fff;border:1px solid #9a9a9a;border-top-color:#d9d9d9}
 .mk button:focus-visible,.mk-z button:focus-visible,.mk-b button:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .mk-l{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}.mk-l h2{margin:0 0 8px;font-size:18px}
 .mk-z>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.mk-z span{flex:1 0 100%;font-size:15px}
