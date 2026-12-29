@@ -1,6 +1,7 @@
 /* mathe-tonak · Merkliste „Kann ich“, „Noch üben“ und „Hatten wir noch nicht“ (gehört zu shared/merken.js). Nur am Bildschirm, nie im PDF oder Ausdruck */
 .mk{position:absolute;inset:0;pointer-events:none}.mk[hidden],.mk-l[hidden]{display:none}
 .mk div{position:absolute;display:flex;gap:5px;pointer-events:auto;white-space:nowrap}
+.mk .mk-e{align-items:center}.mk .mk-e::before{content:"Aufgabe " attr(data-n) ":";margin-right:3px;color:#4a5568;font:500 12px system-ui}
 .mk button{height:24px;padding:0 9px;border:0;border-radius:999px;background:#f1f4f8;color:#4a5568;font:500 12px system-ui;cursor:pointer}
 .mk button:hover{background:#e3ebf6;color:#1f4f86}
 .mk [aria-pressed=true][data-gut="1"],.mk-z [aria-pressed=true][data-gut="1"]{background:#d5ecdd;border-color:#d5ecdd;color:#17552f}

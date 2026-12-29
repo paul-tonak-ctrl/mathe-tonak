@@ -108,10 +108,10 @@ function makeSheet(s){
     let erste;                                             // Gleichung von a), b) hat immer eine andere
     for(let versuch=0;items.length<2;versuch++){
       const t=task(R,b.id,s.d,lauf[b.id]);
-      const g=gleich(t);                                   // gleiche Rechnung wie bei einer anderen Aufgabe?
-      if(versuch<300&&(seen.has(t.q)||g===erste)||versuch<150&&seen.has(g))continue;
+      const g=gleich(t),q=t.blatt?g:t.q;                   // mit Bild ist der Text oft derselbe, gleiche Rechnung wie bei einer anderen Aufgabe?
+      if(versuch<300&&(seen.has(q)||g===erste)||versuch<150&&seen.has(g))continue;
       erste=g;
-      lauf[b.id]++;seen.add(t.q).add(g);items.push(t);
+      lauf[b.id]++;seen.add(q).add(g);items.push(t);
     }
     groups.push({typ:b.id,title:b.name,items});
   }

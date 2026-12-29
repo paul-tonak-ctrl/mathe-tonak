@@ -105,7 +105,12 @@ steigend fallend monoton: 7-LF18 11-C01 8-C04
 rechtskrümmung linkskrümmung konvex konkav krümmungsverhalten: 11-D01
 terrassenpunkt: 11-D03
 ganzrational polynom polynomfunktion globalverhalten: Tganzrational
-aufleiten stammfunktion integral integrieren flächenberechnung: Tintegrale
+aufleiten stammfunktion aufleitung: 13-C02 13-C04 T13
+integral integrieren integralrechnung hauptsatz: T13 13-D02 13-E02
+flächenberechnung fläche= kurve=: 13-E02 13-F02 Tflaechen
+rotationskörper rotationsvolumen rotiert: 13-H02 13-H03
+mittelwert= durchschnittswert: 13-G01
+integralfunktion: 13-D03
 prozent rabatt mehrwertsteuer steuer skonto preisnachlass prozentwert grundwert prozentsatz: Tprozentrechnung 6-A02
 dreisatz: Tproportional Tantiproportional
 kreis pi umfang radius durchmesser kreisfläche: Tkreis Tkreisteile Tflaechen

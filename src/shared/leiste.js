@@ -74,7 +74,7 @@ if(!MT.UEBERSICHT)MTM.init({key:(LEI.key||MERK)+'-merkliste',gueltig:(typ,d)=>le
 
 /* Testen: dieselben Aufgaben ohne Hilfe, das Ergebnis kommt in die Merkliste */
 let teB=0,testN=5;
-const teBereiche=()=>[...new Set(TS.typen(0,st.d).map(t=>t.block))].sort((a,b)=>a-b);
+const teBereiche=()=>[...new Set(LT.map(t=>t.block))].filter(b=>TS.typen(b,st.d).length).sort((a,b)=>a-b);
 const te=TS&&MTI.test({box:$('te'),KM,pruefe:TS.pruefe,loesung:a=>solHTML(a.t.sol),laeuft:ja=>{document.querySelector('.pan').inert=ja},
   titel:()=>`Test ${esc(teB?LB[teB]:MTC.thema(THEMA).titel)}: ${testN} Aufgaben`,
   kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',

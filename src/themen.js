@@ -114,7 +114,7 @@ var MT_THEMEN = {
       { titel: 'Analysis', text: 'Ableitungen, Integrale und Exponentialfunktionen', themen: [
         { id: 10, slug: 'ableitungen', titel: 'Ableitungen',     text: 'Mittlere Änderungsrate, Sekante und Tangente, h-Methode, Ableitungsregeln, Graphen von f und f′, Tangenten, Produkt- und Kettenregel', fertig: true, version: 1, eingefroren: false },
         { id: 11, slug: 'kurven', titel: 'Funktionsuntersuchung', text: 'Extrempunkte, Monotonie, größte und kleinste Werte im Intervall, Wertemenge, Wendepunkte, Sattelpunkte, Krümmung, Wendetangente', fertig: true, version: 1, eingefroren: false },
-        { slug: 'integrale',    titel: 'Integralrechnung',      text: 'Stammfunktionen, Flächen, Hauptsatz', fertig: false },
+        { id: 13, slug: 'integrale', titel: 'Integralrechnung', text: 'Bestand aus einer Rate, Stammfunktionen, Hauptsatz, Flächen zur x-Achse und zwischen zwei Graphen, Mittelwert, Rotationskörper', fertig: true, version: 1, eingefroren: false },
         { slug: 'e-funktion',   titel: 'e-Funktion',            text: 'Ableiten, Untersuchen, Wachstumsmodelle', fertig: false }
       ] },
       { titel: 'Analytische Geometrie', text: 'Rechnen im Raum: Vektoren, Geraden und Ebenen', themen: [

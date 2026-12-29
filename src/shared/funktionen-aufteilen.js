@@ -3,10 +3,15 @@
     const need=Math.max(10,c5(Math.max(...g.items.map(x=>measure(x.html,w,1).h))+2));
     return {k:'gr',g,w,need,fh:Math.max(g.min,need),lines:Math.ceil(g.items.length*w/160)}});
   const gItems=gb.map((x,i)=>{x.g.l=String(an+i);return Object.assign(x,{first:i===0,n:an+i})});
-  const head=headHTML();
+  let head=headHTML();
   // echte Höhen messen
   const mc=$('mC');mc.innerHTML='<div class="it">'+head+'</div>'+items.concat(gItems).map(it=>'<div class="it">'+itemHTML(it)+'</div>').join('');
-  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);mc.innerHTML='';
+  const hs=[...mc.children].map(e=>e.offsetHeight/PXMM);
+  // Passt Aufgabe 1 nicht unter den Kasten, rückt er enger zusammen. Umsortieren geht nicht: Mit und ohne Kasten sollen die Aufgaben gleich heißen.
+  if(items.length&&hs[0]+hs[1]>CAP){head=head.replace('class="box"','class="box eng"');mc.innerHTML='<div class="it">'+head+'</div>';hs[0]=mc.firstChild.offsetHeight/PXMM;
+    // Reicht das nicht, gibt das Rechenfeld Reihen ab, solange die Lösung hineinpasst
+    const it=items[0],min=Math.max(...it.g.items.map(t=>measure(t.html,80).h));while(hs[0]+hs[1]>CAP&&it.fh-5>=min){it.fh-=5;hs[1]-=5}}
+  mc.innerHTML='';
   const headH=hs[0];items.concat(gItems).forEach((it,i)=>it.h=hs[i+1]);
   function paginate(gis){
     const pages=[{items:[],used:headH}];

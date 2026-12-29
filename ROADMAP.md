@@ -38,6 +38,10 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
   - [ ] Sachtexte von D04 im Web vergleichen, bevor Schüler das Thema nutzen
   - [ ] Übrige Bereiche des Katalogs, erst wenn die Testklasse sie braucht. Ihre Plätze in der Blattnummer sind frei gehalten
   - [ ] „Am Bildschirm üben“ fehlt noch, wie bei allen Themen mit der gemeinsamen Seite
+- [~] **Integralrechnung** (Klasse 11/12, Kennung 13): ganzer Kern mit 39 Aufgabentypen gebaut, dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich (29.12.2026)
+  - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (29.12.2026)
+  - [ ] **(P)** Am Handy ansehen und „veröffentlichen“ sagen
+  - [ ] Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
 - [x] Exponentialfunktionen: B09, A09, B02, B03, B04 mit echten Zeiten statt „Schritten“, Kästen zu E01, C06, C08 und B09 konkreter, Basiswechsel im Fenster „Logarithmus“ erklärt (23.12.2026)
 - [x] Exponentialfunktionen Experte: Bei B02, B03 und B04 zählt x Zeitabschnitte von mehreren Jahren. Das bleibt so (Paul, 23.12.2026)

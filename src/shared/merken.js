@@ -17,7 +17,7 @@
    MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort, MTM.offen(d) die Typen mit „Noch üben“. */
 var MTM = (function () {
 'use strict';
-const BREIT = 290;                                          // Platz für die drei Knöpfe in Pixeln des Blatts
+const BREIT = 290, LUFT = 12;                               // Platz für die drei Knöpfe und Abstand zur Überschrift in Pixeln des Blatts
 const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
 const STUFE = ['Basis', 'Standard', 'Experte'];
 function lese(text, gueltig) {
@@ -102,7 +102,7 @@ function platz() {
   const P = $('pages'), an = P.classList.contains('show-lsg'); P.classList.add('show-lsg');      // Lösungen mitmessen
   o.gruppen().forEach(g => {
     const a = g.typ && kopf(g.n); if (!a) return;
-    const vor = a.offsetHeight, s = document.createElement('span'); s.className = 'mk-p'; s.style.cssText = 'display:inline-block;width:' + BREIT + 'px;height:1px;vertical-align:middle'; a.append(s);
+    const vor = a.offsetHeight, s = document.createElement('span'); s.className = 'mk-p'; s.style.cssText = 'display:inline-block;width:' + (BREIT + LUFT) + 'px;height:1px;vertical-align:middle'; a.append(s);
     const mehr = a.offsetHeight - vor; if (mehr < 2) return;
     const ct = a.closest('.ct'), ueber = ct.lastElementChild.offsetTop + ct.lastElementChild.offsetHeight - ct.clientHeight; if (ueber <= 0) return;
     const R = [...ct.querySelectorAll('.rw,.g4')].map(r => { const F = [...r.querySelectorAll('.fd')]; return { r, F, luft: Math.min(...F.map(f => f.offsetHeight - Math.max(75, ...[...f.querySelectorAll('.ls')].map(l => l.offsetTop + l.offsetHeight)))) }; })
@@ -116,15 +116,20 @@ function platz() {
   });
   P.classList.toggle('show-lsg', an);
 }
-/* rechts in der Überschrift „Aufgabe 1“ (platz), bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder nirgends Platz, stehen die Knöpfe stattdessen unter dem Blatt. */
+/* direkt hinter der Überschrift „Aufgabe 1“ (platz), nicht rechts am Rand: dort wirken sie wie Knöpfe zu b) (Paul, 29.12.2026). In einer eigenen Zeile steht „Aufgabe 1:“ davor. Bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder nirgends Platz, stehen die Knöpfe stattdessen unter dem Blatt. */
 function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
-  layer.hidden = false;
+  layer.hidden = false; [...layer.children].forEach(e => e.classList.remove('mk-e'));
   const z = layer.getBoundingClientRect(), E = [...layer.children].filter(e => e.firstChild), K = E.map(e => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : kopf(e.dataset.n)?.querySelector('.mk-p'));
   const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].offsetWidth < 262 : e.offsetWidth > BREIT));
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button'); if (klein) return;
   const karo = pg.offsetWidth / 42;      // 5 mm auf dem Blatt, die Knöpfe werden mit dem Blatt verkleinert: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
-  E.forEach((e, i) => { const r = K[i].getBoundingClientRect(), k = o.teile ? r : K[i].parentNode.getBoundingClientRect(); e.style.transformOrigin = 'top right'; e.style.transform = 'scale(' + mass + ')'; e.style.right = (z.right - k.right) + 'px'; if (o.teile) { e.style.width = K[i].offsetWidth + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo * mass : r.top - z.top - 12 * mass) + 'px'; });
+  E.forEach((e, i) => {
+    const r = K[i].getBoundingClientRect(); e.style.transformOrigin = 'top left'; e.style.transform = 'scale(' + mass + ')';
+    if (o.teile) { e.style.left = r.left - z.left + 'px'; e.style.top = r.bottom - z.top - 2 * karo * mass + 'px'; e.style.width = K[i].offsetWidth + 'px'; e.style.height = 2 * karo + 'px'; return; }
+    const eigen = K[i].offsetLeft - K[i].parentNode.offsetLeft < 5; e.classList.toggle('mk-e', eigen);
+    e.style.left = r.left - z.left + (eigen ? 0 : LUFT * mass) + 'px'; e.style.top = r.top - z.top - 12 * mass + 'px';
+  });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);

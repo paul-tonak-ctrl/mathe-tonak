@@ -2,11 +2,11 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const W=require('../../src/shared/grundwissen.js'),TT=require('../../src/shared/terme.js');
 const V=require('../../src/themen/ableitungen/grundwissen.js'),A=require('../../src/themen/ableitungen/gen.js'),X=require('../../src/themen/exponential/gen.js'),T=require('../../src/themen/terme/gen.js');
-const D=require('../../src/themen/trigonometrie/gen.js'),F=require('../../src/themen/kurven/gen.js');
+const D=require('../../src/themen/trigonometrie/gen.js'),F=require('../../src/themen/kurven/gen.js'),I=require('../../src/themen/integrale/gen.js');
 const KASTEN=Function(fs.readFileSync(path.join(__dirname,'../../src/themen/ableitungen/kasten.js'),'utf8')+';return KASTEN')();
 const KX={...Object.fromEntries(X.types.map(t=>[t.id,[t.method]])),...require('../../src/themen/exponential/kasten.js')};
 const zeilen=(k,d,tr)=>typeof k==='function'?k(d,tr):k;
-const THEMEN=[{V,G:A,K:KASTEN,trs:[false],eins:(typ,d,tr,s)=>A.oneTask(typ,d,s)},{V:require('../../src/themen/exponential/grundwissen.js'),G:X,K:KX,trs:[false,true],eins:X.oneTask},{V:require('../../src/themen/trigonometrie/grundwissen.js'),G:D,K:require('../../src/themen/trigonometrie/kasten.js'),trs:[false],eins:(typ,d,tr,s)=>D.oneTask(typ,d,s)},{V:require('../../src/themen/kurven/grundwissen.js'),G:F,K:require('../../src/themen/kurven/kasten.js'),trs:[false],eins:(typ,d,tr,s)=>F.oneTask(typ,d,s)}];
+const THEMEN=[{V,G:A,K:KASTEN,trs:[false],eins:(typ,d,tr,s)=>A.oneTask(typ,d,s)},{V:require('../../src/themen/exponential/grundwissen.js'),G:X,K:KX,trs:[false,true],eins:X.oneTask},{V:require('../../src/themen/trigonometrie/grundwissen.js'),G:D,K:require('../../src/themen/trigonometrie/kasten.js'),trs:[false],eins:(typ,d,tr,s)=>D.oneTask(typ,d,s)},{V:require('../../src/themen/kurven/grundwissen.js'),G:F,K:require('../../src/themen/kurven/kasten.js'),trs:[false],eins:(typ,d,tr,s)=>F.oneTask(typ,d,s)},{V:require('../../src/themen/integrale/grundwissen.js'),G:I,K:require('../../src/themen/integrale/kasten.js'),trs:[false],eins:(typ,d,tr,s)=>I.oneTask(typ,d,s)}];
 // TeX mit Dezimalzahlen ausrechnen, e = Werte für x und b
 const tw=(t,e={})=>{
   let s=t.replace(/\\quad.*$/,'').replace(/\{,\}/g,'.').replace(/\\alpha/g,'x').replace(/\^\{\\circ\}/g,'').replace(/\\,\\text\{(mm|cm|dm|m)\}/g,(m,e)=>'*'+{mm:.1,cm:1,dm:10,m:100}[e]).replace(/\\,\\text\{min\}/g,'/60').replace(/\\,\\text\{h\}/g,'').replace(/\\,\\%/g,'/100').replace(/\\cdot/g,'*').replace(/\\ln\(/g,'Math.log(');
