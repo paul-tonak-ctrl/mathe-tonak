@@ -86,10 +86,9 @@ const istGl=t=>{const L=loes(t),S=sort(t.e.x),g=gleichung(t);S.forEach(x=>assert
   assert.ok(L.filter(x=>Math.abs(g(x-.01))>1e-7||Math.abs(g(x+.01))>1e-7).every(x=>im.some(s=>Math.abs(s-x)<2e-3)),'Lösung fehlt: '+L+' / '+S);assert.equal(new Set(S.map(x=>x.toFixed(6))).size,S.length)};
 const raten=t=>{const F=fkt(t.q,'B');return [F,abl(F)]};
 const ERG={
-  A01:(t,d)=>{if(!d){const f=fkt(t.q,'f');if(t.e.t)return [t.e.t,[f(0),abl(f)(0)]];const x=wert(t.q.match(/x=(.+?)\$\./)[1],0);return [[t.e.y[0],t.e.y[0]],[f(x),abl(f)(x)]]}
-    if(d===1){const a=num(t.q,/f\(0\)=(-?\d+)/);return [[t.e.a,t.e.m],[a,a*num(t.q,/ln\((\d+)\)/)]]}
-    if(t.e.a){const [,x,y]=t.q.match(/P\((.+)\|(-?\d+)\)/);return [t.e.a*Math.exp(wert(x,0)),+y]}
-    const p=num(t.q,/x=(-?\d+)/),m=num(t.q,/Steigung \$(-?\d+)/),f=fkt(t.sol.filter(z=>/^\$f\(x\)=[^m]*$/.test(z)).at(-1),'f');return [[f(p),abl(f)(p)],[m,m]]},
+  A01:(t,d)=>{if(d<2){const f=fkt(t.q,'f');if(t.e.s)return [[abl(f)(t.e.s[0]),wert(t.e.s[1],0)],[num(t.q,/Steigung \$(-?\d+)/),t.e.s[0]]];if(t.e.t)return [t.e.t,[f(0),abl(f)(0)]];const x=wert(t.q.match(/x=(.+?)\$\./)[1],0);return [[t.e.y[0],t.e.y[0]],[f(x),abl(f)(x)]]}
+    if(t.e.m){const a=num(t.q,/f\(0\)=(-?\d+)/);return [[t.e.a,t.e.m],[a,a*num(t.q,/ln\((\d+)\)/)]]}
+    const [,x,y]=t.q.match(/P\((.+)\|(-?\d+)\)/);return [t.e.a*Math.exp(wert(x,0)),+y]},
   A03:t=>{const [a,b]=formeln(t.q).filter(u=>u!=='x>0'),x=[.4,2.2];texF([typeof t.e.a[0]==='function'?t.e.a[0]:()=>t.e.a[0],typeof t.e.a[0]==='function'?t.sol.join('').match(/\\frac\{x\^\d\}\{\d+\}/)[0]:t.e.a[1]],x);return [[...x.map(v=>typeof t.e.a[0]==='function'?t.e.a[0](v):t.e.a[0]),t.e.b[0]],[...x.map(v=>wert(a,v)),wert(b,0)]]},
   A04:t=>{const f=fkt(t.q,'f'),[a,b]=t.e.iv;for(let x=-15.05;x<15;x+=.1)assert.equal(isFinite(f(x)),x>a&&x<b,'Definitionsbereich bei '+x)},
   A05:t=>{const u=formeln(t.q).at(-1);if(t.e.f){passtF('Term',x=>Math.log(t.e.f(x)),x=>wert(u,x),[10.3,12.7,31]);return}return [Math.log(t.e.v),wert(u,0)]},
@@ -122,8 +121,9 @@ const ERG={
   F01:(t,d)=>{const [B]=raten(t),G=B(1e4);if(!d){assert.equal(t.e.v,G>B(0)?'steigt':'sinkt');return [[t.e.a,t.e.G],[B(0),G]]}if(d===1){const T=num(t.q,new RegExp('nach \\$'+N+'\\$ \\S+ noch'));return [[t.e.a,t.e.G,t.e.x[0],wert(t.e.x[1],0)],[B(0),G,Math.abs(G-B(T)),Math.abs(G-B(T))]]}return [[t.e.b0[0],wert(t.e.b0[1],0),t.e.a,t.e.G],[B(0),B(0),B(num(t.q,/Zeitpunkt \$t=(\d+)/)),G]]},
   F02:(t,d)=>{texF(t.e.B);const B=t.e.B[0],r=abl(B),G=B(1e4),q=t.q;if(d===1){const [,k,g,b]=q.match(new RegExp("B'\\(t\\)="+N+'\\\\cdot \\((\\d+)-B.*B\\(0\\)=(-?\\d+)')).slice(0);return [[G,B(0),r(0),t.e.r,r(2)],[+g,+b,Z(k)*(g-b),r(0),Z(k)*(g-B(2))]]}
     const a=num(q,/Zu Beginn ist der Wert \$(-?\d+)/),g=num(q,/Grenze \$(\d+)/);if(!d)return [[G,B(0),B(3)],[g,a,g-(g-a)*wert(q.match(/Faktor \$(.+?)\$/)[1],3)]];const R=num(q,new RegExp('Rate von \\$'+N))*(/ sinkt der Wert/.test(q)?-1:1);return [[G,B(0),r(0)],[g,a,R]]},
-  F03:(t,d)=>{const q=t.q;if(!d){const [,G,z,A]=q.match(/B\(t\)=(\d+)([+-])(\d+)e/),T=num(q,/Nach \$(\d+)\$/),y=num(q,/beträgt der Wert \$(\d+)/);return [[G-(z==='-'?1:-1)*A*Math.exp(-t.e.k[0]*T),wert(t.e.k[1],0)],[y,t.e.k[0]]]}
-    const G=num(q,/Grenze \$(\d+)/),[,t1,y1,t2,y2]=q.match(/Nach \$(\d+)\$ \S+ beträgt der Wert \$(-?\d+)\$, nach \$(\d+)\$ \S+ beträgt er \$(-?\d+)/).map(Number),v=(y2-G)/(y1-G);assert.equal(t.e.ja===0,v<0||v>=1);assert.equal(/B\(t\)=\d+-C/.test(q),y1<G);if(t.e.ja===0)return;const k=-Math.log(v)/(t2-t1);return [[t.e.k[0],wert(t.e.k[1],0),t.e.a??0],[k,k,t.e.a===undefined?0:G+(y1-G)*Math.exp(k*t1)]]},
+  F03:(t,d)=>{const q=t.q;if(d===1){const G=num(q,/Grenze \$(\d+)/),y0=num(q,/Zu Beginn beträgt der Wert \$(\d+)/),T=num(q,/Nach \$(\d+)\$/),y=num(q,/Nach \$\d+\$ \S+ beträgt der Wert \$(\d+)/);assert.equal(/B\(t\)=\d+-C/.test(q),y0<G);return [[t.e.C,G+(y0-G)*Math.exp(-t.e.k[0]*T),wert(t.e.k[1],0)],[Math.abs(G-y0),y,t.e.k[0]]]}
+    if(!d){const [,G,z,A]=q.match(/B\(t\)=(\d+)([+-])(\d+)e/),T=num(q,/Nach \$(\d+)\$/),y=num(q,/beträgt der Wert \$(\d+)/);return [[G-(z==='-'?1:-1)*A*Math.exp(-t.e.k[0]*T),wert(t.e.k[1],0)],[y,t.e.k[0]]]}
+    const G=num(q,/Grenze \$(\d+)/),[,t1,y1,t2,y2]=q.match(/Nach \$(\d+)\$ \S+ beträgt der Wert \$(-?\d+)\$, nach \$(\d+)\$ \S+ beträgt er \$(-?\d+)/).map(Number),v=(y2-G)/(y1-G);assert.ok(v>0&&v<1);assert.equal(/B\(t\)=\d+-C/.test(q),y1<G);const k=-Math.log(v)/(t2-t1);return [[t.e.k[0],wert(t.e.k[1],0)],[k,k]]},
   F04:(t,d)=>{const [B]=raten(t),G=B(1e4);if(d===2){assert.ok(nah(Math.min(B(0),G),t.e.iv[0])&&nah(Math.max(B(0),G),t.e.iv[1])&&t.e.up===(G>B(0)));const z=(2*G+B(0))/3;return [B(t.e.t(z)),z]}const T=t.e.t[0];assert.ok(nah(wert(t.e.t[1],0),T));return d?[Math.abs(G-B(T)),num(t.q,/höchstens \$(\d+)/)]:[B(T),num(t.q,/beträgt der Wert \$(-?\d+)/)]}
 };
 module.exports=function(){

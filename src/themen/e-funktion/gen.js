@@ -9,18 +9,18 @@ const MTR=typeof MTP!=='undefined'?MTP:require('../../shared/polynom.js');
 const blocks=['Gemischt','e und ln','Gleichungen lösen','Ableiten','Funktionen untersuchen','Wachstum und Zerfall','Begrenztes Wachstum'];
 const AB=20;
 const types=[
-  [1,'A01','Steigung der e-Funktion',['Was ist das Besondere an der Ableitung von $e^x$?','Wie sieht eine Funktion aus, die mit ihrer Ableitung übereinstimmt?','Die Funktion hat die Form $a\\cdot e^x$, außer es ist nach einer linearen Funktion gefragt.'],'Die Steigung stimmt bei $e^x$ überall mit dem y-Wert überein, nicht mit dem x-Wert.'],
+  [1,'A01','Steigung der e-Funktion',['Was ist das Besondere an der Ableitung von $e^x$?','Was passiert beim Ableiten mit der Zahl vor $e^x$?','Wie sieht eine Funktion aus, die mit ihrer Ableitung übereinstimmt?'],'Die Steigung stimmt bei $e^x$ überall mit dem y-Wert überein, nicht mit dem x-Wert.'],
   [1,'A03','Terme mit e und ln vereinfachen',['Der natürliche Logarithmus fragt nach dem Exponenten zur Basis $e$.','Suche die Stelle, an der $e$ und $\\ln$ direkt aufeinandertreffen.','Bringe das Minus vor dem Logarithmus zuerst an eine andere Stelle.'],'$e^{2\\cdot \\ln(3)}$ ist nicht $2\\cdot 3$. Die $2$ gehört in den Exponenten.'],
-  [1,'A04','Definitionsbereich bei ln',['Wovon gibt es keinen Logarithmus?','Vor $x$ steht vielleicht ein Minus. Bringe $x$ auf die Seite, auf der es positiv wird.','Der Term im Logarithmus gehört zu einer Parabel. Ist sie nach oben oder nach unten geöffnet?'],'Auch $\\ln(0)$ gibt es nicht. Die Grenze selbst gehört deshalb nicht dazu.'],
+  [1,'A04','Definitionsbereich bei ln',['Wovon gibt es keinen Logarithmus?','Vor $x$ steht vielleicht ein Minus. Bringe $x$ auf die Seite, auf der es positiv wird.','Für jeden Logarithmus gilt eine eigene Bedingung. Wie viele sind es hier?'],'Auch $\\ln(0)$ gibt es nicht. Die Grenze selbst gehört deshalb nicht dazu.'],
   [1,'A05','Logarithmen zusammenfassen',['Aus einer Summe von Logarithmen wird ein Produkt. Was wird aus einer Differenz?','Was machst du zuerst mit der Zahl vor dem Logarithmus?','Was nach einem Plus steht, kommt in den Zähler. Wohin kommt der Term nach dem Minus?'],'$\\ln(6)-\\ln(2)$ ist nicht $\\ln(6-2)$.'],
-  [2,'B01','Gleichungen mit ln lösen',['Wie bekommst du die e-Funktion allein auf eine Seite?','Welche Werte kann $e^{\\ldots}$ überhaupt annehmen?','Rechne mit $a$ wie mit einer Zahl. Wann ist die rechte Seite positiv?'],'Den Logarithmus wendest du erst an, wenn vor $e$ keine Zahl mehr steht.'],
+  [2,'B01','Gleichungen mit ln lösen',['Wie bekommst du die e-Funktion allein auf eine Seite?','Welche Werte kann $e^{\\ldots}$ überhaupt annehmen?','Kommt ein $a$ vor, rechne damit wie mit einer Zahl. Was muss für die rechte Seite gelten?'],'Den Logarithmus wendest du erst an, wenn vor $e$ keine Zahl mehr steht.'],
   [2,'B02','Exponenten vergleichen',['Links und rechts steht die gleiche Basis. Was folgt daraus?','Welche Art von Gleichung entsteht aus den Exponenten?','Fasse die linke Seite zuerst zu einer einzigen Potenz zusammen.'],'Die Exponenten darfst du nur vergleichen, wenn auf jeder Seite genau eine Potenz steht.'],
   [2,'B03','Gleichungen durch Ausklammern lösen',['Welcher Faktor steckt in jedem Summanden?','Schreibe die höhere Potenz als Produkt, zum Beispiel $e^{3x}=e^{2x}\\cdot e^x$.','Bringe alles auf eine Seite, bevor du ausklammerst.'],'Teile nie durch $x$. Es könnte $x=0$ sein, und durch $0$ darfst du nicht teilen. Die Lösung $x=0$ ginge verloren.'],
   [2,'B04','Gleichungen durch Substitution lösen',['Es gilt $e^{2x}=(e^x)^2$. Welche Art von Gleichung entsteht?','Du findest zwei Werte für $u$. Kann $e^x$ beide annehmen?','Multiplizierst du $e^{-x}$ mit $e^x$, kommt $1$ heraus.'],'Mit $u$ bist du noch nicht fertig. Gesucht ist $x$.'],
   [2,'B08','Das passende Verfahren wählen',['Zähle, wie viele verschiedene Potenzen von $e$ vorkommen.','Sieh nach, ob ein Faktor in jedem Summanden steckt oder ob $e^{2x}$, $e^x$ und eine Zahl vorkommen.','Sortiere zuerst: Gleiche Potenzen von $e$ gehören zusammen.'],'Eine Summe darfst du nicht Glied für Glied logarithmieren.'],
   [3,'C01','Summen mit e-Funktion ableiten',['Jeder Summand wird für sich abgeleitet.','Kommt im Exponenten von $e$ überhaupt ein $x$ vor?','Leite die Funktion ab und lege beide Terme nebeneinander.'],'$e^x$ ist keine Potenz von $x$. Der Exponent wandert beim Ableiten nicht nach vorn.'],
   [3,'C02','e-Funktionen mit der Kettenregel ableiten',['Was steht im Exponenten, und wie lautet davon die Ableitung?','Achte auf das Vorzeichen vor $x$ im Exponenten.','Hier stecken zwei verschiedene Exponenten oder eine unbekannte Zahl im Term. Geh der Reihe nach vor.'],'Der Exponent selbst ändert sich beim Ableiten nicht.'],
-  [3,'C03','Quadratische Exponenten ableiten (Leistungskurs)',['Der Exponent ist hier eine quadratische Funktion. Wie leitest du sie ab?','Leite zuerst die Klammer mit dem Quadrat allein ab.','Multipliziere den Exponenten aus, bevor du ihn ableitest.'],'Die innere Ableitung enthält hier selbst ein $x$. Sie ist keine feste Zahl.',1],
+  [3,'C03','Quadratische Exponenten ableiten (Leistungskurs)',['Der Exponent ist hier eine quadratische Funktion. Wie leitest du sie ab?','Leite zuerst nur den Exponenten ab, jeden Summanden für sich.','Im Exponenten steht eine Klammer. Kannst du sie auflösen oder die Kettenregel auf sie anwenden?'],'Die innere Ableitung enthält hier selbst ein $x$. Sie ist keine feste Zahl.',1],
   [3,'C04','Produkte mit e ableiten',['Aus welchen beiden Faktoren besteht $f(x)$?','Für den zweiten Faktor brauchst du zusätzlich die Kettenregel.','Statt durch $e^x$ zu teilen, kannst du mit $e^{-x}$ multiplizieren.'],'Leite nicht beide Faktoren gleichzeitig ab. $u\'(x)\\cdot v\'(x)$ ist nicht die Ableitung.'],
   [3,'C05','Höhere Ableitungen',['Die zweite Ableitung ist die Ableitung der ersten.','Nach dem ersten Ableiten steht wieder ein Produkt da.','Vergleiche nur die Klammern der ersten drei Ableitungen.'],'Fasse nach jedem Ableiten zusammen, sonst werden die Terme immer länger.'],
   [3,'C07','ln ableiten (Leistungskurs)',['Welche Ableitung hat $\\ln(x)$?','Welche Zahlen darfst du für $x$ einsetzen? Achte auf den Term im Logarithmus.','Entscheide zuerst: Ist es ein Produkt oder eine Verkettung?'],'$\\frac{1}{x}$ allein reicht nicht, wenn im Logarithmus mehr als $x$ steht.',1],
@@ -35,7 +35,7 @@ const types=[
   [5,'E05','Wann ist die Änderung am stärksten?',['Welche Größe soll möglichst klein oder null werden: $B$, $B\'$ oder $B\'\'$?','Gesucht ist ein Tiefpunkt von $B\'$, nicht von $B$.','Der Zeitraum ist begrenzt. Liegt die gefundene Stelle überhaupt darin?'],'Am größten Wert ist die Änderungsrate null. Dort ist der Rückgang nicht am stärksten.'],
   [6,'F01','Start, Grenze und Verlauf ablesen',['Was wird aus $e^{\\ldots}$, wenn sehr viel Zeit vergeht?','Welcher Teil des Terms beschreibt den Abstand zur Grenze?','Bei welchem $t$ wird der Exponent null?'],'Der Startwert ist nicht die Zahl vor $e$. Beide Summanden zählen.'],
   [6,'F02','Begrenztes Wachstum aufstellen',['Wie weit ist der Startwert von der Grenze entfernt?','Die Änderungsrate hängt vom Abstand zur Grenze ab. Wo steht im Text die Zahl $k$?','Die Rate am Anfang ist $k$ mal der Abstand am Anfang.'],'Liegt der Startwert über der Grenze, steht vor der e-Funktion ein Plus.'],
-  [6,'F03','k beim begrenzten Wachstum',['Rechne nicht mit den Werten selbst, sondern mit ihrem Abstand zur Grenze.','Wie verändert sich der Abstand zwischen den beiden Messungen?','Kann ein Wert, der sich der Grenze nähert, auf der anderen Seite landen?'],'Ziehe zuerst die Grenze ab. Vorher darfst du den Logarithmus nicht anwenden.'],
+  [6,'F03','k beim begrenzten Wachstum',['Rechne nicht mit den Werten selbst, sondern mit ihrem Abstand zur Grenze.','Was wird aus $e^{-kt}$, wenn du $t=0$ einsetzt?','Wie verändert sich der Abstand zwischen den beiden Messungen?'],'Ziehe zuerst die Grenze ab. Vorher darfst du den Logarithmus nicht anwenden.'],
   [6,'F04','Wann ist ein Wert erreicht?',['Gegeben ist ein Wert von $B$. Was ist gesucht?','„Höchstens“ führt zu einem Zeitpunkt, ab dem es immer stimmt.','Welche Werte liegen zwischen Start und Grenze?'],'Die Grenze selbst wird nie erreicht.'],
 ].map(([block,id,name,tip,trap,zusatz],i)=>({block,id,name,tip,trap,choice:AB+i,kern:!zusatz}));
 const {S,STR,komma,summe,an,abl,kl,em:breit,nz,kette:kette0,iv,inIv,und,pq,loese}=MTR.hilfen(60);
@@ -89,15 +89,13 @@ BAU.A01=(R,d,i)=>{
     const L=R.int(0,1),k=L?R.int(2,12):nz(R,6),x=L?ln(k):komma(k),y=L?String(k):E(k),X=L?Math.log(k):k;
     return {q:FN(`Berechne den y-Wert und die Steigung des Graphen von $f$ an der Stelle $x=${x}$.`,'e^x'),sol:['Die Ableitung von $e^x$ ist wieder $e^x$.',ab("f'",'e^x'),...kette('f('+x+')',hochE(x),y),...kette("f'("+x+')',hochE(x),y),'Der y-Wert und die Steigung sind gleich. Das gilt bei $e^x$ an jeder Stelle.'],e:{y:[Math.exp(X),y]}};
   }
+  if(d===1){const a=nz(R,6),n=R.int(2,9),f=ce(a,'e^x'),x=ln(n),y=a*n;if(a===1)return null;
+    const graph={xs:[-3,3],eng:1,gr:[{f:x=>a*Math.exp(x),from:-3,to:3,name:'f'}],p:[[Math.log(n),y]],text:'Im markierten Punkt sind y-Wert und Steigung beide '+S(y)+'.'},s1='Der Faktor bleibt beim Ableiten stehen, und $e^x$ bleibt $e^x$.';
+    if(i%2)return {q:FN(`An welcher Stelle $x$ hat der Graph von $f$ die Steigung ${S(y)}?`,f),sol:[s1,ab("f'",f),`Setze die Ableitung gleich ${S(y)}.`,gl(f,y,'{:}\\,'+kl(a)),...lnZeilen(1,n)],e:{s:[Math.log(n),x]},graph};
+    return {q:FN(`Berechne den y-Wert und die Steigung des Graphen von $f$ an der Stelle $x=${x}$.`,f),sol:[s1,ab("f'",f),`Es gilt ${S(hochE(x)+'='+n)}.`,...kette('f('+x+')',ce(a,hochE(x)),a+'\\cdot '+n,y),...kette("f'("+x+')',ce(a,hochE(x)),a+'\\cdot '+n,y)],e:{y:[y,''+y]},graph}}
   const a=nz(R,9),n=R.int(2,6),G="Gleich ihrer Ableitung sind nur Funktionen der Form $f(x)=a\\cdot e^x$.";
-  if(d===1)return {q:`Für eine Funktion $f$ gilt $f'(x)=f(x)$ für jedes $x$. Außerdem ist $f(0)=${a}$. Gib die Funktionsgleichung an und berechne die Steigung an der Stelle $x=${ln(n)}$.`,
+  if(i%2)return {q:`Für eine Funktion $f$ gilt $f'(x)=f(x)$ für jedes $x$. Außerdem ist $f(0)=${a}$. Gib die Funktionsgleichung an und berechne die Steigung an der Stelle $x=${ln(n)}$.`,
     sol:[G,'Setze $x=0$ ein. Es gilt $e^0=1$.',S('f(0)=a\\cdot e^0=a'),`Aus $f(0)=${a}$ folgt $a=${a}$.`,ab('f',ce(a,'e^x')),ab("f'",ce(a,'e^x')),...kette("f'("+ln(n)+')',ce(a,hochE(ln(n))),a+'\\cdot '+n,a*n)],e:{a,m:a*n},graph:{xs:[-3,2],eng:1,gr:[{f:x=>a*Math.exp(x),from:-3,to:2,name:'f'}],p:[[0,a]],text:'Der Graph schneidet die y-Achse bei '+S(a)+'. Dort ist auch die Steigung '+S(a)+'.'}};
-  if(i%3===2){
-    const p=nz(R,4),m=nz(R,5),b=m*(1-p),q=p+1,y=m*q+b;
-    return {q:`Ella behauptet: „Sind bei einer Funktion der y-Wert und die Steigung an der Stelle $x=${p}$ gleich, dann gilt $f'(x)=f(x)$ für jedes $x$.“ Widerlege das mit einer linearen Funktion, die die Steigung $${m}$ hat.`,
-      sol:['Ansatz: '+S('f(x)='+lin(m)+'+n'),`Der y-Wert bei $x=${p}$ soll auch $${m}$ sein.`,S(m+'='+m+'\\cdot '+kl(p)+'+n'+STR+pl(-m*p)),S('n='+b),ab('f',poly([b,m])),`Bei $x=${p}$ sind y-Wert und Steigung beide $${m}$. Prüfe eine andere Stelle:`,...kette('f('+q+')',setz([b,m],q),y),`Die Steigung ist dort immer noch $${m}$. Es gilt also nicht $f'(x)=f(x)$ für jedes $x$.`,'Die Behauptung ist falsch.'],e:{},
-      graph:{xs:[Math.min(p,0)-1,Math.max(p,0)+2],eng:1,gr:[{f:x=>m*x+b,name:'f'}],p:[[p,m]],text:'Nur im markierten Punkt stimmen y-Wert und Steigung überein.'}};
-  }
   return {q:`Für eine Funktion $f$ gilt $f'(x)=f(x)$ für jedes $x$. Ihr Graph geht durch den Punkt ${S('P('+ln(n)+'|'+a*n+')')}. Bestimme die Funktionsgleichung.`,
     sol:[G,'Setze die Koordinaten von $P$ ein.',S(a*n+'=a\\cdot '+hochE(ln(n))),`Es gilt ${S(hochE(ln(n))+'='+n)}.`,S(a*n+'=a\\cdot '+n+mal(n)),S('a='+a),ab('f',ce(a,'e^x'))],e:{a},graph:{xs:[-3,2],eng:1,gr:[{f:x=>a*Math.exp(x),from:-3,to:2,name:'f'}],p:[[Math.log(n),a*n,'P']],text:'Der Graph geht durch '+S('P')+' und schneidet die y-Achse bei '+S(a)+'.'}};
 };
@@ -118,11 +116,9 @@ BAU.A03=(R,d,i)=>{
 const DEF='Bestimme den größtmöglichen Definitionsbereich von $f$.', POS='Im Logarithmus muss eine positive Zahl stehen.', GR=(l,r,op='',z='>')=>S(l+z+r+(op&&STR+op));
 BAU.A04=(R,d,i)=>{
   if(!d){const m=R.int(1,5),x=nz(R,7),n=-m*x;return {q:FN(DEF,ln(lin(m,n))),sol:[POS,GR(lin(m,n),0,pl(-n)),...(m>1?[GR(lin(m),-n,'{:}\\,'+m)]:[]),GR('x',x),`Der Definitionsbereich ist ${inIv(x,Infinity,'(',')')}.`],e:{iv:[x,Infinity]}}}
-  if(d===1){
-    if(i%2){const a=nz(R,6),b=R.int(1,8);if(-a>=b)return null;const g='x'+pl(a),h=b+'-x';
+  if(d===1){const m=R.int(2,5),x=nz(R,6),n=m*x;return {q:FN(DEF,ln(n+'-'+m+'x')),sol:[POS,GR(n+'-'+m+'x',0,'+'+m+'x'),GR(n,m+'x','{:}\\,'+m),GR(x,'x'),`Der Definitionsbereich ist ${inIv(-Infinity,x,'(',')')}.`],e:{iv:[-Infinity,x]}}}
+  if(i%2){const a=nz(R,6),b=R.int(1,8);if(-a>=b)return null;const g='x'+pl(a),h=b+'-x';
       return {q:FN(DEF,ln(g)+'+'+ln(h)),sol:['In beiden Logarithmen muss eine positive Zahl stehen.','Erster Logarithmus:',GR(g,0,pl(-a)),GR('x',-a),'Zweiter Logarithmus:',GR(h,0,'+x'),GR(b,'x'),'Beides muss gleichzeitig gelten.',`Der Definitionsbereich ist ${inIv(-a,b,'(',')')}.`],e:{iv:[-a,b]}}}
-    const m=R.int(2,5),x=nz(R,6),n=m*x;return {q:FN(DEF,ln(n+'-'+m+'x')),sol:[POS,GR(n+'-'+m+'x',0,'+'+m+'x'),GR(n,m+'x','{:}\\,'+m),GR(x,'x'),`Der Definitionsbereich ist ${inIv(-Infinity,x,'(',')')}.`],e:{iv:[-Infinity,x]}};
-  }
   const p=R.int(-6,4),q=p+2*R.int(1,4),P=[-p*q,p+q,-1];if(!P[0])return null;
   return {q:FN(DEF,ln(poly(P))),sol:[POS,'Berechne die Nullstellen des Terms im Logarithmus.',...loese(P).z,`Die Parabel ist nach unten geöffnet. Zwischen den Nullstellen liegt sie über der x-Achse.`,`Der Definitionsbereich ist ${inIv(p,q,'(',')')}.`],e:{iv:[p,q]},
     graph:{xs:[p-1,q+1],eng:1,gr:[{f:x=>an(P,x)}],p:[[p,0],[q,0]],text:'Das Bild zeigt den Term im Logarithmus. Nur zwischen den Nullstellen ist er positiv.'}};
@@ -150,12 +146,16 @@ const quad=(b,c)=>{const w=b*b/4-c;if(w>=0)return pq(b,c);const h=-b/2;return {z
 BAU.B01=(R,d,i)=>{
   if(!d){const a=R.int(1,6),m=R.pick([1,2,3,4,5,-1,-2]),c=R.pick(PRIM),L=lnX(m,c);if(a*c>60||a===1&&m===1)return null;
     return {q:LOES+'\n'+S(ce(a,ex(m))+'='+a*c),sol:[...(a>1?[gl(ce(a,ex(m)),a*c,'{:}\\,'+a)]:[]),...lnZeilen(m,c)],e:{x:[L],v:0}}}
-  if(d===1){
+  if(d===1){                                                                             // Grundkurs: erst die Zahl weg, dann der Faktor, dann ln
+    const a=R.int(2,5),m=R.int(1,4),k=nz(R,9),c=i%4===3?-R.int(1,4):R.pick([2,3,5,6,7]),F=ce(a,ex(m)),y=a*c+k;if(!y)return null;
+    return {q:LOES+'\n'+S(F+pl(k)+'='+y),sol:[gl(F+pl(k),y,pl(-k)),gl(F,a*c,'{:}\\,'+a),...(c<0?[S(ex(m)+'='+c),`Es gilt ${S(ex(m)+'>0')} für jedes $x$.`,KEINE]:lnZeilen(m,c))],e:{x:c<0?[]:[lnX(m,c)],v:0}};
+  }
+  if(i%2){
     const a=R.int(2,5),m=R.int(2,5),n=nz(R,5),c=i%4===3?-R.int(1,4):R.pick([2,3,5,6,7]),k=R.int(1,12),s=R.sign(),r=k+s*a*c,t=ex(-m,n).replace(/e\^\{.*/,hochE(n+'-'+m+'x'));
     if(n<0||r===0||Math.abs(r)>40)return null;
     return {q:LOES+'\n'+S(k+(s<0?'-':'+')+a+t+'='+r),sol:[gl(k+(s<0?'-':'+')+a+t,r,'-'+k),gl(ce(s*a,t),s*a*c,'{:}\\,'+kl(s*a)),...(c<0?[S(t+'='+c),`Es gilt ${S(t+'>0')} für jedes $x$.`,KEINE]:[gl(t,c,LN),gl(n+'-'+m+'x',ln(c),'+'+m+'x'),gl(n,ln(c)+'+'+m+'x','-'+ln(c)),gl(n+'-'+ln(c),m+'x','{:}\\,'+m),S('x='+br(n+'-'+ln(c),m))])],e:{x:c<0?[]:[[(n-Math.log(c))/m,br(n+'-'+ln(c),m)]],v:0}};
   }
-  const c=R.int(1,4),m=R.pick([1,2,3,-1,-2]),b=nz(R,8),s=i%2,F=ce(c,ex(m)),Q=c===1?(s?b+'-a':'a'+pl(-b)):br(s?b+'-a':'a'+pl(-b),c),lx=m===1?ln(Q):m===-1?'-'+ln(Q):m<0?'-'+br(1,-m)+'\\cdot '+ln(Q):br(1,m)+'\\cdot '+ln(Q);
+  const c=R.int(1,4),m=R.pick([1,2,3,-1,-2]),b=nz(R,8),s=i%4/2,F=ce(c,ex(m)),Q=c===1?(s?b+'-a':'a'+pl(-b)):br(s?b+'-a':'a'+pl(-b),c),lx=m===1?ln(Q):m===-1?'-'+ln(Q):m<0?'-'+br(1,-m)+'\\cdot '+ln(Q):br(1,m)+'\\cdot '+ln(Q);
   return {q:LK+'Für welche Zahlen $a$ hat die Gleichung eine Lösung? Gib die Lösung an.\n'+S(s?F+'+a='+b:F+pl(b)+'=a'),
     sol:[s?gl(F+'+a',b,'-a'):gl(F+pl(b),'a',pl(-b)),...(c>1?[gl(F,s?b+'-a':'a'+pl(-b),'{:}\\,'+c)]:[]),S(ex(m)+'='+Q),NIE(m)+' Also muss auch die rechte Seite positiv sein.',...(s?[GR(b+'-a',0,'+a'),GR(b,'a')]:[GR('a'+pl(-b),0,pl(b)),GR('a',b)]),`Für ${S('a\\in '+(s?iv(-Infinity,b,'(',')'):iv(b,Infinity,'(',')')))} gibt es genau eine Lösung:`,S('x='+lx),'Für alle anderen Zahlen $a$ gibt es keine Lösung.'],
     e:{iv:s?[-Infinity,b]:[b,Infinity],m,x:[],v:0}};
@@ -242,8 +242,10 @@ BAU.C02=(R,d,i)=>{
 BAU.C03=(R,d,i)=>{
   const a=nz(R,5),b=nz(R,6);
   if(!d){const c=R.pick([-3,-2,-1,1,2,3,.5,-.5]),e=hochE(poly([0,0,c])),r=ce(2*a*c,'x\\cdot '+e);return {q:FN(ABL,ce(a,e)),sol:[KETTE,S('u(x)='+poly([0,0,c])+",\\quad u'(x)="+poly([0,2*c])),...kette("f'(x)",a===1?poly([0,2*c])+'\\cdot '+e:a+'\\cdot '+(c<0?'('+poly([0,2*c])+')':poly([0,2*c]))+'\\cdot '+e,r)],e:{f:[x=>2*a*c*x*Math.exp(c*x*x),r]}}}
-  if(d===1){const K='(x'+pl(b)+')',e='e^{-'+K+'^2}',r=ce(-2*a,K+'\\cdot '+e);return {q:FN(ABL,ce(a,e)),sol:[KETTE,S('u(x)=-'+K+'^2'),S("u'(x)=-2\\cdot "+K),...kette("f'(x)",(a===1?'':a+'\\cdot ')+(a===1?'-2':'(-2)')+'\\cdot '+K+'\\cdot '+e,r)],e:{f:[x=>-2*a*(x+b)*Math.exp(-((x+b)**2)),r]},graph:{xs:[-b-3,-b+3],eng:1,gr:[{f:x=>a*Math.exp(-((x+b)**2)),name:'f'}],p:[[-b,a]],text:'Bei '+S('x='+-b)+' ist die Ableitung null. Dort liegt der '+(a>0?'Hochpunkt':'Tiefpunkt')+'.'}}}
-  const e=hochE('x\\cdot ('+b+'-x)'),h=ce(a,'e^{'+poly([0,b,-1])+'}'),r=(Math.abs(a)===1?(a<0?'-':''):a)+'('+poly([b,-2])+')\\cdot e^{'+poly([0,b,-1])+'}';
+  const vor=(Math.abs(a)===1?(a<0?'-':''):a);
+  if(d===1){const c=R.sign(),P=[0,b,c],e=hochE(poly(P)),r=vor+'('+poly([b,2*c])+')\\cdot '+e;return {q:FN(ABL,ce(a,e)),sol:[KETTE,S('u(x)='+poly(P)+",\\quad u'(x)="+poly([b,2*c])),...kette("f'(x)",(a===1?'':a+'\\cdot ')+'('+poly([b,2*c])+')\\cdot '+e,...(a===1?[]:[r]))],e:{f:[x=>a*(2*c*x+b)*Math.exp(c*x*x+b*x),r]}}}
+  if(i%2){const K='(x'+pl(b)+')',e='e^{-'+K+'^2}',r=ce(-2*a,K+'\\cdot '+e);return {q:FN(ABL,ce(a,e)),sol:[KETTE,S('u(x)=-'+K+'^2'),S("u'(x)=-2\\cdot "+K),...kette("f'(x)",(a===1?'':a+'\\cdot ')+(a===1?'-2':'(-2)')+'\\cdot '+K+'\\cdot '+e,r)],e:{f:[x=>-2*a*(x+b)*Math.exp(-((x+b)**2)),r]},graph:{xs:[-b-3,-b+3],eng:1,gr:[{f:x=>a*Math.exp(-((x+b)**2)),name:'f'}],p:[[-b,a]],text:'Bei '+S('x='+-b)+' ist die Ableitung null. Dort liegt der '+(a>0?'Hochpunkt':'Tiefpunkt')+'.'}}}
+  const e=hochE('x\\cdot ('+b+'-x)'),h=ce(a,'e^{'+poly([0,b,-1])+'}'),r=vor+'('+poly([b,-2])+')\\cdot e^{'+poly([0,b,-1])+'}';
   return {q:FN("Bestimme die Ableitung $f'(x)$. An welcher Stelle hat der Graph von $f$ die Steigung $0$?",ce(a,e)),sol:['Löse die Klammer im Exponenten auf.',ab('f',h),KETTE,S('u(x)='+poly([0,b,-1])+",\\quad u'(x)="+poly([b,-2])),ab("f'",r),'Die e-Funktion ist nie $0$. Also muss die Klammer $0$ sein.',gl(poly([b,-2]),0,'+2x'),gl(b,'2x','{:}\\,2'),S('x='+komma(b/2))],e:{f:[x=>a*(b-2*x)*Math.exp(b*x-x*x),r],x0:b/2}};
 };
 BAU.C04=(R,d,i)=>{
@@ -455,16 +457,13 @@ BAU.F02=(R,d,i)=>{
 };
 BAU.F03=(R,d,i)=>{
   const o=GRENZ[i%6],G=R.pick(o.G),up=GRENZ[i%6].D[0]>0,q=R.pick([2,3,4,5]),T=i%6===3?R.int(2,6):R.int(4,15),z=up?'-':'+';
-  if(!d){const D=R.pick(o.D),A=Math.abs(D),y=G-D/q,f=t=>G-D*Math.exp(-Math.log(q)/T*t);if(y%1)return null;
-    return {q:`${o.da} ${ist(o)} Es gilt ${S('B(t)='+G+z+A+'e^{-kt}')}. ${gross(nach(T,o))} beträgt der Wert ${S(y)}. Bestimme $k$.`,sol:[`Setze $t=${T}$ und den Wert ${S(y)} ein.`,gl(y,G+z+A+'e^{-k\\cdot '+T+'}','-'+G),gl(y-G,z.replace('+','')+A+'e^{-k\\cdot '+T+'}','{:}\\,'+kl(-D)),gl(br(1,q),'e^{-k\\cdot '+T+'}',LN),`Es gilt ${S(ln(br(1,q))+'=-'+ln(q))}.`,gl('-'+ln(q),'-k\\cdot '+T,'{:}\\,(-'+T+')'),S('k='+br(ln(q),T)+etwa3(Math.log(q)/T))],e:{k:[Math.log(q)/T,br(ln(q),T)]},graph:GRZ(o,f,3*T,G,[[0,G-D],[T,y]],'Die Punkte zeigen den Start und die Messung.')}}
+  if(d<2){const D=R.pick(o.D),A=Math.abs(D),y=G-D/q,y0=G-D,f=t=>G-D*Math.exp(-Math.log(q)/T*t);if(y%1)return null;
+    const start=` Zu Beginn beträgt der Wert ${S(y0)}. Er nähert sich der Grenze ${S(G)}.`,zC=['Setze $t=0$ und den Wert zu Beginn ein. Es gilt $e^0=1$.',...(up?[gl(y0,G+'-C','+C'),gl(y0+'+C',G,'-'+y0)]:[gl(y0,G+'+C','-'+G)]),S('C='+A)];
+    return {q:`${o.da} ${ist(o)}${d?start:''} Es gilt ${S('B(t)='+G+z+(d?'C\\cdot ':A)+'e^{-kt}')}. ${gross(nach(T,o))} beträgt der Wert ${S(y)}. Bestimme ${d?'$C$ und $k$':'$k$'}.`,sol:[...(d?zC:[]),`Setze $t=${T}$ und den Wert ${S(y)} ein.`,gl(y,G+z+A+'e^{-k\\cdot '+T+'}','-'+G),gl(y-G,z.replace('+','')+A+'e^{-k\\cdot '+T+'}','{:}\\,'+kl(-D)),gl(br(1,q),'e^{-k\\cdot '+T+'}',LN),`Es gilt ${S(ln(br(1,q))+'=-'+ln(q))}.`,gl('-'+ln(q),'-k\\cdot '+T,'{:}\\,(-'+T+')'),S('k='+br(ln(q),T)+etwa3(Math.log(q)/T))],e:{k:[Math.log(q)/T,br(ln(q),T)],...(d?{C:A}:{})},graph:GRZ(o,f,3*T,G,[[0,G-D],[T,y]],'Die Punkte zeigen den Start und die Messung.')}}
   const w=R.int(1,2),t1=w*T,t2=t1+T,A=R.int(1,8)*(Math.abs(o.D[0])>100?5:2)*q,C=A*q**w,s=up?1:-1,y1=G-s*A,y2=G-s*A/q,K=br(ln(q),T),k=Math.log(q)/T,f=t=>G-s*C*Math.exp(-k*t);
   if(t2>40||C>Math.max(...o.D.map(Math.abs))||up&&G-C<0)return null;
   const an0=`${o.da} ${ist(o)} Der Wert nähert sich der Grenze ${S(G)}. Es gilt ${S('B(t)='+G+z+'C\\cdot e^{-kt}')} mit $k>0$ und $C>0$.`,mess=(b)=>` ${gross(nach(t1,o))} beträgt der Wert ${S(y1)}, ${nach(t2,o)} beträgt er ${S(b)}.`;
-  if(d===2&&i%2){const x=G+s*R.int(1,3);
-    return {q:an0+mess(x)+' Prüfe, ob beide Messwerte zu diesem Modell passen.',sol:['Betrachte die Seite, auf der die Werte liegen.',`$C\\cdot e^{-kt}$ ist immer positiv. Also ist $B(t)$ immer ${up?'kleiner':'größer'} als ${S(G)}.`,`Der erste Wert passt: ${S(y1+(up?'<':'>')+G)}.`,`Der zweite Wert passt nicht: ${S(x+(up?'>':'<')+G)}.`,'Es gibt kein $k$, das zu beiden Messwerten passt.'],e:{ja:0},graph:GRZ(o,t=>G-s*A*Math.exp(-k*(t-t1)),Math.ceil(t2*1.2),G,[[t1,y1],[t2,x]],'Der Graph geht durch die erste Messung und bleibt auf einer Seite der Grenze. Die zweite Messung liegt auf der anderen Seite.')}}
-  const z1=['Berechne die Abstände zur Grenze.',S('|'+y1+'-'+G+'|='+A),S('|'+y2+'-'+G+'|='+A/q),'Setze beide Abstände ein.','Erste Messung: '+S(A+'=C\\cdot e^{-k\\cdot '+t1+'}'),'Zweite Messung: '+S(A/q+'=C\\cdot e^{-k\\cdot '+t2+'}'),'Teile die zweite Gleichung durch die erste. Dabei fällt $C$ weg.',gl(br(1,q),'e^{-k\\cdot '+T+'}',LN),`Es gilt ${S(ln(br(1,q))+'=-'+ln(q))}.`,gl('-'+ln(q),'-k\\cdot '+T,'{:}\\,(-'+T+')'),S('k='+K+etwa3(k))],graph=GRZ(o,f,Math.ceil(t2*1.3),G,[[t1,y1],[t2,y2]],'Die Punkte sind die beiden Messungen.');
-  if(d===1)return {q:an0+mess(y2)+' Bestimme $k$.',sol:z1,e:{k:[k,K]},graph};
-  return {q:an0+mess(y2)+' Bestimme $k$ und den Wert zu Beginn, falls beide Messwerte zu diesem Modell passen.',sol:[`Beide Werte liegen auf derselben Seite von ${S(G)}, und der Abstand wird kleiner. Das passt.`,...z1,`In ${S(T)} ${o.zn} teilt sich der Abstand durch ${S(q)}. Rechne ${w>1?S(w)+'-mal':'einmal'} zurück.`,...kette('C',A+(w>1?'\\cdot '+q+'^'+w:'\\cdot '+q),C),...kette('B(0)',G+z+C,G-s*C)],e:{ja:1,k:[k,K],a:G-s*C},graph:{...graph,p:[[0,G-s*C],...graph.p]}};
+  return {q:an0+mess(y2)+' Bestimme $k$.',sol:['Berechne die Abstände zur Grenze.',S('|'+y1+'-'+G+'|='+A),S('|'+y2+'-'+G+'|='+A/q),'Setze beide Abstände ein.','Erste Messung: '+S(A+'=C\\cdot e^{-k\\cdot '+t1+'}'),'Zweite Messung: '+S(A/q+'=C\\cdot e^{-k\\cdot '+t2+'}'),'Teile die zweite Gleichung durch die erste. Dabei fällt $C$ weg.',gl(br(1,q),'e^{-k\\cdot '+T+'}',LN),`Es gilt ${S(ln(br(1,q))+'=-'+ln(q))}.`,gl('-'+ln(q),'-k\\cdot '+T,'{:}\\,(-'+T+')'),S('k='+K+etwa3(k))],e:{k:[k,K]},graph:GRZ(o,f,Math.ceil(t2*1.3),G,[[t1,y1],[t2,y2]],'Die Punkte sind die beiden Messungen.')};
 };
 BAU.F04=(R,d,i)=>{
   const o=GRENZ[i%6],G=R.pick(o.G),D=R.pick(o.D),A=Math.abs(D),up=D>0,z=up?'-':'+',k=R.pick(o.k),h=1/k,f=t=>G-D*Math.exp(-k*t),e=ex(-k,0,'t'),a=G-D,Bt=S('B(t)='+GB(G,D,-k));
