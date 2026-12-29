@@ -1304,7 +1304,7 @@ function platz() {
     const a = g.typ && kopf(g.n); if (!a) return;
     const vor = a.offsetHeight, s = document.createElement('span'); s.className = 'mk-p'; s.style.cssText = 'display:inline-block;width:' + BREIT + 'px;height:1px;vertical-align:middle'; a.append(s);
     const mehr = a.offsetHeight - vor; if (mehr < 2) return;
-    const ct = a.closest('.ct'), voll = () => ct.lastElementChild.offsetTop + ct.lastElementChild.offsetHeight > ct.clientHeight; if (!voll()) return;
+    const ct = a.closest('.ct'), ueber = ct.lastElementChild.offsetTop + ct.lastElementChild.offsetHeight - ct.clientHeight; if (ueber <= 0) return;
     const R = [...ct.querySelectorAll('.rw,.g4')].map(r => { const F = [...r.querySelectorAll('.fd')]; return { r, F, luft: Math.min(...F.map(f => f.offsetHeight - Math.max(75, ...[...f.querySelectorAll('.ls')].map(l => l.offsetTop + l.offsetHeight)))) }; })
       .filter(x => x.F.length && x.luft >= 19).sort((x, y) => y.luft - x.luft);
     for (const x of R) {
@@ -1312,7 +1312,7 @@ function platz() {
       if (h - x.r.offsetHeight >= 18) return;
       x.F.forEach((f, k) => { f.style.height = H[k]; });
     }
-    s.remove();
+    if (ueber > 20) s.remove();      // sonst ragt die Seite höchstens ein Kästchen in den 15 mm breiten unteren Rand
   });
   P.classList.toggle('show-lsg', an);
 }
@@ -1321,10 +1321,10 @@ function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
   layer.hidden = false;
   const z = layer.getBoundingClientRect(), E = [...layer.children].filter(e => e.firstChild), K = E.map(e => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : kopf(e.dataset.n)?.querySelector('.mk-p'));
-  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].getBoundingClientRect().width < 262 : e.offsetWidth > BREIT * mass));
+  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].offsetWidth < 262 : e.offsetWidth > BREIT));
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button'); if (klein) return;
-  const karo = pg.getBoundingClientRect().width / 42;      // 5 mm auf dem Bildschirm: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
-  E.forEach((e, i) => { const r = K[i].getBoundingClientRect(), k = o.teile ? r : K[i].parentNode.getBoundingClientRect(); e.style.right = (z.right - k.right) + 'px'; if (o.teile) { e.style.width = r.width + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo : r.top - z.top - 12) + 'px'; });
+  const karo = pg.offsetWidth / 42;      // 5 mm auf dem Blatt, die Knöpfe werden mit dem Blatt verkleinert: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
+  E.forEach((e, i) => { const r = K[i].getBoundingClientRect(), k = o.teile ? r : K[i].parentNode.getBoundingClientRect(); e.style.transformOrigin = 'top right'; e.style.transform = 'scale(' + mass + ')'; e.style.right = (z.right - k.right) + 'px'; if (o.teile) { e.style.width = K[i].offsetWidth + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo * mass : r.top - z.top - 12 * mass) + 'px'; });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
@@ -3099,6 +3099,53 @@ function liesTerm(text) {
   return { k: [rund(a), rund(b), rund(c)], klammer: s.indexOf('(') >= 0, fertig: s.indexOf('(') < 0 && q < 2 && l < 2 && z < 2 && !/\d\*\d/.test(s) && teile.every(function (w) { return w.split('x').length < 3; }) };
 }
 
+/* Funktionsterm frei lesen: x^3/3 - 2x · 1/2 e^(2x) + C · -2/x · √x · sin(3x) · ln(3)
+   -> { f: x => Wert, c: mit „+ C“ geschrieben, fest: kommt ohne x aus } oder null. Verglichen wird über Werte, die Schreibweise ist egal.
+   e^2x ist nicht eindeutig und wird nicht gelesen. */
+var HOCHZ = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function liesFunktion(text) {
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^([a-z]\([xtab]\)|y)=/, '').replace(/wurzel|sqrt/g, '√').replace(/pi/g, 'π')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+/g, function (m) { return '^' + (m[0] === '⁻' ? '-' : '') + m.replace('⁻', '').split('').map(function (z) { return HOCHZ.indexOf(z); }).join(''); })
+    .replace(/t/g, 'x').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  var c = /[+-]c$/.test(s); if (c) s = s.slice(0, -2);
+  if (!s || /[^0-9.+\-*\/()x^√eπlnsico]/.test(s) || /\^-?\d+(\.\d+)?[xe(√π]/.test(s)) return null;
+  var kaputt = false;
+  function wert(x) {
+    var i = 0;
+    var da = function (w) { if (s.substr(i, w.length) !== w) return false; i += w.length; return true; };
+    function klammer() { if (!da('(')) { kaputt = true; return NaN; } var v = summe(); if (!da(')')) kaputt = true; return v; }
+    function basis() {
+      if (s[i] === '(') return klammer();
+      if (da('√')) return Math.sqrt(s[i] === '(' ? klammer() : basis());
+      if (da('sin')) return Math.sin(klammer());
+      if (da('cos')) return Math.cos(klammer());
+      if (da('ln')) return Math.log(s[i] === '(' ? klammer() : basis());
+      if (da('x')) return x;
+      if (da('e')) return Math.E;
+      if (da('π')) return Math.PI;
+      var m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) { kaputt = true; return NaN; }
+      i += m[0].length; return parseFloat(m[0]);
+    }
+    function atom() { var v = basis(); if (da('^')) { v = Math.pow(v, da('-') ? -basis() : basis()); if (s[i] === '^') kaputt = true; } return v; }
+    function vorz() { return da('-') ? -atom() : atom(); }
+    function produkt() {
+      var v = atom();
+      while (!kaputt && i < s.length) {
+        if (da('*')) v *= vorz(); else if (da('/')) v /= vorz();
+        else if (/[x(√eπsicl]/.test(s[i])) v *= atom(); else break;
+      }
+      return v;
+    }
+    function summe() {
+      var z = da('-') ? -1 : (da('+'), 1), v = z * produkt();
+      while (!kaputt && (s[i] === '+' || s[i] === '-')) { z = da('-') ? -1 : (da('+'), 1); v += z * produkt(); }
+      return v;
+    }
+    var v = summe(); if (i !== s.length) kaputt = true; return v;
+  }
+  wert(1.3); return kaputt ? null : { f: wert, c: c, fest: s.indexOf('x') < 0 };
+}
+
 /* Eigene Felder einer Aufgabe (Punkte, Terme, Auswahl) */
 var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 function gruppen(a) { var G = []; a.felder.forEach(function (f, i) { if (f.zu) G[G.length - 1].push(i); else G.push([i]); }); return G; }
@@ -3112,7 +3159,7 @@ function eigene(a, knopf) {
   var da = function (g) { return !a.felder[g[0]].ab; };
   return '<form autocomplete="off" novalidate><div class="ei-e">' + G.filter(da).map(z).join('') + '</div>' +
     (a.anz ? '<p class="ei-a">' + esc(a.anz.frage) + '</p><div class="seg ei-n" role="group" aria-label="' + esc(a.anz.frage) + '">' + a.anz.namen.map(function (n, i) { return '<button type="button" data-n="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div><div class="ei-e">' + G.filter(function (g) { return !da(g); }).map(z).join('') + '</div>' : '') +
-    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + ({ '√': 'Wurzelzeichen', '∞': 'Unendlich' }[c] || 'hoch 2') + ' einfügen">' + (c === '²' ? 'x²' : c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + ({ '√': 'Wurzelzeichen', '∞': 'Unendlich', '^': 'Hoch', 'π': 'Pi' }[c] || 'hoch 2') + ' einfügen">' + ({ '²': 'x²', '^': 'xⁿ' }[c] || c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
     (a.hinweis ? '<p class="ei-h">' + a.hinweis + '</p>' : '');
 }
 /* wie viele Felder sind zu sehen, wenn n gewählt ist? */
@@ -3302,7 +3349,7 @@ function test(opt) {
   return { null: anfang, laeuft: function () { return phase === 'lauf'; }, fertig: function () { return phase === 'aus'; } };
 }
 
-return { lies: lies, liesTerm: liesTerm, lesbar: lesbar, antwortText: antwortText, start: start, test: test, werte: werte };
+return { lies: lies, liesTerm: liesTerm, liesFunktion: liesFunktion, lesbar: lesbar, antwortText: antwortText, start: start, test: test, werte: werte };
 })();
 if (typeof module !== 'undefined') module.exports = MTI;
 /* mathe-tonak · Gleichungen lösen · Antworten zur pq-Formel prüfen und typische Fehler erkennen (MTPQ).

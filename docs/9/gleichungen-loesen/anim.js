@@ -11,6 +11,7 @@
      graphs: [{ f: Math.sin, label: 'f', at: [2, 1.1] }],
      points: [{ x: Math.PI/2, y: 1, label: 'H' }],          // mark: 'x' = Kreuz, 'o' = leerer Kreis (Punkt gehört nicht dazu)
      lines:  [{ y: -1, dash: true }],                   // auch { x: … } oder { x1, y1, x2, y2 }
+     flaechen: [{ f: Math.sin, g: x => 0, from: 0, to: Math.PI, col: '#1d7a3a' }],   // gefärbte Fläche zwischen f und g (ohne g: bis zur x-Achse)
      lsg: true                                          // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
    })  ->  { svg, w, h }   (w, h in mm)
 
@@ -113,6 +114,10 @@ function draw(spec) {
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
   if(spec.axes===false){axes='';labs='';}
   let clip = '', top = '';
+  for (const A of spec.flaechen || []) {
+    const a = Math.max(A.from, ax.min), b = Math.min(A.to, ax.max), n = Math.max(2, Math.ceil((b - a) * sx / 8)), g = A.g || (() => 0), P = f => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return X(x) + ' ' + Y(clamp(f(x), ay.min, ay.max)); });
+    clip += `<path d="M${P(A.f).concat(P(g).reverse()).join('L')}Z" fill="${A.col || '#2d69af'}" fill-opacity=".22"/>`;
+  }
   for (const g of spec.graphs || []) {
     const a = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max);
     const n = Math.max(2, Math.ceil((b - a) * sx / 5)), far = (y1 - y0) * 3;

@@ -868,6 +868,7 @@ return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
      graphs: [{ f: Math.sin, label: 'f', at: [2, 1.1] }],
      points: [{ x: Math.PI/2, y: 1, label: 'H' }],          // mark: 'x' = Kreuz, 'o' = leerer Kreis (Punkt gehört nicht dazu)
      lines:  [{ y: -1, dash: true }],                   // auch { x: … } oder { x1, y1, x2, y2 }
+     flaechen: [{ f: Math.sin, g: x => 0, from: 0, to: Math.PI, col: '#1d7a3a' }],   // gefärbte Fläche zwischen f und g (ohne g: bis zur x-Achse)
      lsg: true                                          // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
    })  ->  { svg, w, h }   (w, h in mm)
 
@@ -970,6 +971,10 @@ function draw(spec) {
   /* Graphen und Linien auf den Datenbereich zugeschnitten; darüber Achsen, Beschriftung (weißer Rand), Punkte */
   if(spec.axes===false){axes='';labs='';}
   let clip = '', top = '';
+  for (const A of spec.flaechen || []) {
+    const a = Math.max(A.from, ax.min), b = Math.min(A.to, ax.max), n = Math.max(2, Math.ceil((b - a) * sx / 8)), g = A.g || (() => 0), P = f => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return X(x) + ' ' + Y(clamp(f(x), ay.min, ay.max)); });
+    clip += `<path d="M${P(A.f).concat(P(g).reverse()).join('L')}Z" fill="${A.col || '#2d69af'}" fill-opacity=".22"/>`;
+  }
   for (const g of spec.graphs || []) {
     const a = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max);
     const n = Math.max(2, Math.ceil((b - a) * sx / 5)), far = (y1 - y0) * 3;
@@ -1476,7 +1481,7 @@ function platz() {
     const a = g.typ && kopf(g.n); if (!a) return;
     const vor = a.offsetHeight, s = document.createElement('span'); s.className = 'mk-p'; s.style.cssText = 'display:inline-block;width:' + BREIT + 'px;height:1px;vertical-align:middle'; a.append(s);
     const mehr = a.offsetHeight - vor; if (mehr < 2) return;
-    const ct = a.closest('.ct'), voll = () => ct.lastElementChild.offsetTop + ct.lastElementChild.offsetHeight > ct.clientHeight; if (!voll()) return;
+    const ct = a.closest('.ct'), ueber = ct.lastElementChild.offsetTop + ct.lastElementChild.offsetHeight - ct.clientHeight; if (ueber <= 0) return;
     const R = [...ct.querySelectorAll('.rw,.g4')].map(r => { const F = [...r.querySelectorAll('.fd')]; return { r, F, luft: Math.min(...F.map(f => f.offsetHeight - Math.max(75, ...[...f.querySelectorAll('.ls')].map(l => l.offsetTop + l.offsetHeight)))) }; })
       .filter(x => x.F.length && x.luft >= 19).sort((x, y) => y.luft - x.luft);
     for (const x of R) {
@@ -1484,7 +1489,7 @@ function platz() {
       if (h - x.r.offsetHeight >= 18) return;
       x.F.forEach((f, k) => { f.style.height = H[k]; });
     }
-    s.remove();
+    if (ueber > 20) s.remove();      // sonst ragt die Seite höchstens ein Kästchen in den 15 mm breiten unteren Rand
   });
   P.classList.toggle('show-lsg', an);
 }
@@ -1493,10 +1498,10 @@ function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
   layer.hidden = false;
   const z = layer.getBoundingClientRect(), E = [...layer.children].filter(e => e.firstChild), K = E.map(e => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : kopf(e.dataset.n)?.querySelector('.mk-p'));
-  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].getBoundingClientRect().width < 262 : e.offsetWidth > BREIT * mass));
+  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].offsetWidth < 262 : e.offsetWidth > BREIT));
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button'); if (klein) return;
-  const karo = pg.getBoundingClientRect().width / 42;      // 5 mm auf dem Bildschirm: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
-  E.forEach((e, i) => { const r = K[i].getBoundingClientRect(), k = o.teile ? r : K[i].parentNode.getBoundingClientRect(); e.style.right = (z.right - k.right) + 'px'; if (o.teile) { e.style.width = r.width + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo : r.top - z.top - 12) + 'px'; });
+  const karo = pg.offsetWidth / 42;      // 5 mm auf dem Blatt, die Knöpfe werden mit dem Blatt verkleinert: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
+  E.forEach((e, i) => { const r = K[i].getBoundingClientRect(), k = o.teile ? r : K[i].parentNode.getBoundingClientRect(); e.style.transformOrigin = 'top right'; e.style.transform = 'scale(' + mass + ')'; e.style.right = (z.right - k.right) + 'px'; if (o.teile) { e.style.width = K[i].offsetWidth + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo * mass : r.top - z.top - 12 * mass) + 'px'; });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
