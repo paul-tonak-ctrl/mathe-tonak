@@ -181,7 +181,7 @@ function finde(text, V, themen, max = 8, rang) {
   const typen = V.suche.map((s, i) => {
     const w = Q.map((w, j) => Math.max(beste(w, s.n), .85 * beste(w, s.t), A[j].get(s.k) || 0, .6 * (A[j].get(s.th) || 0)));
     return { i, p: mittel(w) + (formel ? 1 : .5) * (nah.get(i) || 0) - (V.typen[i].z ? .1 : 0) - (V.typen[i].w && !rang ? .3 : 0) };      // w: gibt es schon in Klasse 8 oder 9
-  }).filter(x => x.p >= .3).sort((a, b) => b.p - a.p);
+  }).filter(x => x.p >= .3).sort((a, b) => b.p - a.p).filter((x, _, l) => !formel || x.p > .7 * l[0].p);      // Bei einer eingetippten Gleichung nur, was wirklich passt
   const alle = (themen || []).map(t => ({ t, p: Q.map((w, j) => Math.max(beste(w, worte(t.titel)), .7 * beste(w, worte(t.text)), A[j].get('T' + (t.id || t.slug)) || 0)) })).filter(x => x.p.some(p => p > .5)), voll = alle.filter(x => x.p.every(p => p > .5));
   const T = (voll.length ? voll : alle).map(x => ({ t: x.t, p: mittel(x.p) + (x.t.fertig ? .5 : 0) })).sort((a, b) => b.p - a.p);
   if (rang) return { typen, themen: T };
