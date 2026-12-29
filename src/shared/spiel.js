@@ -3,9 +3,18 @@
    MTSP.neu, springe, schritt rechnen ohne Bild (geprüft von test/shared/spiel.js), MTSP.mount(el) zeichnet und nimmt Eingaben an. */
 var MTSP = (function () {
 'use strict';
-const DAUER = .72, HOCH = 2.7, R = .34, GROSS = 1.15;           // Sprung in s und Kästchen, Radius von P, Höhe der Hindernisse
-const START = 6, SCHNELLER = .03, MAX = 12;                     // Kästchen je Sekunde
-const ZEICHEN = [['1', .7], ['4', .8], ['7', .8], ['√2', 1.4], ['π', .9], ['√5', 1.4], ['13', 1.4]];
+const DAUER = .72, HOCH = 2.7, R = .34;                         // Sprung in s und Kästchen, Radius von P
+const START = 6.5, SCHNELLER = .045, MAX = 13;                   // Kästchen je Sekunde
+const EINZELN = ['1', '4', '7', 'π', '13', '√2', '√5'], RECHNUNG = ['2·3', '8:4', '2·π', '3·√2', '1+2', '7−4', '√9+1', '12:4', '5+13', '1+2+3', '2·3−4'];
+const AB = 20;                                                  // ab diesem x-Wert kommen Rechnungen
+/* Breite je Zeichen in Schriftgrößen. Gezeichnet wird genau in diese Plätze, deshalb stimmen Bild und Zusammenstoß überein */
+const platz = z => '+−'.includes(z) ? .9 : '·:'.includes(z) ? .36 : z === '√' ? .55 : .58;
+function hindernis(t) {
+  const gr = RECHNUNG.includes(t) ? 1.3 : 1.65;
+  return { t, gr, w: gr * [...t].reduce((a, z) => a + platz(z), 0), h: gr * (t.includes('√') ? .82 : .7) };
+}
+/* So breit darf ein Hindernis der Höhe h sein, damit der Absprung auf 0,08 s früher oder später noch reicht */
+const passt = (o, v) => o.w <= v * (DAUER * Math.sqrt(1 - o.h / HOCH) - .16) - 1.4 * R;
 
 const tempo = x => Math.min(MAX, START + SCHNELLER * x);
 /* Sprung als Parabel in Scheitelpunktform: Scheitelpunkt (d|HOCH), Nullstellen bei Absprung und Landung */
@@ -26,10 +35,11 @@ function schritt(s, dt, zufall) {
   while (s.H.length && s.H[0].x < s.x - 12) s.H.shift();
   const letztes = s.H.length ? s.H[s.H.length - 1].x : s.x + 6;
   if (letztes < s.x + 40) {                                     // Abstand: ein ganzer Sprung und danach Zeit zum Reagieren
-    const [t, w] = ZEICHEN[Math.floor(zufall() * ZEICHEN.length)];
-    s.H.push({ x: letztes + tempo(letztes) * (DAUER + .5 + 1.1 * zufall()), t, w });
+    const x = letztes + tempo(letztes) * (DAUER + .35 + .9 * zufall());
+    const wahl = (x > AB && zufall() < .6 ? RECHNUNG : EINZELN).map(hindernis).filter(o => passt(o, tempo(x)));
+    s.H.push({ x, ...wahl[Math.floor(zufall() * wahl.length)] });
   }
-  if (s.H.some(h => Math.abs(h.x - s.x) < h.w / 2 + R * .7 && y(s) < GROSS)) s.ende = true;
+  if (s.H.some(h => Math.abs(h.x - s.x) < h.w / 2 + R * .7 && y(s) < h.h)) s.ende = true;
 }
 
 let rekord = 0;                                                 // nur bis die Seite geschlossen wird
@@ -59,8 +69,19 @@ function mount(el) {
       for (let i = 0; i <= 30; i++) { const x = d - w + w * i / 15; g.lineTo(X(x), Y(hoehe(s.bahn, x))); }
       g.stroke(); g.setLineDash([]);
     }
-    g.fillStyle = '#c8430a'; g.font = `bold ${u * 1.65}px KaTeX_Main,"Times New Roman",serif`;
-    for (const h of s.H) if (X(h.x) < B + 2 * u) g.fillText(h.t, X(h.x), null0 - 2, h.w * u);
+    g.fillStyle = g.strokeStyle = '#c8430a'; g.lineJoin = 'round';
+    for (const h of s.H) if (X(h.x - h.w / 2) < B) {
+      const e = h.gr * u, unten = null0 - 2; let x = X(h.x - h.w / 2);
+      g.font = `bold ${e}px KaTeX_Main,"Times New Roman",serif`;
+      [...h.t].forEach((z, i) => {
+        const b = platz(z) * e;
+        if (z === '√') {                                        // Haken und Strich über der Zahl dahinter, das Schriftzeichen allein hat keinen Strich
+          const ende = x + b + platz(h.t[i + 1]) * e; g.lineWidth = e * .06; g.beginPath();
+          g.moveTo(x + e * .04, unten - e * .32); g.lineTo(x + e * .14, unten - e * .38); g.lineTo(x + e * .3, unten - e * .03); g.lineTo(x + e * .5, unten - e * .79); g.lineTo(ende, unten - e * .79); g.stroke();
+        } else g.fillText(z, x + b / 2, unten);
+        x += b;
+      });
+    }
     g.fillStyle = '#0f2a78'; g.beginPath(); g.arc(X(s.x), Y(y(s) + R), R * u, 0, 7); g.fill();
     g.font = `italic ${u * .8}px KaTeX_Main,"Times New Roman",serif`; g.fillText('P', X(s.x) - u * .7, Y(y(s) + 1));
     g.textAlign = 'right'; g.fillText('x = ' + Math.floor(s.x), B - 12, u);
@@ -84,6 +105,6 @@ function mount(el) {
   c.onkeydown = e => { if (e.key !== ' ' && e.key !== 'ArrowUp' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat) los(); };
   c.focus(); requestAnimationFrame(bild);
 }
-return { neu, springe, schritt, y, mount, DAUER };
+return { neu, springe, schritt, y, mount, DAUER, RECHNUNG };
 })();
 if (typeof module !== 'undefined') module.exports = MTSP;
