@@ -2,6 +2,7 @@
      uebersicht: ['C02', …]     Aufgaben zum Einschätzen in „Meine Übersicht“, je Bereich die wichtigsten
      blatt(t, alle)             Bild, das schon zur Aufgabe gehört, für Blatt, Hilfe und Test (HTML oder nichts)
      ende(t)                    Bild mit Satz am Ende der Lösung in der Hilfe (HTML)
+     zeichnung(t)               Bild unter dem Rechenweg auf dem Lösungsblatt, wenn das Zeichnen selbst die Aufgabe ist (HTML oder '')
      skizze(t, d)               Skizze für den Stift am Blatt (HTML oder nichts), sie verrät nichts von der Lösung
      hilfsmittel(st)            Text hinter „Hilfsmittel:“, sonst „ohne Taschenrechner“
      leiste                     weitere Angaben für shared/leiste.js, zum Beispiel wann

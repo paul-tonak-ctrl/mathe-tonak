@@ -88,6 +88,7 @@
 /*@include shared/core.js*/
 /*@include shared/sheet.js*/
 /*@include shared/koord.js*/
+/*@include shared/graph.js*/
 /*@include shared/hilfe.js*/
 /*@include shared/merken.js*/
 /*@include shared/terme.js*/
@@ -199,7 +200,7 @@ function build(){
     const n=an++;
     g.items.forEach((t,i)=>{
       t.label=n+ABC[i];
-      t.html=solHTML(t.sol);
+      t.html=solHTML(t.sol)+(SEITE.zeichnung?SEITE.zeichnung(t):'');
     });
     /* Sehr lange Lösungen etwas kleiner setzen, damit Aufgabe und Rechenfeld auf eine Seite passen */
     const it={k:'row',g,n,first:true,fh:0},hoch=()=>c5(Math.max(...g.items.map(t=>measure(t.html,80).h))+4);

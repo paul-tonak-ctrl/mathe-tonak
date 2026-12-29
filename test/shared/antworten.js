@@ -27,7 +27,7 @@ module.exports = () => {
         if (je && n > 1) { const G = []; for (let i = 0; i < W.length; i += je) G.unshift(...W.slice(i, i + je)); ok(P(G).ok, wo + ': andere Reihenfolge'); }
         if (a.da) ok(!P(n ? W.slice(je) : soll, n ? n - 1 : 0).ok === n > 0, wo + ': falsche Anzahl');
         soll.forEach((f, i) => { const w = W.slice(); w[i] = daneben(f); const e = P(w); ok(!e.ok && !e.hinweis && e.erkl, `${wo}: ${w} dürfte nicht zählen`); });
-        const Z = gedruckt(x); soll.forEach(f => { if (f.art === 'zahl' && f.text === undefined && Number.isFinite(f.soll)) ok(steht(Z, f.soll), `${wo}: ${f.name} = ${f.soll} steht nicht im Rechenweg`); if (f.text !== undefined) (f.text.match(/\d+/g) || []).forEach(z => ok(steht(Z, +z), `${wo}: ${f.text} steht nicht im Rechenweg`)); else if (f.art === 'term') f.soll.forEach(c => ok(Math.abs(c) === 1 || !c || steht(Z, c), `${wo}: ${c} steht nicht im Rechenweg`)); });
+        const Z = gedruckt(x); soll.forEach(f => { if (f.art === 'zahl' && f.text === undefined && Number.isFinite(f.soll)) ok(steht(Z, f.soll), `${wo}: ${f.name} = ${f.soll} steht nicht im Rechenweg`); if (f.text !== undefined) (f.text.replace(/(\d),(\d)/g, '$1.$2').match(/\d+(?:\.\d+)?/g) || []).forEach(z => ok(steht(Z, +z), `${wo}: ${f.text} steht nicht im Rechenweg`)); else if (f.art === 'term') f.soll.forEach(c => ok(Math.abs(c) === 1 || !c || steht(Z, c), `${wo}: ${c} steht nicht im Rechenweg`)); });
       }
     }
     for (const d of [0, 1, 2]) for (const n of [3, 5, 8]) { const T = S.test(0, d, n, Math.random); ok(T.length === n && new Set(T.map(a => a.q)).size === n, `${t.titel}: Test mit ${n} Aufgaben`); }

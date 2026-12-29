@@ -103,7 +103,7 @@ function zeilen(t){
 /* ---- Ergebnis aus dem Aufgabentext, je Aufgabentyp ---- */
 const fkt=(q,n)=>{for(const u of formeln(q)){const m=u.match(new RegExp('^'+n+'\\((?:x|t)\\)=(.+)$'));if(m)return x=>wert(m[1],x)}throw Error('Funktion '+n+' fehlt')};
 const interv=q=>{const m=q.match(/\[([^\];]+);([^\]]+)\]/);return [wert(m[1],0),wert(m[2],0)]};
-function nullst(f,a,b){const l=[],n=4000;let x0=a,y0=f(a);for(let i=1;i<=n;i++){const x=a+(b-a)*i/n+1e-9,y=f(x);if(y0*y<0){let u=x0,o=x;for(let k=0;k<60;k++){const m=(u+o)/2;(f(m)>0)===(y0>0)?u=m:o=m}l.push((u+o)/2)}x0=x;y0=y}return l}
+function nullst(f,a,b,n=4000){const l=[];let x0=a,y0=f(a);for(let i=1;i<=n;i++){const x=a+(b-a)*i/n+1e-9,y=f(x);if(y0*y<0){let u=x0,o=x;for(let k=0;k<60;k++){const m=(u+o)/2;(f(m)>0)===(y0>0)?u=m:o=m}l.push((u+o)/2)}x0=x;y0=y}return l}
 const flaeche=(f,a,b)=>{const st=[a,...nullst(f,a,b),b];return st.slice(1).reduce((s,x,i)=>s+Math.abs(int(f,st[i],x)),0)};
 /* Berührstellen zählen auch als Grenze: Betrag klein und Minimum */
 const rand=f=>{const l=nullst(f,-12.0137,12.0191);for(let i=-1200;i<=1200;i++){const x=i/100;if(Math.abs(f(x))<1e-9&&!l.some(y=>Math.abs(y-x)<.005))l.push(x)}return l.sort((a,b)=>a-b)};
@@ -195,4 +195,5 @@ module.exports=function(){
   count+=require('../doppelt.js')(MT.types,KASTEN);
   return {name:'Integralrechnung',count,bad:0};
 };
+Object.assign(module.exports,{wert,formeln,teile,nah,nullst,NAMEN});   // auch für test/themen/e-funktion.js
 if(require.main===module)console.log(module.exports());
