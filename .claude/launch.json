@@ -4,8 +4,19 @@
     {
       "name": "mathe-to",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["serve.js"],
+      "runtimeArgs": [
+        "serve.js"
+      ],
       "port": 8080
+    },
+    {
+      "name": "mathe-to-foto",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "process.env.PORT=8081;require('./serve.js')"
+      ],
+      "port": 8081
     }
   ]
 }
