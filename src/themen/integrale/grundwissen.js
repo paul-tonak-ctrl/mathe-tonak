@@ -14,6 +14,6 @@ const GRUNDWISSEN={
   G03:[alle(/Addiere die beiden Randwerte/,'nenner',1)],
   H02:[alle(/binomische Formel/,'binom',1)],
   I03:[alle(/Löse die Gleichung/,'linear',0),alle(/pq-Formel/,'pq',[1,2])],
-  I04:[alle(/Setze \$v\(t\)=0\$/,'linear',1),alle(/Setze \$v\(t\)=0\$/,'pq',2)]
+  I04:[alle(/Berechne die Zeitpunkte/,'linear',1),alle(/Berechne die Zeitpunkte/,'pq',2)]
 };
 if(typeof module!=='undefined')module.exports=GRUNDWISSEN;

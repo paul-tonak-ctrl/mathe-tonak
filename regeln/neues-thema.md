@@ -50,7 +50,18 @@ Vorher den Eintrag in `katalog.json` lesen, dazu `festlegungen-oberstufe.md` (Kl
 
 Keine eigene `app.html`. Fehlt der gemeinsamen Seite etwas, dort als freiwillige Angabe in `SEITE` ergänzen, dann haben es auch die nächsten Themen. Üben, Verstehen, Testen, Meine Übersicht, Merkliste, Favoriten und PDF entstehen damit von allein.
 
-Grenzen heute: Terme lassen sich nur bis x² eintippen (`liesTerm` in `shared/eintippen.js`). Für Stammfunktionen und e-Funktionen zuerst dort erweitern. „Am Bildschirm üben“ hat die gemeinsame Seite nicht.
+Grenzen heute: „Am Bildschirm üben“ hat die gemeinsame Seite nicht. Eintippen lassen sich ganzrationale Terme, Brüche, Wurzeln, e hoch, ln und π (seit 29.12.2026, siehe Kopf von `shared/antworten.js`).
+
+**Was bei der Integralrechnung gehakt hat (29.12.2026):**
+
+- **Bereiche vor dem Bauen zusammenlegen.** Der Katalog hatte neun, die Seite darf höchstens sieben Knöpfe mit „Gemischt“ zeigen. Ihre Nummern stecken in der Blattnummer.
+- **Bereich für Bereich zu committen lohnt sich nicht.** Alle Bereiche liegen in denselben Dateien, und der Test läuft erst mit dem ganzen Thema. Besser: ein Commit für neue gemeinsame Bausteine, einer für das Thema.
+- **Den Test früh schreiben**, gleich nach dem ersten Bereich. Er fand Fehler, die beim Lesen nicht auffallen: „1x“, ein Minus im Zähler, „1 Kilowattstunden“, zu wenige verschiedene Aufgaben.
+- **Aufgaben mit Bild haben oft denselben Text.** Beim Suchen nach Doppelten muss das Bild mitzählen.
+- **Im Browser nie auf `localhost` testen**, sondern auf `http://<name>.localhost:8080/`. Auf `localhost` kann Pauls Konto angemeldet sein, dann landet ein Probetest in der echten Merkliste.
+- **Überlauf mit einer Schleife prüfen:** Im Browser alle Bereiche und Typen in allen Stufen öffnen und messen, das dauert eine halbe Minute. In kleinen Schritten mit Pausen, sonst bricht der Aufruf ab.
+- **Bilder in der Hilfe am Handy ansehen.** Bild und Text stehen dort anders als auf dem Blatt.
+- **`wann` in `SEITE.leiste` ist ein Objekt je Bereich**, kein einzelner Text.
 
 Dazu eintragen:
 

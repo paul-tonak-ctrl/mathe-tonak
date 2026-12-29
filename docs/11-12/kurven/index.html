@@ -202,11 +202,12 @@ button,input{font:inherit;color:inherit}
 .marks button:focus-visible{outline:3px solid #2d69af;outline-offset:2px}
 .out .tip{border-left:3px solid #2d69af;background:#f4f7fc;padding:6px 10px;margin:0 0 10px}
 .out .btn{--ak:#2d69af}
-.out .fig{max-width:440px}
-.out .fig .pg{width:auto;height:auto;background:none;overflow:visible}
-.out .fig table.wt{width:100%!important}
-.out .fig svg.ks{width:100%!important;height:auto!important}
-.out .fig .wt .lv.v{visibility:visible}
+:is(.out,.card) .fig{max-width:440px}
+:is(.out,.card) .fig .pg{width:auto;height:auto;background:#fff;overflow:visible}
+.card .fig .pg{padding:8px;border-radius:8px}.out .fig .pg{padding:0}
+:is(.out,.card) .fig table.wt{width:100%!important}
+:is(.out,.card) .fig svg.ks{width:100%!important;height:auto!important}
+:is(.out,.card) .fig .wt .lv.v{visibility:visible}
 .out .cap{min-height:3em;font-size:15px}
 
 /* Animation im großen Fenster, immer hell wie das Blatt; der Platz für die Bildlaufleiste bleibt frei, damit nichts wackelt */
