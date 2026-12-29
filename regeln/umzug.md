@@ -9,7 +9,7 @@ Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L)
 3. SSH-Schlüssel hinterlegen, `HETZNER_ZIEL` in `.env` eintragen.
 4. Zweig `umzug-hetzner` in `main` holen, `node build.js`, `node test/test.js`, committen.
 5. `node hochladen.mjs`, dann auf mathe-tonak.de prüfen: Startseite, ein Blatt, PDF, falsche Adresse, Anmeldung.
-6. Erst danach zu GitHub pushen, nur auf Pauls Wunsch. **Dieser Push schaltet die Weiterleitung der alten Adresse ein** (erste Zeile in `src/shared/theme-head.js`). Vorher führt sie ins Leere.
+6. Alte Adresse: GitHub Pages zeigt nur noch eine schlichte Umzugsseite, ohne Weiterleitung und ohne Rücksicht auf alte Links (Paul, 29.12.2026). Sie liegt allein auf dem Zweig `umgezogen`, in den Einstellungen von GitHub Pages muss dieser Zweig mit „/ (root)“ gewählt sein. Pushen von `main` ändert dann online nichts mehr.
 
 ## Gut zu wissen
 
@@ -17,5 +17,5 @@ Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L)
 - Hochgeladen wird nur, was committet ist. Die vorige Fassung bleibt als `mathe-tonak-alt` auf dem Server.
 - `src/shared/htaccess` ist die Einstellung des Webservers (https, ohne www, Seite „nicht gefunden“).
 - Ohne Konto bleiben Merkliste und Favoriten an der alten Adresse zurück. Mit Konto kommen sie nach dem Anmelden mit.
-- GitHub Pages muss für die Weiterleitung weiter laufen. Wird das Repository privat, vorher prüfen, ob Pages im Tarif dann noch geht.
+- Wird das Repository privat, vorher prüfen, ob GitHub Pages im Tarif dann noch geht. Sonst verschwindet die Umzugsseite.
 - Kommen Fotos oder Zahlungen auf den Server: AV-Vertrag bei Hetzner und Datenschutzseite ergänzen.

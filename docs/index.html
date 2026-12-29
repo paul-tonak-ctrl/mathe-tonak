@@ -151,9 +151,7 @@ a.tile .st{background:var(--ak);color:#fff}
 .such h3{margin:16px 0 0;font-size:16px}.such summary{cursor:pointer;width:fit-content;margin-top:12px;padding:6px 0;color:light-dark(var(--ak),#a9c9f2)}.such summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .foot{color:var(--mut);font-size:14px;margin-top:30px}
 </style>
-<script>/* Umzug auf mathe-tonak.de: Die alte Adresse bei GitHub führt samt Blattnummer zur selben Seite der neuen */
-if(/\.github\.io$/.test(location.hostname))location.replace('//mathe-tonak.de'+location.pathname.replace(/^\/mathe-tonak(?=\/|$)/,'')+location.search+location.hash);
-/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
+<script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
 /* „Heute üben“ und Probeklassenarbeit: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&](heute|probe)=/.test(location.search))document.documentElement.classList.add('gleich');
 /* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
