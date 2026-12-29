@@ -118,6 +118,8 @@ let lade;
 const verz=()=>lade||(lade=new Promise((ok,nein)=>{const s=document.createElement('script');s.src='suche.js';s.onload=ok;s.onerror=()=>{lade=null;s.remove();nein()};document.head.append(s)}));
 async function suche(){
   const q=$('iS').value.trim();if(q.length<2){$('sA').innerHTML='';return}
+  const nr=MTC.parseNr(q),bl=nr&&nr.id!==null&&MTC.thema(nr.id);                       // Blattnummer im Suchfeld
+  if(bl&&bl.fertig){$('sA').innerHTML=`<ul><li><a href="${MTC.themaUrl(BASE,bl,MTC.fmtNr(nr.id,nr.code,nr.ver))}">Blatt #${MTC.fmtNr(nr.id,nr.code,nr.ver)} öffnen</a><small>${esc(bl.titel)}</small></li></ul>`;return}
   try{await verz()}catch(e){$('sA').innerHTML='<p>Die Suche lässt sich gerade nicht laden. Wähle unten deine Klasse und dein Thema.</p>';return}
   if($('iS').value.trim()!==q)return;                                   // inzwischen weitergetippt
   /* Die gewählte Klasse zuerst, dann die Klassen daneben, alles Weitere zugeklappt (Paul, 25.12.2026) */
