@@ -68,6 +68,13 @@ module.exports = () => {
   }
   for (const t of T.filter(t => t.fertig)) ok(require('../../src/seite.js')(t).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');
 
+  /* Termin der Klassenarbeit: Tage zählen über Monat, Jahr und Zeitumstellung, Vergangenes und Unsinn löschen sich */
+  { const M = require('../../src/shared/termin.js'), h = d => Date.parse(d + 'T00:00:00Z') / 864e5, mem = {};
+    for (const [d, heute, n] of [['2027-01-04', '2026-12-29', 6], ['2026-12-29', '2026-12-29', 0], ['2027-03-29', '2027-03-27', 2], ['2028-03-01', '2028-02-28', 2], ['2026-12-28', '2026-12-29', null], ['2027-02-30', '2026-12-29', null], ['2027-13-01', '2026-12-29', null], ['0027-01-04', '2026-12-29', null], ['2029-01-04', '2026-12-29', null], ['', '2026-12-29', null]]) ok(M.tage(d, h(heute)) === n, `Termin ${d}: ${M.tage(d, h(heute))}`);
+    ok(M.noch(0) === 'Heute' && M.noch(1) === 'Morgen' && M.noch(6) === 'Noch 6 Tage' && M.lang('2027-01-12') === 'Dienstag, 12. Januar' && M.iso(h('2027-01-12')) === '2027-01-12', 'Termin: Texte');
+    global.localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+    M.setze('2027-01-04'); ok(M.hole(h('2027-01-04')).n === 0 && M.KEY in mem, 'Termin am Tag selbst'); ok(M.hole(h('2027-01-05')) === null && !(M.KEY in mem), 'Termin am Tag danach gelöscht'); ok(lies('shared/konto.js').includes(`removeItem('${M.KEY}')`), 'Termin beim Abmelden löschen'); delete global.localStorage; }
+
   /* Seite „nicht gefunden“: Startseite mit Suche und eigenem Kopf, Adressen gehen von der Wurzel aus */
   { const h = fs.readFileSync(path.join(__dirname, '../../docs/404.html'), 'utf8'); ok(h.includes('Diese Seite gibt es nicht') && !h.includes('<h1>Übungsblätter mit Lösung') && h.includes('id="iS"') && h.indexOf("createElement('base')") < h.indexOf('rel="icon"'), '404.html'); }
 

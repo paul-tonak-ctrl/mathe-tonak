@@ -156,6 +156,10 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .leer a{color:light-dark(var(--ak),#a9c9f2)}
 .leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
 .neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
+/* Termin der Klassenarbeit */
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
+.tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
+.tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 /* Foto mit Rahmen */
 .foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
@@ -214,7 +218,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 
   <section class="kt" aria-labelledby="e3">
     <h2 id="e3">Was wird gespeichert?</h2>
-    <p>Alle Übungsblätter gehen ohne Anmeldung. Es gibt keine Werbung, und niemand wertet aus, was Ihr Kind hier macht. Auf dem eigenen Gerät merkt sich der Browser nur die Einstellungen, die Markierungen mit dem Datum, die Favoriten und die zuletzt geöffneten Blätter. Markierungen und Blätter lassen sich unter „Mein Bereich“ löschen.</p>
+    <p>Alle Übungsblätter gehen ohne Anmeldung. Es gibt keine Werbung, und niemand wertet aus, was Ihr Kind hier macht. Auf dem eigenen Gerät merkt sich der Browser nur die Einstellungen, die Markierungen mit dem Datum, die Favoriten, die zuletzt geöffneten Blätter und den Tag der Klassenarbeit, wenn Ihr Kind ihn einträgt. Markierungen und Blätter lassen sich unter „Mein Bereich“ löschen, der Termin unter „Klassenarbeit“. Nach der Arbeit verschwindet er von selbst.</p>
     <p>Einige Schülerinnen und Schüler bekommen von Paul Tonak ein kostenloses Konto. Damit sehen sie ihre Markierungen und Favoriten auf mehreren Geräten. Gespeichert werden dann ein erfundener Benutzername, diese Markierungen und die Favoriten, aber kein Name und keine E-Mail-Adresse. Das Konto ist freiwillig und wird auf Wunsch gelöscht.</p>
     <p>Auch der Text, den Sie unter „Klassenarbeit“ einfügen, bleibt auf dem Gerät. Ausführlich steht alles unter <a href="../impressum/#datenschutz">Datenschutz</a>.</p>
   </section>

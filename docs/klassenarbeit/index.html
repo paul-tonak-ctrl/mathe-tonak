@@ -157,6 +157,10 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .leer a{color:light-dark(var(--ak),#a9c9f2)}
 .leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
 .neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
+/* Termin der Klassenarbeit */
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
+.tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
+.tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 /* Foto mit Rahmen */
 .foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
@@ -196,6 +200,8 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 <main class="mb schmal">
   <h1>Klassenarbeit</h1>
   <p class="lead">Du hast ein Blatt aus dem Unterricht oder eine Themenliste für die Klassenarbeit? Hier siehst du, welche Aufgabentypen darin vorkommen, und bekommst passende Übungsblätter mit Lösung.</p>
+
+  <section class="kt" aria-labelledby="hTermin"><h2 id="hTermin">Wann schreibst du?</h2><div id="terminA"></div></section>
 
   <section class="kt" aria-labelledby="hScan">
     <h2 id="hScan">Arbeitsblatt einscannen</h2>
@@ -254,7 +260,7 @@ f(x) = 2(x − 1)² + 5"></textarea>
     <h2 id="hK">Das kommt noch</h2>
     <ul class="bald">
       <li><h3>Foto direkt erkennen <span>in Arbeit</span></h3><p>Du fotografierst das Arbeitsblatt, und die Aufgaben werden gleich aus dem Foto gelesen.</p></li>
-      <li><h3>Lernplan bis zum Termin <span>in Arbeit</span></h3><p>Du trägst den Tag der Klassenarbeit ein und bekommst für jeden Tag bis dahin ein paar Aufgaben.</p></li>
+      <li><h3>Lernplan bis zum Termin <span>in Arbeit</span></h3><p>Für jeden Tag bis zur Klassenarbeit bekommst du ein paar passende Aufgaben.</p></li>
     </ul>
   </section>
 </main>
@@ -632,6 +638,33 @@ function init(opt) {
 return { platz, lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
+/* mathe-tonak · Termin der Klassenarbeit (MTKA). Nur ein Datum wie „2027-01-12“ im localStorage des Geräts, am Tag danach ist es gelöscht.
+   Eingetragen auf „Klassenarbeit“, gezeigt auch auf „Mein Bereich“. Braucht MTM.heute() aus merken.js. Beim Abmelden löscht konto.js den Termin. Browser und Node. */
+var MTKA = (function () {
+'use strict';
+const KEY = 'mathe-tonak-termin', WEIT = 366;
+/* Tage bis zum Datum, heute = 0. null: kein echtes Datum, vorbei oder über ein Jahr weit weg (Tippfehler beim Jahr) */
+function tage(datum, heute) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(datum)) return null;
+  const z = Date.parse(datum + 'T00:00:00Z'), n = z / 864e5 - heute;
+  return new Date(z || 0).toISOString().slice(0, 10) === datum && n >= 0 && n <= WEIT ? n : null;
+}
+const iso = tag => new Date(tag * 864e5).toISOString().slice(0, 10);
+const noch = n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `Noch ${n} Tage`;
+const lang = datum => new Date(datum + 'T00:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const satz = n => n === 0 ? 'Heute schreibst du deine Klassenarbeit. Viel Erfolg!' : n === 1 ? 'Morgen schreibst du deine Klassenarbeit.' : `Noch ${n} Tage bis zur Klassenarbeit`;
+/* { datum, n } oder null */
+function hole(heute) {
+  let d = null; try { d = localStorage.getItem(KEY); } catch (e) {}
+  const n = d === null ? null : tage(d, heute); if (d !== null && n === null) loesche();
+  return n === null ? null : { datum: d, n };
+}
+/* false, wenn das Gerät nichts speichern kann */
+const setze = datum => { try { localStorage.setItem(KEY, datum); return true; } catch (e) { return false; } };
+const loesche = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+return { KEY, WEIT, tage, iso, noch, lang, satz, hole, setze, loesche };
+})();
+if (typeof module !== 'undefined') module.exports = MTKA;
 /* mathe-tonak · Aufgabentypen auf einem Arbeitsblatt erkennen (MTX). Läuft ganz auf dem Gerät, nichts wird verschickt. Browser und Node.
 
    Ablauf: teile(text) zerlegt den Text eines Blatts in Aufgaben, merkmale(text) liest daraus Wörter und die Form der Terme,
@@ -1157,6 +1190,29 @@ $('bFoto').onclick = async () => {
   finally { ab = null; $('bFoto').disabled = false; $('bStopp').hidden = true; }
 };
 oben();
+/* Termin eintragen, ändern und löschen. Braucht MTKA (shared/termin.js) und MTM */
+let terminOffen = false;
+function zeigTermin(fokus) {
+  const heute = MTM.heute(), t = MTKA.hole(heute), k = $('terminA');
+  if (t && !terminOffen) {
+    k.innerHTML = `<div class="tm"><p><b>${MTKA.noch(t.n)}</b><span>${t.n ? MTKA.lang(t.datum) : 'Viel Erfolg!'}</span></p><button type="button" class="lk">Termin ändern</button></div>`;
+    k.querySelector('button').onclick = () => { terminOffen = true; zeigTermin('input'); };
+  } else {
+    k.innerHTML = `<form class="tm" novalidate><label for="iTermin">Tag der Klassenarbeit</label><input type="date" id="iTermin" min="${MTKA.iso(heute)}" max="${MTKA.iso(heute + MTKA.WEIT)}" value="${t ? t.datum : ''}" aria-describedby="mTermin"><button class="btn" type="submit">Eintragen</button>${t ? '<button type="button" class="btn o">Löschen</button>' : ''}</form><div class="msg" id="mTermin" role="status"></div>`;
+    const meldung = s => { $('mTermin').textContent = s; $('iTermin').focus(); };
+    k.querySelector('form').onsubmit = e => {
+      e.preventDefault(); const d = $('iTermin').value;
+      if (!d) return meldung('Wähle zuerst einen Tag aus.');
+      if (MTKA.tage(d, heute) === null) return meldung('Wähle einen Tag, der noch kommt, höchstens ein Jahr im Voraus.');
+      if (!MTKA.setze(d)) return meldung('Dein Browser speichert hier nichts. Vielleicht ist ein privates Fenster offen.');
+      terminOffen = false; zeigTermin('button');
+    };
+    const weg = k.querySelector('.btn.o'); if (weg) weg.onclick = () => { MTKA.loesche(); terminOffen = false; zeigTermin('input'); };
+  }
+  if (fokus) k.querySelector(fokus).focus();
+}
+zeigTermin();
+addEventListener('pageshow', e => { if (e.persisted) zeigTermin(); });
 if(KI){$('kommt').hidden=$('fuss').hidden=true;$('liste').hidden=false;document.querySelector('.reiter').lastChild.hidden=true;zeigListe()}
 MTC.themeCtl();
 }

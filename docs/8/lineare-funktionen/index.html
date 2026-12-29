@@ -3701,7 +3701,7 @@ async function gleicheAb() {
 }
 const abgleich = () => allein(gleicheAb);
 /* Markierungen, Favoriten und zuletzt geöffnete Blätter von diesem Gerät nehmen: Der Nächste am selben Computer darf sie nicht bekommen */
-const leeren = () => { schreiben({ merk: {}, fav: [] }); MTL.leere(); localStorage.removeItem(SP); };
+const leeren = () => { schreiben({ merk: {}, fav: [] }); MTL.leere(); localStorage.removeItem('mathe-tonak-termin'); localStorage.removeItem(SP); };
 const anmelden = (name, passwort, uebernehmen) => allein(async () => {
   name = name.trim().toLowerCase(); const FALSCH = 'Benutzername oder Passwort stimmt nicht.';
   if (!/^[a-z0-9-]{3,30}$/.test(name) || !passwort) throw Error(FALSCH);

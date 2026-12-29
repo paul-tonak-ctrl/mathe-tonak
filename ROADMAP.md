@@ -230,6 +230,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] **Umzug auf eigene Domain und eigenen Server** (Paul, 28.12.2026, in den nächsten Wochen): feste Adresse vor den Zetteln für die Testklasse, Weiterleitung von der alten Adresse, Merklisten ohne Konto hängen an der alten Adresse, Hoster in Impressum und Datenschutz ändern
 - [ ] Serverfunktion für die Fotoerkennung mit Konto: der erste echte Vorteil des Kontos, höchstens 3 Fotos je Person
 - [x] „Teilen“ am Blatt, „Weitermachen“ auf der Startseite, Seite „nicht gefunden“ und deutlich breitere Suche (Paul, 29.12.2026)
-- [ ] Vorschläge vom 29.12.2026, noch nicht entschieden: Termin der Klassenarbeit mit „Noch 6 Tage“, Probelauf mit KI-Schülern für #12, App-Symbol für den Startbildschirm (erst nach dem Umzug auf die eigene Domain)
+- [x] Termin der Klassenarbeit mit „Noch 6 Tage“ (Paul, 29.12.2026), erster Schritt zum Lernplan
+- [ ] Vorschläge vom 29.12.2026, noch nicht entschieden: Probelauf mit KI-Schülern für #12, App-Symbol für den Startbildschirm (erst nach dem Umzug auf die eigene Domain)
 - [ ] Nach der Testklasse auswerten, was wirklich genutzt wird. **(P)** Dann entscheiden, was frei bleibt und was eine Anmeldung braucht
 - [ ] Gemeinsames Übungsblatt auch für die übrigen Themen und über mehrere Themen hinweg

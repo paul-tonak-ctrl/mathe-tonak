@@ -1,6 +1,6 @@
 /* „Dein Konto“ auf „Mein Bereich“: anmelden, abmelden (shared/konto.js). Braucht zeigListe, zeigHeute, zeigZuletzt */
 let trotzdem = false;
-const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); };
+const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); zeigTermin(); };
 function zeigKonto(satz = '') {
   kontoName();
   const k = MTKO.konto(), an = k && k.an;

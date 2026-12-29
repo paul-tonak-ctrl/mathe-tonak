@@ -156,6 +156,10 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .leer a{color:light-dark(var(--ak),#a9c9f2)}
 .leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
 .neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
+/* Termin der Klassenarbeit */
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
+.tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
+.tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 /* Foto mit Rahmen */
 .foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
@@ -196,6 +200,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
   <div class="mb-k"><h1>Mein Bereich</h1><button type="button" class="btn o" id="bKonto" aria-controls="konto"></button></div>
   <section class="kt" id="konto" aria-labelledby="hKo" hidden><h2 id="hKo" tabindex="-1">Dein Konto</h2><div id="kontoA"></div></section>
 
+  <a class="tm-z" id="termin" href="../klassenarbeit/" hidden></a>
   <section class="kt heu" id="heute" aria-labelledby="hH"><h2 id="hH" tabindex="-1"></h2><div id="heuteA"></div></section>
 
   <details class="kt zu" id="liste"><summary><h2 id="hListe" tabindex="-1">Das übst du noch</h2><span id="nListe"></span></summary><div id="listeA"></div></details>
@@ -573,6 +578,33 @@ function init(opt) {
 return { platz, lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
+/* mathe-tonak · Termin der Klassenarbeit (MTKA). Nur ein Datum wie „2027-01-12“ im localStorage des Geräts, am Tag danach ist es gelöscht.
+   Eingetragen auf „Klassenarbeit“, gezeigt auch auf „Mein Bereich“. Braucht MTM.heute() aus merken.js. Beim Abmelden löscht konto.js den Termin. Browser und Node. */
+var MTKA = (function () {
+'use strict';
+const KEY = 'mathe-tonak-termin', WEIT = 366;
+/* Tage bis zum Datum, heute = 0. null: kein echtes Datum, vorbei oder über ein Jahr weit weg (Tippfehler beim Jahr) */
+function tage(datum, heute) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(datum)) return null;
+  const z = Date.parse(datum + 'T00:00:00Z'), n = z / 864e5 - heute;
+  return new Date(z || 0).toISOString().slice(0, 10) === datum && n >= 0 && n <= WEIT ? n : null;
+}
+const iso = tag => new Date(tag * 864e5).toISOString().slice(0, 10);
+const noch = n => n === 0 ? 'Heute' : n === 1 ? 'Morgen' : `Noch ${n} Tage`;
+const lang = datum => new Date(datum + 'T00:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const satz = n => n === 0 ? 'Heute schreibst du deine Klassenarbeit. Viel Erfolg!' : n === 1 ? 'Morgen schreibst du deine Klassenarbeit.' : `Noch ${n} Tage bis zur Klassenarbeit`;
+/* { datum, n } oder null */
+function hole(heute) {
+  let d = null; try { d = localStorage.getItem(KEY); } catch (e) {}
+  const n = d === null ? null : tage(d, heute); if (d !== null && n === null) loesche();
+  return n === null ? null : { datum: d, n };
+}
+/* false, wenn das Gerät nichts speichern kann */
+const setze = datum => { try { localStorage.setItem(KEY, datum); return true; } catch (e) { return false; } };
+const loesche = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+return { KEY, WEIT, tage, iso, noch, lang, satz, hole, setze, loesche };
+})();
+if (typeof module !== 'undefined') module.exports = MTKA;
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
    Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
 var MTL = (function () {
@@ -683,7 +715,7 @@ async function gleicheAb() {
 }
 const abgleich = () => allein(gleicheAb);
 /* Markierungen, Favoriten und zuletzt geöffnete Blätter von diesem Gerät nehmen: Der Nächste am selben Computer darf sie nicht bekommen */
-const leeren = () => { schreiben({ merk: {}, fav: [] }); MTL.leere(); localStorage.removeItem(SP); };
+const leeren = () => { schreiben({ merk: {}, fav: [] }); MTL.leere(); localStorage.removeItem('mathe-tonak-termin'); localStorage.removeItem(SP); };
 const anmelden = (name, passwort, uebernehmen) => allein(async () => {
   name = name.trim().toLowerCase(); const FALSCH = 'Benutzername oder Passwort stimmt nicht.';
   if (!/^[a-z0-9-]{3,30}$/.test(name) || !passwort) throw Error(FALSCH);
@@ -1146,12 +1178,15 @@ function zeigZuletzt() {
 }
 const wann = z => MTL.wann(z, Date.now());
 { const n = parseInt(new URLSearchParams(location.search).get('neu')); if (n > 0 && n < 400) { neu = n; $('liste').open = true; history.replaceState(null, '', location.pathname); } }
-zeigListe(); zeigHeute(); zeigZuletzt(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
+/* Termin der Klassenarbeit: eine Zeile, nur wenn einer eingetragen ist */
+function zeigTermin() { const t = MTKA.hole(MTM.heute()); $('termin').hidden = !t; if (t) $('termin').textContent = MTKA.satz(t.n); }
+addEventListener('pageshow', zeigTermin);
+zeigListe(); zeigHeute(); zeigZuletzt(); zeigTermin(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
 $('listeA').addEventListener('click', zeigHeute); addEventListener('storage', zeigHeute);
 addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigHeute(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben
 /* „Dein Konto“ auf „Mein Bereich“: anmelden, abmelden (shared/konto.js). Braucht zeigListe, zeigHeute, zeigZuletzt */
 let trotzdem = false;
-const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); };
+const alles = () => { zeigListe(); zeigHeute(); zeigZuletzt(); zeigTermin(); };
 function zeigKonto(satz = '') {
   kontoName();
   const k = MTKO.konto(), an = k && k.an;

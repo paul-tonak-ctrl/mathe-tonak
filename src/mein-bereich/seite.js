@@ -37,6 +37,9 @@ function zeigZuletzt() {
 }
 const wann = z => MTL.wann(z, Date.now());
 { const n = parseInt(new URLSearchParams(location.search).get('neu')); if (n > 0 && n < 400) { neu = n; $('liste').open = true; history.replaceState(null, '', location.pathname); } }
-zeigListe(); zeigHeute(); zeigZuletzt(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
+/* Termin der Klassenarbeit: eine Zeile, nur wenn einer eingetragen ist */
+function zeigTermin() { const t = MTKA.hole(MTM.heute()); $('termin').hidden = !t; if (t) $('termin').textContent = MTKA.satz(t.n); }
+addEventListener('pageshow', zeigTermin);
+zeigListe(); zeigHeute(); zeigZuletzt(); zeigTermin(); if (neu) $('hListe').focus(); else if (runde) $('hH').focus();
 $('listeA').addEventListener('click', zeigHeute); addEventListener('storage', zeigHeute);
 addEventListener('pageshow', e => { if (e.persisted) { zeigListe(); zeigHeute(); zeigZuletzt(); } });      // zurück vom Übungsblatt: dort kann sich etwas geändert haben

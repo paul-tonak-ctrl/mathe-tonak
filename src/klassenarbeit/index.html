@@ -23,6 +23,8 @@
   <h1>Klassenarbeit</h1>
   <p class="lead">Du hast ein Blatt aus dem Unterricht oder eine Themenliste für die Klassenarbeit? Hier siehst du, welche Aufgabentypen darin vorkommen, und bekommst passende Übungsblätter mit Lösung.</p>
 
+  <section class="kt" aria-labelledby="hTermin"><h2 id="hTermin">Wann schreibst du?</h2><div id="terminA"></div></section>
+
   <section class="kt" aria-labelledby="hScan">
     <h2 id="hScan">Arbeitsblatt einscannen</h2>
     <h3 class="lbl" id="lK">Klasse</h3>
@@ -80,7 +82,7 @@ f(x) = 2(x − 1)² + 5"></textarea>
     <h2 id="hK">Das kommt noch</h2>
     <ul class="bald">
       <li><h3>Foto direkt erkennen <span>in Arbeit</span></h3><p>Du fotografierst das Arbeitsblatt, und die Aufgaben werden gleich aus dem Foto gelesen.</p></li>
-      <li><h3>Lernplan bis zum Termin <span>in Arbeit</span></h3><p>Du trägst den Tag der Klassenarbeit ein und bekommst für jeden Tag bis dahin ein paar Aufgaben.</p></li>
+      <li><h3>Lernplan bis zum Termin <span>in Arbeit</span></h3><p>Für jeden Tag bis zur Klassenarbeit bekommst du ein paar passende Aufgaben.</p></li>
     </ul>
   </section>
 </main>
@@ -93,6 +95,7 @@ f(x) = 2(x − 1)² + 5"></textarea>
 /*@include themen.js*/
 /*@include shared/core.js*/
 /*@include shared/merken.js*/
+/*@include shared/termin.js*/
 /*@include shared/scannen.js*/
 const VERZ=/*VERZEICHNIS*/;
 </script>
@@ -101,6 +104,7 @@ const VERZ=/*VERZEICHNIS*/;
 /*@include mein-bereich/gemeinsam.js*/
 /*@include mein-bereich/liste.js*/
 /*@include klassenarbeit/scan.js*/
+/*@include klassenarbeit/termin.js*/
 if(KI){$('kommt').hidden=$('fuss').hidden=true;$('liste').hidden=false;document.querySelector('.reiter').lastChild.hidden=true;zeigListe()}
 MTC.themeCtl();
 }

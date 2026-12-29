@@ -156,6 +156,10 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 .leer a{color:light-dark(var(--ak),#a9c9f2)}
 .leer{border:1px dashed var(--line);border-radius:8px;padding:14px;color:var(--mut);margin-top:10px!important}
 .neuda{background:var(--ak2);border-radius:8px;padding:10px 12px;margin:10px 0 0!important}
+/* Termin der Klassenarbeit */
+.tm{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.tm p{flex:1;min-width:0;margin:0}.tm b{display:block;font-size:26px;line-height:1.2}.tm span{color:var(--mut)}.tm label{flex-basis:100%;font-size:15px;color:var(--mut)}
+.tm input{min-height:44px;min-width:170px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit}
+.tm-z{display:block;width:fit-content;margin:0 0 14px;padding:4px 0;font-weight:600;color:light-dark(var(--ak),#a9c9f2);text-underline-offset:2px}
 /* Foto mit Rahmen */
 .foto{margin-top:14px}.foto .kopf{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .bild{position:relative;touch-action:pan-y;user-select:none;overflow:hidden;border-radius:6px;background:#000;width:fit-content;max-width:100%;margin:4px auto 0}.bild img{display:block;max-width:100%;max-height:72vh}
@@ -300,6 +304,9 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
         <li><div class="li-k"><svg class="nrb" viewBox="0 0 270 74" aria-hidden="true"><rect width="270" height="74" fill="#fff"/><text x="14" y="30">Mathematik</text><text x="256" y="30" text-anchor="end">mathe-tonak: <tspan font-weight="700" dx="6">#1-482193</tspan></text><path d="M14 44H256" stroke="#14171f"/><rect x="192" y="14" width="71" height="24" rx="12" fill="none" stroke="#a4600f" stroke-width="2.5"/></svg></div><div><p>Auf jedem Blatt steht oben rechts eine Nummer, zum Beispiel <span style="white-space:nowrap">#1-482193</span>. Gib sie auf der <a href="../">Startseite</a> bei „Blatt öffnen“ ein. Dann bekommst du genau dieses Blatt mit seiner Lösung.</p></div></li>
         <li><div class="li-k"><span class="pille" style="background:#2d69af">Teilen</span></div><div><p>Schickt jemandem den Link zu genau diesem Blatt, zum Beispiel deiner Lerngruppe. Am Computer wird der Link kopiert.</p></div></li>
       </ul></details>
+    <details class="kt zu"><summary><h3 id="termin">So behältst du deine Klassenarbeit im Blick</h3></summary>
+      <p>Trage unter <a href="../klassenarbeit/">Klassenarbeit</a> den Tag ein, an dem du schreibst. Dann siehst du dort und in „Mein Bereich“, wie viele Tage noch bleiben.</p>
+      <p>Der Tag bleibt nur auf diesem Gerät. Nach der Klassenarbeit verschwindet er von selbst.</p></details>
     <details class="kt zu"><summary><h3 id="geraete">So siehst du deine Liste auf mehreren Geräten</h3></summary>
       <p>Ohne Konto bleiben deine Markierungen auf diesem Gerät.</p>
       <p>Hast du Zugangsdaten bekommen, melde dich in „Mein Bereich“ oben rechts an. Dann siehst du deine Markierungen und Favoriten auf jedem Gerät.</p>
