@@ -1384,10 +1384,11 @@ return { init, film, reset, place, open, close, scale, grund, mark, unmark, hit,
      max,                                    // so viele Themen passen auf das gemeinsame Blatt
      geleert() })                            // freiwillig: nach „Markierungen löschen“
    Die Seite braucht #pgwrap, #pages, #mkBox (Liste in den Einstellungen) und #mkBlatt (unter dem Blatt, für schmale Bildschirme).
-   MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
+   MTM.platz() nach dem Aufbau des Blatts (nicht bei teile), MTM.neu() nach jedem neuen Blatt, MTM.ergebnis([[typ, d, gut]]) nach einem Test.
    MTM.knoepfe(element, { typ, d, n }, danach) setzt die drei Antworten auch an andere Stellen, MTM.wert(typ, d) liest eine Antwort, MTM.offen(d) die Typen mit „Noch üben“. */
 var MTM = (function () {
 'use strict';
+const BREIT = 290;                                          // Platz für die drei Knöpfe in Pixeln des Blatts
 const ZEIG = 3;                                             // bis zu so vielen Themen ist die Liste aufgeklappt
 const STUFE = ['Basis', 'Standard', 'Experte'];
 function lese(text, gueltig) {
@@ -1464,21 +1465,43 @@ function kasten() {
   neu('p', wo() + '.', 'mk-n');
   neu('button', sicher ? 'Wirklich alles löschen?' : 'Markierungen löschen', 'mk-k').onclick = () => { if (sicher) { liste = []; sichern(); sicher = false; zeig(); if (o.geleert) o.geleert(); } else { sicher = true; kasten(); box.lastChild.focus(); } };
 }
-/* rechts in der Zeile mit „Aufgabe 1“, bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder eine Überschrift zu lang, stehen die Knöpfe stattdessen unter dem Blatt. */
+const kopf = n => [...$('pages').querySelectorAll('.auf')].find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + n);
+/* Hält in jeder Überschrift Platz für die Knöpfe frei, nach render() und vor applyView() aufrufen. Reicht die Zeile nicht, bekommt die Überschrift eine
+   Zeile mehr. Die ist so hoch wie ein Kästchen, deshalb gibt dafür das Rechenfeld mit der meisten Luft auf derselben Seite eine Reihe ab: Reihenfolge und Seiten bleiben gleich (Paul, 29.12.2026) */
+function platz() {
+  if (!o || o.teile) return;
+  const P = $('pages'), an = P.classList.contains('show-lsg'); P.classList.add('show-lsg');      // Lösungen mitmessen
+  o.gruppen().forEach(g => {
+    const a = g.typ && kopf(g.n); if (!a) return;
+    const vor = a.offsetHeight, s = document.createElement('span'); s.className = 'mk-p'; s.style.cssText = 'display:inline-block;width:' + BREIT + 'px;height:1px;vertical-align:middle'; a.append(s);
+    const mehr = a.offsetHeight - vor; if (mehr < 2) return;
+    const ct = a.closest('.ct'), voll = () => ct.lastElementChild.offsetTop + ct.lastElementChild.offsetHeight > ct.clientHeight; if (!voll()) return;
+    const R = [...ct.querySelectorAll('.rw,.g4')].map(r => { const F = [...r.querySelectorAll('.fd')]; return { r, F, luft: Math.min(...F.map(f => f.offsetHeight - Math.max(75, ...[...f.querySelectorAll('.ls')].map(l => l.offsetTop + l.offsetHeight)))) }; })
+      .filter(x => x.F.length && x.luft >= 19).sort((x, y) => y.luft - x.luft);
+    for (const x of R) {
+      const H = x.F.map(f => f.style.height), h = x.r.offsetHeight; x.F.forEach(f => { f.style.height = parseFloat(f.style.height) - 5 + 'mm'; });
+      if (h - x.r.offsetHeight >= 18) return;
+      x.F.forEach((f, k) => { f.style.height = H[k]; });
+    }
+    s.remove();
+  });
+  P.classList.toggle('show-lsg', an);
+}
+/* rechts in der Überschrift „Aufgabe 1“ (platz), bei teile als Fußzeile im Rechenfeld (Paul, 28.12.2026: auf der Unterkante war unklar, zu welcher Aufgabe sie gehören), ohne das Verfahren zu nennen. Ist das Blatt stark verkleinert oder nirgends Platz, stehen die Knöpfe stattdessen unter dem Blatt. */
 function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
   layer.hidden = false;
-  const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
-  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; if (o.teile) return K[i].getBoundingClientRect().width < 262; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
-  layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button');
+  const z = layer.getBoundingClientRect(), E = [...layer.children].filter(e => e.firstChild), K = E.map(e => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : kopf(e.dataset.n)?.querySelector('.mk-p'));
+  const mass = pg.getBoundingClientRect().width / pg.offsetWidth, klein = mass < .7 || E.some((e, i) => !K[i] || (o.teile ? K[i].getBoundingClientRect().width < 262 : e.offsetWidth > BREIT * mass));
+  layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button'); if (klein) return;
   const karo = pg.getBoundingClientRect().width / 42;      // 5 mm auf dem Bildschirm: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
-  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; if (o.teile) { e.style.width = r.width + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo : r.top - z.top + r.height / 2 - 12) + 'px'; });
+  E.forEach((e, i) => { const r = K[i].getBoundingClientRect(), k = o.teile ? r : K[i].parentNode.getBoundingClientRect(); e.style.right = (z.right - k.right) + 'px'; if (o.teile) { e.style.width = r.width + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo : r.top - z.top - 12) + 'px'; });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);
   const ob = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(ort))); ob.observe($('pgwrap')); ob.observe($('pages'));
 }
-return { lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
+return { platz, lese, wo, heute, stand, setze, eintragen, init, knoepfe, wert: (typ, d) => stand(liste, typ, d), offen: d => liste.filter(x => x[1] === d && x[2] === 0).map(x => x[0]), neu: () => { holen(); sicher = false; zeig(); }, ergebnis: E => { holen(); liste = eintragen(liste, E); sichern(); zeig(); } };
 })();
 if (typeof module !== 'undefined') module.exports = MTM;
 /* mathe-tonak · Trigonometrische Funktionen: Bilder für die Hilfe.
@@ -2174,7 +2197,7 @@ function build(){
   render();
   // freien Platz jeder Seite messen, auf die Aufgaben verteilen und neu setzen
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
+  render();MTM.platz();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function headHTML(){
   const has=(...ids)=>sheet.groups.some(g=>g.items.some(t=>ids.includes(t.typ)));

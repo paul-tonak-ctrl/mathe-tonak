@@ -215,7 +215,7 @@ function build(){
   const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse %KLASSE%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
-  render();$('gwHint').hidden=!$('pages').querySelector('.gw');applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
+  render();$('gwHint').hidden=!$('pages').querySelector('.gw');MTM.platz();applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
 }
 function applyView(){
   MTH.unmark($('pages'));
