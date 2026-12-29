@@ -98,6 +98,7 @@ button,input{font:inherit;color:inherit}
 .nurvor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:600px){.bar .nrw{column-gap:8px}.bar .nrw .btn{padding:8px 10px}}@media(max-width:380px){.bar .nrw{column-gap:6px}.bar .nrw .btn{padding:8px;font-size:14px}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
+.pi{margin:0 0 10px;color:var(--mut)}.pi button{min-width:44px;min-height:44px;border:0;background:none;color:light-dark(var(--ak),#a9c9f2);font-size:24px;cursor:pointer;transition:scale .15s}.pi button:focus-visible{outline:3px solid var(--ak)}
 .fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
 /* Reiter oben auf jeder Seite. Sie bleiben beim Scrollen stehen, --rh ist ihre Höhe (die Leiste in eintippen.css steht genau darunter).
@@ -482,8 +483,10 @@ function render(){
   $('bereiche').innerHTML=kl.bereiche.map((b,i)=>`<section class="ber" aria-labelledby="b${i}"><h2 id="b${i}">${esc(b.titel)}</h2><p>${esc(b.text)}</p><ul class="tiles">${b.themen.map(tile).join('')}</ul></section>`).join('');
 }
 
+/* Nur die Ziffern von Pi, ohne Thema: führt zum Pi-Blatt (verstecktes Spiel, siehe shared/spiel.js) */
+const lies=q=>{const p=MTC.parseNr(q);return p&&p.id===null&&p.code==='314159'?{...p,id:1}:p};
 $('fOpen').onsubmit=e=>{e.preventDefault();
-  const p=MTC.parseNr($('iCode').value);
+  const p=lies($('iCode').value);
   if(!p){$('mOpen').textContent='Bitte die Blattnummer eingeben, z. B. 1-482193.';return}
   if(p.id===null){$('mOpen').textContent='Bitte die ganze Nummer mit der Zahl vor dem Strich eingeben, z. B. 1-482193.';return}
   const t=MTC.thema(p.id);
@@ -496,8 +499,8 @@ $('fOpen').onsubmit=e=>{e.preventDefault();
 let lade;
 const verz=()=>lade||(lade=new Promise((ok,nein)=>{const s=document.createElement('script');s.src='suche.js';s.onload=ok;s.onerror=()=>{lade=null;s.remove();nein()};document.head.append(s)}));
 async function suche(){
-  const q=$('iS').value.trim();if(q.length<2){$('sA').innerHTML='';return}
-  const nr=MTC.parseNr(q),bl=nr&&nr.id!==null&&MTC.thema(nr.id);                       // Blattnummer im Suchfeld
+  const q=$('iS').value.trim(),pi=/^(pi|π)$/i.test(q)?'<p><b>Wie geht es weiter?</b> 3, 1, 4, … Die ersten sechs Ziffern sind auch eine Blattnummer.</p>':'';if(q.length<2&&!pi){$('sA').innerHTML='';return}
+  const nr=lies(q),bl=nr&&nr.id!==null&&MTC.thema(nr.id);                       // Blattnummer im Suchfeld
   if(bl&&bl.fertig){$('sA').innerHTML=`<ul><li><a href="${MTC.themaUrl(BASE,bl,MTC.fmtNr(nr.id,nr.code,nr.ver))}">Blatt #${MTC.fmtNr(nr.id,nr.code,nr.ver)} öffnen</a><small>${esc(bl.titel)}</small></li></ul>`;return}
   try{await verz()}catch(e){$('sA').innerHTML='<p>Die Suche lässt sich gerade nicht laden. Wähle unten deine Klasse und dein Thema.</p>';return}
   if($('iS').value.trim()!==q)return;                                   // inzwischen weitergetippt
@@ -507,8 +510,8 @@ async function suche(){
   const th=t=>`<li>${t.fertig?`<a href="${MTC.themaUrl(BASE,t)}">${esc(t.titel)}</a>`:esc(t.titel)}<small>${t.fertig?'Ganzes Thema':'Noch in Arbeit'}</small></li>`;
   const gruppe=g=>`<h3>${KL[g.i].titel}</h3><ul>${g.themen.filter(t=>t.fertig).map(th).join('')}${g.typen.map(typ).join('')}${g.themen.filter(t=>!t.fertig).map(th).join('')}</ul>`;
   const nah=G.filter(g=>g.weit<=Math.max(1,G.length?G[0].weit:0)),fern=G.filter(g=>!nah.includes(g)).sort((a,b)=>a.i-b.i),namen=fern.map(g=>g.k==='11-12'?'11 und 12':g.k);
-  $('sA').innerHTML=!G.length?'<p>Dazu gibt es noch keine Übungsblätter. Versuche ein anderes Wort oder wähle unten dein Thema.</p>':(G[0].weit?`<p>In ${kl.titel} gibt es dazu noch nichts. Das passt in anderen Klassen:</p>`:'')+nah.map(gruppe).join('')+
-    (fern.length?`<details><summary>Auch in Klasse ${namen.join(', ').replace(/, ([^,]*)$/,/und/.test(namen.at(-1))?', $1':' und $1')}</summary>${fern.map(gruppe).join('')}</details>`:'');
+  $('sA').innerHTML=pi+(!G.length?'<p>Dazu gibt es noch keine Übungsblätter. Versuche ein anderes Wort oder wähle unten dein Thema.</p>':(G[0].weit?`<p>In ${kl.titel} gibt es dazu noch nichts. Das passt in anderen Klassen:</p>`:'')+nah.map(gruppe).join('')+
+    (fern.length?`<details><summary>Auch in Klasse ${namen.join(', ').replace(/, ([^,]*)$/,/und/.test(namen.at(-1))?', $1':' und $1')}</summary>${fern.map(gruppe).join('')}</details>`:''));
 }
 $('iS').onfocus=()=>verz().catch(()=>{});$('iS').oninput=suche;
 

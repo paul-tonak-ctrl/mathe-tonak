@@ -8,6 +8,7 @@
 //                                             ->  docs/vorschau/mein-bereich/         (nur lokal: Fassung mit Fotoerkennung, wird als private Claude-Seite hochgeladen)
 //   src/{mein-bereich,animationen,eltern,anleitung,impressum}/ ->  docs/<name>/index.html
 //   src/shared/suche.js + Verzeichnis         ->  docs/suche.js                       (Startseite, lädt erst beim Suchen)
+//   src/shared/spiel.js                       ->  docs/spiel.js                       (verstecktes Spiel, lädt erst beim Finden)
 //   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden, sonst die der vorlage: Animationen, lädt die Seite erst auf Klick nach)
 //   src/vorschau/pruefen/index.html           ->  docs/vorschau/pruefen/              (nur lokal: Prüfbereich, wird als private Claude-Seite hochgeladen)
@@ -55,6 +56,7 @@ page(path.join(src, 'start', 'index.html'), path.join(docs, 'index.html'), '');
     [/<title>.*?<\/title>/, '<title>mathe-tonak · Seite nicht gefunden</title>'], [/<h1>[^]*?<\/p>/, () => fs.readFileSync(path.join(src, 'start', 'nicht-gefunden.html'), 'utf8').trim()],
     ['<a href="./" aria-current="page">', '<a href="./">']]) { const vor = h; h = h.replace(alt, neu); if (h === vor) throw new Error('404.html: ' + alt + ' nicht gefunden'); }
   fs.writeFileSync(path.join(docs, '404.html'), h); }
+fs.copyFileSync(path.join(src, 'shared', 'spiel.js'), path.join(docs, 'spiel.js'));   // verstecktes Spiel, lädt erst, wenn es jemand findet
 fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favicon.svg'));   // Tab-Symbol (Entwurf J, Paul 14.12.2026)
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;

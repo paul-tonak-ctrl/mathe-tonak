@@ -296,6 +296,12 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 ## Skizzen zu Sachaufgaben (alle Themen, Paul 19.12.2026)
 
+## Easter Eggs (Paul, 29.12.2026)
+
+- **Spiel „Punkt P“** (`src/shared/spiel.js` → `docs/spiel.js`, lädt erst beim Finden, geprüft von `test/shared/spiel.js`): „pi“ in die Suche der Startseite tippen, die Ziffern 314159 als Blattnummer öffnen, über dem Blatt dreimal π antippen. P springt in echten Parabeln über Zahlen, die Punktzahl ist der x-Wert.
+- **Lächelnde Parabel:** „Parabel verändern“ (Klasse 9), Selbst probieren, a = ±0,5, d = 0, e = −2 (`gesicht` in `anim.js`).
+- Grenzen: nie im Test, bei „Heute üben“, auf dem Blatt oder im PDF. Nichts wird gespeichert, der Rekord gilt nur, bis die Seite geschlossen wird. In der Anleitung steht nichts davon.
+
 - **Bei jeder neuen oder geänderten Sachaufgabe die Skizze gleich mitdenken.** Immer mit Skizze: Lage, Längen und Höhen in einer Figur (Brückenbogen, Zaun an einer Mauer, Rechteck mit unbekannter Seite, Steigung, Riesenrad, Wasserstand), dazu alle Aufgaben zu Dreiecken, Körpern und zur Lage im Raum. Keine Skizze: Kosten, Tarife, Prozente, reine Anzahlen. Dort helfen Tabelle, Graph oder Zeitstrahl mehr.
 - **Planfigur:** Die Skizze zeigt, was gegeben (grün) und was gesucht (orange, mit „?“) ist, und zwar genau an der Stelle, die in die Rechnung eingesetzt wird. Wörter und Zahlen stimmen mit dem Aufgabentext überein.
 - **Sie verrät nie das Ergebnis.** Würde man die Antwort am Bild sehen (passt oder passt nicht, größer oder kleiner), wird diese Größe nicht maßstabsgetreu gezeichnet, und das steht darunter. Die maßstäbliche Skizze mit den berechneten Werten erscheint erst am Ende der Lösung.

@@ -97,6 +97,7 @@ button,input{font:inherit;color:inherit}
 .nurvor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:600px){.bar .nrw{column-gap:8px}.bar .nrw .btn{padding:8px 10px}}@media(max-width:380px){.bar .nrw{column-gap:6px}.bar .nrw .btn{padding:8px;font-size:14px}}
 /* Stern: Favorit an oder aus, auf der Themenseite und in „Mein Bereich“ */
+.pi{margin:0 0 10px;color:var(--mut)}.pi button{min-width:44px;min-height:44px;border:0;background:none;color:light-dark(var(--ak),#a9c9f2);font-size:24px;cursor:pointer;transition:scale .15s}.pi button:focus-visible{outline:3px solid var(--ak)}
 .fav{margin:0}.fav:empty{display:none}.fav a{color:var(--ak)}.stern{display:inline-flex;align-items:center;gap:6px}.stern svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;flex:none}
 .stern[aria-pressed=true] svg{fill:#e8a800;stroke:light-dark(#8a6100,#e8a800)}
 /* mathe-tonak · Hilfe direkt am Blatt (gehört zu shared/hilfe.js). Alles hier gilt nur am Bildschirm: Die Regeln hängen an
@@ -4107,7 +4108,8 @@ if(!sheet)build();
    „Teilen“ daneben gibt den Link zu genau diesem Blatt weiter: am Handy über das Teilen-Menü des Geräts, sonst über die Zwischenablage.
    3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
    4. ?heute=… zeigt eine Aufgabe der täglichen Runde (shared/heute.js), das Blatt dahinter zählt dann nicht als geöffnet.
-   5. Fußzeile mit Mein Bereich und Für Eltern. */
+   5. Blatt mit den Ziffern 314159: Dreimal π antippen startet das versteckte Spiel (shared/spiel.js).
+   6. Fußzeile mit Mein Bereich und Für Eltern. */
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
    Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
 var MTL = (function () {
@@ -4326,6 +4328,10 @@ teilen.onclick=async()=>{
   wo.innerHTML='<span class="nurvor">Der Link zu diesem Blatt ist kopiert.</span>';teilen.classList.add('ok');clearTimeout(ruhe);ruhe=setTimeout(()=>{teilen.classList.remove('ok');wo.textContent=''},2200)};
 $('neu').after(stern);stern.after(teilen);teilen.after(wo);zeigStern();
 const warte=()=>{clearTimeout(uhr);uhr=setTimeout(()=>document.hidden?warte():merkBlatt(),30000)};
+const pi=document.createElement('p');pi.className='pi';pi.innerHTML='Du hast das Pi-Blatt gefunden. <button type="button" aria-label="Pi">π</button>';$('pgwrap').before(pi);
+let pn=0;const zeigPi=()=>{pi.hidden=!!heute||!/-314159$/.test(NR());pn=0;pi.lastChild.style.scale=1};
+pi.lastChild.onclick=()=>{pi.lastChild.style.scale=1+.25*++pn;if(pn<3)return;zeigPi();
+  MTH.film({title:'Punkt P',anim:async el=>{if(!window.MTSP)await new Promise((ok,nein)=>{const s=document.createElement('script');s.src=BASE+'spiel.js';s.onload=ok;s.onerror=()=>{s.remove();nein()};document.head.append(s)});if(el.isConnected)MTSP.mount(el)}})};
 /* Am Handy gleich zum Blatt, sonst sieht man nur die Einstellungen */
 const auf=()=>{if(!/geöffnet/.test($('mOpen').textContent))return;merkBlatt();if(MTC.schmal())document.querySelector('main .bar').scrollIntoView()};
 auf();$('fOpen').addEventListener('submit',auf);
@@ -4333,7 +4339,7 @@ auf();$('fOpen').addEventListener('submit',auf);
 $('sWeg').addEventListener('click',e=>{const b=e.target.closest('[aria-pressed=true]');if(b)scrollTo(0,0)},true);
 ['dlA','dlL'].forEach(i=>$(i).addEventListener('click',merkBlatt));
 $('pgwrap').addEventListener('click',e=>{if(e.target.closest('button,[data-l]'))merkBlatt()});
-new MutationObserver(()=>{warte();wo.textContent='';zeigStern()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();
+new MutationObserver(()=>{warte();wo.textContent='';zeigStern();zeigPi()}).observe($('nr'),{childList:true,characterData:true,subtree:true});warte();zeigPi();
 addEventListener('pageshow',zeigStern);
 MTKO.start(()=>{if(heute)return;MTM.neu();zeigStern()});
 const f=new URLSearchParams(location.search).get('film'),b=f!==null&&document.querySelectorAll('#ani button:not(.alle)')[+f];

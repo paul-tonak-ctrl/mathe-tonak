@@ -14,6 +14,8 @@ const par = v => x => v.a * (x - v.d) ** 2 + v.e;
 const parTex = v => `${vorz(v.a)}${near(v.d, 0) ? 'x^2' : `(x${pm(-v.d)})^2`}${pm(v.e)}`;
 const oeff = a => `${a > 0 ? 'nach oben' : 'nach unten'} geöffnet${near(Math.abs(a), 1) ? '' : Math.abs(a) < 1 ? ' und breiter als die Normalparabel' : ' und schmaler als die Normalparabel'}`;
 const hoch = a => `$${z(Math.abs(a))}$ ${a > 0 ? 'nach oben' : 'nach unten'}`;
+/* Verstecktes Gesicht bei „Selbst probieren“: Die Parabel lächelt, nach unten geöffnet ist sie traurig (Paul, 29.12.2026) */
+const gesicht = v => near(Math.abs(v.a), .5) && near(v.d, 0) && near(v.e, -2);
 const parabel = {
   worum: 'Die Scheitelpunktform heißt $f(x) = a(x - d)^2 + e$. Hier siehst du, was jede der drei Zahlen mit der Parabel macht. Grau bleibt zum Vergleich die Normalparabel stehen.',
   regler: [{ id: 'a', n: '$a$', list: [-2, -1.5, -1, -.5, .5, 1, 1.5, 2], v: 1 }, { id: 'd', n: '$d$', min: -3, max: 3, step: .5, v: 0 }, { id: 'e', n: '$e$', min: -3, max: 4, step: .5, v: 0 }],
@@ -26,9 +28,10 @@ const parabel = {
       L.push({ x1: v.d, y1: v.e, x2: v.d + 1, y2: v.e, col: C.rot, w: 6 }, { x1: v.d + 1, y1: v.e, x2: v.d + 1, y2: v.e + v.a, col: C.rot, w: 6 });
       M.push({ x: v.d + 1, y: v.e + v.a / 2, t: s(v.a), pos: 'r', col: C.rot });
     }
-    return { spec: { x: { min: -5, max: 5, box: 2 }, y: { min: -4, max: 6, box: 2 }, graphs: g, lines: L }, marken: M, griffe: [{ x: v.d, y: v.e, zieh: (x, y) => ({ d: x, e: y }) }] };
+    return { spec: { x: { min: -5, max: 5, box: 2 }, y: { min: -4, max: 6, box: 2 }, graphs: g, lines: L }, marken: M, griffe: [{ x: v.d, y: v.e, zieh: (x, y) => ({ d: x, e: y }) }],
+      vor: (X, Y) => o && o.modus === 'frei' && gesicht(v) ? [-1, 1].map(x => `<circle cx="${X(x)}" cy="${Y(4)}" r="26" fill="${C.blau}"/><circle cx="${X(x) + 8}" cy="${Y(4) - 8}" r="8" fill="#fff"/>`).join('') : '' };
   },
-  text: v => `Scheitelpunkt $S(${z(v.d)}|${z(v.e)})$, ${oeff(v.a)}.\nVon $S$ aus $1$ nach rechts geht es ${hoch(v.a)}, bei $2$ nach rechts ${hoch(4 * v.a)}.\nZiehe am Punkt $S$ oder benutze die Regler.`,
+  text: v => (!gesicht(v) ? '' : v.a > 0 ? 'Die Parabel lächelt dich an.\n' : 'Die Parabel ist traurig. Welches $a$ muntert sie auf?\n') + `Scheitelpunkt $S(${z(v.d)}|${z(v.e)})$, ${oeff(v.a)}.\nVon $S$ aus $1$ nach rechts geht es ${hoch(v.a)}, bei $2$ nach rechts ${hoch(4 * v.a)}.\nZiehe am Punkt $S$ oder benutze die Regler.`,
   folge: [
     { v: {}, z: '', neu: 'Normalparabel', t: 'Das ist die Normalparabel $f(x) = x^2$.\nIhr tiefster Punkt heißt Scheitelpunkt. Er liegt bei $S(0|0)$.' },
     { v: {}, t: 'Gehe von $S$ aus $1$ nach rechts. Wie weit geht es nach oben bis zur Parabel?', d: 'Genau $1$ nach oben. Das zeigt der orange Strich.' },
