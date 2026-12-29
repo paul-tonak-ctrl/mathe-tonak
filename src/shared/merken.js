@@ -59,7 +59,7 @@ function knoepfe(box, g, danach) {
 }
 function zeig() {
   const G = o.gruppen(), unten = $('mkBlatt');
-  layer.replaceChildren(...G.map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (o.teile) { e.className = 'mk-f'; e.append(Object.assign(document.createElement('span'), { textContent: g.n.slice(-1) + ')' })); } if (g.typ) knoepfe(e, g); return e; }));
+  layer.replaceChildren(...G.map(g => { const e = document.createElement('div'); e.dataset.n = g.n; if (o.teile) e.className = 'mk-f'; if (g.typ) knoepfe(e, g); return e; }));
   unten.innerHTML = '<h2>Wie lief es?</h2><div class="mk-z"></div>';
   const E = G.filter((g, i) => g.typ && G.findIndex(x => x.typ === g.typ) === i);      // Blatt mit nur einem Aufgabentyp: eine Zeile reicht
   unten.lastChild.append(...E.map(g => { const e = document.createElement('div'), t = document.createElement('span'); t.textContent = (o.teile || E.length < G.length || !g.n ? '' : g.n + '. ') + g.titel; e.append(t); knoepfe(e, g); return e; }));
@@ -98,9 +98,10 @@ function ort() {
   const pg = $('pages').querySelector('.pg'); if (!pg || !pg.offsetWidth) return;
   layer.hidden = false;
   const z = layer.getBoundingClientRect(), A = [...$('pages').querySelectorAll('.auf')], K = [...layer.children].map((e, i) => o.teile ? $('pages').querySelector(`.tk[data-l="${e.dataset.n}"] .fd`) : A.find(a => a.querySelector('b')?.textContent === 'Aufgabe ' + e.dataset.n) || A[i]), text = document.createRange();
-  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; if (o.teile) return K[i].getBoundingClientRect().width < 256; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
+  const klein = pg.getBoundingClientRect().width / pg.offsetWidth < .7 || [...layer.children].some((e, i) => { if (!e.firstChild) return false; if (o.teile) return K[i].getBoundingClientRect().width < 262; text.selectNodeContents(K[i]); return K[i].getBoundingClientRect().right - text.getBoundingClientRect().right < e.offsetWidth + 10; });
   layer.hidden = klein; $('mkBlatt').hidden = !klein || !$('mkBlatt').querySelector('.mk-z button');
-  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; if (o.teile) e.style.width = r.width + 'px'; e.style.top = (o.teile ? r.bottom - z.top - 28 : r.top - z.top + r.height / 2 - 13) + 'px'; });
+  const karo = pg.getBoundingClientRect().width / 42;      // 5 mm auf dem Bildschirm: Die Fußzeile verdeckt genau zwei Reihen, so endet das Karo auf einer Linie (Paul, 29.12.2026)
+  [...layer.children].forEach((e, i) => { const r = K[i].getBoundingClientRect(); e.style.right = (z.right - r.right) + 'px'; if (o.teile) { e.style.width = r.width + 'px'; e.style.height = 2 * karo + 'px'; } e.style.top = (o.teile ? r.bottom - z.top - 2 * karo : r.top - z.top + r.height / 2 - 13) + 'px'; });
 }
 function init(opt) {
   o = opt; layer = document.createElement('div'); layer.className = 'mk'; $('pgwrap').append(layer);

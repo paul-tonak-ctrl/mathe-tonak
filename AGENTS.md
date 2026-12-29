@@ -255,7 +255,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 ## Dieselbe Leiste in jedem Thema (Paul, 25.12.2026)
 
 - Jedes fertige Thema hat oben **Üben, Verstehen, Testen, Meine Übersicht**, auch wenn ein Teil noch fehlt. Der steht dann als „in Arbeit“ da. Neue Themen von Anfang an mit `shared/leiste.js` bauen, `test/shared/bereiche.js` prüft das.
-- Ankreuzen („Kann ich“, „Noch üben“, „Hatten wir noch nicht“) geht überall, am Blatt und in der Übersicht. Alles erscheint in „Mein Bereich“. Bei Gleichungen lösen mischt eine Aufgabe mehrere Verfahren, dort stehen die Knöpfe als Fußzeile im Rechenfeld jeder Teilaufgabe, mit a) oder b) davor und ohne das Verfahren zu nennen (`teile` in `merken.js`, Paul, 28.12.2026). Nur bei wenig Platz stehen sie unter dem Blatt.
+- Ankreuzen („Kann ich“, „Noch üben“, „Hatten wir noch nicht“) geht überall, am Blatt und in der Übersicht. Alles erscheint in „Mein Bereich“. Bei Gleichungen lösen mischt eine Aufgabe mehrere Verfahren, dort stehen die Knöpfe als Fußzeile im Rechenfeld jeder Teilaufgabe, genau zwei Kästchen hoch, damit das Karo auf einer Linie endet (Paul, 29.12.2026), und ohne das Verfahren zu nennen (`teile` in `merken.js`, Paul, 28.12.2026). Nur bei wenig Platz stehen sie unter dem Blatt.
 - Eigene Seiten für Verstehen und Testen haben #1, #8 und #9. Bei den anderen zeigt Verstehen Vorgehen, Achtung, Animation und ein Beispiel in Schritten, Testen fehlt noch.
 - Welche Aufgaben in der Übersicht stehen (`uebersicht` in `LEI`), ist bei #3, #4, #7, #10 und #11 ein Entwurf, Paul prüft noch.
 

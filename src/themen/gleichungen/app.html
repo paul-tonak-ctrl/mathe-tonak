@@ -294,7 +294,7 @@ function fill(){
   });
 }
 /* Platz für die Fußzeile „Kann ich“ (merken.js): sehr volle Lösungen etwas kleiner setzen. Die Aufteilung des Blatts bleibt, sonst passten gedruckte Blätter nicht mehr zu ihrer Nummer */
-const FUSS=32;
+const FUSS=39;   // zwei Kästchen
 function luft(){
   const P=$('pages'),an=P.classList.contains('show-lsg');P.classList.add('show-lsg');
   P.querySelectorAll('.tk[data-l] .fd>.ls').forEach(l=>{const voll=()=>l.offsetTop+l.lastElementChild.offsetTop+l.lastElementChild.offsetHeight>l.parentNode.clientHeight-FUSS;
