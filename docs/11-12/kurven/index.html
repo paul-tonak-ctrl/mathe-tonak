@@ -950,7 +950,8 @@ function draw(spec) {
     o = o || {};
     const fs = o.fs || FS, w = tw(s, fs), l = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
     ext(l, l + w, y - .72 * fs, y + .22 * fs);
-    const body = esc(s).replace(/π/g, `<tspan font-family='${MATH}' font-style="italic">π</tspan>`).replace(/°/g, '<tspan dx="-3">°</tspan>');
+    if (spec.klar) s = s.replace(/[₁₂]$/, z => '\u0001' + (z === '₁' ? 1 : 2));
+    const body = esc(s).replace(/\u0001(\d)/, `<tspan font-family='${MAIN}' font-style="normal" font-size="${Math.round(fs * .68)}" dy="7">$1</tspan>`).replace(/π/g, `<tspan font-family='${MATH}' font-style="italic">π</tspan>`).replace(/°/g, '<tspan dx="-3">°</tspan>');
     return `<text x="${r1(x)}" y="${r1(y)}"${anchor ? ` text-anchor="${anchor}"` : ''}${fs !== FS ? ` font-size="${fs}"` : ''}${o.it ? ` font-family='${MATH}' font-style="italic"` : ''}${o.col ? ` fill="${o.col}"` : ''}>${body}</text>`;
   }
   const fw = l => Math.max(tw(l.n, FF), tw(l.d, FF)) + 6;                                     // Breite des Bruchs

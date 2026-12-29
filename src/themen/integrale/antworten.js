@@ -26,8 +26,8 @@ const TYP={
   D01:papier('Begründung'),D04:papier('Zeichnung'),
   D02:{felder:integral},
   D03:{max:1,felder:t=>[funktion('J(x) = ',pf(liste(t.e.J)),pot(liste(t.e.J)),'die Integralfunktion')]},
-  D07:{q:t=>kurz(t,' Begründe.'),felder:t=>t.e.h!==undefined?[zahl('Hochpunkt bei x = ',t.e.h,'','der Hochpunkt'),zahl('Tiefpunkt bei x = ',t.e.t,'','der Tiefpunkt'),zahl('Wendepunkt bei x = ',t.e.w,'','der Wendepunkt'),wahl('Graph von F: ',['A','B'],t.e.N,'der Graph')]:
-    t.e.nF?[wahl('F ist ',['g','h'],t.e.nF,'die Stammfunktion'),...punkt('H',...t.e.H),...punkt('T',...t.e.T)]:[wahl('Stammfunktion von f: ',['G','H'],t.e.N,'die Stammfunktion')]},
+  D07:{q:t=>kurz(t,' Begründe.'),felder:t=>t.e.h!==undefined?[zahl('Hochpunkt bei x = ',t.e.h,'','der Hochpunkt'),zahl('Tiefpunkt bei x = ',t.e.t,'','der Tiefpunkt'),zahl('Wendepunkt bei x = ',t.e.w,'','der Wendepunkt'),wahl('Stammfunktion von f: ',['F₁','F₂'],t.e.N==='F_1'?'F₁':'F₂','die Stammfunktion')]:
+    t.e.nF?[wahl('F ist ',['g','h'],t.e.nF,'die Stammfunktion'),...punkt('H',...t.e.H),...punkt('T',...t.e.T)]:[wahl('Stammfunktion von f: ',['F₁','F₂'],t.e.N==='F_1'?'F₁':'F₂','die Stammfunktion')]},
   E01:{felder:flaeche},E02:{felder:flaeche},E03:{felder:flaeche},F01:{felder:flaeche},F02:{felder:flaeche},F03:{felder:flaeche},F05:{felder:flaeche},
   E08:{q:t=>t.e.t?kurz(t,/ Zeige, dass .*?berechne den Flächeninhalt\./,/, und erkläre.*?(?=\n)/,/ und erkläre, warum es kein Flächeninhalt ist/).replace(' Berechne auch',' Berechne den Flächeninhalt und').replace('das Integral von $0$ bis','das Integral von $0$ bis'):t.q,
     felder:t=>t.e.t?[exakt('Flächeninhalt: ',t.e.A,' FE','der Flächeninhalt',tex(t.e.t)),...integral(t)]:flaeche(t)},

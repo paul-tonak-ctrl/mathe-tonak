@@ -382,18 +382,18 @@ BAU.D04=(R,d,i)=>{
 /* ---- D07 · Graphen von f und F zuordnen ---- */
 BAU.D07=(R,d,i)=>{
   if(!d){
-    const s=nz(R,2),v=R.sign(),m=v*R.pick([1,1,.5]),c=nz(R,2),erst=R.int(0,1),F=x=>m/2*(x-s)**2+c,H=x=>-m/2*(x-s)**2+c,N=erst?'G':'H',M=erst?'H':'G',xs=[s-3,s+3];
-    return {q:'Das erste Bild zeigt den Graphen von $f$, das zweite die Graphen von $G$ und $H$. Welche der beiden Funktionen ist eine Stammfunktion von $f$? Begründe.',
+    const s=nz(R,2),v=R.sign(),m=v*R.pick([1,1,.5]),c=nz(R,2),erst=R.int(0,1),F=x=>m/2*(x-s)**2+c,H=x=>-m/2*(x-s)**2+c,N=erst?'F_1':'F_2',M=erst?'F_2':'F_1',xs=[s-3,s+3];
+    return {q:'Das erste Bild zeigt den Graphen von $f$, das zweite die Graphen von $F_1$ und $F_2$. Welche der beiden Funktionen ist eine Stammfunktion von $f$? Begründe.',
       sol:["Eine Stammfunktion $F$ hat die Ableitung $F'(x)=f(x)$.",`Für ${S('x<'+s)} ist $f(x)$ ${v>0?'negativ':'positiv'}. Dort ${v>0?'fällt':'steigt'} $F$.`,`Für ${S('x>'+s)} ist $f(x)$ ${v>0?'positiv':'negativ'}. Dort ${v>0?'steigt':'fällt'} $F$.`,`Bei ${S('x='+s)} hat $F$ also einen ${v>0?'Tiefpunkt':'Hochpunkt'}.`,`$${N}$ ist eine Stammfunktion von $f$. Bei $${M}$ ist es genau umgekehrt.`],e:{N},
-      blatt:[{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:erst?F:H,name:'G'},{f:erst?H:F,name:'H',dash:1}],klein:1}],
-      graph:{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f',col:1},{f:F,name:N}],p:[[s,c]],text:`Wo $f$ unter der x-Achse liegt, fällt $${N}$. Wo $f$ darüber liegt, steigt $${N}$.`}};
+      blatt:[{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:erst?F:H,name:'F₁'},{f:erst?H:F,name:'F₂',dash:1}],klein:1}],
+      graph:{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f',col:1},{f:F,name:N==='F_1'?'F₁':'F₂'}],p:[[s,c]],text:`Wo $f$ unter der x-Achse liegt, fällt $${N}$. Wo $f$ darüber liegt, steigt $${N}$.`}};
   }
   const v=R.sign(),p=R.int(-2,0),q=p+(d===1?R.pick([2,4]):2),mi=(p+q)/2;
   if(d===1){
-    const a=v*(q-p===4?.5:1.5),f=x=>a*(x-p)*(x-q),F0=x=>a*(x**3/3-(p+q)*x*x/2+p*q*x),c=-F0(mi),F=x=>F0(x)+c,B=x=>a*(x-mi)**2-Math.sign(a)*2,A=R.int(0,1),N=A?'A':'B',M=A?'B':'A',xs=[p-1.5,q+1.5],[h,t]=v>0?[p,q]:[q,p];
-    return {q:'Das erste Bild zeigt den Graphen von $f$. An welchen Stellen hat eine Stammfunktion $F$ einen Hochpunkt, einen Tiefpunkt und einen Wendepunkt? Welcher der beiden Graphen A und B im zweiten Bild gehört zu $F$? Begründe.',
-      sol:["Es gilt $F'(x)=f(x)$.",`Bei ${S('x='+h)} wechselt $f$ von plus zu minus. Dort hat $F$ einen Hochpunkt.`,`Bei ${S('x='+t)} wechselt $f$ von minus zu plus. Dort hat $F$ einen Tiefpunkt.`,`Bei ${S('x='+mi)} hat $f$ einen ${v>0?'Tiefpunkt':'Hochpunkt'}. Dort hat $F$ einen Wendepunkt.`,`Diese Stellen passen zu Graph ${N}.`,`Graph ${M} hat bei ${S('x='+mi)} eine waagerechte Tangente. Dort ist $f$ aber nicht null.`],e:{h,t,w:mi,N},
-      blatt:[{xs,fest:[-4,4],gr:[{f,name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:A?F:B,name:'A'},{f:A?B:F,name:'B',dash:1}],klein:1}],
+    const a=v*(q-p===4?.5:1.5),f=x=>a*(x-p)*(x-q),F0=x=>a*(x**3/3-(p+q)*x*x/2+p*q*x),c=-F0(mi),F=x=>F0(x)+c,B=x=>a*(x-mi)**2-Math.sign(a)*2,A=R.int(0,1),N=A?'F_1':'F_2',M=A?'F_2':'F_1',xs=[p-1.5,q+1.5],[h,t]=v>0?[p,q]:[q,p];
+    return {q:'Das erste Bild zeigt den Graphen von $f$, das zweite die Graphen von $F_1$ und $F_2$. An welchen Stellen hat eine Stammfunktion $F$ von $f$ einen Hochpunkt, einen Tiefpunkt und einen Wendepunkt? Welche der beiden Funktionen $F_1$ und $F_2$ ist eine Stammfunktion von $f$? Begründe.',
+      sol:["Es gilt $F'(x)=f(x)$.",`Bei ${S('x='+h)} wechselt $f$ von plus zu minus. Dort hat $F$ einen Hochpunkt.`,`Bei ${S('x='+t)} wechselt $f$ von minus zu plus. Dort hat $F$ einen Tiefpunkt.`,`Bei ${S('x='+mi)} hat $f$ einen ${v>0?'Tiefpunkt':'Hochpunkt'}. Dort hat $F$ einen Wendepunkt.`,`Diese Stellen passen zu $${N}$. Also ist $${N}$ eine Stammfunktion von $f$.`,`Der Graph von $${M}$ hat bei ${S('x='+mi)} eine waagerechte Tangente. Dort ist $f$ aber nicht null.`],e:{h,t,w:mi,N},
+      blatt:[{xs,fest:[-4,4],gr:[{f,name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:A?F:B,name:'F₁'},{f:A?B:F,name:'F₂',dash:1}],klein:1}],
       graph:{xs,fest:[-4,4],gr:[{f,name:'f',col:1},{f:F,name:'F'}],lin:[p,q].map(x=>({x1:x,y1:-4,x2:x,y2:4,dash:1})),text:'An den Nullstellen von $f$ hat $F$ den Hochpunkt und den Tiefpunkt.'}};
   }
   const y=R.pick([1,3,4,-1,0].filter(y=>1)),f=x=>3*v*(x-p)*(x-q),F0=x=>v*(x**3-3*(p+q)/2*x*x+3*p*q*x),F=x=>F0(x)-F0(p)+y,y2=y-4*v,G=R.int(0,1),nF=G?'g':'h',nf=G?'h':'g',c=y+R.pick([-3,-2,-1,1,2,3]),ym=y-2*v;

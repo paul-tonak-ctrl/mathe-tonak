@@ -950,7 +950,8 @@ function draw(spec) {
     o = o || {};
     const fs = o.fs || FS, w = tw(s, fs), l = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
     ext(l, l + w, y - .72 * fs, y + .22 * fs);
-    const body = esc(s).replace(/π/g, `<tspan font-family='${MATH}' font-style="italic">π</tspan>`).replace(/°/g, '<tspan dx="-3">°</tspan>');
+    if (spec.klar) s = s.replace(/[₁₂]$/, z => '\u0001' + (z === '₁' ? 1 : 2));
+    const body = esc(s).replace(/\u0001(\d)/, `<tspan font-family='${MAIN}' font-style="normal" font-size="${Math.round(fs * .68)}" dy="7">$1</tspan>`).replace(/π/g, `<tspan font-family='${MATH}' font-style="italic">π</tspan>`).replace(/°/g, '<tspan dx="-3">°</tspan>');
     return `<text x="${r1(x)}" y="${r1(y)}"${anchor ? ` text-anchor="${anchor}"` : ''}${fs !== FS ? ` font-size="${fs}"` : ''}${o.it ? ` font-family='${MATH}' font-style="italic"` : ''}${o.col ? ` fill="${o.col}"` : ''}>${body}</text>`;
   }
   const fw = l => Math.max(tw(l.n, FF), tw(l.d, FF)) + 6;                                     // Breite des Bruchs
@@ -3736,18 +3737,18 @@ BAU.D04=(R,d,i)=>{
 /* ---- D07 · Graphen von f und F zuordnen ---- */
 BAU.D07=(R,d,i)=>{
   if(!d){
-    const s=nz(R,2),v=R.sign(),m=v*R.pick([1,1,.5]),c=nz(R,2),erst=R.int(0,1),F=x=>m/2*(x-s)**2+c,H=x=>-m/2*(x-s)**2+c,N=erst?'G':'H',M=erst?'H':'G',xs=[s-3,s+3];
-    return {q:'Das erste Bild zeigt den Graphen von $f$, das zweite die Graphen von $G$ und $H$. Welche der beiden Funktionen ist eine Stammfunktion von $f$? Begründe.',
+    const s=nz(R,2),v=R.sign(),m=v*R.pick([1,1,.5]),c=nz(R,2),erst=R.int(0,1),F=x=>m/2*(x-s)**2+c,H=x=>-m/2*(x-s)**2+c,N=erst?'F_1':'F_2',M=erst?'F_2':'F_1',xs=[s-3,s+3];
+    return {q:'Das erste Bild zeigt den Graphen von $f$, das zweite die Graphen von $F_1$ und $F_2$. Welche der beiden Funktionen ist eine Stammfunktion von $f$? Begründe.',
       sol:["Eine Stammfunktion $F$ hat die Ableitung $F'(x)=f(x)$.",`Für ${S('x<'+s)} ist $f(x)$ ${v>0?'negativ':'positiv'}. Dort ${v>0?'fällt':'steigt'} $F$.`,`Für ${S('x>'+s)} ist $f(x)$ ${v>0?'positiv':'negativ'}. Dort ${v>0?'steigt':'fällt'} $F$.`,`Bei ${S('x='+s)} hat $F$ also einen ${v>0?'Tiefpunkt':'Hochpunkt'}.`,`$${N}$ ist eine Stammfunktion von $f$. Bei $${M}$ ist es genau umgekehrt.`],e:{N},
-      blatt:[{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:erst?F:H,name:'G'},{f:erst?H:F,name:'H',dash:1}],klein:1}],
-      graph:{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f',col:1},{f:F,name:N}],p:[[s,c]],text:`Wo $f$ unter der x-Achse liegt, fällt $${N}$. Wo $f$ darüber liegt, steigt $${N}$.`}};
+      blatt:[{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:erst?F:H,name:'F₁'},{f:erst?H:F,name:'F₂',dash:1}],klein:1}],
+      graph:{xs,fest:[-4,4],gr:[{f:x=>m*(x-s),name:'f',col:1},{f:F,name:N==='F_1'?'F₁':'F₂'}],p:[[s,c]],text:`Wo $f$ unter der x-Achse liegt, fällt $${N}$. Wo $f$ darüber liegt, steigt $${N}$.`}};
   }
   const v=R.sign(),p=R.int(-2,0),q=p+(d===1?R.pick([2,4]):2),mi=(p+q)/2;
   if(d===1){
-    const a=v*(q-p===4?.5:1.5),f=x=>a*(x-p)*(x-q),F0=x=>a*(x**3/3-(p+q)*x*x/2+p*q*x),c=-F0(mi),F=x=>F0(x)+c,B=x=>a*(x-mi)**2-Math.sign(a)*2,A=R.int(0,1),N=A?'A':'B',M=A?'B':'A',xs=[p-1.5,q+1.5],[h,t]=v>0?[p,q]:[q,p];
-    return {q:'Das erste Bild zeigt den Graphen von $f$. An welchen Stellen hat eine Stammfunktion $F$ einen Hochpunkt, einen Tiefpunkt und einen Wendepunkt? Welcher der beiden Graphen A und B im zweiten Bild gehört zu $F$? Begründe.',
-      sol:["Es gilt $F'(x)=f(x)$.",`Bei ${S('x='+h)} wechselt $f$ von plus zu minus. Dort hat $F$ einen Hochpunkt.`,`Bei ${S('x='+t)} wechselt $f$ von minus zu plus. Dort hat $F$ einen Tiefpunkt.`,`Bei ${S('x='+mi)} hat $f$ einen ${v>0?'Tiefpunkt':'Hochpunkt'}. Dort hat $F$ einen Wendepunkt.`,`Diese Stellen passen zu Graph ${N}.`,`Graph ${M} hat bei ${S('x='+mi)} eine waagerechte Tangente. Dort ist $f$ aber nicht null.`],e:{h,t,w:mi,N},
-      blatt:[{xs,fest:[-4,4],gr:[{f,name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:A?F:B,name:'A'},{f:A?B:F,name:'B',dash:1}],klein:1}],
+    const a=v*(q-p===4?.5:1.5),f=x=>a*(x-p)*(x-q),F0=x=>a*(x**3/3-(p+q)*x*x/2+p*q*x),c=-F0(mi),F=x=>F0(x)+c,B=x=>a*(x-mi)**2-Math.sign(a)*2,A=R.int(0,1),N=A?'F_1':'F_2',M=A?'F_2':'F_1',xs=[p-1.5,q+1.5],[h,t]=v>0?[p,q]:[q,p];
+    return {q:'Das erste Bild zeigt den Graphen von $f$, das zweite die Graphen von $F_1$ und $F_2$. An welchen Stellen hat eine Stammfunktion $F$ von $f$ einen Hochpunkt, einen Tiefpunkt und einen Wendepunkt? Welche der beiden Funktionen $F_1$ und $F_2$ ist eine Stammfunktion von $f$? Begründe.',
+      sol:["Es gilt $F'(x)=f(x)$.",`Bei ${S('x='+h)} wechselt $f$ von plus zu minus. Dort hat $F$ einen Hochpunkt.`,`Bei ${S('x='+t)} wechselt $f$ von minus zu plus. Dort hat $F$ einen Tiefpunkt.`,`Bei ${S('x='+mi)} hat $f$ einen ${v>0?'Tiefpunkt':'Hochpunkt'}. Dort hat $F$ einen Wendepunkt.`,`Diese Stellen passen zu $${N}$. Also ist $${N}$ eine Stammfunktion von $f$.`,`Der Graph von $${M}$ hat bei ${S('x='+mi)} eine waagerechte Tangente. Dort ist $f$ aber nicht null.`],e:{h,t,w:mi,N},
+      blatt:[{xs,fest:[-4,4],gr:[{f,name:'f'}],klein:1},{xs,fest:[-4,4],gr:[{f:A?F:B,name:'F₁'},{f:A?B:F,name:'F₂',dash:1}],klein:1}],
       graph:{xs,fest:[-4,4],gr:[{f,name:'f',col:1},{f:F,name:'F'}],lin:[p,q].map(x=>({x1:x,y1:-4,x2:x,y2:4,dash:1})),text:'An den Nullstellen von $f$ hat $F$ den Hochpunkt und den Tiefpunkt.'}};
   }
   const y=R.pick([1,3,4,-1,0].filter(y=>1)),f=x=>3*v*(x-p)*(x-q),F0=x=>v*(x**3-3*(p+q)/2*x*x+3*p*q*x),F=x=>F0(x)-F0(p)+y,y2=y-4*v,G=R.int(0,1),nF=G?'g':'h',nf=G?'h':'g',c=y+R.pick([-3,-2,-1,1,2,3]),ym=y-2*v;
@@ -4073,8 +4074,8 @@ const TYP={
   D01:papier('Begründung'),D04:papier('Zeichnung'),
   D02:{felder:integral},
   D03:{max:1,felder:t=>[funktion('J(x) = ',pf(liste(t.e.J)),pot(liste(t.e.J)),'die Integralfunktion')]},
-  D07:{q:t=>kurz(t,' Begründe.'),felder:t=>t.e.h!==undefined?[zahl('Hochpunkt bei x = ',t.e.h,'','der Hochpunkt'),zahl('Tiefpunkt bei x = ',t.e.t,'','der Tiefpunkt'),zahl('Wendepunkt bei x = ',t.e.w,'','der Wendepunkt'),wahl('Graph von F: ',['A','B'],t.e.N,'der Graph')]:
-    t.e.nF?[wahl('F ist ',['g','h'],t.e.nF,'die Stammfunktion'),...punkt('H',...t.e.H),...punkt('T',...t.e.T)]:[wahl('Stammfunktion von f: ',['G','H'],t.e.N,'die Stammfunktion')]},
+  D07:{q:t=>kurz(t,' Begründe.'),felder:t=>t.e.h!==undefined?[zahl('Hochpunkt bei x = ',t.e.h,'','der Hochpunkt'),zahl('Tiefpunkt bei x = ',t.e.t,'','der Tiefpunkt'),zahl('Wendepunkt bei x = ',t.e.w,'','der Wendepunkt'),wahl('Stammfunktion von f: ',['F₁','F₂'],t.e.N==='F_1'?'F₁':'F₂','die Stammfunktion')]:
+    t.e.nF?[wahl('F ist ',['g','h'],t.e.nF,'die Stammfunktion'),...punkt('H',...t.e.H),...punkt('T',...t.e.T)]:[wahl('Stammfunktion von f: ',['F₁','F₂'],t.e.N==='F_1'?'F₁':'F₂','die Stammfunktion')]},
   E01:{felder:flaeche},E02:{felder:flaeche},E03:{felder:flaeche},F01:{felder:flaeche},F02:{felder:flaeche},F03:{felder:flaeche},F05:{felder:flaeche},
   E08:{q:t=>t.e.t?kurz(t,/ Zeige, dass .*?berechne den Flächeninhalt\./,/, und erkläre.*?(?=\n)/,/ und erkläre, warum es kein Flächeninhalt ist/).replace(' Berechne auch',' Berechne den Flächeninhalt und').replace('das Integral von $0$ bis','das Integral von $0$ bis'):t.q,
     felder:t=>t.e.t?[exakt('Flächeninhalt: ',t.e.A,' FE','der Flächeninhalt',tex(t.e.t)),...integral(t)]:flaeche(t)},
@@ -4312,7 +4313,7 @@ function zeichne(g){
       const weit=(X,Y)=>Math.hypot((X-x)/sx*box,(Y-y)/sy*by);let w=Math.min(y<0?-y/sy*by-.7:y/sy*by,x<0?-x/sx*box-.9:x/sx*box+.3,...orte.map(q=>weit(...q)),...(g.p||[]).map(q=>weit(q[0],q[1])));
       for(const k of g.gr)for(let i=-6;i<=6;i++){const X=x+i*.15*sx;if(X<(k.from??x0)||X>(k.to??x1))continue;const e=weit(X,k.f(X)-(o>0?0:.25*sy));w=Math.min(w,e)}
       if(w>best[0]+.02)best=[w,x,y]}
-    if(best[0]<0)best=[0,x1-.5,(y0+y1)/2];orte.push(best.slice(1));texts.push({x:best[1],y:best[2],t:h.name,anchor:'middle',it:/^[a-zA-Z]′?$/.test(h.name),col:h.col?BLAU:undefined})});
+    if(best[0]<0)best=[0,x1-.5,(y0+y1)/2];orte.push(best.slice(1));texts.push({x:best[1],y:best[2],t:h.name,anchor:'middle',it:/^[a-zA-Z][′₁₂]?$/.test(h.name),col:h.col?BLAU:undefined})});
   const ganz=new Set((g.p||[]).map(p=>p.join()));
   return {klar:true,...(g.klein?{breite:16}:{}),x:{min:x0,max:x1,step:sx,box,name:g.nx?.replace(/ in .*/,'')||'x'},y:{min:y0,max:y1,step:sy,box:by,name:g.ny||'y'},...(g.sk?{skala:false}:{}),
     flaechen:(g.fl||[]).flatMap(flaeche),graphs:g.gr.map(h=>({f:h.f,from:h.from,to:h.to,w:h.w,dash:h.dash,...(h.col?{col:BLAU}:{})})),lines:g.lin||[],

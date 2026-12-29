@@ -26,7 +26,7 @@ function zeichne(g){
       const weit=(X,Y)=>Math.hypot((X-x)/sx*box,(Y-y)/sy*by);let w=Math.min(y<0?-y/sy*by-.7:y/sy*by,x<0?-x/sx*box-.9:x/sx*box+.3,...orte.map(q=>weit(...q)),...(g.p||[]).map(q=>weit(q[0],q[1])));
       for(const k of g.gr)for(let i=-6;i<=6;i++){const X=x+i*.15*sx;if(X<(k.from??x0)||X>(k.to??x1))continue;const e=weit(X,k.f(X)-(o>0?0:.25*sy));w=Math.min(w,e)}
       if(w>best[0]+.02)best=[w,x,y]}
-    if(best[0]<0)best=[0,x1-.5,(y0+y1)/2];orte.push(best.slice(1));texts.push({x:best[1],y:best[2],t:h.name,anchor:'middle',it:/^[a-zA-Z]′?$/.test(h.name),col:h.col?BLAU:undefined})});
+    if(best[0]<0)best=[0,x1-.5,(y0+y1)/2];orte.push(best.slice(1));texts.push({x:best[1],y:best[2],t:h.name,anchor:'middle',it:/^[a-zA-Z][′₁₂]?$/.test(h.name),col:h.col?BLAU:undefined})});
   const ganz=new Set((g.p||[]).map(p=>p.join()));
   return {klar:true,...(g.klein?{breite:16}:{}),x:{min:x0,max:x1,step:sx,box,name:g.nx?.replace(/ in .*/,'')||'x'},y:{min:y0,max:y1,step:sy,box:by,name:g.ny||'y'},...(g.sk?{skala:false}:{}),
     flaechen:(g.fl||[]).flatMap(flaeche),graphs:g.gr.map(h=>({f:h.f,from:h.from,to:h.to,w:h.w,dash:h.dash,...(h.col?{col:BLAU}:{})})),lines:g.lin||[],
