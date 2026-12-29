@@ -1,6 +1,6 @@
 # Umzug zu Hetzner
 
-Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen vom Zweig `online`, noch ohne Integralrechnung. Schritte 1 bis 3 und 5 sind erledigt, `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Paul probiert die Anmeldung aus, dann Zweig `umzug-hetzner` in `main` holen und Schritt 6.
+Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen vom Zweig `online`, noch ohne Integralrechnung. Der Umzug ist abgeschlossen: Domain bestätigt, Anmeldung von Paul ausprobiert, alte Adresse zeigt die Umzugsseite. `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Repository privat stellen; beim nächsten Hochladen verschwindet der überholte Absatz zu GitHub auf der Datenschutzseite.
 
 ## Reihenfolge (nicht vertauschen)
 
