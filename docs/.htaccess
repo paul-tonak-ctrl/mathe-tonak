@@ -16,3 +16,8 @@ Header set Cache-Control "no-cache"
 Header set Cache-Control "public, max-age=31536000"
 </FilesMatch>
 </IfModule>
+
+# Text gepackt übertragen, das macht die Seiten am Handy deutlich schneller
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript image/svg+xml
+</IfModule>
