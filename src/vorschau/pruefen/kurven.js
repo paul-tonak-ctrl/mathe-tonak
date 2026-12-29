@@ -2,9 +2,10 @@
 THEMEN_PRUEFEN.push((function(){
 /*@include themen/kurven/gen.js*/
 let st={d:0};
-/*@auszug themen/kurven/app.html | const K=(t) | const DIFF=*/
-/*@auszug themen/kurven/app.html | // erst am Zeilenumbruch trennen | /* Haben a)*/
-/*@auszug themen/kurven/app.html | const solHTML= | // Blatt aufteilen*/
+/*@auszug shared/thema.html | const K=(t) | const DIFF=*/
+/*@auszug shared/thema.html | // erst am Zeilenumbruch trennen | /* Haben a)*/
+/*@auszug shared/thema.html | const solHTML= | themen/%SLUG%/bilder.js*/
+/*@include themen/kurven/bilder.js*/
 /*@include themen/kurven/kasten.js*/
 /*@include shared/kasten.js*/
 return {

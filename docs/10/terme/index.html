@@ -2484,7 +2484,7 @@ const LEI={key:'mathe-tonak-te',typen:TT.TYPES.map(t=>({id:t.id,name:t.name,bloc
   blatt:id=>{st.ty=TT.TIDX[id]+1;st.fmt=0;st.seed=Math.floor(Math.random()*MT.VAR)},
   gruppen:()=>sheet.tasks.map(g=>({typ:g.fehler?null:g.type,n:g.l}))};
 /* mathe-tonak · Leiste Üben, Verstehen, Testen, Meine Übersicht und Merkliste für Themen ohne eigene wege.js.
-   „Verstehen“ entsteht aus dem, was die Hilfe schon weiß (helpView): Vorgehen, typischer Fehler, Beispiel in Schritten, Animation. „Testen“ ist noch in Arbeit.
+   „Verstehen“ entsteht aus dem, was die Hilfe schon weiß (helpView): Vorgehen, typischer Fehler, Beispiel in Schritten, Animation. „Testen“ gibt es, sobald das Thema antworten.js hat (shared/antworten.js), sonst steht dort „in Arbeit“.
    Die Seite bindet leiste-oben.html, leiste-pan.html und leiste-teile.html ein und nennt in LEI, was zum Thema gehört:
      uebersicht: ['A01', …]                  // Aufgaben zum Einschätzen, je Bereich die wichtigsten
      typen, bereiche                         // freiwillig, sonst MT.types und MT.blocks: [{ id, name, block }], { Nummer: Name }
@@ -2513,7 +2513,7 @@ if(!MT.UEBERSICHT)var ueQuelle=()=>({
   aufgabe:(id,seed,alles)=>{const x=leMuster(id,seed),v=leHilfe(x);return {frage:v.head,bild:alles&&LEI.leer?LEI.leer(x):!alles&&(LEI.ohneBild||[]).includes(id)?'':leBild(v.step(0,false)),
     loesung:()=>v.step(v.n,true),danach:o=>{if(v.shown)v.shown(v.n,true,o);lePasst(o)}}}
 });
-const ueBereiche=LEI.ueBereiche||(()=>leAlle.filter(b=>LEI.uebersicht.some(id=>LTYP.get(id).block===b&&leGibt(id,st.d)))),ueTest=null;
+const ueBereiche=LEI.ueBereiche||(()=>leAlle.filter(b=>LEI.uebersicht.some(id=>LTYP.get(id).block===b&&leGibt(id,st.d)))),TS=typeof ANTWORTEN==='undefined'?null:MTAW.neu(MT,ANTWORTEN),ueTest=TS&&(()=>{teB=0;testN=5;geh('t');controls();if(!te.laeuft())te.null()});
 /* mathe-tonak · „Meine Übersicht“ und „Mein Übungsblatt“, dazu das Öffnen eines passenden Übungsblatts. Aussehen in shared/merken.css und eintippen.css.
    Die Seite braucht #ue, #zurUeb, shared/merken.js, MT mit REIHENFOLGE, UEBERSICHT, MAXWAHL und st.wahl (Blatt aus eigener Auswahl), dazu
      erklaeren(id)                      // öffnet „Verstehen“ bei diesem Aufgabentyp
@@ -2618,25 +2618,43 @@ $('ve').onclick=e=>{
   if(a==='blatt')blattZu(leT);
 };
 const erklaeren=id=>{leT=id;leB=LTYP.get(id).block;geh('v')};
-$('teUeb').onclick=()=>ueStart();
+if(!TS)$('teUeb').onclick=()=>ueStart();
 
 /* Merkliste je Aufgabentyp und Schwierigkeit, nur auf dem Gerät */
 if(!MT.UEBERSICHT)MTM.init({key:(LEI.key||MERK)+'-merkliste',gueltig:(typ,d)=>leGibt(typ,d),name:typ=>LTYP.get(typ).name,unten:LEI.unten,
   gruppen:()=>(LEI.gruppen?LEI.gruppen():sheet.groups.map((g,i)=>({typ:g.typ||g.items[0].typ,n:i+1}))).map(g=>({...g,typ:LTYP.has(g.typ)?g.typ:null,d:st.d,titel:LTYP.get(g.typ)?.name})),
   blatt:(typ,d)=>{st.d=d;blattZu(typ)}});
 
+/* Testen: dieselben Aufgaben ohne Hilfe, das Ergebnis kommt in die Merkliste */
+let teB=0,testN=5;
+const teBereiche=()=>[...new Set(TS.typen(0,st.d).map(t=>t.block))].sort((a,b)=>a-b);
+const te=TS&&MTI.test({box:$('te'),KM,pruefe:TS.pruefe,loesung:a=>solHTML(a.t.sol),laeuft:ja=>{document.querySelector('.pan').inert=ja},
+  titel:()=>`Test ${esc(teB?LB[teB]:MTC.thema(THEMA).titel)}: ${testN} Aufgaben`,
+  kurz:'Rechne wie in einer Klassenarbeit auf Papier und tippe deine Ergebnisse ein. Hilfe gibt es hier nicht. Am Ende siehst du, was du schon kannst und was du noch üben solltest. Dein Ergebnis siehst nur du. Was du noch üben solltest, merkt sich dieses Gerät.',
+  aufgaben:()=>TS.test(teB,st.d,testN,Math.random).map(a=>{const b=typeof vorBild==='function'?vorBild(a.t,MTH.figHTML):'',f=frage(a.q);return {...a,text:f,formel:b,kurz:f+b,hinweis:KM(a.hinweis)}}),
+  thema:a=>LTYP.get(a.t.typ).name,blatt:a=>{st.d=a.d;blattZu(a.t.typ)},
+  ergebnis:L=>MTM.ergebnis(L.filter(x=>x.stand!=='fast').map(x=>[x.a.t.typ,x.a.d,+(x.stand==='ok')])),
+  danach:[['Erklärung ansehen',()=>geh('v')],['Weiter üben',()=>geh('p')]]});
+
 /* aufgerufen von controls() */
 function wegCtl(){
   seg('sWeg',['Üben','Verstehen','Testen','Meine Übersicht'],()=>'pvtu'.indexOf(weg),i=>i===3?ueStart():geh('pvt'[i]));
+  if(TS){
+    const B=[0,...teBereiche()];if(!B.includes(teB))teB=0;
+    seg('sTw',B.map(b=>b?LB[b]:'Gemischt'),()=>B.indexOf(teB),i=>{teB=B[i];controls();te.null()});
+    seg('sTn',['3','5','8'],()=>[3,5,8].indexOf(testN),i=>{testN=[3,5,8][i];controls();te.null()});
+  }
   if(weg==='v')seg('sG',leBereiche().map(b=>LB[b]),()=>leBereiche().indexOf(leB),i=>{leB=leBereiche()[i];controls();verstehen()});
 }
 /* nach einer neuen Einstellung */
-function wegZeig(){if(weg==='p')build();else if(weg==='u')uebersicht();else if(weg==='v')verstehen()}
+function wegZeig(){if(weg==='p')build();else if(weg==='u')uebersicht();else if(weg==='v')verstehen();else if(TS)te.null()}
 function geh(w){
   if(w===weg)return;
   if(weg==='p'){MTH.close();if(w==='v'){const g=leNur();if(g){leT=g;leB=LTYP.get(g).block}}}
   weg=w;document.querySelectorAll('[data-m]').forEach(e=>e.hidden=!e.dataset.m.includes(w));
-  controls();wegZeig();
+  const lauf=w==='t'&&TS&&(te.laeuft()||te.fertig());      // laufender Test und Ergebnis bleiben stehen
+  document.querySelector('.pan').inert=!!(lauf&&te.laeuft());
+  controls();if(!lauf)wegZeig();
   if(scrollY>200)scrollTo(0,0);
 }
 /* Ist das Blatt aus nur einem Aufgabentyp, zeigt „Verstehen“ gleich diesen */

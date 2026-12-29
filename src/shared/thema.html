@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+<!-- Gemeinsame Themenseite. Themen ohne eigene app.html werden damit gebaut (src/seite.js, build.js). Der Themenordner liefert gen.js, kasten.js, grundwissen.js, bilder.js, antworten.js und seite.js. Was SEITE enthält, steht im Kopf von themen/kurven/seite.js. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%TITEL% · Klasse 11 und 12 · mathe-tonak</title>
+<title>%TITEL% · %KLASSENTITEL% · mathe-tonak</title>
 <link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">
-<meta name="description" content="Extrempunkte berechnen, Monotonie untersuchen, größte und kleinste Werte im Intervall, Wertemenge, Wendepunkte und Krümmung. Übungsblätter mit Rechenwegen als PDF.">
+<meta name="description" content="%TEXT%. Übungsblätter mit Rechenwegen als PDF.">
 <link rel="stylesheet" href="%BASE%katex/katex.min.css">
 <style>
 /*@include shared/ui.css*/
@@ -34,13 +35,14 @@
 </head>
 <body>
 
-<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">Klasse 11 und 12</a> · %TITEL% · Übungsblätter mit Lösung</div><a class="anl" href="%BASE%anleitung/#thema" target="_blank" rel="noopener" aria-label="Anleitung, öffnet in einem neuen Tab">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="%BASE%" aria-label="mathe-tonak Startseite"><img src="%BASE%favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub"><a href="%BASE%">%KLASSENTITEL%</a> · %TITEL% · Übungsblätter mit Lösung</div><a class="anl" href="%BASE%anleitung/#thema" target="_blank" rel="noopener" aria-label="Anleitung, öffnet in einem neuen Tab">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
 /*@include shared/reiter-themen.html*/
 
 /*@include shared/leiste-oben.html*/
 <div class="wrap">
 <aside class="pan" aria-label="Einstellungen">
 /*@include shared/leiste-pan.html*/
+/*@include shared/testen-pan.html*/
   <div data-m="p" class="anz">
   <h3>Was möchtest du üben?</h3><div id="sB" class="seg"></div>
   <details class="fein" id="bTyp"><summary>Genauer auswählen<span id="tTyp"></span></summary><div class="seg" id="sTyp"></div><details class="fein" id="bMehr"><summary>Weitere Aufgaben<span id="tMehr"></span></summary><div class="seg" id="sMehr"></div></details></details>
@@ -90,10 +92,12 @@
 /*@include shared/merken.js*/
 /*@include shared/terme.js*/
 /*@include shared/grundwissen.js*/
-
+/*@include shared/eintippen.js*/
+/*@include shared/antworten.js*/
 </script>
 <script>
 /*GEN*/
+/*@include themen/%SLUG%/antworten.js*/
 </script>
 <script>
 {
@@ -109,7 +113,7 @@ const KM=s=>s.split(/\$([^$]+)\$/).map((p,i,a)=>{       // Satzzeichen bleiben b
   if(!(i%2))return fest(i?p.replace(/^[.,:;]/,''):p);
   const z=a[i+1].match(/^[.,:;]/);return z?`<span style="white-space:nowrap">${K(p)}${z[0]}</span>`:K(p)}).join('');
 
-const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-kurven-1';
+const DIFF=['Basis','Standard','Experte'], ABC='abcd', MERK='mathe-tonak-%SLUG%-1';
 const random=()=>Math.floor(Math.random()*MT.VAR);
 let st={choice:0,d:1,c:2,seed:random()},view='A',anl=MTC.kasten(),sheet=null;
 try{
@@ -122,8 +126,8 @@ const single=()=>MT.types[st.choice-MT.AB];
 const block=()=>single()?.block||st.choice;
 const title=()=>single()?.name||MT.blocks[st.choice];
 /*@include shared/auswahl.js*/
-/*@include themen/kurven/kasten.js*/
-/*@include themen/kurven/grundwissen.js*/
+/*@include themen/%SLUG%/kasten.js*/
+/*@include themen/%SLUG%/grundwissen.js*/
 /* Grundfertigkeiten im fertigen HTML anklickbar machen */
 function verweis(html,typ){return MTW.link(html,GRUNDWISSEN,typ,st.d)}
 /*@include shared/kasten.js*/
@@ -159,7 +163,8 @@ function auftrag(g){
 const solHTML=lines=>{let links='';return MTC.solHTML(lines.map(l=>{
   const m=l.match(/^\$([^={]+(?:\{[^={]*\}[^={]*)*)=/);if(m)links=m[1];
   return l.startsWith('$=')?'$\\phantom{'+links+'}'+l.slice(1):l}),s=>'<span>'+text(s)+'</span>',K)};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
-/*@include themen/kurven/bilder.js*/
+/*@include themen/%SLUG%/bilder.js*/
+/*@include themen/%SLUG%/seite.js*/
 // Blatt aufteilen
 /*@include shared/funktionen-messen.js*/
 /*@include shared/funktionen-balance.js*/
@@ -169,10 +174,10 @@ function growers(it,extra){
 }
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
-  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ohne Taschenrechner</span></div>`+
+  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
-const blattBild=t=>t.graph.blatt?'<div style="margin-bottom:2mm">'+MTB.aufgabe(t.graph)+'</div>':'';
+const vorBild=(t,h)=>{const b=SEITE.blatt&&SEITE.blatt(t);return b?h(b):''},blattBild=t=>vorBild(t,b=>'<div style="margin-bottom:2mm">'+b+'</div>');
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm${it.eng<1?';--ls:'+it.eng:''}"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
@@ -204,7 +209,7 @@ function build(){
   });
   for(const g of sheet.grund.concat(sheet.mehr))g.min=20;
   /*@include shared/funktionen-aufteilen.js*/
-  const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik Klasse 11 und 12</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
+  const render=()=>$('pages').innerHTML=pages.map((p,i)=>`<div class="pg"><div class="hd lang"><span>Mathematik %KLASSENTITEL%</span><span>%TITEL%</span><span></span></div><div class="ct">${i===0?head:''}${p.items.map(itemHTML).join('')}</div></div>`).join('');
   render();
   [...$('pages').children].forEach((pg,i)=>grow(pages[i],freeMM(pg)));
   render();$('gwHint').hidden=!$('pages').querySelector('.gw');applyView();fit();MTH.reset();MTM.neu();MTS.nachSchriften(build);
@@ -223,19 +228,19 @@ function helpView(x){
   if(x.g)return MTH.grund(x.g,K,MTT.EXPL[x.g.type]);
 
   const t=x.t,b=MT.byId[t.typ];
-  const bild=u=>MTH.figHTML(MTB.svg(u.graph))+'<p>'+KM(MTB.text(u.graph))+'</p>',schon=u=>u.q,loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>';
-  return {head:verweis(text(t.q),t.typ)+(t.graph.blatt?MTH.figHTML(MTB.aufgabe(t.graph)):''),typ:b.name+' · '+DIFF[st.d],
-    skizze:()=>MTH.figHTML(MTB.skizze(t.typ,st.d))+'<p>'+KM(MTB.skizzeText(t.typ,st.d))+'</p>',
+  const ende=u=>SEITE.ende?SEITE.ende(u):'',davor=u=>vorBild(u,MTH.figHTML),loes=u=>'<div class="sol">'+solHTML(u.sol)+'</div>',skizze=SEITE.skizze&&SEITE.skizze(t,st.d);
+  return {head:verweis(text(t.q),t.typ)+davor(t),typ:b.name+' · '+DIFF[st.d],
+    skizze:skizze&&(()=>skizze),
     expl:{e:b.name+'.',s:schritte(t),a:b.trap},tip:MT.tipp(t.typ,st.d),
-    n:t.sol.length,step:(k,done)=>'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>'+(done?bild(t):''),
-    fresh:()=>{let u;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(schon(u)===schon(t));return u},
-    ex:u=>text(u.q)+(u.graph.blatt?MTH.figHTML(MTB.aufgabe(u.graph)):'')+loes(u)+bild(u),
+    n:t.sol.length,step:(k,done)=>'<div class="sol">'+solHTML(t.sol.slice(0,k))+'</div>'+(done?ende(t):''),
+    fresh:()=>{let u,k=0;do{u=MT.oneTask(t.typ,st.d,Math.floor(Math.random()*1e6))}while(u.q===t.q&&k++<50);return u},
+    ex:u=>text(u.q)+davor(u)+loes(u)+ende(u),
     whole:()=>{st.choice=b.choice;regen()}};
 }
 MTH.init({fit,KM:s=>verweis(KM(s),hTyp),view:helpView,items:()=>sheet.groups.flatMap(g=>g.items.map(t=>({l:t.label,t}))).concat(sheet.grund.concat(sheet.mehr).map(g=>({l:g.l,g})))});
 MTW.init({v:GRUNDWISSEN,stufe:()=>st.d,KM,K,BASE,aufgabe:typ=>sheet.groups.flatMap(g=>g.items).filter(t=>t.typ===typ).map(t=>t.q).join('\n')});
 /* Leiste, Merkliste und Übersicht: je Bereich die wichtigsten Aufgaben zum Einschätzen */
-const LEI={uebersicht:['C02','C01','C03','D02','D01','D05']};
+const LEI={uebersicht:SEITE.uebersicht,...SEITE.leiste};
 /*@include shared/leiste.js*/
 /*@include shared/blatt-oeffnen.js*/
 wegStart(AUF);

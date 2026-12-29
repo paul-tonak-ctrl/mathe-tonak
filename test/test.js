@@ -1,6 +1,6 @@
 // Prüft alle Themen (test/themen/<slug>.js), das Themenverzeichnis und die Blattnummern mit Themen-Kennung.
 // Aufruf: node test/test.js                      alles, vier Teile gleichzeitig (muss 0 Fehler melden, bevor gepusht wird)
-//         node test/test.js kurven shared/bild   nur diese Teile: <slug>, shared/<datei> oder verzeichnis
+//         node test/test.js kurven shared/bild   nur diese Teile, auch gleichzeitig: <slug>, shared/<datei> oder verzeichnis
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
@@ -16,10 +16,10 @@ const TEILE = ['verzeichnis', ...fs.readdirSync(path.join(__dirname, 'shared')).
 const nur = process.argv.slice(2), dran = teil => nur.includes(teil);
 for (const teil of nur) if (!TEILE.includes(teil)) { console.log(`Teil „${teil}“ gibt es nicht. Möglich: ${TEILE.join(', ')}`); process.exit(1); }
 
-/* Ohne Angabe: jeder Teil als eigener Prozess, die langen zuerst */
-if (!nur.length) {
+/* Alles oder mehrere Teile: jeder Teil als eigener Prozess, die langen zuerst */
+if (nur.length !== 1) {
   const LANG = ['exponential', 'shared/eintippen', 'funktionen', 'quadratische-funktionen', 'shared/quadratische-antworten', 'shared/lgs-antworten'];
-  const offen = [...TEILE].sort((a, b) => (LANG.indexOf(a) + 1 || 99) - (LANG.indexOf(b) + 1 || 99));
+  const offen = [...new Set(nur.length ? nur : TEILE)].sort((a, b) => (LANG.indexOf(a) + 1 || 99) - (LANG.indexOf(b) + 1 || 99));
   const los = () => new Promise(fertig => {
     const teil = offen.shift(); if (!teil) return fertig();
     const start = Date.now();
@@ -46,7 +46,7 @@ for (const t of THEMEN.alle()) {
   }
   if (!/^[a-z0-9-]+$/.test(t.slug || '')) fail(`Adresse „${t.slug}“ bei „${t.titel}“: nur a–z, 0–9, -`);
   const key = t.klasse + '/' + t.slug; if (slugs.has(key)) fail(`Adresse ${key} doppelt`); slugs.add(key);
-  if (t.fertig) for (const f of [`src/themen/${t.vorlage || t.slug}/app.html`, `src/themen/${t.slug}/gen.js`, `test/themen/${t.slug}.js`])
+  if (t.fertig) for (const f of [...(fs.existsSync(path.join(__dirname, '..', `src/themen/${t.vorlage || t.slug}/app.html`)) ? [] : ['kasten', 'grundwissen', 'bilder', 'antworten', 'seite'].map(x => `src/themen/${t.slug}/${x}.js`)), `src/themen/${t.slug}/gen.js`, `test/themen/${t.slug}.js`])
     if (!fs.existsSync(path.join(__dirname, '..', f))) fail(`„${t.titel}“ ist fertig, aber ${f} fehlt`);
   if (t.fertig && (!Number.isInteger(t.version) || t.version < 1 || t.version > 26 || typeof t.eingefroren !== 'boolean'))
     fail(`„${t.titel}“ ist fertig und braucht version (1 bis 26) und eingefroren (true/false)`);

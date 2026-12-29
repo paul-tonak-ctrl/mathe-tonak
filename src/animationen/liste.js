@@ -50,7 +50,7 @@ function bild([a, b, c, d], K, P) {
 }
 /* Titel der Knöpfe über dem Blatt, bei Gleichungen steht der Knopf unter „Verstehen“ */
 function titel(slug) {
-  const s = fs.readFileSync(path.join(__dirname, '../themen', slug, 'app.html'), 'utf8'), z = /<div class="ani" id="ani">(.*?)<\/div>/s.exec(s);
+  const s = require('../seite.js')({ slug }), z = /<div class="ani" id="ani">(.*?)<\/div>/s.exec(s);
   return z ? [...z[1].matchAll(/<button[^>]*>(.*?)<\/button>/g)].map(m => m[1]) : [...new Set([...s.matchAll(/MTH\.film\(\{title:'([^']+)'/g)].map(m => m[1]))];
 }
 /* alle Animationen: { t Thema, i Nummer, titel, satz, typ, bild }, nach Klasse */

@@ -1,0 +1,38 @@
+// Test zum Eintippen (shared/antworten.js) in allen Themen, die antworten.js in dieser Form haben: Vollständigkeit, richtige und falsche Antworten, Werte stehen im Rechenweg
+const fs = require('fs'), path = require('path'), src = path.join(__dirname, '../../src');
+const A = require('../../src/shared/antworten.js'), I = require('../../src/shared/eintippen.js'), THEMEN = require('../../src/themen.js');
+/* so schreibt es ein Schüler: Bruch, wenn die Dezimalzahl nicht abbricht */
+const schreib = v => { if (v === Infinity) return '∞'; if (v === -Infinity) return '-∞'; if (Math.abs(v * 1e4 - Math.round(v * 1e4)) < 1e-6) return String(Math.round(v * 1e4) / 1e4).replace('.', ','); for (let n = 2; n < 200; n++) if (Math.abs(v * n - Math.round(v * n)) < 1e-7) return Math.round(v * n) + '/' + n; return String(v); };
+const termText = k => k.map((c, e) => [c, e]).reverse().filter(([c]) => c).map(([c, e]) => (c < 0 ? '-' : '+') + schreib(Math.abs(c)) + ['', '*x', '*x^2'][e]).join('').replace(/^\+/, '') || '0';
+const ein = f => f.art === 'wahl' ? f.soll : f.art === 'term' ? termText(f.soll) : schreib(f.soll);
+const daneben = f => f.art === 'wahl' ? f.opt.find(o => o !== f.soll) : f.art === 'term' ? termText([(f.soll[0] || 0) + 1, ...f.soll.slice(1)]) : Number.isFinite(f.soll) ? schreib(f.soll + 1) : '0';
+/* alle Zahlen, die in der Lösung gedruckt stehen, ohne Vorzeichen */
+const gedruckt = t => { const s = t.sol.join('\n').replace(/\{,\}/g, '.'), Z = [...s.matchAll(/\d+(?:\.\d+)?/g)].map(m => +m[0]); for (const m of s.matchAll(/\\[td]?frac\{(\d+)\}\{(\d+)\}/g)) Z.push(m[1] / m[2]); return Z; };
+const steht = (Z, v) => Z.some(z => Math.abs(z - Math.abs(v)) < (Math.abs(v * 100 - Math.round(v * 100)) < 1e-6 ? 1e-9 : 0.0051));
+module.exports = () => {
+  let count = 0, bad = 0; const ok = (b, s) => { count++; if (!b && bad++ < 30) console.log('FEHLER Antworten:', s); };
+  for (const t of THEMEN.alle().filter(t => t.fertig && !fs.existsSync(path.join(src, 'themen', t.vorlage || t.slug, 'app.html')))) {      // Themen mit der gemeinsamen Seite
+    const M = require('../../src/themen/' + t.slug + '/gen.js'), TYP = require('../../src/themen/' + t.slug + '/antworten.js'), S = A.neu(M, TYP);
+    M.types.filter(x => x.kern && !x.aus).forEach(x => ok(TYP[x.id], `${t.titel}: ${x.id} fehlt in antworten.js (felder, liste oder papier)`));
+    for (const id in TYP) {
+      ok(M.byId[id], `${t.titel}: ${id} gibt es nicht`); if (!S.kann(id)) { ok(TYP[id].papier.length > 5, id + ': Grund für papier'); continue; }
+      let z = 7; const rnd = () => { z = z * 48271 % 2147483647; return z; };
+      for (let d = M.byId[id].nurExperte ? 2 : 0; d < 3; d++) for (let r = 0; r < 60; r++) {
+        const x = S.eine(id, d, rnd), a = S.aufgabe(x, d), wo = `${t.titel} ${id} Stufe ${d}: ${a.q}`; if (TYP[id].geht) ok(TYP[id].geht(x), wo + ' passt nicht');
+        const n = a.da ? a.da.length : 0, soll = a.da ? a.da.flat() : a.felder, W = soll.map(ein), je = a.da ? a.felder.filter(f => f.ab === 1).length : 0, P = (w, k = n) => S.pruefe(a, k, w);
+        ok(!a.da || n < a.anz.namen.length, wo + ': so viele Einträge lassen sich nicht wählen'); ok(I.werte(S.pruefe, a, null).stand === 'leer', wo + ': leer');
+        ok(!/undefined|NaN/.test(a.q + JSON.stringify(a.felder)), wo + ': Text'); if (a.da) ok(a.felder.every(f => !('soll' in f)), wo + ': Lösung verraten');
+        ok(soll.every(f => f.art === 'wahl' ? f.opt.includes(f.soll) : f.art === 'term' || !Number.isNaN(f.soll)), wo + ': richtiger Wert ' + JSON.stringify(soll));
+        ok(soll.every((f, i) => I.lesbar({ felder: soll }, i, W[i])), wo + ': nicht lesbar ' + W); ok(P(W).ok, wo + ': richtig zählt nicht ' + W + ' ' + JSON.stringify(P(W)));
+        if (je && n > 1) { const G = []; for (let i = 0; i < W.length; i += je) G.unshift(...W.slice(i, i + je)); ok(P(G).ok, wo + ': andere Reihenfolge'); }
+        if (a.da) ok(!P(n ? W.slice(je) : soll, n ? n - 1 : 0).ok === n > 0, wo + ': falsche Anzahl');
+        soll.forEach((f, i) => { const w = W.slice(); w[i] = daneben(f); const e = P(w); ok(!e.ok && !e.hinweis && e.erkl, `${wo}: ${w} dürfte nicht zählen`); });
+        const Z = gedruckt(x); soll.forEach(f => { if (f.art === 'zahl' && Number.isFinite(f.soll)) ok(steht(Z, f.soll), `${wo}: ${f.name} = ${f.soll} steht nicht im Rechenweg`); if (f.art === 'term') f.soll.forEach(c => ok(Math.abs(c) === 1 || !c || steht(Z, c), `${wo}: ${c} steht nicht im Rechenweg`)); });
+      }
+    }
+    for (const d of [0, 1, 2]) for (const n of [3, 5, 8]) { const T = S.test(0, d, n, Math.random); ok(T.length === n && new Set(T.map(a => a.q)).size === n, `${t.titel}: Test mit ${n} Aufgaben`); }
+  }
+  /* Ergebnisse ohne Taschenrechner genau angeben */
+  { const M = { byId: { X: { trap: '-' } }, types: [], mitTr: null }, a = { t: { typ: 'X' }, d: 0, felder: [A.zahl('x', 1 / 3)] }, S = A.neu(M, {}), T = A.neu({ ...M, mitTr: () => true }, {}); ok(S.pruefe(a, 0, ['1/3']).ok && S.pruefe(a, 0, ['0,33']).hinweis && !S.pruefe(a, 0, ['0,3']).ok && T.pruefe(a, 0, ['0,33']).ok && S.pruefe({ ...a, felder: [A.zahl('x', 6)] }, 0, ['2*3']).hinweis, 'Runden und Ausrechnen'); }
+  return { name: 'Test zum Eintippen (gemeinsame Seite)', count, bad };
+};

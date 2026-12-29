@@ -59,7 +59,7 @@ function lies(text) {
 
 /* Term mit x (oder t) lesen: -2(x+3)^2-1 · 1/2x² + 4x -> { k: [a, b, c] für ax² + bx + c, klammer, fertig: zusammengefasst } oder null */
 function liesTerm(text) {
-  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^([fgh]\([xt]\)|y)=/, '').replace(/t/g, 'x').replace(/²/g, '^2').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
+  var s = String(text === undefined || text === null ? '' : text).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^([fght]\([xt]\)|y)=/, '').replace(/t/g, 'x').replace(/²/g, '^2').replace(/[·×]/g, '*').replace(/:/g, '/').replace(/,/g, '.');
   if (!s || /[^0-9.+\-*\/()x^]/.test(s)) return null;
   var kaputt = false;
   function wert(x) {
@@ -110,7 +110,7 @@ function eigene(a, knopf) {
   var da = function (g) { return !a.felder[g[0]].ab; };
   return '<form autocomplete="off" novalidate><div class="ei-e">' + G.filter(da).map(z).join('') + '</div>' +
     (a.anz ? '<p class="ei-a">' + esc(a.anz.frage) + '</p><div class="seg ei-n" role="group" aria-label="' + esc(a.anz.frage) + '">' + a.anz.namen.map(function (n, i) { return '<button type="button" data-n="' + i + '">' + esc(n) + '</button>'; }).join('') + '</div><div class="ei-e">' + G.filter(function (g) { return !da(g); }).map(z).join('') + '</div>' : '') +
-    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + (c === '√' ? 'Wurzelzeichen' : 'hoch 2') + ' einfügen">' + (c === '²' ? 'x²' : c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
+    '<div class="ei-e">' + (a.zeichen || []).map(function (c) { return '<button type="button" class="btn o ei-w" data-c="' + c + '" aria-label="' + ({ '√': 'Wurzelzeichen', '∞': 'Unendlich' }[c] || 'hoch 2') + ' einfügen">' + (c === '²' ? 'x²' : c) + '</button>'; }).join('') + '<button class="btn ei-p" type="submit">' + knopf + '</button></div></form>' +
     (a.hinweis ? '<p class="ei-h">' + a.hinweis + '</p>' : '');
 }
 /* wie viele Felder sind zu sehen, wenn n gewählt ist? */

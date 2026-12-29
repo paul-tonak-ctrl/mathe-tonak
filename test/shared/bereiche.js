@@ -56,6 +56,7 @@ module.exports = () => {
   for (const m of H.matchAll(/data-a="[^"]*\?nr=(\d+)[a-z]?-" data-n="(\d+) (\d+)"/g)) { const t = T.find(t => t.id === +m[1]), M = require('../../src/themen/' + t.slug + '/gen.js'); for (const n of [0, m[3] - 1]) ok(!!M.decode(String(+m[2] + n).padStart(6, '0')), `Dazu üben: ${m[1]}-${+m[2] + n}`); }
 
   for (const d of fs.readdirSync(path.join(__dirname, '../../src/themen'))) if (fs.existsSync(path.join(__dirname, '../../src/themen', d, 'app.html'))) ok(lies('themen/' + d + '/app.html').includes('shared/reiter-themen.html'), d + ': Reiter fehlen');
+  ok(lies('shared/thema.html').includes('shared/reiter-themen.html'), 'gemeinsame Seite: Reiter fehlen');
   /* Reiter: überall dieselben drei, höchstens zwei Platzhalter je Reiter, und sie stehen unter dem, was schon geht */
   for (const p of ['start', 'klassenarbeit', 'mein-bereich', 'animationen', 'eltern', 'anleitung', 'impressum']) {
     const h = lies(p + '/index.html'), nav = /<nav class="reiter"[^>]*>(.*?)<\/nav>/.exec(h);
@@ -63,7 +64,7 @@ module.exports = () => {
     const n = (h.match(/<span>in Arbeit<\/span>/g) || []).length; ok(n === ({ klassenarbeit: 2 }[p] || 0), `${p}: ${n} Platzhalter`);
     if (n) ok(h.indexOf('class="bald"') > h.lastIndexOf('class="kt"'), p + ': Platzhalter stehen unten'); ok(!/https?:\/\/(?!www\.w3\.org)/.test(p === 'impressum' ? h.replace(/<a href="https:[^"]*"/g, '') : h), p + ': Adresse nach außen');
   }
-  for (const t of T.filter(t => t.fertig)) ok(lies(`themen/${t.vorlage || t.slug}/app.html`).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');
+  for (const t of T.filter(t => t.fertig)) ok(require('../../src/seite.js')(t).includes('/*@include shared/themenseite.js*/'), t.titel + ': themenseite.js fehlt');
 
   /* Anleitung: von jeder Seite aus erreichbar, und jeder Knopf, den sie in „…“ nennt, heißt auf der Website wirklich so. Fragen und Sätze in „…“ zählen nicht */
   { const alle = d => fs.readdirSync(path.join(src, d), { withFileTypes: true }).flatMap(e => e.isDirectory() ? alle(d + '/' + e.name) : /\.(html|js)$/.test(e.name) ? [d + '/' + e.name] : []);
@@ -73,7 +74,7 @@ module.exports = () => {
 
   /* Jedes Thema hat dieselbe Leiste, eine Merkliste unter dem Namen, den „Mein Bereich“ liest, und eine Übersicht mit Typen, die es gibt */
   for (const t of T.filter(t => t.fertig)) {
-    const d = path.join(src, 'themen', t.vorlage || t.slug), h = ['app.html', 'wege.js'].filter(f => fs.existsSync(path.join(d, f))).map(f => fs.readFileSync(path.join(d, f), 'utf8')).join('\n'), v = V.themen.find(x => x.id === t.id);
+    const d = path.join(src, 'themen', t.vorlage || t.slug), h = [require('../../src/seite.js')(t), ...['wege.js', 'seite.js'].filter(f => fs.existsSync(path.join(d, f))).map(f => fs.readFileSync(path.join(d, f), 'utf8'))].join('\n'), v = V.themen.find(x => x.id === t.id);
     const teil = n => h.includes(`/*@include shared/${n}*/`); ok(teil('merken.js') && (teil('leiste.js') || teil('uebersicht.js')), t.titel + ': Leiste oder Merkliste fehlt'); ok(/wegStart\(AUF\)|'uebersicht'/.test(h), t.titel + ': ?weg=uebersicht');
     const merk = /MERK=(?:LIN\?'[^']*':)?'([^']+)'/.exec(h), fest = /key:'([^']+)'/.exec(h), key = fest ? fest[1].replace(/-merkliste$/, '') : merk && merk[1] + (t.vorlage ? '-' + t.id : ''); ok(key && v.merk === key + '-merkliste' || v.merk === key, `${t.titel}: Merkliste ${key}, „Mein Bereich“ liest ${v.merk}`);
     const u = /uebersicht:\[([^\]]*)\]/.exec(h); if (u) for (const id of u[1].match(/\w+/g)) ok(nr.has(t.id + '-' + id), `${t.titel}: ${id} aus der Übersicht gibt es nicht`);

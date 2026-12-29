@@ -22,7 +22,7 @@ const RUNDEN = 6;       // Blätter je Typ und Stufe als Vergleich
 function bauen({ beispiele } = {}) {
   const V = { themen: [], typen: [] }, P = [], B = [];
   for (const t of THEMEN.alle().filter(t => t.fertig)) {
-    const M = require('../themen/' + t.slug + '/gen.js'), dir = path.join(__dirname, '..', 'themen', t.vorlage || t.slug), app = fs.readFileSync(path.join(dir, 'app.html'), 'utf8');
+    const M = require('../themen/' + t.slug + '/gen.js'), app = require('../seite.js')(t);
     const L = M.types ? M.types.filter(x => !x.aus).map(x => ({ id: x.id, name: x.name, z: M.KERN || M.types.some(y => y.kern) ? !x.kern : false, x: !!x.nurExperte, s: { choice: x.choice, tr: false, c: 0 } })) : ALT[t.slug] && ALT[t.slug](M);
     if (!L) throw Error(t.titel + ': Aufgabentypen für „Mein Bereich“ fehlen (ALT in verzeichnis.js)');
     // Name der gespeicherten Einstellungen, daran hängt die Merkliste der Themenseite

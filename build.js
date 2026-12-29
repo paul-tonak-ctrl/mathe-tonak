@@ -1,6 +1,7 @@
 // Baut die Website aus src/ nach docs/
 //   src/start/index.html                      ->  docs/index.html                     (Startseite)
 //   src/themen/<slug>/app.html + gen.js       ->  docs/<klasse>/<slug>/index.html     (jedes fertige Thema)
+//   src/shared/thema.html + Themenordner      ->  ebenso, für Themen ohne eigene app.html (neue Themen, siehe src/seite.js)
 //   src/themen/<vorlage>/app.html + <slug>/gen.js  (Thema mit vorlage in themen.js: nutzt die Seite eines anderen Themas mit)
 //   src/klassenarbeit/index.html              ->  docs/klassenarbeit/index.html       (Arbeitsblatt einscannen)
 //                                             ->  docs/vorschau/mein-bereich/         (nur lokal: Fassung mit Fotoerkennung, wird als private Claude-Seite hochgeladen)
@@ -12,13 +13,13 @@
 //   src/vorschau/<name>.html                   ->  docs/vorschau/<name>.html          (nur lokal, nicht im Git: Bausteine ansehen)
 // Platzhalter: /*@include pfad*/ (Datei aus src/ einsetzen), /*GEN*/ (gen.js des Themas),
 //              %BASE% (relativer Weg zur Wurzel von docs/), %PDF% (true = echtes PDF),
-//              %ID%, %TITEL%, %KLASSE% (Thema aus themen.js)
+//              %ID%, %TITEL%, %TEXT%, %KLASSE%, %KLASSENTITEL% (Thema aus themen.js), %SLUG% (src/seite.js)
 // Aufruf: node build.js
 const fs = require('fs');
 const path = require('path');
 
 const root = __dirname, src = path.join(root, 'src'), docs = path.join(root, 'docs');
-const THEMEN = require('./src/themen.js');
+const THEMEN = require('./src/themen.js'), vorlage = require('./src/seite.js');
 
 function includes(text) {
   return text.replace(/\/\*@include ([\w\/.-]+)\*\//g, (_, p) => includes(fs.readFileSync(path.join(src, p), 'utf8').trimEnd()));
@@ -32,14 +33,14 @@ function auszug(text) {
   });
 }
 function page(template, out, base, gen, t, mehr = {}) {
-  let html = includes(auszug(includes(fs.readFileSync(template, 'utf8'))));
+  let html = includes(auszug(includes(t ? vorlage(t) : fs.readFileSync(template, 'utf8'))));
   if (gen) html = html.replace('/*GEN*/', () => includes(fs.readFileSync(gen, 'utf8')));
-  if (t) html = html.split('%ID%').join(t.id).split('%TITEL%').join(t.titel).split('%KLASSE%').join(t.klasse);
+  if (t) html = html.split('%ID%').join(t.id).split('%TITEL%').join(t.titel).split('%TEXT%').join(t.text).split('%KLASSENTITEL%').join('Klasse ' + String(t.klasse).replace('-', ' und ')).split('%KLASSE%').join(t.klasse);
   if (t && t.vorlage) html = html.replace(/(<meta name="claude:search" content=")[^"]*/, (_, a) => `${a}Übungsblatt-Generator für Mathematik Klasse ${t.klasse} zum Thema ${t.titel}: ${t.text}. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.`);
   for (const k in mehr) html = html.split(k).join(mehr[k]);
   html = html.split('%BASE%').join(base).split('%PDF%').join('true');
-  const left = html.match(/%(BASE|PDF|ID|TITEL|KLASSE|KI|START|MB|FERN)%|\/\*(GEN|LOKAL|VERZEICHNIS|@include)[^*]*\*\//);
-  if (left) throw new Error(`${path.relative(root, template)}: Platzhalter ${left[0]} nicht ersetzt`);
+  const left = html.match(/%(BASE|PDF|ID|TITEL|TEXT|SLUG|KLASSENTITEL|KLASSE|KI|START|MB|FERN)%|\/\*(GEN|LOKAL|VERZEICHNIS|@include)[^*]*\*\//);
+  if (left) throw new Error(`${path.relative(root, out)}: Platzhalter ${left[0]} nicht ersetzt`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
   console.log(`${path.relative(root, out).replace(/\\/g, '/')} gebaut (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
@@ -50,7 +51,7 @@ fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favico
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;
   const dir = path.join(src, 'themen', t.slug);
-  page(path.join(src, 'themen', t.vorlage || t.slug, 'app.html'), path.join(docs, String(t.klasse), t.slug, 'index.html'), '../../', path.join(dir, 'gen.js'), t);
+  page(null, path.join(docs, String(t.klasse), t.slug, 'index.html'), '../../', path.join(dir, 'gen.js'), t);
   const anim = [t.slug, t.vorlage].filter(Boolean).map(s => path.join(src, 'themen', s, 'anim.js')).find(f => fs.existsSync(f));   // eigene oder die der Vorlage
   if (anim) { const js = includes(fs.readFileSync(anim, 'utf8')); fs.writeFileSync(path.join(docs, String(t.klasse), t.slug, 'anim.js'), js); console.log(`docs/${t.klasse}/${t.slug}/anim.js gebaut (${Math.round(Buffer.byteLength(js) / 1024)} KB, nur auf Klick)`); }
 }

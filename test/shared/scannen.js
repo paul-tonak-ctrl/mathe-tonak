@@ -11,7 +11,7 @@ module.exports = () => {
   for (const [id, merk] of [[8, 'mathe-tonak-quadratisch9-2-merkliste'], [9, 'mathe-tonak-lgs-3-merkliste'], [6, 'mathe-tonak-exponential10-2-merkliste']]) gleich(V.themen.find(t => t.id === id).merk, merk, 'Merkliste #' + id);
   ok(new Set(V.themen.map(t => t.merk)).size === V.themen.length, 'zwei Themen mit derselben Merkliste');
   const VOR = id => require('../../src/themen.js').alle().find(t => t.id === id).vorlage;
-  for (const t of V.themen) ok(fs.readFileSync(path.join(__dirname, '../../src/themen', VOR(t.id) || t.slug, 'app.html'), 'utf8').includes("'" + t.merk.replace(VOR(t.id) ? `-${t.id}-merkliste` : /-merkliste$/, '') + "'"), `${t.titel}: ${t.merk} passt nicht zur Themenseite`);
+  for (const t of V.themen) ok(require('../../src/seite.js')({ slug: VOR(t.id) || t.slug }).includes("'" + t.merk.replace(VOR(t.id) ? `-${t.id}-merkliste` : /-merkliste$/, '') + "'"), `${t.titel}: ${t.merk} passt nicht zur Themenseite`);
 
   /* Jede Nummer öffnet den richtigen Typ in der richtigen Stufe */
   const M = V.themen.map(t => require('../../src/themen/' + t.slug + '/gen.js'));
