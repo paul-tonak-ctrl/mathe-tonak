@@ -26,6 +26,11 @@ button,input{font:inherit;color:inherit}
 .top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
 @media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
+/* „Anmelden“ ganz rechts, angemeldet ausgeblendet (kontoName). Wird es eng, rückt Klasse und Thema unter die Knöpfe, der allgemeine Untertitel fällt weg. Handy: „Anmelden“ neben dem Namen, darunter Anleitung und Hell/Dunkel */
+.top .anm{margin-left:0}.top .anm[hidden]{display:none}
+@media(max-width:1240px){.top:has(.anm:not([hidden])) .sub:has(a){order:3;flex-basis:100%}}
+@media(max-width:850px){.top:has(.anm:not([hidden])) .sub:not(:has(a)){display:none}}
+@media(max-width:640px){.top:has(.anm:not([hidden])){column-gap:8px}.top:has(.anm:not([hidden])) .lg{flex:1 1 calc(100% - 130px)}.top:has(.anm:not([hidden])) .thm{order:2;margin-left:auto}.top .anm{margin-left:auto;padding:4px 10px}.top:has(.anm:not([hidden])) .anl:not(.anm){order:1;margin-left:0}}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
@@ -197,9 +202,9 @@ dialog::backdrop{background:rgba(10,14,22,.6)}dialog input[type=search]{margin-b
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
 /* „Heute üben“ und Probeklassenarbeit: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&](heute|probe)=/.test(location.search))document.documentElement.classList.add('gleich');
-/* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
-function kontoName(){var a=document.querySelector('.reiter a:last-child'),k=null;if(!a)return;try{k=JSON.parse(localStorage.getItem('mathe-tonak-konto'))}catch(e){}var s=a.querySelector('span')||a.appendChild(document.createElement('span'));s.textContent=k&&k.rt?k.name:''}
-addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',kontoName);</script>
+/* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite. „Anmelden“ oben rechts verschwindet dann, auch wenn man sich in einem anderen Tab anmeldet (storage) */
+function kontoName(){var a=document.querySelector('.reiter a:last-child'),b=document.getElementById('anm'),k=null;if(!a)return;try{k=JSON.parse(localStorage.getItem('mathe-tonak-konto'))}catch(e){}var s=a.querySelector('span')||a.appendChild(document.createElement('span'));s.textContent=k&&k.rt?k.name:'';if(b)b.hidden=!!(k&&k.rt)}
+addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',kontoName);addEventListener('storage',kontoName);</script>
 </head>
 <body>
 

@@ -26,6 +26,11 @@ button,input{font:inherit;color:inherit}
 .top .anl{margin-left:auto;align-self:center;display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:8px;color:light-dark(var(--ak),#a9c9f2);font-size:14px;font-weight:600;text-decoration:none}.top .anl:hover{border-color:var(--ak)}.top .anl:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.top .anl[aria-current]{background:var(--ak2)}.top .anl+.thm{margin-left:0}
 @media(max-width:600px){.top .sub{order:1}.top .anl+.thm{order:2;margin-left:auto}}      /* Handy: Anleitung neben dem Namen, sonst entsteht eine dritte Zeile */
 .top .thm{margin-left:auto;align-self:center}.top .thm button{min-height:36px;padding:4px 12px;font-size:14px}
+/* „Anmelden“ ganz rechts, angemeldet ausgeblendet (kontoName). Wird es eng, rückt Klasse und Thema unter die Knöpfe, der allgemeine Untertitel fällt weg. Handy: „Anmelden“ neben dem Namen, darunter Anleitung und Hell/Dunkel */
+.top .anm{margin-left:0}.top .anm[hidden]{display:none}
+@media(max-width:1240px){.top:has(.anm:not([hidden])) .sub:has(a){order:3;flex-basis:100%}}
+@media(max-width:850px){.top:has(.anm:not([hidden])) .sub:not(:has(a)){display:none}}
+@media(max-width:640px){.top:has(.anm:not([hidden])){column-gap:8px}.top:has(.anm:not([hidden])) .lg{flex:1 1 calc(100% - 130px)}.top:has(.anm:not([hidden])) .thm{order:2;margin-left:auto}.top .anm{margin-left:auto;padding:4px 10px}.top:has(.anm:not([hidden])) .anl:not(.anm){order:1;margin-left:0}}
 .wrap{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 40px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;position:sticky;top:12px}
@@ -125,7 +130,9 @@ button,input{font:inherit;color:inherit}
 .ber h2{font-size:21px;margin:0;line-height:1.25}
 .ber>p{color:var(--mut);font-size:15px;margin:2px 0 10px}
 .home .hint{font-size:14px;color:var(--mut);margin:6px 0 0}
-.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:12px}
+/* Je Kachelreihe zwei Rasterzeilen: Kachel und „Schon jetzt üben“. So strecken die Links nicht die Kacheln daneben */
+.tiles>li{display:grid;grid-row:span 2;grid-template-rows:subgrid;margin-bottom:12px}
 .tile{display:flex;flex-direction:column;gap:6px;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;color:inherit;text-decoration:none}
 a.tile{transition:border-color .15s,transform .15s}
 a.tile:hover{border-color:var(--ak);transform:translateY(-1px)}
@@ -134,7 +141,7 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .tx{color:var(--mut);font-size:15px;line-height:1.4;flex:1}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
-.tile.off{opacity:.72}li:has(>.schon){display:flex;flex-direction:column}.schon{margin:0;padding:8px 4px 0;font-size:15px;color:var(--mut)}.schon a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:4px 12px 4px 0}
+.tile.off{opacity:.72}.schon{margin:0;padding:8px 4px 0;font-size:15px;color:var(--mut)}.schon a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:4px 12px 4px 0}
 .weiter{display:flex;align-items:center;gap:14px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:inherit;text-decoration:none;transition:border-color .15s}
 .weiter[hidden]{display:none}.weiter:hover{border-color:var(--ak)}.weiter:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .weiter span{flex:1;min-width:0}.weiter small{display:block;color:var(--mut);font-size:14px;line-height:1.4}.weiter b{display:block;font-size:17px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -154,13 +161,13 @@ a.tile .st{background:var(--ak);color:#fff}
 <script>/* Hell/Dunkel vor dem ersten Zeichnen setzen, damit nichts aufblitzt *//* Standard ist Dunkel, Hell nur auf Wunsch (Paul, 14.12.2026; neuer Schlüssel, damit alte Einstellungen nicht gelten) */
 var t='dark';try{if(localStorage.getItem('mathe-tonak-thema')==='light')t='light'}catch(e){}document.documentElement.dataset.theme=t;
 /* „Heute üben“ und Probeklassenarbeit: das Übungsblatt blitzt sonst kurz auf. heute-aufgabe.js nimmt die Klasse wieder weg */if(/[?&](heute|probe)=/.test(location.search))document.documentElement.classList.add('gleich');
-/* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite */
-function kontoName(){var a=document.querySelector('.reiter a:last-child'),k=null;if(!a)return;try{k=JSON.parse(localStorage.getItem('mathe-tonak-konto'))}catch(e){}var s=a.querySelector('span')||a.appendChild(document.createElement('span'));s.textContent=k&&k.rt?k.name:''}
-addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',kontoName);</script>
+/* Angemeldet (shared/konto.js): Benutzername am Reiter „Mein Bereich“, auf jeder Seite. „Anmelden“ oben rechts verschwindet dann, auch wenn man sich in einem anderen Tab anmeldet (storage) */
+function kontoName(){var a=document.querySelector('.reiter a:last-child'),b=document.getElementById('anm'),k=null;if(!a)return;try{k=JSON.parse(localStorage.getItem('mathe-tonak-konto'))}catch(e){}var s=a.querySelector('span')||a.appendChild(document.createElement('span'));s.textContent=k&&k.rt?k.name:'';if(b)b.hidden=!!(k&&k.rt)}
+addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',kontoName);addEventListener('storage',kontoName);</script>
 </head>
 <body>
 
-<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div></header>
+<header class="top"><a class="lg" href="./" aria-label="mathe-tonak Startseite"><img src="favicon.svg" alt="" width="40" height="40">mathe<span>-tonak</span></a><div class="sub">Übungsblätter Mathematik</div><a class="anl" href="anleitung/">Anleitung</a><div class="seg thm" id="sTheme" role="group" aria-label="Darstellung"></div><a class="anl anm" id="anm" href="mein-bereich/#konto">Anmelden</a></header>
 <nav class="reiter" aria-label="Bereiche"><a href="./" aria-current="page">Übungsblätter</a><a href="klassenarbeit/">Klassenarbeit</a><a href="mein-bereich/">Mein Bereich</a></nav>
 
 <main class="home">
@@ -195,7 +202,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
   </section>
   </div>
 
-  <p class="foot">Keine Anmeldung, kein Tracking: Es wird nichts gespeichert außer deinen Einstellungen, Markierungen mit Datum, Favoriten, zuletzt geöffneten Blättern und deinem Lernplan für die Klassenarbeit, und das nur auf diesem Gerät.</p>
+  <p class="foot">Keine Anmeldung nötig, kein Tracking: Ohne Konto wird nichts gespeichert außer deinen Einstellungen, Markierungen mit Datum, Favoriten, zuletzt geöffneten Blättern und deinem Lernplan für die Klassenarbeit, und das nur auf diesem Gerät.</p>
 </main>
 
 <footer class="fuss"><a href="animationen/">Animationen</a><a href="eltern/">Für Eltern</a><a href="impressum/">Impressum und Datenschutz</a></footer>
