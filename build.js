@@ -81,7 +81,7 @@ fs.cpSync(path.join(docs, 'katex'), path.join(pr, 'katex'), { recursive: true })
    FERN: Themen, die schon online stehen, beim Veröffentlichen eines Themas ergänzen. */
 const V = require('./src/mein-bereich/verzeichnis.js').bauen({ beispiele: true }), alsText = v => JSON.stringify(v).replace(/</g, '\\u003c'), { beispiele, ...ohne } = V;
 const klein = { themen: V.themen, typen: V.typen.map(({ g, ...t }) => t) };                    // „Mein Bereich“ braucht keine Vergleichswerte
-const FERN = '1 2 3 4 5 6 7 8 9 10 11 12', mb = path.join(docs, 'vorschau', 'mein-bereich'), WEB = { '%KI%': 'nein', '%START%': '../', '%MB%': '../mein-bereich/', '%FERN%': '' };
+const FERN = '1 2 3 4 5 6 7 8 9 10 11 12 13', mb = path.join(docs, 'vorschau', 'mein-bereich'), WEB = { '%KI%': 'nein', '%START%': '../', '%MB%': '../mein-bereich/', '%FERN%': '' };
 const seite = (name, mehr = {}) => page(path.join(src, name, 'index.html'), path.join(docs, name, 'index.html'), '../', null, null, { ...WEB, ...mehr });
 seite('klassenarbeit', { '/*LOKAL*/': '', '/*VERZEICHNIS*/': alsText(V) });
 seite('mein-bereich', { '/*VERZEICHNIS*/': alsText(klein) });

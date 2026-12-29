@@ -85,6 +85,6 @@ Dann bekommt Paul einen Link und höchstens fünf Sätze.
 ## 4. Veröffentlichen, nur wenn Paul es sagt
 
 1. Kennung in `FERN` (`build.js`) ergänzen, voll testen, bauen, committen.
-2. Ist `src/impressum/` ohne `[[…]]`? Dann pushen.
-3. Nach ein paar Minuten die echte Adresse öffnen und Blatt und Test ansehen. `ROADMAP.md` nachtragen.
+2. Ist `src/impressum/` ohne `[[…]]`? Dann `node hochladen.mjs` (Einzelheiten in `regeln/umzug.md`).
+3. Die echte Adresse öffnen und Blatt und Test ansehen. `ROADMAP.md` nachtragen.
 4. Das nächste Thema nennen und, falls keine Recherche wartet, Paul daran erinnern, eine zu starten.

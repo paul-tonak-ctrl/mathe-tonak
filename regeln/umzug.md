@@ -1,6 +1,6 @@
 # Umzug zu Hetzner
 
-Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen vom Zweig `online`, noch ohne Integralrechnung. Der Umzug ist abgeschlossen: Domain bestätigt, Anmeldung von Paul ausprobiert, alte Adresse zeigt die Umzugsseite. `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Repository privat stellen; beim nächsten Hochladen verschwindet der überholte Absatz zu GitHub auf der Datenschutzseite.
+Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen von `main`, mit Integralrechnung. Der Umzug ist abgeschlossen: Domain bestätigt, Anmeldung von Paul ausprobiert, alte Adresse zeigt die Umzugsseite. `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Repository privat stellen.
 
 ## Reihenfolge (nicht vertauschen)
 
@@ -13,7 +13,7 @@ Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L)
 
 ## Gut zu wissen
 
-- **Zweig `online`:** der veröffentlichte Stand, wenn in `main` schon ein Thema liegt, das Paul noch ansehen will (seit 29.12.2026 Integralrechnung). Gibt Paul das Thema frei, wieder von `main` hochladen, in `build.js` die Kennung bei `FERN` ergänzen (Integralrechnung: 13) und `online` löschen.
+- **Zweig `online`:** nur nötig, wenn Paul etwas online haben will, während in `main` schon ein Thema liegt, das er noch ansehen will. Gibt Paul das Thema frei, wieder von `main` hochladen, in `build.js` die Kennung bei `FERN` ergänzen und `online` löschen. Zurzeit gibt es ihn nicht.
 - Hochgeladen wird nur, was committet ist. Die vorige Fassung bleibt als `mathe-tonak-alt` auf dem Server.
 - `src/shared/htaccess` ist die Einstellung des Webservers (https, ohne www, Seite „nicht gefunden“).
 - Ohne Konto bleiben Merkliste und Favoriten an der alten Adresse zurück. Mit Konto kommen sie nach dem Anmelden mit.
