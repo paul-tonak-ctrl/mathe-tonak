@@ -1,6 +1,6 @@
 # Umzug zu Hetzner
 
-Stand 29.12.2026: Webhosting L mit `mathe-tonak.de` und `mathe-to.de` ist bestellt, der AV-Vertrag abgeschlossen. Noch ist die Website nur bei GitHub Pages online.
+Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen vom Zweig `online`, noch ohne Integralrechnung. Schritte 1 bis 3 und 5 sind erledigt, `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Paul probiert die Anmeldung aus, dann Zweig `umzug-hetzner` in `main` holen und Schritt 6.
 
 ## Reihenfolge (nicht vertauschen)
 
@@ -13,6 +13,7 @@ Stand 29.12.2026: Webhosting L mit `mathe-tonak.de` und `mathe-to.de` ist bestel
 
 ## Gut zu wissen
 
+- **Zweig `online`:** der veröffentlichte Stand, wenn in `main` schon ein Thema liegt, das Paul noch ansehen will (seit 29.12.2026 Integralrechnung). Gibt Paul das Thema frei, wieder von `main` hochladen, in `build.js` die Kennung bei `FERN` ergänzen (Integralrechnung: 13) und `online` löschen.
 - Hochgeladen wird nur, was committet ist. Die vorige Fassung bleibt als `mathe-tonak-alt` auf dem Server.
 - `src/shared/htaccess` ist die Einstellung des Webservers (https, ohne www, Seite „nicht gefunden“).
 - Ohne Konto bleiben Merkliste und Favoriten an der alten Adresse zurück. Mit Konto kommen sie nach dem Anmelden mit.
