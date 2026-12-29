@@ -38,7 +38,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
   - [ ] Sachtexte von D04 im Web vergleichen, bevor Schüler das Thema nutzen
   - [ ] Übrige Bereiche des Katalogs, erst wenn die Testklasse sie braucht. Ihre Plätze in der Blattnummer sind frei gehalten
   - [ ] „Am Bildschirm üben“ fehlt noch, wie bei allen Themen mit der gemeinsamen Seite
-- [~] **Integralrechnung** (Klasse 11/12, Kennung 13): ganzer Kern mit 39 Aufgabentypen gebaut, dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich (29.12.2026)
+- [~] **Integralrechnung** (Klasse 11/12, Kennung 13): ganzer Kern gebaut, 39 Aufgabentypen mit B01 als Zusatz, dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich (29.12.2026)
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (29.12.2026)
   - [ ] **(P)** Am Handy ansehen und „veröffentlichen“ sagen
   - [ ] Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht

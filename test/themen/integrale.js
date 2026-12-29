@@ -173,6 +173,7 @@ module.exports=function(){
         for(const g of [...(t.graph?[MTB.svg(t.graph)]:[]),...(t.blatt?MTB.aufgabe(t):[])]){
           assert.ok(!/NaN|Infinity|undefined/.test(g),'Bild');const [,w,h]=g.match(/width:([\d.]+)mm;height:([\d.]+)mm/).map(Number);assert.ok(w<=130&&h<=80,'Bild zu groß: '+w+' × '+h);
           const c=g.match(/<svg x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)"/).slice(1).map(Number);for(const [,x,y] of g.matchAll(/<circle cx="([\d.-]+)" cy="([\d.-]+)"/g))assert.ok(+x>=c[0]&&+x<=c[0]+c[2]&&+y>=c[1]&&+y<=c[1]+c[3],'Punkt außerhalb des Bildes')}
+        if(t.blatt)for(const g of MTB.aufgabe(t))assert.ok(+g.match(/style="width:(\d+)mm/)[1]<=80,'Bild breiter als das Rechenfeld');
         if(t.graph)assert.ok(MTB.text(t.graph).length>10);
         assert.ok(!/\bBild\b/.test(t.q)||t.blatt,'Bild fehlt');assert.ok(!t.blatt||BILD.includes(t.typ));
       }catch(e){e.message=b.id+' Stufe '+d+' Nr. '+i+'\n'+t.q+'\n'+t.sol.join('\n')+'\n'+e.message;throw e}

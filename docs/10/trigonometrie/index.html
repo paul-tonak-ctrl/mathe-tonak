@@ -3761,6 +3761,7 @@ const LEI={uebersicht:['A01','A02','A03','B01','B03','B04','C01','C02','C03','D0
      typen, bereiche                         // freiwillig, sonst MT.types und MT.blocks: [{ id, name, block }], { Nummer: Name }
      muster(id, seed)                        // freiwillig: Aufgabe, so wie helpView sie bekommt, sonst { t: MT.oneTask(…) }
      hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
+     bild(typ, Stufe)                       // freiwillig: Bild (HTML) unter „So gehst du vor“ bei „Verstehen“
      wann: { 3: 'Text' }                     // freiwillig: je Bereich ein Absatz „Wann brauchst du das?“ für „Verstehen“
      ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
      leer(x)                                 // freiwillig: Bild wie auf dem Blatt, auch mit leeren Achsen, für „Heute üben“
@@ -3865,7 +3866,7 @@ function leZeig(){
   const L=leTypen(),b=LTYP.get(leT),E=leV.expl;
   $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${LEI.wann&&LEI.wann[leB]?`<h3>Wann brauchst du das?</h3>${LEI.wann[leB].split('\n').map(z=>'<p>'+KM(z)+'</p>').join('')}`:''}${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
     (E.e&&E.e!==b.name+'.'?`<h3>Worum geht es?</h3><p>${leText(E.e)}</p>`:'')+
-    `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
+    `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${LEI.bild&&LEI.bild(leT,st.d)?`<div class="out">${LEI.bild(leT,st.d)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
     (leV.anim?`<h3>Animation</h3><p>${esc(leV.animT)}</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>`:'')+
     `<h3>Beispiel in Schritten</h3><div class="ei-t">${leV.head}</div><div id="vS"></div>`+
     `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button></div>`;

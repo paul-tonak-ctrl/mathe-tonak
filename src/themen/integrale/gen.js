@@ -1,7 +1,7 @@
 /* #13 · Integralrechnung. Kennungen wie im Katalog (A01 …), gebaut ist der Kern. Festlegungen: regeln/integrale.md
    Aufgabe: { typ, q (erste Zeile Auftrag), sol (Zeilen), e (Ergebnisse für antworten.js), graph (Bild am Ende der Lösung), blatt (Bilder, die zur Aufgabe gehören) }
    Ein Bild ist { xs, gr: [{ f, from, to, name, at }], fl: [{ f, g, from, to, v }], p: [Punkte], … }, gezeichnet wird es in bilder.js.
-   Aufgabentypen mit lk: true sind nur im Leistungskurs Kern. Sie stehen unter „Weitere Aufgaben“ und kommen in „Gemischt“ nicht vor.
+   Eine 1 am Ende heißt Zusatz: nur im Leistungskurs Kern oder in der Schule selten (B01). Diese Typen stehen unter „Weitere Aufgaben“ und kommen in „Gemischt“ nicht vor.
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
 'use strict';
@@ -12,7 +12,7 @@ const types=[
   [1,'A01','Änderung aus Zeitabschnitten',['Was bedeutet es, wenn jede Minute oder jede Stunde gleich viel dazukommt?','Welcher Abschnitt vergrößert den Bestand, welcher verkleinert ihn?','Passen die Zeitangaben schon zur Einheit der Rate?'],'Addiere nie die Raten allein. Eine Rate wirkt so lange, wie der Abschnitt dauert.'],
   [1,'A02','Endbestand berechnen',['Was war schon vor der Änderung da?','Berechne erst, was insgesamt dazukommt oder weggeht.','Welche zwei Figuren schließt der Graph mit der Zeitachse ein?'],'Der Anfangsbestand kommt genau einmal vor, auch bei mehreren Abschnitten.'],
   [1,'A04','Reichen die Angaben?',['Welche zwei Angaben brauchst du für einen Endbestand?','Was könnte die Rate zwischen den beiden Messungen tun?','Muss die Rate gleichmäßig steigen? Was wäre, wenn sie erst langsam und dann schnell steigt?'],'Zwei Messungen sagen nichts darüber, was dazwischen passiert.'],
-  [3,'B01','Integral aus Flächen',['Ein Integral kann negativ sein. Wann ist das so?','Aus welchen Figuren besteht die Fläche, und auf welcher Seite der x-Achse liegen sie?','Eine Strecke kreuzt die x-Achse. An welcher Stelle?'],'Das Integral ist nicht dasselbe wie der Flächeninhalt. Ein Flächeninhalt ist nie negativ.'],
+  [3,'B01','Integral aus Flächen',['Ein Integral kann negativ sein. Wann ist das so?','Aus welchen Figuren besteht die Fläche, und auf welcher Seite der x-Achse liegen sie?','Eine Strecke kreuzt die x-Achse. An welcher Stelle?'],'Das Integral ist nicht dasselbe wie der Flächeninhalt. Ein Flächeninhalt ist nie negativ.',1],
   [3,'B02','Untersumme und Obersumme',['Wie hoch darf ein Rechteck sein, damit es ganz unter dem Graphen bleibt?','Der Graph fällt. An welchem Rand eines Streifens ist er am niedrigsten?','Muss der kleinste Wert eines Streifens immer am Rand liegen?'],'Die Streifen sind nicht immer $1$ breit. Prüfe die Breite, bevor du multiplizierst.'],
   [3,'B04','Integrale zusammensetzen',['Zeichne die Grenzen auf einen Zahlenstrahl. Was fällt dir auf?','Welches Intervall ist das große, welches ein Teil davon?','Stell dir die Grenzen als Orte vor. Auf welchem Weg kommst du von der unteren zur oberen Grenze?'],'Die untere Grenze ist nicht immer die kleinere Zahl. Dann musst du auf das Vorzeichen achten.'],
   [3,'B05','Faktoren und Summen im Integral',['Was passiert mit einer Fläche, wenn alle y-Werte mit derselben Zahl multipliziert werden?','Welches Integral gehört zu $f$ und welches zu $g$?','Wie sieht der Graph aus, der zu der Zahl ohne $f(x)$ gehört?'],'Eine Zahl ohne $f(x)$ zählt nicht einfach einmal. Auch sie steht im ganzen Intervall.'],
@@ -48,7 +48,7 @@ const types=[
   [1,'I03','Wann ist eine Menge erreicht?',['Gesucht ist hier eine Zeit und keine Menge.','Du bekommst eine quadratische Gleichung. Passen beide Lösungen?','Kann der Bestand denselben Wert zweimal haben?'],'Setze den Zielwert für den Bestand ein und nicht für die Rate.'],
   [1,'I04','Weg und Ortsänderung',['Stell dir einen Schrittzähler vor. Zählt er rückwärts, wenn du umkehrst?','Bei welcher Geschwindigkeit kehrt die Bewegung um?','In wie viele Abschnitte zerfällt die Fahrt?'],'Das Integral der Geschwindigkeit ist die Ortsänderung. Der Weg kann viel länger sein.'],
   [1,'I07','Ein Integral in Worte fassen',['Welche Einheit entsteht, wenn du eine Rate mit einer Zeit multiplizierst?','Welche Bedeutung hat die Zahl vor dem Integral?','Welche beiden Mengen werden hier verglichen?'],'Antworte nicht mit „die Fläche unter dem Graphen“. Gefragt ist die Bedeutung in der Situation.'],
-].map(([block,id,name,tip,trap,lk],i)=>({block,id,name,tip,trap,choice:AB+i,kern:!lk,...(lk?{lk}:{})}));
+].map(([block,id,name,tip,trap,zusatz],i)=>({block,id,name,tip,trap,choice:AB+i,kern:!zusatz}));
 const {S,STR,komma,betrag,zt,summe,term,setz,an,abl,plus,durch,em,passt,nz,kette:kette0,eine,gl,pkt,iv,inIv,und,pq,NULLP,loese}=MTR.hilfen(60);
 const BAU={};
 /* Rechenkette ohne „(-4) = -4“ */
@@ -506,7 +506,7 @@ BAU.F05=(R,d,i)=>{
     return {q:(d?`Stelle die Gleichung der Tangente $t$ an den Graphen von $f$ an der Stelle ${S('x='+p)} auf. Der Graph, die Tangente und die x-Achse schließen eine Fläche ein. Berechne ihren Flächeninhalt.\n`+gl('f',k):`Die Gerade $t$ ist die Tangente an den Graphen von $f$ im Punkt ${pkt('P',p,y)}. Der Graph, die Tangente und die x-Achse schließen eine Fläche ein. Berechne ihren Flächeninhalt.\n`+gl('f',k)+' und '+gl('t',[n,m])),
       sol:[...(d?['Ansatz: $t(x)=mx+n$',...kette('f('+p+')',setz(k,p),y),S("f'(x)="+term(abl(k))),...kette("m=f'("+p+')',setz(abl(k),p),m),`Setze $m$ und den Punkt ${pkt('P',p,y)} ein.`,S(y+'='+m+'\\cdot '+kz(p)+'+n'),S(y+'='+m*p+'+n'+STR+plus(-m*p)),S(n+'=n'),gl('t',[n,m])]:[]),'Nullstelle der Tangente:',...loese([n,m]).z,
         `Fläche unter dem Graphen von ${S(lo)} bis ${S(hi)}:`,gl('F',F),...kette('A_1','F('+hi+')-F('+lo+')',minus(an(F,hi),an(F,lo)),zt(I)),`Unter der Tangente liegt ein Dreieck, das nicht dazugehört. Es reicht von ${S(Math.min(z,p))} bis ${S(Math.max(z,p))}.`,...kette('A_2','\\frac{1}{2}\\cdot '+Math.abs(z)+'\\cdot '+y,zt(AD)),...kette('A',zt(I)+'-'+zt(AD),zt(A)),FE(A)],
-      e:{A,t:[n,m]},graph:bild,...(d?{}:{blatt:[bild]})};
+      e:{A,t:[n,m]},graph:{...bild,fl:[...bild.fl,{f:x=>m*x+n,from:Math.min(z,p),to:Math.max(z,p),v:-1}],text:'Grün ist die gesuchte Fläche. Das orange Dreieck unter der Tangente wird abgezogen.'},...(d?{}:{blatt:[bild]})};
   }
   const w=R.int(1,4),c=R.pick([1,1,2,3,4,.5,.25])*(R.int(0,2)?1:-1),k=[c*w*w,0,-c],m=2*c*w,n=2*c*w*w,AD=Math.abs(2*c*w**3),I=Math.abs(4*c*w**3/3),A=AD-I;if(k[0]%1||m%1||!glatt(A)||Math.abs(n)>24)return null;
   return {q:'An den Graphen von $f$ wird an beiden Nullstellen je eine Tangente angelegt. Die beiden Tangenten und der Graph schließen eine Fläche ein. Stelle die Tangentengleichungen auf und berechne den Flächeninhalt.\n'+gl('f',k),

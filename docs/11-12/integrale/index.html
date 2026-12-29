@@ -889,14 +889,15 @@ return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
      points: [{ x: Math.PI/2, y: 1, label: 'H' }],          // mark: 'x' = Kreuz, 'o' = leerer Kreis (Punkt gehört nicht dazu)
      lines:  [{ y: -1, dash: true }],                   // auch { x: … } oder { x1, y1, x2, y2 }
      flaechen: [{ f: Math.sin, g: x => 0, from: 0, to: Math.PI, col: '#1d7a3a' }],   // gefärbte Fläche zwischen f und g (ohne g: bis zur x-Achse)
-     lsg: true                                          // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
+     lsg: true,                                         // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
+     klar: true                                         // ruhiges Bild: feines Karo ohne Rahmen, Zahlen und Punktnamen weichen den Graphen aus (bisher Integralrechnung)
    })  ->  { svg, w, h }   (w, h in mm)
 
    Achse: min, max, step (Abstand der Marken), box (Kästchen je Schritt), every (jede n-te Marke beschriften),
           pi (Schritt = π/pi, Beschriftung in Vielfachen von π), deg (Beschriftung mit °), labels (false = keine Zahlen),
           name ('x', 'y', 't' …), rand (nur y: Skala am linken Bildrand ohne Achse, wenn das Bild erst rechts von x = 0 beginnt).
    Weitere: skala (false = Achsen ohne Marken und Zahlen, der Schüler beschriftet sie), breite (Kästchen, Karo rechts auffüllen),
-            pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
+            bei klar verteilt sich der Rand auf beide Seiten), pad (Kästchen Rand, Standard 1), hoehe (Kästchen, Karo oben und unten auffüllen), grid (false = ohne eigenes Karo),
             zero (true/false: „0“ am Ursprung; Standard: nur wenn beschriftete Marken auf beiden Achsen mind. 1 cm auseinander),
             texts: [{ x, y, t, anchor, it }] */
 var MTK = (function () {
@@ -965,6 +966,17 @@ function draw(spec) {
   }
   const marks = a => { const k = []; for (let i = Math.ceil(a.min / a.step - 1e-9); i <= Math.floor(a.max / a.step + 1e-9); i++) k.push(i); return k; };
 
+  /* klar: Stellen, an denen Graphen und Linien verlaufen, damit Zahlen und Namen ihnen ausweichen */
+  const nah = [], belegt = [];
+  if (spec.klar) {
+    for (const g of spec.graphs || []) for (let x = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max); x <= b; x += 5 / sx) { const y = Y(g.f(x)); if (y >= y0 && y <= y1) nah.push([X(x), y]); }
+    for (const p of spec.points || []) nah.push([X(p.x), Y(p.y)]);
+    for (const l of spec.lines || []) if (l.x1 !== undefined) for (let i = 0; i <= 60; i++) nah.push([X(l.x1 + (l.x2 - l.x1) * i / 60), Y(l.y1 + (l.y2 - l.y1) * i / 60)]);
+  }
+  const treffer = (l, r, o, u) => nah.filter(([x, y]) => x > l - 7 && x < r + 7 && y > o - 7 && y < u + 7).length;
+  /* erster freier Platz aus [l, r, o, u, …], sonst der erste */
+  const platz = P => { const p = P.find(p => !treffer(...p)) || P[0]; belegt.push(p); return P.indexOf(p); };
+
   /* Achsen mit Pfeil, Marken und Beschriftung */
   let labs = '', axes = '';
   const km = Math.floor(ax.max / ax.step + 1e-9), lm = ax.labels && km % ax.every === 0 && Math.abs(km * ax.step - ax.max) < 1e-9 && Math.abs(ax.max - ox) > 1e-9;
@@ -975,16 +987,22 @@ function draw(spec) {
   for (const k of marks(ax)) {
     const v = k * ax.step; if (Math.abs(v - ox) < 1e-9) continue;
     const px = X(v); tk += `M${px} ${cy - 10}v20`;
-    if (ax.labels && k % ax.every === 0) { const l = tick(ax, k); labs += lab(l, px, cy + (l.d ? 34 : 25), 'middle'); }
+    if (ax.labels && k % ax.every === 0) {
+      const l = tick(ax, k), w = lw(l) / 2, m = l.neg ? 27 : 0, q = ym => [px - w - m, px + w, ym - 13, ym + 13];
+      labs += lab(l, px, cy + (l.d ? 34 : spec.klar && platz([q(cy + 25), q(cy - 27)]) ? -27 : 25), 'middle');
+    }
   }
   for (const k of marks(ay)) {
     const v = k * ay.step; if (Math.abs(v - oy) < 1e-9) continue;
     const py = Y(v); tk += `M${cx - 10} ${py}h20`;
-    if (ay.labels && k % ay.every === 0) labs += lab(tick(ay, k), cx - 13, py, 'end');
+    if (ay.labels && k % ay.every === 0) {
+      const l = tick(ay, k), w = lw(l) + (l.neg ? 27 : 0), q = r => [r - w, r, py - 13, py + 13];
+      labs += lab(l, spec.klar && platz([q(cx - 13), q(cx + 14 + w)]) ? cx + 14 + w : cx - 13, py, 'end');
+    }
   }
   if (tk) axes += `<path d="${tk}"/>`;
   const roomy = ax.box * ax.every >= 2 && ay.box * ay.every >= 2;                    // bei 5 mm je Einheit wird es am Ursprung zu eng
-  if (dflt(spec.zero, roomy) && ax.labels && ay.labels && ox === 0 && oy === 0) labs += T(cx - 8, cy + 36, '0', 'end');
+  if (dflt(spec.zero, roomy) && ax.labels && ay.labels && ox === 0 && oy === 0 && !treffer(cx - 26, cx - 6, cy + 14, cy + 38)) labs += T(cx - 8, cy + 36, '0', 'end');
   if (spec.skala === false) { labs = ''; axes = axes.replace(tk ? `<path d="${tk}"/>` : '', ''); }   // Platz der Zahlen bleibt reserviert
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
@@ -1007,7 +1025,7 @@ function draw(spec) {
       prev = py;
     }
     const c = g.col || col;
-    if (d) clip += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${g.w || 4}"${g.dash ? ' stroke-dasharray="14 9"' : ''}/>`;
+    if (d) clip += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${g.w || (spec.klar ? 5 : 4)}"${g.dash ? ' stroke-dasharray="14 9"' : ''}/>`;
     if (g.label) top += T(X(g.at[0]), Y(g.at[1]), g.label, g.anchor || 'start', { it: /^[a-zA-Z]$/.test(g.label), col: c });
   }
   for (const l of spec.lines || []) {
@@ -1016,32 +1034,38 @@ function draw(spec) {
   }
   const OFF = { r: [14, 11, 'start'], l: [-14, 11, 'end'], o: [0, -14, 'middle'], u: [0, 36, 'middle'],
     ro: [12, -10, 'start'], lo: [-12, -10, 'end'], ru: [12, 32, 'start'], lu: [-12, 32, 'end'] };
-  for (const p of spec.points || []) {
+  for (let p of spec.points || []) {
     const px = X(p.x), py = Y(p.y), c = p.col || col;
     top += p.mark === 'x' ? `<path d="M${px - 9} ${py - 9}l18 18m0 -18l-18 18" stroke="${c}" stroke-width="4"/>` : p.mark === 'o' ? `<circle cx="${px}" cy="${py}" r="9" fill="#fff" stroke="${c}" stroke-width="4"/>` : `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    if (p.label && spec.klar) {                                  // Name dorthin, wo er nichts verdeckt
+      const w = tw(p.label, FS), wert = n => { const o = OFF[n], l = px + o[0] - (o[2] === 'end' ? w : o[2] === 'middle' ? w / 2 : 0), r = l + w, ob = py + o[1] - 23, u = py + o[1] + 2;
+        return treffer(l, r, ob, u) + 9 * belegt.filter(b => l < b[1] + 9 && r > b[0] - 9 && ob < b[3] + 4 && u > b[2] - 4).length + (ob < cy + 6 && u > cy - 6 ? 9 : 0) + (l < cx + 6 && r > cx - 6 ? 9 : 0); };
+      p = { ...p, pos: ['ro', 'lo', 'ru', 'lu', 'o', 'u', 'r', 'l'].reduce((a, b) => wert(b) < wert(a) ? b : a) };
+    }
     if (p.label) { const o = OFF[p.pos || 'ro']; top += T(px + o[0], py + o[1], p.label, o[2], { col: c }); }
   }
   for (const t of spec.texts || []) top += T(X(t.x), Y(t.y), t.t, t.anchor || 'start', { it: t.it, col: t.col || col });
 
   /* Größe in ganzen Kästchen: Datenbereich + Rand, mindestens so groß, dass alle Beschriftungen hineinpassen */
   const pad = dflt(spec.pad, 1), m = 4;
-  const L = Math.min(Math.floor(x0 / B + 1e-9) - pad, Math.floor((bb[0] - m) / B));
-  const R = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B), L + dflt(spec.breite, 0));
-  const U = Math.min(Math.floor(y0 / B + 1e-9) - pad, Math.floor((bb[2] - m) / B));
-  const D = Math.max(Math.ceil(y1 / B - 1e-9) + pad, Math.ceil((bb[3] + m) / B));
+  const links = Math.min(Math.floor(x0 / B + 1e-9) - pad, Math.floor((bb[0] - m) / B)), rechts = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B)), breite = dflt(spec.breite, 0);
+  const L = links - (spec.klar ? Math.max(0, Math.floor((breite - rechts + links) / 2)) : 0), R = Math.max(rechts, L + breite);
+  const oben = Math.min(Math.floor(y0 / B + 1e-9) - pad, Math.floor((bb[2] - m) / B)), unten = Math.max(Math.ceil(y1 / B - 1e-9) + pad, Math.ceil((bb[3] + m) / B));
+  const U = oben - Math.max(0, Math.floor((dflt(spec.hoehe, 0) - unten + oben) / 2)), D = Math.max(unten, U + dflt(spec.hoehe, 0));
   const w = (R - L) * B, h = (D - U) * B;
 
   let grid = '';
   if (spec.grid !== false) {
     let g = ''; for (let i = L; i <= R; i++) g += `M${i * B} ${U * B}V${D * B}`; for (let j = U; j <= D; j++) g += `M${L * B} ${j * B}H${R * B}`;
-    grid = `<path d="${g}" stroke="${GRID}" stroke-width="2.5"/><rect x="${L * B}" y="${U * B}" width="${w}" height="${h}" fill="none" stroke="${FRAME}" stroke-width="4.2"/>`;
+    grid = `<path d="${g}" stroke="${spec.klar ? '#e3e7ee' : GRID}" stroke-width="2.5"/>` + (spec.klar ? '' : `<rect x="${L * B}" y="${U * B}" width="${w}" height="${h}" fill="none" stroke="${FRAME}" stroke-width="4.2"/>`);
   }
   const cw = x1 - x0 + 8, ch = y1 - y0 + 8;
+  const zahlen = `<g font-family='${MAIN}' font-size="${FS}" fill="${INK}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${labs}</g>`;   // bei klar unter den Graphen, sonst schneidet ihr weißer Rand die Linien durch
   const svg = `<svg class="ks" xmlns="http://www.w3.org/2000/svg" viewBox="${L * B} ${U * B} ${w} ${h}" style="width:${w / 10}mm;height:${h / 10}mm" role="img" aria-label="Koordinatensystem">`
-    + grid
+    + grid + (spec.klar ? zahlen : '')
     + `<svg x="${x0 - 4}" y="${y0 - 4}" width="${cw}" height="${ch}" viewBox="${x0 - 4} ${y0 - 4} ${cw} ${ch}" stroke-linecap="round" stroke-linejoin="round">${clip}</svg>`
     + `<g stroke="${INK}" stroke-width="3" fill="none">${axes}</g>`
-    + `<g font-family='${MAIN}' font-size="${FS}" fill="${INK}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${labs}</g>`
+    + (spec.klar ? '' : zahlen)
     + (top ? `<g font-family='${MAIN}' font-size="${FS}" stroke-linejoin="round" paint-order="stroke">${top.replace(/<text /g, '<text stroke="#fff" stroke-width="6" ')}</g>` : '')
     + '</svg>';
   return { svg, w: w / 10, h: h / 10, L, R, U, D };
@@ -3331,7 +3355,7 @@ if (typeof module !== 'undefined') module.exports = MTAW;
 /* #13 · Integralrechnung. Kennungen wie im Katalog (A01 …), gebaut ist der Kern. Festlegungen: regeln/integrale.md
    Aufgabe: { typ, q (erste Zeile Auftrag), sol (Zeilen), e (Ergebnisse für antworten.js), graph (Bild am Ende der Lösung), blatt (Bilder, die zur Aufgabe gehören) }
    Ein Bild ist { xs, gr: [{ f, from, to, name, at }], fl: [{ f, g, from, to, v }], p: [Punkte], … }, gezeichnet wird es in bilder.js.
-   Aufgabentypen mit lk: true sind nur im Leistungskurs Kern. Sie stehen unter „Weitere Aufgaben“ und kommen in „Gemischt“ nicht vor.
+   Eine 1 am Ende heißt Zusatz: nur im Leistungskurs Kern oder in der Schule selten (B01). Diese Typen stehen unter „Weitere Aufgaben“ und kommen in „Gemischt“ nicht vor.
    Neue Typen immer HINTEN an die Liste types anhängen: Ihre Stelle steckt in der Blattnummer. */
 var MT=(function(){
 'use strict';
@@ -3342,7 +3366,7 @@ const types=[
   [1,'A01','Änderung aus Zeitabschnitten',['Was bedeutet es, wenn jede Minute oder jede Stunde gleich viel dazukommt?','Welcher Abschnitt vergrößert den Bestand, welcher verkleinert ihn?','Passen die Zeitangaben schon zur Einheit der Rate?'],'Addiere nie die Raten allein. Eine Rate wirkt so lange, wie der Abschnitt dauert.'],
   [1,'A02','Endbestand berechnen',['Was war schon vor der Änderung da?','Berechne erst, was insgesamt dazukommt oder weggeht.','Welche zwei Figuren schließt der Graph mit der Zeitachse ein?'],'Der Anfangsbestand kommt genau einmal vor, auch bei mehreren Abschnitten.'],
   [1,'A04','Reichen die Angaben?',['Welche zwei Angaben brauchst du für einen Endbestand?','Was könnte die Rate zwischen den beiden Messungen tun?','Muss die Rate gleichmäßig steigen? Was wäre, wenn sie erst langsam und dann schnell steigt?'],'Zwei Messungen sagen nichts darüber, was dazwischen passiert.'],
-  [3,'B01','Integral aus Flächen',['Ein Integral kann negativ sein. Wann ist das so?','Aus welchen Figuren besteht die Fläche, und auf welcher Seite der x-Achse liegen sie?','Eine Strecke kreuzt die x-Achse. An welcher Stelle?'],'Das Integral ist nicht dasselbe wie der Flächeninhalt. Ein Flächeninhalt ist nie negativ.'],
+  [3,'B01','Integral aus Flächen',['Ein Integral kann negativ sein. Wann ist das so?','Aus welchen Figuren besteht die Fläche, und auf welcher Seite der x-Achse liegen sie?','Eine Strecke kreuzt die x-Achse. An welcher Stelle?'],'Das Integral ist nicht dasselbe wie der Flächeninhalt. Ein Flächeninhalt ist nie negativ.',1],
   [3,'B02','Untersumme und Obersumme',['Wie hoch darf ein Rechteck sein, damit es ganz unter dem Graphen bleibt?','Der Graph fällt. An welchem Rand eines Streifens ist er am niedrigsten?','Muss der kleinste Wert eines Streifens immer am Rand liegen?'],'Die Streifen sind nicht immer $1$ breit. Prüfe die Breite, bevor du multiplizierst.'],
   [3,'B04','Integrale zusammensetzen',['Zeichne die Grenzen auf einen Zahlenstrahl. Was fällt dir auf?','Welches Intervall ist das große, welches ein Teil davon?','Stell dir die Grenzen als Orte vor. Auf welchem Weg kommst du von der unteren zur oberen Grenze?'],'Die untere Grenze ist nicht immer die kleinere Zahl. Dann musst du auf das Vorzeichen achten.'],
   [3,'B05','Faktoren und Summen im Integral',['Was passiert mit einer Fläche, wenn alle y-Werte mit derselben Zahl multipliziert werden?','Welches Integral gehört zu $f$ und welches zu $g$?','Wie sieht der Graph aus, der zu der Zahl ohne $f(x)$ gehört?'],'Eine Zahl ohne $f(x)$ zählt nicht einfach einmal. Auch sie steht im ganzen Intervall.'],
@@ -3378,7 +3402,7 @@ const types=[
   [1,'I03','Wann ist eine Menge erreicht?',['Gesucht ist hier eine Zeit und keine Menge.','Du bekommst eine quadratische Gleichung. Passen beide Lösungen?','Kann der Bestand denselben Wert zweimal haben?'],'Setze den Zielwert für den Bestand ein und nicht für die Rate.'],
   [1,'I04','Weg und Ortsänderung',['Stell dir einen Schrittzähler vor. Zählt er rückwärts, wenn du umkehrst?','Bei welcher Geschwindigkeit kehrt die Bewegung um?','In wie viele Abschnitte zerfällt die Fahrt?'],'Das Integral der Geschwindigkeit ist die Ortsänderung. Der Weg kann viel länger sein.'],
   [1,'I07','Ein Integral in Worte fassen',['Welche Einheit entsteht, wenn du eine Rate mit einer Zeit multiplizierst?','Welche Bedeutung hat die Zahl vor dem Integral?','Welche beiden Mengen werden hier verglichen?'],'Antworte nicht mit „die Fläche unter dem Graphen“. Gefragt ist die Bedeutung in der Situation.'],
-].map(([block,id,name,tip,trap,lk],i)=>({block,id,name,tip,trap,choice:AB+i,kern:!lk,...(lk?{lk}:{})}));
+].map(([block,id,name,tip,trap,zusatz],i)=>({block,id,name,tip,trap,choice:AB+i,kern:!zusatz}));
 const {S,STR,komma,betrag,zt,summe,term,setz,an,abl,plus,durch,em,passt,nz,kette:kette0,eine,gl,pkt,iv,inIv,und,pq,NULLP,loese}=MTR.hilfen(60);
 const BAU={};
 /* Rechenkette ohne „(-4) = -4“ */
@@ -3836,7 +3860,7 @@ BAU.F05=(R,d,i)=>{
     return {q:(d?`Stelle die Gleichung der Tangente $t$ an den Graphen von $f$ an der Stelle ${S('x='+p)} auf. Der Graph, die Tangente und die x-Achse schließen eine Fläche ein. Berechne ihren Flächeninhalt.\n`+gl('f',k):`Die Gerade $t$ ist die Tangente an den Graphen von $f$ im Punkt ${pkt('P',p,y)}. Der Graph, die Tangente und die x-Achse schließen eine Fläche ein. Berechne ihren Flächeninhalt.\n`+gl('f',k)+' und '+gl('t',[n,m])),
       sol:[...(d?['Ansatz: $t(x)=mx+n$',...kette('f('+p+')',setz(k,p),y),S("f'(x)="+term(abl(k))),...kette("m=f'("+p+')',setz(abl(k),p),m),`Setze $m$ und den Punkt ${pkt('P',p,y)} ein.`,S(y+'='+m+'\\cdot '+kz(p)+'+n'),S(y+'='+m*p+'+n'+STR+plus(-m*p)),S(n+'=n'),gl('t',[n,m])]:[]),'Nullstelle der Tangente:',...loese([n,m]).z,
         `Fläche unter dem Graphen von ${S(lo)} bis ${S(hi)}:`,gl('F',F),...kette('A_1','F('+hi+')-F('+lo+')',minus(an(F,hi),an(F,lo)),zt(I)),`Unter der Tangente liegt ein Dreieck, das nicht dazugehört. Es reicht von ${S(Math.min(z,p))} bis ${S(Math.max(z,p))}.`,...kette('A_2','\\frac{1}{2}\\cdot '+Math.abs(z)+'\\cdot '+y,zt(AD)),...kette('A',zt(I)+'-'+zt(AD),zt(A)),FE(A)],
-      e:{A,t:[n,m]},graph:bild,...(d?{}:{blatt:[bild]})};
+      e:{A,t:[n,m]},graph:{...bild,fl:[...bild.fl,{f:x=>m*x+n,from:Math.min(z,p),to:Math.max(z,p),v:-1}],text:'Grün ist die gesuchte Fläche. Das orange Dreieck unter der Tangente wird abgezogen.'},...(d?{}:{blatt:[bild]})};
   }
   const w=R.int(1,4),c=R.pick([1,1,2,3,4,.5,.25])*(R.int(0,2)?1:-1),k=[c*w*w,0,-c],m=2*c*w,n=2*c*w*w,AD=Math.abs(2*c*w**3),I=Math.abs(4*c*w**3/3),A=AD-I;if(k[0]%1||m%1||!glatt(A)||Math.abs(n)>24)return null;
   return {q:'An den Graphen von $f$ wird an beiden Nullstellen je eine Tangente angelegt. Die beiden Tangenten und der Graph schließen eine Fläche ein. Stelle die Tangentengleichungen auf und berechne den Flächeninhalt.\n'+gl('f',k),
@@ -4264,7 +4288,7 @@ const solHTML=lines=>{let links='';return MTC.solHTML(lines.map(l=>{
      xs [von, bis] · gr Graphen { f, from, to, name, w, dash, col } · fl Flächen { f, g, from, to, v } · p Punkte [x, y, Name] · lin Linien
      v der Fläche: > 0 grün, < 0 orange, 0 blau, 'f' = grün, wo f über g liegt, sonst orange
      nx, ny Achsennamen · fest [unten, oben] · eng = steile Graphen am Bildrand abschneiden · sk = Achsen ohne Zahlen · klein = halbe Blattbreite
-   aufgabe(t): Bilder, die schon zur Aufgabe gehören (t.blatt). svg(g): Bild am Ende der Lösung (t.graph).
+   aufgabe(t, alle): Bilder, die schon zur Aufgabe gehören (t.blatt). alle = Aufgaben derselben Zeile, ihre Bilder werden gleich hoch. svg(g): Bild am Ende der Lösung (t.graph).
    skizze(typ, Stufe): allgemeine Skizze ohne Zahlen, sie hat nichts mit der Aufgabe zu tun. */
 const MTB=(()=>{
 const GRUEN='#1d7a3a',ROT='#b8501a',BLAU='#2d69af',SY=[.5,1,2,5,10,20,25,50,100,200,500,1000,2000],NULL=()=>0;
@@ -4277,29 +4301,32 @@ function zeichne(g){
   const ys=(g.p||[]).map(p=>p[1]).concat(0),nimm=(f,von,bis)=>{for(let i=0;i<=40;i++){const y=f(von+(bis-von)*i/40);if(isFinite(y))ys.push(y)}};
   if(!g.fest)for(const h of zeit||g.sk||!(g.fl||[]).length?[...g.gr,...(g.fl||[])]:g.dreh?g.fl:g.fl.flatMap(x=>[x,{...x,f:x.g||NULL}]))nimm(h.f,Math.max(h.from??a,a),Math.min(h.to??b,b));
   let hi=Math.max(...ys),lo=Math.min(...ys);if(g.eng){const P=(g.p||[]).map(p=>p[1]);hi=Math.min(hi,Math.max(6,...P));lo=Math.max(lo,Math.min(-6,...P))}
-  const n=g.klein?8:10,sy=g.fest?1:SY.find(s=>(s>=1||hi-lo<=2&&!g.dreh)&&Math.ceil(hi/s-1e-9)-Math.floor(lo/s+1e-9)<=n)||5000;
+  const n=g.klein?8:10,sy=g.fest?1:SY.find(s=>(s>=1||hi-lo<=2&&!g.dreh&&(hi%1||lo%1))&&Math.ceil(hi/s-1e-9)-Math.floor(lo/s+1e-9)<=n)||5000;
   const y0=g.fest?g.fest[0]:Math.floor(lo/sy+1e-9)*sy,y1=g.fest?g.fest[1]:Math.max(sy,Math.ceil(hi/sy-1e-9)*sy);
-  const kx=(x1-x0)/sx,box=kx<=(g.klein?5:9)?2:1,by=(y1-y0)/sy<=5&&!g.klein?2:1;
+  const kx=(x1-x0)/sx,ky=(y1-y0)/sy,gross=kx<=7&&ky<=5&&g.klein!==2;      // auf dem Blatt: beide Achsen gleich, höchstens 16 Kästchen breit
+  const box=g.klein?(gross||kx<=7&&sx!==sy&&g.klein!==2?2:1):kx<=9?2:1,by=g.klein?(gross?2:1):ky<=5?2:1;
   // Namen dorthin, wo am meisten Platz ist
   const orte=[],texts=[];
   g.gr.filter(h=>h.name).forEach(h=>{let best=[-1];for(let x=Math.max(h.from??x0,x0)+.2*sx;x<Math.min(h.to??x1,x1)-.3*sx;x+=.2*sx)for(const o of [.55,-.95]){
       const y=h.f(x)+o*sy/by;if(!(y<y1-.3*sy&&y>y0+.1*sy))continue;
-      const weit=(X,Y)=>Math.hypot((X-x)/sx*box,(Y-y)/sy*by);let w=Math.min(Math.abs(y)/sy*by,Math.abs(x)/sx*box+.3,...orte.map(q=>weit(...q)),...(g.p||[]).map(q=>weit(q[0],q[1])));
+      const weit=(X,Y)=>Math.hypot((X-x)/sx*box,(Y-y)/sy*by);let w=Math.min(y<0?-y/sy*by-.7:y/sy*by,x<0?-x/sx*box-.9:x/sx*box+.3,...orte.map(q=>weit(...q)),...(g.p||[]).map(q=>weit(q[0],q[1])));
       for(const k of g.gr)for(let i=-6;i<=6;i++){const X=x+i*.15*sx;if(X<(k.from??x0)||X>(k.to??x1))continue;const e=weit(X,k.f(X)-(o>0?0:.25*sy));w=Math.min(w,e)}
       if(w>best[0]+.02)best=[w,x,y]}
     if(best[0]<0)best=[0,x1-.5,(y0+y1)/2];orte.push(best.slice(1));texts.push({x:best[1],y:best[2],t:h.name,anchor:'middle',it:/^[a-zA-Z]′?$/.test(h.name),col:h.col?BLAU:undefined})});
   const ganz=new Set((g.p||[]).map(p=>p.join()));
-  return {x:{min:x0,max:x1,step:sx,box,name:g.nx?.replace(/ in .*/,'')||'x'},y:{min:y0,max:y1,step:sy,box:by,name:g.ny||'y'},...(g.sk?{skala:false}:{}),
+  return {klar:true,...(g.klein?{breite:16}:{}),x:{min:x0,max:x1,step:sx,box,name:g.nx?.replace(/ in .*/,'')||'x'},y:{min:y0,max:y1,step:sy,box:by,name:g.ny||'y'},...(g.sk?{skala:false}:{}),
     flaechen:(g.fl||[]).flatMap(flaeche),graphs:g.gr.map(h=>({f:h.f,from:h.from,to:h.to,w:h.w,dash:h.dash,...(h.col?{col:BLAU}:{})})),lines:g.lin||[],
     points:(g.p||[]).filter(p=>ganz.delete(p.join())).map(([x,y,n])=>({x,y,...(n?{label:n,pos:y<0?'ru':'ro'}:{})})),texts};
 }
-const svg=(g,lsg=true)=>MTK.draw({...zeichne(g),lsg}).svg;
+const svg=g=>MTK.draw({...zeichne(g),lsg:true}).svg;
+/* Bild zur Aufgabe: erste Funktion blau, eine zweite schwarz. hoehe in Kästchen */
+const blatt=(g,hoehe,eng)=>{const z=zeichne({...g,klein:eng?2:1});z.graphs.forEach((h,i)=>{if(!i||!g.gr[i].name)h.col=BLAU});const b=MTK.draw({...z,hoehe});return b.w>80&&!eng?blatt(g,hoehe,1):b};
 
 /* ---- Allgemeine Skizzen ohne Zahlen ---- */
-const A={x:{min:-4,max:5},y:{min:-3,max:4},skala:false},Z={x:{min:0,max:8,name:'t'},y:{min:-2,max:4,name:'Rate'},skala:false};
+const A={x:{min:-4,max:5},y:{min:-3,max:4},skala:false,klar:true},Z={x:{min:0,max:8,name:'t'},y:{min:-2,max:4,name:'Rate'},skala:false,klar:true};
 const T=(x,y,t,col,anchor='middle')=>({x,y,t,anchor,col}),F1=x=>3-(x-1)**2/3,F2=x=>(x+3)*(x-1)*(x-4)/7,G1=x=>x/3-.5;
 const st=(f,l)=>l.slice(1).map((b,i)=>({f,from:l[i],to:b,v:'f'})),senk=(...l)=>l.map(x=>({x1:x,y1:-3,x2:x,y2:4,dash:true}));
-const dreh=(r,a,b,mehr={})=>({x:{min:0,max:9},y:{min:-3,max:3},skala:false,graphs:[{f:r,from:a,to:b,w:5},{f:x=>-r(x),from:a,to:b,w:5}],flaechen:[{f:r,g:x=>-r(x),from:a,to:b,v:0}],lines:[a,b].map(x=>({x1:x,y1:-r(x),x2:x,y2:r(x)})),...mehr});
+const dreh=(r,a,b,mehr={})=>({x:{min:0,max:9},y:{min:-3,max:3},skala:false,klar:true,graphs:[{f:r,from:a,to:b,w:5},{f:x=>-r(x),from:a,to:b,w:5}],flaechen:[{f:r,g:x=>-r(x),from:a,to:b,v:0}],lines:[a,b].map(x=>({x1:x,y1:-r(x),x2:x,y2:r(x)})),...mehr});
 const ALLG={
   B02:[()=>{const f=x=>1.5+x*x/5,s=[0,1,2,3];return {...A,x:{min:-1,max:5,box:2},y:{min:-1,max:5},graphs:[{f,from:-1,to:4}],flaechen:s.flatMap(a=>[{f:()=>f(a),from:a,to:a+1,v:1},{f:()=>f(a+1),g:()=>f(a),from:a,to:a+1,v:-1}]),texts:[T(1.3,3.3,'Obersumme',ROT),T(2,.5,'Untersumme',GRUEN)]}},'Grüne Rechtecke bleiben ganz unter dem Graphen. Mit den orangen Stücken reichen sie überall über ihn hinaus.'],
   D01:[()=>{const f=x=>1+x*x/12;return {...A,x:{min:-1,max:6,name:'t'},y:{min:-1,max:4},graphs:[{f,from:0,to:5.5}],flaechen:[{f,from:0,to:3.5,v:0},{f,from:3.5,to:4.4,v:-1}],texts:[T(1.7,.6,'J(x)',BLAU),T(3.5,-.6,'x'),T(4.6,-.6,'x+h')]}},'Wird $x$ um $h$ größer, kommt der orange Streifen dazu. Er ist fast ein Rechteck.'],
@@ -4310,8 +4337,9 @@ const ALLG={
   F01:[()=>{const f=x=>2+x/4,g=x=>-1+x*x/12;return {...A,graphs:[{f},{f:g}],flaechen:[{f,g,from:-2,to:3,v:1}],lines:senk(-2,3),texts:[T(.8,.8,'A = ?',GRUEN)]}},'Gesucht ist die Fläche zwischen den beiden Graphen. Wo die x-Achse verläuft, spielt keine Rolle.'],
   F02:[()=>({...A,graphs:[{f:F1},{f:G1}],flaechen:[{f:F1,g:G1,from:-2.33,to:3.35,v:1}],points:[{x:-2.28,y:G1(-2.28)},{x:3.28,y:G1(3.28)}],texts:[T(.8,1.2,'A = ?',GRUEN)]}),'Die Schnittpunkte der beiden Graphen begrenzen die Fläche.'],
   F03:[()=>({...A,graphs:[{f:F1},{f:G1}],flaechen:[{f:F1,g:G1,from:-1,to:3.28,v:1},{f:F1,g:G1,from:3.28,to:4.4,v:-1}],lines:senk(-1,4.4),points:[{x:3.28,y:G1(3.28)}],texts:[T(1,1.2,'A₁',GRUEN),T(4.1,-1.7,'A₂',ROT)]}),'Nach dem Schnittpunkt liegt der andere Graph oben. Deshalb wird dort geteilt.'],
-  F05:[()=>{const f=x=>x*x/4,t=x=>1.5*x-2.25;return {...A,x:{min:-1,max:5,box:2},y:{min:-1,max:4,box:2},graphs:[{f},{f:t}],flaechen:[{f,from:0,to:1.5,v:1},{f,g:t,from:1.5,to:3,v:1}],points:[{x:3,y:2.25}],texts:[T(2.3,2.6,'f'),T(4.1,2.9,'t')]}},'Bis zur Nullstelle der Tangente begrenzt die x-Achse die Fläche, danach die Tangente.'],
-  F05E:[()=>{const f=x=>2-x*x/2,t=x=>4-2*Math.abs(x);return {...A,y:{min:-2,max:4},graphs:[{f},{f:t}],flaechen:[{f:t,g:f,from:-2,to:2,v:1}],points:[{x:-2,y:0},{x:2,y:0}],texts:[T(1.6,3,'A = ?',GRUEN)]}},'Die Fläche liegt zwischen den beiden Tangenten und dem Graphen.'],
+  F05:[()=>{const f=x=>x*x/4,t=x=>2*x-4;return {...A,x:{min:-1,max:6,box:2},y:{min:-1,max:5,box:2},graphs:[{f},{f:t}],flaechen:[{f,from:0,to:2,v:1},{f,g:t,from:2,to:4,v:1},{f:t,from:2,to:4,v:-1}],lines:[{x1:4,y1:0,x2:4,y2:4,dash:true,col:ROT},{x1:2,y1:0,x2:4,y2:0,w:8,col:ROT}],points:[{x:2,y:0,col:ROT},{x:4,y:4}],
+    texts:[{...T(2.5,2.3,'f'),it:true},{...T(4.75,4.6,'t'),it:true},T(3.42,.55,'A₂',ROT),{...T(3,-.45,'g',ROT),it:true},{...T(4.3,1.8,'h',ROT),it:true},T(1.62,.2,'A',GRUEN)]}},'Grün und orange zusammen sind die Fläche unter dem Graphen von $f$ bis zum Berührpunkt. Das orange Dreieck $A_2$ unter der Tangente gehört nicht dazu, deshalb ziehst du es ab. Es beginnt an der Nullstelle der Tangente. $g$ ist seine Breite, $h$ die Höhe des Berührpunkts.'],
+  F05E:[()=>{const f=x=>2-x*x/2,t=x=>4-2*Math.abs(x);return {...A,y:{min:-2,max:4},graphs:[{f},{f:t}],flaechen:[{f:t,g:f,from:-2,to:2,v:1},{f,from:-2,to:2,v:-1}],points:[{x:-2,y:0},{x:2,y:0}],texts:[T(1.6,3,'A = ?',GRUEN),T(.75,.7,'A₂',ROT)]}},'Grün und orange zusammen sind das Dreieck unter den beiden Tangenten. Der orange Teil liegt unter dem Graphen von $f$. Ziehst du ihn ab, bleibt die gesuchte Fläche übrig.'],
   G01:[()=>{const f=x=>1.6+Math.sin(x)*1.2;return {...A,x:{min:-1,max:7},y:{min:-1,max:4},graphs:[{f,from:0,to:6},{f:()=>1.61,from:0,to:6,w:6}],flaechen:[{f,from:0,to:6,v:0}],texts:[T(4.7,2.1,'Mittelwert')]}},'Das Rechteck mit der Höhe des Mittelwerts ist so groß wie die Fläche unter dem Graphen.'],
   H01:[()=>dreh(x=>.8+x/6,1,7,{lines:[1,7].map(x=>({x1:x,y1:-.8-x/6,x2:x,y2:.8+x/6})).concat({x1:4,y1:0,x2:4,y2:1.467,w:7,col:GRUEN}),texts:[T(4.3,.55,'r(x)',GRUEN,'start')]}),'Der Radius ist der Abstand vom Rand bis zur x-Achse. Der Schnitt an dieser Stelle ist ein Kreis.'],
   H02:[()=>dreh(x=>.8+x/6,1,7,{lines:[1,7].map(x=>({x1:x,y1:-.8-x/6,x2:x,y2:.8+x/6})).concat({x1:4,y1:0,x2:4,y2:1.467,w:7,col:GRUEN}),texts:[T(4.3,.55,'r(x)',GRUEN,'start'),T(6,-.8,'V = ?',BLAU)]}),'Ein Drehkörper von der Seite. Der Radius ist an jeder Stelle der Abstand vom Rand zur x-Achse.'],
@@ -4320,17 +4348,17 @@ const ALLG={
   I04:[()=>{const f=t=>2.6-t*.65;return {...Z,y:{min:-3,max:3,name:'v(t)'},graphs:[{f,from:0,to:7}],flaechen:st(f,[0,4,7]),texts:[T(1.4,.6,'vorwärts',GRUEN),T(5.9,-.6,'zurück',ROT)]}},'Über der t-Achse geht es vorwärts, darunter zurück.']
 };
 const allg=(typ,d)=>d===2&&ALLG[typ+'E']||ALLG[typ];
-return {svg,aufgabe:t=>t.blatt.map(g=>svg({...g,klein:1},false)),text:g=>g.text,hat:typ=>!!ALLG[typ],
-  skizze:(typ,d)=>{const g=allg(typ,d)[0]();return MTK.draw({...g,flaechen:(g.flaechen||[]).flatMap(flaeche)}).svg},skizzeText:(typ,d)=>'Diese Skizze gehört nicht zu den Zahlen der Aufgabe. '+allg(typ,d)[1]};
+return {svg,aufgabe:(t,alle=[t])=>t.blatt.map((g,i)=>blatt(g,Math.max(...alle.filter(a=>a.blatt?.[i]).map(a=>blatt(a.blatt[i]).h/5))).svg),text:g=>g.text,hat:typ=>!!ALLG[typ],
+  skizze:(typ,d)=>{const g=allg(typ,d)[0]();return MTK.draw({...g,flaechen:(g.flaechen||[]).flatMap(flaeche)}).svg},skizzeText:(typ,d,ohne)=>(ohne?'':'Diese Skizze gehört nicht zu den Zahlen der Aufgabe. ')+allg(typ,d)[1]};
 })();
 if(typeof module!=='undefined')module.exports=MTB;
 /* Was die gemeinsame Themenseite von diesem Thema wissen muss. Beschreibung der Felder: kurven/seite.js */
 const SEITE={
-  uebersicht:['A01','A02','I02','I04','C02','C04','C05','B01','D02','D03','E02','E03','F02','F03','G01','G02','H02','H03'],
-  blatt:t=>t.blatt&&MTB.aufgabe(t).join(''),
+  uebersicht:['A01','A02','I02','I04','C02','C04','C05','B04','D02','D03','E02','E03','F02','F03','G01','G02','H02','H03'],
+  blatt:(t,alle)=>t.blatt&&MTB.aufgabe(t,alle).join(''),
   ende:t=>t.graph?MTH.figHTML(MTB.svg(t.graph))+'<p>'+KM(MTB.text(t.graph))+'</p>':'',
   skizze:(t,d)=>MTB.hat(t.typ)?MTH.figHTML(MTB.skizze(t.typ,d))+'<p>'+KM(MTB.skizzeText(t.typ,d))+'</p>':'',
-  leiste:{wann:{
+  leiste:{bild:(typ,d)=>typ==='F05'&&MTH.figHTML(MTB.skizze(typ,d))+'<p>'+KM(MTB.skizzeText(typ,d,1))+'</p>',wann:{
     1:'Du kennst eine Rate, also etwas „pro Stunde“ oder „pro Minute“, und suchst eine Menge. Das Integral der Rate ist die Änderung. Für den Bestand brauchst du noch den Anfangswert.',
     2:'Du kennst $f$ und suchst eine Funktion $F$, deren Ableitung $f$ ist. Das ist Ableiten rückwärts. Du brauchst es für jedes Integral.',
     3:'Du sollst ein Integral berechnen. Flächen unter der x-Achse zählen dabei negativ.',
@@ -4386,12 +4414,12 @@ function headHTML(){
   return `<h1>${esc(st.choice?title():'Integralrechnung')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
-const vorBild=(t,h)=>{const b=SEITE.blatt&&SEITE.blatt(t);return b?h(b):''},blattBild=t=>vorBild(t,b=>'<div style="margin-bottom:2mm">'+b+'</div>');
+const vorBild=(t,h,alle)=>{const b=SEITE.blatt&&SEITE.blatt(t,alle);return b?h(b):''},blattBild=(t,alle)=>vorBild(t,b=>'<div style="margin-bottom:2mm">'+b+'</div>',alle);
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm${it.eng<1?';--ls:'+it.eng:''}"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
     const a=auftrag(it.g),h=`<div class="auf"><b>Aufgabe ${it.n}</b>${a?verweis(KM(a),it.g.typ):esc(it.g.title)}</div>`;
-    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${blattBild(t)}${field(80,t.html)}</div>`).join('')}</div>`;
+    return h+`<div class="rw"${gap(it)}>${it.g.items.map((t,i)=>`<div class="tk" data-l="${t.label}"><div class="tq tx sa"><span>${ABC[i]})</span><div>${a?text(t.q.slice(a.length+1)):verweis(text(t.q),t.typ)}</div></div>${blattBild(t,it.g.items)}${field(80,t.html)}</div>`).join('')}</div>`;
   }
   const h=`<div class="auf"><b>Aufgabe ${it.n}</b>${esc(it.g.title)}</div>`;
   return (it.first?'<div class="gr"><h2>Grundlagen-Training</h2></div>':'')+h+
@@ -4509,6 +4537,7 @@ const LEI={uebersicht:SEITE.uebersicht,...SEITE.leiste};
      typen, bereiche                         // freiwillig, sonst MT.types und MT.blocks: [{ id, name, block }], { Nummer: Name }
      muster(id, seed)                        // freiwillig: Aufgabe, so wie helpView sie bekommt, sonst { t: MT.oneTask(…) }
      hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
+     bild(typ, Stufe)                       // freiwillig: Bild (HTML) unter „So gehst du vor“ bei „Verstehen“
      wann: { 3: 'Text' }                     // freiwillig: je Bereich ein Absatz „Wann brauchst du das?“ für „Verstehen“
      ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
      leer(x)                                 // freiwillig: Bild wie auf dem Blatt, auch mit leeren Achsen, für „Heute üben“
@@ -4613,7 +4642,7 @@ function leZeig(){
   const L=leTypen(),b=LTYP.get(leT),E=leV.expl;
   $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${LEI.wann&&LEI.wann[leB]?`<h3>Wann brauchst du das?</h3>${LEI.wann[leB].split('\n').map(z=>'<p>'+KM(z)+'</p>').join('')}`:''}${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
     (E.e&&E.e!==b.name+'.'?`<h3>Worum geht es?</h3><p>${leText(E.e)}</p>`:'')+
-    `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
+    `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${LEI.bild&&LEI.bild(leT,st.d)?`<div class="out">${LEI.bild(leT,st.d)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
     (leV.anim?`<h3>Animation</h3><p>${esc(leV.animT)}</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>`:'')+
     `<h3>Beispiel in Schritten</h3><div class="ei-t">${leV.head}</div><div id="vS"></div>`+
     `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button></div>`;

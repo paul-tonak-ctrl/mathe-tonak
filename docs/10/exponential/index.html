@@ -899,14 +899,15 @@ return { fitPages, fillSol, nachSchriften, makePDF, sheetDoc };
      points: [{ x: Math.PI/2, y: 1, label: 'H' }],          // mark: 'x' = Kreuz, 'o' = leerer Kreis (Punkt gehört nicht dazu)
      lines:  [{ y: -1, dash: true }],                   // auch { x: … } oder { x1, y1, x2, y2 }
      flaechen: [{ f: Math.sin, g: x => 0, from: 0, to: Math.PI, col: '#1d7a3a' }],   // gefärbte Fläche zwischen f und g (ohne g: bis zur x-Achse)
-     lsg: true                                          // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
+     lsg: true,                                         // Lösungsfarbe (dunkelblau) für Graphen, Punkte, Linien
+     klar: true                                         // ruhiges Bild: feines Karo ohne Rahmen, Zahlen und Punktnamen weichen den Graphen aus (bisher Integralrechnung)
    })  ->  { svg, w, h }   (w, h in mm)
 
    Achse: min, max, step (Abstand der Marken), box (Kästchen je Schritt), every (jede n-te Marke beschriften),
           pi (Schritt = π/pi, Beschriftung in Vielfachen von π), deg (Beschriftung mit °), labels (false = keine Zahlen),
           name ('x', 'y', 't' …), rand (nur y: Skala am linken Bildrand ohne Achse, wenn das Bild erst rechts von x = 0 beginnt).
    Weitere: skala (false = Achsen ohne Marken und Zahlen, der Schüler beschriftet sie), breite (Kästchen, Karo rechts auffüllen),
-            pad (Kästchen Rand, Standard 1), grid (false = ohne eigenes Karo),
+            bei klar verteilt sich der Rand auf beide Seiten), pad (Kästchen Rand, Standard 1), hoehe (Kästchen, Karo oben und unten auffüllen), grid (false = ohne eigenes Karo),
             zero (true/false: „0“ am Ursprung; Standard: nur wenn beschriftete Marken auf beiden Achsen mind. 1 cm auseinander),
             texts: [{ x, y, t, anchor, it }] */
 var MTK = (function () {
@@ -975,6 +976,17 @@ function draw(spec) {
   }
   const marks = a => { const k = []; for (let i = Math.ceil(a.min / a.step - 1e-9); i <= Math.floor(a.max / a.step + 1e-9); i++) k.push(i); return k; };
 
+  /* klar: Stellen, an denen Graphen und Linien verlaufen, damit Zahlen und Namen ihnen ausweichen */
+  const nah = [], belegt = [];
+  if (spec.klar) {
+    for (const g of spec.graphs || []) for (let x = Math.max(dflt(g.from, ax.min), ax.min), b = Math.min(dflt(g.to, ax.max), ax.max); x <= b; x += 5 / sx) { const y = Y(g.f(x)); if (y >= y0 && y <= y1) nah.push([X(x), y]); }
+    for (const p of spec.points || []) nah.push([X(p.x), Y(p.y)]);
+    for (const l of spec.lines || []) if (l.x1 !== undefined) for (let i = 0; i <= 60; i++) nah.push([X(l.x1 + (l.x2 - l.x1) * i / 60), Y(l.y1 + (l.y2 - l.y1) * i / 60)]);
+  }
+  const treffer = (l, r, o, u) => nah.filter(([x, y]) => x > l - 7 && x < r + 7 && y > o - 7 && y < u + 7).length;
+  /* erster freier Platz aus [l, r, o, u, …], sonst der erste */
+  const platz = P => { const p = P.find(p => !treffer(...p)) || P[0]; belegt.push(p); return P.indexOf(p); };
+
   /* Achsen mit Pfeil, Marken und Beschriftung */
   let labs = '', axes = '';
   const km = Math.floor(ax.max / ax.step + 1e-9), lm = ax.labels && km % ax.every === 0 && Math.abs(km * ax.step - ax.max) < 1e-9 && Math.abs(ax.max - ox) > 1e-9;
@@ -985,16 +997,22 @@ function draw(spec) {
   for (const k of marks(ax)) {
     const v = k * ax.step; if (Math.abs(v - ox) < 1e-9) continue;
     const px = X(v); tk += `M${px} ${cy - 10}v20`;
-    if (ax.labels && k % ax.every === 0) { const l = tick(ax, k); labs += lab(l, px, cy + (l.d ? 34 : 25), 'middle'); }
+    if (ax.labels && k % ax.every === 0) {
+      const l = tick(ax, k), w = lw(l) / 2, m = l.neg ? 27 : 0, q = ym => [px - w - m, px + w, ym - 13, ym + 13];
+      labs += lab(l, px, cy + (l.d ? 34 : spec.klar && platz([q(cy + 25), q(cy - 27)]) ? -27 : 25), 'middle');
+    }
   }
   for (const k of marks(ay)) {
     const v = k * ay.step; if (Math.abs(v - oy) < 1e-9) continue;
     const py = Y(v); tk += `M${cx - 10} ${py}h20`;
-    if (ay.labels && k % ay.every === 0) labs += lab(tick(ay, k), cx - 13, py, 'end');
+    if (ay.labels && k % ay.every === 0) {
+      const l = tick(ay, k), w = lw(l) + (l.neg ? 27 : 0), q = r => [r - w, r, py - 13, py + 13];
+      labs += lab(l, spec.klar && platz([q(cx - 13), q(cx + 14 + w)]) ? cx + 14 + w : cx - 13, py, 'end');
+    }
   }
   if (tk) axes += `<path d="${tk}"/>`;
   const roomy = ax.box * ax.every >= 2 && ay.box * ay.every >= 2;                    // bei 5 mm je Einheit wird es am Ursprung zu eng
-  if (dflt(spec.zero, roomy) && ax.labels && ay.labels && ox === 0 && oy === 0) labs += T(cx - 8, cy + 36, '0', 'end');
+  if (dflt(spec.zero, roomy) && ax.labels && ay.labels && ox === 0 && oy === 0 && !treffer(cx - 26, cx - 6, cy + 14, cy + 38)) labs += T(cx - 8, cy + 36, '0', 'end');
   if (spec.skala === false) { labs = ''; axes = axes.replace(tk ? `<path d="${tk}"/>` : '', ''); }   // Platz der Zahlen bleibt reserviert
   labs += T(xt, cy - 13, ax.name, 'end', { it: true }) + T(cx + 14, yt + 22, ay.name, 'start', { it: true });
 
@@ -1017,7 +1035,7 @@ function draw(spec) {
       prev = py;
     }
     const c = g.col || col;
-    if (d) clip += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${g.w || 4}"${g.dash ? ' stroke-dasharray="14 9"' : ''}/>`;
+    if (d) clip += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${g.w || (spec.klar ? 5 : 4)}"${g.dash ? ' stroke-dasharray="14 9"' : ''}/>`;
     if (g.label) top += T(X(g.at[0]), Y(g.at[1]), g.label, g.anchor || 'start', { it: /^[a-zA-Z]$/.test(g.label), col: c });
   }
   for (const l of spec.lines || []) {
@@ -1026,32 +1044,38 @@ function draw(spec) {
   }
   const OFF = { r: [14, 11, 'start'], l: [-14, 11, 'end'], o: [0, -14, 'middle'], u: [0, 36, 'middle'],
     ro: [12, -10, 'start'], lo: [-12, -10, 'end'], ru: [12, 32, 'start'], lu: [-12, 32, 'end'] };
-  for (const p of spec.points || []) {
+  for (let p of spec.points || []) {
     const px = X(p.x), py = Y(p.y), c = p.col || col;
     top += p.mark === 'x' ? `<path d="M${px - 9} ${py - 9}l18 18m0 -18l-18 18" stroke="${c}" stroke-width="4"/>` : p.mark === 'o' ? `<circle cx="${px}" cy="${py}" r="9" fill="#fff" stroke="${c}" stroke-width="4"/>` : `<circle cx="${px}" cy="${py}" r="9" fill="${c}" stroke="#fff" stroke-width="2"/>`;
+    if (p.label && spec.klar) {                                  // Name dorthin, wo er nichts verdeckt
+      const w = tw(p.label, FS), wert = n => { const o = OFF[n], l = px + o[0] - (o[2] === 'end' ? w : o[2] === 'middle' ? w / 2 : 0), r = l + w, ob = py + o[1] - 23, u = py + o[1] + 2;
+        return treffer(l, r, ob, u) + 9 * belegt.filter(b => l < b[1] + 9 && r > b[0] - 9 && ob < b[3] + 4 && u > b[2] - 4).length + (ob < cy + 6 && u > cy - 6 ? 9 : 0) + (l < cx + 6 && r > cx - 6 ? 9 : 0); };
+      p = { ...p, pos: ['ro', 'lo', 'ru', 'lu', 'o', 'u', 'r', 'l'].reduce((a, b) => wert(b) < wert(a) ? b : a) };
+    }
     if (p.label) { const o = OFF[p.pos || 'ro']; top += T(px + o[0], py + o[1], p.label, o[2], { col: c }); }
   }
   for (const t of spec.texts || []) top += T(X(t.x), Y(t.y), t.t, t.anchor || 'start', { it: t.it, col: t.col || col });
 
   /* Größe in ganzen Kästchen: Datenbereich + Rand, mindestens so groß, dass alle Beschriftungen hineinpassen */
   const pad = dflt(spec.pad, 1), m = 4;
-  const L = Math.min(Math.floor(x0 / B + 1e-9) - pad, Math.floor((bb[0] - m) / B));
-  const R = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B), L + dflt(spec.breite, 0));
-  const U = Math.min(Math.floor(y0 / B + 1e-9) - pad, Math.floor((bb[2] - m) / B));
-  const D = Math.max(Math.ceil(y1 / B - 1e-9) + pad, Math.ceil((bb[3] + m) / B));
+  const links = Math.min(Math.floor(x0 / B + 1e-9) - pad, Math.floor((bb[0] - m) / B)), rechts = Math.max(Math.ceil(x1 / B - 1e-9) + pad, Math.ceil((bb[1] + m) / B)), breite = dflt(spec.breite, 0);
+  const L = links - (spec.klar ? Math.max(0, Math.floor((breite - rechts + links) / 2)) : 0), R = Math.max(rechts, L + breite);
+  const oben = Math.min(Math.floor(y0 / B + 1e-9) - pad, Math.floor((bb[2] - m) / B)), unten = Math.max(Math.ceil(y1 / B - 1e-9) + pad, Math.ceil((bb[3] + m) / B));
+  const U = oben - Math.max(0, Math.floor((dflt(spec.hoehe, 0) - unten + oben) / 2)), D = Math.max(unten, U + dflt(spec.hoehe, 0));
   const w = (R - L) * B, h = (D - U) * B;
 
   let grid = '';
   if (spec.grid !== false) {
     let g = ''; for (let i = L; i <= R; i++) g += `M${i * B} ${U * B}V${D * B}`; for (let j = U; j <= D; j++) g += `M${L * B} ${j * B}H${R * B}`;
-    grid = `<path d="${g}" stroke="${GRID}" stroke-width="2.5"/><rect x="${L * B}" y="${U * B}" width="${w}" height="${h}" fill="none" stroke="${FRAME}" stroke-width="4.2"/>`;
+    grid = `<path d="${g}" stroke="${spec.klar ? '#e3e7ee' : GRID}" stroke-width="2.5"/>` + (spec.klar ? '' : `<rect x="${L * B}" y="${U * B}" width="${w}" height="${h}" fill="none" stroke="${FRAME}" stroke-width="4.2"/>`);
   }
   const cw = x1 - x0 + 8, ch = y1 - y0 + 8;
+  const zahlen = `<g font-family='${MAIN}' font-size="${FS}" fill="${INK}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${labs}</g>`;   // bei klar unter den Graphen, sonst schneidet ihr weißer Rand die Linien durch
   const svg = `<svg class="ks" xmlns="http://www.w3.org/2000/svg" viewBox="${L * B} ${U * B} ${w} ${h}" style="width:${w / 10}mm;height:${h / 10}mm" role="img" aria-label="Koordinatensystem">`
-    + grid
+    + grid + (spec.klar ? zahlen : '')
     + `<svg x="${x0 - 4}" y="${y0 - 4}" width="${cw}" height="${ch}" viewBox="${x0 - 4} ${y0 - 4} ${cw} ${ch}" stroke-linecap="round" stroke-linejoin="round">${clip}</svg>`
     + `<g stroke="${INK}" stroke-width="3" fill="none">${axes}</g>`
-    + `<g font-family='${MAIN}' font-size="${FS}" fill="${INK}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${labs}</g>`
+    + (spec.klar ? '' : zahlen)
     + (top ? `<g font-family='${MAIN}' font-size="${FS}" stroke-linejoin="round" paint-order="stroke">${top.replace(/<text /g, '<text stroke="#fff" stroke-width="6" ')}</g>` : '')
     + '</svg>';
   return { svg, w: w / 10, h: h / 10, L, R, U, D };
@@ -4529,6 +4553,7 @@ const LEI={ueBereiche:()=>log?[1,2,3,5,7,8]:[1,2,3,4,5],muster:(id,seed)=>({t:MT
      typen, bereiche                         // freiwillig, sonst MT.types und MT.blocks: [{ id, name, block }], { Nummer: Name }
      muster(id, seed)                        // freiwillig: Aufgabe, so wie helpView sie bekommt, sonst { t: MT.oneTask(…) }
      hilfe(x)                                // freiwillig: wie helpView, für „Verstehen“ und die Übersicht
+     bild(typ, Stufe)                       // freiwillig: Bild (HTML) unter „So gehst du vor“ bei „Verstehen“
      wann: { 3: 'Text' }                     // freiwillig: je Bereich ein Absatz „Wann brauchst du das?“ für „Verstehen“
      ohneBild: ['S2', …]                     // freiwillig: leere Koordinatensysteme, die beim Einschätzen nicht helfen
      leer(x)                                 // freiwillig: Bild wie auf dem Blatt, auch mit leeren Achsen, für „Heute üben“
@@ -4633,7 +4658,7 @@ function leZeig(){
   const L=leTypen(),b=LTYP.get(leT),E=leV.expl;
   $('ve').innerHTML=`<h2>${esc(LB[leB])}</h2>${LEI.wann&&LEI.wann[leB]?`<h3>Wann brauchst du das?</h3>${LEI.wann[leB].split('\n').map(z=>'<p>'+KM(z)+'</p>').join('')}`:''}${L.length>1?`<div class="seg" role="group" aria-label="Aufgabentyp">${L.map(t=>`<button type="button" data-t="${t.id}" aria-pressed="${t.id===leT}">${esc(t.name)}</button>`).join('')}</div>`:''}`+
     (E.e&&E.e!==b.name+'.'?`<h3>Worum geht es?</h3><p>${leText(E.e)}</p>`:'')+
-    `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
+    `<h3>So gehst du vor</h3><ol>${E.s.map(s=>'<li>'+leText(s)+'</li>').join('')}</ol>${E.a?`<div class="ei-s"><b>Achtung:</b> ${leText(E.a)}</div>`:''}${LEI.bild&&LEI.bild(leT,st.d)?`<div class="out">${LEI.bild(leT,st.d)}</div>`:''}${leV.note?`<div class="out">${leV.note}</div>`:''}`+
     (leV.anim?`<h3>Animation</h3><p>${esc(leV.animT)}</p><div class="ei-b"><button type="button" class="btn o" data-b="film">Animation ansehen</button></div>`:'')+
     `<h3>Beispiel in Schritten</h3><div class="ei-t">${leV.head}</div><div id="vS"></div>`+
     `<h3>Und jetzt du</h3><div class="ei-b"><button type="button" class="btn o" data-b="blatt">Übungsblatt erstellen</button></div>`;
