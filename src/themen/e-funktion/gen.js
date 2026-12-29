@@ -10,9 +10,9 @@ const blocks=['Gemischt','e und ln','Gleichungen lösen','Ableiten','Funktionen 
 const AB=20;
 const types=[
   [1,'A01','Steigung der e-Funktion',['Was ist das Besondere an der Ableitung von $e^x$?','Wie sieht eine Funktion aus, die mit ihrer Ableitung übereinstimmt?','Die Funktion hat die Form $a\\cdot e^x$, außer es ist nach einer linearen Funktion gefragt.'],'Die Steigung stimmt bei $e^x$ überall mit dem y-Wert überein, nicht mit dem x-Wert.'],
-  [1,'A03','Terme mit e und ln vereinfachen',['Der natürliche Logarithmus fragt nach dem Exponenten zur Basis $e$.','Bringe die Zahl vor dem Logarithmus zuerst an eine andere Stelle.','Im Exponenten steht eine Differenz. Welches Potenzgesetz passt dazu?'],'$e^{2\\cdot \\ln(3)}$ ist nicht $2\\cdot 3$. Die $2$ gehört in den Exponenten.'],
+  [1,'A03','Terme mit e und ln vereinfachen',['Der natürliche Logarithmus fragt nach dem Exponenten zur Basis $e$.','Suche die Stelle, an der $e$ und $\\ln$ direkt aufeinandertreffen.','Bringe das Minus vor dem Logarithmus zuerst an eine andere Stelle.'],'$e^{2\\cdot \\ln(3)}$ ist nicht $2\\cdot 3$. Die $2$ gehört in den Exponenten.'],
   [1,'A04','Definitionsbereich bei ln',['Wovon gibt es keinen Logarithmus?','Vor $x$ steht vielleicht ein Minus. Bringe $x$ auf die Seite, auf der es positiv wird.','Der Term im Logarithmus gehört zu einer Parabel. Ist sie nach oben oder nach unten geöffnet?'],'Auch $\\ln(0)$ gibt es nicht. Die Grenze selbst gehört deshalb nicht dazu.'],
-  [1,'A05','Logarithmen zusammenfassen',['Aus einer Summe von Logarithmen wird ein Produkt. Was wird aus einer Differenz?','Was machst du zuerst mit den Zahlen vor den Logarithmen?','Kannst du den Term im Logarithmus als Produkt schreiben oder die Wurzel ziehen?'],'$\\ln(6)-\\ln(2)$ ist nicht $\\ln(6-2)$.'],
+  [1,'A05','Logarithmen zusammenfassen',['Aus einer Summe von Logarithmen wird ein Produkt. Was wird aus einer Differenz?','Was machst du zuerst mit der Zahl vor dem Logarithmus?','Was nach einem Plus steht, kommt in den Zähler. Wohin kommt der Term nach dem Minus?'],'$\\ln(6)-\\ln(2)$ ist nicht $\\ln(6-2)$.'],
   [2,'B01','Gleichungen mit ln lösen',['Wie bekommst du die e-Funktion allein auf eine Seite?','Welche Werte kann $e^{\\ldots}$ überhaupt annehmen?','Rechne mit $a$ wie mit einer Zahl. Wann ist die rechte Seite positiv?'],'Den Logarithmus wendest du erst an, wenn vor $e$ keine Zahl mehr steht.'],
   [2,'B02','Exponenten vergleichen',['Links und rechts steht die gleiche Basis. Was folgt daraus?','Welche Art von Gleichung entsteht aus den Exponenten?','Fasse die linke Seite zuerst zu einer einzigen Potenz zusammen.'],'Die Exponenten darfst du nur vergleichen, wenn auf jeder Seite genau eine Potenz steht.'],
   [2,'B03','Gleichungen durch Ausklammern lösen',['Welcher Faktor steckt in jedem Summanden?','Schreibe die höhere Potenz als Produkt, zum Beispiel $e^{3x}=e^{2x}\\cdot e^x$.','Bringe alles auf eine Seite, bevor du ausklammerst.'],'Teile nie durch $x$. Es könnte $x=0$ sein, und durch $0$ darfst du nicht teilen. Die Lösung $x=0$ ginge verloren.'],
@@ -105,17 +105,15 @@ const ZWEI='Vereinfache beide Terme so weit wie möglich.';
 BAU.A03=(R,d,i)=>{
   if(!d){const k=nz(R,9),a=R.int(2,20);
     return {q:ZWEI+'\n'+S(ln(E(k)==='e'?'e':E(k)))+' und '+S(hochE(ln(a))),sol:['$\\ln$ und die e-Funktion heben sich gegenseitig auf.',S(ln(E(k))+'='+k),S(hochE(ln(a))+'='+a)],e:{a:[k,''+k],b:[a,''+a]}}}
-  const n=R.int(2,3),b=R.int(2,n===2?9:4),k=R.int(2,9),w=2*R.int(1,4)+1;
-  if(d===1){
-    const p=i%2?n:-1,A=p>0?[hochE(p+'\\cdot '+ln(b)),hochE(ln(b+'^'+p)),b+'^'+p,b**p]:[hochE('-'+ln(k)),hochE(ln(k+'^{-1}')),k+'^{-1}',br(1,k)];
-    const B=R.int(0,1)?[ln(br(1,E(k))),ln(E(-k)),-k]:[ln('\\sqrt{'+E(w)+'}'),ln(hochE(br(w,2))),br(w,2)];
-    return {q:ZWEI+'\n'+S(A[0])+' und '+S(B[0]),sol:['Schreibe den Faktor vor dem Logarithmus als Exponenten.',...kette(...A),B[2]===-k?'Schreibe den Bruch als Potenz von $e$.':'Schreibe die Wurzel als Potenz von $e$.',...kette(...B)],e:{a:p>0?[b**p,''+b**p]:[1/k,br(1,k)],b:B[2]===-k?[-k,''+-k]:[w/2,B[2]]}};
+  const n=R.int(2,3),k=R.int(2,9),HOCH='Schreibe den Faktor vor dem Logarithmus als Exponenten.';
+  if(d===1){                                                                             // Grundkurs: je Term nur ein Schritt vor dem Aufheben
+    const b=R.int(2,n===2?9:4),c=R.int(2,6),m=R.int(2,6);
+    const A=i%2?[HOCH,hochE(n+'\\cdot '+ln(b)),hochE(ln(b+'^'+n)),b+'^'+n,b**n]:['$\\ln$ und die e-Funktion heben sich gegenseitig auf.',c+'\\cdot '+hochE(ln(b)),c+'\\cdot '+b,c*b];
+    const B=i%2?['Es gilt '+S(ln(E(k))+'='+k)+'.',m+'\\cdot '+ln(E(k)),m+'\\cdot '+k,m*k]:['Beim Multiplizieren von Potenzen werden die Exponenten addiert.',ln(E(k)+'\\cdot '+E(m)),ln(E(k+m)),k+m];
+    return {q:ZWEI+'\n'+S(A[1])+' und '+S(B[1]),sol:[A,B].flatMap(([satz,...z])=>[satz,...kette(...z)]),e:{a:[A.at(-1),''+A.at(-1)],b:[B.at(-1),''+B.at(-1)]}};
   }
-  const c=R.int(2,12),x=i%2,o=x?'x':b,g=(p,q)=>{let a=p,z=q;while(z)[a,z]=[z,a%z];return a},Z=b**n,t=g(Z,c),r=x?br('x^'+n,c):c/t===1?''+Z/t:br(Z/t,c/t);
-  if(!x&&c===b)return null;
-  return {q:'Vereinfache beide Terme so weit wie möglich.'+(x?' Dabei ist $x>0$.':'')+'\n'+S(hochE(n+'\\cdot '+ln(o)+'-'+ln(c)))+' und '+S(ln(E(k)+'\\cdot \\sqrt{e}')),
-    sol:['Die Differenz im Exponenten wird zu einem Bruch.',...kette(hochE(n+'\\cdot '+ln(o)+'-'+ln(c)),br(hochE(n+'\\cdot '+ln(o)),hochE(ln(c))),br(o+'^'+n,c),r),'Schreibe die Wurzel als Potenz und addiere die Exponenten.',...kette(ln(E(k)+'\\cdot \\sqrt{e}'),ln(E(k)+'\\cdot '+hochE(br(1,2))),ln(hochE(br(2*k+1,2))),br(2*k+1,2))],
-    e:{a:x?[v=>v**n/c,'x^'+n+'/'+c]:[Z/c,r],b:[k+.5,br(2*k+1,2)]}};
+  const h=i%2+1,b=R.int(2,h>1?6:9),w=2*R.int(1,4)+1,f=h>1?'-2\\cdot ':'-',br1=R.int(0,1),B=br1?[ln(br(1,E(k))),ln(E(-k)),-k]:[ln('\\sqrt{'+E(w)+'}'),ln(hochE(br(w,2))),br(w,2)],A=[hochE(f+ln(b)),hochE(ln(b+'^{-'+h+'}')),b+'^{-'+h+'}',br(1,b**h)];
+  return {q:ZWEI+'\n'+S(A[0])+' und '+S(B[0]),sol:[HOCH,...kette(...A),br1?'Schreibe den Bruch als Potenz von $e$.':'Schreibe die Wurzel als Potenz von $e$.',...kette(...B)],e:{a:[b**-h,A[3]],b:[br1?-k:w/2,''+B[2]]}};
 };
 const DEF='Bestimme den größtmöglichen Definitionsbereich von $f$.', POS='Im Logarithmus muss eine positive Zahl stehen.', GR=(l,r,op='',z='>')=>S(l+z+r+(op&&STR+op));
 BAU.A04=(R,d,i)=>{
@@ -129,19 +127,15 @@ BAU.A04=(R,d,i)=>{
   return {q:FN(DEF,ln(poly(P))),sol:[POS,'Berechne die Nullstellen des Terms im Logarithmus.',...loese(P).z,`Die Parabel ist nach unten geöffnet. Zwischen den Nullstellen liegt sie über der x-Achse.`,`Der Definitionsbereich ist ${inIv(p,q,'(',')')}.`],e:{iv:[p,q]},
     graph:{xs:[p-1,q+1],eng:1,gr:[{f:x=>an(P,x)}],p:[[p,0],[q,0]],text:'Das Bild zeigt den Term im Logarithmus. Nur zwischen den Nullstellen ist er positiv.'}};
 };
-const EINER='Fasse zu einem einzigen Logarithmus zusammen.', MINUS='Aus einer Differenz wird ein Quotient.', PLUS='Aus einer Summe wird ein Produkt.', VOR='Schreibe die Faktoren vor den Logarithmen als Exponenten.';
+const EINER='Fasse zu einem einzigen Logarithmus zusammen.', MINUS='Aus einer Differenz wird ein Quotient.', PLUS='Aus einer Summe wird ein Produkt.', VOR='Schreibe den Faktor vor dem Logarithmus als Exponenten.';
 BAU.A05=(R,d,i)=>{
   const a=R.int(2,9),b=R.int(2,9),c=R.int(2,9);
   if(!d){const M=i%2,q=M?ln(a*b)+'-'+ln(b):ln(a)+'+'+ln(b),v=M?a:a*b;return {q:EINER+'\n'+S(q),sol:[M?MINUS:PLUS,...kette(q,ln(M?br(a*b,b):a+'\\cdot '+b),ln(v))],e:{v}}}
-  if(d===1){
+  if(d===1){const n=R.int(2,3),g=a**n,v=i%2?g/b:g*b,q=n+'\\cdot '+ln(a)+(i%2?'-':'+')+ln(b);if(v%1||v===1||v>100)return null;
+    return {q:EINER+'\n'+S(q),sol:[VOR,S(n+'\\cdot '+ln(a)+'='+ln(a+'^'+n)+'='+ln(g)),i%2?MINUS:PLUS,...kette(ln(g)+(i%2?'-':'+')+ln(b),ln(i%2?br(g,b):g+'\\cdot '+b),ln(v))],e:{v}}}
     if(i%2){const n=R.int(2,3),s=R.int(0,1);return {q:EINER+' Dabei ist $x>0$.\n'+S(n+'\\cdot '+ln('x')+(s?'+':'-')+ln(b)),sol:[VOR,S(n+'\\cdot '+ln('x')+'='+ln('x^'+n)),s?PLUS:MINUS,...kette(ln('x^'+n)+(s?'+':'-')+ln(b),ln(s?b+'x^'+n:br('x^'+n,b)))],e:{f:x=>s?b*x**n:x**n/b,t:s?b+'*x^'+n:'x^'+n+'/'+b}}}
     const v=a*a*b/c;if(v%1||v===1||b===c)return null;const q='2\\cdot '+ln(a)+'+'+ln(b)+'-'+ln(c);
     return {q:EINER+'\n'+S(q),sol:[VOR,S('2\\cdot '+ln(a)+'='+ln(a+'^2')+'='+ln(a*a)),PLUS+' '+MINUS,...kette(ln(a*a)+'+'+ln(b)+'-'+ln(c),ln(br(a*a+'\\cdot '+b,c)),ln(v))],e:{v}};
-  }
-  if(i%2){const s=R.sign(),k=R.int(2,5),t=ln('x^2-'+a*a);
-    return {q:EINER+` Dabei ist $x>${a}$.\n`+S((k>3?'':ln(k)+'+')+t+'-'+ln('x'+pl(s*a))),sol:['Nutze die dritte binomische Formel.',S('x^2-'+a*a+'=(x+'+a+')\\cdot (x-'+a+')'),MINUS,S(t+'-'+ln('x'+pl(s*a))),...kette('',ln(br('(x+'+a+')\\cdot (x-'+a+')','x'+pl(s*a))),ln('x'+pl(-s*a))),...(k>3?[]:[PLUS,...kette(ln(k)+'+'+ln('x'+pl(-s*a)),ln(poly([-s*a*k,k])))])],e:k>3?{f:x=>x-s*a,t:poly([-s*a,1])}:{f:x=>k*(x-s*a),t:poly([-s*a*k,k])}}}
-  const v=a*b/c;if(v%1||v===1||b===c||a===c)return null;const q=br(1,2)+'\\cdot '+ln(a*a)+'+'+ln(b)+'-'+ln(c);
-  return {q:EINER+'\n'+S(q),sol:['Der Faktor $\\frac{1}{2}$ wird zu einer Wurzel.',...kette(br(1,2)+'\\cdot '+ln(a*a),ln('\\sqrt{'+a*a+'}'),ln(a)),PLUS+' '+MINUS,...kette(ln(a)+'+'+ln(b)+'-'+ln(c),ln(br(a+'\\cdot '+b,c)),ln(v))],e:{v}};
 };
 
 /* ==== 2 · Gleichungen. e.x = Lösungen als [Wert, TeX], v = Verfahren ==== */
