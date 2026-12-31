@@ -1,6 +1,6 @@
 # e-Funktion, Klasse 11/12 (#14)
 
-Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut am 29.12.2026, noch nicht veröffentlicht.
+Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Online seit 31.12.2026.
 
 - Kennungen und Stufen wie im Katalog (`material/recherchen/e-funktion/`), gebaut sind 28 Typen: der ganze Kern. Sechs Bereiche: e und ln, Gleichungen lösen, Ableiten, Funktionen untersuchen, Wachstum und Zerfall, Begrenztes Wachstum. Zwei Typen gibt es nur im Leistungskurs, sie kommen nie in „Gemischt“ vor.
 - **Neue Typen immer hinten an `types` anhängen**, ihre Stelle steckt in der Blattnummer.

@@ -1,6 +1,6 @@
 # Umzug zu Hetzner
 
-Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen von `main`, mit Integralrechnung. Der Umzug ist abgeschlossen: Domain bestätigt, Anmeldung von Paul ausprobiert, alte Adresse zeigt die Umzugsseite. `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Repository privat stellen.
+Stand 31.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen vom Zweig `online`, mit Integralrechnung und e-Funktion, noch ohne die neue Funktionsuntersuchung (#11). Der Umzug ist abgeschlossen: Domain bestätigt, Anmeldung von Paul ausprobiert, alte Adresse zeigt die Umzugsseite. `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Repository privat stellen.
 
 ## Reihenfolge (nicht vertauschen)
 
@@ -13,7 +13,7 @@ Stand 29.12.2026: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L)
 
 ## Gut zu wissen
 
-- **Zweig `online`:** nur nötig, wenn Paul etwas online haben will, während in `main` schon ein Thema liegt, das er noch ansehen will. Gibt Paul das Thema frei, wieder von `main` hochladen, in `build.js` die Kennung bei `FERN` ergänzen und `online` löschen. Zurzeit gibt es ihn nicht.
+- **Zweig `online`:** nur nötig, wenn Paul etwas online haben will, während in `main` schon ein Thema liegt, das er noch ansehen will. Gibt Paul das Thema frei, wieder von `main` hochladen, in `build.js` die Kennung bei `FERN` ergänzen und `online` löschen. Zurzeit gibt es ihn (seit 31.12.2026, Arbeitskopie `.claude/worktrees/online`), weil Paul #11 noch ansieht. Aus der Arbeitskopie: `node --env-file=../../../.env hochladen.mjs`.
 - Hochgeladen wird nur, was committet ist. Die vorige Fassung bleibt als `mathe-tonak-alt` auf dem Server.
 - `src/shared/htaccess` ist die Einstellung des Webservers (https, ohne www, Seite „nicht gefunden“).
 - Ohne Konto bleiben Merkliste und Favoriten an der alten Adresse zurück. Mit Konto kommen sie nach dem Anmelden mit.

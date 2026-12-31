@@ -38,7 +38,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
   - [x] Sachtexte im Web verglichen, eine Zahl geändert (29.12.2026)
   - [ ] „Am Bildschirm üben“ fehlt noch, wie bei allen Themen mit der gemeinsamen Seite
 - [x] **Integralrechnung** (Klasse 11/12, Kennung 13): online seit 29.12.2026, ganzer Kern gebaut, 39 Aufgabentypen mit B01 als Zusatz, dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich (29.12.2026)
-- [ ] **e-Funktion** (Klasse 11/12, Kennung 14): gebaut am 29.12.2026, ganzer Kern mit 28 Aufgabentypen, Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich. Offen: Paul sieht es an und sagt „veröffentlichen“
+- [x] **e-Funktion** (Klasse 11/12, Kennung 14): online seit 31.12.2026, ganzer Kern mit 28 Aufgabentypen, Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich.
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (29.12.2026)
   - [ ] Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
