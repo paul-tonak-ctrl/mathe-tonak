@@ -3888,7 +3888,7 @@ function gruppenWahl(gruppen){
 // Schritte im Kasten „So gehst du vor“, je Aufgabentyp. (Stufe) => Text.
 const BEDF='$P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$', GES='$P(B)=P(A)\\cdot P(B\\mid A)+P(\\overline{A})\\cdot P(B\\mid \\overline{A})$', KUERZE='Kürze den Bruch.';
 const KASTEN={
-  A01:d=>['Suche die Bedingung: Auf welche Gruppe schränkt der Text ein?',...(d===2?['Gibt es keine Einschränkung, gehört die Zahl zu allen: $P(A\\cap B)$']:['Sie steht hinter dem Strich: $P(\\text{gesucht}\\mid \\text{Bedingung})$']),d===1?'Für „nicht“ kommt ein Strich über das Ereignis.':'In manchen Büchern steht $P_B(A)$ statt $P(A\\mid B)$.'],
+  A01:d=>['Suche die Bedingung: Auf welche Gruppe schränkt der Text ein?',...(d===2?['Gibt es keine Einschränkung, gehört die Zahl zu allen: $P(A\\cap B)$']:['Sie steht hinter dem Strich: $P(\\text{gesucht}\\mid \\text{Bedingung})$']),...(d===1?['Für „nicht“ kommt ein Strich über das Ereignis.']:[])],
   A02:d=>d===2?['Berechne zuerst den Anteil mit beiden Merkmalen: $P(A\\cap B)=P(A)+P(B)-P(A\\cup B)$','Teile durch den Anteil der Bedingung: '+BEDF]:['Bestimme die Gruppe, die zur Bedingung gehört, und ihre Größe.','Zähle in dieser Gruppe alle mit dem gesuchten Merkmal.','Teile die zweite Zahl durch die erste.',KUERZE],
   A03:d=>['Lies die Bedingung hinter dem Strich und markiere ihre Felder in der Tafel.','Addiere die markierten Felder. Das ist der Nenner.','In den Zähler kommt das markierte Feld, das auch zum Ereignis vor dem Strich gehört.',KUERZE],
   A04:d=>d===2?['Berechne den behaupteten Wert aus der Zeile oder Spalte seiner Bedingung.','Vergleiche ihn mit der Aussage.','Richtig ist: $P(\\overline{A}\\mid B)=1-P(A\\mid B)$']:['Prüfe, ob beide Male dieselbe Bedingung hinter dem Strich steht.','Ziehe den gegebenen Wert von $1$ ab: $P(\\overline{A}\\mid B)=1-P(A\\mid B)$'],
@@ -4050,9 +4050,9 @@ const SEITE={
   zeichnung:t=>['B02','C02'].includes(t.typ)?'<div style="margin-top:2mm">'+MTB.svg(t.graph)+'</div>':'',
   skizze:(t,d)=>MTB.hat(t.typ,d)?MTH.figHTML(MTB.skizze(t.typ))+'<p>'+KM(MTB.skizzeText(t.typ))+'</p>':'',
   /* nur, wenn P(A | B) in einer Aufgabe, einer Lösung oder im Kasten des Blatts vorkommt */
-  notiz:s=>s.groups.some(g=>g.items.some(t=>(t.q+t.sol.join()).includes('\\mid')))||kastenHTML().includes('\\mid')?'$P(A\\mid B)$ heißt „$P$ von $A$ gegeben $B$“. Das ist die Wahrscheinlichkeit für $A$, wenn $B$ schon bekannt ist.':'',
+  notiz:s=>s.groups.some(g=>g.items.some(t=>(t.q+t.sol.join()).includes('\\mid')))||kastenHTML().includes('\\mid')?'$P(A\\mid B)=P_B(A)$ ist die\nWahrscheinlichkeit für $A$, wenn $B$ schon\nbekannt ist: „$P$ von $A$ gegeben $B$“.':'',
   leiste:{wann:{
-    1:'Du weißt schon etwas und schaust deshalb nur noch auf einen Teil, zum Beispiel nur auf alle mit Hund. $P(A\\mid B)$ liest man „$P$ von $A$ gegeben $B$“. Das ist die Wahrscheinlichkeit für $A$, wenn $B$ schon bekannt ist. In manchen Büchern steht dafür $P_B(A)$.',
+    1:'Du weißt schon etwas und schaust deshalb nur noch auf einen Teil, zum Beispiel nur auf alle mit Hund. $P(A\\mid B)$ liest man „$P$ von $A$ gegeben $B$“. Das ist die Wahrscheinlichkeit für $A$, wenn $B$ schon bekannt ist. Manchmal steht dafür auch $P_B(A)$, das bedeutet dasselbe.',
     2:'Zwei Merkmale kommen nacheinander, und das zweite hängt vom ersten ab. An den hinteren Ästen stehen bedingte Wahrscheinlichkeiten.',
     3:'Du kennst das Ergebnis und fragst nach der Gruppe davor, zum Beispiel: Die Tasche ist fehlerhaft, aus welcher Werkstatt kommt sie wohl?',
     4:'Ein Test kann sich irren. Du willst wissen, wie sicher ein positives oder negatives Ergebnis wirklich ist.',
@@ -4105,7 +4105,7 @@ function grow(page,free){
 }
 function headHTML(){
   /* Notiz rechts oben: neben einem kurzen Titel, sonst darunter */
-  const titel=st.choice?title():'Bedingte Wahrscheinlichkeit',h1=`<h1>${esc(titel)}</h1>`,n=SEITE.notiz&&SEITE.notiz(sheet),notiz=n?`<div class="notiz">${KM(n)}</div>`:'';
+  const titel=st.choice?title():'Bedingte Wahrscheinlichkeit',h1=`<h1>${esc(titel)}</h1>`,n=SEITE.notiz&&SEITE.notiz(sheet),notiz=n?`<div class="notiz">${text(n)}</div>`:'';
   return (titel.length>27?h1+notiz:notiz+h1)+`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+(n?'<div style="clear:both"></div>':'')+
     (anl[+(st.d===2)]?kastenHTML():'');
 }

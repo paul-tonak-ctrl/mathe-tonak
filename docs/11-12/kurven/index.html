@@ -4699,7 +4699,7 @@ function grow(page,free){
 }
 function headHTML(){
   /* Notiz rechts oben: neben einem kurzen Titel, sonst darunter */
-  const titel=st.choice?title():'Funktionsuntersuchung',h1=`<h1>${esc(titel)}</h1>`,n=SEITE.notiz&&SEITE.notiz(sheet),notiz=n?`<div class="notiz">${KM(n)}</div>`:'';
+  const titel=st.choice?title():'Funktionsuntersuchung',h1=`<h1>${esc(titel)}</h1>`,n=SEITE.notiz&&SEITE.notiz(sheet),notiz=n?`<div class="notiz">${text(n)}</div>`:'';
   return (titel.length>27?h1+notiz:notiz+h1)+`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+(n?'<div style="clear:both"></div>':'')+
     (anl[+(st.d===2)]?kastenHTML():'');
 }

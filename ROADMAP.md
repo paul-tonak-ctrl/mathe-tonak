@@ -44,9 +44,8 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **Wahrscheinlichkeiten** (Klasse 11/12, Kennung 15): online seit 01.01.2027, ganzer Kern mit 29 Aufgabentypen gebaut (01.01.2027), dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich.
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (01.01.2027)
   - [ ] 18 Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
-- [ ] **Bedingte Wahrscheinlichkeit** (Klasse 11/12, Kennung 16): ganzer Kern mit 22 Aufgabentypen gebaut (01.01.2027), dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich. Noch nicht online.
+- [x] **Bedingte Wahrscheinlichkeit** (Klasse 11/12, Kennung 16): online seit 01.01.2027, ganzer Kern mit 22 Aufgabentypen gebaut (01.01.2027), dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich.
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (01.01.2027)
-  - [ ] **(P)** Am Handy ansehen, dann veröffentlichen
   - [ ] Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)
 - [x] Exponentialfunktionen: B09, A09, B02, B03, B04 mit echten Zeiten statt „Schritten“, Kästen zu E01, C06, C08 und B09 konkreter, Basiswechsel im Fenster „Logarithmus“ erklärt (23.12.2026)
