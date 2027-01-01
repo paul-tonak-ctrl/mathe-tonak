@@ -9,6 +9,7 @@ const $ = id => document.getElementById(id);
 function fitPages(wrapId, pagesId) {
   const wrap = $(wrapId), pg = $(pagesId);
   function fit() {
+    if (!wrap.clientWidth) return;                       // verborgen: Breite 0 gäbe eine negative Skalierung, und build() misst danach falsch
     const w = wrap.clientWidth, pw = 210 * 96 / 25.4, z = Math.min(1, (w - 4) / pw);
     if (z < 1 && !wrap.classList.contains('gross')) { pg.style.width = (w / z) + 'px'; pg.style.transform = 'scale(' + z + ')'; const h = Math.ceil(pg.offsetHeight * z) + 'px'; if (wrap.style.height !== h) wrap.style.height = h; }
     else { pg.style.width = ''; pg.style.transform = ''; wrap.style.height = ''; }

@@ -183,6 +183,7 @@ function card(mode) {
   const c = $('card'); c.innerHTML = h + '</div>';
   // breite Rechnungen etwas kleiner setzen statt seitlich scrollen
   c.querySelectorAll('.sol').forEach(e => { if (e.scrollWidth > e.clientWidth) e.style.fontSize = Math.max(.7, .98 * e.clientWidth / e.scrollWidth) + 'em'; });
+  c.querySelectorAll('.out p .katex,.out li .katex').forEach(e => { const w = e.closest('p,li').clientWidth; if (e.offsetWidth > w) e.style.fontSize = Math.max(11, .98 * parseFloat(getComputedStyle(e).fontSize) * w / e.offsetWidth) + 'px'; });
   if (mode === 's' && v.shown) v.shown(step - 1, done, c);
   if (mode === 'b' && v.exShown) v.exShown(ex, c);
 }

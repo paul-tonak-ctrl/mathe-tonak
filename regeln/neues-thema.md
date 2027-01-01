@@ -59,7 +59,7 @@ Grenzen heute: „Am Bildschirm üben“ hat die gemeinsame Seite nicht. Eintipp
 - **Den Test früh schreiben**, gleich nach dem ersten Bereich. Er fand Fehler, die beim Lesen nicht auffallen: „1x“, ein Minus im Zähler, „1 Kilowattstunden“, zu wenige verschiedene Aufgaben.
 - **Aufgaben mit Bild haben oft denselben Text.** Beim Suchen nach Doppelten muss das Bild mitzählen.
 - **Im Browser nie auf `localhost` testen**, sondern auf `http://<name>.localhost:8080/`. Auf `localhost` kann Pauls Konto angemeldet sein, dann landet ein Probetest in der echten Merkliste.
-- **Überlauf mit einer Schleife prüfen:** Im Browser alle Bereiche und Typen in allen Stufen öffnen und messen, das dauert eine halbe Minute. In kleinen Schritten mit Pausen, sonst bricht der Aufruf ab.
+- **Überlauf mit einer Schleife prüfen:** Im Browser alle Bereiche und Typen in allen Stufen öffnen und messen, das dauert eine halbe Minute. In kleinen Schritten mit Pausen, sonst bricht der Aufruf ab. `st` ist auf der Themenseite gekapselt und von außen nicht erreichbar: Jedes Blatt über das Feld für die Blattnummer öffnen (`#iCode` und `#fOpen`, Nummern aus `MT.encode`), sonst misst man immer dasselbe Blatt. Auch ein Blatt aus der Übersicht heraus öffnen und mit demselben Blatt über die Nummer vergleichen.
 - **Bilder in der Hilfe am Handy ansehen.** Bild und Text stehen dort anders als auf dem Blatt.
 - **`wann` in `SEITE.leiste` ist ein Objekt je Bereich**, kein einzelner Text.
 
