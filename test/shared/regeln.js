@@ -4,6 +4,7 @@ const VERBOTEN = [
   [/(?<![A-Za-zÄÖÜäöüß])Äste?n?(?![a-zäöüß])/, 'nie „Äste“, sondern „nach oben geöffnet“'], [/Hochzahl/, 'Exponent'], [/Hochachse/, 'y-Achse'], [/Abszisse/, 'x-Wert'],
   [/(?<![A-Za-zÄÖÜäöüß])Scheitel(?!punkt)/, 'Scheitelpunkt'], [/x_\{?1\s*,\s*2/, 'x_{1;2}'], [/(?<!y-)Achsenabschnitt/, 'y-Achsenabschnitt'], [/Achsenschnitt/, 'Schnittpunkt mit der y-Achse, Nullstellen'],
   [/[Bb]eseitig/, 'Forme so um, dass x wegfällt'], [/y\s*=\s*[fgh]\(x\)\s*=/, 'y = … oder f(x) = …'], [/größere (Zahl|Stelle) minus/, 'x₂ − x₁'], [/also (positiv|negativ)/, 'f″(2) = 6 > 0']];
+const BAUM = /^themen\/(wahrscheinlichkeit|vierfeldertafel|bedingt|binomial|tests)\//;   // Themen mit Baumdiagrammen: dort ist „Ast“ erlaubt (Paul, 01.01.2027)
 const ALT = f => /gen-v\d+\.js$/.test(f);                                        // alte Versionen bleiben, wie sie sind
 const alle = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? alle(path.join(d, e.name)) : /\.(js|html)$/.test(e.name) ? [path.join(d, e.name)] : []);
 const ohneKommentar = s => s.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, '')).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, '')).replace(/(^|[\s;,{}()])\/\/ .*$/gm, '$1');
@@ -17,7 +18,7 @@ function ohneSchritt(oben, unten) {
 }
 module.exports = () => {
   let count = 0, bad = 0; const ok = (b, s) => { count++; if (!b && bad++ < 30) console.log('FEHLER Regeln:', s); };
-  for (const f of alle(src).filter(f => !ALT(f))) { const n = path.relative(src, f).replace(/\\/g, '/'), V = verstoesse(fs.readFileSync(f, 'utf8')).filter(v => !(n === 'themen/quadratische-funktionen/gen.js' && v.wort === 'Achsenschnitt')); ok(!V.length, n + ': ' + V.map(v => `Zeile ${v.zeile} „${v.wort}“, besser ${v.statt}`).join(' · ')); }      // Ausnahme: Texte der Version 1
+  for (const f of alle(src).filter(f => !ALT(f))) { const n = path.relative(src, f).replace(/\\/g, '/'), V = verstoesse(fs.readFileSync(f, 'utf8')).filter(v => !(n === 'themen/quadratische-funktionen/gen.js' && v.wort === 'Achsenschnitt') && !(BAUM.test(n) && /^Äste?n?$/.test(v.wort))); ok(!V.length, n + ': ' + V.map(v => `Zeile ${v.zeile} „${v.wort}“, besser ${v.statt}`).join(' · ')); }      // Ausnahme: Texte der Version 1
   for (const t of THEMEN.alle().filter(t => t.fertig && !fs.existsSync(path.join(src, 'themen', t.vorlage || t.slug, 'app.html')))) {
     const M = require('../../src/themen/' + t.slug + '/gen.js');
     for (const b of M.types.filter(b => !b.aus)) for (let d = b.nurExperte ? 2 : 0; d < 3; d++) for (let s = 1; s <= 40; s++) { const x = M.oneTask(b.id, d, s * 7919); x.sol.forEach((z, i) => ok(!i || !ohneSchritt(x.sol[i - 1], z), `${t.titel} ${b.id}: Umformungsschritt fehlt: ${x.sol[i - 1]} → ${z}`)); }

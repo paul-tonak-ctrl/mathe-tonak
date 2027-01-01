@@ -143,7 +143,7 @@ Jede Änderung an einem Generator oder an der Kodierung verändert die Blätter 
 
 ## Schreibweise und Kasten (alle Themen, Paul 18.12.2026)
 
-- **Nie „Äste“** (Paul, 20.12.2026). Stattdessen: „Die Parabel ist nach oben geöffnet“ und „S liegt unter der x-Achse“.
+- **Nie „Äste“** (Paul, 20.12.2026). Stattdessen: „Die Parabel ist nach oben geöffnet“ und „S liegt unter der x-Achse“. Ausnahme: Bei Baumdiagrammen heißt es „Ast“ und „Äste“ (Paul, 01.01.2027).
 - **Exponent statt Hochzahl** (Paul, 22.12.2026, alle Themen): in neuen und geänderten Texten immer „Exponent“. Seit dem 22.12.2026 auf der ganzen Website umgesetzt.
 - **Bereiche als Intervalle** (Paul, 22.12.2026, bisher Ableitungen): „fällt für x ∈ [−1; 2]“ statt „für −1 < x < 2“. Extremstellen gehören mit eckiger Klammer zu beiden Intervallen, bei ∞ steht eine runde Klammer. Auch Definitionsbereiche in allen Themen der Oberstufe als Intervall: x ∈ (0; 10) (Paul, 24.12.2026).
 - **Nie „Hochachse“, „Abszisse“ oder „Wurzel“ für eine Nullstelle** (Paul, 24.12.2026, alle Themen). Stattdessen „y-Achse“, „x-Wert“ und „Nullstelle“.
