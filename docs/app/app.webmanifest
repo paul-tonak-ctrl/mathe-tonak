@@ -1,0 +1,29 @@
+{
+  "name": "mathe-tonak",
+  "short_name": "mathe-tonak",
+  "description": "Übungsblätter für Mathematik mit Lösungsblatt",
+  "lang": "de",
+  "start_url": "../",
+  "scope": "../",
+  "display": "minimal-ui",
+  "background_color": "#14171d",
+  "theme_color": "#14171d",
+  "icons": [
+    {
+      "src": "symbol-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "symbol-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "symbol-rund-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

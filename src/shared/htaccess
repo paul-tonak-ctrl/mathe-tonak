@@ -10,6 +10,7 @@ RewriteRule ^ https://mathe-tonak.de%{REQUEST_URI} [R=301,L]
 
 # Seiten fragt der Browser jedes Mal kurz nach, damit Änderungen sofort ankommen. Schriften ändern sich nie
 AddType font/woff2 .woff2
+AddType application/manifest+json .webmanifest
 <IfModule mod_headers.c>
 Header set Cache-Control "no-cache"
 <FilesMatch "\.woff2$">

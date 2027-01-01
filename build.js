@@ -10,6 +10,7 @@
 //   src/shared/suche.js + Verzeichnis         ->  docs/suche.js                       (Startseite, lädt erst beim Suchen)
 //   src/shared/spiel.js                       ->  docs/spiel.js                       (verstecktes Spiel, lädt erst beim Finden)
 //   src/shared/meldung.php                    ->  docs/meldung.php                    (Empfang von „Fehler melden“)
+//   src/app/                                  ->  docs/app/                           (App-Symbole, Manifest, Bild für geteilte Links)
 //   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden, sonst die der vorlage: Animationen, lädt die Seite erst auf Klick nach)
 //   src/vorschau/pruefen/index.html           ->  docs/vorschau/pruefen/              (nur lokal: Prüfbereich, wird als private Claude-Seite hochgeladen)
@@ -35,12 +36,21 @@ function auszug(text) {
     return q.slice(a, b).replace(/\/\*@include $/, '').trimEnd();   // Ende darf der Name einer eingebundenen Datei sein
   });
 }
+/* Kopf jeder veröffentlichten Seite: App-Symbol für den Startbildschirm und die Vorschau, wenn jemand den Link teilt (src/app/).
+   Die Bildadresse muss vollständig sein, Messenger laden sie selbst. og:url fehlt mit Absicht: Sonst ginge bei geteilten Blättern ?nr=… verloren */
+function kopf(html, t) {
+  const titel = /<title>(.*?)<\/title>/.exec(html)[1], da = /<meta name="description" content="([^"]*)">/.exec(html), text = da ? da[1] : `${t.text}. Übungsblätter mit Rechenwegen als PDF.`;
+  const og = (n, w) => `\n<meta property="og:${n}" content="${w}">`;
+  return html.replace('<link rel="icon" type="image/svg+xml" href="%BASE%favicon.svg">', m => m + '\n<link rel="apple-touch-icon" href="%BASE%app/symbol-180.png">\n<link rel="manifest" href="%BASE%app/app.webmanifest">' + (da ? '' : `\n<meta name="description" content="${text}">`)
+    + og('type', 'website') + og('site_name', 'mathe-tonak') + og('locale', 'de_DE') + og('title', titel) + og('description', text) + og('image', 'https://mathe-tonak.de/app/vorschau.png') + og('image:width', 1200) + og('image:height', 630));
+}
 function page(template, out, base, gen, t, mehr = {}) {
   let html = includes(auszug(includes(t ? vorlage(t) : fs.readFileSync(template, 'utf8'))));
   if (gen) html = html.replace('/*GEN*/', () => includes(fs.readFileSync(gen, 'utf8')));
   if (t) html = html.split('%ID%').join(t.id).split('%TITEL%').join(t.titel).split('%TEXT%').join(t.text).split('%KLASSENTITEL%').join('Klasse ' + String(t.klasse).replace('-', ' und ')).split('%KLASSE%').join(t.klasse);
   if (t && t.vorlage) html = html.replace(/(<meta name="claude:search" content=")[^"]*/, (_, a) => `${a}Übungsblatt-Generator für Mathematik Klasse ${t.klasse} zum Thema ${t.titel}: ${t.text}. Druckbare A4-Arbeitsblätter mit Lösungsblatt und Blattnummer.`);
   for (const k in mehr) html = html.split(k).join(mehr[k]);
+  if (!/^vorschau/.test(path.relative(docs, out))) html = kopf(html, t);
   html = html.split('%BASE%').join(base).split('%PDF%').join('true');
   const left = html.match(/%(BASE|PDF|ID|TITEL|TEXT|SLUG|KLASSENTITEL|KLASSE|KI|START|MB|FERN)%|\/\*(GEN|LOKAL|VERZEICHNIS|@include)[^*]*\*\//);
   if (left) throw new Error(`${path.relative(root, out)}: Platzhalter ${left[0]} nicht ersetzt`);
@@ -60,6 +70,7 @@ page(path.join(src, 'start', 'index.html'), path.join(docs, 'index.html'), '');
 fs.copyFileSync(path.join(src, 'shared', 'spiel.js'), path.join(docs, 'spiel.js'));   // verstecktes Spiel, lädt erst, wenn es jemand findet
 fs.copyFileSync(path.join(src, 'shared', 'meldung.php'), path.join(docs, 'meldung.php'));   // nimmt Fehlermeldungen an
 fs.copyFileSync(path.join(src, 'shared', 'htaccess'), path.join(docs, '.htaccess'));   // Einstellungen des Webservers
+fs.cpSync(path.join(src, 'app'), path.join(docs, 'app'), { recursive: true });   // Symbole, Vorschaubild und Manifest
 fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favicon.svg'));   // Tab-Symbol (Entwurf J, Paul 14.12.2026)
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;

@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mathe-tonak · Übungsblätter Mathematik</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="app/symbol-180.png">
+<link rel="manifest" href="app/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="mathe-tonak">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="mathe-tonak · Übungsblätter Mathematik">
+<meta property="og:description" content="Übungsblätter für Mathematik mit Lösungsblatt, als PDF und mit Blattnummer. Ohne Anmeldung, ohne Tracking.">
+<meta property="og:image" content="https://mathe-tonak.de/app/vorschau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="description" content="Übungsblätter für Mathematik mit Lösungsblatt, als PDF und mit Blattnummer. Ohne Anmeldung, ohne Tracking.">
 <style>
 /* mathe-tonak · gemeinsame Oberfläche (alle Seiten) */
@@ -148,6 +158,8 @@ a.tile:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .tile .st{align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--ak2);color:var(--ink)}
 a.tile .st{background:var(--ak);color:#fff}
 .tile.off{opacity:.72}.schon{margin:0;padding:8px 4px 0;font-size:15px;color:var(--mut)}.schon a{color:light-dark(var(--ak),#a9c9f2);font-weight:600;text-underline-offset:2px;display:inline-block;padding:4px 12px 4px 0}
+.arb{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 16px}.arb summary{cursor:pointer;padding:13px 0;font-weight:600}.arb summary:focus-visible{outline:3px solid var(--ak);outline-offset:2px}.arb h3{margin:6px 0 0;font-size:16px}
+.arb ul{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:24px}.arb li{padding:7px 0}.arb b,.arb small{display:block;line-height:1.35}.arb b{font-weight:600}.arb small{color:var(--mut);font-size:14px}
 .weiter{display:flex;align-items:center;gap:14px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:inherit;text-decoration:none;transition:border-color .15s}
 .weiter[hidden]{display:none}.weiter:hover{border-color:var(--ak)}.weiter:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 .weiter span{flex:1;min-width:0}.weiter small{display:block;color:var(--mut);font-size:14px;line-height:1.4}.weiter b{display:block;font-size:17px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -491,7 +503,11 @@ function render(){
   const tile=t=>t.fertig
     ?`<li><a class="tile" href="${MTC.themaUrl(BASE,Object.assign({klasse:kl.k},t))}"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">Übungsblätter</span></a></li>`
     :`<li><div class="tile off"><span class="tt">${esc(t.titel)}</span><span class="tx">${esc(t.text)}</span><span class="st">in Arbeit</span></div>${t.schon?`<p class="schon">Schon jetzt üben: ${t.schon.map(([nr,text])=>`<a href="${MTC.themaUrl(BASE,MTC.thema(MTC.parseNr(nr).id),nr)}">${esc(text)}</a>`).join('')}</p>`:''}</li>`;
-  $('bereiche').innerHTML=kl.bereiche.map((b,i)=>`<section class="ber" aria-labelledby="b${i}"><h2 id="b${i}">${esc(b.titel)}</h2><p>${esc(b.text)}</p><ul class="tiles">${b.themen.map(tile).join('')}</ul></section>`).join('');
+  /* Offen steht nur, was schon etwas zum Üben hat. Der Rest ist eine kurze Liste zum Aufklappen (Paul, 01.01.2027) */
+  const da=t=>t.fertig||t.schon,B=kl.bereiche.filter(b=>b.themen.some(da)),R=kl.bereiche.map(b=>[b.titel,b.themen.filter(t=>!da(t))]).filter(([,l])=>l.length),n=R.reduce((s,[,l])=>s+l.length,0);
+  $('bereiche').innerHTML=(B.length?'':`<p class="ber">Für ${esc(kl.titel)} gibt es noch keine Übungsblätter.</p>`)+
+    B.map((b,i)=>`<section class="ber" aria-labelledby="b${i}"><h2 id="b${i}">${esc(b.titel)}</h2><p>${esc(b.text)}</p><ul class="tiles">${b.themen.filter(da).map(tile).join('')}</ul></section>`).join('')+
+    (n?`<details class="arb"><summary>In Arbeit: ${n} ${n===1?'Thema':'Themen'}</summary>${R.map(([titel,l])=>`${R.length>1?`<h3>${esc(titel)}</h3>`:''}<ul>${l.map(t=>`<li><b>${esc(t.titel)}</b><small>${esc(t.text)}</small></li>`).join('')}</ul>`).join('')}</details>`:'');
 }
 
 /* Nur die Ziffern von Pi, ohne Thema: führt zum Pi-Blatt (verstecktes Spiel, siehe shared/spiel.js) */

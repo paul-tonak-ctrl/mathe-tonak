@@ -241,6 +241,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [ ] Serverfunktion für die Fotoerkennung mit Konto: der erste echte Vorteil des Kontos, höchstens 3 Fotos je Person
 - [x] „Teilen“ am Blatt, „Weitermachen“ auf der Startseite, Seite „nicht gefunden“ und deutlich breitere Suche (Paul, 29.12.2026)
 - [x] Termin der Klassenarbeit mit „Noch 6 Tage“ (Paul, 29.12.2026), erster Schritt zum Lernplan
-- [ ] Vorschläge vom 29.12.2026, noch nicht entschieden: Probelauf mit KI-Schülern für #12, App-Symbol für den Startbildschirm (erst nach dem Umzug auf die eigene Domain)
+- [x] App-Symbol für den Startbildschirm, Vorschau beim Teilen, „In Arbeit“ auf der Startseite zugeklappt (Paul, 01.01.2027)
+- [ ] Vorschlag vom 29.12.2026, noch nicht entschieden: Probelauf mit KI-Schülern für #12
 - [ ] Nach der Testklasse auswerten, was wirklich genutzt wird. **(P)** Dann entscheiden, was frei bleibt und was eine Anmeldung braucht
 - [ ] Gemeinsames Übungsblatt auch für die übrigen Themen und über mehrere Themen hinweg
