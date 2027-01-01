@@ -1,6 +1,6 @@
 # Funktionsuntersuchung, Klasse 11/12 (#11)
 
-Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Alle 33 Typen gebaut am 29.12.2026, online ist noch die Fassung mit neun Typen.
+Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Alle 33 Typen gebaut am 29.12.2026, online seit 01.01.2027.
 
 - Kennungen und Stufen wie im Katalog (`material/recherchen/kurven/`). Sieben Bereiche: Symmetrie, Verlauf und Nullstellen (1), Extrempunkte (3), Wendepunkte (4), Graphen von f, f′ und f″ (5), Extremwertaufgaben (6), Funktionen aus Bedingungen (7), Funktionenscharen (8). Mit „Gemischt“ sind das acht Knöpfe.
 - **Neue Typen immer hinten an `types` anhängen**, ihre Stelle steckt in der Blattnummer.

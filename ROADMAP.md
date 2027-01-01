@@ -33,7 +33,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Weitere Grundfertigkeiten bei den Ableitungen verlinkt: Wurzeln wie x^(3/5), Ausklammern, binomische Formeln, Kürzen, gemeinsamer Nenner, negative Zahlen einsetzen, Steigung, n berechnen, lineare und quadratische Gleichungen, Nullprodukt (23.12.2026)
 - [x] Ableitungen: neuer Kerntyp D95 „Allgemeine Wurzeln ableiten“ in drei Stufen, Stufen von Paul freigegeben (23.12.2026)
 - [x] pq-Formel als Grundfertigkeit verlinkt, bei Extrempunkten, Monotonie und Wendepunkten (24.12.2026)
-- [ ] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): alle 33 Aufgabentypen gebaut (29.12.2026), online ist bisher nur die Fassung mit neun Typen vom 28.12.2026. Offen: Paul sieht es an und sagt „veröffentlichen“
+- [x] **Funktionsuntersuchung** (Klasse 11/12, Kennung 11): alle 33 Aufgabentypen gebaut (29.12.2026), online seit 01.01.2027
   - [x] Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich (29.12.2026)
   - [x] Sachtexte im Web verglichen, eine Zahl geändert (29.12.2026)
   - [ ] „Am Bildschirm üben“ fehlt noch, wie bei allen Themen mit der gemeinsamen Seite
