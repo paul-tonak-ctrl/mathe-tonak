@@ -178,7 +178,9 @@ function growers(it,extra){
 }
 /*@include shared/funktionen-wachsen.js*/
 function headHTML(){
-  return `<h1>${esc(st.choice?title():'%TITEL%')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+
+  /* Notiz rechts oben: neben einem kurzen Titel, sonst darunter */
+  const titel=st.choice?title():'%TITEL%',h1=`<h1>${esc(titel)}</h1>`,n=SEITE.notiz&&SEITE.notiz(sheet),notiz=n?`<div class="notiz">${KM(n)}</div>`:'';
+  return (titel.length>27?h1+notiz:notiz+h1)+`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+(n?'<div style="clear:both"></div>':'')+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
 const vorBild=(t,h,alle)=>{const b=SEITE.blatt&&SEITE.blatt(t,alle);return b?h(b):''},blattBild=(t,alle)=>vorBild(t,b=>'<div style="margin-bottom:2mm">'+b+'</div>',alle);

@@ -6,6 +6,7 @@
      breit(t)                   Rechenfeld über die ganze Breite: Nummer der Zeile, mit der die zweite Spalte beginnt (sonst 0)
      skizze(t, d)               Skizze für den Stift am Blatt (HTML oder nichts), sie verrät nichts von der Lösung
      hilfsmittel(st)            Text hinter „Hilfsmittel:“, sonst „ohne Taschenrechner“
+     notiz(sheet)               kleine Erklärung rechts oben auf jedem Blatt, zum Beispiel zu einer Schreibweise (Text oder nichts)
      leiste                     weitere Angaben für shared/leiste.js, zum Beispiel wann
    Zur Verfügung stehen MT, MTB, MTH.figHTML, KM, K, text und st. */
 const SEITE={

@@ -394,6 +394,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 .pg .ct{position:absolute;left:20mm;right:20mm;top:20mm;height:262mm}
 .pg h1{font-size:20pt;margin:0 0 1mm;font-weight:700;line-height:1.1}
 .pg .info{font-size:9.5pt;margin-bottom:3mm}.pg .info span{margin-right:8mm}
+.pg .notiz{float:right;width:60mm;margin:0 0 2.5mm 4mm;padding-left:2.5mm;border-left:.8pt solid #2d69af;font-size:9pt;line-height:1.35}
 .pg .box{border:.8pt solid #2d69af;border-radius:1mm;background:#f4f7fc;margin-bottom:3mm}
 .pg .box b.t{display:block;background:#2d69af;color:#fff;padding:.6mm 2.5mm;font-size:10.5pt}
 .pg .box div{padding:1.5mm 2.5mm;font-size:10.5pt}
@@ -3887,7 +3888,7 @@ function gruppenWahl(gruppen){
 // Schritte im Kasten „So gehst du vor“, je Aufgabentyp. (Stufe) => Text.
 const BEDF='$P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$', GES='$P(B)=P(A)\\cdot P(B\\mid A)+P(\\overline{A})\\cdot P(B\\mid \\overline{A})$', KUERZE='Kürze den Bruch.';
 const KASTEN={
-  A01:d=>['Suche die Bedingung: Auf welche Gruppe schränkt der Text ein?',...(d===2?['Gibt es keine Einschränkung, gehört die Zahl zu allen: $P(A\\cap B)$']:['Sie steht hinter dem Strich: $P(\\text{gesucht}\\mid \\text{Bedingung})$']),d===1?'Für „nicht“ kommt ein Strich über das Ereignis.':'$P(A\\mid B)$ liest man „$P$ von $A$ unter der Bedingung $B$“. In manchen Büchern steht dafür $P_B(A)$.'],
+  A01:d=>['Suche die Bedingung: Auf welche Gruppe schränkt der Text ein?',...(d===2?['Gibt es keine Einschränkung, gehört die Zahl zu allen: $P(A\\cap B)$']:['Sie steht hinter dem Strich: $P(\\text{gesucht}\\mid \\text{Bedingung})$']),d===1?'Für „nicht“ kommt ein Strich über das Ereignis.':'In manchen Büchern steht $P_B(A)$ statt $P(A\\mid B)$.'],
   A02:d=>d===2?['Berechne zuerst den Anteil mit beiden Merkmalen: $P(A\\cap B)=P(A)+P(B)-P(A\\cup B)$','Teile durch den Anteil der Bedingung: '+BEDF]:['Bestimme die Gruppe, die zur Bedingung gehört, und ihre Größe.','Zähle in dieser Gruppe alle mit dem gesuchten Merkmal.','Teile die zweite Zahl durch die erste.',KUERZE],
   A03:d=>['Lies die Bedingung hinter dem Strich und markiere ihre Felder in der Tafel.','Addiere die markierten Felder. Das ist der Nenner.','In den Zähler kommt das markierte Feld, das auch zum Ereignis vor dem Strich gehört.',KUERZE],
   A04:d=>d===2?['Berechne den behaupteten Wert aus der Zeile oder Spalte seiner Bedingung.','Vergleiche ihn mit der Aussage.','Richtig ist: $P(\\overline{A}\\mid B)=1-P(A\\mid B)$']:['Prüfe, ob beide Male dieselbe Bedingung hinter dem Strich steht.','Ziehe den gegebenen Wert von $1$ ab: $P(\\overline{A}\\mid B)=1-P(A\\mid B)$'],
@@ -4048,8 +4049,10 @@ const SEITE={
   ende:t=>t.graph?MTH.figHTML(MTB.svg(t.graph))+'<p>'+KM(MTB.text(t.graph))+'</p>':'',
   zeichnung:t=>['B02','C02'].includes(t.typ)?'<div style="margin-top:2mm">'+MTB.svg(t.graph)+'</div>':'',
   skizze:(t,d)=>MTB.hat(t.typ,d)?MTH.figHTML(MTB.skizze(t.typ))+'<p>'+KM(MTB.skizzeText(t.typ))+'</p>':'',
+  /* nur, wenn P(A | B) in einer Aufgabe, einer Lösung oder im Kasten des Blatts vorkommt */
+  notiz:s=>s.groups.some(g=>g.items.some(t=>(t.q+t.sol.join()).includes('\\mid')))||kastenHTML().includes('\\mid')?'$P(A\\mid B)$ heißt „$P$ von $A$ gegeben $B$“. Das ist die Wahrscheinlichkeit für $A$, wenn $B$ schon bekannt ist.':'',
   leiste:{wann:{
-    1:'Du weißt schon etwas und schaust deshalb nur noch auf einen Teil, zum Beispiel nur auf alle mit Hund. $P(A\\mid B)$ ist die Wahrscheinlichkeit für $A$, wenn $B$ schon bekannt ist. In manchen Büchern steht dafür $P_B(A)$.',
+    1:'Du weißt schon etwas und schaust deshalb nur noch auf einen Teil, zum Beispiel nur auf alle mit Hund. $P(A\\mid B)$ liest man „$P$ von $A$ gegeben $B$“. Das ist die Wahrscheinlichkeit für $A$, wenn $B$ schon bekannt ist. In manchen Büchern steht dafür $P_B(A)$.',
     2:'Zwei Merkmale kommen nacheinander, und das zweite hängt vom ersten ab. An den hinteren Ästen stehen bedingte Wahrscheinlichkeiten.',
     3:'Du kennst das Ergebnis und fragst nach der Gruppe davor, zum Beispiel: Die Tasche ist fehlerhaft, aus welcher Werkstatt kommt sie wohl?',
     4:'Ein Test kann sich irren. Du willst wissen, wie sicher ein positives oder negatives Ergebnis wirklich ist.',
@@ -4101,7 +4104,9 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function headHTML(){
-  return `<h1>${esc(st.choice?title():'Bedingte Wahrscheinlichkeit')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+
+  /* Notiz rechts oben: neben einem kurzen Titel, sonst darunter */
+  const titel=st.choice?title():'Bedingte Wahrscheinlichkeit',h1=`<h1>${esc(titel)}</h1>`,n=SEITE.notiz&&SEITE.notiz(sheet),notiz=n?`<div class="notiz">${KM(n)}</div>`:'';
+  return (titel.length>27?h1+notiz:notiz+h1)+`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+(n?'<div style="clear:both"></div>':'')+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
 const vorBild=(t,h,alle)=>{const b=SEITE.blatt&&SEITE.blatt(t,alle);return b?h(b):''},blattBild=(t,alle)=>vorBild(t,b=>'<div style="margin-bottom:2mm">'+b+'</div>',alle);

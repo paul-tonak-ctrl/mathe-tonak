@@ -394,6 +394,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
 .pg .ct{position:absolute;left:20mm;right:20mm;top:20mm;height:262mm}
 .pg h1{font-size:20pt;margin:0 0 1mm;font-weight:700;line-height:1.1}
 .pg .info{font-size:9.5pt;margin-bottom:3mm}.pg .info span{margin-right:8mm}
+.pg .notiz{float:right;width:60mm;margin:0 0 2.5mm 4mm;padding-left:2.5mm;border-left:.8pt solid #2d69af;font-size:9pt;line-height:1.35}
 .pg .box{border:.8pt solid #2d69af;border-radius:1mm;background:#f4f7fc;margin-bottom:3mm}
 .pg .box b.t{display:block;background:#2d69af;color:#fff;padding:.6mm 2.5mm;font-size:10.5pt}
 .pg .box div{padding:1.5mm 2.5mm;font-size:10.5pt}
@@ -4232,7 +4233,9 @@ function grow(page,free){
   const g=Math.min(10,free/Math.max(1,page.items.length-1));if(g>.3)page.items.slice(0,-1).forEach(it=>it.gap=Math.floor(g*10)/10);
 }
 function headHTML(){
-  return `<h1>${esc(st.choice?title():'Wahrscheinlichkeiten')}</h1><div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+
+  /* Notiz rechts oben: neben einem kurzen Titel, sonst darunter */
+  const titel=st.choice?title():'Wahrscheinlichkeiten',h1=`<h1>${esc(titel)}</h1>`,n=SEITE.notiz&&SEITE.notiz(sheet),notiz=n?`<div class="notiz">${KM(n)}</div>`:'';
+  return (titel.length>27?h1+notiz:notiz+h1)+`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+(n?'<div style="clear:both"></div>':'')+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
 const vorBild=(t,h,alle)=>{const b=SEITE.blatt&&SEITE.blatt(t,alle);return b?h(b):''},blattBild=(t,alle)=>vorBild(t,b=>'<div style="margin-bottom:2mm">'+b+'</div>',alle);
