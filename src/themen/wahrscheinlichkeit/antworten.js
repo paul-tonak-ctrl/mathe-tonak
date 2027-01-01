@@ -19,7 +19,7 @@ return {
   B02:{felder:t=>[P('Anteil: ',t.e.h,'der Anteil'),...(t.e.ja!==undefined?[ja('Eignet er sich als Schätzwert? ',t.e.ja)]:[])]},
   B06:{felder:t=>t.e.x?[...t.e.x.map((x,i)=>P('P('+x+') = ',t.e.p[i],'die Wahrscheinlichkeit für '+x)),ja('Alle drei gleich wahrscheinlich? ',t.e.ja)]:t.e.s?[...t.e.s.map((s,i)=>P('P(Summe '+s+') = ',t.e.p[i],'die Wahrscheinlichkeit für die Summe '+s)),ja('Stimmt die Aussage? ',t.e.ja)]:[ja('Alle gleich wahrscheinlich? ',t.e.ja),P('P = ',t.e.p)]},
   B07:nurP(),
-  B08:{felder:t=>t.e.o?[zahl('Kleinste Zahl für t: ',0,'','die kleinste Zahl'),zahl('Größte Zahl für t: ',w(t.e.o),'','die größte Zahl')]:t.e.r!==undefined?[P('P(c) = ',t.e.r),P('P für beide Felder = ',t.e.s,'die Wahrscheinlichkeit für beide Felder')]:[zahl('Summe: ',t.e.s,'','die Summe'),ja('Kann das sein? ',t.e.ja)]},
+  B08:{felder:t=>t.e.o?[zahl('Kleinste Zahl für t: ',0,'','die kleinste Zahl'),zahl('Größte Zahl für t: ',w(t.e.o),'','die größte Zahl')]:t.e.r!==undefined?[P('P(c) = ',t.e.r),P(t.q.match(/auf \$(\w)\$ oder \$(\w)\$/).slice(1).join(' oder ').replace(/.+/,'P($&) = '),t.e.s,'die zweite Wahrscheinlichkeit')]:[zahl('Summe: ',t.e.s,'','die Summe'),ja('Kann das sein? ',t.e.ja)]},
   C01:{papier:'Zeichnung'},
   C03:nurP(),C04:nurP(),C05:nurP(),
   C06:{max:1,q:ohne([' Vergleiche.',' Was ist wahrscheinlicher?']),felder:t=>[P('mit Zurücklegen: ',t.e.m,'der Wert mit Zurücklegen'),P('ohne Zurücklegen: ',t.e.o,'der Wert ohne Zurücklegen'),wahl('Wahrscheinlicher ist es ',['mit Zurücklegen','ohne Zurücklegen'],t.e.mehr+' Zurücklegen','der Vergleich')]},
@@ -37,7 +37,7 @@ return {
   F02:{q:t=>t.e.w?t.q.replace(/ Erkläre, was .*$/,' Welcher Satz beschreibt ihn richtig?'):t.q.replace('Prüfe das an dieser Verteilung. Berechne dazu','Ein Gegenbeispiel zeigt diese Verteilung. Berechne'),felder:t=>t.e.w?[wahl('',t.e.opt,t.e.w,'der Satz')]:[zahl('E(X) = ',t.e.E,'','der Erwartungswert'),t.e.o?P('P(X > E(X)) = ',t.e.o):zahl('häufigster Betrag: ',t.e.h,' Euro','der häufigste Betrag')]},
   F03:{felder:t=>t.e.g.map((g,i)=>zahl((/Euro/.test(t.e.t[i])?'Gewinn bei Auszahlung '+t.e.t[i]:'Gewinn bei „'+t.e.t[i]+'“')+': ',g,' Euro','der Gewinn bei '+t.e.t[i]))},
   F04:{felder:t=>[zahl('E(G) = ',t.e.E,' Euro','der mittlere Gewinn'),wahl('Das Spiel: ',VORTEIL,t.e.w,'das Urteil')]},
-  F05:{q:ohne([/ Bei welchen beiden ganzen Centbeträgen .*$/,' Nenne auch die beiden ganzen Centbeträge direkt darunter und darüber.']),felder:t=>t.e.u!==undefined?[zahl('fairer Einsatz: ',w(t.e.s),' Cent','der faire Einsatz'),zahl('Vorteil für dich bei ',t.e.u,' Cent','der Betrag mit Vorteil für dich'),zahl('Vorteil für den Anbieter bei ',t.e.o,' Cent','der Betrag mit Vorteil für den Anbieter')]:[zahl('fairer Einsatz: ',t.e.s,' Euro','der faire Einsatz')]}
+  F05:{q:ohne([/ und gib jeweils an.*$/,'.']),felder:t=>t.e.u!==undefined?[zahl('fairer Einsatz: ',w(t.e.s),' Cent','der faire Einsatz'),zahl('Vorteil für dich bei ',t.e.u,' Cent','der Betrag mit Vorteil für dich'),zahl('Vorteil für den Anbieter bei ',t.e.o,' Cent','der Betrag mit Vorteil für den Anbieter')]:[zahl('fairer Einsatz: ',t.e.s,' Euro','der faire Einsatz')]}
 };
 })();
 if(typeof module!=='undefined')module.exports=ANTWORTEN;

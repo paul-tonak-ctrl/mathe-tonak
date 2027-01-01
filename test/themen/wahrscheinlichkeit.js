@@ -73,7 +73,7 @@ const NACH={
     const K=kugeln(q),[a,b]=[1,0].map(x=>anteil(folgen(K,2,x),l=>l[0]===f[0]&&l[1]===f[1]));nah(w(t.e.m),a,q);nah(w(t.e.o),b,q);assert.equal(a>b?'mit':'ohne',t.e.mehr,q)},
   D01(t){const q=t.q;let [a,b,c,e]=t.e.v,m;assert.deepEqual(t.graph.v,[[a,b],[c,e]]);if(m=q.match(/Von (\d+) .*? haben (\d+) .*?und (\d+) .*?\. (\d+) haben beides/)){assert.deepEqual([a+b+c+e,a+b,a+c,a],m.slice(1).map(Number),q);assert.ok(e>0)}else if(m=q.match(/Von (\d+) .*?\$(\d+)\\,\\%\$.*?\$(\d+)\\,\\%\$.*?\. (\d+) haben keines/)){const [,N,p,r,k]=m.map(Number);assert.deepEqual([a+b+c+e,a+b,a+c,e],[N,N*p/100,N*r/100,k],q)}else assert.deepEqual(t.blatt.v,[[a,b],[c,e]]);assert.ok([a,b,c,e].every(x=>x>0&&x%1===0))},
   D02(t){const V=feld(t),q=t.q;let i,m=q.match(/Berechne \$P\((.*)\)\$/);if(m){const f=zeichen(m[1]);i=BW.findIndex(x=>f(...x))}else i=/weder/.test(q)?3:/, aber kein/.test(q)?(()=>{const A=q.match(/\$A\$ bedeutet „hat (.*?)“/)[1];return q.includes('es '+A+', aber')||q.includes('er '+A+', aber')||q.includes('sie '+A+', aber')?1:2})():0;nah(w(t.e.p),V[i]/sum(V),q)},
-  D03(t){const V=feld(t),q=t.q;let f;if(/mindestens eines von beiden nicht/.test(q))f=(a,b)=>!a||!b;else if(/trifft „/.test(q)&&/oder „kein/.test(q))f=(a,b)=>a||!b;else f=(a,b)=>a||b;nah(w(t.e.p),sum(V.filter((_,i)=>f(...BW[i])))/sum(V),q);
+  D03(t){const V=feld(t),q=t.q;let f;if(/mindestens eines von beiden nicht/.test(q))f=(a,b)=>!a||!b;else if(/oder kein/.test(q))f=(a,b)=>a||!b;else f=(a,b)=>a||b;nah(w(t.e.p),sum(V.filter((_,i)=>f(...BW[i])))/sum(V),q);
     if(t.e.fehler){const [z]=find(q,'beides“ als \\$#');nah(z,(t.e.fehler==='fehlt'?V[1]+V[2]:2*V[0]+V[1]+V[2])/sum(V),q);assert.ok(z<1)}},
   D04(t){const q=t.q;if(/mit \$/.test(q)){const [a,b,c]=find(q,'Wahrscheinlichkeit \\$#\\$.*? mit \\$#\\$.*? mit \\$#\\$');return nah(t.e.p,a+b-c,q)}if(/nicht gleichzeitig/.test(q)){const [a,b]=find(q,'P\\(A\\)=#\\$ und \\$P\\(B\\)=#');return nah(t.e.p,a+b,q)}const m=q.match(/Immer wenn \$(\w)\$/)[1],[k,g]=find(q,`P\\(${m}\\)=#\\$ und \\$P\\(\\w\\)=#`);assert.ok(k<g);nah(w(t.e.p),g,q)},
   D05(t){const q=t.q;if(/^Es gilt/.test(q)){const [a,b,c]=find(q,'P\\(A\\)=#\\$, \\$P\\(B\\)=#\\$ und \\$P\\(A\\\\cup B\\)=#');return nah(t.e.x,a+b-c,q)}if(/^Von/.test(q)){const [N,a,b,k]=zahlen(q);return nah(t.e.x,a+b-(N-k),q)}const [a,b,g]=find(q,'Wahrscheinlichkeit \\$#\\$.*?Wahrscheinlichkeit \\$#\\$.*?beträgt \\$#');nah(t.e.x,(a+b-g)/2,q);assert.ok(t.e.x<Math.min(a,b)&&a+b-t.e.x<=1)},
@@ -117,7 +117,7 @@ function pruef(t){
   const alles=t.sol.concat(t.q);for(const z of alles)assert.ok(!/NaN|undefined|null|Infinity|\+-|--|\{,\}\d{5}|(^|\D)1 (Karten|Kugeln|Punkte|Lose|Euros|Felder)\b|  /.test(z.replace(/\\,/g,'')),z);
   assert.ok(!/Ast\b|Äste/.test(t.q)||t.typ==='C01',t.q);assert.match(t.q.split('\n')[0],/[.:?“]$|\$ in Worten\.$/,t.q);
   NACH[t.typ](t);const n=ketten(t);
-  for(const g of [t.blatt,t.graph].filter(Boolean)){const s=MTB.svg(g);assert.ok(/^<svg/.test(s)&&!/NaN|undefined|null/.test(s),s);const b=+s.match(/width:([\d.]+)mm/)[1];assert.ok(b<=80,t.typ+' Bild '+b+' mm breit');if(t.typ!=='D01'||!/neu/.test(JSON.stringify(g)))assert.ok(MTB.text(g))}
+  for(const g of [t.blatt,t.graph].filter(Boolean)){const s=MTB.svg(g);assert.ok(/^<svg/.test(s)&&!/NaN|undefined|null/.test(s),s);const b=+s.match(/width:([\d.]+)mm/)[1];assert.ok(b<=75,t.typ+' Bild '+b+' mm breit');if(t.typ!=='D01'||!/neu/.test(JSON.stringify(g)))assert.ok(MTB.text(g))}
   return n+1;
 }
 module.exports=()=>{

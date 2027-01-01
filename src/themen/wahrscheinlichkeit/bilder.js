@@ -35,7 +35,7 @@ function baum(g,fertig){
   mal(14,y0,B);
   return svg(30+DX*D+(W?120:35),ZY*n,'Baumdiagramm',`<circle cx="10" cy="${y0}" r="7" fill="${INK}"/>`+o+u);
 }
-const stab=g=>{const a=Math.min(0,g.x[0]),b=g.x.at(-1)+1,m=Math.max(...g.p);return K.draw({x:{min:a<0?a-1:0,max:b,step:1,box:b-a>6?1:2},y:{min:0,max:Math.min(1,m+.1),step:.1,box:1,name:'P(X = x)'},lsg:true,lines:g.x.map((x,i)=>({x1:x,y1:0,x2:x,y2:g.p[i],w:14}))}).svg};
+const stab=g=>{const a=g.x[0]<0?g.x[0]-1:0,b=g.x.at(-1)+1,m=Math.max(...g.p);return K.draw({x:{min:a,max:b,step:1,box:b-a>6?1:2},y:{min:0,max:Math.min(1,m+.1),step:.1,box:1,name:'P(X = x)'},lsg:true,lines:g.x.map((x,i)=>({x1:x,y1:0,x2:x,y2:g.p[i],w:14}))}).svg};
 const ART={tafel,verteilung,baum,stab};
 /* zwei Kreise für A und B */
 const kreise=(f={})=>svg(620,330,'Zwei überlappende Kreise für A und B',`<defs><clipPath id="wkA"><circle cx="235" cy="175" r="115"/></clipPath></defs><rect x="4" y="4" width="612" height="322" fill="#fff" stroke="${INK}" stroke-width="3"/>`+

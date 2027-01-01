@@ -188,7 +188,7 @@ A06:(R,d,i)=>{
       sol:[o?'Das Ereignis verlangt beides zugleich. Es tritt nicht ein, sobald einer der beiden Teile nicht stimmt.':'Für das Ereignis reicht einer der beiden Teile. Es tritt nur dann nicht ein, wenn keiner von beiden stimmt.',`Das Gegenteil von „${x}“ ist „${nx}“. Das Gegenteil von „${y}“ ist „${ny}“.`,'„'+soll+'“'],
       e:{w:soll,opt:R.shuffle([soll,o?`${w} ${nx} und ${ny}.`:`${w} ${nx} oder ${ny}.`+AUCH,`${w} ${nx} und ${y}.`])}};
   }
-  const [s,was,eins,verb]=R.pick([['In einem Aufzug haben 0 bis N Personen Platz.','Personen','Person','fahren mit'],['Bei einem Quiz gibt es N Fragen.','Antworten','Antwort','sind richtig'],['In einer Packung sind N Eier.','Eier','Ei','sind zerbrochen'],['Ein Wohnhaus hat N Wohnungen.','Wohnungen','Wohnung','stehen leer'],['Für einen Ausflug haben sich N Kinder angemeldet.','Kinder','Kind','sind krank'],['Auf einem Parkplatz ist Platz für N Autos.','Autos','Auto','parken dort']]);
+  const [s,was,eins,verb]=R.pick([['In einen Aufzug passen N Personen.','Personen','Person','fahren mit'],['Bei einem Quiz gibt es N Fragen.','Antworten','Antwort','sind richtig'],['In einer Packung sind N Eier.','Eier','Ei','sind zerbrochen'],['Ein Wohnhaus hat N Wohnungen.','Wohnungen','Wohnung','stehen leer'],['Für einen Ausflug haben sich N Kinder angemeldet.','Kinder','Kind','sind krank'],['Auf einem Parkplatz ist Platz für N Autos.','Autos','Auto','parken dort']]);
   const n=R.int(6,12),V={'fahren mit':'fährt mit','sind richtig':'ist richtig','sind zerbrochen':'ist zerbrochen','stehen leer':'steht leer','sind krank':'ist krank','parken dort':'parkt dort'},satz=(w,k)=>`${w} ${k} ${k===1?eins+' '+V[verb]:was+' '+verb}`,bis=(a,b)=>a===b?String(a):b===a+1?a+' und '+b:a+' bis '+b,intro=s.replace('N',n);
   if(d===0){
     const k=R.int(2,n-2),[t,a,b,w,g]=[['Mindestens',k,n,'höchstens',k-1],['Höchstens',0,k,'mindestens',k+1],['Mehr als',k+1,n,'höchstens',k],['Weniger als',0,k-1,'mindestens',k]][i%4];
@@ -278,14 +278,14 @@ B08:(R,d,i)=>{
   }
   const a=R.int(1,4),b=R.int(1,4),c=i%2?R.int(1,5)/10:0,s=a+b,rest=rund(1-c),t=k=>(k===1?'':k)+'t',[z,n]=[Math.round(rest*10),10*s],G=ggt(z,n),o=kurz(z,n);if(n/G>40)return null;
   return {q:`Ein Glücksrad hat ${c?'vier':'drei'} Felder mit den Wahrscheinlichkeiten $${t(a)}$, $${t(b)}$${c?`, $${komma(c)}$`:''} und $${komma(rest)}-${t(s)}$. Bestimme alle Zahlen $t$, für die das möglich ist.`,
-    sol:[`Die Summe ist für jedes $t$ gleich $1$, denn $${t(a)}+${t(b)}=${t(s)}$.`,`Jede Wahrscheinlichkeit muss mindestens $0$ sein. Aus $${t(a)}\\geq 0$ folgt $t\\geq 0$.`,S(`${komma(rest)}-${t(s)}\\geq 0${STR}+${t(s)}`),S(`${komma(rest)}\\geq ${t(s)}${STR}{:}\\,${s}`),S(`${o}\\geq t`),`Möglich ist es für $0\\leq t\\leq ${o}$.`],e:{o:[z/G,n/G]}};
+    sol:[`Die Summe ist für jedes $t$ gleich $1$, denn $${t(a)}+${t(b)}=${t(s)}$.`,'Jede Wahrscheinlichkeit muss mindestens $0$ sein. Deshalb ist $t\\geq 0$, und für das letzte Feld gilt:',S(`${komma(rest)}-${t(s)}\\geq 0${STR}+${t(s)}`),S(`${komma(rest)}\\geq ${t(s)}${STR}{:}\\,${s}`),S(`${o}\\geq t`),`Möglich ist es für $0\\leq t\\leq ${o}$.`],e:{o:[z/G,n/G]}};
 },
 /* ---- Baumdiagramme ---- */
 C01:(R,d,i)=>{
   const [F,G]=R.shuffle(FARBEN),D=R.pick(DING);
   if(d<2){const a=R.int(1+d,5),b=R.int(1+d,5),n=a+b,B=baum2(F,G,a,b,d);if(n<3)return null;
     return {q:`${liste(D,[[a,F],[b,G]])}${ZWEI}${d?OHNE:MIT} Zeichne ein Baumdiagramm und schreibe an jeden Ast die Wahrscheinlichkeit.`,
-      sol:[`Erster Zug: ${F[2]} mit $${q(a,n)}$ und ${G[2]} mit $${q(b,n)}$.`,...(d?[`Danach sind noch ${n-1} ${D[0]}n da.`,`Nach ${F[2]}: ${F[2]} mit $${q(a-1,n-1)}$, ${G[2]} mit $${q(b,n-1)}$.`,`Nach ${G[2]}: ${F[2]} mit $${q(a,n-1)}$, ${G[2]} mit $${q(b-1,n-1)}$.`]:[`Nach dem Zurücklegen sind wieder alle ${n} ${D[0]}n da. Am zweiten Ast stehen deshalb dieselben Wahrscheinlichkeiten.`])],graph:B,e:{b:B}}}
+      sol:[`Erster Zug: ${F[2]} mit $${q(a,n)}$ und ${G[2]} mit $${q(b,n)}$.`,...(d?[`Danach sind noch ${n-1} ${D[0]}n da.`,`Nach ${F[2]}: ${F[2]} mit $${q(a-1,n-1)}$, ${G[2]} mit $${q(b,n-1)}$.`,`Nach ${G[2]}: ${F[2]} mit $${q(a,n-1)}$, ${G[2]} mit $${q(b-1,n-1)}$.`]:[`Nach dem Zurücklegen sind wieder alle ${n} ${D[0]}n da. An den Ästen des zweiten Zugs stehen deshalb dieselben Wahrscheinlichkeiten.`])],graph:B,e:{b:B}}}
   const X=BIS[i%4],g=R.int(1,4),m=R.int(2,5),n=g+m;if(n<4)return null;const B=baumBis(X[3],X[4],g,m,3);
   return {q:`${X[0](g,m)} Zeichne ein Baumdiagramm und schreibe an jeden Ast die Wahrscheinlichkeit.`,sol:[`${X[3]} steht für „${X[1]}“, ${X[4]} für „${X[2]}“.`,`Erster Versuch: ${X[3]} mit $${q(g,n)}$, ${X[4]} mit $${q(m,n)}$.`,`Nach ${X[4]}: ${X[3]} mit $${q(g,n-1)}$, ${X[4]} mit $${q(m-1,n-1)}$.`,m>2?`Nach ${X[4]}${X[4]}: ${X[3]} mit $${q(g,n-2)}$, ${X[4]} mit $${q(m-2,n-2)}$.`:`Nach ${X[4]}${X[4]} kommt sicher ${X[3]}, denn es ist nichts anderes mehr übrig.`,`Nach ${X[3]} ist der Pfad zu Ende.`],graph:B,e:{b:B}};
 },
@@ -352,10 +352,10 @@ D01:(R,d,i)=>{
       sol:['Addiere in jeder Zeile und in jeder Spalte.',`Zeilen: $${a}+${b}=${a+b}$ und $${c}+${e}=${c+e}$`,`Spalten: $${a}+${c}=${a+c}$ und $${b}+${e}=${b+e}$`,`Insgesamt: $${a+b}+${c+e}=${a+b+c+e}$`],graph:tafel(a,b,c,e,{neu:'rand'}),e:{v:[a,b,c,e]}}}
   if(d===1){const N=R.pick([60,80,100,120]),[a,b,c,e]=ziffern(R,N,6);
     return {q:`Von ${N} ${T[0]} haben ${a+b} ${T[3]} $(A)$ und ${a+c} ${T[4]} $(B)$. ${a} haben beides. Fülle die Vierfeldertafel vollständig aus.`,blatt:tafel(null,null,null,null,{r:[null,null],c:[null,null],n:null}),
-      sol:[`Trage ein: $${a}$ innen, $${a+b}$ und $${a+c}$ am Rand, $${N}$ unten rechts.`,`Nur ${T[3]} haben $${a+b}-${a}=${b}$.`,`Nur ${T[4]} haben $${a+c}-${a}=${c}$.`,`Ohne ${T[3]} sind es $${N}-${a+b}=${c+e}$.`,`Keines von beiden haben $${c+e}-${c}=${e}$.`,`Ohne ${T[4]} sind es $${N}-${a+c}=${b+e}$.`],graph:tafel(a,b,c,e),e:{v:[a,b,c,e]}}}
+      sol:[`Trage ein: $${a}$ innen, $${a+b}$ und $${a+c}$ am Rand, $${N}$ unten rechts.`,`Nur ${T[3]} haben $${a+b}-${a}=${b}$.`,`Nur ${T[4]} haben $${a+c}-${a}=${c}$.`,`${gross(kein(T[3]))} haben $${N}-${a+b}=${c+e}$.`,`Keines von beiden haben $${c+e}-${c}=${e}$.`,`${gross(kein(T[4]))} haben $${N}-${a+c}=${b+e}$.`],graph:tafel(a,b,c,e),e:{v:[a,b,c,e]}}}
   const N=R.pick([200,300,400,500]),p=R.int(4,14)*5,r=R.int(4,14)*5,A=N*p/100,B=N*r/100,e=R.int(3,12)*5,c=N-A-e,a=B-c,b=A-a;if(p===r||a<5||b<5||c<5||new Set([a,b,c,e]).size<4)return null;
   return {q:`Von ${N} ${T[0]} haben $${p}\\,\\%$ ${T[3]} $(A)$ und $${r}\\,\\%$ ${T[4]} $(B)$. ${e} haben keines von beiden. Fülle die Vierfeldertafel mit Anzahlen aus.`,blatt:tafel(null,null,null,null,{r:[null,null],c:[null,null],n:null}),
-    sol:[`${gross(T[3])} haben $${N}\\cdot ${q(p,100)}=${A}$.`,`${gross(T[4])} haben $${N}\\cdot ${q(r,100)}=${B}$.`,`Ohne ${T[3]} sind es $${N}-${A}=${N-A}$.`,`Davon ohne beides $${e}$, also haben nur ${T[4]} $${N-A}-${e}=${c}$.`,`Beides haben $${B}-${c}=${a}$.`,`Nur ${T[3]} haben $${A}-${a}=${b}$.`,`Ohne ${T[4]} sind es $${N}-${B}=${N-B}$.`],graph:tafel(a,b,c,e),e:{v:[a,b,c,e]}};
+    sol:[`${gross(T[3])} haben $${N}\\cdot ${q(p,100)}=${A}$.`,`${gross(T[4])} haben $${N}\\cdot ${q(r,100)}=${B}$.`,`${gross(kein(T[3]))} haben $${N}-${A}=${N-A}$.`,`Keines von beiden haben $${e}$. Nur ${T[4]} haben $${N-A}-${e}=${c}$.`,`Beides haben $${B}-${c}=${a}$.`,`Nur ${T[3]} haben $${A}-${a}=${b}$.`,`${gross(kein(T[4]))} haben $${N}-${B}=${N-B}$.`],graph:tafel(a,b,c,e),e:{v:[a,b,c,e]}};
 },
 D02:(R,d,i)=>{
   const T=TAF[(i>>1)%8],v=ziffern(R,R.pick([20,40,50,80,100]),2),N=sum(v),f=i%4,Z=['A\\cap B','A\\cap '+NB,NA+'\\cap B',NA+'\\cap '+NB][f],F=`$\\overline{A}$`;
@@ -368,8 +368,8 @@ D03:(R,d,i)=>{
   const T=TAF[(i>>1)%8],v=ziffern(R,R.pick([20,40,50,80,100]),2),N=sum(v),bild={art:'tafel',z:['A','!A'],s:['B','!B'],v:[v.slice(0,2),v.slice(2)],ohne:1},[a,b,c,e]=v;
   const auf=(Z,w,x)=>{const g=v.filter((_,j)=>j!==x),z=sum(g),f=['beides haben','nur '+T[3]+' haben','nur '+T[4]+' haben','keines von beiden haben'][x];return [`Nicht dazu gehören nur die ${v[x]}, die ${f}.`,...bruch(`P(${Z})`,z,N,`\\frac{${N}-${v[x]}}{${N}}`)]};
   if(d===0)return {q:`Berechne $P(A\\cup B)$.\n${ausAB(T)} ${gezogen(T)}`,blatt:bild,sol:[`Insgesamt sind es $${a}+${b}+${c}+${e}=${N}$.`,'Dazu gehören alle Felder mit $A$ oder mit $B$, auch das gemeinsame.',...bruch('P(A\\cup B)',a+b+c,N,`\\frac{${a}+${b}+${c}}{${N}}`)],e:{p:[a+b+c,N],x:3,v}};
-  if(d===1){const [w,Z,x]=[[`mindestens eines von beiden nicht`,NA+'\\cup '+NB,0],[`${T[3]} oder ${T[4]} oder beides`,'A\\cup B',3],[`${T[3]} oder ${kein(T[4])} oder beides`,'A\\cup '+NB,2]][i%3];
-    return {q:`${ausAB(T)}\n${gezogen(T)} Mit welcher Wahrscheinlichkeit ${i%3?`trifft „${T[3]}“ oder „${i%3===1?T[4]:kein(T[4])}“ zu?`+AUCH:`hat ${T[2]} ${w}?`}`,blatt:bild,sol:[`Insgesamt sind es $${a}+${b}+${c}+${e}=${N}$. Gesucht ist $P(${Z})$.`,...auf(Z,w,x)],e:{p:[N-v[x],N],x,v}}}
+  if(d===1){const [w,Z,x]=[[`mindestens eines von beiden nicht`,NA+'\\cup '+NB,0],[`${T[3]} oder ${T[4]}`,'A\\cup B',3],[`${T[3]} oder ${kein(T[4])}`,'A\\cup '+NB,2]][i%3];
+    return {q:`${ausAB(T)}\n${gezogen(T)} Mit welcher Wahrscheinlichkeit hat ${T[2]} ${w}?${i%3?AUCH:''}`,blatt:bild,sol:[`Insgesamt sind es $${a}+${b}+${c}+${e}=${N}$. Gesucht ist $P(${Z})$.`,...auf(Z,w,x)],e:{p:[N-v[x],N],x,v}}}
   const nur=i%2===0,z=nur?b+c:2*a+b+c;if(!nur&&z>=N)return null;
   return {q:`Jemand berechnet die Wahrscheinlichkeit für „$A$ oder $B$ oder beides“ als $${q(z,N)}$.\n${ausAB(T)} ${gezogen(T)} Finde den Fehler und rechne richtig.`,blatt:bild,
     sol:[nur?`$${b}+${c}=${z}$ zählt nur die Felder mit genau einem Merkmal. Die ${a} mit beiden Merkmalen fehlen.`:`$${a+b}+${a+c}=${z}$ ist die Summe der Zeile $A$ und der Spalte $B$. Die ${a} mit beiden Merkmalen sind doppelt gezählt.`,...bruch('P(A\\cup B)',a+b+c,N,`\\frac{${a}+${b}+${c}}{${N}}`)],e:{p:[a+b+c,N],x:3,v,fehler:nur?'fehlt':'doppelt'}};
@@ -387,7 +387,7 @@ D04:(R,d,i)=>{
 },
 D05:(R,d,i)=>{
   if(d===0){const c=R.int(1,8)*5,a=c+R.int(1,9)*5,b=c+R.int(1,9)*5,s=a+b-c;if(s>=100||a===b)return null;const [k,l,m]=[a,b,s].map(v=>komma(v/100));
-    return {q:`Es gilt $P(A)=${k}$, $P(B)=${l}$ und $P(A\\cup B)=${m}$. Berechne $P(A\\cap B)$.`,sol:['Stelle den Additionssatz um.',...kette('P(A\\cap B)','P(A)+P(B)-P(A\\cup B)',k+'+'+l+'-'+m,komma(rund((a+b)/100))+'-'+m,komma(c/100))],e:{x:c/100}}}
+    return {q:`Es gilt $P(A)=${k}$, $P(B)=${l}$ und $P(A\\cup B)=${m}$. Berechne $P(A\\cap B)$.`,sol:[S('P(A\\cup B)=P(A)+P(B)-P(A\\cap B)'),'Stelle den Additionssatz nach $P(A\\cap B)$ um.',...kette('P(A\\cap B)','P(A)+P(B)-P(A\\cup B)',k+'+'+l+'-'+m,komma(rund((a+b)/100))+'-'+m,komma(c/100))],e:{x:c/100}}}
   const T=TAF[i%8];
   if(d===1){const N=R.pick([60,80,90,120,150]),[a,b,c,e]=ziffern(R,N,5);
     return {q:`Von ${N} ${T[0]} haben ${a+b} ${T[3]} und ${a+c} ${T[4]}. ${e} haben keines von beiden. Wie viele haben beides?`,sol:[`Mindestens eines von beiden haben $${N}-${e}=${N-e}$.`,`In der Summe sind alle mit beidem doppelt gezählt: $${a+b}+${a+c}=${2*a+b+c}$`,`Zu viel gezählt sind $${2*a+b+c}-${N-e}=${a}$.`,`${a} haben beides.`],e:{x:a}}}
@@ -426,7 +426,7 @@ E03:(R,d,i)=>{
   if(d<2){const k=R.int(4,5),x=werte(R,k,d?-3:0,d?7:9),p=zehntel(R,k);
     const u=R.int(0,k-2),o=R.int(u+1,k-1),[t,f]=d?[[`${x[u]}<X\\leq ${x[o]}`,v=>v>x[u]&&v<=x[o]],[`${x[u]}\\leq X<${x[o]}`,v=>v>=x[u]&&v<x[o]],[`X\\geq ${x[u]}`,v=>v>=x[u]],[`X<${x[o]}`,v=>v<x[o]]][i%4]:i%2?[`X\\leq ${x[1]}`,v=>v<=x[1]]:[`X=${x[u+1]}`,v=>v===x[u+1]];
     const m=x.filter(f),l=m.map(v=>p[x.indexOf(v)]);if(m.length===k||d&&m.length<2)return null;
-    return {q:`Berechne $P(${t})$.\nDie Tabelle zeigt die Wahrscheinlichkeitsverteilung der Zufallsgröße $X$.`,blatt:vert(x,p),sol:[m.length>1?`Diese Werte gehören dazu: $${m.join(',\\ ')}$`:`Lies in der Spalte $${m[0]}$ ab.`,...kette(`P(${t})`,l.map(dez).join('+'),dez(sum(l)))],e:{p:sum(l)/10}}}
+    return {q:`Die Tabelle zeigt die Wahrscheinlichkeitsverteilung der Zufallsgröße $X$.\nBerechne $P(${t})$.`,blatt:vert(x,p),sol:[m.length>1?`Diese Werte gehören dazu: $${m.join(',\\ ')}$`:`Lies in der Spalte $${m[0]}$ ab.`,...kette(`P(${t})`,l.map(dez).join('+'),dez(sum(l)))],e:{p:sum(l)/10}}}
   const a=R.int(1,4),b=a+R.int(1,2),c=b+R.int(2,3),s=[R.int(5,30),0,0];s[1]=s[0]+R.int(10,35);s[2]=s[1]+R.int(10,30);if(s[2]>=99)return null;const [x,y,z]=[a,b,c],K=s.map(v=>komma(v/100)),PL=v=>`P(X\\leq ${v})`;
   const [t,o,w,g]=[[`${x+1}\\leq X<${z+1}`,2,0,`Gesucht sind die Werte von ${x+1} bis ${z}.`],[`X>${y}`,3,1,`Gesucht sind alle Werte ab ${y+1}. Alle Werte zusammen haben die Wahrscheinlichkeit $1$.`],[`${y}<X\\leq ${z}`,2,1,`Gesucht sind die Werte von ${y+1} bis ${z}.`],[`${x}<X<${z+1}`,2,0,`Gesucht sind die Werte von ${x+1} bis ${z}.`]][i%4],ob=o===3?100:s[o],e=rund((ob-s[w])/100);
   return {q:`Die Zufallsgröße $X$ nimmt nur ganze Zahlen an. Es gilt $${PL(x)}=${K[0]}$, $${PL(y)}=${K[1]}$ und $${PL(z)}=${K[2]}$. Berechne $P(${t})$.`,sol:[g,...kette(`P(${t})`,(o===3?'1':PL(z))+'-'+PL([x,y][w]),(o===3?'1':K[2])+'-'+K[w],komma(e))],e:{p:e}};
@@ -480,7 +480,7 @@ F05:(R,d,i)=>{
   if(d===1){const n=R.pick([8,10,12,16,20]),a=R.int(1,3),b=R.int(2,5),x=R.int(5,20),y=R.int(1,4),E=(a*x+b*y)/n,c=n-a-b;if(c<1||(E*4)%1||E<1)return null;
     return {q:`Ein Glücksrad hat ${n} gleich große Felder. ${a===1?'Ein Feld zahlt':['','','Zwei','Drei'][a]+' Felder zahlen je'} ${x} Euro aus, ${b} Felder zahlen je ${y} Euro und die übrigen nichts. Berechne den fairen Einsatz für eine Drehung.`,sol:[`Ohne Gewinn sind $${n}-${a}-${b}=${c}$ Felder.`,...kette('s',`\\frac{${a}\\cdot ${x}+${b}\\cdot ${y}+${c}\\cdot 0}{${n}}`,q(a*x+b*y,n),euro(E)),`Der faire Einsatz beträgt $${euro(E)}$ Euro.`],e:{s:E}}}
   const n=R.pick([3,6,7,9,11]),a=R.int(1,5),z=100*a,g=ggt(z,n),u=Math.floor(z/n);if(z%n===0)return null;const k=w=>z-w*n;
-  return {q:`Von ${n} gleich wahrscheinlichen Karten zahlt eine ${a} Euro aus, die anderen zahlen nichts. Berechne den fairen Einsatz in Cent. Bei welchen beiden ganzen Centbeträgen direkt daneben hast du beziehungsweise der Anbieter einen kleinen Vorteil?`,sol:[`${a} Euro sind ${z} Cent.`,S(`s=${z}\\cdot ${q(1,n)}=${q(z,n)}`),`Das liegt zwischen ${u} und ${u+1} Cent. Kein ganzer Centbetrag ist genau fair.`,`Bei ${u} Cent: $${q(z,n)}-${u}=${kurz(k(u),n)}>0$\nDu hast den Vorteil.`,`Bei ${u+1} Cent: $${q(z,n)}-${u+1}=-${kurz(-k(u+1),n)}<0$\nDer Anbieter hat den Vorteil.`],e:{s:[z,n],u,o:u+1}};
+  return {q:`Von ${n} gleich wahrscheinlichen Karten zahlt eine ${a} Euro aus, die anderen zahlen nichts. Berechne den fairen Einsatz in Cent. Nenne auch die beiden ganzen Centbeträge direkt darunter und darüber und gib jeweils an, wer dort einen kleinen Vorteil hat.`,sol:[`${a} Euro sind ${z} Cent.`,S(`s=${z}\\cdot ${q(1,n)}=${q(z,n)}`),`Das liegt zwischen ${u} und ${u+1} Cent. Kein ganzer Centbetrag ist genau fair.`,`Bei ${u} Cent: $${q(z,n)}-${u}=${kurz(k(u),n)}>0$\nDu hast den Vorteil.`,`Bei ${u+1} Cent: $${q(z,n)}-${u+1}=-${kurz(-k(u+1),n)}<0$\nDer Anbieter hat den Vorteil.`],e:{s:[z,n],u,o:u+1}};
 }
 };
 /* Kennzeichen der Rechnung: a) und b) haben nie dasselbe Ergebnis auf demselben Weg */
