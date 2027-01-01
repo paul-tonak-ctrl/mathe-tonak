@@ -137,8 +137,12 @@ glücksrad münze münzwurf würfeln zufall chance: Tzufall Twahrscheinlichkeit 
 urne kugeln ziehen= pfadregel baum=: Tbaumdiagramme 15-C04
 wahrscheinlichkeitsrechnung stochastik laplace: Twahrscheinlichkeit Tbaumdiagramme T15
 lotto fakultät permutation möglichkeiten anordnungen: Tkombinatorik
-vierfeldertafel: Tvierfeldertafel 15-D01 Tbedingt
-bedingt: Tbedingt Tvierfeldertafel
+vierfeldertafel: Tvierfeldertafel 15-D01 16-A03
+bedingt bedingung=: T16 Tvierfeldertafel
+bayes rückschluss: 16-C01 16-C02
+sensitivität spezifität schnelltest fehlalarm: 16-D01 16-D02 16-D03
+unabhängig abhängig unabhängigkeit: 16-E01 16-E02 16-E03
+korrelation kausalität ursache: 16-E05
 zufallsgröße zufallsvariable: 15-E01 15-E02 Tbinomial
 erwartungswert: 15-F01 Tbinomial
 glücksspiel fair einsatz=: 15-F04 15-F05

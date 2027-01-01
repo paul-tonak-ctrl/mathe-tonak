@@ -16,8 +16,8 @@ module.exports=[
   ["11-12","Berechne den Erwartungswert der Zufallsgröße X.","15-F01"],
   ["11-12","Ein Spiel kostet 2 € Einsatz. Bei einer Sechs werden 10 € ausgezahlt. Ist das Spiel fair?","15-F04"],
   ["11-12","Wie hoch muss der Einsatz sein, damit das Glücksspiel fair ist? Mit der Wahrscheinlichkeit 1/8 werden 12 € ausgezahlt.","15-F05"],
-  ["11-12","Berechne die bedingte Wahrscheinlichkeit P_A(B) aus der Vierfeldertafel.",""],
+  ["11-12","Berechne die bedingte Wahrscheinlichkeit P_A(B) aus der Vierfeldertafel.","16-A03"],
   ["11-12","Die Zufallsgröße X ist binomialverteilt mit n = 20 und p = 0,3. Berechne P(X = 5).",""],
-  ["11-12","Prüfe, ob die Ereignisse A und B stochastisch unabhängig sind.",""],
+  ["11-12","Prüfe, ob die Ereignisse A und B stochastisch unabhängig sind.","16-E01"],
   [10,"Ein Glücksrad wird zweimal gedreht. Zeichne ein Baumdiagramm.",""]
 ];

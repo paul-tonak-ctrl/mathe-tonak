@@ -1,6 +1,12 @@
 /* Was Schüler und Eltern in die Suche der Startseite tippen: [Eingabe, was unter den ersten vier Aufgabentypen oder den Themen stehen muss (eines genügt, T: Thema)].
    Geprüft von test/shared/bereiche.js. */
 module.exports = `
+bedingte wahrscheinlichkeit|T16
+satz von bayes|16-C01
+sensitivität|16-D01
+stochastische unabhängigkeit|16-E01 16-E02 T16
+umgekehrtes baumdiagramm|16-C02
+vierfeldertafel|15-D01 16-A03
 geradengleichung|7-LF41 7-LF45 7-LF47
 gerade zeichnen|7-LF39
 funktion zeichnen|7-LF37 7-LF39 T7

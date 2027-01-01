@@ -16,7 +16,7 @@ function glatt(s) {
   if (/[\\$]/.test(s)) {
     s = s.replace(/\\(alpha|beta|gamma|delta|varepsilon|epsilon|varphi|phi|pi)(?![a-z])/g, (_, g) => GRIECH[g]).replace(/\{,\}/g, ',').replace(/\^\{?\\circ\}?/g, '°')
       .replace(/\\(?:left|right|,|;|:|!|displaystyle)/g, '').replace(/\\(?:text|mathrm|mathbin|operatorname)\{([^{}]*)\}/g, ' $1 ')
-      .replace(/\\(?:cdot|times)/g, '*').replace(/\\leq?(?![a-z])/g, '≤').replace(/\\geq?(?![a-z])/g, '≥').replace(/\\neq?(?![a-z])/g, '≠').replace(/\\infty/g, '∞').replace(/\\in(?![a-z])/g, '∈');
+      .replace(/\\(?:cdot|times)/g, '*').replace(/\\leq?(?![a-z])/g, '≤').replace(/\\geq?(?![a-z])/g, '≥').replace(/\\neq?(?![a-z])/g, '≠').replace(/\\infty/g, '∞').replace(/\\mid(?![a-z])/g, '|').replace(/\\cap(?![a-z])/g, '∩').replace(/\\cup(?![a-z])/g, '∪').replace(/\\in(?![a-z])/g, '∈');
     for (let i = 0; i < 4; i++) s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt(\[[^\]]*\])?\{([^{}]*)\}/g, '√($2)').replace(/([\^_])\{([^{}]*)\}/g, (_, z, i) => i.length === 1 || /^-?\d+$/.test(i) ? z + i : z + '(' + i + ')');
     s = s.replace(/\\q?quad/g, ' ').replace(/\\(sin|cos|tan|log|ln|lg)/g, '$1').replace(/\\%/g, '%').replace(/\\[a-zA-Z]+/g, ' ').replace(/[$\\{}]/g, '');
   }
@@ -169,6 +169,14 @@ function merkmale(text) {
   /* Wörter */
   const wort = s.replace(/(?<![a-zäöüß])[a-z]\s*'*\s*\([^)]*\)/gi, ' ').toLowerCase().replace(/cosinus/g, 'kosinus').replace(/graf/g, 'graph').match(/[a-zäöüß]{3,}(?:-[a-zäöüß]{3,})*/g) || [];
   if (/∪|\\cup/.test(s)) add('#vereinigung'); if (/∩|\\cap/.test(s)) add('#schnittmenge');
+  /* Wahrscheinlichkeiten: gegebene und gesuchte Größen wie P(A ∩ B) oder P(A | B) */
+  const art = x => x.includes('|') ? 'bed' : x.includes('∩') ? 'und' : x.includes('∪') ? 'oder' : 'einzeln', PX = [...s.matchAll(/(?<![A-Za-z])P\s*\(\s*([^()\dX]*)\)(\s*=\s*[\d(])?/g)], frage = /(?:berechne|bestimme|wie groß ist)[^.\n]*?(?<![A-Za-z])P\s*\(\s*([^()\dX]*)\)(?!\s*=\s*[\d(])/i.exec(s);
+  if (PX.some(m => m[2])) { add('#pgegeben'); PX.forEach(m => { if (m[2]) add('#pgeg' + art(m[1])); }); } if (frage) add('#psucht' + art(frage[1]));
+  const paar = x => x.replace(/[^A-Z|]/g, ''), ziel = frage ? paar(frage[1]) : ''; if (PX.some(m => m[2] && /^[A-Z]\|[A-Z]$/.test(ziel) && paar(m[1]) === ziel[2] + '|' + ziel[0])) add('#pvertauscht');
+  if (/bedingte\S* wahrscheinlich|(?<![A-Za-z])P\s*_\s*[A-Z]\S?\s*\(/i.test(s) || PX.some(m => art(m[1]) === 'bed')) add('#bedingt'); if (/unabhängig|stochastisch abhängig/i.test(s)) add('#unabhaengig');
+  if (/ursache|kausal|daten das beweisen|hängen[^.?]*merkmale[^.?]*zusammen/i.test(s)) add('#ursache');
+  const ohneDef = s.replace(/[A-Z] bedeutet „[^“]*“/g, '');
+  if (/\btest|testet/i.test(s)) { if (/negative[mnrs]? (?:\S*test|\S*ergebnis)|(?:test|ergebnis)\S* (?:ist|fällt|war) negativ|negativ getestet/i.test(ohneDef)) add('#testnegativ'); else if (/positive[mnrs]? (?:\S*test|\S*ergebnis)|(?:test|ergebnis)\S* (?:ist|fällt|war) positiv|positiv getestet/i.test(ohneDef)) add('#testpositiv'); }
   if (/∫/.test(s)) { add('integral'); add('#integralzeichen'); } if (/pq-?\s?formel/i.test(s)) add('pqformel'); if (/h-?\s?methode/i.test(s)) add('hmethode'); if (/[xy]-achse/i.test(s)) add(/y-achse/i.test(s) ? 'yachse' : 'xachse'); if (/x-achse/i.test(s) && /schneide|schnitt/i.test(s)) add('nullstell');
   if (/\bleite\b.*\bab\b|ableit|differenzier/is.test(s)) add('ableit'); if (/lös/i.test(s)) add('los'); if (/ablesen|abgelesen|\blies\b/i.test(s)) add('lies'); if (/verschob|verschieb/i.test(s)) add('verschob');
   wort.flatMap(w => w.split('-')).forEach(w => { if (LEER.has(w) || w.length < 3 || /^(sin|cos|tan|log|formel|achse|methode)$/.test(w)) return; const k = stamm(w); if (k.length > 2) add(k); const u = w.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/scheitel(?!punkt)/, 'scheitelpunkt'); KERN.forEach(t => { if (u.includes(t)) add(t); }); });
@@ -178,6 +186,9 @@ function merkmale(text) {
 /* ---- Regeln: Was gesucht ist und welche Form der Term hat, entscheidet oft schon über den Typ ----
    'a b/c !d' heißt: Merkmal a und (b oder c), aber nicht d. Die erste passende Regel zählt. Danach freiwillig die Klasse, ab der sie gilt. */
 const REGELN = [
+  ['sensitivitat/spezifitat', '16-D01', 11], ['umgekehrt/umkehr/inver baumdiagramm', '16-C02', 11], ['bay', '16-C01', 11], ['#testpositiv grupp', '16-D04', 11], ['#testpositiv', '16-D02', 11], ['#testnegativ', '16-D03', 11], ['total wahrscheinlichkeit', '16-B04', 11], ['#ursache', '16-E05', 11],
+  ['#unabhaengig #pgegeben/wahrscheinlichkeit !pruf/prufe !untersuch', '16-E02', 11], ['#unabhaengig !zeich', '16-E01', 11], ['#pgegbed #psuchtund', '16-B03', 11], ['#pvertauscht !schritt', '16-C01', 11], ['#pgegbed gleich', '16-F02', 11], ['#pgegbed #psuchtbed !schritt', '16-A04', 11], ['#psuchtbed vierfeldertafel', '16-A03', 11], ['#bedingt baumdiagramm !zeich', '16-B01', 11], ['#psuchteinzeln baumdiagramm', '16-B04', 11], ['#bedingt vierfeldertafel !baumdiagramm', '16-A03', 11],
+  ['#psuchtund !#pgegeben', '15-D02', 11], ['#psuchtoder !#pgegeben', '15-D03', 11], ['pfad baumdiagramm', '15-C03', 11],
   ['vierfeldertafel ausfull/full/erganz/vervollstandig/fehl/fehlend/erstell', '15-D01', 11], ['additionssatz', '15-D04', 11], ['#vereinigung #schnittmenge', '15-D05', 11], ['gegenereigni/gegenereigniss formuli/formulier/laut', '15-A06', 11], ['gegenereigni/gegenereigniss', '15-C05', 11], ['ergebnismeng', '15-A01', 11], ['relativ haufigkeit', '15-B01', 11], ['laplac/laplace', '15-B07', 11],
   ['baumdiagramm zeich', '15-C01', 11], ['zuruckleg gleich/verschieden farb', '15-C04', 11], ['stabdiagramm/histogramm', '15-E04', 11], ['wahrscheinlichkeitsverteil !zeich', '15-E02', 11], ['fair einsatz hoch/berechn', '15-F05', 11], ['spiel fair', '15-F04', 11], ['erwartungswert', '15-F01', 11],
   ['rotiert #einefunktion', '13-H02', 11], ['zuflussrat/abflussrat bestand !zeitpunkt', '13-I01', 11], ['#integralzeichen !stammfunktion !gegeb', '13-D02', 11],
@@ -203,9 +214,9 @@ const REGELN = [
 ].map(([wenn, typ, ab]) => ({ typ, ab: ab || 0, W: wenn.split(' ').map(w => ({ nicht: w[0] === '!', oder: w.replace(/^!/, '').split('/') })) }));
 const regel = (M, k) => { const r = REGELN.find(r => (!k || k >= r.ab) && r.W.every(w => w.oder.some(o => M.has(o)) !== w.nicht)); return r && r.typ; };
 /* Themen, zu denen es noch keine Übungsblätter gibt. Ohne diese Liste würde das nächstbeste Thema vorgeschlagen */
-const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|bedingte wahrscheinlich|stochastisch (?:un)?abhängig|binomialverteil|bernoulli|hypothese|signifikan|varianz|median|boxplot|arithmetisch|standardabweichung|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
+const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|binomialverteil|bernoulli|hypothese|signifikan|varianz|median|boxplot|arithmetisch|standardabweichung|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
 
-/* Wahrscheinlichkeiten gibt es bisher nur für Klasse 11 und 12 (#15) */
+/* Wahrscheinlichkeiten gibt es bisher nur für Klasse 11 und 12 (#15, #16) */
 const ZUFALL = /wahrscheinlich|\burne|baumdiagramm|zurücklegen|glücksrad|vierfeldertafel|erwartungswert/i;
 const fehlt = (t, klasse) => (FEHLT.test(t) || klasse && +String(klasse).split('-').pop() < 11 && ZUFALL.test(t)) && !/rotier|rotation|(?:maximal|größt|möglichst groß).*volumen|volumen.*(?:maximal|größt|möglichst groß)/i.test(t);   // Rotationskörper und Extremwertaufgaben gibt es
 /* ---- Vergleichen ---- */
