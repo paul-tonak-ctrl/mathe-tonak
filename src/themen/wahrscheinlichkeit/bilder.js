@@ -29,7 +29,8 @@ function baum(g,fertig){
   const setz=(k,t)=>k.map(a=>{const e={...a,x:30+DX*t,u:a.k&&a.k.length?setz(a.k,t+1):null};e.y=e.u?(e.u[0].y+e.u.at(-1).y)/2:ZY*n+++ZY/2;return e});
   const B=setz(g.k,1),y0=(B[0].y+B.at(-1).y)/2,mal=(x,y,l)=>l.forEach(a=>{
     o+=strich(x,y,a.x-28,a.y,2.5,BLAU);const f=.56,mx=x+(a.x-28-x)*f,my=y+(a.y-y)*f;
-    if(a.p)u+=`<rect x="${mx-26}" y="${my-34}" width="52" height="68" fill="#fff"/>`+wort(mx,my,a.p);
+    const b=Array.isArray(a.p)?52:17*String(a.p||"").length+10;                                           // Dezimalzahlen brauchen mehr Platz als Brüche
+    if(a.p)u+=`<rect x="${mx-b/2}" y="${my-34}" width="${b}" height="68" fill="#fff"/>`+wort(mx,my,a.p);
     if(a.w)u+=`<rect x="${mx-18}" y="${my-24}" width="36" height="48" fill="#fff"/>`+wort(mx,my,a.w,GRUEN);
     u+=wort(a.x,a.y,a.t,INK,' font-weight="700"');if(a.e)u+=wort(a.x+75,a.y,a.e);if(a.u)mal(a.x+28,a.y,a.u)});
   mal(14,y0,B);
