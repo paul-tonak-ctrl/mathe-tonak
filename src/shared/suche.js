@@ -133,12 +133,16 @@ kegel pyramide: Tpyramiden
 fläche rechteck quadrat quadratmeter: Tflaechen Tvielecke
 trapez parallelogramm raute vieleck: Tvielecke
 konstruieren konstruktion geodreieck zirkel: Tdreiecke Twinkel
-glücksrad münze münzwurf würfeln zufall chance: Tzufall Twahrscheinlichkeit Tbaumdiagramme
-urne kugeln ziehen= pfadregel baum=: Tbaumdiagramme
-wahrscheinlichkeitsrechnung stochastik laplace: Twahrscheinlichkeit Tbaumdiagramme
+glücksrad münze münzwurf würfeln zufall chance: Tzufall Twahrscheinlichkeit Tbaumdiagramme T15
+urne kugeln ziehen= pfadregel baum=: Tbaumdiagramme 15-C04
+wahrscheinlichkeitsrechnung stochastik laplace: Twahrscheinlichkeit Tbaumdiagramme T15
 lotto fakultät permutation möglichkeiten anordnungen: Tkombinatorik
-vierfeldertafel bedingt: Tvierfeldertafel Tbedingt
-bernoulli bernoullikette binomialverteilung sigma erwartungswert: Tbinomial
+vierfeldertafel: Tvierfeldertafel 15-D01 Tbedingt
+bedingt: Tbedingt Tvierfeldertafel
+zufallsgröße zufallsvariable: 15-E01 15-E02 Tbinomial
+erwartungswert: 15-F01 Tbinomial
+glücksspiel fair einsatz=: 15-F04 15-F05
+bernoulli bernoullikette binomialverteilung sigma: Tbinomial
 hypothese signifikanz signifikanzniveau: Ttests
 durchschnitt mittelwert median zentralwert boxplot quartil: Tstatistik
 standardabweichung varianz streuung: Tstreumasse
