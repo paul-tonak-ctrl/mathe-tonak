@@ -47,5 +47,11 @@ module.exports = () => {
     const z = A.exakt('', Math.E ** 2 - 1, '', '', 'e^2-1'), p = A.exakt('', 9 * Math.PI / 2, '', '', '9π/2');
     ok(P(z, 'e^2-1') === 'ja' && P(z, 'e²-1') === 'ja' && P(z, '6,39') === 'fast' && P(z, 'e^2') === 'nein' && P(p, '4,5π') === 'ja' && P(p, '9/2*pi') === 'ja' && P(p, '9/2') === 'nein' && P(A.exakt('', Math.log(3), '', '', 'ln(3)'), 'x=ln(3)') === 'ja' && P(A.exakt('', 4, '', '', '4'), 'x') === 'nein', 'genaue Zahlen');
   }
+  /* Mengen und Prozent */
+  {
+    const M = { byId: { X: { trap: '-' } }, types: [] }, S = A.neu(M, {}), P = (f, x) => !!S.pruefe({ t: { typ: 'X' }, d: 0, felder: [f] }, 0, [x]).ok, m = A.menge('', '{1;2;3}'), p = A.menge('', '{(1|2);(2|1)}'), l = A.menge('', '{}'), c = A.chance('', 0.3);
+    for (const [f, x] of [[m, '{3; 1; 2}'], [m, '1,2,3'], [m, 'A={1;2;2;3}'], [p, '{(2|1);(1|2)}'], [p, '(1,2),(2,1)'], [p, '{(1;2);(2;1)}'], [l, '{ }'], [l, '∅'], [A.menge('', '{KZ;Z}'), 'kz; z'], [c, '30 %'], [c, '0,3'], [c, '3/10']]) ok(P(f, x), 'Menge oder Prozent: ' + x);
+    for (const [f, x] of [[m, '{1;2}'], [m, '{1;2;3;4}'], [m, '{}'], [p, '{(1|2)}'], [p, '{(1|2);(2|2)}'], [l, '{0}'], [l, ''], [c, '30'], [c, '0,3 %'], [m, '{1;;2}']]) ok(!P(f, x), 'dürfte nicht zählen: ' + x);
+  }
   return { name: 'Test zum Eintippen (gemeinsame Seite)', count, bad };
 };
