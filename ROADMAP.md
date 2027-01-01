@@ -232,7 +232,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Gemeinsame Übungsblätter auch mit Zusatztypen (#6, #8, #9, 28.12.2026)
 - [x] Lernplan bis zum Termin und Probeklassenarbeit (Paul, 29.12.2026)
 - [x] Heute üben, 10 Minuten (Mein Bereich, 26.12.2026)
-- [~] **„Fehler melden“** auf jeder Seite, über dem Blatt und in der Hilfe (Paul, 01.01.2027). Gebaut und auf dem Server-PHP ausprobiert, noch nicht online. Beim ersten Hochladen den täglichen Löschauftrag einrichten und eine Probemeldung schicken (`regeln/meldungen.md`)
+- [x] **„Fehler melden“** auf jeder Seite, über dem Blatt und in der Hilfe (Paul, 01.01.2027). Online seit 01.01.2027, Probemeldung angekommen, tägliches Löschen eingerichtet (`regeln/meldungen.md`)
 - [ ] Fehlerheft (Mein Bereich)
 - [ ] Pauls Durchsicht
 - [ ] Fotoerkennung in der privaten Fassung mit echten Arbeitsblättern ausprobieren

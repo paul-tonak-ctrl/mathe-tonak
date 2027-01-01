@@ -10,15 +10,13 @@ Teil der Projektanleitung `AGENTS.md`. Idee von Paul, 01.01.2027: Wer etwas Fals
 - Schutz: höchstens 40 Meldungen je Stunde und 500 insgesamt, für alle zusammen.
 - Die lokale Vorschau nimmt Meldungen nur zum Schein an und zeigt sie im Terminal.
 
-## Einmal beim ersten Hochladen (noch offen)
+## Auf dem Server eingerichtet (01.01.2027)
 
-Im Datenschutz steht „spätestens nach 90 Tagen“ gelöscht. Dafür sorgt ein täglicher Auftrag auf dem Server. Vorhandene Aufträge vorher mit `crontab -l` ansehen und behalten:
+Online und mit einer echten Probemeldung geprüft. Im Datenschutz steht „spätestens nach 90 Tagen“ gelöscht, dafür sorgt dieser tägliche Auftrag (`crontab -l` zeigt ihn):
 
 ```
 15 3 * * * find $HOME/meldungen -name '*.json' -mtime +88 -delete
 ```
-
-Danach eine Probemeldung auf mathe-tonak.de absenden, mit `node meldungen.mjs` lesen und wieder löschen. Erst dann ist sicher, dass der Webserver in den Ordner schreiben darf.
 
 ## Meldungen abarbeiten (Paul schreibt „Meldungen“)
 
