@@ -95,6 +95,12 @@ button,input{font:inherit;color:inherit}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss,.reiter{display:none}}
+/* „Fehler melden“ (feedback.js): Knöpfe wie Links und das Fenster */
+.fb{border:0;background:none;padding:6px 0;color:light-dark(var(--ak),#a9c9f2);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.hint .fb{padding:0}.fb:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fm{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.fm::backdrop{background:rgba(10,14,22,.65)}
+.fm h2{margin:0 0 10px;font-size:22px}.fm h2:focus{outline:none}.fm fieldset{border:0;margin:0;padding:0}.fm legend,.fm .fz{font-size:15px;font-weight:600}.fm fieldset label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}.fm input{width:20px;height:20px;margin:0;accent-color:var(--ak)}
+.fm .fz{display:block;margin-top:10px}.fm :is(select,textarea){display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;font:inherit;font-weight:400}.fm textarea{resize:vertical}.fm :is(select,textarea):focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fm .kl{margin:12px 0 0;font-size:14px;color:var(--mut)}.fm a{color:light-dark(var(--ak),#a9c9f2)}.fm .btn.o{color:light-dark(var(--ak),#a9c9f2)}.fm .btn:disabled{opacity:.5}
 /* Teilen: Haken und „Kopiert“ blenden weich über, beide Wörter liegen übereinander, damit der Knopf gleich breit bleibt */
 .teilen svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.teilen i{display:grid;font-style:normal}.teilen b{grid-area:1/1;font-weight:inherit}
 .teilen path,.teilen b{transition:opacity .18s,transform .18s}.teilen .th,.teilen b+b{opacity:0;transform:translateY(4px)}.teilen.ok .tp,.teilen.ok b:first-child{opacity:0;transform:translateY(-4px)}.teilen.ok .th,.teilen.ok b+b{opacity:1;transform:none}
@@ -253,6 +259,18 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
     <p>Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 Buchstabe a DSGVO). Bist du jünger als 16, müssen deine Eltern zustimmen. Die Einwilligung könnt ihr jederzeit zurücknehmen, dann wird das Konto mit allen Daten gelöscht. Eine kurze Nachricht an die Adresse im Impressum reicht. Spätestens gelöscht wird das Konto, wenn der Test mit der Klasse endet.</p>
   </section>
 
+  <section class="kt" id="meldung" aria-labelledby="i8">
+    <h2 id="i8">Wenn du einen Fehler meldest</h2>
+    <p>Über „Fehler melden“ kannst du freiwillig schreiben, was falsch, unklar oder verbesserungswürdig ist. Erst wenn du auf „Absenden“ klickst, werden gespeichert:</p>
+    <ul>
+      <li>worum es geht und dein Text</li>
+      <li>auf welcher Seite du bist, dazu die Blattnummer und die Aufgabe</li>
+      <li>Datum und Uhrzeit</li>
+    </ul>
+    <p>Dein Name, deine E-Mail-Adresse und deine IP-Adresse werden in der Meldung nicht gespeichert. Bitte schreibe auch in den Text nichts über dich oder andere. Wie bei jedem Aufruf steht deine IP-Adresse im Protokoll des Servers, siehe „Aufruf der Website“.</p>
+    <p>Die Meldungen liegen auf demselben Server wie die Website. Gelesen werden sie nur, um mathe-tonak zu verbessern, auch mit Hilfe einer KI (Claude von Anthropic). Sie werden gelöscht, sobald sie bearbeitet sind, spätestens nach 90 Tagen. Rechtsgrundlage ist das berechtigte Interesse, Fehler zu finden und zu beheben (Art. 6 Abs. 1 Buchstabe f DSGVO).</p>
+  </section>
+
   <section class="kt" aria-labelledby="i5">
     <h2 id="i5">Wenn du eine E-Mail schreibst</h2>
     <p>Dann werden deine Adresse und deine Nachricht nur verwendet, um dir zu antworten, und danach gelöscht, sobald sie nicht mehr gebraucht werden (Art. 6 Abs. 1 Buchstabe f DSGVO).</p>
@@ -261,7 +279,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
   <section class="kt" aria-labelledby="i6">
     <h2 id="i6">Deine Rechte</h2>
     <p>Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen oder einschränken lassen, sie dir übertragen lassen und der Verarbeitung widersprechen. Schreibe dafür an die Adresse im Impressum. Außerdem kannst du dich bei einer Datenschutzbehörde beschweren, zum Beispiel bei der in deinem Bundesland.</p>
-    <p class="kl">Stand: Dezember 2026</p>
+    <p class="kl">Stand: Januar 2027</p>
   </section>
 </main>
 
@@ -362,5 +380,56 @@ return { solHTML, $, esc, seg, schmal, insBild, kasten, themeCtl, fmtNr, parseNr
 if (typeof module !== 'undefined') module.exports = MTC;
 </script>
 <script>MTC.themeCtl();</script>
+<script>/* mathe-tonak · „Fehler melden“: in der Fußzeile jeder Seite, über dem Blatt und in der Hilfe zu einer Aufgabe. Braucht MTC, auf Themenseiten NR.
+   Geschickt wird nur beim Klick auf „Absenden“, an meldung.php auf demselben Server. Was mitgeht, steht im Fenster und in senden().
+   Aussehen in shared/ui.css. Steht auf jeder Seite nach der Fußzeile. */
+{
+const {$,esc}=MTC,WEG='../meldung.php',ARTEN={falsch:'Etwas ist falsch',unklar:'Das verstehe ich nicht',idee:'Ich habe eine Idee'};
+/* Text mit Formeln: statt der doppelten Ausgabe von KaTeX die TeX-Schreibweise */
+const lesbar=e=>{const k=e.cloneNode(true);k.querySelectorAll('.katex').forEach(x=>x.replaceWith('$'+(x.querySelector('annotation')||x).textContent+'$'));return k.textContent.replace(/\s+/g,' ').trim()};
+const sichtbar=e=>!!(e&&e.getClientRects().length);
+/* Wo ist jemand gerade? Auf dem Blatt Nummer und Aufgabe, am Bildschirm der Text der einen Aufgabe, die zu sehen ist */
+function wo(){
+  const blatt=sichtbar($('pgwrap')),an=$('sWeg')&&$('sWeg').querySelector('[aria-pressed=true]');
+  const offen=blatt?[]:[...document.querySelectorAll('.ei-t')].filter(sichtbar),t=offen.length===1?[offen[0],offen[0].parentNode.querySelector('.ei-f')].filter(Boolean).map(lesbar).join(' '):'';
+  return {blatt,nr:blatt?NR():'',aufgaben:blatt?[...new Set([...$('pages').querySelectorAll('[data-l]')].map(e=>e.dataset.l))]:[],
+    inhalt:[an&&!blatt?an.textContent.trim():'',t].filter(Boolean).join(': ').slice(0,1500)};
+}
+let dlg;
+function oeffne(aufgabe){
+  const w=wo();
+  if(!dlg){dlg=document.createElement('dialog');dlg.className='fm';dlg.setAttribute('aria-labelledby','fmT');document.body.append(dlg);
+    dlg.onkeydown=e=>e.stopPropagation()}                                  // Esc schließt nur dieses Fenster, nicht auch die Hilfe
+  dlg.innerHTML=`<form novalidate><h2 id="fmT">Fehler melden</h2>
+    <fieldset><legend>Worum geht es?</legend>${Object.entries(ARTEN).map(([k,n],i)=>`<label><input type="radio" name="art" value="${k}"${i?'':' checked'}> ${n}</label>`).join('')}</fieldset>
+    ${w.blatt?`<label class="fz">Aufgabe<select name="aufgabe"><option value="">Ganzes Blatt</option>${w.aufgaben.map(l=>`<option${l===aufgabe?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`:''}
+    <label class="fz"><span id="fmL"></span><textarea name="text" rows="4" maxlength="1000"></textarea></label>
+    <p class="kl">Bitte schreibe keine Namen hinein. Du bekommst keine Antwort. ${w.nr?`Mitgeschickt wird die Blattnummer #${esc(w.nr)}.`:w.inhalt?'Mitgeschickt wird, welche Seite und welche Aufgabe du gerade siehst.':'Mitgeschickt wird, auf welcher Seite du bist.'} <a href="../impressum/#meldung">Datenschutz</a></p>
+    <div class="row"><button class="btn" type="submit">Absenden</button><button class="btn o" type="button">Abbrechen</button></div><p class="msg" role="alert"></p></form>`;
+  const f=dlg.querySelector('form'),[los,zu]=f.querySelectorAll('.row button'),msg=f.querySelector('.msg');
+  /* Ohne Blatt oder bei einer Idee sagt erst der Text, worum es geht */
+  const pflicht=()=>{f.text.required=!w.nr||f.art.value==='idee';dlg.querySelector('#fmL').textContent=f.art.value==='idee'?'Was ist deine Idee?':'Was ist dir aufgefallen?'+(f.text.required?'':' (freiwillig)')};
+  f.onchange=pflicht;pflicht();zu.onclick=()=>dlg.close();
+  f.onsubmit=async e=>{
+    e.preventDefault();const text=f.text.value.trim();
+    if(f.text.required&&!text){msg.textContent='Beschreibe bitte kurz, worum es geht.';f.text.focus();return}
+    los.disabled=true;msg.textContent='Wird gesendet …';
+    let ok=false;
+    try{const r=await fetch(WEG,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),
+      body:JSON.stringify({art:f.art.value,text,seite:location.pathname.slice(0,200),nr:w.nr,aufgabe:w.blatt?f.aufgabe.value:'',inhalt:w.inhalt})});ok=r.ok&&(await r.json()).ok===true}catch(e){}
+    if(!ok){los.disabled=false;msg.textContent='Das hat gerade nicht geklappt. Dein Text steht noch da, versuche es später noch einmal.';return}
+    dlg.innerHTML='<h2 id="fmT" tabindex="-1">Danke für deine Meldung</h2><p>Sie ist angekommen und wird geprüft.</p><div class="row"><button class="btn" type="button">Schließen</button></div>';
+    dlg.querySelector('button').onclick=()=>dlg.close();dlg.querySelector('h2').focus();
+  };
+  dlg.showModal();
+}
+/* Nur auf der Website und in der Vorschau, nicht in Pauls privater Fassung von „Klassenarbeit“: Dort gibt es keinen Empfang */
+if(/(^|\.)(mathe-tonak\.de|localhost)$/.test(location.hostname)){
+  const knopf=(ziel,text,aufgabe)=>{if(!ziel)return;const b=document.createElement('button');b.type='button';b.className='fb';b.textContent=text;b.onclick=()=>oeffne(aufgabe&&aufgabe());ziel.append(b)};
+  knopf(document.querySelector('footer.fuss'),'Fehler melden');
+  const h=document.querySelector('.hint');if(h)h.append(' Stimmt etwas nicht? ');knopf(h,'Fehler melden');
+  knopf($('hilfe'),'Fehler in dieser Aufgabe melden',()=>{const e=$('pages').querySelector('[data-l].on');return e&&e.dataset.l});
+}
+}</script>
 </body>
 </html>

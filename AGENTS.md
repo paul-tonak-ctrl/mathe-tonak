@@ -7,8 +7,9 @@ Statische Web-App für Paul Tonaks Online-Mathematikunterricht Klasse 10 (ab 202
 ## Grundsätze (nicht verhandelbar)
 
 - **Ohne Anmeldung keine Daten, nie Tracking.** Alle Übungsblätter gehen ohne Konto. Das freiwillige Konto (Paul, 28.12.2026) speichert nur Merkliste und Favoriten, siehe `regeln/konten.md`. Sonst wird nichts gespeichert außer Einstellungen, der Merkliste („Kann ich“, „Noch üben“, dazu seit dem 26.12.2026 der Tag der Markierung ohne Uhrzeit, Paul), den Favoriten, den zuletzt geöffneten Blättern und dem Lernplan bis zur Klassenarbeit, und das nur im `localStorage` des Geräts. Später darf dort auch ein Fehlerheft liegen (Paul, 25.12.2026).
+- **Ausnahme „Fehler melden“ (Paul, 01.01.2027):** Ohne Konto wird nur das verschickt, was jemand dort selbst absendet, an den eigenen Server, ohne Name und IP-Adresse. Siehe `regeln/meldungen.md`.
 - **Nie einen geheimen Key** in `src/`, `docs/` oder ins Repository.
-- **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Einzige Ausnahme ist `src/shared/konto.js` nach einer Anmeldung, der Test prüft das. Alle Schriften und Bibliotheken liegen in `docs/`.
+- **Keine externen Anfragen** (Datenschutz an der Schule, DSGVO): keine Google Fonts, keine CDNs, keine Analytics. Einzige Ausnahme ist `src/shared/konto.js` nach einer Anmeldung. Dazu schickt `src/shared/feedback.js` Meldungen an den eigenen Server. Der Test prüft das. Alle Schriften und Bibliotheken liegen in `docs/`.
 - Statische Seite aus dem Ordner `docs/`, online bei **Hetzner** (Webhosting L) unter mathe-tonak.de, Einzelheiten in `regeln/umzug.md`. Hochladen mit `node hochladen.mjs`, nur auf Pauls ausdrücklichen Wunsch. Die alte Adresse bei GitHub Pages zeigt nur noch „umgezogen“.
 - **Schnell laden** (Schüler nutzen oft das Handy): Jede Seite lädt nur, was ihr Thema braucht. Die Startseite kommt ohne KaTeX und ohne Bibliotheken aus; das PDF entsteht ohne Bibliotheken (eigener Code in `src/shared/sheet.js`, die Schriften werden erst beim PDF-Klick eingebettet). Keine großen Bilder oder neuen Bibliotheken ohne Rücksprache; bei Änderungen die Seitengröße (Ausgabe von `node build.js`) im Blick behalten.
 - Jede Musterlösung muss **mathematisch geprüft** sein: `node test/test.js` muss mit 0 Fehlern laufen, bevor gepusht wird.
@@ -37,6 +38,7 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | Prüfbereich „Aufgaben prüfen“ | `regeln/pruefbereich.md` |
 | LaTeX-Vorlagen | `regeln/latex.md` |
 | Umzug zu Hetzner, Hochladen, Server | `regeln/umzug.md` |
+| „Fehler melden“ und das Abarbeiten der Meldungen („Meldungen“) | `regeln/meldungen.md` |
 
 ## Aufbau
 
@@ -75,6 +77,7 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | `src/animationen/`, `src/eltern/` | Seite „Animationen“ (`liste.js`: je Animation ein Satz, ein kleines Bild und der Aufgabentyp für „Dazu üben“) und Seite „Für Eltern“ |
 | `src/anleitung/` | Anleitung für Schülerinnen und Schüler, Knopf „Anleitung“ oben auf jeder Seite (auf Themenseiten in neuem Tab, damit das Blatt stehen bleibt) |
 | `src/shared/heute.js`, `heute-aufgabe.js` | „Heute üben, 10 Minuten“ (`MTHT`): Auswahl der Runde und ihre Adresse, dazu die Ansicht einer einzelnen Aufgabe auf der Themenseite (`?heute=…`); geprüft von `test/shared/heute.js` |
+| `src/shared/feedback.js`, `meldung.php` | „Fehler melden“ in Fußzeile, über dem Blatt und in der Hilfe, dazu der Empfang auf dem Server; gelesen wird mit `meldungen.mjs`, geprüft von `test/shared/feedback.js` |
 | `src/shared/suche.js` | Themensuche der Startseite (`MTSU`), auch mit Alltagswörtern (`ALLTAG`) und Tippfehlern; `docs/suche.js` lädt erst beim Klick ins Suchfeld. Neue Wörter in `ALLTAG` und als Eingabe mit Ziel in `test/daten/suche.js` eintragen, bei neuen Themen `T<slug>` durch `T<id>` ersetzen |
 | `src/shared/themenseite.js`, `zuletzt.js` | Am Ende jeder Themenseite: merkt sich geöffnete Blätter und Favoriten (`MTL`), Stern und „Teilen“ neben „Neues Blatt“, öffnet Animationen über `?film=2`, Fußzeile |
 | `src/shared/scannen.js` | Baustein Erkennung (`MTX`): zerlegt den Text eines Arbeitsblatts, ordnet Aufgabentypen zu, prüft die Antwort der KI, macht Blattnummern; geprüft von `test/shared/scannen.js` mit fremden Aufgaben aus `test/daten/` |

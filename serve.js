@@ -33,6 +33,8 @@ async function foto(req, res) {
 
 http.createServer((req, res) => {
   if (req.method === 'POST' && req.url === '/api/foto') return foto(req, res);
+  /* „Fehler melden“: Hier läuft kein PHP, die Vorschau zeigt die Meldung nur im Terminal */
+  if (req.method === 'POST' && req.url === '/meldung.php') { let t = ''; req.on('data', x => { t += x; }).on('end', () => { console.log('Meldung (nur Vorschau):', t); res.writeHead(200, { 'Content-Type': types['.json'] }); res.end('{"ok":true}'); }); return; }
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(base, p));

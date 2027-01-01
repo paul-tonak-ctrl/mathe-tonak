@@ -86,6 +86,12 @@ button,input{font:inherit;color:inherit}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss,.reiter{display:none}}
+/* „Fehler melden“ (feedback.js): Knöpfe wie Links und das Fenster */
+.fb{border:0;background:none;padding:6px 0;color:light-dark(var(--ak),#a9c9f2);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.hint .fb{padding:0}.fb:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fm{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.fm::backdrop{background:rgba(10,14,22,.65)}
+.fm h2{margin:0 0 10px;font-size:22px}.fm h2:focus{outline:none}.fm fieldset{border:0;margin:0;padding:0}.fm legend,.fm .fz{font-size:15px;font-weight:600}.fm fieldset label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}.fm input{width:20px;height:20px;margin:0;accent-color:var(--ak)}
+.fm .fz{display:block;margin-top:10px}.fm :is(select,textarea){display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;font:inherit;font-weight:400}.fm textarea{resize:vertical}.fm :is(select,textarea):focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fm .kl{margin:12px 0 0;font-size:14px;color:var(--mut)}.fm a{color:light-dark(var(--ak),#a9c9f2)}.fm .btn.o{color:light-dark(var(--ak),#a9c9f2)}.fm .btn:disabled{opacity:.5}
 /* Teilen: Haken und „Kopiert“ blenden weich über, beide Wörter liegen übereinander, damit der Knopf gleich breit bleibt */
 .teilen svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.teilen i{display:grid;font-style:normal}.teilen b{grid-area:1/1;font-weight:inherit}
 .teilen path,.teilen b{transition:opacity .18s,transform .18s}.teilen .th,.teilen b+b{opacity:0;transform:translateY(4px)}.teilen.ok .tp,.teilen.ok b:first-child{opacity:0;transform:translateY(-4px)}.teilen.ok .th,.teilen.ok b+b{opacity:1;transform:none}

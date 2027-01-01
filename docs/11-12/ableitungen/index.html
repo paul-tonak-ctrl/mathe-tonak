@@ -96,6 +96,12 @@ button,input{font:inherit;color:inherit}
 .fuss{display:flex;flex-wrap:wrap;gap:4px 20px;padding:14px max(4vw,16px) 26px;border-top:1px solid var(--line);font-size:15px}
 .fuss a{color:light-dark(var(--ak),#a9c9f2);padding:6px 0;text-underline-offset:2px}.fuss a:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
 @media print{.fuss,.reiter{display:none}}
+/* „Fehler melden“ (feedback.js): Knöpfe wie Links und das Fenster */
+.fb{border:0;background:none;padding:6px 0;color:light-dark(var(--ak),#a9c9f2);text-decoration:underline;text-underline-offset:2px;cursor:pointer}.hint .fb{padding:0}.fb:focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fm{width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}.fm::backdrop{background:rgba(10,14,22,.65)}
+.fm h2{margin:0 0 10px;font-size:22px}.fm h2:focus{outline:none}.fm fieldset{border:0;margin:0;padding:0}.fm legend,.fm .fz{font-size:15px;font-weight:600}.fm fieldset label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}.fm input{width:20px;height:20px;margin:0;accent-color:var(--ak)}
+.fm .fz{display:block;margin-top:10px}.fm :is(select,textarea){display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;font:inherit;font-weight:400}.fm textarea{resize:vertical}.fm :is(select,textarea):focus-visible{outline:3px solid var(--ak);outline-offset:2px}
+.fm .kl{margin:12px 0 0;font-size:14px;color:var(--mut)}.fm a{color:light-dark(var(--ak),#a9c9f2)}.fm .btn.o{color:light-dark(var(--ak),#a9c9f2)}.fm .btn:disabled{opacity:.5}
 /* Teilen: Haken und „Kopiert“ blenden weich über, beide Wörter liegen übereinander, damit der Knopf gleich breit bleibt */
 .teilen svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.teilen i{display:grid;font-style:normal}.teilen b{grid-area:1/1;font-weight:inherit}
 .teilen path,.teilen b{transition:opacity .18s,transform .18s}.teilen .th,.teilen b+b{opacity:0;transform:translateY(4px)}.teilen.ok .tp,.teilen.ok b:first-child{opacity:0;transform:translateY(-4px)}.teilen.ok .th,.teilen.ok b+b{opacity:1;transform:none}
@@ -3909,7 +3915,7 @@ wegStart(AUF);
    3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
    4. ?heute=… zeigt eine Aufgabe der täglichen Runde (shared/heute.js), ?probe=… eine der Probeklassenarbeit, das Blatt dahinter zählt dann nicht als geöffnet.
    5. Blatt mit den Ziffern 314159: Dreimal π antippen startet das versteckte Spiel (shared/spiel.js).
-   6. Fußzeile mit Mein Bereich und Für Eltern. */
+   6. Fußzeile mit Mein Bereich und Für Eltern, dazu „Fehler melden“ (shared/feedback.js). */
 /* mathe-tonak · Zuletzt geöffnete Blätter und Favoriten (MTL). Nur im localStorage des Geräts, das neueste vorne, höchstens acht bzw. 100 Favoriten.
    Ein Eintrag ist [Blattnummer, Überschrift, Schwierigkeit, Zeitpunkt]. Geschrieben von shared/themenseite.js, gezeigt auf „Mein Bereich“. Browser und Node. */
 var MTL = (function () {
@@ -4224,6 +4230,57 @@ if(b){history.replaceState(null,'',location.pathname);b.click()}
 const fuss=document.createElement('footer');fuss.className='fuss';
 fuss.innerHTML=`<a href="${BASE||'./'}">Alle Themen</a><a href="${BASE}klassenarbeit/">Klassenarbeit</a><a href="${BASE}mein-bereich/">Mein Bereich</a><a href="${BASE}anleitung/#thema">Anleitung</a><a href="${BASE}eltern/">Für Eltern</a><a href="${BASE}impressum/">Impressum und Datenschutz</a>`;
 document.body.append(fuss);
+/* mathe-tonak · „Fehler melden“: in der Fußzeile jeder Seite, über dem Blatt und in der Hilfe zu einer Aufgabe. Braucht MTC, auf Themenseiten NR.
+   Geschickt wird nur beim Klick auf „Absenden“, an meldung.php auf demselben Server. Was mitgeht, steht im Fenster und in senden().
+   Aussehen in shared/ui.css. Steht auf jeder Seite nach der Fußzeile. */
+{
+const {$,esc}=MTC,WEG='../../meldung.php',ARTEN={falsch:'Etwas ist falsch',unklar:'Das verstehe ich nicht',idee:'Ich habe eine Idee'};
+/* Text mit Formeln: statt der doppelten Ausgabe von KaTeX die TeX-Schreibweise */
+const lesbar=e=>{const k=e.cloneNode(true);k.querySelectorAll('.katex').forEach(x=>x.replaceWith('$'+(x.querySelector('annotation')||x).textContent+'$'));return k.textContent.replace(/\s+/g,' ').trim()};
+const sichtbar=e=>!!(e&&e.getClientRects().length);
+/* Wo ist jemand gerade? Auf dem Blatt Nummer und Aufgabe, am Bildschirm der Text der einen Aufgabe, die zu sehen ist */
+function wo(){
+  const blatt=sichtbar($('pgwrap')),an=$('sWeg')&&$('sWeg').querySelector('[aria-pressed=true]');
+  const offen=blatt?[]:[...document.querySelectorAll('.ei-t')].filter(sichtbar),t=offen.length===1?[offen[0],offen[0].parentNode.querySelector('.ei-f')].filter(Boolean).map(lesbar).join(' '):'';
+  return {blatt,nr:blatt?NR():'',aufgaben:blatt?[...new Set([...$('pages').querySelectorAll('[data-l]')].map(e=>e.dataset.l))]:[],
+    inhalt:[an&&!blatt?an.textContent.trim():'',t].filter(Boolean).join(': ').slice(0,1500)};
+}
+let dlg;
+function oeffne(aufgabe){
+  const w=wo();
+  if(!dlg){dlg=document.createElement('dialog');dlg.className='fm';dlg.setAttribute('aria-labelledby','fmT');document.body.append(dlg);
+    dlg.onkeydown=e=>e.stopPropagation()}                                  // Esc schließt nur dieses Fenster, nicht auch die Hilfe
+  dlg.innerHTML=`<form novalidate><h2 id="fmT">Fehler melden</h2>
+    <fieldset><legend>Worum geht es?</legend>${Object.entries(ARTEN).map(([k,n],i)=>`<label><input type="radio" name="art" value="${k}"${i?'':' checked'}> ${n}</label>`).join('')}</fieldset>
+    ${w.blatt?`<label class="fz">Aufgabe<select name="aufgabe"><option value="">Ganzes Blatt</option>${w.aufgaben.map(l=>`<option${l===aufgabe?' selected':''}>${esc(l)}</option>`).join('')}</select></label>`:''}
+    <label class="fz"><span id="fmL"></span><textarea name="text" rows="4" maxlength="1000"></textarea></label>
+    <p class="kl">Bitte schreibe keine Namen hinein. Du bekommst keine Antwort. ${w.nr?`Mitgeschickt wird die Blattnummer #${esc(w.nr)}.`:w.inhalt?'Mitgeschickt wird, welche Seite und welche Aufgabe du gerade siehst.':'Mitgeschickt wird, auf welcher Seite du bist.'} <a href="../../impressum/#meldung">Datenschutz</a></p>
+    <div class="row"><button class="btn" type="submit">Absenden</button><button class="btn o" type="button">Abbrechen</button></div><p class="msg" role="alert"></p></form>`;
+  const f=dlg.querySelector('form'),[los,zu]=f.querySelectorAll('.row button'),msg=f.querySelector('.msg');
+  /* Ohne Blatt oder bei einer Idee sagt erst der Text, worum es geht */
+  const pflicht=()=>{f.text.required=!w.nr||f.art.value==='idee';dlg.querySelector('#fmL').textContent=f.art.value==='idee'?'Was ist deine Idee?':'Was ist dir aufgefallen?'+(f.text.required?'':' (freiwillig)')};
+  f.onchange=pflicht;pflicht();zu.onclick=()=>dlg.close();
+  f.onsubmit=async e=>{
+    e.preventDefault();const text=f.text.value.trim();
+    if(f.text.required&&!text){msg.textContent='Beschreibe bitte kurz, worum es geht.';f.text.focus();return}
+    los.disabled=true;msg.textContent='Wird gesendet …';
+    let ok=false;
+    try{const r=await fetch(WEG,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(15000),
+      body:JSON.stringify({art:f.art.value,text,seite:location.pathname.slice(0,200),nr:w.nr,aufgabe:w.blatt?f.aufgabe.value:'',inhalt:w.inhalt})});ok=r.ok&&(await r.json()).ok===true}catch(e){}
+    if(!ok){los.disabled=false;msg.textContent='Das hat gerade nicht geklappt. Dein Text steht noch da, versuche es später noch einmal.';return}
+    dlg.innerHTML='<h2 id="fmT" tabindex="-1">Danke für deine Meldung</h2><p>Sie ist angekommen und wird geprüft.</p><div class="row"><button class="btn" type="button">Schließen</button></div>';
+    dlg.querySelector('button').onclick=()=>dlg.close();dlg.querySelector('h2').focus();
+  };
+  dlg.showModal();
+}
+/* Nur auf der Website und in der Vorschau, nicht in Pauls privater Fassung von „Klassenarbeit“: Dort gibt es keinen Empfang */
+if(/(^|\.)(mathe-tonak\.de|localhost)$/.test(location.hostname)){
+  const knopf=(ziel,text,aufgabe)=>{if(!ziel)return;const b=document.createElement('button');b.type='button';b.className='fb';b.textContent=text;b.onclick=()=>oeffne(aufgabe&&aufgabe());ziel.append(b)};
+  knopf(document.querySelector('footer.fuss'),'Fehler melden');
+  const h=document.querySelector('.hint');if(h)h.append(' Stimmt etwas nicht? ');knopf(h,'Fehler melden');
+  knopf($('hilfe'),'Fehler in dieser Aufgabe melden',()=>{const e=$('pages').querySelector('[data-l].on');return e&&e.dataset.l});
+}
+}
 }
 }
 </script>

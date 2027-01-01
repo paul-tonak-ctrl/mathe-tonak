@@ -5,7 +5,7 @@
    3. ?film=2 öffnet gleich die dritte Animation (Links von der Seite „Animationen“).
    4. ?heute=… zeigt eine Aufgabe der täglichen Runde (shared/heute.js), ?probe=… eine der Probeklassenarbeit, das Blatt dahinter zählt dann nicht als geöffnet.
    5. Blatt mit den Ziffern 314159: Dreimal π antippen startet das versteckte Spiel (shared/spiel.js).
-   6. Fußzeile mit Mein Bereich und Für Eltern. */
+   6. Fußzeile mit Mein Bereich und Für Eltern, dazu „Fehler melden“ (shared/feedback.js). */
 /*@include shared/zuletzt.js*/
 /*@include shared/konto.js*/
 /*@include shared/heute.js*/
@@ -50,4 +50,5 @@ if(b){history.replaceState(null,'',location.pathname);b.click()}
 const fuss=document.createElement('footer');fuss.className='fuss';
 fuss.innerHTML=`<a href="${BASE||'./'}">Alle Themen</a><a href="${BASE}klassenarbeit/">Klassenarbeit</a><a href="${BASE}mein-bereich/">Mein Bereich</a><a href="${BASE}anleitung/#thema">Anleitung</a><a href="${BASE}eltern/">Für Eltern</a><a href="${BASE}impressum/">Impressum und Datenschutz</a>`;
 document.body.append(fuss);
+/*@include shared/feedback.js*/
 }

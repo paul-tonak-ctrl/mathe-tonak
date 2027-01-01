@@ -9,6 +9,7 @@
 //   src/{mein-bereich,animationen,eltern,anleitung,impressum}/ ->  docs/<name>/index.html
 //   src/shared/suche.js + Verzeichnis         ->  docs/suche.js                       (Startseite, lädt erst beim Suchen)
 //   src/shared/spiel.js                       ->  docs/spiel.js                       (verstecktes Spiel, lädt erst beim Finden)
+//   src/shared/meldung.php                    ->  docs/meldung.php                    (Empfang von „Fehler melden“)
 //   src/shared/favicon.svg                    ->  docs/favicon.svg                    (Tab-Symbol)
 //   src/themen/<slug>/anim.js                 ->  docs/<klasse>/<slug>/anim.js        (falls vorhanden, sonst die der vorlage: Animationen, lädt die Seite erst auf Klick nach)
 //   src/vorschau/pruefen/index.html           ->  docs/vorschau/pruefen/              (nur lokal: Prüfbereich, wird als private Claude-Seite hochgeladen)
@@ -57,6 +58,7 @@ page(path.join(src, 'start', 'index.html'), path.join(docs, 'index.html'), '');
     ['<a href="./" aria-current="page">', '<a href="./">']]) { const vor = h; h = h.replace(alt, neu); if (h === vor) throw new Error('404.html: ' + alt + ' nicht gefunden'); }
   fs.writeFileSync(path.join(docs, '404.html'), h); }
 fs.copyFileSync(path.join(src, 'shared', 'spiel.js'), path.join(docs, 'spiel.js'));   // verstecktes Spiel, lädt erst, wenn es jemand findet
+fs.copyFileSync(path.join(src, 'shared', 'meldung.php'), path.join(docs, 'meldung.php'));   // nimmt Fehlermeldungen an
 fs.copyFileSync(path.join(src, 'shared', 'htaccess'), path.join(docs, '.htaccess'));   // Einstellungen des Webservers
 fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favicon.svg'));   // Tab-Symbol (Entwurf J, Paul 14.12.2026)
 for (const t of THEMEN.alle()) {
