@@ -1,6 +1,6 @@
 # Umzug zu Hetzner
 
-Stand 01.01.2027: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen von `main`, mit Integralrechnung, e-Funktion und der ganzen Funktionsuntersuchung (#11). Der Umzug ist abgeschlossen: Domain bestätigt, Anmeldung von Paul ausprobiert, alte Adresse zeigt die Umzugsseite. `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Repository privat stellen.
+Stand 01.01.2027: **https://mathe-tonak.de/ ist online** (Hetzner, Webhosting L), hochgeladen von `main`, mit Integralrechnung, e-Funktion, der ganzen Funktionsuntersuchung (#11) und Wahrscheinlichkeiten (#15). Der Umzug ist abgeschlossen: Domain bestätigt, Anmeldung von Paul ausprobiert, alte Adresse zeigt die Umzugsseite. `mathe-to.de` hat Zertifikat und eigenen Ordner, aber keine Website. Offen: Repository privat stellen.
 
 ## Reihenfolge (nicht vertauschen)
 

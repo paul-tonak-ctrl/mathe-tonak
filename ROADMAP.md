@@ -41,7 +41,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] **e-Funktion** (Klasse 11/12, Kennung 14): online seit 31.12.2026, ganzer Kern mit 28 Aufgabentypen, Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich.
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (29.12.2026)
   - [ ] Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
-- [ ] **Wahrscheinlichkeiten** (Klasse 11/12, Kennung 15): ganzer Kern mit 29 Aufgabentypen gebaut (01.01.2027), dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich, alles geprüft. Paul sieht es an, dann veröffentlichen und die 15 in `FERN` (`build.js`) eintragen
+- [x] **Wahrscheinlichkeiten** (Klasse 11/12, Kennung 15): online seit 01.01.2027, ganzer Kern mit 29 Aufgabentypen gebaut (01.01.2027), dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich.
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (01.01.2027)
   - [ ] 18 Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)

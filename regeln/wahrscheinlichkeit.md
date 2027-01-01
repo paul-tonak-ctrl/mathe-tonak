@@ -1,6 +1,6 @@
 # Wahrscheinlichkeiten, Klasse 11/12 (#15)
 
-Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und fertig geprüft am 01.01.2027 (alle Typen und Stufen gelesen, Laptop, Handy, PDFs), noch nicht veröffentlicht, Paul sieht es noch an.
+Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und fertig geprüft am 01.01.2027 (alle Typen und Stufen gelesen, Laptop, Handy, PDFs), online seit 01.01.2027.
 
 - Kennungen und Stufen wie im Katalog (`material/recherchen/wahrscheinlichkeit/`), gebaut ist der ganze Kern mit 29 Typen. Sechs Bereiche: Ergebnisse und Ereignisse, Häufigkeiten und Modelle, Baumdiagramme, Vierfeldertafel, Zufallsgrößen, Erwartungswert und faire Spiele. Die 18 Zusatztypen fehlen noch.
 - **Neue Typen immer hinten an `types` anhängen**, ihre Stelle steckt in der Blattnummer.
