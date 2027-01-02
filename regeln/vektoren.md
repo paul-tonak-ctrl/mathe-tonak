@@ -1,6 +1,6 @@
 # Vektoren, Klasse 11/12 (#19)
 
-Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und geprüft am 02.01.2027, noch nicht online.
+Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und geprüft am 02.01.2027, online seit 02.01.2027.
 
 - Kennungen und Stufen wie im Katalog (`material/recherchen/vektoren/`), gebaut ist der von Paul am 24.12.2026 bestätigte Kern mit 31 Typen. Fehlende Kennungen sind Zusatz. C03 wird nicht gebaut.
 - **Neue Typen immer hinten an `types` anhängen**, ihre Stelle steckt in der Blattnummer.
