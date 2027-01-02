@@ -143,15 +143,17 @@ bayes rückschluss: 16-C01 16-C02
 sensitivität spezifität schnelltest fehlalarm: 16-D01 16-D02 16-D03
 unabhängig abhängig unabhängigkeit: 16-E01 16-E02 16-E03
 korrelation kausalität ursache: 16-E05
-zufallsgröße zufallsvariable: 15-E01 15-E02 Tbinomial
-erwartungswert: 15-F01 Tbinomial
+zufallsgröße zufallsvariable: 15-E01 15-E02 T17
+erwartungswert: 15-F01 17-E01
 glücksspiel fair einsatz=: 15-F04 15-F05
-bernoulli bernoullikette binomialverteilung sigma: Tbinomial
+bernoulli bernoullikette binomialverteilung binomialkoeffizient treffer=: T17
+sigma sigmaregel sigmaregeln: 17-E04 17-E05
+histogramm: 17-D01 17-D02 15-E04
 hypothese signifikanz signifikanzniveau: T18
 alternativtest: 18-B04
 ablehnungsbereich annahmebereich: 18-C01 18-C02 18-C03 18-C04
 durchschnitt mittelwert median zentralwert boxplot quartil: Tstatistik
-standardabweichung varianz streuung: Tstreumasse
+standardabweichung varianz streuung: 17-E02 Tstreumasse
 diagramm säulendiagramm balkendiagramm strichliste: Tdaten
 minuszahlen negativ schulden ganze= minus= vorzeichen=: Trationale-zahlen
 kommazahl kommazahlen dezimalzahl: Tdezimalzahlen Tdezimalrechnung
