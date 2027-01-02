@@ -32,6 +32,7 @@
 .pg .sp2>div>div:not(.gz){display:table}.pg .sp2>div>div{padding:0 .8mm;margin:0 0 var(--lg,.8mm) -.8mm}
 .pg .tq.tx{align-items:start}
 .pg .g4>div{display:flex;flex-direction:column}
+.pg .ks2 .kl,.show-lsg .pg .ks2 .ka{display:none}.show-lsg .pg .ks2 .kl{display:block}   /* Vorlage zum Zeichnen: auf dem Lösungsblatt steht an derselben Stelle das fertige Bild */
 .pg .g4 .tq{height:auto;min-height:10mm;padding:1mm 0;flex:1 0 auto}
 </style>
 </head>
@@ -183,7 +184,7 @@ function headHTML(){
   return (titel.length>27?h1+notiz:notiz+h1)+`<div class="info"><span>Schwierigkeit: ${DIFF[st.d]}</span><span>Hilfsmittel: ${SEITE.hilfsmittel?SEITE.hilfsmittel(st):'ohne Taschenrechner'}</span></div>`+(n?'<div style="clear:both"></div>':'')+
     (anl[+(st.d===2)]?kastenHTML():'');
 }
-const vorBild=(t,h,alle)=>{const b=SEITE.blatt&&SEITE.blatt(t,alle);return b?h(b):''},blattBild=(t,alle)=>vorBild(t,b=>'<div style="margin-bottom:2mm">'+b+'</div>',alle);
+const vorBild=(t,h,alle)=>{const b=SEITE.blatt&&SEITE.blatt(t,alle);return b?h(b):''},blattBild=(t,alle)=>vorBild(t,b=>{const l=SEITE.geloest?SEITE.geloest(t):'';return '<div style="margin-bottom:2mm">'+(l?`<div class="ks2"><div class="ka">${b}</div><div class="kl">${l}</div></div>`:b)+'</div>'},alle);
 function itemHTML(it){
   const field=(w,content,small=false)=>`<div class="fd${small?' gf':''}" style="width:${w}mm;height:${it.fh}mm${it.eng<1?';--ls:'+it.eng:''}"><div class="ls">${content}</div></div>`;
   if(it.k==='row'){
