@@ -210,7 +210,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 
 ## 6. Grundlagen für die Oberstufe (Idee, Umfrage)
 
-- [ ] **(P)** Kurze Umfrage unter den Oberstufen-Lehrkräften: Welche Grundlagen fehlen am häufigsten?
+- [x] **(P)** Kurze Umfrage unter den Oberstufen-Lehrkräften: Welche Grundlagen fehlen am häufigsten? Ausgewertet am 02.01.2027, liegt nur lokal in `material/umfrage-oberstufe/`.
 - [ ] Auswertung → Inhalte des Bereichs „Fit für die Oberstufe“ (Kachel „Oberstufen-Check“ ist angelegt)
 - [ ] Jede Grundlage als eigener Aufgabentyp mit Schwierigkeitsstufen, Hilfe und Lösungsweg
 
