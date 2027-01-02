@@ -15,5 +15,7 @@ Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter
 - Je Klasse ein eigenes Blatt mit zwei Seiten (vorne Ablaufplan, hinten Rechnen mit Beispielen; die pq-Formel steht bei ihrem Beispiel, nicht hinter dem Ablaufplan), und die Blätter bauen aufeinander auf: gleiche Farben, gleiche Fragen, gleiche Beispiele. Klasse 10 zeigt, was aus Klasse 9 bekannt und was neu ist.
 - Die Beispiele heißen nach der Frage im Ablaufplan („Frage 2: Ausklammern“). Die Nummern unterscheiden sich je Klasse, wie auf der Themenseite.
 - Nach dem Ausklammern stehen beide Faktoren nebeneinander: „x = 0 **oder** x − 9 = 0“, die Lösungen direkt darunter (`\oder`). Keine Probe bei der pq-Formel (Paul, 02.01.2027).
+- Der Ablaufplan steht in einem eigenen dunkelblauen Kasten. Bei der pq-Formel führt ein Pfeil von p und q zum Einsetzen (Paul, 02.01.2027).
+- Das indirekte Verfahren steht nicht auf dem Merkblatt für Klasse 10, hinten ist nur ein Hinweis. Es bekommt später ein eigenes Merkblatt (Paul, 02.01.2027), Vorlage ist `mathe-tonak_Extra-Blatt_Indirekte_Verfahren.tex`.
 - Ändern: `.tex` zweimal mit `pdflatex` setzen, das PDF nach `src/merkblatt/gleichungen-klasse-9.pdf` bzw. `-10.pdf` kopieren, `node build.js`.
 - `mathe-tonak_Merkblatt_Gleichungen_loesen.tex` ist Pauls ältere, vierseitige Fassung und steht nicht auf der Website.

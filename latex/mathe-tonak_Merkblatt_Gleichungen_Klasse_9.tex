@@ -28,6 +28,8 @@
 \definecolor{cNull}{RGB}{190,30,40}    % Nullprodukt  – rot
 \definecolor{cIndi}{RGB}{90,90,90}     % Indirekt     – grau
 
+\definecolor{cPlan}{RGB}{15,42,120}    % Ablaufplan   – dunkelblau
+
 % ---------- Hilfsbefehle ----------
 \newcommand{\anm}[1]{{\color{black!70}\small #1}}
 \newcommand{\wz}[1][]{\,\sqrt[#1]{\phantom{x}}}
@@ -56,12 +58,12 @@
 \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
 
 \tikzset{
-  frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.4cm,
+  frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.15cm,
                 minimum height=1.95cm, align=left, font=\small, inner sep=5pt},
   meth/.style={draw=#1, fill=#1!5, line width=1pt, rounded corners=1mm,
-               text width=7.45cm, minimum height=1.95cm, align=left, font=\small, inner sep=5pt},
+               text width=7.2cm, minimum height=1.95cm, align=left, font=\small, inner sep=5pt},
   schritt/.style={draw=black!70, fill=gray!7, line width=0.8pt, rounded corners=1mm,
-                  text width=16.1cm, align=left, inner sep=5pt},
+                  text width=15.6cm, align=left, inner sep=5pt},
   pfeil/.style={-{Stealth[length=2.4mm]}, line width=0.9pt},
   marke/.style={fill=#1, text=white, font=\scriptsize\bfseries, rounded corners=0.6mm, inner sep=2pt}
 }
@@ -83,13 +85,11 @@
 \end{merke}
 
 \vfill
-{\large\bfseries Der Ablaufplan}\par\vspace{0.5mm}
-{\small Gehe immer von oben nach unten vor. Beim ersten \textbf{Ja} hast du dein Verfahren.}\par
-\vspace{2mm}
-
-\begin{center}
+\begin{tcolorbox}[colback=white,colframe=cPlan,fonttitle=\bfseries\large,title={Der Ablaufplan},boxrule=1.2pt,arc=1mm,
+  left=5mm,right=2mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt]
+{\small Gehe immer von oben nach unten vor. Beim ersten \textbf{Ja} hast du dein Verfahren.}\par\vspace{2.5mm}
 \begin{tikzpicture}
-\node[schritt] (s1) at (8.25,0) {\textbf{Schritt 1: Bringe alles auf eine Seite, sodass auf der anderen Seite \(0\) steht.}\\
+\node[schritt] (s1) at (0,0) {\textbf{Schritt 1: Bringe alles auf eine Seite, sodass auf der anderen Seite \(0\) steht.}\\
   Löse vorher Klammern auf und fasse zusammen.\\[1mm]
   \small Beispiel: \(\;2x^2 = 32 \;\mid -32\) \quad wird zu \quad \(0 = 2x^2 - 32\).};
 \node[schritt, below=3.5mm of s1] (s2) {\textbf{Schritt 2: Stelle dir diese drei Fragen der Reihe nach.}};
@@ -118,7 +118,7 @@
 \node[schritt, below=5mm of f3.south west, anchor=north west] (s3) {\textbf{Schritt 3: Gib alle Lösungen an und mache die Probe.}\\
   \small Setze jede Lösung in die Gleichung vom Anfang ein. Auf beiden Seiten muss dasselbe herauskommen.};
 \end{tikzpicture}
-\end{center}
+\end{tcolorbox}
 
 \vfill
 \begin{merke}{Typische Fehler}
@@ -209,21 +209,21 @@ Vor \(x^2\) steht dann keine Zahl mehr.
 
 \vspace{4mm}
 \begin{minipage}[t]{0.43\textwidth}
-\textbf{Teilen, dann \(p\) und \(q\) ablesen}
+\textbf{1. Teilen, dann \(p\) und \(q\) ablesen}
 \begin{rechnung}
   0 &= -2x^2 + 20x + 22 &\;& \mid {:}\,(-2) \\
   0 &= x^2 - 10x - 11
 \end{rechnung}
 
 \vspace{2mm}
-\(p = -10\), \quad \(q = -11\)\\[1mm]
+\tikz[remember picture,baseline=(pq.base)] \node[draw=cPQ,rounded corners=1mm,inner sep=4pt] (pq) {\(p = -10\), \quad \(q = -11\)};\\[1mm]
 \anm{Das Vorzeichen gehört immer dazu.}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.52\textwidth}
-\textbf{Einsetzen und ausrechnen}
+\textbf{2. Einsetzen und ausrechnen}
 \vspace{-2mm}
 \begin{align*}
-  x_{1;2} &= -\frac{-10}{2} \pm \sqrt{\left(\frac{-10}{2}\right)^2 - (-11)} \\
+  \tikz[remember picture,baseline=(ein.base)] \node[inner sep=1pt] (ein) {\(x_{1;2}\)}; &= -\frac{-10}{2} \pm \sqrt{\left(\frac{-10}{2}\right)^2 - (-11)} \\
           &= 5 \pm \sqrt{25 + 11} \\
           &= 5 \pm \sqrt{36} = 5 \pm 6 \\
   x_1 &= 5 + 6 = 11 \\
@@ -232,6 +232,9 @@ Vor \(x^2\) steht dann keine Zahl mehr.
 \vspace{-6mm}
 \end{minipage}
 
+\begin{tikzpicture}[remember picture,overlay]
+  \draw[pfeil,cPQ,line width=1.3pt] (pq.east) to[out=0,in=190] (ein.west);
+\end{tikzpicture}
 
 \vspace{2mm}
 \textbf{Wie viele Lösungen gibt es?} Das siehst du an der Zahl unter der Wurzel.\\[1mm]

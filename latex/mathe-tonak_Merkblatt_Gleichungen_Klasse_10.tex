@@ -28,6 +28,8 @@
 \definecolor{cNull}{RGB}{190,30,40}    % Nullprodukt  – rot
 \definecolor{cIndi}{RGB}{90,90,90}     % Indirekt     – grau
 
+\definecolor{cPlan}{RGB}{15,42,120}    % Ablaufplan   – dunkelblau
+
 % ---------- Hilfsbefehle ----------
 \newcommand{\anm}[1]{{\color{black!70}\small #1}}
 \newcommand{\wz}[1][]{\,\sqrt[#1]{\phantom{x}}}
@@ -56,12 +58,12 @@
 \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
 
 \tikzset{
-  frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.4cm,
+  frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.15cm,
                 minimum height=1.65cm, align=left, font=\small, inner sep=5pt},
   meth/.style={draw=#1, fill=#1!5, line width=1pt, rounded corners=1mm,
-               text width=7.45cm, minimum height=1.65cm, align=left, font=\small, inner sep=5pt},
+               text width=7.2cm, minimum height=1.65cm, align=left, font=\small, inner sep=5pt},
   schritt/.style={draw=black!70, fill=gray!7, line width=0.8pt, rounded corners=1mm,
-                  text width=16.1cm, align=left, inner sep=5pt},
+                  text width=15.6cm, align=left, inner sep=5pt},
   pfeil/.style={-{Stealth[length=2.4mm]}, line width=0.9pt},
   marke/.style={fill=#1, text=white, font=\scriptsize\bfseries, rounded corners=0.6mm, inner sep=2pt}
 }
@@ -71,14 +73,16 @@
 % =====================================================================
 %  SEITE 1: ABLAUFPLAN
 % =====================================================================
-{\LARGE\bfseries Gleichungen lösen: der Ablaufplan für Klasse 10}\par
+{\LARGE\bfseries Gleichungen lösen: Welches Verfahren passt?}\par
 \vspace{1mm}
-{\small Die drei Fragen aus Klasse 9 bleiben gleich, sie sind jetzt Frage 2, 3 und 4. \textbf{Neu} sind Frage 1 und Frage 5. Beim ersten \textbf{Ja} hast du dein Verfahren.}\par
-\vspace{1.5mm}
+{\small Die drei Fragen aus Klasse 9 bleiben gleich, sie sind jetzt Frage 2, 3 und 4. \textbf{Neu} sind Frage 1 und Frage 5.}\par
+\vspace{4mm}
 
-\begin{center}
+\begin{tcolorbox}[colback=white,colframe=cPlan,fonttitle=\bfseries\large,title={Der Ablaufplan},boxrule=1.2pt,arc=1mm,
+  left=5mm,right=2mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt]
+{\small Gehe immer von oben nach unten vor. Beim ersten \textbf{Ja} hast du dein Verfahren.}\par\vspace{2.5mm}
 \begin{tikzpicture}
-\node[schritt] (s1) at (8.25,0) {\textbf{Schritt 1: Bringe alles auf eine Seite, sodass auf der anderen Seite \(0\) steht.}\\
+\node[schritt] (s1) at (0,0) {\textbf{Schritt 1: Bringe alles auf eine Seite, sodass auf der anderen Seite \(0\) steht.}\\
   Löse vorher Klammern auf und fasse zusammen. \textbf{Ausnahme:} Steht schon ein Produkt \(= 0\) da, lass es so stehen.};
 \node[schritt, below=3mm of s1] (s2) {\textbf{Schritt 2: Stelle dir diese fünf Fragen der Reihe nach.}};
 
@@ -107,7 +111,7 @@
 \foreach \m/\c in {m1/cNull, m5/cSubs} \node[marke=\c, anchor=north east] at ($(\m.north east)+(-1.2mm,-1.2mm)$) {neu};
 \foreach \m in {m2,m3,m4} \node[font=\scriptsize, text=black!70, anchor=north east] at ($(\m.north east)+(-1mm,-1mm)$) {aus Klasse 9};
 
-\node[meth=cIndi, below=8mm of f5.south west, anchor=north west, text width=16.1cm, minimum height=0cm] (m6) {\textbf{\color{cIndi}Immer nein? Indirektes Verfahren}, siehe unten (nur, wenn ihr es im Unterricht hattet).};
+\node[meth=cIndi, below=8mm of f5.south west, anchor=north west, text width=15.6cm, minimum height=0cm] (m6) {\textbf{\color{cIndi}Immer nein?} Dann passt keines dieser Verfahren. Lies den Hinweis auf der Rückseite.};
 
 \draw[pfeil] (s2.south -| f1.north) -- (f1.north);
 \foreach \a/\b in {f1/f2, f2/f3, f3/f4, f4/f5}
@@ -119,36 +123,18 @@
 \node[schritt, below=4mm of m6] (s3) {\textbf{Schritt 3: Gib alle Lösungen an und mache die Probe.}\\
   \small Der höchste Exponent sagt dir, wie viele Lösungen es \textbf{höchstens} gibt: bei \(x^3\) drei, bei \(x^4\) vier.};
 \end{tikzpicture}
-\end{center}
+\end{tcolorbox}
 
 \vfill
-\begin{verfahren}{cIndi}{Indirektes Verfahren: \(0 = x^3 - 6x^2 + 11x - 6\)}
-\begin{minipage}[t]{0.36\textwidth}\raggedright
-\textbf{1. Eine Lösung finden}\\[0.5mm]
-\small Setze die Teiler der Zahl ohne \(x\) ein: \(1, -1, 2, -2, \ldots\)\\[1mm]
-\(1 - 6 + 11 - 6 = 0\) \;\checkmark\\
-Also ist \(x_1 = 1\).
-\end{minipage}\hfill
-\begin{minipage}[t]{0.29\textwidth}\raggedright
-\textbf{2. Durch \((x-1)\) teilen}\\[0.5mm]
-\small Horner-Schema mit \(x_1 = 1\):\\[1mm]
-\renewcommand{\arraystretch}{1.15}
-\(\begin{array}{r|rrrr}
-   & 1 & -6 & 11 & -6 \\
- 1 &   & 1 & -5 & 6 \\ \hline
-   & 1 & -5 & 6 & 0
-\end{array}\)
-\end{minipage}\hfill
-\begin{minipage}[t]{0.29\textwidth}\raggedright
-\textbf{3. Rest lösen}\\[0.5mm]
-\small \(0 = x^2 - 5x + 6\)\\[1mm]
-Mit der pq-Formel:\\[1mm]
-\(x_2 = 3\) \quad und \quad \(x_3 = 2\)
-\end{minipage}
 
-\vspace{1mm}
-{\small Statt des Horner-Schemas geht auch die Polynomdivision: \((x^3 - 6x^2 + 11x - 6) : (x - 1) = x^2 - 5x + 6\).}
-\end{verfahren}
+
+\begin{merke}{Typische Fehler}
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
+  \item \textbf{Ein Produkt ausmultiplizieren}, obwohl \(0\) auf der anderen Seite steht. Setze gleich jeden Faktor \(= 0\).
+  \item \textbf{Bei \(u\) aufhören:} Gesucht ist \(x\). Ist \(u\) negativ, liefert dieses \(u\) keine Lösung.
+  \item \textbf{Durch \(x\) teilen:} \(x\) könnte \(0\) sein, und durch \(0\) darfst du nicht teilen. Die Lösung \(x = 0\) ginge verloren.
+\end{itemize}
+\end{merke}
 
 \newpage
 % =====================================================================
@@ -259,11 +245,7 @@ Das ist die Gleichung von oben: \(x_2 = 11\) \;und\; \(x_3 = -1\)
 \end{verfahren}
 
 \vfill
-\begin{merke}{Typische Fehler}
-\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
-  \item \textbf{Ein Produkt ausmultiplizieren}, obwohl \(0\) auf der anderen Seite steht. Setze gleich jeden Faktor \(= 0\).
-  \item \textbf{Bei \(u\) aufhören:} Gesucht ist \(x\). Ist \(u\) negativ, liefert dieses \(u\) keine Lösung.
-  \item \textbf{Durch \(x\) teilen:} \(x\) könnte \(0\) sein, und durch \(0\) darfst du nicht teilen. Die Lösung \(x = 0\) ginge verloren.
-\end{itemize}
-\end{merke}
+\begin{verfahren}{cIndi}{Immer nein? Indirektes Verfahren}
+Bei Gleichungen wie \(0 = x^3 - 6x^2 + 11x - 6\) passt keine der fünf Fragen. Dafür gibt es ein indirektes Verfahren: Horner-Schema oder Polynomdivision. Du brauchst es nur, wenn ihr es im Unterricht hattet. Dazu gibt es \textbf{eigene Übungsblätter} auf mathe-tonak.de.
+\end{verfahren}
 \end{document}

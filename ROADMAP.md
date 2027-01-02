@@ -121,7 +121,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
 - [x] Gleichungen: Blätter nur mit Polynomdivisionen bzw. Horner-Schemas, Experte auch mit Rest (Paul, 15.12.2026)
 - [ ] (P) Indirektes Verfahren ansehen: Zahlenbereiche, Anteil Grad 4, eine Aufgabe in „Gemischt“ ab Standard
 - [x] Gleichungen: Lösungen mit Nenner bis 10 als Bruch (3/2, 2/5, 7/8), größere Nenner als Dezimalzahl, wenn sie abbricht (Paul, 14.12.2026)
-- [ ] Merkblätter als PDF zum Herunterladen auf der jeweiligen Themenseite. Fertig: Gleichungen lösen für Klasse 9 und 10 (02.01.2027)
+- [ ] Merkblätter als PDF zum Herunterladen auf der jeweiligen Themenseite. Fertig: Gleichungen lösen für Klasse 9 und 10 (02.01.2027). Als Nächstes ein eigenes Merkblatt zum indirekten Verfahren, danach den Hinweis auf dem Merkblatt für Klasse 10 anpassen
 
 ## 2. Design und Darstellung
 
