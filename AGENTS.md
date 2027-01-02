@@ -97,7 +97,7 @@ Adressen: Startseite `…/mathe-tonak/`, Themen `…/mathe-tonak/10/gleichungen/
 
 Gliederung der Startseite (Entwurf, Paul prüft): Klasse 5 bis 7 bisher nur Platzhalter „in Arbeit“. In Klasse 7 bis 10 stehen die Pflichtthemen oben und der Bereich **„Zusatz“** ganz unten: Themen, die nicht jede Schule unterrichtet (Paul, 22.12.2026). Klasse 10 mit den Bereichen „Themen der Klasse 10“, „Grundlagen“ (Wiederholung Kl. 7–9: Terme und Rechenregeln, lineare und quadratische Funktionen) und „Fit für die Oberstufe“; **Klasse 11 und 12 gemeinsam** in einem Reiter (Paul, 15.12.2026; Adresse `…/11-12/<slug>/`, weil nicht festliegt, was wann unterrichtet wird) mit Analysis, Analytische Geometrie, Stochastik (bisher nur Platzhalter).
 
-**Startseite (01.01.2027):** Kacheln haben nur Themen, zu denen es schon etwas zum Üben gibt (`fertig` oder `schon`). Alle anderen stehen zugeklappt unter „In Arbeit: 7 Themen“.
+**Startseite (01.01.2027):** Kacheln haben nur Themen, zu denen es schon etwas zum Üben gibt (`fertig` oder `schon`). Alle anderen stehen zugeklappt unter „Noch 7 Themen in Arbeit“. Hat eine Klasse noch gar nichts (5 und 6), ist die Liste offen, damit sie nicht leer wirkt (02.01.2027).
 
 `docs/**/index.html` wird **nie direkt bearbeitet**, immer `src/` ändern und `node build.js` ausführen.
 
