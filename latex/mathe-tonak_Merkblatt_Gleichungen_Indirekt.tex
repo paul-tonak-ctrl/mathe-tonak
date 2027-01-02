@@ -1,0 +1,228 @@
+% ============================================================
+% mathe-tonak  |  Merkblatt Gleichungen lösen, indirektes Verfahren
+% Gehört zum Merkblatt Klasse 10 (dort „Immer nein?“).
+% Nach einer Änderung setzen und als src/merkblatt/gleichungen-indirekt.pdf ablegen.
+% ============================================================
+\documentclass[11pt,a4paper,fleqn]{article}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[top=20mm,bottom=15mm,left=20mm,right=20mm,headsep=5mm,footskip=8mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\tcbset{before upper=\raggedright\parindent0pt}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={Merkblatt Gleichungen lösen, indirektes Verfahren},pdfauthor={mathe-tonak},pdflang={de}]{hyperref}
+
+% ---------- Farben: jedes Verfahren hat seine eigene Farbe ----------
+\definecolor{cUmst}{RGB}{30,100,190}   % Umstellen    – blau
+\definecolor{cAusk}{RGB}{20,125,65}    % Ausklammern  – grün
+\definecolor{cPQ}{RGB}{190,85,0}       % pq-Formel    – orange
+\definecolor{cSubs}{RGB}{130,50,170}   % Substitution – lila
+\definecolor{cNull}{RGB}{190,30,40}    % Nullprodukt  – rot
+\definecolor{cIndi}{RGB}{90,90,90}     % Indirekt     – grau
+
+\definecolor{cPlan}{RGB}{15,42,120}    % Ablaufplan   – dunkelblau
+
+% ---------- Hilfsbefehle ----------
+\newcommand{\anm}[1]{{\color{black!70}\small #1}}
+\newcommand{\wz}[1][]{\,\sqrt[#1]{\phantom{x}}}
+\newtcolorbox{verfahren}[2]{colback=#1!4,colframe=#1,fonttitle=\bfseries,title={#2},
+  boxrule=0.8pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
+\newtcolorbox{merke}[1]{colback=gray!7,colframe=black!65,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
+\newenvironment{rechnung}{\vspace{-2.5mm}\csname alignat*\endcsname{2}}{\csname endalignat*\endcsname\vspace{-5mm}}
+
+% Ein Produkt ist 0: links der Faktor x, rechts die Klammer, Lösungen direkt darunter
+\newcommand{\oder}[3]{\(\begin{aligned}[t] x &= 0 \\ x_1 &= 0 \end{aligned}\)\qquad\textbf{oder}\qquad
+  \(\begin{alignedat}[t]{2} #1 &= 0 &\quad& #2 \\ #3 \end{alignedat}\)}
+
+% ---------- Kopf- und Fußzeile ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Mathematik Klasse 10}
+\chead{Gleichungen lösen}
+\rhead{\textbf{mathe-tonak}: Merkblatt}
+\cfoot{\small Übungsblätter mit Lösung: \href{https://mathe-tonak.de/10/gleichungen/}{mathe-tonak.de/10/gleichungen}}
+\renewcommand{\headrulewidth}{0.6pt}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{3.5pt}
+\setlength{\mathindent}{2mm}
+\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
+
+\tikzset{
+  frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.15cm,
+                minimum height=2.15cm, align=left, font=\small, inner sep=5pt},
+  meth/.style={draw=#1, fill=#1!5, line width=1pt, rounded corners=1mm,
+               text width=7.2cm, minimum height=2.15cm, align=left, font=\small, inner sep=5pt},
+  schritt/.style={draw=black!70, fill=gray!7, line width=0.8pt, rounded corners=1mm,
+                  text width=15.6cm, align=left, inner sep=5pt},
+  pfeil/.style={-{Stealth[length=2.4mm]}, line width=0.9pt},
+  marke/.style={fill=#1, text=white, font=\scriptsize\bfseries, rounded corners=0.6mm, inner sep=2pt}
+}
+
+% ---------- Farben für die Schritte beim Teilen ----------
+\definecolor{cTeil}{RGB}{30,100,190}    % teilen       – blau
+\definecolor{cMal}{RGB}{190,85,0}       % malnehmen    – orange
+\definecolor{cAbz}{RGB}{190,30,40}      % abziehen     – rot
+\definecolor{cRunt}{RGB}{20,125,65}     % herunterholen, addieren – grün
+\newcommand{\teil}[1]{{\color{cTeil}\boldsymbol{#1}}}
+\newcommand{\mal}[1]{{\color{cMal}#1}}
+\newcommand{\abz}[1]{{\color{cAbz}\boldsymbol{#1}}}
+\newcommand{\runt}[1]{{\color{cRunt}\boldsymbol{#1}}}
+\newcommand{\schrittnr}[2]{\tikz[baseline=(n.base)]\node[circle, fill=#1, text=white, font=\small\bfseries, inner sep=1.2pt, minimum size=4.4mm] (n) {#2};}
+\tikzset{
+  runter/.style={-{Stealth[length=2.3mm]}, line width=1.2pt, cRunt},
+  hoch/.style={-{Stealth[length=2.3mm]}, line width=1.2pt, cMal}
+}
+% \hornerbild{links}{mal}{Zeile 1}{Zeile 2}{Zeile 3}
+\newcommand{\hornerbild}[5]{%
+\begin{tikzpicture}[x=1.65cm, y=0.9cm]
+  \foreach \t [count=\i] in {x^3, x^2, x, \text{Zahl}}
+    \node[font=\footnotesize, black!70] at (\i, 0.65) {\(\t\)};
+  \node at (-0.05, -1.4) {\(#1\)};
+  \foreach \v [count=\i] in {#3} \node at (\i, 0) {\(\v\)};
+  \foreach \v [count=\i] in {#4} \node at (\i+1, -1.4) {\(\v\)};
+  \foreach \v [count=\i] in {#5} \node at (\i, -3.3) {\(\v\)};
+  \node[draw=cRunt, line width=1pt, rounded corners=2pt, minimum size=6.5mm] at (4, -3.3) {};
+  \draw[line width=0.7pt] (0.5, 0.35) -- (0.5, -3.7);
+  \draw[line width=0.7pt] (-0.5, -2.25) -- (4.45, -2.25);
+  \draw[runter] (1, -0.35) -- (1, -2.9);
+  \foreach \i in {2,3,4}
+    \draw[runter] (\i, -1.75) -- node[pos=0.15, left=0.3mm, font=\bfseries, cRunt] {\(+\)} (\i, -2.9);
+  \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,2,3}
+    {\draw[hoch] (\i+0.18, -2.95) -- (\j-0.28, -1.65); \node[font=\footnotesize, cMal] at (\i+0.63, -2.68) {\(#2\)};}
+\end{tikzpicture}}
+
+\begin{document}
+
+% =====================================================================
+%  SEITE 1: ABLAUF
+% =====================================================================
+{\LARGE\bfseries Gleichungen lösen: das indirekte Verfahren}\par
+\vspace{1mm}
+{\small Dieses Blatt gehört zum Merkblatt Klasse 10. Du brauchst es, wenn dort alle fünf Antworten \textbf{nein} sind.}\par
+\vspace{4mm}
+
+\begin{merke}{Die Idee}
+Bei \(0 = x^3 - 6x^2 + 11x - 6\) passt kein Verfahren direkt. Deshalb gehst du einen Umweg: Du findest \textbf{eine} Lösung durch Probieren. Damit machst du aus \(x^3\) eine Gleichung mit \(x^2\), und die kannst du schon lösen.
+\end{merke}
+
+\vfill
+\begin{tcolorbox}[colback=white,colframe=cPlan,fonttitle=\bfseries\large,title={Der Ablaufplan},boxrule=1.2pt,arc=1mm,
+  left=5mm,right=2mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt]
+{\small Links steht, was du tust. Rechts siehst du es am Beispiel \(0 = x^3 - 6x^2 + 11x - 6\).}\par\vspace{2.5mm}
+\begin{tikzpicture}
+\node[frage] (s1) at (0,0) {\textbf{Schritt 1: Vorbereiten}\\
+  Bringe alles auf eine Seite. Teile durch die Zahl vor \(x^3\), falls dort eine steht.};
+\node[frage, below=7mm of s1] (s2) {\textbf{Schritt 2: Eine Lösung finden}\\
+  Setze die Teiler der Zahl ohne \(x\) ein, positiv und negativ. Höre auf, sobald \(0\) herauskommt.};
+\node[frage, below=7mm of s2] (s3) {\textbf{Schritt 3: Durch \((x - x_1)\) teilen}\\
+  Nimm das Horner-Schema oder die Polynomdivision (Rückseite).};
+\node[frage, below=7mm of s3] (s4) {\textbf{Schritt 4: Die neue Gleichung lösen}\\
+  Nutze wieder die fünf Fragen vom Merkblatt Klasse 10. Meistens hilft die pq-Formel.};
+\node[frage, below=7mm of s4] (s5) {\textbf{Schritt 5: Alle Lösungen angeben}\\
+  Vergiss die erste Lösung nicht.};
+
+\node[meth=cPlan, right=9mm of s1] (b1) {\(0 = x^3 - 6x^2 + 11x - 6\)\\
+  Vor \(x^3\) steht keine Zahl. Das passt schon.};
+\node[meth=cPlan, right=9mm of s2] (b2) {Teiler von \(6\): \(\;1, -1, 2, -2, 3, -3, 6, -6\)\\[0.5mm]
+  \(x = 1\): \; \(1^3 - 6\cdot 1^2 + 11\cdot 1 - 6 = 0\) \;\checkmark\\[0.5mm]
+  \(x_1 = 1\)};
+\node[meth=cPlan, right=9mm of s3] (b3) {\((x^3 - 6x^2 + 11x - 6) : (x - 1)\)\\[0.5mm]
+  \(= x^2 - 5x + 6\)};
+\node[meth=cPlan, right=9mm of s4] (b4) {\(0 = x^2 - 5x + 6\), \quad \(p = -5\), \; \(q = 6\)\\[0.5mm]
+  \(x_{2;3} = 2,5 \pm \sqrt{6,25 - 6} = 2,5 \pm 0,5\)\\[0.5mm]
+  \(x_2 = 3\) \; und \; \(x_3 = 2\)};
+\node[meth=cPlan, right=9mm of s5] (b5) {\(x_1 = 1\), \quad \(x_2 = 3\), \quad \(x_3 = 2\)};
+\foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[pfeil] (\a.south) -- (\b.north);
+\foreach \a/\b in {s1/b1,s2/b2,s3/b3,s4/b4,s5/b5} \draw[black!50,line width=0.7pt,dashed] (\a.east) -- (\b.west);
+\end{tikzpicture}
+\end{tcolorbox}
+
+\vfill
+\begin{merke}{Typische Fehler}
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
+  \item \textbf{Vorzeichen beim Teilen:} Ist \(x_1 = -1\), teilst du durch \((x + 1)\), denn \(x - (-1) = x + 1\).
+  \item \textbf{Ein Exponent fehlt:} Schreibe \(0 = x^3 - 7x - 6\) als \(0 = x^3 + 0x^2 - 7x - 6\). Sonst verrutschen die Zahlen.
+  \item \textbf{Es bleibt ein Rest:} Dann ist \(x_1\) keine Lösung oder du hast dich verrechnet.
+\end{itemize}
+\end{merke}
+
+\newpage
+% =====================================================================
+%  SEITE 2: TEILEN
+% =====================================================================
+{\LARGE\bfseries Schritt 3: So teilst du}\par
+\vspace{1mm}
+{\small Beide Wege führen zum gleichen Ergebnis. Nimm den, den ihr im Unterricht hattet.}\par
+\vspace{4mm}
+
+\begin{verfahren}{cRunt}{Weg A: Horner-Schema}
+\begin{minipage}[c]{0.45\textwidth}\raggedright
+\begin{enumerate}[leftmargin=*, itemsep=2pt, topsep=0pt, label=\textbf{\arabic*.}]
+  \item Schreibe die Zahlen vor den Potenzen von \(x\) in die erste Zeile.
+  \item Schreibe \(x_1\) links daneben.
+  \item Hole die erste Zahl \textbf{\color{cRunt}herunter}.
+  \item Nimm sie mal \(x_1\) und schreibe das Ergebnis \textbf{\color{cMal}schräg nach oben}.
+  \item \textbf{\color{cRunt}Addiere} die beiden Zahlen in der Spalte.
+  \item Wiederhole 4. und 5. bis zum Ende.
+\end{enumerate}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.53\textwidth}\centering
+\hornerbild{x_1 = 1}{\cdot 1}{1,-6,11,-6}{1,-5,6}{1,-5,6,0}
+\end{minipage}
+
+\vspace{2.5mm}
+\textbf{Ablesen:} \(1, \; -5, \; 6\) sind die Zahlen der neuen Gleichung: \; \(0 = x^2 - 5x + 6\). Die letzte Zahl ist der Rest. Er muss \(0\) sein.
+\end{verfahren}
+
+\vfill
+\begin{verfahren}{cTeil}{Weg B: Polynomdivision}
+\begin{tabular}{@{}l@{\hspace{2.5mm}}l@{}}
+  \schrittnr{cTeil}{1} \textbf{\color{cTeil}Teilen:} den vorderen Summanden durch \(x\) &
+  \schrittnr{cAbz}{3} \textbf{\color{cAbz}Abziehen:} Spalte für Spalte \\[1mm]
+  \schrittnr{cMal}{2} \textbf{\color{cMal}Malnehmen:} das Ergebnis mal \((x-1)\) &
+  \schrittnr{cRunt}{4} \textbf{\color{cRunt}Herunterholen:} den nächsten Summanden
+\end{tabular}
+
+\vspace{1.5mm}
+\renewcommand{\arraystretch}{1.45}
+\(\begin{array}{@{}r@{\;}r@{\;}r@{\;}r@{}l@{}}
+  (x^3 & -\,6x^2 & +\,11x & -\,6) & \;:\;(x-1) \;=\; \teil{x^2}\;\teil{-\,5x}\;\teil{+\,6} \\
+  \mal{-(x^3} & \mal{-\,x^2)} & & & \qquad \teil{x^3 : x = x^2}, \;\text{dann}\; \mal{x^2\cdot(x-1)} \\ \cline{1-2}
+  & \abz{-5x^2} & \runt{+\,11x} & & \\
+  & \mal{-(-5x^2} & \mal{+\,5x)} & & \qquad \teil{-5x^2 : x = -5x}, \;\text{dann}\; \mal{-5x\cdot(x-1)} \\ \cline{2-3}
+  & & \abz{6x} & \runt{-\,6} & \\
+  & & \mal{-(6x} & \mal{-\,6)} & \qquad \teil{6x : x = 6}, \;\text{dann}\; \mal{6\cdot(x-1)} \\ \cline{3-4}
+  & & & \abz{0} & \qquad \text{Der Rest ist } 0.
+\end{array}\)
+
+\vspace{2mm}
+\textbf{Achtung, Minus vor der Klammer:} Alle Vorzeichen drehen sich um: \(-(-5x^2 + 5x) = 5x^2 - 5x\).
+\end{verfahren}
+
+\vfill
+\begin{verfahren}{cAbz}{Zweites Beispiel: Ein Exponent fehlt}
+\begin{minipage}[c]{0.45\textwidth}\raggedright
+\(0 = x^3 - 7x - 6\)\\
+\anm{\(x^2\) fehlt, also trägst du dafür \(0\) ein.}\\[1.5mm]
+\(x = 1\): \; \(1 - 7 - 6 = -12\), keine Lösung\\
+\(x = -1\): \; \(-1 + 7 - 6 = 0\) \;\checkmark\\
+\(x_1 = -1\)\\[1.5mm]
+Neue Gleichung: \(0 = x^2 - x - 6\)\\
+\(x_{2;3} = 0,5 \pm \sqrt{0,25 + 6} = 0,5 \pm 2,5\)\\
+\(x_2 = 3\) \; und \; \(x_3 = -2\)
+\end{minipage}\hfill
+\begin{minipage}[c]{0.53\textwidth}\centering
+\hornerbild{x_1 = -1}{\cdot (-1)}{1,{\color{cAbz}\mathbf{0}},-7,-6}{-1,1,6}{1,-1,-6,0}
+\end{minipage}
+\end{verfahren}
+\end{document}

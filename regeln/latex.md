@@ -16,6 +16,6 @@ Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter
 - Die Beispiele heißen nach der Frage im Ablaufplan („Frage 2: Ausklammern“). Die Nummern unterscheiden sich je Klasse, wie auf der Themenseite.
 - Nach dem Ausklammern stehen beide Faktoren nebeneinander: „x = 0 **oder** x − 9 = 0“, die Lösungen direkt darunter (`\oder`). Keine Probe bei der pq-Formel (Paul, 02.01.2027).
 - Der Ablaufplan steht in einem eigenen dunkelblauen Kasten. Bei der pq-Formel führt ein Pfeil von p und q zum Einsetzen (Paul, 02.01.2027).
-- Das indirekte Verfahren steht nicht auf dem Merkblatt für Klasse 10, hinten ist nur ein Hinweis. Es bekommt später ein eigenes Merkblatt (Paul, 02.01.2027), Vorlage ist `mathe-tonak_Extra-Blatt_Indirekte_Verfahren.tex`.
-- Ändern: `.tex` zweimal mit `pdflatex` setzen, das PDF nach `src/merkblatt/gleichungen-klasse-9.pdf` bzw. `-10.pdf` kopieren, `node build.js`.
+- Das indirekte Verfahren steht nicht auf dem Merkblatt für Klasse 10, hinten ist nur ein Hinweis. Es hat ein eigenes Merkblatt (Paul, 02.01.2027): vorne der Ablauf mit Beispiel daneben, hinten Horner-Schema (Weg A) und Polynomdivision (Weg B) gleichwertig. Entstanden aus Pauls `mathe-tonak_Extra-Blatt_Indirekte_Verfahren.tex`, das nicht auf der Website steht.
+- Ändern: `.tex` zweimal mit `pdflatex` setzen, das PDF nach `src/merkblatt/` kopieren (`gleichungen-klasse-9.pdf`, `gleichungen-klasse-10.pdf`, `gleichungen-indirekt.pdf`), `node build.js`.
 - `mathe-tonak_Merkblatt_Gleichungen_loesen.tex` ist Pauls ältere, vierseitige Fassung und steht nicht auf der Website.

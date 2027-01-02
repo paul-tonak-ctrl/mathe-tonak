@@ -3743,8 +3743,8 @@ const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){r
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2?K(p):esc(p)).join('');
 const NAMES=MT.NAMES, VERF=MT.VERF;
 const KURZ=!VERF.includes('N');               // Klasse 9: nur Umstellen, Ausklammern und pq-Formel (gleichungen-loesen/gen.js)
-/* Merkblätter zum Ausdrucken (src/merkblatt/, gesetzt aus latex/). Klasse 10 baut auf Klasse 9 auf und zeigt beide */
-const MBL=k=>`<a href="${BASE}merkblatt/gleichungen-klasse-${k}.pdf" target="_blank" rel="noopener">Merkblatt Klasse ${k} (PDF)</a>`,MB=KURZ?MBL(9):MBL(10)+' und '+MBL(9);
+/* Merkblätter zum Ausdrucken (src/merkblatt/, gesetzt aus latex/). Klasse 10 baut auf Klasse 9 auf und zeigt alle drei */
+const MBL=(f,t)=>`<a href="${BASE}merkblatt/gleichungen-${f}.pdf" target="_blank" rel="noopener">${t}</a>`,MB=KURZ?MBL('klasse-9','Merkblatt Klasse 9')+' (PDF)':'Merkblätter '+MBL('klasse-10','Klasse 10')+', '+MBL('klasse-9','Klasse 9')+' und '+MBL('indirekt','Indirektes Verfahren')+' (PDF)';
 $('mB').innerHTML='Zum Nachschlagen: '+MB+'.';
 const MERK='mathe-tonak-gl'+(KURZ?'-'+THEMA:'');   // Name der gespeicherten Einstellungen, je Thema ein eigener
 const LAB={mix:'Gemischt',N:'Nullprodukt',U:'Umstellen',A:'Ausklammern',P:'pq-Formel',S:'Substitution',I:'Indirekt'};
