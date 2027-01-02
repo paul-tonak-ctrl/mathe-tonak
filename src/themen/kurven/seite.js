@@ -1,6 +1,7 @@
 /* Was die gemeinsame Themenseite (shared/thema.html) von diesem Thema wissen muss. Nur uebersicht ist Pflicht:
      uebersicht: ['C02', …]     Aufgaben zum Einschätzen in „Meine Übersicht“, je Bereich die wichtigsten
      blatt(t, alle)             Bild, das schon zur Aufgabe gehört, für Blatt, Hilfe und Test (HTML oder nichts)
+     geloest(t)                 fertiges Bild, das auf dem Lösungsblatt an der Stelle von blatt(t) steht, zum Beispiel mit eingezeichneten Punkten (HTML oder nichts)
      ende(t)                    Bild mit Satz am Ende der Lösung in der Hilfe (HTML)
      zeichnung(t)               Bild unter dem Rechenweg auf dem Lösungsblatt, wenn das Zeichnen selbst die Aufgabe ist (HTML oder '')
      breit(t)                   Rechenfeld über die ganze Breite: Nummer der Zeile, mit der die zweite Spalte beginnt (sonst 0)

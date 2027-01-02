@@ -219,9 +219,16 @@ einheiten umrechnen|Tgroessen
 flächeninhalt|Tflaechen
 koordinatensystem|Tgeometrie
 spiegeln|Tsymmetrie 8-B13
-vektoren|Tvektoren
+vektoren|T19
+kreuzprodukt|19-G01
+ortsvektor|19-A04
+einheitsvektor|19-C07
+linearkombination|19-B04 19-D03
+linear unabhängig|19-D04 19-D01
+länge eines vektors|19-C04
+winkel zwischen vektoren|19-E04
 ebene|Tebenen
-skalarprodukt|Tabstaende Tvektoren
+skalarprodukt|19-E01
 hypothesentest|T18
 signifikanzniveau|T18
 ablehnungsbereich|18-C01 18-C02 18-C03 18-C04

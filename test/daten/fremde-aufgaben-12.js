@@ -1,0 +1,26 @@
+/* Satz 12: Vektoren (Klasse 11 und 12), selbst formuliert wie auf fremden Arbeitsblättern. Aufbau wie in fremde-aufgaben.js */
+module.exports=[
+  ["11-12","Gib den Ortsvektor des Punktes A(3|-1|4) an.","19-A04"],
+  ["11-12","Berechne den Verbindungsvektor von P nach Q mit P(1|2|0) und Q(4|-1|5).","19-A05"],
+  ["11-12","Trage die Punkte A(2|3|1) und B(-1|2|4) in ein räumliches Koordinatensystem ein.","19-A01"],
+  ["11-12","Berechne den Mittelpunkt der Strecke AB mit A(2|4|-6) und B(0|8|2).","19-C01"],
+  ["11-12","Bestimme den Betrag des Vektors (2; -3; 6).","19-C04"],
+  ["11-12","Wie groß ist der Abstand der Punkte A(1|0|3) und B(4|4|3)?","19-C05"],
+  ["11-12","Normiere den Vektor a = (1; 2; 2).","19-C07"],
+  ["11-12","Untersuche, ob die Vektoren kollinear sind.","19-D01"],
+  ["11-12","Überprüfe, ob die Punkte A(1|1|2), B(3|2|5) und C(7|4|11) auf einer Geraden liegen.","19-D02"],
+  ["11-12","Stelle den Vektor v als Linearkombination der Vektoren a und b dar.","19-D03"],
+  ["11-12","Prüfe die drei Vektoren auf lineare Unabhängigkeit.","19-D04"],
+  ["11-12","Berechne das Skalarprodukt der Vektoren a = (1; -2; 3) und b = (4; 0; -1).","19-E01"],
+  ["11-12","Berechne den Winkel, den die Vektoren a und b einschließen.","19-E04"],
+  ["11-12","Zeige, dass die Vektoren a und b orthogonal sind.","19-E05"],
+  ["11-12","Bestimme die Zahl k so, dass die Vektoren a und b zueinander orthogonal sind.","19-E06"],
+  ["11-12","Berechne alle Innenwinkel des Dreiecks ABC mit A(1|0|2), B(3|1|0) und C(0|4|1).","19-F02"],
+  ["11-12","Zeige, dass das Dreieck mit A(1|2|3), B(4|2|3) und C(1|6|3) rechtwinklig ist.","19-F01"],
+  ["11-12","Die Punkte A(1|0|0), B(4|1|2) und C(5|3|3) sind Ecken eines Parallelogramms ABCD. Bestimme D.","19-F04"],
+  ["11-12","Bilde das Kreuzprodukt der Vektoren a und b.","19-G01"],
+  ["11-12","Berechne den Flächeninhalt des Dreiecks ABC mit A(0|0|1), B(2|1|3) und C(1|4|0).","19-G02"],
+  ["11-12","Gib eine Parametergleichung der Geraden durch A(1|2|3) und B(0|1|5) an. Nenne den Richtungsvektor.",""],
+  ["11-12","Bestimme einen Normalenvektor der Ebene E.",""],
+  [10,"Berechne das Skalarprodukt der Vektoren a und b.",""]
+];
