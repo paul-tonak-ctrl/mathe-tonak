@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 
 const base = path.join(__dirname, 'docs');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const port = Number(process.env.PORT) || 8080;
 try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (e) {}   // ohne .env läuft nur die Vorschau
 

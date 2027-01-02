@@ -53,6 +53,7 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | `src/shared/antworten.js`, `testen-pan.html` | Baustein für „Testen“ (`MTAW`): Das Thema beschreibt in `antworten.js` nur, was eingetippt wird und was richtig ist. Prüfen, Mischen und Anzeigen macht der Baustein; geprüft von `test/shared/antworten.js` |
 | `src/themen/<slug>/app.html` | Themenseite: Einstellungen, Blattaufbau, Seitenaufteilung, Hilfe |
 | `src/themen/<slug>/gen.js` | Aufgabengeneratoren, Lösungswege, Blattnummer des Themas (läuft im Browser und in Node) |
+| `src/app/` | App-Symbole, Manifest und `vorschau.png` für geteilte Links. `kopf` in `build.js` setzt beides in jede Seite, geprüft von `test/shared/kopf.js` |
 | `src/shared/ui.css` | Gemeinsame Oberfläche (Farben, Hell/Dunkel, Knöpfe, Kopfzeile, Hilfe) |
 | `src/shared/sheet.css` | Gemeinsames Blattlayout (wird als `<style id="sheetcss">` eingesetzt): A4, Kopfzeile, Karofelder, Lösungen |
 | `src/shared/core.js` | Gemeinsame Helfer (`MTC`): Knopfgruppen, Hell/Dunkel, Blattnummer mit Themen-Kennung |
@@ -96,6 +97,8 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 Adressen: Startseite `…/mathe-tonak/`, Themen `…/mathe-tonak/10/gleichungen/`. Die Klasse steht in der Adresse, damit Links und QR-Codes gültig bleiben, wenn weitere Klassen dazukommen. Der Bereich steht **nicht** in der Adresse, Themen können also den Bereich wechseln.
 
 Gliederung der Startseite (Entwurf, Paul prüft): Klasse 5 bis 7 bisher nur Platzhalter „in Arbeit“. In Klasse 7 bis 10 stehen die Pflichtthemen oben und der Bereich **„Zusatz“** ganz unten: Themen, die nicht jede Schule unterrichtet (Paul, 22.12.2026). Klasse 10 mit den Bereichen „Themen der Klasse 10“, „Grundlagen“ (Wiederholung Kl. 7–9: Terme und Rechenregeln, lineare und quadratische Funktionen) und „Fit für die Oberstufe“; **Klasse 11 und 12 gemeinsam** in einem Reiter (Paul, 15.12.2026; Adresse `…/11-12/<slug>/`, weil nicht festliegt, was wann unterrichtet wird) mit Analysis, Analytische Geometrie, Stochastik (bisher nur Platzhalter).
+
+**Startseite (01.01.2027):** Kacheln haben nur Themen, zu denen es schon etwas zum Üben gibt (`fertig` oder `schon`). Alle anderen stehen zugeklappt unter „Noch 7 Themen in Arbeit“. Hat eine Klasse noch gar nichts (5 und 6), ist die Liste offen, damit sie nicht leer wirkt (02.01.2027).
 
 `docs/**/index.html` wird **nie direkt bearbeitet**, immer `src/` ändern und `node build.js` ausführen.
 
