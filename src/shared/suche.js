@@ -147,7 +147,9 @@ zufallsgröße zufallsvariable: 15-E01 15-E02 Tbinomial
 erwartungswert: 15-F01 Tbinomial
 glücksspiel fair einsatz=: 15-F04 15-F05
 bernoulli bernoullikette binomialverteilung sigma: Tbinomial
-hypothese signifikanz signifikanzniveau: Ttests
+hypothese signifikanz signifikanzniveau: T18
+alternativtest: 18-B04
+ablehnungsbereich annahmebereich: 18-C01 18-C02 18-C03 18-C04
 durchschnitt mittelwert median zentralwert boxplot quartil: Tstatistik
 standardabweichung varianz streuung: Tstreumasse
 diagramm säulendiagramm balkendiagramm strichliste: Tdaten

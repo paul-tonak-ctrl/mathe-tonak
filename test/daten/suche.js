@@ -219,7 +219,10 @@ spiegeln|Tsymmetrie 8-B13
 vektoren|Tvektoren
 ebene|Tebenen
 skalarprodukt|Tabstaende Tvektoren
-hypothesentest|Ttests
+hypothesentest|T18
+signifikanzniveau|T18
+ablehnungsbereich|18-C01 18-C02 18-C03 18-C04
+alternativtest|18-B04
 sigma|Tbinomial
 geschwindigkeit|Tzusammengesetzte-groessen
 dichte|Tzusammengesetzte-groessen

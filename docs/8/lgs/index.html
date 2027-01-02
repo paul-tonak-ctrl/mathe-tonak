@@ -640,7 +640,7 @@ var MT_THEMEN = {
         { id: 15, slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeiten', text: 'Ereignisse, Baumdiagramme, Vierfeldertafel, Zufallsgrößen, Erwartungswert und faire Spiele', fertig: true, version: 1, eingefroren: false },
         { id: 16, slug: 'bedingt', titel: 'Bedingte Wahrscheinlichkeit', text: 'Vierfeldertafel, umgekehrte Baumdiagramme, Tests und Fehlalarme, Unabhängigkeit', fertig: true, version: 1, eingefroren: false },
         { slug: 'binomial',     titel: 'Binomialverteilung',    text: 'Bernoulli-Ketten, Erwartungswert, Sigma-Regeln', fertig: false },
-        { slug: 'tests',        titel: 'Hypothesentests',       text: 'Ein- und zweiseitige Tests, Fehler 1. und 2. Art', fertig: false }
+        { id: 18, slug: 'tests', titel: 'Hypothesentests', text: 'Hypothesen, Ablehnungsbereich, ein- und zweiseitige Tests, Fehler 1. und 2. Art', fertig: true, version: 1, eingefroren: false }
       ] }
     ] }
   ]
@@ -5252,7 +5252,7 @@ if(heute){
   else{
     const vorher=st.d;st.d=x.d;                                            // die eigene Einstellung bleibt, wie sie war
     const A=UE.aufgabe(x.typ,x.z,true),loesung=A.loesung();st.d=vorher;
-    const mittel=MT.mitTr?MT.mitTr(x.typ,x.d)?'Taschenrechner (auf DEG stellen)':'ohne Taschenrechner':THEMA===5?'Taschenrechner (auf RAD stellen)':(st.tr?'mit':'ohne')+' Taschenrechner';
+    const mittel=MT.mitTr?MT.mitTr(x.typ,x.d)?'Taschenrechner'+(THEMA===4?' (auf DEG stellen)':''):'ohne Taschenrechner':THEMA===5?'Taschenrechner (auf RAD stellen)':(st.tr?'mit':'ohne')+' Taschenrechner';
     const m=document.createElement('main'),letzte=nr===P.length-1;m.className='ei he';
     // Beim Schreiben ohne Namen des Aufgabentyps: „pq-Formel“ wäre schon ein Tipp
     m.innerHTML=`<div class="ei-k he-k"><b>${schreibt?'Probeklassenarbeit':(probe?'Lösung ':'Aufgabe ')+(nr+1)+' von '+P.length}</b>${schreibt?'<span id="heZ"></span>':''}<a class="btn o" href="${raus}">Beenden</a></div><progress max="${P.length}" value="${nr}" aria-hidden="true"></progress><h2 tabindex="-1">${schreibt?`Aufgabe ${nr+1} von ${P.length}`:KM(b.name)}</h2><p class="ei-a">${schreibt?'':esc(MTC.thema(THEMA).titel)+' · '}${DIFF[x.d]} · ${mittel}</p>`+
