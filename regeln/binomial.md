@@ -1,6 +1,6 @@
 # Binomialverteilung, Klasse 11/12 (#17)
 
-Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und geprüft am 01.01.2027, noch nicht online, Paul sieht es noch an.
+Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und geprüft am 01.01.2027, online seit 02.01.2027.
 
 - Kennungen und Stufen wie im Katalog (`material/recherchen/binomial/`, Abweichungen in `korrekturen.md` dort), gebaut ist der ganze Kern mit 29 Typen. Die Zusatztypen fehlen noch.
 - **Sieben Bereiche, mit „Gemischt“ acht Knöpfe.** Sie sind wirklich verschieden: Kette erkennen, eine Trefferzahl, mehrere Trefferzahlen, Bilder, Kennzahlen, n oder p gesucht, Anzahl der Versuche. Paul prüft noch.
