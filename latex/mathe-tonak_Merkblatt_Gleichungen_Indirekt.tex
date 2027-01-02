@@ -59,9 +59,9 @@
 
 \tikzset{
   frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.15cm,
-                minimum height=2.15cm, align=left, font=\small, inner sep=5pt},
+                minimum height=2.35cm, align=left, font=\small, inner sep=5pt},
   meth/.style={draw=#1, fill=#1!5, line width=1pt, rounded corners=1mm,
-               text width=7.2cm, minimum height=2.15cm, align=left, font=\small, inner sep=5pt},
+               text width=7.2cm, minimum height=2.35cm, align=left, font=\small, inner sep=5pt},
   schritt/.style={draw=black!70, fill=gray!7, line width=0.8pt, rounded corners=1mm,
                   text width=15.6cm, align=left, inner sep=5pt},
   pfeil/.style={-{Stealth[length=2.4mm]}, line width=0.9pt},
@@ -85,6 +85,10 @@
 % \hornerbild{links}{mal}{Zeile 1}{Zeile 2}{Zeile 3}
 \newcommand{\hornerbild}[5]{%
 \begin{tikzpicture}[x=1.65cm, y=0.9cm]
+  % Raster: Spalten fein, Zeilen kräftig
+  \foreach \i in {1.5, 2.5, 3.5} \draw[black!25, line width=0.5pt] (\i, 1) -- (\i, -3.75);
+  \foreach \y in {0.38, -0.42, -2.25} \draw[line width=0.7pt] (-0.6, \y) -- (4.5, \y);
+  \draw[line width=0.7pt] (0.5, 1) -- (0.5, -3.75);
   \foreach \t [count=\i] in {x^3, x^2, x, \text{Zahl}}
     \node[font=\footnotesize, black!70] at (\i, 0.65) {\(\t\)};
   \node at (-0.05, -1.4) {\(#1\)};
@@ -92,13 +96,11 @@
   \foreach \v [count=\i] in {#4} \node at (\i+1, -1.4) {\(\v\)};
   \foreach \v [count=\i] in {#5} \node at (\i, -3.3) {\(\v\)};
   \node[draw=cRunt, line width=1pt, rounded corners=2pt, minimum size=6.5mm] at (4, -3.3) {};
-  \draw[line width=0.7pt] (0.5, 0.35) -- (0.5, -3.7);
-  \draw[line width=0.7pt] (-0.5, -2.25) -- (4.45, -2.25);
-  \draw[runter] (1, -0.35) -- (1, -2.9);
+  \draw[runter] (1, -0.55) -- (1, -2.9);
   \foreach \i in {2,3,4}
     \draw[runter] (\i, -1.75) -- node[pos=0.15, left=0.3mm, font=\bfseries, cRunt] {\(+\)} (\i, -2.9);
   \foreach \i [evaluate=\i as \j using int(\i+1)] in {1,2,3}
-    {\draw[hoch] (\i+0.18, -2.95) -- (\j-0.28, -1.65); \node[font=\footnotesize, cMal] at (\i+0.63, -2.68) {\(#2\)};}
+    {\draw[hoch] (\i+0.18, -2.95) -- (\j-0.28, -1.65); \node[font=\scriptsize, cMal, fill=tcbcolback, inner sep=0.8pt] at (\i+0.62, -2.68) {\(#2\)};}
 \end{tikzpicture}}
 
 \begin{document}
@@ -123,7 +125,7 @@ Bei \(0 = x^3 - 6x^2 + 11x - 6\) passt kein Verfahren direkt. Deshalb gehst du e
 \node[frage] (s1) at (0,0) {\textbf{Schritt 1: Vorbereiten}\\
   Bringe alles auf eine Seite. Teile durch die Zahl vor \(x^3\), falls dort eine steht.};
 \node[frage, below=7mm of s1] (s2) {\textbf{Schritt 2: Eine Lösung finden}\\
-  Setze die Teiler der Zahl ohne \(x\) ein, positiv und negativ. Höre auf, sobald \(0\) herauskommt.};
+  Probiere für \(x\) Zahlen aus, bis \(0\) herauskommt: \(1, -1, 2, -2, \dots\) Nimm nur Zahlen, durch die du die letzte Zahl ohne Rest teilen kannst.};
 \node[frage, below=7mm of s2] (s3) {\textbf{Schritt 3: Durch \((x - x_1)\) teilen}\\
   Nimm das Horner-Schema oder die Polynomdivision (Rückseite).};
 \node[frage, below=7mm of s3] (s4) {\textbf{Schritt 4: Die neue Gleichung lösen}\\
@@ -133,13 +135,13 @@ Bei \(0 = x^3 - 6x^2 + 11x - 6\) passt kein Verfahren direkt. Deshalb gehst du e
 
 \node[meth=cPlan, right=9mm of s1] (b1) {\(0 = x^3 - 6x^2 + 11x - 6\)\\
   Vor \(x^3\) steht keine Zahl. Das passt schon.};
-\node[meth=cPlan, right=9mm of s2] (b2) {Teiler von \(6\): \(\;1, -1, 2, -2, 3, -3, 6, -6\)\\[0.5mm]
+\node[meth=cPlan, right=9mm of s2] (b2) {Die letzte Zahl ist \(-6\). Probiere also nur \(1, -1, 2, -2, 3, -3, 6\) und \(-6\).\\[0.5mm]
   \(x = 1\): \; \(1^3 - 6\cdot 1^2 + 11\cdot 1 - 6 = 0\) \;\checkmark\\[0.5mm]
   \(x_1 = 1\)};
 \node[meth=cPlan, right=9mm of s3] (b3) {\((x^3 - 6x^2 + 11x - 6) : (x - 1)\)\\[0.5mm]
   \(= x^2 - 5x + 6\)};
-\node[meth=cPlan, right=9mm of s4] (b4) {\(0 = x^2 - 5x + 6\), \quad \(p = -5\), \; \(q = 6\)\\[0.5mm]
-  \(x_{2;3} = 2,5 \pm \sqrt{6,25 - 6} = 2,5 \pm 0,5\)\\[0.5mm]
+\node[meth=cPlan, right=9mm of s4] (b4) {\(0 = x^2 - 5x + 6\), \quad \(p = -5\), \; \(q = 6\)\\[1mm]
+  \(x_{2;3} = 2,5 \pm \sqrt{\rule{0pt}{1.9ex}\,6,25 - 6\,} = 2,5 \pm 0,5\)\\[1mm]
   \(x_2 = 3\) \; und \; \(x_3 = 2\)};
 \node[meth=cPlan, right=9mm of s5] (b5) {\(x_1 = 1\), \quad \(x_2 = 3\), \quad \(x_3 = 2\)};
 \foreach \a/\b in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[pfeil] (\a.south) -- (\b.north);
@@ -218,7 +220,7 @@ Bei \(0 = x^3 - 6x^2 + 11x - 6\) passt kein Verfahren direkt. Deshalb gehst du e
 \(x = -1\): \; \(-1 + 7 - 6 = 0\) \;\checkmark\\
 \(x_1 = -1\)\\[1.5mm]
 Neue Gleichung: \(0 = x^2 - x - 6\)\\
-\(x_{2;3} = 0,5 \pm \sqrt{0,25 + 6} = 0,5 \pm 2,5\)\\
+\(x_{2;3} = 0,5 \pm \sqrt{\rule{0pt}{1.9ex}\,0,25 + 6\,} = 0,5 \pm 2,5\)\\[0.5mm]
 \(x_2 = 3\) \; und \; \(x_3 = -2\)
 \end{minipage}\hfill
 \begin{minipage}[c]{0.53\textwidth}\centering
