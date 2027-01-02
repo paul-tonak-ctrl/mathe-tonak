@@ -26,7 +26,7 @@ function raum(g){
   const [a,b]=[B([5.9,0,0]),B([-5.6,0,0])];
   o+=pfeil(b[0],b[1],a[0],a[1],3)+pfeil(25,Y0,738,Y0,3)+pfeil(X0,675,X0,14,3);
   for(const i of [1,2,3]){for(const s of [-1,1]){const y=B([0,i*s,0]),z=B([0,0,i*s]);o+=strich(y[0],y[1]-9,y[0],y[1]+9,3)+text(y[0],y[1]+36,s<0?'−'+i:i,' font-size="25"');if(s>0||i<3)o+=strich(z[0]-9,z[1],z[0]+9,z[1],3)+text(z[0]+(s>0?26:28),z[1]+9,s<0?'−'+i:i,' font-size="25"')}}
-  for(const i of [1,2,3,4,5,-1,-2,-3,-4,-5]){const p=B([i,0,0]);o+=strich(p[0]-7,p[1]-7,p[0]+7,p[1]+7,3)+text(p[0]-(i>0?22:24),p[1]-(i>0?12:10),i<0?'−'+-i:i,' font-size="25"')}
+  for(const i of [1,2,3,4,5,-1,-2,-3,-4,-5]){const p=B([i,0,0]);o+=strich(p[0]-7,p[1]-7,p[0]+7,p[1]+7,3)+text(p[0]+(i>0?20:26),p[1]+24,i<0?'−'+-i:i,' font-size="25"')}
   o+=text(a[0]+34,a[1]+4,'x',kursiv+rand)+text(715,Y0-20,'y',kursiv+rand)+text(X0-26,44,'z',kursiv+rand);
   for(const [p,q] of g.l||[]){const c=B(p),d=B(q);o+=strich(...c,...d,5,BLAU)}
   for(const p of g.p||[])if(p.weg){const c=B(p.k),w=[[0,0,0],[p.k[0],0,0],[p.k[0],p.k[1],0],p.k].map(B);for(let i=1;i<4;i++)if(w[i][0]!==w[i-1][0]||w[i][1]!==w[i-1][1])o+=strich(...w[i-1],...w[i],4,ROT,dash)}

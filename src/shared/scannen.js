@@ -16,11 +16,11 @@ function glatt(s) {
   if (/[\\$]/.test(s)) {
     s = s.replace(/\\(alpha|beta|gamma|delta|varepsilon|epsilon|varphi|phi|pi)(?![a-z])/g, (_, g) => GRIECH[g]).replace(/\{,\}/g, ',').replace(/\^\{?\\circ\}?/g, '°')
       .replace(/\\(?:left|right|,|;|:|!|displaystyle)/g, '').replace(/\\(?:text|mathrm|mathbin|operatorname)\{([^{}]*)\}/g, ' $1 ')
-      .replace(/\\(?:cdot|times)/g, '*').replace(/\\leq?(?![a-z])/g, '≤').replace(/\\geq?(?![a-z])/g, '≥').replace(/\\neq?(?![a-z])/g, '≠').replace(/\\infty/g, '∞').replace(/\\mid(?![a-z])/g, '|').replace(/\\cap(?![a-z])/g, '∩').replace(/\\cup(?![a-z])/g, '∪').replace(/\\in(?![a-z])/g, '∈');
+      .replace(/\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}/gs, (_, z) => '(' + z.split('\\\\').join(';') + ')').replace(/\\times(?=\s*\\?(?:vec|\())/g, '✕').replace(/\\(?:cdot|times)/g, '*').replace(/\\leq?(?![a-z])/g, '≤').replace(/\\geq?(?![a-z])/g, '≥').replace(/\\neq?(?![a-z])/g, '≠').replace(/\\infty/g, '∞').replace(/\\mid(?![a-z])/g, '|').replace(/\\cap(?![a-z])/g, '∩').replace(/\\cup(?![a-z])/g, '∪').replace(/\\in(?![a-z])/g, '∈');
     for (let i = 0; i < 4; i++) s = s.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt(\[[^\]]*\])?\{([^{}]*)\}/g, '√($2)').replace(/([\^_])\{([^{}]*)\}/g, (_, z, i) => i.length === 1 || /^-?\d+$/.test(i) ? z + i : z + '(' + i + ')');
     s = s.replace(/\\q?quad/g, ' ').replace(/\\(sin|cos|tan|log|ln|lg)/g, '$1').replace(/\\%/g, '%').replace(/\\[a-zA-Z]+/g, ' ').replace(/[$\\{}]/g, '');
   }
-  return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ˣⁿ]+/g, m => '^' + [...m].map(c => HOCH[c]).join('')).replace(/[−–‒]/g, '-').replace(/[·∙×⋅•]/g, '*').replace(/[′’´`]/g, "'").replace(/÷/g, ':')
+  return s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ˣⁿ]+/g, m => '^' + [...m].map(c => HOCH[c]).join('')).replace(/[−–‒]/g, '-').replace(/\b([a-dnu-w])\s*×\s*([a-dnu-w])\b/g, '$1 ✕ $2').replace(/[·∙×⋅•]/g, '*').replace(/[′’´`]/g, "'").replace(/÷/g, ':')
     .replace(/\((-?\d+)\)\/\((-?\d+)\)/g, '$1/$2').replace(/(\d)\.(\d)/g, '$1,$2');
 }
 
@@ -183,6 +183,7 @@ function merkmale(text) {
   const ohneDef = s.replace(/[A-Z] bedeutet „[^“]*“/g, '');
   if (/\btest|testet/i.test(s)) { if (/negative[mnrs]? (?:\S*test|\S*ergebnis)|(?:test|ergebnis)\S* (?:ist|fällt|war) negativ|negativ getestet/i.test(ohneDef)) add('#testnegativ'); else if (/positive[mnrs]? (?:\S*test|\S*ergebnis)|(?:test|ergebnis)\S* (?:ist|fällt|war) positiv|positiv getestet/i.test(ohneDef)) add('#testpositiv'); }
   if (HTEST.test(s)) { const h = TESTS.find(([r]) => r.test(s)); if (h) add('#ht' + h[1]); }
+  if (VEKT.test(s) && !RAUMGERADE.test(s)) { const v = VEKTOREN.find(([r]) => r.test(s)); if (v) add('#vek' + v[1]); }
   if (/∫/.test(s)) { add('integral'); add('#integralzeichen'); } if (/pq-?\s?formel/i.test(s)) add('pqformel'); if (/h-?\s?methode/i.test(s)) add('hmethode'); if (/[xy]-achse/i.test(s)) add(/y-achse/i.test(s) ? 'yachse' : 'xachse'); if (/x-achse/i.test(s) && /schneide|schnitt/i.test(s)) add('nullstell');
   if (/\bleite\b.*\bab\b|ableit|differenzier/is.test(s)) add('ableit'); if (/lös/i.test(s)) add('los'); if (/ablesen|abgelesen|\blies\b/i.test(s)) add('lies'); if (/verschob|verschieb/i.test(s)) add('verschob');
   wort.flatMap(w => w.split('-')).forEach(w => { if (LEER.has(w) || w.length < 3 || /^(sin|cos|tan|log|formel|achse|methode)$/.test(w)) return; const k = stamm(w); if (k.length > 2) add(k); const u = w.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/scheitel(?!punkt)/, 'scheitelpunkt'); KERN.forEach(t => { if (u.includes(t)) add(t); }); });
@@ -201,7 +202,20 @@ const TESTS = [
   [/(?:was (?:bedeutet|heißt)|beurteile|nimm stellung)[^?]*signifikan|aussage/i, 'E04'], [/(?:formulier|deute|interpretier)[^.?]*ergebnis|ergebnis[^.?]*in worten/i, 'E03'], [/(?:links|rechts|ein)seitig[^.?]*oder[^.?]*(?:rechts|zwei)seitig/i, 'B02'],
   [/(?:formulier|stell|gib|nenne)[^.?]*hypothese/i, 'B01'], [/(?:wird|kann|muss)[^.?]*(?:verworfen|abgelehnt)[^.]*\?|entscheide/i, 'C05'], [/zweiseitig|p\s*≠|(?:geändert|verändert) hat/i, 'C04'], [/linksseitig|p\s*(?:<|≥)|H_?[0₀][^.]*mindestens|weniger als|höchstens [^.]*(?:widerlegen|zeigen)/i, 'C02'], [/rechtsseitig|p\s*(?:>|≤)|mehr als|höchstens/i, 'C03'], [/bereich/i, 'C01']
 ];
+/* Vektoren: in Worten, als Pfeil oder an Punkten mit drei Koordinaten zu erkennen. Auch hier entscheidet der erste passende Auftrag. Geraden und Ebenen im Raum gibt es noch nicht */
+const PKT3 = '\\b[A-Z]\\s*\\(\\s*[^()|;]{1,8}[|;][^()|;]{1,8}[|;][^()|;]{1,8}\\)';
+const VEKT = new RegExp('vektor|vec|overrightarrow|⃗|skalarprodukt|kreuzprodukt|linearkombination|kollinear|draufsicht|seitenansicht|\\([^()|;]{1,8};[^()|;]{1,8};[^()|;]{1,8}\\)|drücke [^.?]*durch\\s+a,\\s+b und\\s+c|' + PKT3, 'i');
+const RAUMGERADE = /\bgeraden?\s+(?:g|h|im raum|durch)\b|geradengleichung|richtungsvektor|stützvektor|spurpunkt|\bebenen?\b|normalenvektor|lotfußpunkt|parameterform/i;
+const VEKTOREN = [
+  [/ohne (?:das )?(?:kreuz|vektor)produkt/i, 'F03'], [/(?:kreuz|vektor)produkt[^.?]*(?:nullvektor|vertauscht|reihenfolge)|b\s*✕\s*a|✕\s*b\s*=\s*0/i, 'G03'], [/(?:kreuz|vektor)produkt[^]*fläche|fläche[^]*(?:kreuz|vektor)produkt|fläche(?:ninhalt)?\b/i, 'G02'], [/(?:kreuz|vektor)produkt|✕/i, 'G01'],
+  [/welches (?:besondere )?viereck|art des vierecks|(?:raute|rechteck|quadrat)[^.?]*(?:oder|,|handelt)|(?:zeige|prüfe|untersuche)[^.?]*(?:raute|rechteck|quadrat)\b/i, 'F05'], [/parallelogramm/i, 'F04'], [/innenwinkel|winkel[^.?]*(?:des|im) dreieck|winkel\s+(?:∠\s*)?[A-Z]{3}\b|winkel bei [A-Z]\b/i, 'F02'], [/gleichschenklig|gleichseitig|dreieck[^.?]*rechtwinklig|rechtwinklig[^.?]*dreieck/i, 'F01'],
+  [/(?:so,? dass|für welche|finde|gib|bestimme|wähle)[^.?]*(?:senkrecht|orthogonal)/i, 'E06'], [/senkrecht|orthogonal/i, 'E05'], [/skalarprodukt[^.?]*annehmen|skalarprodukt[^]*(?:winkel|α)[^?]*\d+\s*°|\d+\s*°[^]*skalarprodukt/i, 'E02'], [/winkel/i, 'E04'], [/skalarprodukt/i, 'E01'],
+  [/drei vektoren|linear (?:un)?abhängig[^]*\bc\b|\bc\b[^]*linear (?:un)?abhängig/i, 'D04'], [/auf einer (?:gemeinsamen )?geraden|bilden[^.?]*dreieck/i, 'D02'], [/kollinear|linear (?:un)?abhängig|parallel/i, 'D01'], [/als linearkombination|[a-z]\s*\*\s*\([^()]*;[^()]*\)\s*[+-]\s*[a-z]\s*\*\s*\(|(?:bestimme|berechne|finde)[^.?]*(?:zahlen|faktoren|\bx und y\b|\br und s\b)/i, 'D03'], [/linearkombination|durch[^.?]*\baus\b|\d\s*\*\s*\(?[^.?]*[+-]\s*\d?\s*\*?[^.?]*\b[bc]\b/i, 'B04'],
+  [/berechne\s+-?\d+(?:\/\d+)?\s*\*\s*[a-z]\s*\./i, 'B03'], [/einheitsvektor|normier|(?:selbe|gleiche) richtung[^.?]*länge/i, 'C07'], [/M ist der mittelpunkt|mittelpunkt M[^.?]*(?:bekannt|gegeben)|spiegel/i, 'C02'], [/mittelpunkt|mitte der strecke/i, 'C01'], [/abstand|entfern|wie weit/i, 'C05'], [/länge|betrag|wie lang/i, 'C04'], [/draufsicht|seitenansicht|aufriss|grundriss/i, 'A02'], [/(?:zeichne|trage|markiere)[^.?]*punkt/i, 'A01'],
+  [/ursprung/i, 'A04'], [/(?:anfangs|start|end)punkt|[a-z] und [a-z]\.[^]*\b[A-Z]{2}\s*=\s*\(|(?:bestimme|berechne|gib)[^.?]*(?:den punkt|die koordinaten (?:von|des punktes)) [A-Z]\b/i, 'A06'], [/ortsvektor/i, 'A04'], [/verbindungsvektor|gegenvektor|vektor\w*\s+(?:von [A-Z] nach [A-Z]|[A-Z]{2}\b)|\b[A-Z] nach [A-Z]\b/i, 'A05'], [/vielfache|berechne\s+-?\d+(?:\/\d+)?\s*\*\s*[a-z]\b/i, 'B03'], [/differenz|subtrah|a\s*-\s*[^.?]{0,6}b\b/i, 'B02'], [/summe|addier|a\s*\+\s*[^.?]{0,6}b\b/i, 'B01']
+];
 const REGELN = [
+  ...VEKTOREN.map(([, t]) => ['#vek' + t, '19-' + t, 11]),
   ...TESTS.map(([, t]) => ['#ht' + t, '18-' + t, 11]),
   ['#wieoftmehr', '17-G02', 11], ['#wieoft', '17-G01', 11], ['bernoulli kett/kette trefferwahrscheinlichkeit/lang/lange', '17-A03', 11], ['bernoulli kett/kette', '17-A02', 11], ['#binomial histogramm ordne/zuordn', '17-D03', 11], ['#binomial histogramm zeich/erstell', '17-D02', 11], ['#binomial histogramm', '17-D01', 11], ['#sigma', '17-E04', 11],
   ['#binomial #npangeben', '17-A03', 11], ['#binomial #kgesucht', '17-F05', 11], ['#binomial #xwerte', '17-C01', 11], ['#binomial wertetabell/tabell', '17-C06', 11],
@@ -234,11 +248,11 @@ const REGELN = [
 ].map(([wenn, typ, ab]) => ({ typ, ab: ab || 0, W: wenn.split(' ').map(w => ({ nicht: w[0] === '!', oder: w.replace(/^!/, '').split('/') })) }));
 const regel = (M, k) => { const r = REGELN.find(r => (!k || k >= r.ab) && r.W.every(w => w.oder.some(o => M.has(o)) !== w.nicht)); return r && r.typ; };
 /* Themen, zu denen es noch keine Übungsblätter gibt. Ohne diese Liste würde das nächstbeste Thema vorgeschlagen */
-const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|median|boxplot|arithmetisch|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
+const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|median|boxplot|arithmetisch|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
 
 /* Wahrscheinlichkeiten gibt es bisher nur für Klasse 11 und 12 (#15 bis #18) */
 const ZUFALL = /wahrscheinlich|hypothese|signifikan|binomial|bernoulli|\burne|baumdiagramm|zurücklegen|glücksrad|vierfeldertafel|erwartungswert/i;
-const fehlt = (t, klasse) => ((FEHLT.test(t) || /varianz|standardabweichung/i.test(t) && !/binomial|bernoulli|treffer/i.test(t)) && !HTEST.test(t) || klasse && +String(klasse).split('-').pop() < 11 && ZUFALL.test(t)) && !/rotier|rotation|(?:maximal|größt|möglichst groß).*volumen|volumen.*(?:maximal|größt|möglichst groß)/i.test(t);   // Rotationskörper und Extremwertaufgaben gibt es
+const fehlt = (t, klasse) => (VEKT.test(t) && (RAUMGERADE.test(t) || klasse && +String(klasse).split('-').pop() < 11) || (FEHLT.test(t) && !/quader[^]*vektor|vektor[^]*quader|quader[^]*(?:durch\s+a,|a\s*=\s*AB)|durch\s+a,[^]*quader/i.test(t) || /varianz|standardabweichung/i.test(t) && !/binomial|bernoulli|treffer/i.test(t)) && !HTEST.test(t) || klasse && +String(klasse).split('-').pop() < 11 && ZUFALL.test(t)) && !/rotier|rotation|(?:maximal|größt|möglichst groß).*volumen|volumen.*(?:maximal|größt|möglichst groß)/i.test(t);   // Rotationskörper und Extremwertaufgaben gibt es
 /* ---- Vergleichen ---- */
 /* Bester Vergleich zuerst: [{ i, p }] mit p zwischen 0 und 1. klasse: höhere Klassen kommen nicht infrage. */
 function treffer(text, V, klasse) {

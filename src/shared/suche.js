@@ -17,7 +17,7 @@ steigungsdreieck: 7-LF31 7-LF39
 zuordnung proportional: 7-LF06
 achsenabschnitt schnittstelle: 7-LF15 7-LF27
 parallel: 7-LF55 3-L9p
-senkrecht orthogonal normale: 3-L9n
+senkrecht orthogonal normale: 3-L9n 19-E05 19-E06
 schnittpunkt: 7-LF59 8-G03 7-LF57 7-LF27
 schneidet schneiden: 7-LF29 7-LF59 8-G03 8-E07
 xachse: 7-LF29 8-E07 8-E02
@@ -164,7 +164,15 @@ einheit= einheiten umrechnen kilometer liter gramm= kilogramm: Tgroessen Tzusamm
 geschwindigkeit tempo dichte: Tzusammengesetzte-groessen
 koordinatensystem: Tgeometrie
 spiegeln spiegelung drehen drehung achsensymmetrie punktsymmetrie: Tsymmetrie 8-B13 6-D09
-vektor skalarprodukt vektorrechnung: Tvektoren Tabstaende
+vektor vektorrechnung: T19
+skalarprodukt: 19-E01 19-E02 19-E04
+kreuzprodukt vektorprodukt: 19-G01 19-G02 19-G03
+ortsvektor: 19-A04
+verbindungsvektor gegenvektor: 19-A05
+einheitsvektor normieren: 19-C07
+linearkombination: 19-B04 19-D03 19-D04
+kollinear lineare= linear=: 19-D01 19-D04
+draufsicht seitenansicht schrägbild: 19-A02 19-A01
 ebene normalenvektor koordinatenform: Tebenen
 windschief geradengleichungen: Tgeraden
 wurzelfunktion umkehrfunktion: Tumkehrfunktionen 6-H01
