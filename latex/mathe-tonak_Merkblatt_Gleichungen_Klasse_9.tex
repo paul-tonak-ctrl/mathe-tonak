@@ -1,0 +1,252 @@
+% ============================================================
+% mathe-tonak  |  Merkblatt Gleichungen lösen, Klasse 9
+% Gehört zusammen mit dem Merkblatt Klasse 10: gleiche Farben, gleiche Fragen, gleiche Beispiele.
+% Nach einer Änderung setzen und als src/merkblatt/gleichungen-klasse-9.pdf ablegen.
+% ============================================================
+\documentclass[11pt,a4paper,fleqn]{article}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[top=20mm,bottom=15mm,left=20mm,right=20mm,headsep=5mm,footskip=8mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\tcbset{before upper=\raggedright\parindent0pt}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={Merkblatt Gleichungen lösen, Klasse 9},pdfauthor={mathe-tonak},pdflang={de}]{hyperref}
+
+% ---------- Farben: jedes Verfahren hat seine eigene Farbe ----------
+\definecolor{cUmst}{RGB}{30,100,190}   % Umstellen    – blau
+\definecolor{cAusk}{RGB}{20,125,65}    % Ausklammern  – grün
+\definecolor{cPQ}{RGB}{190,85,0}       % pq-Formel    – orange
+\definecolor{cSubs}{RGB}{130,50,170}   % Substitution – lila
+\definecolor{cNull}{RGB}{190,30,40}    % Nullprodukt  – rot
+\definecolor{cIndi}{RGB}{90,90,90}     % Indirekt     – grau
+
+% ---------- Hilfsbefehle ----------
+\newcommand{\anm}[1]{{\color{black!70}\small #1}}
+\newcommand{\wz}[1][]{\,\sqrt[#1]{\phantom{x}}}
+\newtcolorbox{verfahren}[2]{colback=#1!4,colframe=#1,fonttitle=\bfseries,title={#2},
+  boxrule=0.8pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
+\newtcolorbox{merke}[1]{colback=gray!7,colframe=black!65,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
+\newenvironment{rechnung}{\vspace{-2.5mm}\csname alignat*\endcsname{2}}{\csname endalignat*\endcsname\vspace{-5mm}}
+
+% ---------- Kopf- und Fußzeile ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Mathematik Klasse 9}
+\chead{Gleichungen lösen}
+\rhead{\textbf{mathe-tonak}: Merkblatt}
+\cfoot{\small Übungsblätter mit Lösung: \href{https://mathe-tonak.de/9/gleichungen-loesen/}{mathe-tonak.de/9/gleichungen-loesen}}
+\renewcommand{\headrulewidth}{0.6pt}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{3.5pt}
+\setlength{\mathindent}{2mm}
+\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
+
+\tikzset{
+  frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.4cm,
+                minimum height=1.95cm, align=left, font=\small, inner sep=5pt},
+  meth/.style={draw=#1, fill=#1!5, line width=1pt, rounded corners=1mm,
+               text width=7.45cm, minimum height=1.95cm, align=left, font=\small, inner sep=5pt},
+  schritt/.style={draw=black!70, fill=gray!7, line width=0.8pt, rounded corners=1mm,
+                  text width=16.1cm, align=left, inner sep=5pt},
+  pfeil/.style={-{Stealth[length=2.4mm]}, line width=0.9pt},
+  marke/.style={fill=#1, text=white, font=\scriptsize\bfseries, rounded corners=0.6mm, inner sep=2pt}
+}
+
+\begin{document}
+
+% =====================================================================
+%  SEITE 1: ABLAUFPLAN
+% =====================================================================
+{\LARGE\bfseries Gleichungen lösen: Welches Verfahren passt?}\par
+\vspace{1mm}
+{\small Gehe immer von oben nach unten vor. Beim ersten \textbf{Ja} hast du dein Verfahren.}\par
+\vspace{2mm}
+
+\begin{center}
+\begin{tikzpicture}
+\node[schritt] (s1) at (8.25,0) {\textbf{Schritt 1: Bringe alles auf eine Seite, sodass auf der anderen Seite \(0\) steht.}\\
+  Löse vorher Klammern auf und fasse zusammen.\\[1mm]
+  \small Beispiel: \(\;2x^2 = 32 \;\mid -32\) \quad wird zu \quad \(0 = 2x^2 - 32\).};
+\node[schritt, below=3.5mm of s1] (s2) {\textbf{Schritt 2: Stelle dir diese drei Fragen der Reihe nach.}};
+
+\node[frage, below=6mm of s2.south west, anchor=north west] (f1) {\textbf{Frage 1:} Kommt \(x\) nur in \textbf{einem} Summanden vor?\\[0.5mm]
+  \footnotesize z.\,B. \(0 = 2x - 10\) \;oder\; \(0 = 2x^2 - 32\)};
+\node[frage, below=10mm of f1] (f2) {\textbf{Frage 2:} Hat \textbf{jeder} Summand ein \(x\)?\\
+  Es gibt keine Zahl ohne \(x\).\\[0.5mm]
+  \footnotesize z.\,B. \(0 = x^2 - 9x\)};
+\node[frage, below=10mm of f2] (f3) {\textbf{Frage 3:} Ist der höchste Exponent eine \textbf{2}?\\[0.5mm]
+  \footnotesize z.\,B. \(0 = 2x^2 + 20x - 22\)};
+
+\node[meth=cUmst, right=9mm of f1] (m1) {\textbf{\color{cUmst}Umstellen}\\
+  Löse nach \(x\) auf. Bei \(x^2\) ziehst du am Ende die Wurzel.};
+\node[meth=cAusk, right=9mm of f2] (m2) {\textbf{\color{cAusk}Ausklammern}\\
+  Klammere \(x\) aus. Setze dann beide Faktoren einzeln \(= 0\).};
+\node[meth=cPQ, right=9mm of f3] (m3) {\textbf{\color{cPQ}pq-Formel}\\
+  Teile vorher durch die Zahl vor \(x^2\).};
+
+\draw[pfeil] (s2.south -| f1.north) -- (f1.north);
+\foreach \a/\b in {f1/f2, f2/f3}
+  \draw[pfeil, cNull] (\a.south) -- node[right, font=\small\bfseries] {nein} (\b.north);
+\foreach \a/\b in {f1/m1, f2/m2, f3/m3}
+  \draw[pfeil, cAusk] (\a.east) -- node[above, font=\small\bfseries] {ja} (\b.west);
+
+\node[schritt, below=5mm of f3.south west, anchor=north west] (s3) {\textbf{Schritt 3: Gib alle Lösungen an und mache die Probe.}\\
+  \small Setze jede Lösung in die Gleichung vom Anfang ein. Auf beiden Seiten muss dasselbe herauskommen.};
+\end{tikzpicture}
+\end{center}
+
+\vfill
+\begin{verfahren}{cPQ}{Die pq-Formel}
+\begin{minipage}[c]{0.47\textwidth}\raggedright
+Die Gleichung muss diese Form haben:
+\[ 0 = x^2 + p\,x + q \]
+Vor dem \(x^2\) steht keine andere Zahl als 1.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.49\textwidth}
+\[ \boxed{\; x_{1;2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q} \;} \]
+\end{minipage}
+
+\vspace{4mm}
+\textbf{Wie viele Lösungen gibt es?} Das siehst du an der Zahl unter der Wurzel.\\[1mm]
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+  \textbf{größer als 0} & zwei Lösungen & \(0 = x^2 - 2x - 3\): \; \(1 \pm \sqrt{4}\), also \(x_1 = 3\) und \(x_2 = -1\) \\
+  \textbf{gleich 0} & eine Lösung & \(0 = x^2 - 6x + 9\): \; \(3 \pm \sqrt{0}\), also \(x = 3\) \\
+  \textbf{kleiner als 0} & keine Lösung & \(0 = x^2 + 2x + 5\): \; \(-1 \pm \sqrt{-4}\), das geht nicht
+\end{tabular}
+\end{verfahren}
+
+\vfill
+\begin{merke}{Das kannst du schon}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l@{\quad}l@{}}
+  \textbf{Klammern auflösen} & \(3(x-2) = 3x - 6\) \quad und \quad \(-(x-4) = -x + 4\) \\
+  \textbf{Umformen} & Rechne auf beiden Seiten dasselbe und notiere es mit Strich: \(\mid +6\) \\
+  \textbf{Wurzel ziehen} & \(x^2 = 16\) hat zwei Lösungen, denn \(4^2 = 16\) und \((-4)^2 = 16\).
+\end{tabular}
+\end{merke}
+
+\newpage
+% =====================================================================
+%  SEITE 2: BEISPIELE
+% =====================================================================
+{\LARGE\bfseries Beispiele: Schritt für Schritt}\par\vspace{5mm}
+
+\begin{verfahren}{cUmst}{Frage 1: Umstellen}
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{a)} Exponent 1
+\begin{rechnung}
+  3(x-2) &= x + 4 \\
+  3x - 6 &= x + 4 &\;& \mid -x-4 \\
+  2x - 10 &= 0 && \mid +10 \\
+  2x &= 10 && \mid {:}\,2 \\
+  x &= 5
+\end{rechnung}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{b)} Exponent 2
+\begin{rechnung}
+  0 &= 2x^2 - 32 &\;& \mid +32 \\
+  32 &= 2x^2 && \mid {:}\,2 \\
+  16 &= x^2 && \mid \wz \\
+  x_1 &= 4 \\
+  x_2 &= -4
+\end{rechnung}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}
+\textbf{c)} keine Lösung
+\begin{rechnung}
+  0 &= x^2 + 9 &\;& \mid -9 \\
+  -9 &= x^2
+\end{rechnung}
+
+\vspace{2mm}
+\raggedright\anm{Ein Quadrat ist nie negativ. Deshalb gibt es keine Lösung.}
+\end{minipage}
+\end{verfahren}
+
+\vfill
+\begin{verfahren}{cAusk}{Frage 2: Ausklammern}
+\textbf{Regel:} Ein Produkt ist \(0\), wenn ein Faktor \(0\) ist.\\[1mm]
+\begin{minipage}[t]{0.45\textwidth}
+\textbf{a)}
+\begin{rechnung}
+  0 &= x^2 - 9x \\
+  0 &= x \cdot (x - 9)
+\end{rechnung}
+
+\vspace{1mm}
+\(x_1 = 0\) \quad und
+\begin{rechnung}
+  0 &= x - 9 &\quad& \mid +9 \\
+  x_2 &= 9
+\end{rechnung}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\textbf{b)} Steht eine Zahl vor \(x^2\), teile zuerst.
+\begin{rechnung}
+  3x^2 &= 12x &\quad& \mid -12x \\
+  3x^2 - 12x &= 0 && \mid {:}\,3 \\
+  x^2 - 4x &= 0 \\
+  x \cdot (x - 4) &= 0
+\end{rechnung}
+
+\vspace{1mm}
+\(x_1 = 0\) \quad und \quad \(x_2 = 4\)
+\end{minipage}
+\end{verfahren}
+
+\vfill
+\begin{verfahren}{cPQ}{Frage 3: pq-Formel}
+\begin{minipage}[t]{0.43\textwidth}
+\textbf{Teilen, dann \(p\) und \(q\) ablesen}
+\begin{rechnung}
+  0 &= -2x^2 + 20x + 22 &\;& \mid {:}\,(-2) \\
+  0 &= x^2 - 10x - 11
+\end{rechnung}
+
+\vspace{2mm}
+\(p = -10\), \quad \(q = -11\)\\[1mm]
+\anm{Das Vorzeichen gehört immer dazu.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.52\textwidth}
+\textbf{Einsetzen und ausrechnen}
+\vspace{-2mm}
+\begin{align*}
+  x_{1;2} &= -\frac{-10}{2} \pm \sqrt{\left(\frac{-10}{2}\right)^2 - (-11)} \\
+          &= 5 \pm \sqrt{25 + 11} \\
+          &= 5 \pm \sqrt{36} = 5 \pm 6 \\
+  x_1 &= 5 + 6 = 11 \\
+  x_2 &= 5 - 6 = -1
+\end{align*}
+\vspace{-6mm}
+\end{minipage}
+
+\vspace{1mm}
+\textbf{Probe mit \(x_2 = -1\):} \quad \((-1)^2 - 10\cdot(-1) - 11 = 1 + 10 - 11 = 0\) \;\checkmark
+\end{verfahren}
+
+\vfill
+\begin{merke}{Typische Fehler}
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
+  \item \textbf{Die zweite Lösung vergessen:} Aus \(x^2 = 16\) folgt \(x_1 = 4\) \textbf{und} \(x_2 = -4\).
+  \item \textbf{Durch \(x\) teilen:} \(x\) könnte \(0\) sein, und durch \(0\) darfst du nicht teilen. Die Lösung \(x = 0\) ginge verloren.
+  \item \textbf{Klammern vergessen:} \((-5)^2 = 25\), aber \(-5^2 = -25\). Setze negative Zahlen immer in Klammern ein.
+\end{itemize}
+\end{merke}
+
+\vfill
+\begin{tcolorbox}[colback=white,colframe=cUmst,boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm]
+\textbf{So geht es in Klasse 10 weiter:} Die drei Fragen bleiben gleich. Dazu kommen zwei neue Fragen und Gleichungen mit \(x^3\) und \(x^4\). Hebe dieses Merkblatt auf, du brauchst es dann wieder.
+\end{tcolorbox}
+\end{document}

@@ -485,7 +485,7 @@ addEventListener('DOMContentLoaded',kontoName);addEventListener('pageshow',konto
   </div>
 </div>
 <p class="note" id="dlNote"></p>
-<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span></p>
+<p class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9.4a2.9 2.9 0 1 1 4.5 2.4c-1 .7-1.6 1.2-1.6 2.4"/><circle cx="12" cy="17.2" r=".5"/></svg> Du kommst nicht weiter? Klicke auf die Aufgabe oder das Fragezeichen daneben.<span class="low"> Alle Hilfen findest du auch <a href="#hilfe">unter dem Blatt</a>.</span> <span id="mB"></span></p>
 <div class="pgwrap" id="pgwrap"><div class="pages" id="pages"></div></div>
 <section class="mk-l" id="mkBlatt" aria-label="Aufgaben markieren" hidden></section>
 </div>
@@ -3738,6 +3738,9 @@ const K=(t)=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){r
 const KM=s=>s.split(/\$([^$]+)\$/).map((p,i)=>i%2?K(p):esc(p)).join('');
 const NAMES=MT.NAMES, VERF=MT.VERF;
 const KURZ=!VERF.includes('N');               // Klasse 9: nur Umstellen, Ausklammern und pq-Formel (gleichungen-loesen/gen.js)
+/* Merkblätter zum Ausdrucken (src/merkblatt/, gesetzt aus latex/). Klasse 10 baut auf Klasse 9 auf und zeigt beide */
+const MBL=k=>`<a href="${BASE}merkblatt/gleichungen-klasse-${k}.pdf" target="_blank" rel="noopener">Merkblatt Klasse ${k} (PDF)</a>`,MB=KURZ?MBL(9):MBL(10)+' und '+MBL(9);
+$('mB').innerHTML='Zum Nachschlagen: '+MB+'.';
 const MERK='mathe-tonak-gl'+(KURZ?'-'+THEMA:'');   // Name der gespeicherten Einstellungen, je Thema ein eigener
 const LAB={mix:'Gemischt',N:'Nullprodukt',U:'Umstellen',A:'Ausklammern',P:'pq-Formel',S:'Substitution',I:'Indirekt'};
 const WEG=['Aus','Horner-Schema','Polynomdivision'];
@@ -4105,7 +4108,7 @@ function planZeig(){
   const ok=vq.r&&vq.r.ok;
   $('ve').innerHTML='<h2>Welches Verfahren passt?</h2><p>Bringe zuerst alles auf eine Seite, sodass auf der anderen Seite '+K('0')+' steht.'+(KURZ?'':' Ein Produkt '+K('=0')+' lässt du so stehen.')+' Stelle dann diese Fragen der Reihe nach. Beim ersten Ja hast du dein Verfahren.</p><ol class="ve-p">'+
     MTG.PLAN.map((p,i)=>`<li><button type="button" data-v="${i+1}"><span>${i+1}.</span><span>${KM(p.f)}</span><span>${K(p.b)}</span><b>${LAB[p.v]}</b></button></li>`).join('')+
-    (KURZ?'':`<li><button type="button" data-v="6"><span></span><span>Immer nein?</span><span>${K('0 = x^3 - 6x^2 + 11x - 6')}</span><b>Indirekt</b></button></li>`)+'</ol>'+
+    (KURZ?'':`<li><button type="button" data-v="6"><span></span><span>Immer nein?</span><span>${K('0 = x^3 - 6x^2 + 11x - 6')}</span><b>Indirekt</b></button></li>`)+'</ol><p>Zum Ausdrucken: '+MB+'.</p>'+
     '<h3>Probiere es aus</h3><p>Welches Verfahren passt zu dieser Gleichung? Du musst nicht rechnen.</p><div class="ei-f">'+K(vq.tex)+'</div><div class="seg">'+
     MTG.PLAN.map(p=>`<button type="button" data-q="${p.v}" aria-pressed="${vq.g===p.v}"${ok?' disabled':''}>${LAB[p.v]}</button>`).join('')+'</div><div class="ei-r" aria-live="polite">'+
     (!vq.r?'':ok?'<p class="ei-ok">Richtig!</p><div class="ei-x">'+absatz(vq.r.text)+'</div>':'<div class="ei-s">'+absatz(vq.r.text)+'</div>')+

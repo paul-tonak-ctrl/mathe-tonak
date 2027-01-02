@@ -71,6 +71,7 @@ fs.copyFileSync(path.join(src, 'shared', 'spiel.js'), path.join(docs, 'spiel.js'
 fs.copyFileSync(path.join(src, 'shared', 'meldung.php'), path.join(docs, 'meldung.php'));   // nimmt Fehlermeldungen an
 fs.copyFileSync(path.join(src, 'shared', 'htaccess'), path.join(docs, '.htaccess'));   // Einstellungen des Webservers
 fs.cpSync(path.join(src, 'app'), path.join(docs, 'app'), { recursive: true });   // Symbole, Vorschaubild und Manifest
+fs.cpSync(path.join(src, 'merkblatt'), path.join(docs, 'merkblatt'), { recursive: true });   // Merkblätter als PDF, gesetzt aus latex/
 fs.copyFileSync(path.join(src, 'shared', 'favicon.svg'), path.join(docs, 'favicon.svg'));   // Tab-Symbol (Entwurf J, Paul 14.12.2026)
 for (const t of THEMEN.alle()) {
   if (!t.fertig) continue;
