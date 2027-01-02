@@ -55,6 +55,7 @@ Vor der Arbeit an einem dieser Bereiche zuerst die Datei lesen. Neue Festlegunge
 | `src/themen/<slug>/app.html` | Themenseite: Einstellungen, Blattaufbau, Seitenaufteilung, Hilfe |
 | `src/themen/<slug>/gen.js` | Aufgabengeneratoren, Lösungswege, Blattnummer des Themas (läuft im Browser und in Node) |
 | `src/app/` | App-Symbole, Manifest und `vorschau.png` für geteilte Links. `kopf` in `build.js` setzt beides in jede Seite, geprüft von `test/shared/kopf.js` |
+| `src/merkblatt/` | Merkblätter als PDF, gesetzt aus `latex/`, verlinkt auf der Themenseite |
 | `src/shared/ui.css` | Gemeinsame Oberfläche (Farben, Hell/Dunkel, Knöpfe, Kopfzeile, Hilfe) |
 | `src/shared/sheet.css` | Gemeinsames Blattlayout (wird als `<style id="sheetcss">` eingesetzt): A4, Kopfzeile, Karofelder, Lösungen |
 | `src/shared/core.js` | Gemeinsame Helfer (`MTC`): Knopfgruppen, Hell/Dunkel, Blattnummer mit Themen-Kennung |

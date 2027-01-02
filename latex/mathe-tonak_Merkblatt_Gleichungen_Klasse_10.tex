@@ -1,0 +1,251 @@
+% ============================================================
+% mathe-tonak  |  Merkblatt Gleichungen lösen, Klasse 10
+% Gehört zusammen mit dem Merkblatt Klasse 9: gleiche Farben, gleiche Fragen, gleiche Beispiele.
+% Nach einer Änderung setzen und als src/merkblatt/gleichungen-klasse-10.pdf ablegen.
+% ============================================================
+\documentclass[11pt,a4paper,fleqn]{article}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[top=20mm,bottom=15mm,left=20mm,right=20mm,headsep=5mm,footskip=8mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\tcbset{before upper=\raggedright\parindent0pt}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,pdftitle={Merkblatt Gleichungen lösen, Klasse 10},pdfauthor={mathe-tonak},pdflang={de}]{hyperref}
+
+% ---------- Farben: jedes Verfahren hat seine eigene Farbe ----------
+\definecolor{cUmst}{RGB}{30,100,190}   % Umstellen    – blau
+\definecolor{cAusk}{RGB}{20,125,65}    % Ausklammern  – grün
+\definecolor{cPQ}{RGB}{190,85,0}       % pq-Formel    – orange
+\definecolor{cSubs}{RGB}{130,50,170}   % Substitution – lila
+\definecolor{cNull}{RGB}{190,30,40}    % Nullprodukt  – rot
+\definecolor{cIndi}{RGB}{90,90,90}     % Indirekt     – grau
+
+\definecolor{cPlan}{RGB}{15,42,120}    % Ablaufplan   – dunkelblau
+
+% ---------- Hilfsbefehle ----------
+\newcommand{\anm}[1]{{\color{black!70}\small #1}}
+\newcommand{\wz}[1][]{\,\sqrt[#1]{\phantom{x}}}
+\newtcolorbox{verfahren}[2]{colback=#1!4,colframe=#1,fonttitle=\bfseries,title={#2},
+  boxrule=0.8pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
+\newtcolorbox{merke}[1]{colback=gray!7,colframe=black!65,fonttitle=\bfseries,title={#1},
+  boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
+\newenvironment{rechnung}{\vspace{-2.5mm}\csname alignat*\endcsname{2}}{\csname endalignat*\endcsname\vspace{-5mm}}
+
+% Ein Produkt ist 0: links der Faktor x, rechts die Klammer, Lösungen direkt darunter
+\newcommand{\oder}[3]{\(\begin{aligned}[t] x &= 0 \\ x_1 &= 0 \end{aligned}\)\qquad\textbf{oder}\qquad
+  \(\begin{alignedat}[t]{2} #1 &= 0 &\quad& #2 \\ #3 \end{alignedat}\)}
+
+% ---------- Kopf- und Fußzeile ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Mathematik Klasse 10}
+\chead{Gleichungen lösen}
+\rhead{\textbf{mathe-tonak}: Merkblatt}
+\cfoot{\small Übungsblätter mit Lösung: \href{https://mathe-tonak.de/10/gleichungen/}{mathe-tonak.de/10/gleichungen}}
+\renewcommand{\headrulewidth}{0.6pt}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}
+\setlength{\jot}{3.5pt}
+\setlength{\mathindent}{2mm}
+\raggedright\hyphenpenalty=10000\exhyphenpenalty=10000
+
+\tikzset{
+  frage/.style={draw=black!70, fill=gray!7, rounded corners=1mm, text width=7.15cm,
+                minimum height=1.65cm, align=left, font=\small, inner sep=5pt},
+  meth/.style={draw=#1, fill=#1!5, line width=1pt, rounded corners=1mm,
+               text width=7.2cm, minimum height=1.65cm, align=left, font=\small, inner sep=5pt},
+  schritt/.style={draw=black!70, fill=gray!7, line width=0.8pt, rounded corners=1mm,
+                  text width=15.6cm, align=left, inner sep=5pt},
+  pfeil/.style={-{Stealth[length=2.4mm]}, line width=0.9pt},
+  marke/.style={fill=#1, text=white, font=\scriptsize\bfseries, rounded corners=0.6mm, inner sep=2pt}
+}
+
+\begin{document}
+
+% =====================================================================
+%  SEITE 1: ABLAUFPLAN
+% =====================================================================
+{\LARGE\bfseries Gleichungen lösen: Welches Verfahren passt?}\par
+\vspace{1mm}
+{\small Die drei Fragen aus Klasse 9 bleiben gleich, sie sind jetzt Frage 2, 3 und 4. \textbf{Neu} sind Frage 1 und Frage 5.}\par
+\vspace{4mm}
+
+\begin{tcolorbox}[colback=white,colframe=cPlan,fonttitle=\bfseries\large,title={Der Ablaufplan},boxrule=1.2pt,arc=1mm,
+  left=5mm,right=2mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt]
+{\small Gehe immer von oben nach unten vor. Beim ersten \textbf{Ja} hast du dein Verfahren.}\par\vspace{2.5mm}
+\begin{tikzpicture}
+\node[schritt] (s1) at (0,0) {\textbf{Schritt 1: Bringe alles auf eine Seite, sodass auf der anderen Seite \(0\) steht.}\\
+  Löse vorher Klammern auf und fasse zusammen. \textbf{Ausnahme:} Steht schon ein Produkt \(= 0\) da, lass es so stehen.};
+\node[schritt, below=3mm of s1] (s2) {\textbf{Schritt 2: Stelle dir diese fünf Fragen der Reihe nach.}};
+
+\node[frage, below=5.5mm of s2.south west, anchor=north west] (f1) {\textbf{Frage 1:} Steht da ein \textbf{Produkt} \(= 0\)?\\[0.5mm]
+  \footnotesize z.\,B. \(0 = (x-2)\cdot(x^2-10x-11)\)};
+\node[frage, below=8mm of f1] (f2) {\textbf{Frage 2:} Kommt \(x\) nur in \textbf{einem} Summanden vor?\\[0.5mm]
+  \footnotesize z.\,B. \(0 = 2x^2 - 32\) \;oder\; \(0 = x^3 + 27\)};
+\node[frage, below=8mm of f2] (f3) {\textbf{Frage 3:} Hat \textbf{jeder} Summand ein \(x\)?\\
+  Es gibt keine Zahl ohne \(x\).\\[0.5mm]
+  \footnotesize z.\,B. \(0 = x^3 - 9x\)};
+\node[frage, below=8mm of f3] (f4) {\textbf{Frage 4:} Ist der höchste Exponent eine \textbf{2}?\\[0.5mm]
+  \footnotesize z.\,B. \(0 = 2x^2 + 20x - 22\)};
+\node[frage, below=8mm of f4] (f5) {\textbf{Frage 5:} Gibt es \textbf{nur} \(x^4\), \(x^2\) und eine Zahl?\\[0.5mm]
+  \footnotesize z.\,B. \(0 = 2x^4 - 20x^2 + 18\)};
+
+\node[meth=cNull, right=9mm of f1] (m1) {\textbf{\color{cNull}Satz vom Nullprodukt}\\
+  Setze jeden Faktor einzeln \(= 0\). Löse jede kleine Gleichung wieder ab Frage 1.};
+\node[meth=cUmst, right=9mm of f2] (m2) {\textbf{\color{cUmst}Umstellen}\\
+  Löse nach \(x\) auf. Bei \(x^2\), \(x^3\) oder \(x^4\) ziehst du am Ende die passende Wurzel.};
+\node[meth=cAusk, right=9mm of f3] (m3) {\textbf{\color{cAusk}Ausklammern}\\
+  Klammere \(x\) mit dem kleinsten Exponenten aus. Dann passt Frage 1.};
+\node[meth=cPQ, right=9mm of f4] (m4) {\textbf{\color{cPQ}pq-Formel}\\
+  Teile vorher durch die Zahl vor \(x^2\).};
+\node[meth=cSubs, right=9mm of f5] (m5) {\textbf{\color{cSubs}Substitution}\\
+  Teile vorher durch die Zahl vor \(x^4\). Schreibe \(u\) statt \(x^2\), dann hilft die pq-Formel.};
+\foreach \m/\c in {m1/cNull, m5/cSubs} \node[marke=\c, anchor=north east] at ($(\m.north east)+(-1.2mm,-1.2mm)$) {neu};
+\foreach \m in {m2,m3,m4} \node[font=\scriptsize, text=black!70, anchor=north east] at ($(\m.north east)+(-1mm,-1mm)$) {aus Klasse 9};
+
+\node[meth=cIndi, below=8mm of f5.south west, anchor=north west, text width=15.6cm, minimum height=0cm] (m6) {\textbf{\color{cIndi}Immer nein?} Dann passt keines dieser Verfahren. Lies den Hinweis auf der Rückseite.};
+
+\draw[pfeil] (s2.south -| f1.north) -- (f1.north);
+\foreach \a/\b in {f1/f2, f2/f3, f3/f4, f4/f5}
+  \draw[pfeil, cNull] (\a.south) -- node[right, font=\small\bfseries] {nein} (\b.north);
+\draw[pfeil, cNull] (f5.south) -- node[right, font=\small\bfseries] {nein} (f5.south |- m6.north);
+\foreach \a/\b in {f1/m1, f2/m2, f3/m3, f4/m4, f5/m5}
+  \draw[pfeil, cAusk] (\a.east) -- node[above, font=\small\bfseries] {ja} (\b.west);
+
+\node[schritt, below=4mm of m6] (s3) {\textbf{Schritt 3: Gib alle Lösungen an und mache die Probe.}\\
+  \small Der höchste Exponent sagt dir, wie viele Lösungen es \textbf{höchstens} gibt: bei \(x^3\) drei, bei \(x^4\) vier.};
+\end{tikzpicture}
+\end{tcolorbox}
+
+\vfill
+
+
+\begin{merke}{Typische Fehler}
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
+  \item \textbf{Ein Produkt ausmultiplizieren}, obwohl \(0\) auf der anderen Seite steht. Setze gleich jeden Faktor \(= 0\).
+  \item \textbf{Bei \(u\) aufhören:} Gesucht ist \(x\). Ist \(u\) negativ, liefert dieses \(u\) keine Lösung.
+  \item \textbf{Durch \(x\) teilen:} \(x\) könnte \(0\) sein, und durch \(0\) darfst du nicht teilen. Die Lösung \(x = 0\) ginge verloren.
+\end{itemize}
+\end{merke}
+
+\newpage
+% =====================================================================
+%  SEITE 2: BEISPIELE
+% =====================================================================
+{\LARGE\bfseries Beispiele: So nutzt du, was du schon kannst}\par\vspace{5mm}
+
+\begin{verfahren}{cPQ}{Das brauchst du aus Klasse 9: die pq-Formel}
+\begin{minipage}[c]{0.44\textwidth}
+\(0 = x^2 + p\,x + q\)\\[1.5mm]
+\(\displaystyle x_{1;2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q}\)
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\textwidth}
+Beispiel: \(0 = x^2 - 10x - 11\), \; \(p = -10\), \; \(q = -11\)\\[1mm]
+\(x_{1;2} = 5 \pm \sqrt{25 + 11} = 5 \pm 6\)\\[1mm]
+\(x_1 = 5 + 6 = 11\) \quad und \quad \(x_2 = 5 - 6 = -1\)
+\end{minipage}
+\end{verfahren}
+
+\vfill
+\begin{verfahren}{cNull}{Frage 1: Satz vom Nullprodukt (neu)}
+\textbf{Regel:} Ein Produkt ist \(0\), wenn ein Faktor \(0\) ist. \hfill Beispiel: \(0 = (x-2)\cdot(x^2-10x-11)\)\\[1mm]
+\begin{minipage}[t]{0.38\textwidth}
+\textbf{Faktor 1:}
+\begin{rechnung}
+  0 &= x - 2 &\quad& \mid +2 \\
+  x_1 &= 2
+\end{rechnung}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.58\textwidth}
+\textbf{Faktor 2:} \(\;0 = x^2 - 10x - 11\)\\[1mm]
+Das ist die Gleichung von oben: \(x_2 = 11\) \;und\; \(x_3 = -1\)
+\end{minipage}
+\end{verfahren}
+
+\vfill
+\begin{tcbraster}[raster columns=2,raster equal height,raster column skip=4mm,raster before skip=0pt,raster after skip=0pt]
+\begin{verfahren}{cUmst}{Frage 2: Umstellen mit \(x^3\) und \(x^4\)}
+\begin{minipage}[t]{0.52\textwidth}
+\textbf{a)}
+\begin{rechnung}
+  0 &= x^3 + 27 && \mid -27 \\
+  -27 &= x^3 && \mid \wz[3] \\
+  x &= -3
+\end{rechnung}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{b)}
+\begin{rechnung}
+  0 &= x^4 - 16 && \mid +16 \\
+  16 &= x^4 && \mid \wz[4] \\
+  x_1 &= 2 \\
+  x_2 &= -2
+\end{rechnung}
+\end{minipage}
+
+\vspace{3mm}
+\raggedright\textbf{Ungerader} Exponent: genau eine Lösung.\\
+\textbf{Gerader} Exponent: zwei, eine oder keine Lösung, wie bei \(x^2\).
+\end{verfahren}
+\begin{verfahren}{cAusk}{Frage 3: Ausklammern mit \(x^3\)}
+\begin{rechnung}
+  0 &= 2x^3 - 18x &\quad& \mid {:}\,2 \\
+  0 &= x^3 - 9x \\
+  0 &= x \cdot (x^2 - 9)
+\end{rechnung}
+
+\vspace{1mm}
+\vspace{1mm}
+\oder{x^2 - 9}{\mid +9}{x^2 &= 9 && \mid \wz \\ x_2 &= 3 \\ x_3 &= -3}
+\end{verfahren}
+\end{tcbraster}
+
+\vfill
+\begin{verfahren}{cSubs}{Frage 5: Substitution (neu)}
+\begin{minipage}[t]{0.345\textwidth}
+\textbf{Teilen und ersetzen}\\
+\anm{\(u = x^2\) und \(u^2 = x^4\)}
+
+\vspace{1mm}
+\begin{rechnung}
+  0 &= 2x^4 - 20x^2 + 18 &\;& \mid {:}\,2 \\
+  0 &= x^4 - 10x^2 + 9 \\
+  0 &= u^2 - 10u + 9
+\end{rechnung}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.29\textwidth}
+\textbf{pq-Formel für \(u\)}\\
+\anm{\(p = -10\), \; \(q = 9\)}
+
+\vspace{-3mm}
+\begin{align*}
+  u_{1;2} &= 5 \pm \sqrt{25 - 9} \\
+          &= 5 \pm 4 \\
+  u_1 &= 9 \\
+  u_2 &= 1
+\end{align*}
+\vspace{-6mm}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}
+\textbf{Zurück zu \(x\)}\\
+\anm{Setze für \(u\) wieder \(x^2\) ein.}\\[1mm]
+\(x^2 = 9 \;\mid \wz\)\\
+\(x_1 = 3\), \; \(x_2 = -3\)\\[2.5mm]
+\(x^2 = 1 \;\mid \wz\)\\
+\(x_3 = 1\), \; \(x_4 = -1\)
+\end{minipage}
+\end{verfahren}
+
+\vfill
+\begin{verfahren}{cIndi}{Immer nein? Indirektes Verfahren}
+Bei Gleichungen wie \(0 = x^3 - 6x^2 + 11x - 6\) passt keine der fünf Fragen. Dafür gibt es ein indirektes Verfahren: Horner-Schema oder Polynomdivision. Du brauchst es nur, wenn ihr es im Unterricht hattet. Dazu gibt es \textbf{eigene Übungsblätter} auf mathe-tonak.de.
+\end{verfahren}
+\end{document}
