@@ -37,6 +37,10 @@
   boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
 \newenvironment{rechnung}{\vspace{-2.5mm}\csname alignat*\endcsname{2}}{\csname endalignat*\endcsname\vspace{-5mm}}
 
+% Ein Produkt ist 0: links der Faktor x, rechts die Klammer, Lösungen direkt darunter
+\newcommand{\oder}[3]{\(\begin{aligned}[t] x &= 0 \\ x_1 &= 0 \end{aligned}\)\qquad\textbf{oder}\qquad
+  \(\begin{alignedat}[t]{2} #1 &= 0 &\quad& #2 \\ #3 \end{alignedat}\)}
+
 % ---------- Kopf- und Fußzeile ----------
 \pagestyle{fancy}
 \fancyhf{}
@@ -68,7 +72,18 @@
 %  SEITE 1: ABLAUFPLAN
 % =====================================================================
 {\LARGE\bfseries Gleichungen lösen: Welches Verfahren passt?}\par
-\vspace{1mm}
+\vspace{4mm}
+\begin{merke}{Das kannst du schon}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l@{\quad}l@{}}
+  \textbf{Klammern auflösen} & \(3(x-2) = 3x - 6\) \quad und \quad \(-(x-4) = -x + 4\) \\
+  \textbf{Umformen} & Rechne auf beiden Seiten dasselbe und notiere es mit Strich: \(\mid +6\) \\
+  \textbf{Wurzel ziehen} & \(x^2 = 16\) hat zwei Lösungen, denn \(4^2 = 16\) und \((-4)^2 = 16\).
+\end{tabular}
+\end{merke}
+
+\vfill
+{\large\bfseries Der Ablaufplan}\par\vspace{0.5mm}
 {\small Gehe immer von oben nach unten vor. Beim ersten \textbf{Ja} hast du dein Verfahren.}\par
 \vspace{2mm}
 
@@ -106,34 +121,12 @@
 \end{center}
 
 \vfill
-\begin{verfahren}{cPQ}{Die pq-Formel}
-\begin{minipage}[c]{0.47\textwidth}\raggedright
-Die Gleichung muss diese Form haben:
-\[ 0 = x^2 + p\,x + q \]
-Vor dem \(x^2\) steht keine andere Zahl als 1.
-\end{minipage}\hfill
-\begin{minipage}[c]{0.49\textwidth}
-\[ \boxed{\; x_{1;2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q} \;} \]
-\end{minipage}
-
-\vspace{4mm}
-\textbf{Wie viele Lösungen gibt es?} Das siehst du an der Zahl unter der Wurzel.\\[1mm]
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
-  \textbf{größer als 0} & zwei Lösungen & \(0 = x^2 - 2x - 3\): \; \(1 \pm \sqrt{4}\), also \(x_1 = 3\) und \(x_2 = -1\) \\
-  \textbf{gleich 0} & eine Lösung & \(0 = x^2 - 6x + 9\): \; \(3 \pm \sqrt{0}\), also \(x = 3\) \\
-  \textbf{kleiner als 0} & keine Lösung & \(0 = x^2 + 2x + 5\): \; \(-1 \pm \sqrt{-4}\), das geht nicht
-\end{tabular}
-\end{verfahren}
-
-\vfill
-\begin{merke}{Das kannst du schon}
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{@{}l@{\quad}l@{}}
-  \textbf{Klammern auflösen} & \(3(x-2) = 3x - 6\) \quad und \quad \(-(x-4) = -x + 4\) \\
-  \textbf{Umformen} & Rechne auf beiden Seiten dasselbe und notiere es mit Strich: \(\mid +6\) \\
-  \textbf{Wurzel ziehen} & \(x^2 = 16\) hat zwei Lösungen, denn \(4^2 = 16\) und \((-4)^2 = 16\).
-\end{tabular}
+\begin{merke}{Typische Fehler}
+\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
+  \item \textbf{Die zweite Lösung vergessen:} Aus \(x^2 = 16\) folgt \(x_1 = 4\) \textbf{und} \(x_2 = -4\).
+  \item \textbf{Durch \(x\) teilen:} \(x\) könnte \(0\) sein, und durch \(0\) darfst du nicht teilen. Die Lösung \(x = 0\) ginge verloren.
+  \item \textbf{Klammern vergessen:} \((-5)^2 = 25\), aber \(-5^2 = -25\). Setze negative Zahlen immer in Klammern ein.
+\end{itemize}
 \end{merke}
 
 \newpage
@@ -177,7 +170,7 @@ Vor dem \(x^2\) steht keine andere Zahl als 1.
 
 \vfill
 \begin{verfahren}{cAusk}{Frage 2: Ausklammern}
-\textbf{Regel:} Ein Produkt ist \(0\), wenn ein Faktor \(0\) ist.\\[1mm]
+\textbf{Regel:} Ein Produkt ist \(0\), wenn der erste \textbf{oder} der zweite Faktor \(0\) ist.\\[1.5mm]
 \begin{minipage}[t]{0.45\textwidth}
 \textbf{a)}
 \begin{rechnung}
@@ -185,12 +178,8 @@ Vor dem \(x^2\) steht keine andere Zahl als 1.
   0 &= x \cdot (x - 9)
 \end{rechnung}
 
-\vspace{1mm}
-\(x_1 = 0\) \quad und
-\begin{rechnung}
-  0 &= x - 9 &\quad& \mid +9 \\
-  x_2 &= 9
-\end{rechnung}
+\vspace{2mm}
+\oder{x - 9}{\mid +9}{x_2 &= 9}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\textwidth}
 \textbf{b)} Steht eine Zahl vor \(x^2\), teile zuerst.
@@ -202,12 +191,23 @@ Vor dem \(x^2\) steht keine andere Zahl als 1.
 \end{rechnung}
 
 \vspace{1mm}
-\(x_1 = 0\) \quad und \quad \(x_2 = 4\)
+\vspace{1mm}
+\oder{x - 4}{\mid +4}{x_2 &= 4}
 \end{minipage}
 \end{verfahren}
 
 \vfill
 \begin{verfahren}{cPQ}{Frage 3: pq-Formel}
+\begin{minipage}[c]{0.43\textwidth}\raggedright
+Bringe die Gleichung in die Form\\[1mm]
+\(0 = x^2 + p\,x + q\).\\[1mm]
+Vor \(x^2\) steht dann keine Zahl mehr.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\textwidth}
+\(\boxed{\; x_{1;2} = -\frac{p}{2} \pm \sqrt{\left(\frac{p}{2}\right)^2 - q} \;}\)
+\end{minipage}
+
+\vspace{4mm}
 \begin{minipage}[t]{0.43\textwidth}
 \textbf{Teilen, dann \(p\) und \(q\) ablesen}
 \begin{rechnung}
@@ -232,18 +232,19 @@ Vor dem \(x^2\) steht keine andere Zahl als 1.
 \vspace{-6mm}
 \end{minipage}
 
-\vspace{1mm}
-\textbf{Probe mit \(x_2 = -1\):} \quad \((-1)^2 - 10\cdot(-1) - 11 = 1 + 10 - 11 = 0\) \;\checkmark
+
+\vspace{2mm}
+\textbf{Wie viele Lösungen gibt es?} Das siehst du an der Zahl unter der Wurzel.\\[1mm]
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l@{\quad}l@{\quad}l@{}}
+  \textbf{größer als 0} & zwei Lösungen & \(0 = x^2 - 2x - 3\): \; \(1 \pm \sqrt{4}\), also \(x_1 = 3\) und \(x_2 = -1\) \\
+  \textbf{gleich 0} & eine Lösung & \(0 = x^2 - 6x + 9\): \; \(3 \pm \sqrt{0}\), also \(x = 3\) \\
+  \textbf{kleiner als 0} & keine Lösung & \(0 = x^2 + 2x + 5\): \; \(-1 \pm \sqrt{-4}\), das geht nicht
+\end{tabular}
 \end{verfahren}
 
 \vfill
-\begin{merke}{Typische Fehler}
-\begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
-  \item \textbf{Die zweite Lösung vergessen:} Aus \(x^2 = 16\) folgt \(x_1 = 4\) \textbf{und} \(x_2 = -4\).
-  \item \textbf{Durch \(x\) teilen:} \(x\) könnte \(0\) sein, und durch \(0\) darfst du nicht teilen. Die Lösung \(x = 0\) ginge verloren.
-  \item \textbf{Klammern vergessen:} \((-5)^2 = 25\), aber \(-5^2 = -25\). Setze negative Zahlen immer in Klammern ein.
-\end{itemize}
-\end{merke}
+
 
 \vfill
 \begin{tcolorbox}[colback=white,colframe=cUmst,boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm]

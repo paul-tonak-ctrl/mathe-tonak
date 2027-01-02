@@ -12,7 +12,8 @@ Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter
 
 ## Merkblätter (Paul, 02.01.2027)
 
-- Je Klasse ein eigenes Blatt mit zwei Seiten (vorne Ablaufplan, hinten Beispiele), und die Blätter bauen aufeinander auf: gleiche Farben, gleiche Fragen, gleiche Beispiele. Klasse 10 zeigt, was aus Klasse 9 bekannt und was neu ist.
+- Je Klasse ein eigenes Blatt mit zwei Seiten (vorne Ablaufplan, hinten Rechnen mit Beispielen; die pq-Formel steht bei ihrem Beispiel, nicht hinter dem Ablaufplan), und die Blätter bauen aufeinander auf: gleiche Farben, gleiche Fragen, gleiche Beispiele. Klasse 10 zeigt, was aus Klasse 9 bekannt und was neu ist.
 - Die Beispiele heißen nach der Frage im Ablaufplan („Frage 2: Ausklammern“). Die Nummern unterscheiden sich je Klasse, wie auf der Themenseite.
+- Nach dem Ausklammern stehen beide Faktoren nebeneinander: „x = 0 **oder** x − 9 = 0“, die Lösungen direkt darunter (`\oder`). Keine Probe bei der pq-Formel (Paul, 02.01.2027).
 - Ändern: `.tex` zweimal mit `pdflatex` setzen, das PDF nach `src/merkblatt/gleichungen-klasse-9.pdf` bzw. `-10.pdf` kopieren, `node build.js`.
 - `mathe-tonak_Merkblatt_Gleichungen_loesen.tex` ist Pauls ältere, vierseitige Fassung und steht nicht auf der Website.

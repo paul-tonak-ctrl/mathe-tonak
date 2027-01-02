@@ -37,6 +37,10 @@
   boxrule=0.6pt,arc=1mm,left=3mm,right=3mm,top=2.5mm,bottom=2.5mm,before skip=0pt,after skip=0pt}
 \newenvironment{rechnung}{\vspace{-2.5mm}\csname alignat*\endcsname{2}}{\csname endalignat*\endcsname\vspace{-5mm}}
 
+% Ein Produkt ist 0: links der Faktor x, rechts die Klammer, Lösungen direkt darunter
+\newcommand{\oder}[3]{\(\begin{aligned}[t] x &= 0 \\ x_1 &= 0 \end{aligned}\)\qquad\textbf{oder}\qquad
+  \(\begin{alignedat}[t]{2} #1 &= 0 &\quad& #2 \\ #3 \end{alignedat}\)}
+
 % ---------- Kopf- und Fußzeile ----------
 \pagestyle{fancy}
 \fancyhf{}
@@ -213,13 +217,8 @@ Das ist die Gleichung von oben: \(x_2 = 11\) \;und\; \(x_3 = -1\)
 \end{rechnung}
 
 \vspace{1mm}
-\(x_1 = 0\) \quad und dann Umstellen:
-\begin{rechnung}
-  0 &= x^2 - 9 &\quad& \mid +9 \\
-  9 &= x^2 && \mid \wz \\
-  x_2 &= 3 \\
-  x_3 &= -3
-\end{rechnung}
+\vspace{1mm}
+\oder{x^2 - 9}{\mid +9}{x^2 &= 9 && \mid \wz \\ x_2 &= 3 \\ x_3 &= -3}
 \end{verfahren}
 \end{tcbraster}
 
