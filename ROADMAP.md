@@ -51,7 +51,7 @@ Die Arbeiten aus diesem Chat sind in `origin/main` bis einschließlich `f218073`
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (01.01.2027)
   - [ ] Strengere Rundungsregel `etwa` aus dem Zweig der Hypothesentests für B04, C02 bis C04 und E05 übernehmen, sobald sie in `main` liegt
   - [ ] Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
-- [ ] **Hypothesentests** (Klasse 11/12, Kennung 18): ganzer Kern mit 22 Aufgabentypen gebaut (02.01.2027), dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich. Paul sieht es noch an, danach veröffentlichen.
+- [x] **Hypothesentests** (Klasse 11/12, Kennung 18): online seit 02.01.2027, ganzer Kern mit 22 Aufgabentypen gebaut (02.01.2027), dazu Verstehen, Testen, Meine Übersicht, Suche, Erkennung und Prüfbereich.
   - [x] Sachtexte im Web verglichen, nichts Ähnliches gefunden (01.01.2027)
   - [ ] Neun Zusatzaufgaben des Katalogs, erst wenn die Testklasse sie braucht
 - [x] Grundfertigkeiten nachschlagen: gilt ab jetzt für alle Themen der Klassen 10 bis 12, bei den Exponentialfunktionen eingebaut (23.12.2026)

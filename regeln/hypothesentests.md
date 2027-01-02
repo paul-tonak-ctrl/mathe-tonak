@@ -1,6 +1,6 @@
 # Hypothesentests, Klasse 11/12 (#18)
 
-Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und geprüft am 02.01.2027, noch nicht online, Paul prüft noch.
+Teil der Projektanleitung `AGENTS.md`, die allgemeinen Regeln dort gelten weiter. Gebaut und geprüft am 02.01.2027, online seit 02.01.2027.
 
 - Kennungen und Stufen wie im Katalog (`material/recherchen/hypothesentests/`), gebaut ist der von Paul am 01.01.2027 bestätigte Kern mit 22 Typen. Noch nicht gebaut sind die Zusatztypen A04, A05, B05, C06, D04, D06, E02, E05 und F04.
 - **Neue Typen immer hinten an `types` anhängen**, ihre Stelle steckt in der Blattnummer.
