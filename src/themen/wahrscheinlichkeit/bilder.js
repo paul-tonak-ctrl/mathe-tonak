@@ -20,7 +20,7 @@ function tafel(g){
 }
 function verteilung(g){
   const A=170,B=g.x.length>5?90:100,br=g.p.some(Array.isArray),H=br?100:70,w=A+B*g.x.length,h=70+H;let o=strich(0,70,w,70,4)+strich(A,0,A,h,4);
-  o+=wort(A/2,35,'x',INK,' font-style="italic"')+wort(A/2,70+H/2,'P(X = x)');
+  o+=wort(A/2,35,g.k||'x',INK,' font-style="italic"')+wort(A/2,70+H/2,g.name||'P(X = x)');
   g.x.forEach((v,i)=>{const m=A+B*i+B/2;if(i)o+=strich(A+B*i,0,A+B*i,h,2);o+=wort(m,35,v)+wort(m,70+H/2,g.p[i])});
   return svg(w,h,'Tabelle der Wahrscheinlichkeitsverteilung',o);
 }

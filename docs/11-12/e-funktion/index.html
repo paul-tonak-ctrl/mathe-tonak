@@ -269,7 +269,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .ei-w[hidden]{display:none}
 .ei-g{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:20px;white-space:nowrap}.ei-g[hidden]{display:none}.ei-g span:empty{display:none}.ei-g .seg{min-width:0}.ei-g .seg button{white-space:normal;text-align:left}
 .ei-g input{width:92px}.ei-g input.lang{width:min(300px,62vw)}.ei-e:empty{display:none}.ei-e+.ei-a{margin-top:14px}
-.ei-t p{margin:6px 0}.ei-t .ff{font-size:24px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.ei-f:empty{display:none}.ei-f .fig,.te-f .fig{max-width:420px;font-size:16px}
+.ei-t p{margin:6px 0}.ei-t .ff{font-size:24px;overflow-x:auto;overflow-y:hidden;padding:2px 0}.ei-f:empty{display:none}:is(.ei-f,.te-f,.ve .ei-t) .fig{max-width:420px;font-size:16px}
 .ei-w{font-size:20px;min-width:46px}
 .ei-a{margin:0 0 6px;color:var(--mut);font-size:15px}
 .ei-h{color:var(--mut);font-size:15px;margin:10px 0 0}
@@ -313,7 +313,7 @@ td.hi{background:#ffe3d3;box-shadow:inset 0 0 0 2px #c8430a}
 .fz{display:block}.ei-g.zl{flex-basis:100%}.ff{display:block;font-size:24px;line-height:1.5;overflow-x:auto;overflow-y:hidden}
 .ve-p.q button{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.ve-p.q b{font-weight:500}.ve-q{margin:10px 0 14px}
 @media(max-width:600px){.ve-p.q button{grid-template-columns:minmax(0,1fr)}.ve-p.q button>:nth-child(n){grid-column:1}.ff{font-size:20px}}
-.ei-f .fig .pg,.te-f .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}.ei-f .fig svg,.te-f .fig svg{display:block;width:100%!important;height:auto!important}.ei-f .fig table.wt,.te-f .fig table.wt{width:100%!important}
+:is(.ei-f,.te-f,.ve .ei-t) .fig .pg{width:auto;height:auto;background:#fff;overflow:visible;padding:8px;border-radius:8px}:is(.ei-f,.te-f,.ve .ei-t) .fig svg{display:block;width:100%!important;height:auto!important}:is(.ei-f,.te-f,.ve .ei-t) .fig table.wt{width:100%!important}
 .ei-f:has(.fig){overflow:visible;margin-top:14px}.ve #vS{margin-top:14px}
 /* Lösungsweg mit einem Satz zu jedem Schritt */
 .ei .sol .ls+.ls{margin-top:.75em}.ei .sol .ls p{margin:0 0 .15em;color:#4a5363;font-size:.94em;line-height:1.4}
@@ -649,7 +649,7 @@ var MT_THEMEN = {
       { titel: 'Stochastik', text: 'Wahrscheinlichkeiten, Verteilungen und Tests', themen: [
         { id: 15, slug: 'wahrscheinlichkeit', titel: 'Wahrscheinlichkeiten', text: 'Ereignisse, Baumdiagramme, Vierfeldertafel, Zufallsgrößen, Erwartungswert und faire Spiele', fertig: true, version: 1, eingefroren: false },
         { id: 16, slug: 'bedingt', titel: 'Bedingte Wahrscheinlichkeit', text: 'Vierfeldertafel, umgekehrte Baumdiagramme, Tests und Fehlalarme, Unabhängigkeit', fertig: true, version: 1, eingefroren: false },
-        { slug: 'binomial',     titel: 'Binomialverteilung',    text: 'Bernoulli-Ketten, Erwartungswert, Sigma-Regeln', fertig: false },
+        { id: 17, slug: 'binomial', titel: 'Binomialverteilung', text: 'Bernoulli-Formel, Erwartungswert und Sigma-Regeln, n und p berechnen', fertig: true, version: 1, eingefroren: false },
         { slug: 'tests',        titel: 'Hypothesentests',       text: 'Ein- und zweiseitige Tests, Fehler 1. und 2. Art', fertig: false }
       ] }
     ] }
@@ -4137,7 +4137,7 @@ function auftrag(g){
    Danach richtet MTC.solHTML = unter = und | unter | aus. */
 const solHTML=lines=>{let links='';return MTC.solHTML(lines.map(l=>{
   const m=l.match(/^\$([^={]+(?:\{[^={]*\}[^={]*)*)=/);if(m)links=m[1];
-  return l.startsWith('$=')?'$\\phantom{'+links+'}'+l.slice(1):l}),s=>'<span>'+text(s)+'</span>',K)};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
+  return /^\$(=|\\approx)/.test(l)?'$\\phantom{'+links+'}'+l.slice(1):l}),s=>'<span>'+text(s)+'</span>',K)};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /* e-Funktion · Bilder zur Lösung (t.graph, gezeichnet von shared/graph.js) und allgemeine Skizzen je Aufgabentyp (ALLG, ohne Zahlen der Aufgabe) */
 var MTB=(()=>{
 const {GRUEN,ROT,svg,blatt}=typeof MTGR!=='undefined'?MTGR:require('../../shared/graph.js');
@@ -4804,7 +4804,7 @@ if(heute){
   else{
     const vorher=st.d;st.d=x.d;                                            // die eigene Einstellung bleibt, wie sie war
     const A=UE.aufgabe(x.typ,x.z,true),loesung=A.loesung();st.d=vorher;
-    const mittel=MT.mitTr?MT.mitTr(x.typ,x.d)?'Taschenrechner (auf DEG stellen)':'ohne Taschenrechner':THEMA===5?'Taschenrechner (auf RAD stellen)':(st.tr?'mit':'ohne')+' Taschenrechner';
+    const mittel=MT.mitTr?MT.mitTr(x.typ,x.d)?'Taschenrechner'+(THEMA===4?' (auf DEG stellen)':''):'ohne Taschenrechner':THEMA===5?'Taschenrechner (auf RAD stellen)':(st.tr?'mit':'ohne')+' Taschenrechner';
     const m=document.createElement('main'),letzte=nr===P.length-1;m.className='ei he';
     // Beim Schreiben ohne Namen des Aufgabentyps: „pq-Formel“ wäre schon ein Tipp
     m.innerHTML=`<div class="ei-k he-k"><b>${schreibt?'Probeklassenarbeit':(probe?'Lösung ':'Aufgabe ')+(nr+1)+' von '+P.length}</b>${schreibt?'<span id="heZ"></span>':''}<a class="btn o" href="${raus}">Beenden</a></div><progress max="${P.length}" value="${nr}" aria-hidden="true"></progress><h2 tabindex="-1">${schreibt?`Aufgabe ${nr+1} von ${P.length}`:KM(b.name)}</h2><p class="ei-a">${schreibt?'':esc(MTC.thema(THEMA).titel)+' · '}${DIFF[x.d]} · ${mittel}</p>`+

@@ -196,7 +196,10 @@ münzwurf|Twahrscheinlichkeit Tzufall Tbaumdiagramme
 urne|Tbaumdiagramme
 lotto|Tkombinatorik
 baumdiagramm|Tbaumdiagramme
-bernoulli|Tbinomial
+bernoulli|T17
+binomialverteilung|T17
+histogramm|17-D01 17-D02
+standardabweichung|17-E02 Tstreumasse
 durchschnitt|Tstatistik
 mittelwert|Tstatistik
 median|Tstatistik
@@ -220,7 +223,7 @@ vektoren|Tvektoren
 ebene|Tebenen
 skalarprodukt|Tabstaende Tvektoren
 hypothesentest|Ttests
-sigma|Tbinomial
+sigma|17-E04 17-E05
 geschwindigkeit|Tzusammengesetzte-groessen
 dichte|Tzusammengesetzte-groessen
 maßstab|Taehnlichkeit
