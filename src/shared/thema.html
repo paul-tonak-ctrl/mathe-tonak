@@ -166,7 +166,7 @@ function auftrag(g){
    Danach richtet MTC.solHTML = unter = und | unter | aus. */
 const solHTML=lines=>{let links='';return MTC.solHTML(lines.map(l=>{
   const m=l.match(/^\$([^={]+(?:\{[^={]*\}[^={]*)*)=/);if(m)links=m[1];
-  return l.startsWith('$=')?'$\\phantom{'+links+'}'+l.slice(1):l}),s=>'<span>'+text(s)+'</span>',K)};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
+  return /^\$(=|\\approx)/.test(l)?'$\\phantom{'+links+'}'+l.slice(1):l}),s=>'<span>'+text(s)+'</span>',K)};   // span: sonst fällt das Leerzeichen zwischen zwei Formeln weg
 /*@include themen/%SLUG%/bilder.js*/
 /*@include themen/%SLUG%/seite.js*/
 // Blatt aufteilen
