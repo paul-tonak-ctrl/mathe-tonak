@@ -9,6 +9,7 @@
             funktion(vor, x => Wert, 'x^3/3-2x', Name, art) beliebiger Funktionsterm mit einer richtigen Schreibweise für den Test · art: 'stamm' eine Konstante mehr ist egal, 'alle' + C muss dastehen
             exakt(vor, Wert, nach, Name, 'e^2-1') Zahl, die auch e, π, ln oder √ enthalten darf
             menge(vor, '{1;2}', Name) Menge, Reihenfolge egal, auch mit Paaren (1|2) und leer · chance(vor, Wert, nach, Name) Wahrscheinlichkeit, auch mit %
+            etwa(vor, Wert, nach, Name, Stellen) gerundeter Wert auf Stellen (sonst 4) nach dem Komma, auch mit %: Die letzte Stelle darf fehlen oder ein wenig abweichen
    Ein Feld mit zu: true steht hinter dem davor. Der richtige Wert steht nur in soll, er kommt nie auf die Seite.
    test/shared/antworten.js prüft bei jedem Thema: jeder Kerntyp hat einen Eintrag, die richtige Antwort zählt, falsche zählen nicht, und die Werte stehen im Rechenweg. */
 var MTAW = (function () {
@@ -37,6 +38,7 @@ function liesMenge(x) {
 var menge = function (vor, text, name) { var f = zahl(vor, liesMenge(text).m.join(), '', name); f.lies = liesMenge; f.text = text; f.lang = true; f.unlesbar = 'Das kann ich nicht lesen. Trenne die Ergebnisse mit einem Strichpunkt, zum Beispiel {1; 2; 3}.'; return f; };
 var liesChance = function (x) { var m = /^(.*)%\s*$/.exec(x), a = I.lies(m ? m[1] : x); return a && m ? { v: a.v / 100, einfach: a.einfach, stellen: (a.stellen || 0) + 2 } : a; };
 var chance = function (vor, soll, nach, name) { var f = zahl(vor, soll, nach, name); f.lies = liesChance; return f; };
+var etwa = function (vor, soll, nach, name, stellen) { var f = chance(vor, Math.round(soll * 1e4) / 1e4, nach, name); f.etwa = stellen || 4; return f; };
 /* gleiche Funktion? Verglichen wird an fünf Stellen; bei Stammfunktionen darf eine Konstante dazukommen */
 var STELLEN = [0.37, 0.9, 1.6, 2.3, 3.1];
 function gleicheF(f, x) {
@@ -55,6 +57,7 @@ function gleich(f, x, tr) {
   if (f.art === 'term') { var t = I.liesTerm(x); return t && [2, 1, 0].every(function (e, i) { return Math.abs(t.k[i] - (f.soll[e] || 0)) < 1e-7; }) ? 'ok' : null; }
   var a = (f.lies || I.lies)(x); if (!a) return null;
   if (a.v === f.soll || Math.abs(a.v - f.soll) < 1e-9 * Math.max(1, Math.abs(f.soll))) return a.einfach || a.wurzel ? 'ok' : 'roh';
+  if (f.etwa) { var z = Math.pow(10, 1 - f.etwa), ab = Math.abs(a.v - f.soll); return ab < 0.6 * z && a.stellen >= f.etwa - 1 ? 'ok' : ab < 5.1 * z && a.stellen === f.etwa - 2 ? 'kurz' : null; }
   var glatt = Math.abs(f.soll * 1e4 - Math.round(f.soll * 1e4)) < 1e-6;            // nur was nicht glatt ist, darf gerundet sein
   return !glatt && a.stellen >= 2 && Math.abs(a.v - f.soll) < 0.0050001 ? tr ? 'ok' : 'genau' : null;
 }
@@ -89,7 +92,7 @@ function neu(M, TYP) {
       var nein = a.felder.filter(function (f, i) { return !E[i]; });
       if (nein.length) return falsch(nein.length < a.felder.length ? 'Ein Teil stimmt schon. Prüfe noch: ' + nein.map(function (f) { return f.name; }).join(', ') + '.' : '');
     }
-    return E.includes('genau') ? { hinweis: 'Dein Ergebnis ist gerundet. Gib es genau an, zum Beispiel als Bruch.' } : E.includes('c') ? { hinweis: 'Der Term stimmt. Hier sind aber alle Stammfunktionen gesucht. Was fehlt noch?' } : E.includes('roh') ? { hinweis: 'Das stimmt. Rechne es noch ganz aus.' } : { ok: true, text: '' };
+    return E.includes('genau') ? { hinweis: 'Dein Ergebnis ist gerundet. Gib es genau an, zum Beispiel als Bruch.' } : E.includes('kurz') ? { hinweis: 'Das ist zu stark gerundet. Gib mehr Stellen nach dem Komma an.' } : E.includes('c') ? { hinweis: 'Der Term stimmt. Hier sind aber alle Stammfunktionen gesucht. Was fehlt noch?' } : E.includes('roh') ? { hinweis: 'Das stimmt. Rechne es noch ganz aus.' } : { ok: true, text: '' };
   }
   function eine(id, d, rnd) {
     var D = TYP[id], t, k = 0;
@@ -112,6 +115,6 @@ function neu(M, TYP) {
     return M.types.filter(function (t) { return (t.kern || !K) && !t.aus && kann(t.id) && (!block || t.block === block) && (d === 2 || !t.nurExperte); }); }
   return { TYP: TYP, kann: kann, aufgabe: aufgabe, pruefe: pruefe, eine: eine, test: test, typen: typen };
 }
-return { neu: neu, zahl: zahl, punkt: punkt, wahl: wahl, term: term, grenze: grenze, funktion: funktion, exakt: exakt, menge: menge, chance: chance, zu: zu };
+return { neu: neu, zahl: zahl, punkt: punkt, wahl: wahl, term: term, grenze: grenze, funktion: funktion, exakt: exakt, menge: menge, chance: chance, etwa: etwa, zu: zu };
 })();
 if (typeof module !== 'undefined') module.exports = MTAW;

@@ -12,6 +12,6 @@ module.exports=[
   ["11-12","Untersuche, ob die Merkmale „Raucher“ und „männlich“ stochastisch unabhängig sind.","16-E01"],
   ["11-12","Die Ereignisse A und B sind unabhängig mit P(A) = 0,3 und P(B) = 0,6. Berechne P(A ∩ B).","16-E02"],
   ["11-12","Berechne die totale Wahrscheinlichkeit P(B) mit dem Baumdiagramm.","16-B04"],
-  ["11-12","Berechne die Standardabweichung der binomialverteilten Zufallsgröße X.",""],
+  ["11-12","Berechne die Standardabweichung der binomialverteilten Zufallsgröße X.","17-E02"],
   [10,"Berechne die bedingte Wahrscheinlichkeit P_A(B).",""]
 ];

@@ -1,0 +1,42 @@
+/* Hypothesentests · was im Test eingetippt wird. Aufbau: shared/antworten.js. Die richtigen Werte stehen in t.e, gerundete Wahrscheinlichkeiten mit vier Stellen. */
+var ANTWORTEN=(function(){
+'use strict';
+const A=typeof MTAW!=='undefined'?MTAW:require('../../shared/antworten.js'),{zahl,wahl,chance,etwa,zu}=A;
+const ja=(vor,e)=>wahl(vor,['Ja','Nein'],e?'Ja':'Nein','Ja oder Nein: '+vor.trim().replace(/[?:]$/,'')), P=(vor,p,name)=>etwa(vor,p,'',name||'die Wahrscheinlichkeit'), Z=(vor,n,name)=>zahl(vor,n,'',name);
+const ohne=(...weg)=>t=>weg.reduce((q,[a,b])=>q.replace(a,b||''),t.q);
+/* Antworten zum Anklicken stehen als Klartext da */
+const klar=s=>s.replace(/\$([^$]*)\$/g,(_,m)=>m.replace(/\{,\}/g,',').replace(/\\,\\%/g,' %').replace(/H_0/g,'H₀').replace(/H_1/g,'H₁')), satz=(vor,t,w,name)=>wahl(vor,t.e.opt.map(klar),klar(w),name||'der Satz');
+const von=(was,[a,b])=>[Z(was+' von ',a,was+', erste Zahl'),zu(Z(' bis ',b,was+', letzte Zahl'))], R='Ablehnungsbereich',N='Annahmebereich', AB='H₀ wird abgelehnt',NICHT='H₀ wird nicht abgelehnt', urteil=e=>wahl('Entscheidung: ',[AB,NICHT],e?AB:NICHT,'die Entscheidung');
+const F1='Fehler 1. Art: ',F2='Fehler 2. Art: ', H=(t,vor='')=>satz(vor,t,t.e.h,'die Hypothesen'), SEITEN=['linksseitig','rechtsseitig','zweiseitig'], RICHTUNG=['steigt','sinkt','bleibt gleich'];
+return {
+  A01:{q:ohne([/ Erkläre, warum du .*$/],[' Begründe und verbessere die andere.']),felder:t=>t.e.nr?[wahl('',['Umfrage 1','Umfrage 2'],'Umfrage '+t.e.nr,'die Umfrage')]:[chance('Anteil der Befragten: ',t.e.p,'','der Anteil'),t.e.h?Z('ungefähre Anzahl: ',t.e.h,'die Anzahl'):ja('Darf man das schließen? ',t.e.ja)]},
+  A02:{q:ohne([/ Wäre ein .*$/],[/Untersuche \d+ und .*$/,'Welche Anzahlen sind unauffällig?'],['Prüfe das und erkläre den Unterschied.','Wie groß ist die Wahrscheinlichkeit wirklich?']),
+    felder:t=>'auf' in t.e?[wahl('Das Ergebnis ist ',['auffällig','unauffällig'],t.e.auf?'auffällig':'unauffällig','das Urteil')]:t.e.u?von('unauffällig',[t.e.u,t.e.o]):[P('P = ',t.e.p)]},
+  A03:{q:ohne([/Gib an, was die .*$/,'Welchen Wert hat $$X$$, und wie groß ist der Anteil in der Stichprobe?'],['Begründe und gib an','Gib auch an']),
+    felder:t=>t.e.n?[ja('Darf man das? ',t.e.ja),Z('n = ',t.e.n,'die Anzahl der unabhängigen Versuche')]:[Z('x = ',t.e.x,'der Wert von X'),chance(t.q.includes('verteilt ist')?'p = ':'Anteil: ',t.e.p,'','der Anteil')]},
+  B01:{q:ohne([/ Erkläre, wohin .*$/],['Finde den Fehler und berichtige ihn.','Darin steckt ein Fehler. Was ist richtig?']),felder:t=>[H(t)]},
+  B02:{q:ohne([/ Begründe\.$/],[/ Ist der Test immer noch .*$/]),felder:t=>t.e.s?[wahl('Der Test ist ',SEITEN,t.e.s,'die Seite')]:t.e.s1?[wahl(t.e.x+' testet ',SEITEN,t.e.s1,'die Seite von '+t.e.x),wahl(t.e.y+' testet ',SEITEN,t.e.s2,'die Seite von '+t.e.y)]:[Z('Y ≤ ',t.e.u,'die linke Grenze'),Z('oder Y ≥ ',t.e.o,'die rechte Grenze')]},
+  B03:{q:ohne([' und begründe'],[/ Welcher Irrtum wird jeweils .*$/],[/Prüfe das\. Falls es .*$/,'Stimmt das? Welche Nullhypothese begrenzt diesen Irrtum?']),
+    felder:t=>t.e.k?[H(t,'(1) '),satz('(2) ',t,t.e.k,'die zweite Nullhypothese')]:'ja' in t.e?[ja('Stimmt die Aussage? ',t.e.ja),H(t,'Die Nullhypothese: ')]:[H(t)]},
+  B04:{felder:t=>t.e.h?[H(t),ja('Ist das ein Alternativtest? ',t.e.alt)]:t.e.w?[Z('Bis zu dieser Trefferzahl gilt '+t.e.opt[0]+': ',t.e.g,'die Grenze'),wahl('Gewählt wird ',t.e.opt,t.e.w,'der gewählte Wert')]:[P('P für '+t.e.a+': ',t.e.pa,'die erste Wahrscheinlichkeit'),P('P für '+t.e.b+': ',t.e.pb,'die zweite Wahrscheinlichkeit'),wahl('Weg 1 führt zu ',[t.e.a,t.e.b],t.e.nah,'Weg 1'),wahl('Weg 2 führt zu ',[t.e.a,t.e.b],t.e.wsk,'Weg 2')]},
+  C01:{felder:t=>t.e.R?[...von(R,t.e.R),...von(N,t.e.A)]:[Z('abgelehnt bis ',t.e.l,'die linke Grenze'),Z('und ab ',t.e.r,'die rechte Grenze'),...von(N,t.e.A)]},
+  C02:{q:ohne([' Was bedeutet eine Ablehnung hier?']),felder:t=>'ja' in t.e?[P('P(X = 0) = ',t.e.p),ja('Kann H₀ abgelehnt werden? ',t.e.ja)]:[...(t.e.h?[H(t)]:[]),Z('abgelehnt bei X ≤ ',t.e.g,'die Grenze')]},
+  C03:{q:ohne([' Was bedeutet eine Ablehnung hier?'],[', und berichtige ihn, falls nötig','. Gib auch den richtigen an']),felder:t=>[...(t.e.h?[H(t)]:[]),...('ja' in t.e?[ja('Ist es der größte erlaubte? ',t.e.ja)]:[]),Z('abgelehnt bei X ≥ ',t.e.g,'die Grenze')]},
+  C04:{q:ohne([/ Legt die Angabe .*?\?/],['den größten Ablehnungsbereich, den','den'],['den größten Ablehnungsbereich und den','den']),felder:t=>t.e.B?[...von('Plan 1',t.e.A),...von('Plan 2',t.e.B)]:[...von(N,t.e.A),...(t.e.p?[P(F1,t.e.p)]:[])]},
+  C05:{q:ohne([/ Untersuche alle .*$/]),felder:t=>t.e.w?[wahl('',['sicher abgelehnt','sicher nicht abgelehnt','noch offen'],t.e.w,'die Entscheidung')]:[...('x' in t.e?[Z(`Anzahl der ${t.e.A}: `,t.e.x,'die Anzahl')]:[]),urteil(t.e.ja)]},
+  D01:{q:ohne([/Beschreibe den (Fehler .*?) in .*$/,'Welcher Satz beschreibt den $1?'],[/Beschreibe die beiden Fehler.*$/,'Welche Sätze beschreiben die beiden Fehler?'],[/Jemand sagt: .*?Beurteile die Entscheidung auch/,'Beurteile die Entscheidung']),
+    felder:t=>t.e.x?[wahl('bei p = '+t.e.a+': ',['richtig','Fehler 1. Art','Fehler 2. Art'],t.e.x,'das erste Urteil'),wahl('bei p = '+t.e.b+': ',['richtig','Fehler 1. Art','Fehler 2. Art'],t.e.y,'das zweite Urteil')]:t.e.v?[satz(F1,t,t.e.w,'der Fehler 1. Art'),satz(F2,t,t.e.v,'der Fehler 2. Art')]:[satz('',t,t.e.w)]},
+  D02:{felder:t=>[P(F1,t.e.p),ja('je' in t.e?'Insgesamt eingehalten? ':'Signifikanzniveau eingehalten? ',t.e.ja),...('je' in t.e?[ja('Auf jeder Seite eingehalten? ',t.e.je)]:[])]},
+  D03:{q:ohne([' und erkläre, was sie hier bedeutet'],[/Jemand fragt: .*?Berechne sie dann/,'Berechne die Wahrscheinlichkeit für einen Fehler 2. Art']),felder:t=>[P(F2,t.e.p)]},
+  D05:{q:ohne(['Erkläre ohne Rechnung, wie sich die Wahrscheinlichkeiten für die Fehler 1. und 2. Art ändern.','Wie ändern sich die Wahrscheinlichkeiten für die beiden Fehler?'],['Prüfe das für','Berechne für beide die Wahrscheinlichkeit für einen Fehler 2. Art bei'],[/ Welcher Plan passt .*?\?/]),
+    felder:t=>typeof t.e.a==='string'?[wahl(F1,RICHTUNG,t.e.a,'der Fehler 1. Art'),wahl(F2,RICHTUNG,t.e.b,'der Fehler 2. Art')]:t.e.a?[P('Plan A, '+F1,t.e.a,'Plan A, Fehler 1. Art'),P('Plan B, '+F1,t.e.b,'Plan B, Fehler 1. Art'),P('Plan A, '+F2,t.e.c,'Plan A, Fehler 2. Art'),P('Plan B, '+F2,t.e.d,'Plan B, Fehler 2. Art')]:[P('Regel A: ',t.e.c,'Regel A'),P('Regel B: ',t.e.d,'Regel B')]},
+  E01:{felder:t=>t.e.a?[chance('kleinere Stichprobe: ',t.e.a,'','die erste Wahrscheinlichkeit'),chance('größere Stichprobe: ',t.e.b,'','die zweite Wahrscheinlichkeit'),Z('Prozentpunkte mehr: ',t.e.c,'die Prozentpunkte')]:t.e.g?[Z('kleinere Stichprobe, Grenze: ',t.e.g,'die erste Grenze'),P('und '+F2,t.e.c,'der erste Fehler 2. Art'),Z('größere Stichprobe, Grenze: ',t.e.h,'die zweite Grenze'),P('und '+F2,t.e.d,'der zweite Fehler 2. Art')]:[P('bei '+t.e.n+' Versuchen: ',t.e.c,'die erste Wahrscheinlichkeit'),P('bei '+t.e.m+' Versuchen: ',t.e.d,'die zweite Wahrscheinlichkeit'),ja('Stimmt die Aussage? ',t.e.ja)]},
+  E03:{q:ohne([/Schreibe dazu eine kurze Meldung.*$/,'Welche Meldung passt dazu?'],[/Schreibe eine richtige Meldung\..*$/,'Welche Meldung ist richtig?']),felder:t=>[satz('',t,t.e.w,'die Meldung')]},
+  E04:{q:ohne([' und verbessere sie, falls nötig'],['Prüfe das.','Wie viele Ablehnungen gibt es, und welcher Anteil davon ist wirklich falsch? Runde auf vier Stellen nach dem Komma.'],['Beurteile das und gib','Wie groß ist der Anstieg? Gib']),
+    felder:t=>t.e.s?[Z('Ablehnungen: ',t.e.s,'die Anzahl der Ablehnungen'),P('davon falsch: ',t.e.p,'der Anteil')]:t.e.h?[Z('Anstieg in Prozentpunkten: ',t.e.x,'der Anstieg'),H(t)]:[wahl('Die Aussage ',['stimmt','ist falsch'],t.e.ja?'stimmt':'ist falsch','das Urteil')]},
+  F01:{q:ohne(['Beurteile das und berechne','Ist das richtig? Berechne']),felder:t=>[...('ja' in t.e?[ja('Ist das richtig? ',t.e.ja)]:[]),...(t.e.s?[Z('Standardabweichung des Mittelwerts: ',t.e.s,'die Standardabweichung')]:[]),Z('z = ',t.e.z,'die Abweichung')]},
+  F02:{q:ohne([' Nenne ein Beispiel.']),felder:t=>t.e.o?[etwa('zwischen ',t.e.u,'','der kleinere Wert',3),etwa('und ',t.e.o,'','der größere Wert',3)]:[...(t.e.s?[Z('Standardabweichung des Mittelwerts: ',t.e.s,'die Standardabweichung')]:[]),etwa('c = ',t.e.c,'','die Grenze',3),urteil(t.e.ja)]},
+  F03:{q:ohne([' und begründe']),felder:t=>t.e.a?[P(F1,t.e.a,'der Fehler 1. Art'),P(F2,t.e.b,'der Fehler 2. Art')]:[P(F2,t.e.p)]}
+};
+})();
+if(typeof module!=='undefined')module.exports=ANTWORTEN;

@@ -46,7 +46,7 @@ module.exports = () => {
   gleich(X.glatt('$x^{2} - \\frac{1}{2}x$').replace(/\s/g, ''), 'x^2-1/2x', 'LaTeX'); gleich(X.glatt('x² − 4·x'), 'x^2 - 4*x', 'Hochzeichen');
 
   /* Fremd formulierte Aufgaben: so viele müssen mindestens stimmen. Satz 4 wurde nur gemessen (beim ersten Mal 38 von 42), nicht abgestimmt */
-  for (const [datei, min] of [['fremde-aufgaben', 60], ['fremde-aufgaben-2', 40], ['fremde-aufgaben-3', 37], ['fremde-aufgaben-4', 38], ['fremde-aufgaben-5', 17], ['fremde-aufgaben-6', 21], ['fremde-aufgaben-7', 15], ['fremde-aufgaben-8', 17], ['fremde-aufgaben-9', 12]]) {
+  for (const [datei, min] of [['fremde-aufgaben', 60], ['fremde-aufgaben-2', 40], ['fremde-aufgaben-3', 37], ['fremde-aufgaben-4', 38], ['fremde-aufgaben-5', 17], ['fremde-aufgaben-6', 21], ['fremde-aufgaben-7', 15], ['fremde-aufgaben-8', 17], ['fremde-aufgaben-9', 12], ['fremde-aufgaben-10', 14], ['fremde-aufgaben-11', 14]]) {
     const F = require('../daten/' + datei + '.js'); let gut = 0, irre = 0;
     for (const [kl, t, soll] of F) { soll.split(' ').filter(Boolean).forEach(k => ok(nr.has(k), `${datei}: ${k} gibt es nicht`)); const l = X.erkenne('1. ' + t, V, kl)[0], u = l && l.typen[0], g = soll ? !!u && soll.split(' ').includes(K(u.typ)) : !u; if (g) gut++; else if (u && u.sicher) irre++; }
     ok(gut >= min, `${datei}: nur ${gut} von ${F.length} erkannt, mindestens ${min}`); ok(irre <= 1, `${datei}: ${irre} falsche Zuordnungen gelten als sicher`);

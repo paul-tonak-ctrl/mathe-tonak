@@ -175,8 +175,14 @@ function merkmale(text) {
   const paar = x => x.replace(/[^A-Z|]/g, ''), ziel = frage ? paar(frage[1]) : ''; if (PX.some(m => m[2] && /^[A-Z]\|[A-Z]$/.test(ziel) && paar(m[1]) === ziel[2] + '|' + ziel[0])) add('#pvertauscht');
   if (/bedingte\S* wahrscheinlich|(?<![A-Za-z])P\s*_\s*[A-Z]\S?\s*\(/i.test(s) || PX.some(m => art(m[1]) === 'bed')) add('#bedingt'); if (/unabhängig|stochastisch abhängig/i.test(s)) add('#unabhaengig');
   if (/ursache|kausal|daten das beweisen|hängen[^.?]*merkmale[^.?]*zusammen/i.test(s)) add('#ursache');
+  /* Binomialverteilung: gesuchte Trefferzahl als Zeichen oder in Worten */
+  if (/binomial|bernoulli|treffer|\bX ist die Anzahl|P\s*\(\s*\d+\s*[≤<]\s*X/i.test(s)) { add('#binomial'); if (/sigma|σ/i.test(s)) add('#sigma'); if (/\bn\s*=\s*\d|\bp\s*=\s*0,/.test(s)) add('#np'); if (/bestimme[^.?]*\bn\b und \bp\b/i.test(s) && !/\bn\s*=\s*\d/.test(s)) add('#npgesucht');
+    if (/\bgib\s+n\s+und\s+p\b/i.test(s)) add('#npangeben'); if (/kleinste[^.?]*\bk\b/i.test(s)) add('#kgesucht'); if (/welche werte von x|mit zeichen/i.test(s)) add('#xwerte');
+    if (/P\s*\([^()]*\d\s*[≤<]\s*X\s*[≤<]|\b(?:mindestens|mehr als) \d+[^.?]{0,25}\b(?:höchstens|weniger als) \d|weicht[^.?]* um höchstens|um höchstens \d/i.test(s)) add('#xzwischen'); else if (/P\s*\(\s*X\s*[≤<]|\bhöchstens|\bweniger als/i.test(s)) add('#xhoechst'); else if (/P\s*\(\s*X\s*[≥>]|\bmindestens|\bmehr als/i.test(s)) add('#xmindest'); else if (/P\s*\(\s*X\s*=\s*[\dk]|\bgenau \d/i.test(s)) add('#xgenau'); }
+  if (/wie (?:oft|viele)\b[^?]*mindestens[^?]*wahrscheinlichkeit[^?]*mindestens|wie (?:oft|viele)\b[^?]*mindestens[^?]*mindestens[^?]*wahrscheinlichkeit/i.test(s)) { add('#wieoft'); if (/mindestens (?:zwei|drei|[2-9])(?:mal)?\b(?! ?%)/i.test(s)) add('#wieoftmehr'); }
   const ohneDef = s.replace(/[A-Z] bedeutet „[^“]*“/g, '');
   if (/\btest|testet/i.test(s)) { if (/negative[mnrs]? (?:\S*test|\S*ergebnis)|(?:test|ergebnis)\S* (?:ist|fällt|war) negativ|negativ getestet/i.test(ohneDef)) add('#testnegativ'); else if (/positive[mnrs]? (?:\S*test|\S*ergebnis)|(?:test|ergebnis)\S* (?:ist|fällt|war) positiv|positiv getestet/i.test(ohneDef)) add('#testpositiv'); }
+  if (HTEST.test(s)) { const h = TESTS.find(([r]) => r.test(s)); if (h) add('#ht' + h[1]); }
   if (/∫/.test(s)) { add('integral'); add('#integralzeichen'); } if (/pq-?\s?formel/i.test(s)) add('pqformel'); if (/h-?\s?methode/i.test(s)) add('hmethode'); if (/[xy]-achse/i.test(s)) add(/y-achse/i.test(s) ? 'yachse' : 'xachse'); if (/x-achse/i.test(s) && /schneide|schnitt/i.test(s)) add('nullstell');
   if (/\bleite\b.*\bab\b|ableit|differenzier/is.test(s)) add('ableit'); if (/lös/i.test(s)) add('los'); if (/ablesen|abgelesen|\blies\b/i.test(s)) add('lies'); if (/verschob|verschieb/i.test(s)) add('verschob');
   wort.flatMap(w => w.split('-')).forEach(w => { if (LEER.has(w) || w.length < 3 || /^(sin|cos|tan|log|formel|achse|methode)$/.test(w)) return; const k = stamm(w); if (k.length > 2) add(k); const u = w.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/scheitel(?!punkt)/, 'scheitelpunkt'); KERN.forEach(t => { if (u.includes(t)) add(t); }); });
@@ -185,7 +191,21 @@ function merkmale(text) {
 
 /* ---- Regeln: Was gesucht ist und welche Form der Term hat, entscheidet oft schon über den Typ ----
    'a b/c !d' heißt: Merkmal a und (b oder c), aber nicht d. Die erste passende Regel zählt. Danach freiwillig die Klasse, ab der sie gilt. */
+/* Hypothesentests: Alle Aufgaben haben dieselben Wörter, deshalb entscheidet hier der erste passende Auftrag */
+const HTEST = /hypothese|(?<![A-Za-z])H_?[0₀]|auffällig|signifikan|(?:ablehnungs|annahme|verwerfungs)bereich|alternativtest|(?:links|rechts|zwei|ein)seitige[rn]?\s+test|fehlers?\s+(?:[12]\.|erster|zweiter)\s*(?:und\s+(?:2\.|zweiter)\s*)?art|(?:α|β|alpha|beta)-fehler/i;
+const TESTS = [
+  [/auffällig/i, 'A02'], [/\birrtum\b|nur wenn nachgewiesen/i, 'B03'], [/wie viele (?:standardabweichungen|davon)|standardabweichung des mittelwerts|einziger messwert/i, 'F01'], [/kann man das wissen/i, 'D01'],
+  [/normalverteil(?!ung nähern)[^]*fehler|fehler[^]*normalverteil(?!ung nähern)/i, 'F03'], [/normalverteil(?!ung nähern)|(?:μ|mu)\s*[=≤≥≠]/i, 'F02'], [/alternativtest|entweder|p\s*=\s*0,\d+\s*(?:gegen|und|oder)\s*(?:H_?[1₁]\s*:?\s*)?p\s*=\s*0,/i, 'B04'],
+  [/(?:größer|höher|verdoppel|erhöh)[^.?]*(?:stichprobe|umfang|versuche)|(?:stichprobe|umfang|versuche)[^.?]*(?:größer|erhöht|verdoppelt)/i, 'E01'], [/vergleiche[^.?]*regel|jetzt (?:schon|erst) bei|(?:grenze|regel|ablehnungsbereich)[^.?]*(?:verschoben|verkleinert|vergrößert|geändert)/i, 'D05'],
+  [/(?:beschreib|erklär|erläuter|was bedeute|deute|formulier)[^.?]*(?:fehler|art\b)/i, 'D01'], [/fehlers?\s+(?:2\.|zweiter)|(?:β|beta)-fehler/i, 'D03'], [/fehlers?\s+(?:1\.|erster)|(?:α|alpha)-fehler|irrtumswahrscheinlichkeit\s+(?:dieser|der|für)/i, 'D02'],
+  [/(?:was (?:bedeutet|heißt)|beurteile|nimm stellung)[^?]*signifikan|aussage/i, 'E04'], [/(?:formulier|deute|interpretier)[^.?]*ergebnis|ergebnis[^.?]*in worten/i, 'E03'], [/(?:links|rechts|ein)seitig[^.?]*oder[^.?]*(?:rechts|zwei)seitig/i, 'B02'],
+  [/(?:formulier|stell|gib|nenne)[^.?]*hypothese/i, 'B01'], [/(?:wird|kann|muss)[^.?]*(?:verworfen|abgelehnt)[^.]*\?|entscheide/i, 'C05'], [/zweiseitig|p\s*≠|(?:geändert|verändert) hat/i, 'C04'], [/linksseitig|p\s*(?:<|≥)|H_?[0₀][^.]*mindestens|weniger als|höchstens [^.]*(?:widerlegen|zeigen)/i, 'C02'], [/rechtsseitig|p\s*(?:>|≤)|mehr als|höchstens/i, 'C03'], [/bereich/i, 'C01']
+];
 const REGELN = [
+  ...TESTS.map(([, t]) => ['#ht' + t, '18-' + t, 11]),
+  ['#wieoftmehr', '17-G02', 11], ['#wieoft', '17-G01', 11], ['bernoulli kett/kette trefferwahrscheinlichkeit/lang/lange', '17-A03', 11], ['bernoulli kett/kette', '17-A02', 11], ['#binomial histogramm ordne/zuordn', '17-D03', 11], ['#binomial histogramm zeich/erstell', '17-D02', 11], ['#binomial histogramm', '17-D01', 11], ['#sigma', '17-E04', 11],
+  ['#binomial #npangeben', '17-A03', 11], ['#binomial #kgesucht', '17-F05', 11], ['#binomial #xwerte', '17-C01', 11], ['#binomial wertetabell/tabell', '17-C06', 11],
+  ['#binomial #npgesucht', '17-F02', 11], ['#binomial standardabweich/varianz', '17-E02', 11], ['#binomial erwartungswert', '17-E01', 11], ['#binomial #xzwischen', '17-C04', 11], ['#binomial #xhoechst', '17-C02', 11], ['#binomial #xmindest', '17-C03', 11], ['#binomial #xgenau', '17-B04', 11],
   ['sensitivitat/spezifitat', '16-D01', 11], ['umgekehrt/umkehr/inver baumdiagramm', '16-C02', 11], ['bay', '16-C01', 11], ['#testpositiv grupp', '16-D04', 11], ['#testpositiv', '16-D02', 11], ['#testnegativ', '16-D03', 11], ['total wahrscheinlichkeit', '16-B04', 11], ['#ursache', '16-E05', 11],
   ['#unabhaengig #pgegeben/wahrscheinlichkeit !pruf/prufe !untersuch', '16-E02', 11], ['#unabhaengig !zeich', '16-E01', 11], ['#pgegbed #psuchtund', '16-B03', 11], ['#pvertauscht !schritt', '16-C01', 11], ['#pgegbed gleich', '16-F02', 11], ['#pgegbed #psuchtbed !schritt', '16-A04', 11], ['#psuchtbed vierfeldertafel', '16-A03', 11], ['#bedingt baumdiagramm !zeich', '16-B01', 11], ['#psuchteinzeln baumdiagramm', '16-B04', 11], ['#bedingt vierfeldertafel !baumdiagramm', '16-A03', 11],
   ['#psuchtund !#pgegeben', '15-D02', 11], ['#psuchtoder !#pgegeben', '15-D03', 11], ['pfad baumdiagramm', '15-C03', 11],
@@ -214,11 +234,11 @@ const REGELN = [
 ].map(([wenn, typ, ab]) => ({ typ, ab: ab || 0, W: wenn.split(' ').map(w => ({ nicht: w[0] === '!', oder: w.replace(/^!/, '').split('/') })) }));
 const regel = (M, k) => { const r = REGELN.find(r => (!k || k >= r.ab) && r.W.every(w => w.oder.some(o => M.has(o)) !== w.nicht)); return r && r.typ; };
 /* Themen, zu denen es noch keine Übungsblätter gibt. Ohne diese Liste würde das nächstbeste Thema vorgeschlagen */
-const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|binomialverteil|bernoulli|hypothese|signifikan|varianz|median|boxplot|arithmetisch|standardabweichung|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
+const FEHLT = /pythagoras|kathetensatz|höhensatz|\bvolumen|rauminhalt|oberfläche|mantelfläche|zylinder|\bkegel|pyramide|prisma|kugelvolumen|quader|median|boxplot|arithmetisch|vektor|\bebenen?\b|parameterform|strahlens(?:atz|ätze)|ähnlichkeit|kreisausschnitt|kreisbogen|umfang des kreises|dreisatz|antiproportional|möglichkeiten gibt es|wie viele möglichkeiten|kombinatorik/i;
 
-/* Wahrscheinlichkeiten gibt es bisher nur für Klasse 11 und 12 (#15, #16) */
-const ZUFALL = /wahrscheinlich|\burne|baumdiagramm|zurücklegen|glücksrad|vierfeldertafel|erwartungswert/i;
-const fehlt = (t, klasse) => (FEHLT.test(t) || klasse && +String(klasse).split('-').pop() < 11 && ZUFALL.test(t)) && !/rotier|rotation|(?:maximal|größt|möglichst groß).*volumen|volumen.*(?:maximal|größt|möglichst groß)/i.test(t);   // Rotationskörper und Extremwertaufgaben gibt es
+/* Wahrscheinlichkeiten gibt es bisher nur für Klasse 11 und 12 (#15 bis #18) */
+const ZUFALL = /wahrscheinlich|hypothese|signifikan|binomial|bernoulli|\burne|baumdiagramm|zurücklegen|glücksrad|vierfeldertafel|erwartungswert/i;
+const fehlt = (t, klasse) => ((FEHLT.test(t) || /varianz|standardabweichung/i.test(t) && !/binomial|bernoulli|treffer/i.test(t)) && !HTEST.test(t) || klasse && +String(klasse).split('-').pop() < 11 && ZUFALL.test(t)) && !/rotier|rotation|(?:maximal|größt|möglichst groß).*volumen|volumen.*(?:maximal|größt|möglichst groß)/i.test(t);   // Rotationskörper und Extremwertaufgaben gibt es
 /* ---- Vergleichen ---- */
 /* Bester Vergleich zuerst: [{ i, p }] mit p zwischen 0 und 1. klasse: höhere Klassen kommen nicht infrage. */
 function treffer(text, V, klasse) {

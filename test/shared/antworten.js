@@ -52,6 +52,10 @@ module.exports = () => {
     const M = { byId: { X: { trap: '-' } }, types: [] }, S = A.neu(M, {}), P = (f, x) => !!S.pruefe({ t: { typ: 'X' }, d: 0, felder: [f] }, 0, [x]).ok, m = A.menge('', '{1;2;3}'), p = A.menge('', '{(1|2);(2|1)}'), l = A.menge('', '{}'), c = A.chance('', 0.3);
     for (const [f, x] of [[m, '{3; 1; 2}'], [m, '1,2,3'], [m, 'A={1;2;2;3}'], [p, '{(2|1);(1|2)}'], [p, '(1,2),(2,1)'], [p, '{(1;2);(2;1)}'], [l, '{ }'], [l, '∅'], [A.menge('', '{KZ;Z}'), 'kz; z'], [c, '30 %'], [c, '0,3'], [c, '3/10']]) ok(P(f, x), 'Menge oder Prozent: ' + x);
     for (const [f, x] of [[m, '{1;2}'], [m, '{1;2;3;4}'], [m, '{}'], [p, '{(1|2)}'], [p, '{(1|2);(2|2)}'], [l, '{0}'], [l, ''], [c, '30'], [c, '0,3 %'], [m, '{1;;2}']]) ok(!P(f, x), 'dürfte nicht zählen: ' + x);
+    const e = A.etwa('', 0.04127), g = A.etwa('', 336.58, '', '', 3), K = (f, x) => !!S.pruefe({ t: { typ: 'X' }, d: 0, felder: [f] }, 0, [x]).hinweis;
+    for (const [f, x] of [[e, '0,0413'], [e, '0,041'], [e, '4,13 %'], [e, '4,1%'], [e, '0,04127'], [g, '336,58'], [g, '336,584']]) ok(P(f, x), 'gerundet: ' + x);
+    for (const [f, x] of [[e, '0,0433'], [e, '0,05'], [e, '0,040'], [e, '4,13'], [g, '336,4'], [g, '337']]) ok(!P(f, x), 'dürfte gerundet nicht zählen: ' + x);
+    ok(K(e, '0,04') && K(e, '4%') && !K(e, '0,05') && !K(e, '0') && K(g, '336,6') && !K(g, '336,7'), 'zu stark gerundet');
   }
   return { name: 'Test zum Eintippen (gemeinsame Seite)', count, bad };
 };
